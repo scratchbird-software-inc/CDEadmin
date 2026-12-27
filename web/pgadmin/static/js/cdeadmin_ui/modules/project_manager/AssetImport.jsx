@@ -13,12 +13,13 @@
 // outcome (work_store/asset_csv.py): a blank cell never clears a value, duplicate keys in the file are skipped and listed, the import is
 // all or nothing, and an import can be undone while nothing it touched has changed.
 
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {Select} from '../../primitives/Choice';
 import {workErrorMessage} from './workClient';
+import {CommandBinder} from './pmCommands';
 
 const FORMAT_WORDS = [['%Y', 'YYYY'], ['%m', 'MM'], ['%d', 'DD'], ['%B', 'Month'], ['%b', 'Mon']];
 export const formatLabel = (format) => FORMAT_WORDS.reduce((text, [code, word]) => text.split(code).join(word), format);
@@ -47,6 +48,7 @@ export default function AssetImport({client, type, onChanged}) {
     loadBatches();
   }, [type?.id]);
 
+  const fileInput = useRef(null);
   const guard = async (work) => {
     setBusy(true); setMessage(null);
     try { await work(); } catch (error) { setMessage({kind: 'error', text: workErrorMessage(error)}); } finally { setBusy(false); }
@@ -117,11 +119,15 @@ export default function AssetImport({client, type, onChanged}) {
 
   return (
     <Box sx={{padding: 2}} data-testid="asset-import">
+      <CommandBinder commands={{
+        'import.choose': () => fileInput.current?.click(), 'import.cancel': file ? () => { setPlan(null); setFile(null); } : null,
+        'import.apply': !blocked ? apply : null,
+      }} />
       <Stack sx={{gap: 1.5}}>
         <strong>{`Import into ${type.name}`}</strong>
         <label>
           Spreadsheet file (CSV, XLSX or ODS){' '}
-          <input type="file" accept=".csv,.tsv,.txt,.xlsx,.ods,text/csv" aria-label="Choose a spreadsheet file" onChange={choose} />
+          <input ref={fileInput} type="file" accept=".csv,.tsv,.txt,.xlsx,.ods,text/csv" aria-label="Choose a spreadsheet file" onChange={choose} />
         </label>
         {file?.sheets && file.sheets.length > 1 ? (
           <Select label="Sheet" value={file.sheet} options={file.sheets.map((s) => ({value: s.name, label: `${s.name} (${s.rows} rows${s.hidden ? ', hidden' : ''})`}))} onChange={chooseSheet} />) : null}

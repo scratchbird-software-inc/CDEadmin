@@ -12,7 +12,7 @@
 // (DD-D9), never hidden and never pretending. Every control names a registered action with a handler.
 
 import gettext from 'sources/gettext';
-import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
+import {makeRibbonKit} from '../shared/ribbonKit';
 
 export const REPORTING_APPLICATION = 'reporting';
 export const REPORTING_HANDLERS = Object.freeze(['home', 'templates', 'reports', 'schedules', 'customise', 'refresh', 'toggleLeftDrawer', 'toggleRightDrawer']);
@@ -32,19 +32,7 @@ const WAITS = {
 };
 
 export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
-  const actions = [];
-  const have = (name) => available.has(name);
-  // reg: a control that runs a surface-owned handler; cmd: one that runs a command a screen registered (enabled while it is); wait: not built yet, with its reason.
-  const add = (suffix, icon, text, invoke, enabled, hint) => {
-    const id = `${pfx}.${suffix}`;
-    actions.push({id, icon, application: REPORTING_APPLICATION, defaultText: text, defaultHint: hint || text, focusScoped: true,
-      status: enabled ? T_ACTION_STATUS.ENABLED : T_ACTION_STATUS.DISABLED, target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke}});
-    return id;
-  };
-  const reg = (suffix, icon, text, invoke, hint) => add(suffix, icon, text, invoke, true, hint);
-  const cmd = (suffix, icon, text, name, hint, why) => add(suffix, icon, text, () => h.run(name), have(name), have(name) ? hint : why || hint);
-  const wait = (suffix, icon, text, why) => add(suffix, icon, text, () => {}, false, why);
-  const group = (id, label, controls) => ({id, label, controls: controls.map((control, i) => (i === 0 ? {id: control, actionId: control, size: 'large'} : control))});
+  const {actions, reg, cmd, wait, group} = makeRibbonKit({pfx, application: REPORTING_APPLICATION, available, run: h.run});
 
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), gettext('Go to the Home of Reporting'));
   const templates = reg('go.templates', 'tib.layers', gettext('Templates'), () => h.templates(), gettext('Go to the templates'));
@@ -136,7 +124,7 @@ export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
 
 // A menu is listed only with the items that work on the screen open, so none is greyed without a reason (docs/UI_PATTERNS.md section 5).
 export function buildReportingMenus(pfx, ids, available, s) {
-  const item = (id, label, iconKey, index) => ({id, actionId: id, label, iconKey, index});
+  const {item} = makeRibbonKit({pfx: '', application: REPORTING_APPLICATION, available, run: () => {}});
   const keep = (rows) => rows.filter(Boolean);
   const menus = [
     {name: 'reporting-report', label: gettext('Report'), index: 10, items: keep([item(ids.generate, gettext('Generate'), 'tib.generate_report', 10),

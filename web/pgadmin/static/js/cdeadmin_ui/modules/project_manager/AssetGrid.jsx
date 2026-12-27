@@ -20,6 +20,7 @@ import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {workErrorMessage} from './workClient';
+import {CommandBinder} from './pmCommands';
 
 const STATES = [['', 'Any status'], ['ok', 'Ok'], ['due_soon', 'Due soon'], ['expired', 'Expired'], ['not_tracked', 'Not tracked']];
 const STATE_TEXT = {ok: 'Ok', due_soon: 'Due soon', expired: 'Expired', not_tracked: 'Not tracked'};
@@ -158,6 +159,8 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
     refresh();
   };
 
+  const exportCsv = () => { const link = document.createElement('a'); link.href = client.exportUrl(typeId); link.download = ''; link.click(); };
+
   const addAsset = async () => {
     const name = newName.trim();
     if (!name) return;
@@ -256,6 +259,10 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
 
   return (
     <Box sx={{padding: 2}} data-testid="asset-grid">
+      <CommandBinder commands={{
+        'asset.add': type && newName.trim() ? addAsset : null, 'asset.delete': selected.length ? removeSelected : null,
+        'asset.export': type ? exportCsv : null, 'asset.bulk.apply': bulk ? applyBulk : null,
+      }} />
       <Stack sx={{gap: 1.5}}>
         <Box role="tablist" aria-label="Asset types" sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
           {types.map((item) => (

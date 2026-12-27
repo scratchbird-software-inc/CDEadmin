@@ -11,10 +11,11 @@
 // file, and opens the designer; Home lists the tools that already do the module's work. The Report Navigator (the left drawer) and this surface share
 // the chosen template through ``reportSelection``. Reports (made, edited, signed off, sent), schedules with recipient groups and the standard templates have their own tabs.
 
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
-import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
+import {useProjectShell} from '../../shell/ProjectShell';
+import {useModuleChrome} from '../shared/useModuleChrome';
 import {HOME_CUSTOMISE_EVENT} from '../../shell/home/HomePage';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
@@ -99,31 +100,23 @@ export default function ReportingSurface({appId = 'reporting', client}) {
   const tab = selection.tab;
   // The icon bar and menus (docs/UI_REPORTING_SCREENS.md): rebuilt when the screen, the item open or the commands the screen offers change.
   const shell = useProjectShell();
-  const shellRef = useRef(shell);
-  shellRef.current = shell;
-  const instId = useProjectInstanceScope()?.instanceId || '';
   const available = useReportCommands();
   const handlers = {
     home: () => reportSelection.set({tab: 'home', templateId: null, reportId: null}), templates: () => reportSelection.set({tab: 'templates', templateId: null}),
     reports: () => reportSelection.set({tab: 'reports', reportId: null}), schedules: () => reportSelection.set({tab: 'schedules'}), refresh: () => reportSelection.changed(),
     customise: () => { reportSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
-    toggleLeftDrawer: () => shellRef.current?.toggleLeftDrawer?.(), toggleRightDrawer: () => shellRef.current?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
+    toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(), toggleRightDrawer: () => shell?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
     run: (name) => reportCommands.run(name),
   };
-  const handlersRef = useRef(handlers);
-  handlersRef.current = handlers;
-  const availableKey = available.join('|');
-  useEffect(() => {
-    const current = shellRef.current;
-    if (!current?.updateInstance || !instId) return;
-    const proxy = Object.fromEntries(Object.keys(handlersRef.current).map((name) => [name, (...args) => handlersRef.current[name](...args)]));
-    const set = new Set(available);
-    const state = {tab, templateId: selection.templateId, reportId: selection.reportId};
-    const {actions, ribbonTabs, ids} = buildReportingTiB({pfx: `reporting.${instId}`, state, available: set, handlers: proxy});
-    const where = {home: gettext('Home'), templates: gettext('Templates'), reports: gettext('Reports'), schedules: gettext('Schedules')}[tab] || '';
-    current.updateInstance(instId, {actions, ribbonTabs, menus: buildReportingMenus(`reporting.${instId}`, ids, set, state), ribbonMode: 'ms-grouped', useUnderTabs: true,
-      renderStatus: () => <span aria-label={gettext('Status')}>{`${gettext('Reporting')} · ${where}`}</span>});
-  }, [instId, tab, selection.templateId, selection.reportId, availableKey]);
+  const where = {home: gettext('Home'), templates: gettext('Templates'), reports: gettext('Reports'), schedules: gettext('Schedules')}[tab] || '';
+  useModuleChrome({
+    prefix: 'reporting', handlers, available, stateKey: `${tab}|${selection.templateId}|${selection.reportId}`, status: `${gettext('Reporting')} · ${where}`,
+    build: ({pfx, available: set, handlers: proxy}) => {
+      const state = {tab, templateId: selection.templateId, reportId: selection.reportId};
+      const {actions, ribbonTabs, ids} = buildReportingTiB({pfx, state, available: set, handlers: proxy});
+      return {actions, ribbonTabs, menus: buildReportingMenus(pfx, ids, set, state)};
+    },
+  });
   const surfaceCommands = {
     'report.new': tab === 'reports' && selection.reportId ? () => reportSelection.set({reportId: null, partKey: null}) : null,
   };

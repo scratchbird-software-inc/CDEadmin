@@ -4764,7 +4764,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
         leftDrawerTitle: appId === 'project-manager' ? gettext('Work Navigator') : appId === 'reporting' ? gettext('Report Library') : appId === 'design-planning' ? gettext('Design Navigator') : appId === 'data-developer' ? gettext('Streams') : undefined,
         renderLeftDrawer: appId === 'project-manager' ? () => <WorkNavigator /> : appId === 'reporting' ? () => <ReportNavigator /> : appId === 'design-planning' ? () => <DesignNavigator client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperStreams /> : undefined,
         supportsRightDrawer: appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
-        supportsTabbedIconBar: appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
+        supportsTabbedIconBar: appId === 'project-manager' || appId === 'reporting' || appId === 'design-planning' || appId === 'data-developer',
         renderRightDrawer: appId === 'reporting' ? () => <ReportRightDrawer /> : appId === 'design-planning' ? () => <DesignRightDrawer client={designStoreClient} /> : appId === 'data-developer' ? () => <DeveloperRightDrawer /> : undefined,
         renderWorkArea: () => {
           if (appId === 'project-manager') return <ProjectManagerSurface appId={appId} />;

@@ -13,9 +13,15 @@
 // Incidents and Runbooks are not built and are not shown as tabs.
 
 import {useCallback, useMemo, useState} from 'react';
+import gettext from 'sources/gettext';
 import PropTypes from 'prop-types';
 import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
+import {useProjectShell} from '../../shell/ProjectShell';
+import {HOME_CUSTOMISE_EVENT} from '../../shell/home/HomePage';
+import {useModuleChrome} from '../shared/useModuleChrome';
+import {pmCommands, usePmCommands} from './pmCommands';
+import {buildPmMenus, buildPmTiB} from './projectManagerTib';
 import ProjectManagerHome from './ProjectManagerHome';
 import AssetGrid from './AssetGrid';
 import AssetDetails from './AssetDetails';
@@ -32,6 +38,23 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
   const work = useMemo(() => client || new WorkClient(), [client]);
   const tab = selection.tab;
   const type = types.find((item) => item.id === selection.typeId) || null;
+  const shell = useProjectShell();
+  const available = usePmCommands();
+  const handlers = {
+    home: () => workSelection.set({tab: 'home'}), assets: () => workSelection.set({tab: 'assets'}), importAssets: () => workSelection.set({tab: 'import'}),
+    refresh: () => workSelection.changed(),
+    customise: () => { workSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
+    toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(),
+    run: (name) => pmCommands.run(name),
+  };
+  const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import')}[tab] || '';
+  useModuleChrome({
+    prefix: 'project-manager', handlers, available, stateKey: tab, status: `${gettext('Project Manager')} · ${where}`,
+    build: ({pfx, available: set, handlers: proxy}) => {
+      const {actions, ribbonTabs, ids} = buildPmTiB({pfx, state: {tab}, available: set, handlers: proxy});
+      return {actions, ribbonTabs, menus: buildPmMenus(pfx, ids, set)};
+    },
+  });
   const changed = useCallback(() => workSelection.changed(), []);
   const chooseType = useCallback((id) => { workSelection.set({typeId: id}); setDetails(null); }, []);
   return (
