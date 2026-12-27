@@ -633,7 +633,7 @@ export function ProjectVerticalDock({
                     shell.openSettingsDialog('application', shell.activeSettingsAppId);
                   }}
                 >
-                  <Icon iconKey="action.settings" decorative size="1.05em" />
+                  <Icon iconKey="action.application_settings" decorative size="1.05em" />
                   <span>{appSettingsLabel}</span>
                 </button>
                 <button

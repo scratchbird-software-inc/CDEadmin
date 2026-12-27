@@ -2702,7 +2702,7 @@ export function ProjectShellProvider({
     });
     actionsRegistry.upsert({
       id: 'shell.right_drawer.toggle',
-      icon: 'action.properties',
+      icon: 'action.drawer_right',
       application: 'project',
       defaultText: gettext('Right Side Drawer'),
       defaultHint: gettext('Open or close the active application Right Side Drawer'),
@@ -2743,7 +2743,7 @@ export function ProjectShellProvider({
     });
     actionsRegistry.upsert({
       id: 'shell.settings.application',
-      icon: 'action.settings',
+      icon: 'action.application_settings',
       application: 'project',
       defaultText: gettext('Application Settings'),
       defaultHint: gettext('Configure settings for the currently active application'),
@@ -2757,7 +2757,7 @@ export function ProjectShellProvider({
     });
     actionsRegistry.upsert({
       id: 'shell.settings.global',
-      icon: 'action.settings',
+      icon: 'action.global_settings',
       application: 'project',
       defaultText: gettext('Global Settings'),
       defaultHint: gettext('Configure global ScratchRobin settings and authorization'),
@@ -3041,7 +3041,7 @@ export function ProjectShellProvider({
         label: translateShell(locale, 'menu.window.tabbed_icon_bar.text', 'Tabbed-Icon-Bar'),
         i18nKey: 'menu.window.tabbed_icon_bar.text',
         hintKey: 'menu.window.tabbed_icon_bar.hint',
-        iconKey: 'action.customize',
+        iconKey: 'action.customize_bar',
         index: 10,
         checked: Boolean(showTabbedIconBar),
         disabled: !focusedInstance || !focusedInstance.supportsTabbedIconBar,
@@ -3058,7 +3058,7 @@ export function ProjectShellProvider({
         label: translateShell(locale, 'menu.window.right_drawer.text', 'Right Side Drawer'),
         i18nKey: 'menu.window.right_drawer.text',
         hintKey: 'menu.window.right_drawer.hint',
-        iconKey: 'action.properties',
+        iconKey: 'action.drawer_right',
         index: 15,
         checked: Boolean(focusedInstance?.rightOpen),
         disabled: !focusedInstance || !focusedInstance.supportsRightDrawer,
@@ -3069,7 +3069,7 @@ export function ProjectShellProvider({
         label: translateShell(locale, 'menu.window.status_bar.text', 'Status Bar'),
         i18nKey: 'menu.window.status_bar.text',
         hintKey: 'menu.window.status_bar.hint',
-        iconKey: 'action.properties',
+        iconKey: 'action.status_bar',
         index: 20,
         checked: Boolean(showStatusBar),
         callback: () => setShowStatusBar((prev) => !prev),

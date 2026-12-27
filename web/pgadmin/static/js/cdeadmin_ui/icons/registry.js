@@ -1673,6 +1673,62 @@ function ClearConsoleIcon(props) {
   );
 }
 
+function RegisterDatabaseIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 5c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2zM4 5v10c0 1.1 3.6 2 8 2"/><path d="M4 10c0 1.1 3.6 2 8 2"/><path d="M17 15v6M14 18h6"/>
+    </svg>
+  );
+}
+
+function RemoveServerIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="12" width="12" height="6" rx="1"/><path d="M17 17l4 4M21 17l-4 4"/>
+    </svg>
+  );
+}
+
+function ConfigureEnginesIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M8 11h8M8 14h8" /><circle cx="14" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="14" r="1.3" fill="currentColor"/>
+    </svg>
+  );
+}
+
+function StatusBarIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3z"/><path d="M3 16h18"/><path d="M6 18.2h3M12 18.2h2"/>
+    </svg>
+  );
+}
+
+function ApplicationSettingsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3zM3 9h18"/><circle cx="13" cy="15" r="2.4"/><path d="M13 11.2v1.4M13 17.4v1.4M9.2 15h1.4M15.4 15h1.4"/>
+    </svg>
+  );
+}
+
+function GlobalSettingsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/>
+    </svg>
+  );
+}
+
+function InlineTextEditIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 6h18v12H3z"/><path d="M7 10h6M7 14h10"/><path d="M17 9v3"/>
+    </svg>
+  );
+}
+
 function ResetLayoutIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -2061,6 +2117,13 @@ const ACTION_COMPONENTS = Object.freeze({
   open: EyeIcon,
   operation: SectionOperationsIcon,
   reset_layout: ResetLayoutIcon,
+  register_database: RegisterDatabaseIcon,
+  remove_server: RemoveServerIcon,
+  configure_engines: ConfigureEnginesIcon,
+  status_bar: StatusBarIcon,
+  application_settings: ApplicationSettingsIcon,
+  global_settings: GlobalSettingsIcon,
+  inline_text_edit: InlineTextEditIcon,
   rel_one_many: RelOneManyIcon,
   rel_role_playing: RelRolePlayingIcon,
   aggregate_plan: AggregatePlanIcon,

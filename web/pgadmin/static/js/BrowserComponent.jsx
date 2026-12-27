@@ -573,7 +573,7 @@ export function buildNavigatorSelectionConfig(
       const registerLabel = gettext('Register Database');
       pushPageAction({
         key: 'srv_register_db',
-        icon: 'action.attach',
+        icon: 'action.register_database',
         text: registerLabel,
         hint: (!canRegister && registerDbMenu?.disabledReason) || registerLabel,
         enabled: canRegister,
@@ -584,7 +584,7 @@ export function buildNavigatorSelectionConfig(
     const removeSrvLabel = gettext('Remove Server');
     pushPageAction({
       key: 'srv_remove',
-      icon: 'action.delete',
+      icon: 'action.remove_server',
       text: removeSrvLabel,
       hint: removeSrvLabel,
       enabled: true,
@@ -900,7 +900,7 @@ export function buildNavigatorSelectionConfig(
     const enginesLabel = gettext('Configure Database Engines');
     actions.push({
       id: enginesAction,
-      icon: 'action.settings',
+      icon: 'action.configure_engines',
       application: 'data-navigator',
       defaultText: enginesLabel,
       defaultHint: enginesLabel,
@@ -921,7 +921,7 @@ export function buildNavigatorSelectionConfig(
       id: enginesAction,
       actionId: enginesAction,
       label: enginesLabel,
-      iconKey: 'action.settings',
+      iconKey: 'action.configure_engines',
       index: menuIndex,
     });
     menuIndex += 5;
@@ -2607,7 +2607,7 @@ export function buildSqlStudioShellConfig({
       },
       {
         id: builderAction,
-        icon: 'action.sql_preview',
+        icon: 'action.sql_builder',
         application: 'sql-editor',
         defaultText: gettext('Visual SQL Builder'),
         defaultHint: gettext('Open structured Visual SQL Builder'),
@@ -4652,7 +4652,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
           },
           {
             id: actClear,
-            icon: 'action.delete',
+            icon: 'action.clear_console',
             application: 'command-line',
             defaultText: gettext('Clear Console'),
             defaultHint: gettext('Clear command transcript output'),

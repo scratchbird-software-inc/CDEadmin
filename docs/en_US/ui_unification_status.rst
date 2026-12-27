@@ -2219,8 +2219,11 @@ Not done:
   row, filter options, copy column name, copy column, select column, toggle column in selection, visible columns and field
   order, form fields and order), PDF export, the In Process task state and Clear Console. Print uses the existing printer
   icon. Same test file. Still on a generic key because the label names the same action in every place: Save, Close,
-  Refresh, Undo, Redo, Cut, Paste, Commit, Rollback, Import, Export, the layout switches. About 25 uses had no label near
-  the icon in the source and still need reading.
+  Refresh, Undo, Redo, Cut, Paste, Commit, Rollback, Import, Export, the layout switches. The uses with no label on the same
+  line were then read too (third round): Register Database, Remove Server, Configure Database Engines, Status Bar,
+  Application Settings, Global Settings and the inline text-edit box got glyphs (52 interface icons in all); the right
+  drawer toggles, Customize Tabbed Bar, Visual SQL Builder, Clear Console and the dock's Application Settings entry were
+  pointed at icons that already existed. The rest name the same action everywhere and stay shared.
 - The new icons are not yet checked in a browser at every size and in dark mode. A rendered mock showed the three-layer
   icons (subject, verb badge, qualifier) legible from about 32 px but cramped at 16 px; the menus use the larger size, but the
   16 px case needs a look once the browser is available.

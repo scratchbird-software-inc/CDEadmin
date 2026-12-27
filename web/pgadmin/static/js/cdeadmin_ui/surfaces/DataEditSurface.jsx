@@ -3498,7 +3498,7 @@ export default function DataEditSurface({
           label: curInline
             ? gettext('Use [...] Right-Drawer Viewer')
             : gettext('Use Sizable Inline Text-Edit Box'),
-          icon: 'action.edit',
+          icon: 'action.inline_text_edit',
           callback: () =>
             setLayout((prev) => ({
               ...prev,
