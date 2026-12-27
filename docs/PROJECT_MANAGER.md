@@ -322,3 +322,12 @@ Each phase is reviewed by the owner before the next.
 ## Icon bar and menus, 27 December 2026
 
 The module now has its tabbed icon bar and menus (Home, then Assets or Import for the screen open, then View), per `docs/UI_PROJECT_MANAGER_SCREENS.md` for the screens that are built. A control is enabled only while the open screen registers its command (`modules/project_manager/pmCommands.jsx`, on the shared bus in `modules/shared/`): New asset, Delete, Export and Bulk change on Assets; Choose file, Back and Next on Import. Controls for steps not built are shown disabled with the reason: Edit types, Paste, Fill down, History, the three Checks (backup proof, access review, currency), and Import's Auto-match, Clear, Save mapping, Rows not imported and Export report. Work, Plan, Incidents and Runbooks have no screens, so they have no controls. The right drawer (selected asset) and the Work Navigator's match to the mockup are the next phase. Seen working in the running app (add and delete an asset from the bar).
+
+## Visual specification (27 December 2026)
+
+Every work area of Project Manager, its tabbed icon bar, the shared sections it reuses and the dialogs it opens are written out in `docs/visual-specification/project-manager.md` (the same content, with pictures, is the visual specification's HTML pages for non-technical review). How the two relate:
+
+* **This document owns the requirements and their ids.** A control in the visual specification tagged with an id of this document implements that requirement; the traceability section at the end of `project-manager.md` lists each id with its control and every id that has no control yet.
+* **A control marked [NEW] is a proposal, not a requirement.** It is listed under *Proposed additions awaiting an owner decision* in its work area. When the owner accepts one, write it into this document with its own id, then tag the control with that id; it stops being [NEW] on the next regeneration.
+* **Dialogs and sections** are specified once, in `docs/visual-specification/dialogs.md` and `sections.md`, and referred to by name from here. A behaviour change to a shared section is made there and applies in every module that uses it.
+* **Keep both in step:** change a requirement here first, then the visual specification data, then regenerate (see `docs/visual-specification/README.md`). A change that leaves a requirement with no control, or a control that contradicts a requirement, is a defect in one of the two.

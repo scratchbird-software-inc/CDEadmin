@@ -677,3 +677,12 @@ is specification, then descriptors, then backend, then interface, then tests (AG
 * The generator duplication in the BI compile path (SQ-02). *(Status 2026-12-06: the structured question compiler of `bi_ddn.py` now writes through `sdk/sql_builder.py` (P2); the raw-SQL path still has its own checks, `sqltext.py`.)*
 * BI jobs cannot read DuckDB results (AN-DS-06, AN-DS-10), found and made an explicit error on 2026-12-02. *(Status 2026-12-06: fixed in `workspace/service.py` `_bi_job_run`, test `test_bi_duckdb_reader.py`.)*
 * The remote reader truncated caches larger than one result page; fixed 2026-12-02 (job model section 13).
+
+## Visual specification (27 December 2026)
+
+Every work area of Analytics, its tabbed icon bar, the shared sections it reuses and the dialogs it opens are written out in `docs/visual-specification/analytics.md` (the same content, with pictures, is the visual specification's HTML pages for non-technical review). How the two relate:
+
+* **This document owns the requirements and their ids.** A control in the visual specification tagged with an id of this document implements that requirement; the traceability section at the end of `analytics.md` lists each id with its control and every id that has no control yet.
+* **A control marked [NEW] is a proposal, not a requirement.** It is listed under *Proposed additions awaiting an owner decision* in its work area. When the owner accepts one, write it into this document with its own id, then tag the control with that id; it stops being [NEW] on the next regeneration.
+* **Dialogs and sections** are specified once, in `docs/visual-specification/dialogs.md` and `sections.md`, and referred to by name from here. A behaviour change to a shared section is made there and applies in every module that uses it.
+* **Keep both in step:** change a requirement here first, then the visual specification data, then regenerate (see `docs/visual-specification/README.md`). A change that leaves a requirement with no control, or a control that contradicts a requirement, is a defect in one of the two.

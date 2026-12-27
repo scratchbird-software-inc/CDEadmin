@@ -21,7 +21,7 @@ GROUPS = [
     ('Start here', ['README.md', 'CONTRIBUTING.md', 'SECURITY.md']),
     ('Wiki', ['wiki/*.md']),
     ('Website', ['website/*.html']),
-    ('Guides and specifications (docs/)', ['docs/*.md', 'docs/how-to/*']),
+    ('Guides and specifications (docs/)', ['docs/*.md', 'docs/visual-specification/*.md', 'docs/how-to/*']),
     ('Manual pages (docs/en_US/)', ['docs/en_US/*.rst']),
 ]
 MARK = re.compile(

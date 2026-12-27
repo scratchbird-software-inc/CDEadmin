@@ -309,3 +309,12 @@ Each phase is reviewed by the owner before the next. A phase that depends on a D
 6. **Whiteboard and mind maps,** on `mindmap.basic@1`.
 7. **Notations:** Chen, UML and general diagrams, each when its catalogue mapping and designer exist.
 8. **Acceptance** (section 8). After Alpha 0.4: ORM and Chebotko notations, organisation landscapes through the master.
+
+## Visual specification (27 December 2026)
+
+Every work area of Design & Planning, its tabbed icon bar, the shared sections it reuses and the dialogs it opens are written out in `docs/visual-specification/design-planning.md` (the same content, with pictures, is the visual specification's HTML pages for non-technical review). How the two relate:
+
+* **This document owns the requirements and their ids.** A control in the visual specification tagged with an id of this document implements that requirement; the traceability section at the end of `design-planning.md` lists each id with its control and every id that has no control yet.
+* **A control marked [NEW] is a proposal, not a requirement.** It is listed under *Proposed additions awaiting an owner decision* in its work area. When the owner accepts one, write it into this document with its own id, then tag the control with that id; it stops being [NEW] on the next regeneration.
+* **Dialogs and sections** are specified once, in `docs/visual-specification/dialogs.md` and `sections.md`, and referred to by name from here. A behaviour change to a shared section is made there and applies in every module that uses it.
+* **Keep both in step:** change a requirement here first, then the visual specification data, then regenerate (see `docs/visual-specification/README.md`). A change that leaves a requirement with no control, or a control that contradicts a requirement, is a defect in one of the two.

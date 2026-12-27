@@ -139,3 +139,7 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 ## 9. How the designs are made
 
 `tools/ui_mockups/build_all.py` writes the mockups from small descriptions, using the shell's chrome (`chrome.css`, `chrome.js`) and the Home pieces (`home.css`, `lib.py`). Each mockup is labelled as fixture data and kept in `docs/en_US/design_assets/<module>/`. A module's design document lists its surfaces with the spec table of section 6 and links its mockups.
+
+## 10. Visual specification (27 December 2026)
+
+The patterns above are applied per module in `docs/visual-specification/`: each work area's tabbed icon bar (tabs, groups, controls with requirement ids), the shared sections (`sections.md`: Export, Import, Compare, Share, Schedule, Find, History, Attach, Send, Arrange, Columns, Check, Status, Output; one behaviour per section, variants by module, engine or report destination), the dialogs (`dialogs.md`, using the six standard dialog types) and the icons (`icons.md`). A new screen starts as a work area there, not as a mockup alone.

@@ -90,3 +90,6 @@ By directory under `web/pgadmin/cdeadmin/`, read from the tree on 6 December 202
 | AI governance (no module row; added 6 December 2026) | `ai_governance/`: the host's authority over what an AI may do (catalog, authorization, plans, conversations, tool loop, connectors, results, column rules, Discovery index, studio broker and routes); design in `docs/AI_HOST_AUTHORITY_DESIGN.md` |
 | Shared platform (no module row; added 6 December 2026) | `core/`, `contracts/`, `sdk/`, `resources/`, `results/`, `operations/` (receipts), `security/`, `transports/`, `persistence/`, `config_store/` and `user_config_db/` (Firebird local stores), `visual_admin/`, `search/`, `migration/` (pgAdmin profile migration), `product/` (identity), `context_menu.py`, `navigator.py` |
 
+## Visual specification (27 December 2026)
+
+The work areas, tabbed icon bars, shared sections, dialogs and icons of every module are written out in `docs/visual-specification/` (start at its `README.md`), with one file per module, `sections.md`, `dialogs.md` and `icons.md`. The module specifications named above stay the contract; the visual specification says where each requirement appears on a screen and lists proposed additions (marked [NEW]) that await an owner decision. Per-module counts of work areas, controls and requirement-id coverage are in that README.

@@ -280,3 +280,12 @@ Every control name on the planned tabbed icon bars (the visual specification) no
 where two icons would otherwise match, a short text tag. They are a first draft for a designer to refine: replace a recipe, or add
 a hand-drawn spec with the same key to `tibThreeToneCatalog.jsx`, which always wins. `TibComposedIcons.spec.js` checks that every
 recipe is valid, that no two look alike and that the catalog exposes them.
+
+## Visual specification (27 December 2026)
+
+Every work area of Reporting, its tabbed icon bar, the shared sections it reuses and the dialogs it opens are written out in `docs/visual-specification/reporting.md` (the same content, with pictures, is the visual specification's HTML pages for non-technical review). How the two relate:
+
+* **This document owns the requirements and their ids.** A control in the visual specification tagged with an id of this document implements that requirement; the traceability section at the end of `reporting.md` lists each id with its control and every id that has no control yet.
+* **A control marked [NEW] is a proposal, not a requirement.** It is listed under *Proposed additions awaiting an owner decision* in its work area. When the owner accepts one, write it into this document with its own id, then tag the control with that id; it stops being [NEW] on the next regeneration.
+* **Dialogs and sections** are specified once, in `docs/visual-specification/dialogs.md` and `sections.md`, and referred to by name from here. A behaviour change to a shared section is made there and applies in every module that uses it.
+* **Keep both in step:** change a requirement here first, then the visual specification data, then regenerate (see `docs/visual-specification/README.md`). A change that leaves a requirement with no control, or a control that contradicts a requirement, is a defect in one of the two.

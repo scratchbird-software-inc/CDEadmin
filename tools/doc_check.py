@@ -17,7 +17,7 @@ import sys
 from urllib.parse import unquote
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GROUPS = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'wiki/*.md', 'website/*.html', 'docs/*.md', 'docs/how-to/*.md',
+GROUPS = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'wiki/*.md', 'website/*.html', 'docs/*.md', 'docs/visual-specification/*.md', 'docs/how-to/*.md',
           'docs/en_US/*.rst']
 MD_LINK = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
 HTML_REF = re.compile(r'(?:href|src)="([^"]+)"')
