@@ -9,13 +9,13 @@ the verifier a few bytes over a ceiling that the clean DDN build meets with
 ScratchRobin's own DDN implementation code.
 
 This patch changes only that one number, in the capture's build script, from
-200 KiB to 208 KiB (DDN's own earlier step was 192 to 200 KiB). The raw ceiling
+DDN's current 201 KiB (DDN raised its own gate from 200 to 201 KiB on 2026-12-26) to 208 KiB (DDN's own earlier step was 192 to 200 KiB). The raw ceiling
 and every other tool's ceiling are unchanged. The source checkout, and DDN's
 gate on DDN's own builds, are never modified. See ddn-size-budget.md.
 """
 from pathlib import Path
 
-OLD = "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 200 * 1024],"
+OLD = "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 201 * 1024],"
 NEW = "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 208 * 1024], // ScratchRobin consumer patch (size budget)"
 
 

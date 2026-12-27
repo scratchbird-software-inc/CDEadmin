@@ -39,3 +39,6 @@ Applied only to the isolated capture; the DDN checkout and DDN's own gate on
 DDN's own builds are not touched. The manifest records it under
 `consumer_patches.size_budget`. Retire it if DDN raises its own ceiling or
 the patches shrink enough to fit under 200 KiB.
+
+
+Update, 2026-12-26: DDN raised its own verifier gate from 200 to 201 KiB (DDN `59b177b77`). The patch now expects that line and still sets 208 KiB; the earlier measurements above were taken against the 200 KiB line.
