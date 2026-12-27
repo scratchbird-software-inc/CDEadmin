@@ -2247,7 +2247,7 @@ export default function DataEditSurface({
                     id: SURFACE_VIEWS.METRICS,
                     label: gettext('Metrics & Plan'),
                     tooltip: gettext('Inspect execution statistics and the available plan'),
-                    icon: 'action.statistics',
+                    icon: 'action.metrics_plan',
                     checked: surfaceView === SURFACE_VIEWS.METRICS,
                   },
                   {
@@ -2436,7 +2436,7 @@ export default function DataEditSurface({
                       {id: 'csv', label: gettext('Copy as CSV'), icon: 'action.export_csv'},
                       {id: 'json', label: gettext('Copy as JSON'), icon: 'action.export_json'},
                       {id: 'sql_insert', label: gettext('Copy as SQL INSERT'), icon: 'action.script'},
-                      {id: 'sql_update', label: gettext('Copy as SQL UPDATE'), icon: 'action.sql_preview'},
+                      {id: 'sql_update', label: gettext('Copy as SQL UPDATE'), icon: 'action.copy_tsv'},
                     ],
                   },
                 ],
@@ -2613,7 +2613,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.inspect_staged`,
             actionId: inspectStagedId,
             label: gettext('Inspect Staged SQL (Right Drawer)'),
-            iconKey: 'action.sql_preview',
+            iconKey: 'action.staged_sql',
             index: 40,
           },
           {id: `${pfx}.sep.tx`, type: 'separator', index: 45},
@@ -2763,7 +2763,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.clear_filters`,
             actionId: clearFiltersId,
             label: gettext('Clear All Filters & Sorts'),
-            iconKey: 'action.close',
+            iconKey: 'action.clear_filters',
             disabled: !(hostData?.filters?.length || hostData?.sorts?.length),
             index: 170,
           },
@@ -2803,7 +2803,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.fb_row_sql`,
                 label: gettext('Generate Row SQL (INSERT/UPDATE/UPSERT/IN)…'),
-                iconKey: 'action.sql_preview',
+                iconKey: 'action.generate_sql',
                 disabled: rows.length === 0,
                 index: 225,
                 callback: () => setFbRowSqlOpen(true),
@@ -2811,7 +2811,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.fb_blob_editor`,
                 label: gettext('Dedicated BLOB Editor…'),
-                iconKey: 'action.edit',
+                iconKey: 'action.blob_editor',
                 disabled: !activeColObj || !/BLOB/i.test(activeColObj.native_type || ''),
                 index: 228,
                 callback: () => setFbBlobModalState({column: activeColObj, rowIndex: activeRowIndex}),
@@ -2823,7 +2823,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.mysql_row_sql`,
                 label: gettext('Generate Row SQL (INSERT/ON DUPLICATE KEY/UPDATE/IN)…'),
-                iconKey: 'action.sql_preview',
+                iconKey: 'action.generate_sql',
                 disabled: rows.length === 0,
                 index: 225,
                 callback: () => setMysqlRowSqlOpen(true),
@@ -2831,7 +2831,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.mysql_spatial_editor`,
                 label: gettext('Spatial WKT / GeoJSON Inspector…'),
-                iconKey: 'action.edit',
+                iconKey: 'action.spatial_inspector',
                 disabled: !activeColObj || !isMySQLSpatialType(activeColObj.native_type || activeColObj.data_type || ''),
                 index: 228,
                 callback: () => setMysqlSpatialModalState({column: activeColObj, rowIndex: activeRowIndex}),
@@ -2843,7 +2843,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.pg_row_sql`,
                 label: gettext('Generate PostgreSQL Row SQL (ON CONFLICT / OVERRIDING SYSTEM VALUE)…'),
-                iconKey: 'action.sql_preview',
+                iconKey: 'action.generate_sql',
                 disabled: rows.length === 0,
                 index: 225,
                 callback: () => setPgRowSqlOpen(true),
@@ -2851,7 +2851,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.pg_cell_inspector`,
                 label: gettext('Inspect PostgreSQL Value, Encoding & TOAST Attributes…'),
-                iconKey: 'action.view',
+                iconKey: 'action.value_inspector',
                 disabled: !activeColObj || rows.length === 0,
                 index: 228,
                 callback: () => setPgCellInspectorState({column: activeColObj, rowIndex: activeRowIndex}),
@@ -2863,7 +2863,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.sq_row_sql`,
                 label: gettext('Generate SQLite Row SQL (ON CONFLICT / INSERT OR REPLACE)…'),
-                iconKey: 'action.sql_preview',
+                iconKey: 'action.generate_sql',
                 disabled: rows.length === 0,
                 index: 225,
                 callback: () => setSqRowSqlOpen(true),
@@ -2871,7 +2871,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.sq_cell_inspector`,
                 label: gettext('Inspect SQLite Dynamic Storage Class, Int64 & BLOB Bytes…'),
-                iconKey: 'action.view',
+                iconKey: 'action.value_inspector',
                 disabled: !activeColObj || rows.length === 0,
                 index: 228,
                 callback: () => setSqCellInspectorState({column: activeColObj, rowIndex: activeRowIndex}),
@@ -2883,7 +2883,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.du_row_sql`,
                 label: gettext('Generate Row SQL & COPY Snippet…'),
-                iconKey: 'action.sql_preview',
+                iconKey: 'action.generate_sql',
                 disabled: rows.length === 0,
                 index: 225,
                 callback: () => setDuRowSqlOpen(true),
@@ -2891,7 +2891,7 @@ export default function DataEditSurface({
               {
                 id: `${pfx}.mnu.du_cell_inspector`,
                 label: gettext('Inspect DuckDB Arrow Value, Nested Container & Input Envelope…'),
-                iconKey: 'action.view',
+                iconKey: 'action.value_inspector',
                 disabled: !activeColObj || rows.length === 0,
                 index: 228,
                 callback: () => setDuCellInspectorState({column: activeColObj, rowIndex: activeRowIndex}),
@@ -3024,7 +3024,7 @@ export default function DataEditSurface({
           {
             id: `${pfx}.mnu.v_metrics`,
             label: gettext('Metrics & Plan View'),
-            iconKey: 'action.statistics',
+            iconKey: 'action.metrics_plan',
             checked: surfaceView === SURFACE_VIEWS.METRICS,
             index: 20,
             callback: () => handlersRef.current.setSurfaceView(SURFACE_VIEWS.METRICS),
@@ -3170,7 +3170,7 @@ export default function DataEditSurface({
             id: `${pfx}.mnu.save_layout`,
             actionId: `file.save.${instId}`,
             label: gettext('Save Layout / Template…'),
-            iconKey: 'action.save',
+            iconKey: 'action.save_layout',
             index: 160,
           },
           {
@@ -3295,7 +3295,7 @@ export default function DataEditSurface({
         },
         {
           label: gettext('Hide Column'),
-          icon: 'action.close',
+          icon: 'action.hide_column',
           callback: () => {
             const currentVis =
               layout.gridVisibleCols || columns.map((c) => c.name);
@@ -3352,17 +3352,17 @@ export default function DataEditSurface({
         {type: 'separator'},
         {
           label: gettext('Column Display Settings…'),
-          icon: 'action.settings',
+          icon: 'action.column_settings',
           callback: () => setFormatFieldName(col.name),
         },
         {
           label: gettext('Display Format…'),
-          icon: 'action.settings',
+          icon: 'action.column_settings',
           callback: () => openRightDrawerWith({mode: 'column_format', column: col}),
         },
         {
           label: gettext('Column Profile / Distinct Values'),
-          icon: 'action.statistics',
+          icon: 'action.display_format',
           callback: async () => {
             const prof = await callHost('column_profile', {column: col.name});
             openRightDrawerWith({
@@ -3478,12 +3478,12 @@ export default function DataEditSurface({
       setContextMenuItems([
         ...(pair ? [{
           label: selectedPair ? gettext('Show Native Binary') : gettext('Display as UUID'),
-          icon: 'action.edit',
+          icon: 'action.font_alignment',
           callback: () => setColumnPref(col.name, {conversionPair: selectedPair ? undefined : pair.id}),
         }] : []),
         {
           label: gettext('Font & Alignment…'),
-          icon: 'action.edit',
+          icon: 'action.font_alignment',
           callback: () => setFormatFieldName(col.name),
         },
         ...(inferColumnMeta(col).clientType === 'text' ? [{
@@ -3523,12 +3523,12 @@ export default function DataEditSurface({
         },
         {
           label: gettext('Column Display Settings…'),
-          icon: 'action.settings',
+          icon: 'action.column_settings',
           callback: () => setFormatFieldName(col.name),
         },
         {
           label: gettext('Display Format…'),
-          icon: 'action.settings',
+          icon: 'action.column_settings',
           callback: () => openRightDrawerWith({mode: 'column_format', column: col}),
         },
       ]);

@@ -903,7 +903,7 @@ export default function Layout({groups, noContextGroups, getLayoutInstance, layo
         ret.push({
           id: 'attach-tool-as-tab',
           label: gettext('Attach as Tab'),
-          iconKey: 'action.attach',
+          iconKey: 'action.attach_tab',
           getMenuItems: ()=>layoutDockerObj.listPlacementTargets(panelId)
             .map((target)=>({
               id: `attach-tool-${target.id}`,

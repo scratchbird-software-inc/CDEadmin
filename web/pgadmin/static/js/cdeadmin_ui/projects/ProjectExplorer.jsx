@@ -2069,7 +2069,7 @@ export function ProjectExplorer({
         if (proj) {
           items.push({
             label: gettext('Set Parent Project…'),
-            icon: 'action.attach',
+            icon: 'action.set_parent',
             callback: () => {
               setReparentTarget(proj);
               setReparentValue(proj.parent_project_id || '');
@@ -2151,7 +2151,7 @@ export function ProjectExplorer({
           {selectedProject && client.updateProject && (
             <CompactToolbarIconButton
               label={gettext('Set parent')}
-              iconKey="action.attach"
+              iconKey="action.set_parent"
               onClick={beginReparent}
             />
           )}

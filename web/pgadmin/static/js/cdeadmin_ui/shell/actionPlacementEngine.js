@@ -265,7 +265,7 @@ export const CANONICAL_ACTION_CATALOG = Object.freeze([
   {id: 'shell.window.toggle_icon_bar', label: 'Toggle Tabbed-Notebook-Bar (3b)', icon: 'view.toolbar', scope: 'Global Window'},
   {id: 'shell.window.toggle_status_bar', label: 'Toggle Status Bar (3d)', icon: 'view.status', scope: 'Global Window'},
   {id: 'shell.window.detach_active', label: 'Float Active Application Window', icon: 'action.external', scope: 'Global Window'},
-  {id: 'project.settings.global', label: 'Open Preferences & Settings', icon: 'action.settings', scope: 'Global System'},
+  {id: 'project.settings.global', label: 'Open Preferences & Settings', icon: 'action.drawer_right', scope: 'Global System'},
   {id: 'project.session.lock', label: 'Lock Session Screen', icon: 'security.lock', scope: 'Global System'},
   {id: 'help.reference.sql', label: 'Multi-Engine SQL Reference', icon: 'help.docs', scope: 'Global Help'},
   {id: 'help.reference.engines', label: 'Database Engine Reference', icon: 'tool.data-explorer', scope: 'Global Help'},

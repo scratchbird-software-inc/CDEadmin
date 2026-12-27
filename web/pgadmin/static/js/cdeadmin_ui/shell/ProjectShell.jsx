@@ -3091,7 +3091,7 @@ export function ProjectShellProvider({
       {
         id: 'shell.window.rename_tab',
         label: gettext('Rename Active Tab…'),
-        iconKey: 'action.edit',
+        iconKey: 'action.rename_tab',
         index: 41,
         disabled: !focusedInstance,
         callback: () => requestTabRename(focusedInstance?.instanceId),

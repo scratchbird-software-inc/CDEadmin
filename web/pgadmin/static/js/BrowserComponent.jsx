@@ -2670,7 +2670,7 @@ export function buildSqlStudioShellConfig({
             id: builderAction,
             actionId: builderAction,
             label: gettext('Visual SQL Builder'),
-            iconKey: 'action.sql_preview',
+            iconKey: 'action.sql_builder',
             index: 20,
             callback: () => emitSqlAction('sql_builder'),
           },

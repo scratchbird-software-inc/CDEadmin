@@ -1313,6 +1313,174 @@ function DebugStackPanelIcon(props) {
   );
 }
 
+function ColumnSettingsIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 4h6v16H4zM14 4h6v6h-6z"/><path d="M14 15h6M14 19h6"/><circle cx="17" cy="15" r="1.4"/>
+    </svg>
+  );
+}
+
+function DisplayFormatIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 9l2.5-2.5V18"/><path d="M11.5 18h.01"/><rect x="15" y="6.5" width="5" height="11.5" rx="2.5"/>
+    </svg>
+  );
+}
+
+function BlobEditorIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M6 3h8l4 4v14H6z"/><path d="M9 12h1M9 16h1M13 12h1M13 16h1"/>
+    </svg>
+  );
+}
+
+function SpatialInspectorIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2"/><path d="M3 21h4M17 21h4"/>
+    </svg>
+  );
+}
+
+function FontAlignmentIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 14l3-8 3 8M5 11.5h4"/><path d="M13 6h7M13 10h5M4 18h16"/>
+    </svg>
+  );
+}
+
+function RenameTabIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 8h7l2 2h9v9H3z"/><path d="M8 17l1-3 6-6 2 2-6 6z" />
+    </svg>
+  );
+}
+
+function ValueInspectorIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 5h12v9H3zM3 9.5h12M8 5v9"/><circle cx="17" cy="16" r="3.2"/><path d="M19.4 18.4L22 21"/>
+    </svg>
+  );
+}
+
+function InterfaceDesignerIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3zM3 9h18M9 9v11"/><path d="M13 14l5 0M13 17h3"/>
+    </svg>
+  );
+}
+
+function AppearanceIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>
+    </svg>
+  );
+}
+
+function CustomizeBarIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 6h18v5H3z"/><path d="M5.5 8.5h.01M9 8.5h.01M12.5 8.5h.01"/><path d="M4 16h16M4 20h16"/><circle cx="14" cy="16" r="1.6" fill="currentColor"/><circle cx="8" cy="20" r="1.6" fill="currentColor"/>
+    </svg>
+  );
+}
+
+function DrawerRightIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3zM15 4v16"/><path d="M11 12H7M9 10l-2 2 2 2"/>
+    </svg>
+  );
+}
+
+function SetParentIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="8" y="3" width="8" height="5" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><path d="M12 8v4M6.5 16v-4h11v4"/>
+    </svg>
+  );
+}
+
+function AttachTabIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 8h6l2 2h10v9H3z"/><path d="M12 16h5M15 14l2 2-2 2"/>
+    </svg>
+  );
+}
+
+function ClearFiltersIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/><path d="M16.5 15.5l4 4M20.5 15.5l-4 4"/>
+    </svg>
+  );
+}
+
+function HideColumnIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M8 3h8v18H8z"/><path d="M3 3l18 18"/>
+    </svg>
+  );
+}
+
+function RemoveRowIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 6h18v6H3z"/><path d="M8 18h8"/>
+    </svg>
+  );
+}
+
+function SaveLayoutIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h12l4 4v12H3z"/><path d="M7 4v5h7M7 20v-6h8v6"/>
+    </svg>
+  );
+}
+
+function MetricsPlanIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="M13 7l3-3 3 3"/>
+    </svg>
+  );
+}
+
+function GenerateSqlIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M4 7l-2 5 2 5M10 7l2 5-2 5"/><path d="M17 4v4M15 6h4M19 14v4M17 16h4"/>
+    </svg>
+  );
+}
+
+function CopyTsvIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M8 8h13v13H8zM8 13h13M8 17h13M14 8v13"/><path d="M4 16V3h13"/>
+    </svg>
+  );
+}
+
+function StagedSqlIcon(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 4h18v16H3zM14 4v16"/><path d="M6 9l-1.5 2L6 13M10 9l1.5 2L10 13"/><path d="M16 8h3M16 12h3M16 16h3"/>
+    </svg>
+  );
+}
+
 function ResetLayoutIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -1701,6 +1869,27 @@ const ACTION_COMPONENTS = Object.freeze({
   open: EyeIcon,
   operation: SectionOperationsIcon,
   reset_layout: ResetLayoutIcon,
+  column_settings: ColumnSettingsIcon,
+  display_format: DisplayFormatIcon,
+  blob_editor: BlobEditorIcon,
+  spatial_inspector: SpatialInspectorIcon,
+  font_alignment: FontAlignmentIcon,
+  rename_tab: RenameTabIcon,
+  value_inspector: ValueInspectorIcon,
+  interface_designer: InterfaceDesignerIcon,
+  appearance: AppearanceIcon,
+  customize_bar: CustomizeBarIcon,
+  drawer_right: DrawerRightIcon,
+  set_parent: SetParentIcon,
+  attach_tab: AttachTabIcon,
+  clear_filters: ClearFiltersIcon,
+  hide_column: HideColumnIcon,
+  remove_row: RemoveRowIcon,
+  save_layout: SaveLayoutIcon,
+  metrics_plan: MetricsPlanIcon,
+  generate_sql: GenerateSqlIcon,
+  copy_tsv: CopyTsvIcon,
+  staged_sql: StagedSqlIcon,
   palette_color: ColorPaletteIcon,
   palette_entities: PaletteEntitiesIcon,
   palette_udt: PaletteUdtIcon,

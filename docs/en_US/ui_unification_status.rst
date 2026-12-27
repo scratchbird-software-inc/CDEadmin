@@ -2206,9 +2206,15 @@ Not done:
   ``progress_reports/icons-that-look-alike-2026-12-26.md``. What is left is shared on purpose (owner, 2026-12-26): SQLite
   setting names that differ by a word used once (``set_connection_limit_*``, ``set_connection_pragma_*``) and verb words that
   mean the same (``compact``, ``flush``, ``truncate``, ``vacuum``).
-- Interface actions outside the operation menus: about 130 share icon keys (``action.view`` by 14 places, ``action.settings``
-  by 11, ``action.edit`` by 10). Sharing is right when the action is the same everywhere (Help, Save) and wrong when two
-  different actions look alike; the different ones are to be drawn by hand.
+- Interface actions outside the operation menus: 23 actions that borrowed the generic settings, edit, view, close, save,
+  statistics, attach or SQL-preview icon now have their own (2026-12-26): column display settings, display format, BLOB
+  editor, spatial inspector, font and alignment, rename tab, value inspector (three engines), interface designer, appearance,
+  customize tabbed bar, right drawer, set parent project, attach as tab, clear filters, hide column, remove row, save layout,
+  metrics and plan (data and SQL surfaces), copy as TSV, inspect staged SQL, generate row SQL (five engines), and the Visual
+  SQL Builder entry now uses the existing ``sql_builder`` icon. Test: ``InterfaceActionIcons.spec.js``. Still shared on
+  purpose because the action is the same everywhere: Help, Save, Close, Refresh, Copy. Not yet reviewed: about 100 other uses
+  of the generic keys whose purpose a line search could not tell (listed by ``grep "icon(Key)?: 'action\."``); each needs its
+  context read before it is re-pointed.
 - The new icons are not yet checked in a browser at every size and in dark mode. A rendered mock showed the three-layer
   icons (subject, verb badge, qualifier) legible from about 32 px but cramped at 16 px; the menus use the larger size, but the
   16 px case needs a look once the browser is available.

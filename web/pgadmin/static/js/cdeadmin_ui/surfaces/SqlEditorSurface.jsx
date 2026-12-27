@@ -4270,7 +4270,7 @@ export default function SqlEditorSurface({
           id: SQL_SURFACE_VIEWS.METRICS_PLAN,
           label: gettext('Metrics & Plan'),
           tooltip: gettext('Inspect execution statistics and the available plan'),
-          icon: 'action.statistics',
+          icon: 'action.metrics_plan',
           checked: surfaceView === SQL_SURFACE_VIEWS.METRICS_PLAN,
         },
         {

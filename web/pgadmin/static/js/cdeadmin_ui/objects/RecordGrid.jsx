@@ -427,7 +427,7 @@ export default function RecordGrid({
           disabled={isReadOnlyGrid}
           onClick={() => remove(index)}
         >
-          <Icon iconKey="action.close" decorative />
+          <Icon iconKey="action.remove_row" decorative />
         </IconButton>
       )}
     </>

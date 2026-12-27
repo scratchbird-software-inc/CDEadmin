@@ -94,19 +94,19 @@ function ensureCoreModules() {
         )},
       {id: 'tools.interface-designer.open', label: 'Interface Designer…',
         description: 'Preferences > Interface designer: artwork, menus, commands, the tabbed bar and profiles.',
-        iconKey: 'action.settings', surfaces: ['tools', 'view'],
+        iconKey: 'action.interface_designer', surfaces: ['tools', 'view'],
         execute: (_args, context) => requiredCallback(
           'openInterfaceDesigner', context
         )()},
       {id: 'view.appearance.open', label: 'Appearance and Accessibility…',
         description: 'Preferences > Appearance and accessibility: fonts, colours, area sizes and presets.',
-        iconKey: 'action.settings', surfaces: ['view'],
+        iconKey: 'action.appearance', surfaces: ['view'],
         execute: (_args, context) => requiredCallback(
           'openAppearanceSettings', context
         )()},
       {id: 'view.command-bar.customize', label: 'Customize Tabbed Bar…',
         description: 'Preferences > Interface designer > Tabbed bar.',
-        iconKey: 'action.settings', surfaces: ['view'],
+        iconKey: 'action.customize_bar', surfaces: ['view'],
         execute: (_args, context) => requiredCallback(
           'openCommandBarCustomizer', context
         )()}],
