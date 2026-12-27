@@ -25,6 +25,7 @@ const PERIOD_WORDS = {last_week: 'Last week', last_month: 'Last month', yesterda
 
 export default function SchedulesTab({client, templates}) {
   const [data, setData] = useState(null);
+  const [chosen, setChosen] = useState(null);
   const [delivery, setDelivery] = useState(null);
   const [message, setMessage] = useState(null);
   const [name, setName] = useState('');
@@ -68,9 +69,15 @@ export default function SchedulesTab({client, templates}) {
   });
 
   if (!data) return <Box sx={{padding: 2}}>{message ? <div role="alert">{message}</div> : 'Loading…'}</Box>;
+  const picked = data?.items?.find((s) => s.id === chosen && s.owner_id === data.you);
+  const scheduleCommands = picked ? {
+    'schedule.run': () => guard(() => client.runSchedule(picked.id)),
+    'schedule.pause': () => guard(() => client.updateSchedule(picked.id, picked.revision, {enabled: !picked.enabled})),
+    'schedule.delete': () => guard(async () => { await client.removeSchedule(picked.id, picked.revision); setChosen(null); }),
+  } : {};
   return (
     <Box sx={{padding: 2}} data-testid="schedules-tab">
-      <CommandBinder commands={{'schedule.create': name.trim() && templateId ? create : null}} />
+      <CommandBinder commands={{'schedule.create': name.trim() && templateId ? create : null, ...scheduleCommands}} />
       <Stack sx={{gap: 1.5}}>
         <p style={{margin: 0}}>A schedule makes a draft on a timetable, as you, with what you can read then. It never sends by itself. {data.options.send_after_signoff.available ? '' : data.options.send_after_signoff.reason}</p>
         {message ? <div role="alert">{message}</div> : null}
@@ -103,7 +110,7 @@ export default function SchedulesTab({client, templates}) {
             <thead><tr>{['Name', 'Trigger', 'Next run', 'Last run', 'Result'].map((h) => <th key={h} scope="col" style={{textAlign: 'left'}}>{h}</th>)}<th scope="col" /></tr></thead>
             <tbody>
               {data.items.map((s) => (
-                <tr key={s.id}>
+                <tr key={s.id} aria-selected={chosen === s.id} onClick={() => setChosen(s.id)} style={chosen === s.id ? {outline: '2px solid #1d4ed8'} : undefined}>
                   <td>{s.name}{s.enabled ? '' : ' (off)'}</td>
                   <td>{s.kind === 'schedule' ? `Cron ${s.definition.cron} (${s.definition.time_zone})` : `Event ${s.definition.event}`}</td>
                   <td>{s.next_run_at || ''}</td><td>{s.last_run_at || ''}</td><td>{s.last_outcome || ''}</td>

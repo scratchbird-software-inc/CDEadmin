@@ -272,6 +272,21 @@ describe('SchedulesTab', () => {
     await waitFor(() => expect(client.removeSchedule).toHaveBeenCalledWith('s1', 2));
   });
 
+  it('enables Run now, Pause and Delete on the icon bar once a schedule row is chosen', async () => {
+    const client = base();
+    render(<Sched client={client} templates={[{id: 't1', name: 'Estate'}]} />);
+    const table = await screen.findByRole('table', {name: 'Schedules'});
+    expect(reportCommands.has('schedule.run')).toBe(false);
+    fireEvent.click(within(table).getByText('Monday'));
+    expect(reportCommands.has('schedule.run')).toBe(true);
+    await act(async () => { reportCommands.run('schedule.pause'); });
+    await waitFor(() => expect(client.updateSchedule).toHaveBeenCalledWith('s1', 2, {enabled: false}));
+    await act(async () => { reportCommands.run('schedule.run'); });
+    await waitFor(() => expect(client.runSchedule).toHaveBeenCalledWith('s1'));
+    await act(async () => { reportCommands.run('schedule.delete'); });
+    await waitFor(() => expect(client.removeSchedule).toHaveBeenCalledWith('s1', 2));
+  });
+
   it('creates a schedule with the relative period and saves and deletes a group', async () => {
     const client = base();
     render(<Sched client={client} templates={[{id: 't1', name: 'Estate'}]} />);

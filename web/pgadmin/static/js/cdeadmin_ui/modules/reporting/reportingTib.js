@@ -89,16 +89,16 @@ export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
   // Send tab
   const sendPreview = cmd('send.preview', 'tib.send_preview', gettext('Send preview'), 'report.sendPreview', gettext('Show exactly what will be sent, and to whom; nothing is sent'), WAITS.openReport);
   const send = cmd('send.send', 'tib.send_report', gettext('Send'), 'report.send', gettext('Send the report as reviewed in the preview'), gettext('Review the send first with Send preview'));
-  const saveFolder = wait('send.folder', 'tib.save_to_folder', gettext('Save to folder'), WAITS.folder);
-  const recipients = wait('send.recipients', 'tib.recipients', gettext('Recipients'), WAITS.recipients);
-  const sensitive = wait('send.sensitive', 'tib.sensitive_flag', gettext('Sensitive'), gettext('Sensitive parts are listed in the send section of the report'));
+  const saveFolder = cmd('send.folder', 'tib.save_to_folder', gettext('Save to folder'), 'report.send.folder', gettext('Choose a folder as the way to send'), WAITS.openReport);
+  const recipients = cmd('send.recipients', 'tib.recipients', gettext('Recipients'), 'report.send.recipients', gettext('Choose e-mail and name the recipients'), WAITS.openReport);
+  const sensitive = cmd('send.sensitive', 'tib.sensitive_flag', gettext('Sensitive'), 'report.send.sensitive', gettext('Include or leave out the sensitive parts'), WAITS.openReport);
   const formats = wait('send.formats', 'tib.export_data', gettext('Formats'), gettext('Choose the formats in the send section of the report'));
 
   // Schedule tab
   const newSchedule = cmd('sch.new', 'tib.new_schedule', gettext('New schedule'), 'schedule.create', gettext('Create the schedule described in the form'), gettext('Name the schedule and choose a template in the form first'));
-  const runNow = wait('sch.run', 'tib.operation_start', gettext('Run now'), WAITS.schedule);
-  const pause = wait('sch.pause', 'tib.pause_schedule', gettext('Pause'), WAITS.schedule);
-  const del = wait('sch.delete', 'tib.record_delete', gettext('Delete'), WAITS.schedule);
+  const runNow = cmd('sch.run', 'tib.operation_start', gettext('Run now'), 'schedule.run', gettext('Run the chosen schedule now'), WAITS.schedule);
+  const pause = cmd('sch.pause', 'tib.pause_schedule', gettext('Pause'), 'schedule.pause', gettext('Turn the chosen schedule off or on'), WAITS.schedule);
+  const del = cmd('sch.delete', 'tib.record_delete', gettext('Delete'), 'schedule.delete', gettext('Delete the chosen schedule'), WAITS.schedule);
   const testRun = wait('sch.test', 'tib.check_template', gettext('Test run'), WAITS.schedule);
   const nextRuns = wait('sch.next', 'tib.next_runs', gettext('Next runs'), WAITS.schedule);
   const history = wait('sch.history', 'tib.history', gettext('History'), WAITS.schedule);

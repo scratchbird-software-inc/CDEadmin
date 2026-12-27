@@ -74,7 +74,10 @@ export default function SendPanel({client, report}) {
   const channelState = options[channel];
   return (
     <Box component="section" aria-label="Send" sx={{borderTop: '1px solid #9ca3af', paddingTop: 1}}>
-      <CommandBinder commands={{'report.sendPreview': busy ? null : doReview, 'report.send': review && !busy ? doSend : null}} />
+      <CommandBinder commands={{'report.sendPreview': busy ? null : doReview, 'report.send': review && !busy ? doSend : null,
+        'report.send.folder': () => { setChannel('folder'); setReview(null); },
+        'report.send.recipients': () => { setChannel('email'); setReview(null); },
+        'report.send.sensitive': () => { setIncludeSensitive((v) => !v); setReview(null); }}} />
       <Stack sx={{gap: 1}}>
         <strong>Send</strong>
         <div>A report is sent only when you choose to. {report.status === 'APPROVED' || report.status === 'DRAFT' ? '' : 'Mark it as a draft first (or approve it) to send it.'}</div>
