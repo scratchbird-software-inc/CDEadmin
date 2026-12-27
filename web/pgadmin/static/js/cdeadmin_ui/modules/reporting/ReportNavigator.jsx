@@ -69,7 +69,7 @@ export default function ReportNavigator({client}) {
   const picked = (item) => (kind === 'template' ? selection.templateId === item.id : kind === 'report' ? selection.reportId === item.id : false);
 
   return (
-    <Box role="tree" aria-label={gettext('Report Library')} data-testid="report-navigator" sx={{width: '100%', minWidth: 0, overflowX: 'hidden'}}>
+    <Box role="tree" aria-label={gettext('Report Library')} data-testid="report-navigator" sx={{width: '100%', minWidth: 0, overflowX: 'hidden', contain: 'inline-size'}}>
       <Box sx={{padding: '6px 8px', '& > *, & input': {width: '100%', minWidth: 0, boxSizing: 'border-box'}}}>
         <TextField label={gettext('Find by name')} value={search} onChange={(event) => setSearch(event.target.value)} />
       </Box>
