@@ -1082,6 +1082,7 @@ class ShellAuthorityStore:
             {'id': 'report.signoff', 'category': 'Reporting', 'label': 'Sign Off Reports'},
             {'id': 'report.recipients.approve', 'category': 'Reporting', 'label': 'Approve Report Recipient Domains'},
             {'id': 'hr.control.acknowledge', 'category': 'Health Reporter', 'label': 'Acknowledge Problems & Comment'},
+            {'id': 'hr.control.switches', 'category': 'Health Reporter', 'label': 'Switch Checks, Notices and Flap Detection'},
             {'id': 'hr.control.downtime', 'category': 'Health Reporter', 'label': 'Schedule Downtime'},
             {'id': 'hr.control.check_now', 'category': 'Health Reporter', 'label': 'Force a Check'},
             {'id': 'hr.config.edit', 'category': 'Health Reporter', 'label': 'Edit Monitoring Configuration'},

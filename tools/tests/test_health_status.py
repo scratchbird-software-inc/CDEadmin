@@ -428,3 +428,48 @@ def test_engine_settings_show_every_option_and_change_only_those_the_engine_read
     assert {i['name']: i for i in client.get('/cdeadmin/health/config/options').get_json()['data']['items']}['interval_length']['value'] is None
     flask_security.current_user.has_permission = lambda p: False
     assert put('interval_length', '30').status_code == 403
+
+
+def test_switches_turn_checks_and_notices_off_for_one_object_or_all(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.engine import Engine
+    from pgadmin.cdeadmin.health_reporter.runner import PluginRunner
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: True
+    store = HealthStore()
+    defs = nagios_parse.parse_objects(NOTIFY_OBJECTS.replace('define host {', 'define host {\n  contact_groups ops'), 'x.cfg').definitions
+    store.replace_configuration(defs, [], 'test', time.time())
+    config = model.build(nagios_resolve.resolve(defs), {})
+    store.close()
+
+    post = lambda **body: client.post('/cdeadmin/health/control/switch', json=body)  # noqa: E731
+    assert post(key='host:db', name='active_checks', value=False).status_code == 200
+    assert post(key='host:nope', name='active_checks', value=False).status_code == 404
+    assert post(key='host:db', name='speed', value=False).status_code == 400
+    assert post(key='*', name='notifications', value=False).status_code == 200
+    held = client.get('/cdeadmin/health/control/switches').get_json()['data']
+    assert held['global'] == {'notifications': False} and held['differs'] == [{'key': 'host:db', 'switches': {'active_checks': False}}]
+    assert client.get('/cdeadmin/health/status').get_json()['data']['hosts'][0]['switches'] is not None
+
+    store = HealthStore()
+    engine = Engine(config, store, PluginRunner(enabled=False, folders=()), clock=lambda: 9000.0)
+    engine.tick()
+    db = engine.config.checks['host:db']
+    assert engine.on(db, 'active_checks') is False and engine.on(config.checks['host:gw'], 'active_checks') is True
+    assert engine.states['host:db'].note == 'checks off' and engine.states['host:db'].state == 'UNREACHABLE'
+    assert engine.on(config.checks['host:gw'], 'notifications') is False            # off everywhere beats the object
+    down = st.CheckState(state='DOWN', state_type='HARD', last_change=8990.0)
+    engine._notify([{'key': 'host:gw', 'state': down, 'events': [st.Event('hard', 'x')], 'result': object(), 'now': 9000.0}], 9000.0)
+    assert {r['outcome'] for r in store.notifications()} == {'suppressed'} and 'switched off' in store.notifications()[0]['reason']
+    # taking the override away returns to the configured setting
+    assert post(key='*', name='notifications', value=None).status_code == 200
+    engine.tick()
+    assert engine.on(config.checks['host:gw'], 'notifications') is True
+    engine.close()
+    store.close()
+    flask_security.current_user.has_permission = lambda p: p != 'hr.control.switches'
+    assert post(key='*', name='notifications', value=False).status_code == 403

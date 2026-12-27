@@ -29,6 +29,7 @@ from .store import HealthStore
 
 IMPORT = 'hr.config.import'
 EDIT = 'hr.config.edit'
+SWITCHES = 'hr.control.switches'
 ACKNOWLEDGE, DOWNTIME, CHECK_NOW = 'hr.control.acknowledge', 'hr.control.downtime', 'hr.control.check_now'
 MAX_FINDINGS = 500
 
@@ -36,7 +37,7 @@ MAX_FINDINGS = 500
 def control_state(store, now=None):
     """What has been done about problems: acknowledgements, comments and downtime (HR-NAG-CTL)."""
     now = time.time() if now is None else now
-    return {'acks': store.acknowledgements(), 'comment_counts': store.comment_counts(), 'downtimes': store.downtimes(now), 'all_downtimes': store.downtimes()}
+    return {'acks': store.acknowledgements(), 'comment_counts': store.comment_counts(), 'downtimes': store.downtimes(now), 'all_downtimes': store.downtimes(), 'switches': store.switches()}
 
 
 def load(store):
@@ -220,6 +221,37 @@ def init_app(app) -> None:
                 return bad('Downtime is limited to one year.')
             return jsonify(success=1, data={'id': store.add_downtime(check.key, start, end, who(), str(data.get('comment') or ''), data.get('children') is True and check.kind == 'host', now)})
         return with_store(work)
+
+    SWITCH_NAMES = ('active_checks', 'notifications', 'flap_detection')
+
+    @api.route(base + '/control/switch', methods=['POST'])
+    @pga_login_required
+    def switch():
+        """Switch active checks, notifications or flap detection on or off for one object, or for all (key ``*``); ``value`` null returns to the configured setting (HR-NAG-CTL-04, HR-D30)."""
+        if not allowed(SWITCHES):
+            return refuse(SWITCHES)
+        data = request.get_json(silent=True) or {}
+        key, name, value = str(data.get('key') or ''), str(data.get('name') or ''), data.get('value')
+        if name not in SWITCH_NAMES or value not in (True, False, None):
+            return bad('Choose a switch and on, off or the configured setting.')
+
+        def work(store):
+            if key != '*' and known(store, key)[0] is None:
+                return bad('There is no host or service %s.' % key, 'not_found', 404)
+            store.set_switch(key, name, value, who(), time.time())
+            return jsonify(success=1, data={'restart_needed': False})
+        return with_store(work)
+
+    @api.route(base + '/control/switches', methods=['GET'])
+    @pga_login_required
+    def switches():
+        """The global switches and every object whose switch differs from the global one (HR-D30 "Differs from global")."""
+        def work(store):
+            held = store.switches()
+            config, _saved, _resolved, _has = load(store)
+            differs = [{'key': key, 'switches': values} for key, values in sorted(held.items()) if key != '*' and key in config.checks]
+            return {'global': held.get('*', {}), 'differs': differs, 'can_switch': allowed(SWITCHES)}
+        return jsonify(success=1, data=with_store(work))
 
     @api.route(base + '/control/check', methods=['POST'])
     @pga_login_required

@@ -22,7 +22,7 @@ ORDER = {'DOWN': 0, 'CRITICAL': 0, 'UNREACHABLE': 1, 'UNKNOWN': 2, 'WARNING': 3,
 HOST_STATES, SERVICE_STATES = ('UP', 'DOWN', 'UNREACHABLE'), ('OK', 'WARNING', 'CRITICAL', 'UNKNOWN')
 
 
-def _row(check, state, now):
+def _row(check, state, now, switches=None):
     name = state.state if state and state.state else 'PENDING'
     return {
         'key': check.key, 'kind': check.kind, 'host': check.host, 'description': check.description or check.host,
@@ -32,7 +32,7 @@ def _row(check, state, now):
         'last_check': state.last_check if state else None, 'last_change': state.last_change if state else None,
         'duration': None if not (state and state.last_change) else max(0, int(now - state.last_change)),
         'stale': bool(state and state.note == 'stale'), 'checks_off': bool(state and state.note == 'checks off'),
-        'problem': name in (BAD_HOST if check.kind == 'host' else BAD_SERVICE), 'parents': list(check.parents),
+        'problem': name in (BAD_HOST if check.kind == 'host' else BAD_SERVICE), 'parents': list(check.parents), 'switches': dict((switches or {}).get(check.key, {})),
     }
 
 
@@ -101,7 +101,7 @@ def build(config, saved, resolved=None, now=None, control=None):
     """The whole Status answer: tactical totals, host and service rows, groups and outages."""
     now = time.time() if now is None else now
     control = control or {}
-    rows = [_row(check, saved.get(key), now) for key, check in config.checks.items()]
+    rows = [_row(check, saved.get(key), now, (control or {}).get('switches')) for key, check in config.checks.items()]
     host_state = {row['host']: row['state'] for row in rows if row['kind'] == 'host'}
     parents_of = {row['host']: row['parents'] for row in rows if row['kind'] == 'host'}
     counts, due = control.get('comment_counts', {}), control.get('downtimes', [])
@@ -148,7 +148,7 @@ def detail(config, saved, store, key, now=None, control=None):
     if check is None:
         return None
     now = time.time() if now is None else now
-    row = _row(check, saved.get(key), now)
+    row = _row(check, saved.get(key), now, (control or {}).get('switches'))
     control = control or {}
     row['acknowledged'] = acknowledged(control.get('acks', {}).get(key), row['state'], row['state'])
     command_line, defined = config.commands.get(check.command, ('', ''))

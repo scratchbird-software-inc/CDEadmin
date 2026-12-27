@@ -28,6 +28,7 @@ import HandlePanel from './HandlePanel';
 import ConfigurePanel from './ConfigurePanel';
 import NotificationsPanel from './NotificationsPanel';
 import SettingsPanel from './SettingsPanel';
+import ControlPanel from './ControlPanel';
 
 const WORDS = {UP: gettext('Up'), DOWN: gettext('Down'), UNREACHABLE: gettext('Unreachable'), OK: gettext('OK'), WARNING: gettext('Warning'), CRITICAL: gettext('Critical'),
   UNKNOWN: gettext('Unknown'), PENDING: gettext('Not yet checked')};
@@ -85,7 +86,7 @@ function ObjectTable({rows, selectedKey, onPick, withHost}) {
       <tbody>
         {rows.map((row) => (
           <tr key={row.key} aria-selected={selectedKey === row.key} style={selectedKey === row.key ? {outline: '2px solid'} : undefined}>
-            <td><StateBadge state={row.state} type={row.state_type} />{row.flapping ? ` ${gettext('flapping')}` : ''}{row.stale ? ` ${gettext('stale')}` : ''}{row.acknowledged ? ` ${gettext('acknowledged')}` : ''}{row.in_downtime ? ` ${gettext('in downtime')}` : ''}{row.comments ? ` (${row.comments} ${gettext('comments')})` : ''}</td>
+            <td><StateBadge state={row.state} type={row.state_type} />{row.flapping ? ` ${gettext('flapping')}` : ''}{row.stale ? ` ${gettext('stale')}` : ''}{row.acknowledged ? ` ${gettext('acknowledged')}` : ''}{row.switches && Object.keys(row.switches).length ? ` ${gettext('has own switches')}` : ''}{row.in_downtime ? ` ${gettext('in downtime')}` : ''}{row.comments ? ` (${row.comments} ${gettext('comments')})` : ''}</td>
             <td>{row.host}</td><td>{row.kind === 'service' ? row.description : ''}</td><td>{since(row.duration)}</td>
             <td>{row.attempt}/{row.max_attempts}</td><td>{row.note && !row.output ? row.note : row.output}</td>
             <td><Button aria-label={`${gettext('Show')} ${row.key}`} onClick={() => onPick(row.key)}>{gettext('Show')}</Button></td>
@@ -215,6 +216,7 @@ export default function HealthReporterSurface({client}) {
   const body = () => {
     if (view === 'home') return <HealthReporterHome />;
     if (view === 'import') return <ImportPanel client={health} />;
+    if (view === 'control') return <ControlPanel client={health} />;
     if (view === 'settings') return <SettingsPanel client={health} />;
     if (view === 'notifications') return <NotificationsPanel client={health} changes={selection.changes} />;
     if (view === 'configure') return <ConfigurePanel client={health} selection={selection} />;

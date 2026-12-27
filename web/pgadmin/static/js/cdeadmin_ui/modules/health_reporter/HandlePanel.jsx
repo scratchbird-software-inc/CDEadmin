@@ -19,6 +19,7 @@ import {Checkbox} from '../../primitives/Choice';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {healthError} from './healthClient';
+import {SWITCHES} from './switchNames';
 
 const local = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
@@ -64,6 +65,16 @@ export default function HandlePanel({client, row, action, onDone, onPick}) {
           <Button onClick={() => guard(() => client.checkNow([row.key]))}>{gettext('Check now')}</Button>
         </Box>
         {form}
+        <Box role="group" aria-label={gettext('Switches')} sx={{display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center'}}>
+          {SWITCHES().map(([name, text]) => {
+            const mine = (row.switches || {})[name];
+            const shown = mine === undefined ? gettext('as configured') : mine ? gettext('on') : gettext('off');
+            return (<span key={name}>{text}: {shown}{' '}
+              <Button aria-label={`${text} ${gettext('on')}`} onClick={() => guard(() => client.setSwitch(row.key, name, true))}>{gettext('On')}</Button>
+              <Button aria-label={`${text} ${gettext('off')}`} onClick={() => guard(() => client.setSwitch(row.key, name, false))}>{gettext('Off')}</Button>
+              {mine !== undefined ? <Button aria-label={`${text} ${gettext('as configured')}`} onClick={() => guard(() => client.setSwitch(row.key, name, null))}>{gettext('As configured')}</Button> : null}</span>);
+          })}
+        </Box>
         {message ? <div role="alert">{message}</div> : null}
       </Stack></Box>
   );

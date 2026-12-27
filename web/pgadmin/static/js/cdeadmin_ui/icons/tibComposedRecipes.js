@@ -996,5 +996,6 @@ export const TIB_COMPOSED_RECIPES = Object.freeze([
   ['Service', 'gear', 'plus'],
   ['Template', 'doc', 'copy', 'TPL'],
   ['Notification log', 'doc', 'bell', 'LOG'],
-  ['Engine settings', 'gear', 'm:server']
+  ['Engine settings', 'gear', 'm:server'],
+  ['Control panel', 'gear', 'check']
 ]);

@@ -57,6 +57,10 @@ export class HealthClient {
 
   resetOption(name) { return this._data(this.api.delete(`${BASE}/config/option`, {data: {name}})); }
 
+  setSwitch(key, name, value) { return this._data(this.api.post(`${BASE}/control/switch`, {key, name, value})); }
+
+  switches() { return this._data(this.api.get(`${BASE}/control/switches`)); }
+
   configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
 
   configObjects(type, templates = false) { return this._data(this.api.get(`${BASE}/config/objects`, {params: {type, templates: templates ? 1 : 0}})); }

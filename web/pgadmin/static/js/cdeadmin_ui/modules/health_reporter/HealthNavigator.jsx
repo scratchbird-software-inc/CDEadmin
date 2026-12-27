@@ -31,7 +31,7 @@ export default function HealthNavigator({client}) {
   const problems = t ? t.unhandled_hosts + t.unhandled_services : null;
   const rows = [
     ['tactical', gettext('Tactical overview'), null], ['problems', gettext('Problems'), problems], ['hosts', gettext('Hosts'), data ? data.hosts.length : null],
-    ['services', gettext('Services'), data ? data.services.length : null], ['groups', gettext('Groups'), data ? data.groups.length : null], ['outages', gettext('Outages'), data ? data.outages.length : null], ['notifications', gettext('Notifications'), null], ['configure', gettext('Configure'), null], ['settings', gettext('Engine settings'), null], ['import', gettext('Import and export'), null],
+    ['services', gettext('Services'), data ? data.services.length : null], ['groups', gettext('Groups'), data ? data.groups.length : null], ['outages', gettext('Outages'), data ? data.outages.length : null], ['notifications', gettext('Notifications'), null], ['configure', gettext('Configure'), null], ['control', gettext('Control panel'), null], ['settings', gettext('Engine settings'), null], ['import', gettext('Import and export'), null],
   ];
   return (
     <Box role="tree" aria-label={gettext('Monitor Navigator')} data-testid="health-navigator" sx={{width: '100%', minWidth: 0, overflowX: 'hidden', contain: 'inline-size'}}>

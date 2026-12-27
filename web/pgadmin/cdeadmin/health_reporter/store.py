@@ -27,7 +27,7 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 from .nagios_parse import Definition, MainConfig
 from .state import CheckState
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 RETENTION_DAYS = {'full': 14, 'hour': 90, 'day': 730}
 SPANS = {'hour': 3600, 'day': 86400}
 
@@ -58,6 +58,8 @@ TABLES = (
     ('health_force', 'CREATE TABLE health_force (object_key VARCHAR(400) NOT NULL PRIMARY KEY, requested_by VARCHAR(200) NOT NULL, requested_at DOUBLE PRECISION NOT NULL)'),
     ('health_notification', 'CREATE TABLE health_notification (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, happened_at DOUBLE PRECISION NOT NULL, '
                             'kind VARCHAR(20) NOT NULL, state_name VARCHAR(20), contact VARCHAR(200), outcome VARCHAR(20) NOT NULL, reason VARCHAR(400), delivery VARCHAR(200))'),
+    ('health_switch', 'CREATE TABLE health_switch (object_key VARCHAR(400) NOT NULL, switch_name VARCHAR(40) NOT NULL, switch_on SMALLINT NOT NULL, set_by VARCHAR(200) NOT NULL, '
+                      'set_at DOUBLE PRECISION NOT NULL, PRIMARY KEY (object_key, switch_name))'),
     ('health_rollup', 'CREATE TABLE health_rollup (object_key VARCHAR(400) NOT NULL, metric VARCHAR(220) NOT NULL, '
                       'bucket_span VARCHAR(4) NOT NULL, bucket_start BIGINT NOT NULL, n_count INTEGER NOT NULL, '
                       'total_value DOUBLE PRECISION NOT NULL, low_value DOUBLE PRECISION NOT NULL, high_value DOUBLE PRECISION NOT NULL, '
@@ -326,6 +328,22 @@ class HealthStore:
         sql = 'SELECT FIRST %d * FROM health_notification ' % int(limit) + ('WHERE object_key = ? ' if key else '') + 'ORDER BY happened_at DESC, id DESC'
         return [{'id': r['id'], 'key': r['object_key'], 'at': r['happened_at'], 'kind': r['kind'], 'state': r['state_name'], 'contact': r['contact'], 'outcome': r['outcome'],
                  'reason': r['reason'] or '', 'delivery': r['delivery'] or ''} for r in self._rows(sql, (key,) if key else ())]
+
+    def set_switch(self, key, name, value, author, now):
+        """Switch a feature on or off for one object, or for all (``key`` is ``*``). ``None`` takes the override away. State, not configuration (HR-D30): kept over a restart, never exported."""
+        def work(conn):
+            conn.execute('DELETE FROM health_switch WHERE object_key = ? AND switch_name = ?', (key, name))
+            if value is not None:
+                conn.execute('INSERT INTO health_switch (object_key, switch_name, switch_on, set_by, set_at) VALUES (?, ?, ?, ?, ?)', (key, name, 1 if value else 0, author[:200], now))
+            self._event(conn, key if key != '*' else 'engine', 'switch', '%s %s by %s' % (name, 'default' if value is None else ('on' if value else 'off'), author), now)
+        self._run(work)
+
+    def switches(self):
+        """``{object key or '*': {switch name: bool}}``."""
+        out = {}
+        for r in self._rows('SELECT * FROM health_switch'):
+            out.setdefault(r['object_key'], {})[r['switch_name']] = bool(r['switch_on'])
+        return out
 
     def request_checks(self, keys, author, now):
         def work(conn):
