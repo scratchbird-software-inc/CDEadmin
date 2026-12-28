@@ -18,6 +18,7 @@ A fault writing the feed never stops the work that was being done.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from typing import Any
 
@@ -110,3 +111,40 @@ def sync_flow(app, owner: int, flow: Any, result: Any = None, removed: bool = Fa
                 feed.clear(owner, behind, _one_line(f'Capture flow {name} has caught up with its log'))
     except Exception:  # noqa: BLE001
         LOG.debug('The attention feed could not be written for a capture flow', exc_info=True)
+
+
+def _tag(text: str) -> str:
+    return hashlib.sha1(str(text).encode('utf-8')).hexdigest()[:10]
+
+
+def sync_replication(app, owner: int, server_key: str, label: str, summary: Any, lag_seconds: float) -> None:
+    """Raise or clear the items of one observed server from what the observation shows now: a link that is unhealthy, a link whose lag (in seconds) is above the user's limit for this server, and
+    slots nobody reads. ``lag_seconds`` is that limit (60 until the user sets it on the Replication page)."""
+    try:
+        feed = _feed(app)
+        if feed is None:
+            return
+        base = f'dd.repl:{_tag(server_key)}'
+        subject = {'kind': 'dd.replication', 'id': server_key}
+        action = {'open': 'data_developer', 'panel': 'replication', 'id': server_key}
+        links = {l['id']: l for l in summary.get('links', [])}
+        lagging = {s['link']: s['value'] for s in summary.get('lag', []) if s.get('unit') == 'seconds' and s['value'] > lag_seconds}
+        known = set(links) | {s['link'] for s in summary.get('lag', [])}
+        for link in sorted(known):
+            name = links.get(link, {}).get('name') or str(link)
+            down, late = f'{base}:down:{_tag(link)}', f'{base}:lag:{_tag(link)}'
+            if links.get(link, {}).get('health') == 'unhealthy':
+                _post(feed, owner, down, 'critical', f'Replication link {name} on {label} is unhealthy ({links[link].get("state") or "no state"}).', subject, action)
+            else:
+                feed.clear(owner, down, _one_line(f'Replication link {name} on {label} is healthy again'))
+            if link in lagging:
+                _post(feed, owner, late, 'warning', f'Replication lag on {name} ({label}) is {lagging[link]:.0f} seconds, above your limit of {lag_seconds:.0f}.', subject, action)
+            else:
+                feed.clear(owner, late, _one_line(f'Replication lag on {name} ({label}) is back within {lag_seconds:.0f} seconds'))
+        idle = f'{base}:slots'
+        if summary.get('idle_slots', 0) > 0:
+            _post(feed, owner, idle, 'warning', f'{summary["idle_slots"]} replication slot(s) on {label} are not being read and hold changes on the server.', subject, action)
+        else:
+            feed.clear(owner, idle, _one_line(f'The replication slots on {label} are being read'))
+    except Exception:  # noqa: BLE001
+        LOG.debug('The attention feed could not be written for a replication observation', exc_info=True)

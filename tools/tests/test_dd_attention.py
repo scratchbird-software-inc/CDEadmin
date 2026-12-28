@@ -114,3 +114,36 @@ def test_a_pass_tells_the_feed_what_is_true_of_the_flow_afterwards(app, monkeypa
     with pytest.raises(RuntimeError):
         cdc_routes.capture_pass(app, 7, store, state['flow'])
     assert 'dd.flow:f1:stopped' in open_items(app)
+
+
+def observed(health='healthy', lag=5.0, idle=0):
+    return {'links': [{'id': 'l1', 'name': 'to-replica', 'state': 'running', 'health': health, 'errors': 0}], 'lag': [{'link': 'l1', 'unit': 'seconds', 'value': lag}], 'idle_slots': idle}
+
+
+def test_replication_lag_above_the_users_limit_a_down_link_and_idle_slots_are_raised_and_cleared(app):
+    da.sync_replication(app, 7, '1:', 'orders', observed(lag=90), 60.0)
+    got = open_items(app)
+    assert len(got) == 1 and 'is 90 seconds, above your limit of 60' in next(iter(got.values()))['message']
+    da.sync_replication(app, 7, '1:', 'orders', observed(lag=90), 120.0)                                      # the user raised the limit: the same lag is within it
+    assert open_items(app) == {}
+    da.sync_replication(app, 7, '1:', 'orders', observed(health='unhealthy', lag=1, idle=2), 60.0)
+    severities = sorted(i['severity'] for i in open_items(app).values())
+    assert severities == ['critical', 'warning']
+    da.sync_replication(app, 7, '1:', 'orders', observed(), 60.0)
+    assert open_items(app) == {}
+    da.sync_replication(app, 7, '2:', 'other', observed(lag=70), 60.0)
+    da.sync_replication(app, 8, '2:', 'other', observed(lag=70), 60.0)
+    assert len(open_items(app, 7)) == 1 and len(open_items(app, 8)) == 1                                       # each user's own feed
+
+
+def test_an_observation_tells_the_feed_with_the_limit_stored_for_that_user_and_server(app, monkeypatch):
+    from pgadmin.cdeadmin.data_developer import repl_routes
+    kept = {}
+    store = SimpleNamespace(lag_seconds=lambda o, k, d: kept.get(k, d), set_lag_seconds=lambda o, k, v: kept.__setitem__(k, v), last=lambda o, k: None, record=lambda *a: None)
+    import pgadmin.cdeadmin.data_developer.routes as routes
+    monkeypatch.setattr(routes, '_discover', lambda app_, owner, side, what: {'engine': 'postgresql', 'participants': [{'id': 'this'}], 'links': [{'id': 'l1', 'name': 'r', 'nativeState': 'streaming', 'health': {'overall': 'healthy'}}],
+                                                                              'lagSamples': [{'linkId': 'l1', 'unit': 'seconds', 'value': 75}]})
+    repl_routes.observe_side(app, 7, {'sid': 3, 'label': 'orders'}, store)
+    assert 'above your limit of 60' in next(iter(open_items(app).values()))['message']
+    repl_routes.observe_side(app, 7, {'sid': 3, 'label': 'orders'}, store, 100)                                 # the limit is the user's, set per server
+    assert open_items(app) == {}
