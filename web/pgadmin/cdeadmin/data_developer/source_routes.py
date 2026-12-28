@@ -236,7 +236,7 @@ def init_app(app) -> None:
             files = sc.read_files(repo, data.get('at') or None)
             if not files:
                 raise sc.SourceControlRefused('The repository has no structure files. Write them first.')
-            made = sc.plan(engine, files, built)
+            made = sc.plan(engine, files, built, data.get('renames') or [])
             answer = {**made, 'engine': engine, 'warnings': warnings, 'revision': value.get('revision')}
             if data.get('write') is True:
                 if not made['steps']:
@@ -271,7 +271,7 @@ def init_app(app) -> None:
             files = sc.read_files(repo, data.get('at') or None)
             if not files:
                 raise sc.SourceControlRefused('The repository has no structure files. Write them first.')
-            made = sc.plan(engine, files, built)
+            made = sc.plan(engine, files, built, data.get('renames') or [])
             reason = str(data.get('reason') or '').strip()[:500]
             expected = str(data.get('expected_revision') or '')
             if not expected or expected != value.get('revision'):

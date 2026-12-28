@@ -49,7 +49,7 @@ def check_plan(made: dict, include_drops: bool, acknowledged, typed: str, target
     """The steps that will run, or ``DeployRefused``. ``acknowledged`` are the paths of the destructive steps the person ticked."""
     if made['review']:
         raise DeployRefused('The plan has %d step(s) that need a decision from you (a changed definition Robin cannot write). Settle them first; a deploy runs only what Robin can write.' % made['review'])
-    steps = [s for s in made['steps'] if s['action'] == 'create' or (s['action'] == 'drop' and include_drops)]
+    steps = [s for s in made['steps'] if s['action'] in ('create', 'rename') or (s['action'] == 'drop' and include_drops)]
     if not steps:
         raise DeployRefused('There is nothing to run%s.' % ('' if include_drops else ' (drops are only run when you ask for them)'))
     if str(typed or '') != str(target or '') or not target:
@@ -66,7 +66,7 @@ def check_plan(made: dict, include_drops: bool, acknowledged, typed: str, target
 def snapshot_of(steps: list, built: dict) -> dict:
     """The structure of the objects the steps touch, as the database has them now (a structure snapshot, DD-D19). A data snapshot is not offered."""
     live = {f['path']: f['content'] for f in built['files']}
-    return {s['path']: live[s['path']] for s in steps if s['path'] in live}
+    return {p: live[p] for p in (s.get('from_path') or s['path'] for s in steps) if p in live}
 
 
 def execute(endpoint, steps: list, transactional: bool) -> dict:

@@ -539,7 +539,108 @@ def _kinds(files: dict) -> dict:
     return out
 
 
-def plan(engine: str, files: dict, built: dict) -> dict:
+# -- renames and moves (DD-CMP-03) -----------------------------------------------------------------------------------------------------------------------
+# A rename is never guessed: a drop and a create of the same kind whose definitions match once the object's own name is set aside are PROPOSED, and the person confirms
+# each pair (or pairs two objects of their own choosing). A confirmed pair becomes one rename step instead of a drop and a create. Only the statements below are written;
+# an engine or kind not listed here keeps the drop and the create, and says why.
+
+_Q = {'mysql': '`', 'mariadb': '`'}
+_RENAMES = {                                   # (engine, kind): (rename template, move template or None); {obj} is the qualified old name, {new} the bare new name
+    ('postgresql', 'table'): ('ALTER TABLE {obj} RENAME TO {new}', 'ALTER TABLE {obj} SET SCHEMA {schema}'),
+    ('postgresql', 'view'): ('ALTER VIEW {obj} RENAME TO {new}', 'ALTER VIEW {obj} SET SCHEMA {schema}'),
+    ('postgresql', 'sequence'): ('ALTER SEQUENCE {obj} RENAME TO {new}', 'ALTER SEQUENCE {obj} SET SCHEMA {schema}'),
+    ('postgresql', 'index'): ('ALTER INDEX {obj} RENAME TO {new}', 'ALTER INDEX {obj} SET SCHEMA {schema}'),
+    ('sqlite', 'table'): ('ALTER TABLE {obj} RENAME TO {new}', None), ('duckdb', 'table'): ('ALTER TABLE {obj} RENAME TO {new}', None),
+    ('duckdb', 'view'): ('ALTER VIEW {obj} RENAME TO {new}', None), ('mysql', 'table'): ('RENAME TABLE {obj} TO {target}', None),
+    ('mariadb', 'table'): ('RENAME TABLE {obj} TO {target}', None), ('mysql', 'view'): ('RENAME TABLE {obj} TO {target}', None), ('mariadb', 'view'): ('RENAME TABLE {obj} TO {target}', None),
+}
+_PROPOSE_AT = 0.8
+
+
+def _ident(engine: str, text: str) -> str:
+    q = _Q.get(engine, '"')
+    return q + str(text).replace(q, q * 2) + q
+
+
+def _qualified(engine: str, parts: list) -> str:
+    return '.'.join(_ident(engine, p) for p in parts)
+
+
+def _blank_name(text: str, parts: list) -> str:
+    """The definition with the object's own name (qualified or bare, quoted or not) replaced by a placeholder, so two objects that differ only by name match."""
+    out = str(text)
+    for token in sorted({'.'.join(parts), parts[-1]} if parts else set(), key=len, reverse=True):
+        out = re.sub(r'[\"`]?%s[\"`]?' % re.escape(token), '@name', out, flags=re.I) if token else out
+    return _squash(out)
+
+
+def _similar(a: str, b: str) -> float:
+    import difflib
+    return 1.0 if a == b else round(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), 3)
+
+
+def _parts_of(item: dict, fallback: str) -> list:
+    return [str(p) for p in (item.get('parts') or fallback.split('.')) if str(p) != '']
+
+
+def rename_statements(engine: str, kind: str, old: list, new: list) -> list:
+    """The statements that turn the object at ``old`` into the one at ``new``, or ``[]`` if Robin does not write this rename for this engine and kind."""
+    found = _RENAMES.get((engine, kind))
+    if not found or not old or not new:
+        return []
+    rename, move = found
+    if kind == 'index' and len(new) != len(old):
+        return []
+    schema_old, schema_new = (old[0] if len(old) > 1 else None), (new[0] if len(new) > 1 else None)
+    base_old, base_new = old[-1], new[-1]
+    if (schema_old is None) != (schema_new is None):
+        return []
+    out = []
+    current = list(old)
+    if base_old != base_new:
+        if engine in ('mysql', 'mariadb'):
+            return [rename.format(obj=_qualified(engine, old), target=_qualified(engine, new))]
+        out.append(rename.format(obj=_qualified(engine, current), new=_ident(engine, base_new)))
+        current = current[:-1] + [base_new]
+    if schema_old != schema_new:
+        if move is None:
+            return [rename.format(obj=_qualified(engine, old), target=_qualified(engine, new))] if engine in ('mysql', 'mariadb') and not out else []
+        out.append(move.format(obj=_qualified(engine, current), schema=_ident(engine, schema_new)))
+    return out
+
+
+def rename_proposals(engine: str, files: dict, live: dict, known: dict) -> list:
+    """Pairs of (an object the database has and the files do not) and (a file the database lacks) of one kind that look like one object under two names."""
+    sql = {p: t for p, t in files.items() if p.endswith('.sql')}
+    drops = [live[p] for p in sorted(live) if p not in sql]
+    creates = [p for p in sorted(sql) if p not in live]
+    scored = []
+    for d in drops:
+        for path in creates:
+            kind, name = known.get(path) or (path.split('/')[2] if len(path.split('/')) > 3 else '', path.split('/')[-1][:-4])
+            if kind != d['kind']:
+                continue
+            new = _parts_of({}, name)
+            score = _similar(_blank_name(d['content'], _parts_of(d, d['name'])), _blank_name(sql[path], new))
+            if score >= _PROPOSE_AT:
+                scored.append((score, d['path'], path, d, kind, name, new))
+    scored.sort(key=lambda x: (-x[0], x[1], x[2]))
+    used_a, used_b, out = set(), set(), []
+    for score, dpath, cpath, d, kind, name, new in scored:
+        if dpath in used_a or cpath in used_b:
+            continue
+        used_a.add(dpath)
+        used_b.add(cpath)
+        old = _parts_of(d, d['name'])
+        statements = rename_statements(engine, kind, old, new)
+        out.append({'from': dpath, 'to': cpath, 'kind': kind, 'from_name': d['name'], 'to_name': name, 'similarity': score, 'identical': score == 1.0,
+                    'basis': 'The definitions are the same apart from the name.' if score == 1.0 else 'The definitions are %d%% alike once the name is set aside.' % int(score * 100),
+                    'can_rename': bool(statements), 'statements': statements,
+                    'note': '' if statements else 'Robin does not write a rename of a %s for %s, so this stays a drop and a create.' % (kind, engine)})
+    return out
+
+
+def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
     """Statements that would bring the database to the files: ``{'steps': [...], 'destructive': n, 'review': n, 'creates': n, 'drops': n}``.
 
     A step is ``{action, kind, name, statement, destructive, note}``. ``create``: an object in the files the database lacks (the file is its statement). ``drop``: an
@@ -551,7 +652,35 @@ def plan(engine: str, files: dict, built: dict) -> dict:
     known = _kinds(files)
     sql = {p: t for p, t in files.items() if p.endswith('.sql')}
     steps = []
-    for path in sorted(p for p in sql if p not in live):
+    proposals = rename_proposals(engine, files, live, known)
+    confirmed = {}
+    for pair in renames or []:
+        if not isinstance(pair, dict) or pair.get('from') not in live or pair.get('from') in sql or pair.get('to') not in sql or pair.get('to') in live:
+            raise SourceControlRefused('A confirmed rename names an object that is not a drop and a create in this plan. Preview the plan again.')
+        confirmed[pair['from']] = pair['to']
+    if len(set(confirmed.values())) != len(confirmed):
+        raise SourceControlRefused('Two objects cannot be renamed to the same name.')
+    done_from, done_to = set(), set()
+    for dpath, cpath in sorted(confirmed.items()):
+        d = live[dpath]
+        kind, name = known.get(cpath) or (cpath.split('/')[2] if len(cpath.split('/')) > 3 else '', cpath.split('/')[-1][:-4])
+        if kind != d['kind']:
+            raise SourceControlRefused('%s and %s are not the same kind of object, so one cannot be a rename of the other.' % (d['name'], name))
+        old, new = _parts_of(d, d['name']), _parts_of({}, name)
+        statements = rename_statements(engine, kind, old, new)
+        if not statements:
+            raise SourceControlRefused('Robin does not write a rename of a %s for %s. Leave it as a drop and a create.' % (kind, engine))
+        steps.append({'action': 'rename', 'kind': kind, 'name': '%s to %s' % (d['name'], name), 'path': cpath, 'from_path': dpath, 'statement': ';\n'.join(statements) + ';', 'destructive': False,
+                      'note': 'The object keeps its data; objects that refer to it follow it where the engine does that.'})
+        like = _similar(_blank_name(d['content'], old), _blank_name(sql[cpath], new))
+        if like < 1.0:
+            difference = object_diff(d['content'], sql[cpath], cpath)
+            note = 'After the rename the definition still differs from the file. Robin does not write ALTER statements for that; the difference between the database (-) and the files (+):'
+            steps.append({'action': 'review', 'kind': kind, 'name': name, 'path': cpath + '#after-rename', 'note': note, 'destructive': False,
+                          'statement': '\n'.join('-- ' + line for line in [note, *difference.splitlines()[:200]])})
+        done_from.add(dpath)
+        done_to.add(cpath)
+    for path in sorted(p for p in sql if p not in live and p not in done_to):
         parts = path.split('/')
         kind, name = known.get(path) or (parts[2] if len(parts) > 3 else '', parts[-1][:-4])
         steps.append({'action': 'create', 'kind': kind, 'name': name, 'path': path, 'statement': sql[path].strip(), 'destructive': False, 'note': ''})
@@ -563,7 +692,7 @@ def plan(engine: str, files: dict, built: dict) -> dict:
         difference = object_diff(live[path]['content'], sql[path], path)
         steps.append({'action': 'review', 'kind': item['kind'], 'name': item['name'], 'path': path, 'destructive': False, 'note': note,
                       'statement': '\n'.join('-- ' + line for line in [note, *difference.splitlines()[:200]])})
-    for path in sorted(p for p in live if p not in sql):
+    for path in sorted(p for p in live if p not in sql and p not in done_from):
         item = live[path]
         try:
             written = render(engine, {'action': 'drop', 'kind': item['kind'], 'qualifiedName': item['name']}, {'native': {'path': item.get('parts') or item['name'].split('.')}})
@@ -572,19 +701,19 @@ def plan(engine: str, files: dict, built: dict) -> dict:
             statement, executable = '-- Robin cannot write a drop for %s %s: %s' % (item['kind'], item['name'], error), False
         steps.append({'action': 'drop', 'kind': item['kind'], 'name': item['name'], 'path': path, 'statement': statement, 'destructive': executable,
                       'note': 'Removes the object and the data it holds; it cannot be recreated from the schema.' if executable else ''})
-    order = {'create': 0, 'review': 1, 'drop': 2}
+    order = {'rename': 0, 'create': 1, 'review': 2, 'drop': 3}
     steps.sort(key=lambda s: (order[s['action']], _rank(s['kind']) if s['action'] != 'drop' else -_rank(s['kind']), s['name']))
     count = lambda a: sum(1 for s in steps if s['action'] == a)  # noqa: E731
-    return {'steps': steps, 'creates': count('create'), 'drops': count('drop'), 'review': count('review'), 'destructive': sum(1 for s in steps if s['destructive']),
-            'not_written': len(built['skipped'])}
+    return {'steps': steps, 'creates': count('create'), 'drops': count('drop'), 'review': count('review'), 'renames': count('rename'), 'destructive': sum(1 for s in steps if s['destructive']),
+            'not_written': len(built['skipped']), 'proposals': [p for p in proposals if p['from'] not in confirmed]}
 
 
 def script(engine: str, name: str, made: dict) -> str:
     """The text of the numbered script: a header that says what it is, then the steps in order, each marked."""
     lines = ['-- Migration: %s' % re.sub(r'[\r\n]+', ' ', name)[:200], '-- Engine: %s' % engine,
              '-- Made by ScratchRobin from the difference between the structure files and a database. Read it before you run it: Robin does not run it.',
-             '-- %d to create, %d to review, %d to drop (%d destructive). %d objects could not be compared and are not in this script.' % (
-                 made['creates'], made['review'], made['drops'], made['destructive'], made['not_written']), '']
+             '-- %d to rename, %d to create, %d to review, %d to drop (%d destructive). %d objects could not be compared and are not in this script.' % (
+                 made.get('renames', 0), made['creates'], made['review'], made['drops'], made['destructive'], made['not_written']), '']
     for number, step in enumerate(made['steps'], 1):
         lines.append('-- Step %d: %s %s %s%s' % (number, step['action'].upper(), step['kind'], step['name'], '  [DESTRUCTIVE]' if step['destructive'] else ''))
         if step['note'] and step['action'] != 'review':

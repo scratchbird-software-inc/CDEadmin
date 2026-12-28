@@ -35,7 +35,7 @@ from .move_export import literal
 
 TABLE = 'robin_migrations'
 COLUMNS = ('number', 'name', 'checksum', 'applied_at', 'applied_by', 'outcome')
-_STEP = re.compile(r'^-- Step (\d+): (CREATE|REVIEW|DROP) (\S+) (.*?)(  \[DESTRUCTIVE\])?\s*$')
+_STEP = re.compile(r'^-- Step (\d+): (CREATE|REVIEW|DROP|RENAME) (\S+) (.*?)(  \[DESTRUCTIVE\])?\s*$')
 _FILE = re.compile(r'^(\d{4,})_([a-z0-9-]+)\.sql$')
 
 

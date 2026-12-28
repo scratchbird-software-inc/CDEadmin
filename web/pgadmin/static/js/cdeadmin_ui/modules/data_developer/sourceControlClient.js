@@ -49,7 +49,7 @@ export class SourceControlClient {
 
   migrationApply(repository, body) { return this._post('migrations/apply', {repository, ...body}); }
 
-  migration(repository, side, name, write, commit) { return this._post('migration', {repository, side, name, write: write || undefined, commit: commit || undefined}); }
+  migration(repository, side, name, write, commit, renames) { return this._post('migration', {repository, side, name, write: write || undefined, commit: commit || undefined, renames: renames && renames.length ? renames : undefined}); }
 
   deploy(repository, body) { return this._post('deploy', {repository, ...body}); }
 

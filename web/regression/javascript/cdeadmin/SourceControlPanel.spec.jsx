@@ -40,7 +40,7 @@ describe('SourceControlPanel migration', () => {
     fireEvent.change(screen.getByLabelText('Migration name'), {target: {value: 'up'}});
     fireEvent.click(screen.getByRole('button', {name: 'Write and commit the migration'}));
     expect(await screen.findByText(/Written: migrations\/0001_up.sql/)).toBeInTheDocument();
-    expect(c.migration).toHaveBeenLastCalledWith('shop', {sid: 1, database_target_id: null}, 'up', true, true);
+    expect(c.migration).toHaveBeenLastCalledWith('shop', {sid: 1, database_target_id: null}, 'up', true, true, []);
   });
 });
 
@@ -58,7 +58,7 @@ describe('SourceControlPanel deploy', () => {
     fireEvent.change(screen.getByLabelText('Type the name of the database to confirm'), {target: {value: 'Shop'}});
     expect(deploy).not.toBeDisabled();
     fireEvent.click(deploy);
-    await waitFor(() => expect(c.deploy).toHaveBeenCalledWith('shop', {side: {sid: 1, database_target_id: null}, label: 'Shop', typed: 'Shop', expected_revision: 'rev1', include_drops: false, acknowledged: [], reason: ''}));
+    await waitFor(() => expect(c.deploy).toHaveBeenCalledWith('shop', {side: {sid: 1, database_target_id: null}, label: 'Shop', typed: 'Shop', expected_revision: 'rev1', renames: [], include_drops: false, acknowledged: [], reason: ''}));
     expect(await screen.findByText('Outcome unknown')).toBeInTheDocument();
     expect(screen.getByText(/1\. create table orders: unknown/)).toBeInTheDocument();
     expect(screen.getByText(/Window check: not_checked/)).toBeInTheDocument();
@@ -218,5 +218,37 @@ describe('SourceControlPanel migration record', () => {
     expect(await screen.findByText(/2 step\(s\) of this script still need a decision/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Type the name of the database to confirm the run'), {target: {value: 'Shop'}});
     expect(screen.getByRole('button', {name: 'Run script 0001'})).toBeDisabled();
+  });
+});
+
+describe('SourceControlPanel mapping review', () => {
+  const proposal = {from: 'structure/_/table/users.sql', to: 'structure/_/table/people.sql', kind: 'table', from_name: 'users', to_name: 'people', identical: true, can_rename: true, basis: 'The definitions are the same apart from the name.', note: ''};
+  const preview = (over = {}) => ({creates: 1, review: 0, drops: 1, destructive: 1, renames: 0, revision: 'rev1', script: '-- s', proposals: [proposal],
+    steps: [{action: 'create', kind: 'table', name: 'people', path: 'p1', destructive: false}, {action: 'drop', kind: 'table', name: 'users', path: 'p2', destructive: true}], ...over});
+  it('proposes a rename, previews again with it once confirmed, and sends it with the deploy', async () => {
+    const renamed = preview({creates: 0, drops: 0, destructive: 0, renames: 1, proposals: [], steps: [{action: 'rename', kind: 'table', name: 'users to people', path: 'p1', destructive: false}]});
+    const migration = jest.fn().mockImplementation((r, side, name, write, commit, renames) => Promise.resolve(renames && renames.length ? renamed : preview()));
+    const c = fake({migration});
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Preview the migration'}));
+    const box = await screen.findByLabelText(/table users → people. The definitions are the same apart from the name./);
+    expect(screen.getByText(/Nothing is treated as a rename until you confirm it/)).toBeInTheDocument();
+    fireEvent.click(box);
+    await waitFor(() => expect(migration).toHaveBeenLastCalledWith('shop', {sid: 1, database_target_id: null}, 'preview', false, false, [{from: proposal.from, to: proposal.to}]));
+    expect(await screen.findByText(/1 to rename, 0 to create/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/table users → people/)).toBeChecked();
+    fireEvent.change(screen.getByLabelText('Type the name of the database to confirm'), {target: {value: 'Shop'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Deploy'}));
+    await waitFor(() => expect(c.deploy.mock.calls[0][1]).toMatchObject({renames: [{from: proposal.from, to: proposal.to}], include_drops: false}));
+  });
+  it('does not let a rename the engine cannot write be confirmed', async () => {
+    const c = fake({migration: jest.fn().mockResolvedValue(preview({proposals: [{...proposal, can_rename: false, note: 'Robin does not write a rename of a table for firebird, so this stays a drop and a create.'}]}))});
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Preview the migration'}));
+    expect(await screen.findByLabelText(/stays a drop and a create/)).toBeDisabled();
   });
 });

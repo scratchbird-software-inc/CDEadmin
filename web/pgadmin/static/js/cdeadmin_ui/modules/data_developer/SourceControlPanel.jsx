@@ -44,6 +44,8 @@ export default function SourceControlPanel({client, connections = []}) {
   const [pulled, setPulled] = useState(null);
   const [migName, setMigName] = useState('');
   const [made, setMade] = useState(null);
+  const [renames, setRenames] = useState([]);
+  const [candidates, setCandidates] = useState([]);
   const [typed, setTyped] = useState('');
   const [reason, setReason] = useState('');
   const [withDrops, setWithDrops] = useState(false);
@@ -66,7 +68,7 @@ export default function SourceControlPanel({client, connections = []}) {
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(why(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setRenames([]); setCandidates([]); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(why(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -166,12 +168,25 @@ export default function SourceControlPanel({client, connections = []}) {
             <p style={{margin: 0}}>{gettext('A numbered script that would bring the connected database to the files. Robin writes it for you to read and run; it never runs it. A changed definition is shown as a comment for you to decide.')}</p>
             <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
               <TextField label={gettext('Migration name')} value={migName} onChange={(e) => setMigName(e.target.value)} />
-              <Button disabled={!chosen} onClick={() => run(async () => setMade(await client.migration(repo, sideOf(chosen), migName.trim() || 'preview', false, false)))}>{gettext('Preview the migration')}</Button>
-              {write ? <Button intent="primary" disabled={!chosen || !migName.trim()} onClick={() => run(async () => setMade(await client.migration(repo, sideOf(chosen), migName.trim(), true, true)))}>{gettext('Write and commit the migration')}</Button> : null}
+              <Button disabled={!chosen} onClick={() => run(async () => { const got = await client.migration(repo, sideOf(chosen), migName.trim() || 'preview', false, false, renames); setMade(got); if (!renames.length) setCandidates(got.proposals || []); })}>{gettext('Preview the migration')}</Button>
+              {write ? <Button intent="primary" disabled={!chosen || !migName.trim()} onClick={() => run(async () => setMade(await client.migration(repo, sideOf(chosen), migName.trim(), true, true, renames)))}>{gettext('Write and commit the migration')}</Button> : null}
             </Box>
             {made ? (
-              <div role="status">{made.path ? `${gettext('Written')}: ${made.path}. ` : ''}{made.creates} {gettext('to create')}, {made.review} {gettext('to review')}, {made.drops} {gettext('to drop')} ({made.destructive} {gettext('destructive')}).
+              <div role="status">{made.path ? `${gettext('Written')}: ${made.path}. ` : ''}{made.renames ? `${made.renames} ${gettext('to rename')}, ` : ''}{made.creates} {gettext('to create')}, {made.review} {gettext('to review')}, {made.drops} {gettext('to drop')} ({made.destructive} {gettext('destructive')}).
                 {made.steps.length === 0 ? <div>{gettext('The database already matches the files.')}</div> : <pre aria-label={gettext('Script')} style={{maxHeight: 300, overflow: 'auto'}}>{made.script}</pre>}</div>) : null}
+            {made && candidates.length ? (
+              <div aria-label={gettext('Mapping review')} role="group">
+                <strong>{gettext('Possible renames')}</strong>
+                <p style={{margin: 0}}>{gettext('These pairs of an object the database has and a file it lacks look like one object under two names. Nothing is treated as a rename until you confirm it; a pair you leave alone stays a drop and a create.')}</p>
+                {candidates.map((c) => {
+                  const on = renames.some((r) => r.from === c.from);
+                  return (
+                    <div key={c.from}>
+                      <Checkbox label={`${c.kind} ${c.from_name} → ${c.to_name}. ${c.basis}${c.can_rename ? '' : ` ${c.note}`}`} checked={on} disabled={!c.can_rename}
+                        onChange={(v) => run(async () => { const next = v ? [...renames, {from: c.from, to: c.to}] : renames.filter((r) => r.from !== c.from); setRenames(next); setMade(await client.migration(repo, sideOf(chosen), migName.trim() || 'preview', false, false, next)); })} />
+                    </div>);
+                })}
+              </div>) : null}
             {made && made.steps.length ? (
               <div aria-label={gettext('Deploy')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
                 <h4 style={{margin: '4px 0'}}>{gettext('Deploy')}</h4>
@@ -185,7 +200,7 @@ export default function SourceControlPanel({client, connections = []}) {
                   <TextField label={gettext('Reason for the time (optional)')} value={reason} onChange={(e) => setReason(e.target.value)} />
                   <TextField label={gettext('Type the name of the database to confirm')} value={typed} onChange={(e) => setTyped(e.target.value)} />
                   <Button intent="danger" disabled={!chosen || !typed || made.review > 0 || !state.deploy_allowed}
-                    onClick={() => run(async () => setReceipt((await client.deploy(repo, {side: sideOf(chosen), label: chosen.label || chosen.name, typed, expected_revision: made.revision, include_drops: withDrops, acknowledged: ticked, reason})).receipt))}>{gettext('Deploy')}</Button>
+                    onClick={() => run(async () => setReceipt((await client.deploy(repo, {side: sideOf(chosen), label: chosen.label || chosen.name, typed, expected_revision: made.revision, renames, include_drops: withDrops, acknowledged: ticked, reason})).receipt))}>{gettext('Deploy')}</Button>
                 </Box>
                 {!state.deploy_allowed ? <div>{gettext('Deploying needs the permission to deploy to production.')}</div> : null}
               </div>) : null}
