@@ -219,6 +219,20 @@ describe('SourceControlPanel migration record', () => {
     fireEvent.change(screen.getByLabelText('Type the name of the database to confirm the run'), {target: {value: 'Shop'}});
     expect(screen.getByRole('button', {name: 'Run script 0001'})).toBeDisabled();
   });
+  it('shows structure drift against the recorded migrations and what the files have moved on to', async () => {
+    const drift = {drifted: true, basis: {number: 1, file: '0001_people.sql', commit: 'a'.repeat(40)}, changed: [{path: 'structure/_/table/people.sql', kind: 'table', name: 'people', formatting_only: false}],
+      only_in_database: [{path: 'structure/_/table/extra.sql', kind: 'table', name: 'extra'}], only_in_files: [], changed_since: [], unmigrated: {added: 1, removed: 0, changed: 0}};
+    const c = fake({status: jest.fn().mockResolvedValue(state({migrations: ['0001_people.sql']})), migrationDrift: jest.fn().mockResolvedValue(drift)});
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Check the structure against the recorded migrations'}));
+    expect(await screen.findByText('The structure has drifted from what the recorded migrations left')).toBeInTheDocument();
+    expect(c.migrationDrift).toHaveBeenCalledWith('shop', {sid: 1, database_target_id: null});
+    expect(screen.getByText('Changed: table people')).toBeInTheDocument();
+    expect(screen.getByText('Not from any migration: table extra')).toBeInTheDocument();
+    expect(screen.getByText('The files have moved on with no script: 1 added, 0 removed, 0 changed.')).toBeInTheDocument();
+  });
 });
 
 describe('SourceControlPanel mapping review', () => {

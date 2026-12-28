@@ -62,6 +62,7 @@ export default function SourceControlPanel({client, connections = [], moveClient
   const [ticked, setTicked] = useState([]);
   const [receipt, setReceipt] = useState(null);
   const [record, setRecord] = useState(null);
+  const [structureDrift, setStructureDrift] = useState(null);
   const [ranMigration, setRanMigration] = useState(null);
   const [migTyped, setMigTyped] = useState('');
   const [migTicked, setMigTicked] = useState([]);
@@ -78,7 +79,7 @@ export default function SourceControlPanel({client, connections = [], moveClient
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(why(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setBetween(null); setBetweenPlan(null); setBetweenDiff(null); setPairs([]); setRenames([]); setCandidates([]); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
+  useEffect(() => { setDiff(null); setStructureDrift(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setBetween(null); setBetweenPlan(null); setBetweenDiff(null); setPairs([]); setRenames([]); setCandidates([]); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(why(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -227,6 +228,7 @@ export default function SourceControlPanel({client, connections = [], moveClient
                 <p style={{margin: 0}}>{gettext('The target database keeps a small table listing the scripts that have run, and Robin keeps its own copy so a difference can be shown. The first run adds that table to the database. A script that has run is never run again, even if it was edited. Scripts with a step that still needs your decision cannot be run.')}</p>
                 <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
                   <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen))))}>{gettext('Check the database against the scripts')}</Button>
+                  <Button disabled={!chosen} onClick={() => run(async () => setStructureDrift(await client.migrationDrift(repo, sideOf(chosen))))}>{gettext('Check the structure against the recorded migrations')}</Button>
                   {record && record.drift.length ? <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen), true)))}>{gettext('Make Robin\'s record match the database')}</Button> : null}
                 </Box>
                 {record ? (
@@ -245,6 +247,16 @@ export default function SourceControlPanel({client, connections = [], moveClient
                         </Box>
                       </div>))}
                   </div>) : null}
+                {structureDrift ? (
+                  <section aria-label={gettext('Structure against the recorded migrations')} role="status">
+                    <strong>{structureDrift.drifted ? gettext('The structure has drifted from what the recorded migrations left') : gettext('The structure matches what the recorded migrations left')}</strong>
+                    <div>{`${gettext('Compared with the structure files as they were when script')} ${structureDrift.basis.file} ${gettext('was committed')}.`}</div>
+                    {structureDrift.changed.length ? <ul aria-label={gettext('Changed in the database')}>{structureDrift.changed.map((c) => <li key={c.path}>{`${gettext('Changed')}: ${c.kind} ${c.name}${c.formatting_only ? ` (${gettext('formatting only')})` : ''}`}</li>)}</ul> : null}
+                    {structureDrift.only_in_database.length ? <ul aria-label={gettext('Only in the database')}>{structureDrift.only_in_database.map((o) => <li key={o.path}>{`${gettext('Not from any migration')}: ${o.kind} ${o.name}`}</li>)}</ul> : null}
+                    {structureDrift.only_in_files.length ? <ul aria-label={gettext('Missing from the database')}>{structureDrift.only_in_files.map((o) => <li key={o.path}>{`${gettext('Missing')}: ${o.path}`}</li>)}</ul> : null}
+                    {structureDrift.changed_since.length ? <div>{`${gettext('Scripts changed, missing or unsettled')}: ${structureDrift.changed_since.join(', ')}.`}</div> : null}
+                    {structureDrift.unmigrated && (structureDrift.unmigrated.added || structureDrift.unmigrated.removed || structureDrift.unmigrated.changed) ? <div>{`${gettext('The files have moved on with no script')}: ${structureDrift.unmigrated.added} ${gettext('added')}, ${structureDrift.unmigrated.removed} ${gettext('removed')}, ${structureDrift.unmigrated.changed} ${gettext('changed')}.`}</div> : null}
+                  </section>) : null}
                 {ranMigration ? (
                   <section aria-label={gettext('Migration result')} role="status">
                     <strong>{{ok: ranMigration.recorded ? gettext('Applied and recorded') : gettext('Steps ran, not recorded'), failed: gettext('Failed'), unknown: gettext('Outcome unknown')}[ranMigration.outcome]}</strong>: {ranMigration.note}

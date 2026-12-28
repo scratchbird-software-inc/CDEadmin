@@ -389,6 +389,31 @@ def plan_states(repo: Path, left, right, renames=None) -> dict:
     return {**made, 'engine': engine, 'left': a, 'right': b}
 
 
+def script_commit(repo: Path, file: str) -> str | None:
+    """The commit that added the migration script ``file`` (the first one), or None while the script is not committed."""
+    done = git(repo, 'log', '--diff-filter=A', '--format=%H', '--', 'migrations/' + str(file).replace('\\', '/').split('/')[-1], check=False)
+    found = [l.strip().lower() for l in done.stdout.splitlines() if _COMMIT.match(l.strip().lower())]
+    return found[-1] if done.returncode == 0 and found else None
+
+
+def expected_structure(repo: Path, applied: list) -> dict:
+    """What the recorded migrations should have left behind: the structure files as they were when the **latest applied script** was committed, because a script is generated
+    to bring a database to the files it was committed beside. ``applied`` is ``[{number, file}]`` of the scripts that are recorded as applied and unchanged.
+
+    Returns ``{'basis': {number, file, commit}, 'files': {...}}``, or refuses with the reason there is nothing to compare against."""
+    if not applied:
+        raise SourceControlRefused('No migration is recorded as applied to this database, so there is no structure it should have.')
+    for item in sorted(applied, key=lambda i: -int(i['number'])):
+        commit = script_commit(repo, item['file'])
+        if commit is None:
+            continue
+        files = read_files(repo, commit)
+        if not any(p.endswith('.sql') and p != MANIFEST for p in files):
+            raise SourceControlRefused('The structure files at the commit of script %s are empty, so it left no structure to compare.' % item['file'])
+        return {'basis': {'number': int(item['number']), 'file': item['file'], 'commit': commit}, 'files': files}
+    raise SourceControlRefused('The scripts recorded as applied are not committed. Commit them, so Robin knows which structure each one was written for.')
+
+
 def state_object_diff(repo: Path, left, right, path: str) -> str:
     fa, fb, _engine, _a, _b = states(repo, left, right)
     path = _inside(path)

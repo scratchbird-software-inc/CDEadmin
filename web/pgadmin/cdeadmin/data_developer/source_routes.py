@@ -366,6 +366,36 @@ def init_app(app) -> None:
                 raise sc.SourceControlRefused(str(error)) from None
         return serve(guarded)
 
+    @api.route(base + '/migrations/drift', methods=['POST'])
+    @pga_login_required
+    def migration_drift():
+        """Structure drift against the recorded migrations (DD-GIT-05, second reading): the connected database as it is now against the structure the latest applied script
+        was written for, plus the files that have moved on since with no script. Reads only."""
+        from . import migration_record as mr
+
+        def work(repo, data):
+            with target_state(app, uid(), data.get('side') or {}, False) as (engine, _endpoint, record):
+                if record is None:
+                    raise sc.SourceControlRefused('The target has no migration record, so no migration is recorded as applied to it.')
+                built = sc.layout(*capture_snapshot(app, uid(), data.get('side') or {})[:2])
+                built = {**built, 'files': [f for f in built['files'] if str(f['name']).lower().split('.')[-1] != mr.TABLE]}      # Robin's own record is not drift
+            made = mr.status(mr.scripts(repo), record, [])
+            applied = [{'number': i['number'], 'file': i['file']} for i in made['items'] if i['state'] == 'applied' and i['file']]
+            there = sc.expected_structure(repo, applied)
+            answer = {**sc.compare(there['files'], built), 'engine': engine, 'basis': there['basis']}
+            answer['changed_since'] = [i['file'] for i in made['items'] if i['state'] in ('changed', 'missing', 'unknown')]
+            try:
+                ahead = sc.compare_states(repo, there['basis']['commit'], None)
+                answer['unmigrated'] = {'added': ahead['added_total'], 'removed': ahead['removed_total'], 'changed': ahead['changed_total']}
+            except sc.SourceControlRefused:
+                answer['unmigrated'] = None
+            if data.get('path'):
+                path = str(data['path'])
+                live = next((f for f in built['files'] if f['path'] == path), None)
+                answer['difference'] = sc.object_diff(there['files'].get(path, ''), live['content'] if live else '', path)
+            return answer
+        return serve(work)
+
     @api.route(base + '/migrations/apply', methods=['POST'])
     @pga_login_required
     def migration_apply():
