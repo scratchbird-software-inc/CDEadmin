@@ -150,7 +150,7 @@ These control names reuse an icon that another action already has. They are list
 | Layout → tib.canvas_autolayout | `Design & Planning / Landscape` |
 | Level → tib.erd_level_all | `Design & Planning / Model designer` |
 | Lineage → tib.where_used | `Data Developer / Pipelines,Analytics / Job workspace,Analytics / Display editor` |
-| Link → tib.erd_add_relation | `Project Manager / Assets,Health Reporter / Status,Health Reporter / Containment hierarchy,Design & Planning / Landscape,Design & Planning / Whiteboard,Design & Planning / Mind map,Design & Planning / Document` |
+| Link → tib.erd_add_relation | `Project Manager / Assets,Project Manager / Database state,Health Reporter / Status,Health Reporter / Containment hierarchy,Design & Planning / Landscape,Design & Planning / Whiteboard,Design & Planning / Mind map,Design & Planning / Document` |
 | Link ticket → tib.attach_project | `Project Manager / Work items,Project Manager / Assets,Project Manager / Incident,Project Manager / Handover log` |
 | Linked board → tib.card_layout | `Project Manager / Work items` |
 | List → tib.fields | `Project Manager / Work items,Reporting / Template designer,Reporting / Report editor,Health Reporter / Control,Design & Planning / Document` |

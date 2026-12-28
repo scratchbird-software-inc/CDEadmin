@@ -580,7 +580,7 @@ def api(tmp_path, clock, monkeypatch):
     import types
     import flask_security
     from flask import Flask
-    who = types.SimpleNamespace(id=7, username='dalton')
+    who = types.SimpleNamespace(id=7, username='dalton', has_permission=lambda name: True)
     monkeypatch.setattr(flask_security, 'current_user', who, raising=False)
     fake = types.ModuleType('pgadmin.user_login_check')
     fake.pga_login_required = lambda function: function

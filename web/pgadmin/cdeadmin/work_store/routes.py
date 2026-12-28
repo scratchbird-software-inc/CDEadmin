@@ -37,42 +37,65 @@ def _incidents(app):
         except Exception:  # noqa: BLE001 - the incident's own entries stand alone
             pass
         found = app._cdeadmin_incidents = Incidents(on_resolved=lambda incident: getattr(app, '_cdeadmin_incident_resolved', lambda _i: [])(incident), journal=journal)
+        from .access import Access
+        found.access = app._cdeadmin_access = getattr(app, '_cdeadmin_access', None) or Access(found.store)
     return found
 
 
 def _kept(app, name, factory):
-    """One of the support stores of this application (``app._cdeadmin_<name>`` replaces it, as the tests do)."""
+    """One of the support stores of this application (``app._cdeadmin_<name>`` replaces it, as the tests do). ``factory(store, access)`` makes it."""
     key = '_cdeadmin_' + name
     found = getattr(app, key, None)
     if found is None:
-        found = factory(_incidents(app).store)
+        found = factory(_incidents(app).store, _access(app))
         setattr(app, key, found)
+    return found
+
+
+def _access(app):
+    """Who may see and change what, and the shares (access.py), over the same store as the incidents."""
+    from .access import Access
+    found = getattr(app, '_cdeadmin_access', None)
+    if found is None:
+        found = app._cdeadmin_access = Access(_incidents(app).store)
+    incidents = _incidents(app)
+    if incidents.access is None:
+        incidents.access = found
     return found
 
 
 def _work_items(app):
     from .work_items import WorkItems
-    return _kept(app, 'work_items', WorkItems)
+    return _kept(app, 'work_items', lambda store, access: WorkItems(store, access=access))
 
 
 def _people(app):
     from .people import People
-    return _kept(app, 'people', People)
+    return _kept(app, 'people', lambda store, access: People(store))
 
 
 def _runbooks(app):
     from .support import Runbooks
-    return _kept(app, 'runbooks', Runbooks)
+    return _kept(app, 'runbooks', lambda store, access: Runbooks(store, access=access))
 
 
 def _on_call(app):
     from .support import OnCall
-    return _kept(app, 'on_call', OnCall)
+    return _kept(app, 'on_call', lambda store, access: OnCall(store, access=access))
 
 
 def _handover(app):
     from .support import Handover
-    return _kept(app, 'handover', Handover)
+    return _kept(app, 'handover', lambda store, access: Handover(store, access=access))
+
+
+def _asset_states(app):
+    """Database assets and their connections' live state. The connections are the Data Manager's, with the opener its AI broker provides where one is installed."""
+    def tools():
+        from pgadmin.cdeadmin.ai_governance.routes import tools_for
+        return tools_for(app)
+    from .asset_state import AssetStates
+    return _kept(app, 'asset_states', lambda store, access: AssetStates(store, connections=tools, access=access))
 
 
 def dashboard_summary(app, user_id):
@@ -99,6 +122,7 @@ def init_app(app) -> None:
     from flask_security import current_user
     from pgadmin.user_login_check import pga_login_required
 
+    from .access import NoAccess, holds
     from .store import WorkStoreConflict, WorkStoreError, WorkStoreNotFound
 
     if 'cdeadmin_work_assets' in app.blueprints:
@@ -147,8 +171,23 @@ def init_app(app) -> None:
             return jsonify(success=0, errormsg=str(error), code=error.code), 404
         except WorkStoreConflict as error:
             return jsonify(success=0, errormsg=str(error), code=error.code), 409
+        except NoAccess as error:
+            return jsonify(success=0, errormsg=str(error), code=error.code), 403
         except WorkStoreError as error:
             return jsonify(success=0, errormsg=str(error), code=error.code), 400
+
+    def gate(permission):
+        """Refuse unless the signed-in user holds the capability (access.py). Applied under ``pga_login_required``."""
+        def decorate(function):
+            from functools import wraps
+
+            @wraps(function)
+            def checked(*args, **kwargs):
+                if not holds(current_user, permission):
+                    return jsonify(success=0, errormsg='You do not have the permission this needs (%s).' % permission, code='work_store_forbidden'), 403
+                return function(*args, **kwargs)
+            return checked
+        return decorate
 
     def number(name, default):
         raw = request.args.get(name)
@@ -170,6 +209,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/asset_types', methods=['POST'])
     @pga_login_required
+    @gate('pm.assets.types')
     def create_type():
         data = body()
         return guarded(lambda: _registry(app).create_type(data.get('name'), data.get('fields'), data.get('description', '')))
@@ -181,6 +221,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/asset_types/<type_id>', methods=['PUT'])
     @pga_login_required
+    @gate('pm.assets.types')
     def update_type(type_id):
         data = body()
         return guarded(lambda: _registry(app).update_type(
@@ -189,6 +230,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/asset_types/<type_id>', methods=['DELETE'])
     @pga_login_required
+    @gate('pm.assets.types')
     def delete_type(type_id):
         def work():
             _registry(app).delete_type(type_id)
@@ -472,6 +514,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/people', methods=['POST'])
     @pga_login_required
+    @gate('pm.people.edit')
     def add_person():
         d = body()
         return guarded(lambda: _people(app).add_person(d.get('display_name'), email=d.get('email') or '', title=d.get('title') or '', phone=d.get('phone') or '', kind=d.get('kind') or 'person',
@@ -485,6 +528,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/people/<person_id>', methods=['PUT'])
     @pga_login_required
+    @gate('pm.people.edit')
     def update_person(person_id):
         d = body()
         extra = {'robin_user_id': d['robin_user_id']} if 'robin_user_id' in d else {}
@@ -493,6 +537,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/people/<person_id>/manager', methods=['PUT'])
     @pga_login_required
+    @gate('pm.people.edit')
     def set_manager(person_id):
         d = body()
         return guarded(lambda: _people(app).set_manager(person_id, d.get('manager_id'), version=d.get('version')))
@@ -514,6 +559,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/teams', methods=['POST'])
     @pga_login_required
+    @gate('pm.people.edit')
     def add_team():
         d = body()
         return guarded(lambda: _people(app).add_team(d.get('name'), kind=d.get('kind') or 'team', description=d.get('description') or '', parent_id=d.get('parent_id'), lead_id=d.get('lead_id')))
@@ -525,6 +571,7 @@ def init_app(app) -> None:
 
     @api.route(base + '/teams/<team_id>', methods=['PUT'])
     @pga_login_required
+    @gate('pm.people.edit')
     def update_team(team_id):
         d = body()
         extra = {k: d[k] for k in ('parent_id', 'lead_id') if k in d}
@@ -532,17 +579,20 @@ def init_app(app) -> None:
 
     @api.route(base + '/teams/<team_id>', methods=['DELETE'])
     @pga_login_required
+    @gate('pm.people.edit')
     def delete_team(team_id):
         return guarded(lambda: _people(app).delete_team(team_id, version=number('version', -1)))
 
     @api.route(base + '/teams/<team_id>/members', methods=['POST'])
     @pga_login_required
+    @gate('pm.people.edit')
     def add_member(team_id):
         d = body()
         return guarded(lambda: _people(app).add_member(team_id, d.get('person_id'), d.get('role') or 'member'))
 
     @api.route(base + '/teams/<team_id>/members/<person_id>', methods=['DELETE'])
     @pga_login_required
+    @gate('pm.people.edit')
     def remove_member(team_id, person_id):
         return guarded(lambda: _people(app).remove_member(team_id, person_id))
 
@@ -553,13 +603,87 @@ def init_app(app) -> None:
 
     @api.route(base + '/people/sources', methods=['POST'])
     @pga_login_required
+    @gate('pm.people.edit')
     def add_people_source():
         d = body()
         return guarded(lambda: _people(app).add_source(d.get('name'), d.get('kind'), connection_ref=d.get('connection_ref') or '', object_name=d.get('object_name') or '',
                                                        mapping=d.get('mapping') or {}, full_sync=bool(d.get('full_sync'))))
 
+    # -- sharing and capabilities (access.py) ------------------------------------------------------------------------
+    @api.route(base + '/access/me', methods=['GET'])
+    @pga_login_required
+    def access_me():
+        from .access import CAPABILITIES
+        return guarded(lambda: {'capabilities': {name: holds(current_user, name) for name in CAPABILITIES}, 'labels': CAPABILITIES, 'teams': sorted(_access(app).team_ids(user_id())),
+                                'shared_with_me': _access(app).shared_with(user_id())})
+
+    @api.route(base + '/access/grants', methods=['GET'])
+    @pga_login_required
+    def access_grants():
+        kind, rid = request.args.get('kind', ''), request.args.get('id', '*')
+
+        def work():
+            access = _access(app)
+            return {'items': access.grants_on(user_id(), kind, rid, access.owner_of(user_id(), kind, rid))}
+        return guarded(work)
+
+    @api.route(base + '/access/grants', methods=['POST'])
+    @pga_login_required
+    def access_share():
+        data = body()
+
+        def work():
+            access = _access(app)
+            kind, rid = data.get('kind'), data.get('id') or '*'
+            done = access.share(user_id(), access.owner_of(user_id(), kind, rid), kind, rid, data.get('principal_kind'), data.get('principal_id'), data.get('level'), actor_user=current_user)
+            return {'grant': done, 'items': access.grants_on(user_id(), kind, rid, done['owner_id'])}
+        return guarded(work)
+
+    @api.route(base + '/access/grants/<grant_id>', methods=['DELETE'])
+    @pga_login_required
+    def access_revoke(grant_id):
+        return guarded(lambda: _access(app).revoke(user_id(), grant_id))
+
+    # -- database assets and their state (asset_state.py) -------------------------------------------------------------
+    @api.route(base + '/asset-state', methods=['GET'])
+    @pga_login_required
+    def asset_states():
+        ids = [i for i in request.args.get('ids', '').split(',') if i]
+        return guarded(lambda: {'items': _asset_states(app).states(user_id(), ids or None)})
+
+    @api.route(base + '/asset-state/connections', methods=['GET'])
+    @pga_login_required
+    def asset_state_connections():
+        return guarded(lambda: {'items': _asset_states(app).connections(user_id())})
+
+    @api.route(base + '/asset-state/start', methods=['POST'])
+    @pga_login_required
+    def asset_state_start():
+        return guarded(lambda: {'items': _asset_states(app).start_many(user_id(), body().get('asset_ids'))})
+
+    @api.route(base + '/assets/<asset_id>/state', methods=['GET'])
+    @pga_login_required
+    def asset_state(asset_id):
+        return guarded(lambda: _asset_states(app).state(user_id(), asset_id))
+
+    @api.route(base + '/assets/<asset_id>/connection', methods=['PUT'])
+    @pga_login_required
+    def asset_link(asset_id):
+        return guarded(lambda: _asset_states(app).link(user_id(), asset_id, body().get('connection_id')))
+
+    @api.route(base + '/assets/<asset_id>/connection', methods=['DELETE'])
+    @pga_login_required
+    def asset_unlink(asset_id):
+        return guarded(lambda: _asset_states(app).unlink(user_id(), asset_id))
+
+    @api.route(base + '/assets/<asset_id>/check', methods=['POST'])
+    @pga_login_required
+    def asset_check(asset_id):
+        return guarded(lambda: _asset_states(app).check(user_id(), asset_id))
+
     @api.route(base + '/people/sources/<source_id>', methods=['DELETE'])
     @pga_login_required
+    @gate('pm.people.edit')
     def remove_people_source(source_id):
         return guarded(lambda: _people(app).remove_source(source_id))
 
@@ -571,12 +695,14 @@ def init_app(app) -> None:
 
     @api.route(base + '/people/sources/<source_id>/apply', methods=['POST'])
     @pga_login_required
+    @gate('pm.people.edit')
     def apply_people_source(source_id):
         d = body()
         return guarded(lambda: _people(app).apply(source_id, _people(app).plan(source_id, d.get('rows') or [], full_sync=d.get('full_sync'))))
 
     @api.route(base + '/people/sources/<source_id>/sync', methods=['POST'])
     @pga_login_required
+    @gate('pm.people.edit')
     def sync_people_source(source_id):
         """Read a database source through the person's own open connection, plan it and (with ``apply``) apply it. The plan is made again on the host from the rows read."""
         d = body()
@@ -632,12 +758,14 @@ def init_app(app) -> None:
 
     @api.route(base + '/on-call/shifts', methods=['POST'])
     @pga_login_required
+    @gate('pm.oncall.edit')
     def add_shift():
         data = body()
         return guarded(lambda: _on_call(app).add_shift(user_id(), data.get('person'), data.get('starts_at'), data.get('ends_at'), data.get('note') or ''))
 
     @api.route(base + '/on-call/shifts/<shift_id>', methods=['DELETE'])
     @pga_login_required
+    @gate('pm.oncall.edit')
     def remove_shift(shift_id):
         return guarded(lambda: _on_call(app).remove_shift(user_id(), shift_id))
 

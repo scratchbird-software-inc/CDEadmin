@@ -78,8 +78,9 @@ def present(row: Mapping) -> dict[str, Any]:
 
 
 class Incidents:
-    def __init__(self, store: WorkStore | None = None, *, on_resolved: Callable[[dict], Any] | None = None, clock: Callable[[], str] | None = None, journal=None):
+    def __init__(self, store: WorkStore | None = None, *, on_resolved: Callable[[dict], Any] | None = None, clock: Callable[[], str] | None = None, journal=None, access=None):
         self.store = store or WorkStore()
+        self.access = access                        # who else may see and change an incident (access.py); none: only its owner
         self.on_resolved = on_resolved
         self._clock = clock or _now
         self.journal = journal                      # the activity journal: the owner's activity in the incident's window is shared with it (8.2)
@@ -106,11 +107,16 @@ class Incidents:
         except Exception:  # noqa: BLE001
             return []
 
-    def _row(self, conn, user_id, incident_id):
-        row = conn.execute(f'SELECT {", ".join(INCIDENT_COLUMNS)} FROM incident WHERE id = ? AND owner_id = ?', (str(incident_id), int(user_id))).fetchone()
+    def _row(self, conn, user_id, incident_id, need='view'):
+        row = conn.execute(f'SELECT {", ".join(INCIDENT_COLUMNS)} FROM incident WHERE id = ?', (str(incident_id),)).fetchone()
         if row is None:
             raise WorkStoreNotFound('That incident was not found.')
-        return {name: row[i] for i, name in enumerate(INCIDENT_COLUMNS)}
+        found = {name: row[i] for i, name in enumerate(INCIDENT_COLUMNS)}
+        if int(found['owner_id']) != int(user_id):
+            if self.access is None:
+                raise WorkStoreNotFound('That incident was not found.')
+            self.access.require(user_id, 'incident', found['id'], found['owner_id'], need)
+        return found
 
     @staticmethod
     def _event(conn, incident_id, at, actor, kind, text='', state=''):
@@ -156,7 +162,7 @@ class Incidents:
         now = self._clock()
 
         def write(conn):
-            row = self._row(conn, user_id, incident_id)
+            row = self._row(conn, user_id, incident_id, 'edit')
             if began >= row['started_at']:
                 raise WorkStoreError('The start can only be moved earlier than %s.' % row['started_at'])
             conn.execute('UPDATE incident SET started_at = ?, updated_at = ?, version = version + 1 WHERE id = ?', (began, now, row['id']))
@@ -172,7 +178,7 @@ class Incidents:
         now = self._clock()
 
         def write(conn):
-            row = self._row(conn, user_id, incident_id)
+            row = self._row(conn, user_id, incident_id, 'edit')
             if version is not None and int(version) != row['version']:
                 raise WorkStoreConflict('The incident changed since you read it.')
             if row['state'] == 'resolved':
@@ -203,7 +209,7 @@ class Incidents:
         now = self._clock()
 
         def write(conn):
-            row = self._row(conn, user_id, incident_id)
+            row = self._row(conn, user_id, incident_id, 'edit')
             self._event(conn, row['id'], now, user_id, 'link' if link else 'note', text)
             conn.execute('UPDATE incident SET updated_at = ?, version = version + 1 WHERE id = ?', (now, row['id']))
             return row
@@ -217,7 +223,7 @@ class Incidents:
         now = self._clock()
 
         def write(conn):
-            row = self._row(conn, user_id, incident_id)
+            row = self._row(conn, user_id, incident_id, 'edit')
             conn.execute('UPDATE incident SET cause = ?, updated_at = ?, version = version + 1 WHERE id = ?', (cause, now, row['id']))
             self._event(conn, row['id'], now, user_id, 'note', 'Cause recorded as %s' % (cause or 'not set'))
         self.store.run(write, write=True)
@@ -225,6 +231,12 @@ class Incidents:
 
     def list(self, user_id, *, state=None, days=None, limit=500) -> list[dict[str, Any]]:
         clause, values = 'owner_id = ?', [int(user_id)]
+        if self.access is not None:                                       # and what others have shared with the person: all of an owner's, or one by one
+            wide = self.access.owners_visible(user_id, 'incident')
+            single = self.access.granted_ids(user_id, 'incident')
+            parts = ['owner_id = ?'] + ['owner_id = ?' for _ in wide] + ['id = ?' for _ in single]
+            clause = '(%s)' % ' OR '.join(parts)
+            values = [int(user_id), *wide, *[rid for _o, rid in single]]
         if state == 'open':
             clause += " AND state <> 'resolved'"
         elif state in STATES:

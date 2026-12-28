@@ -3,6 +3,7 @@
  * PM-AST-06, PM-AST-09, PM-D19). The host decides every rule (tools/tests/test_work_store_assets.py); these tests check what the person sees
  * and which calls the screens make.
  */
+jest.mock('sources/cdeadmin_ui/modules/project_manager/AssetStatePanel', () => ({__esModule: true, default: () => <div data-testid="asset-state" />}));
 jest.mock('sources/cdeadmin_ui/attachments/AttachmentsPanel', () => ({__esModule: true, default: ({ownerKind, ownerId}) => <div data-testid="attachments">{ownerKind}:{ownerId}</div>}));
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';

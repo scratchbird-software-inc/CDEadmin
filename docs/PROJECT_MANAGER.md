@@ -51,7 +51,7 @@ Refined in the planning session of 2026-12-03: an **IT development manager, IT s
 | PM-D3 | **Read and link only** for external trackers in Alpha 0.4. Robin never creates or changes a ticket in a tracker. |
 | PM-D4 | **Assets: anything the user wants to track.** The biggest problem to solve is people being forced to keep assets in spreadsheets. |
 | PM-D5 | **Automated incident reports are a core feature.** When something breaks at 3 a.m. and four hours go into fixing it, the report is mostly filled in from what Robin saw, then edited and sent by the responder. |
-| PM-D6 | **Local store first for assets and incidents; sharing across a team comes later, through the master** (`docs/USER_DASHBOARD.md` section 7). |
+| PM-D6 | **Local store first for assets and incidents. Sharing across a team is built in the local store (owner direction 2026-12-28), not through the master:** see *Permissions and sharing* below. The master stays the later route to sharing across installations. |
 | PM-D7 | **Starter asset types and spreadsheet import are in Alpha 0.4.** |
 | PM-D8 | **Incident start and report formats confirmed:** an acknowledged alert starts an incident automatically; a person can also start one by hand and add earlier activity afterwards. Reports go out as e-mail, PDF, Word or Markdown from a standard layout the organisation can change. |
 | PM-D9 | **Change management is out of Alpha 0.4.** |
@@ -130,7 +130,7 @@ The aim is that nobody needs a spreadsheet for assets. A spreadsheet is fast, fr
 | PM-AST-09 | **History:** who changed which value and when; an asset can be restored to an earlier state | |
 | PM-AST-10 | **Attachments:** photos, documents of any kind and links kept with the asset, by the shared capability in `docs/ATTACHMENTS.md` (owner, 2026-12-03); the same applies to incidents, work items, runbooks and releases | Shared capability |
 | PM-AST-11 | Bulk change with a preview of what will change | |
-| PM-AST-12 | Permissions per asset type; owner, viewer, editor | Shared use waits on PM-D6 |
+| PM-AST-12 | Permissions per asset type; owner, viewer, editor | Defining types is gated by `pm.assets.types`; per-type viewer/editor is not built (assets have no owner) |
 
 ## 8. Incidents and the automated report (PM-INC, PM-REP)
 
@@ -248,7 +248,7 @@ Owner answers on the working screens (`docs/UI_PROJECT_MANAGER_SCREENS.md`):
 
 * **PM-D15 Surfaces.** The five surfaces of section 4 stay. **Backup and restore proof, access review and the other systems checks sit under Assets** ("Systems checks"); **the handover log sits under Incidents.**
 * **PM-D16 Incident and report are one surface** with inner tabs (Timeline, Report draft, Notes and links).
-* **PM-D17 People in the single-user release** are a **local list of names**, typed or picked; "who acknowledged" means the name the user chose. Real users arrive with shared use (PM-D6).
+* **PM-D17 People in the single-user release** are a **local list of names**, typed or picked; "who acknowledged" means the name the user chose. The directory now holds real people, and a person can be tied to a Robin user, which is how a team grant reaches them.
 * **PM-D18 Access review:** each principal is marked Keep, Query or Not decided, with a private note; sign-off is allowed when all are decided; the result is kept as a dated record.
 * **PM-D19 Work Navigator:** under a project the nodes are Work, Milestones, Releases, Assets (with Systems checks), Incidents (with Handover log) and Runbooks.
 * **PM-D20 The roadmap shows local milestones, releases and windows only;** a linked ticket never appears as a roadmap bar in 0.4 (PM-WI-05).
@@ -312,7 +312,7 @@ Each phase is reviewed by the owner before the next.
 | **Excel import and export** (PM-AST-04, 05): **built 28 December 2026** | Owner decision 2026-12-28: openpyxl (MIT, with et_xmlfile) is a dependency (`requirements.txt`). `work_store/asset_xlsx.py` writes typed cells (dates as dates, numbers as numbers, text never a formula), a bold frozen header with a filter, drop-downs for choice fields, and colours the status of expired and due-soon assets; route `GET /cdeadmin/work/asset_types/<id>/export.xlsx`, an *Export Excel* control on the icon bar and the grid. Import still reads XLSX and ODS with the module's own reader (`pgadmin.cdeadmin.spreadsheet`); exporting then importing the same file changes nothing (tested). |
 | **Attachments** (PM-AST-10): **wired 28 December 2026** | Owner kinds `pm.asset`, `pm.incident` and `pm.work_item` are registered with the shared attachments routes (`work_store/routes.py`); an incident or work item is found only by its own person. The shared panel is on the asset details and the incident screen. Not done: the field kind **file** (a value of a field), a panel on work items, and the shared capability's own open items (`docs/ATTACHMENTS.md` section 7). |
 | **Database assets filled from connections** (PM-AST-07) | Reading the connection state service into the Database type, with the difference shown before it overwrites a person's edit. |
-| **Permissions per type** (PM-AST-12) | Shared use through the master (PM-D6). Every signed-in user can use every type today. |
+| **Permissions per type** (PM-AST-12) | Defining types is gated by `pm.assets.types`; every signed-in user can use every type. |
 | **The local list of people** (PM-D17): **built 28 December 2026** | See *People directory* below. Person fields on assets still hold typed text; they do not yet offer the directory's names. |
 | **A link to a connection** is stored as text | It is not checked against the connections Robin knows. |
 | **Scheduled reminders**, and the dashboard's "expiring assets" line | A scheduler; the **On call and due soon** tile (`docs/USER_DASHBOARD.md`) does not read `due_assets` yet (`on_call` and `incidents` tiles are hidden, `user_dashboard/tiles.py`, checked 2026-12-06). |
@@ -327,7 +327,7 @@ The module now has its tabbed icon bar and menus (Home, then Assets or Import fo
 
 Built so Reporting has a real incident source. Code: `work_store/incidents.py` (tables `incident` and `incident_event` in `work.fdb`, schema version 3), routes under `/cdeadmin/work/incidents` (list, start, one with its timeline, state, notes, cause), front end `modules/project_manager/IncidentsPanel.jsx` (an Incidents tab and the Home tile "Start an incident"). Tests: `tools/tests/test_report_pm_sources.py`, `test_report_routes.py` (resolving over the routes), Jest `IncidentsPanel.spec.jsx`.
 
-* **The record is the person's own** (PM-D6): another user's incident is not found. A person starts one by hand (the start time may be earlier than now) or from an alert they acknowledged (state *acknowledged* from the start).
+* **The record is the person's own until shared** (PM-D6; sharing in *Permissions and sharing*): another user's incident is not found. A person starts one by hand (the start time may be earlier than now) or from an alert they acknowledged (state *acknowledged* from the start).
 * **States** *acknowledged, investigating, mitigated, resolved*; each state change and note is an entry of the timeline, written with the state changed to and the time. A resolved incident is closed (a recurrence is a new incident). The state change takes the version the person read, so a stale screen is refused.
 * **Figures** (PM-SUP-05): seconds to acknowledge, to mitigate and to resolve, worked out from the incident's own times and empty where the step has not happened. The **cause** is a choice (change, capacity, hardware, software, network, security, human, third party, unknown) so incidents can be counted by it (PM-SUP-03).
 * **No SQL text and no credential** in a title, note or link (8.2): the host refuses one that reads as either, with the journal's own patterns.
@@ -342,6 +342,24 @@ Built so Reporting has a real incident source. Code: `work_store/incidents.py` (
   * **Tiles.** The User Dashboard's *Incidents* and *On call* tiles are connected (`dashboard_summary`): open incidents worst first, overdue and due-soon follow-ups, and who is on call. The locked-screen view shows the count and the worst severity, and only whether someone is on call, never a title or a name. With no rota the tile says so. The Data & Engine Manager has no incident tile of its own; it reads the same record when it is built.
   * **Icon bar.** The Incidents and Support tabs have their own tabs on the icon bar (start, note, earlier activity, follow-up, draft report, shift, handover, link runbook, work item, refresh), enabled only while their command is registered, and a Project Manager menu *Incidents*; the Home offers *Write a handover*, *Link a runbook* and *New work item*.
 * **Cannot be built yet:** sharing an incident, the log or the rota with a team. PM-D6 keeps the record local until a master is registered, so nothing here pretends to share; there is no paging, no responder list and no assignment to another Robin user. Not tested: a real acknowledgement in the running application, a real Word or ODT copy of the draft report, and the Design & Planning side of *Open* (it opens the module; it does not select the document).
+
+## Database assets and their state, 28 December 2026 (PM-AST-13, owner direction 2026-12-28)
+
+Code: `work_store/asset_state.py` (table `asset_connection`, schema version 6), routes `/cdeadmin/work/asset-state`, `/assets/<id>/state`, `/connection`, `/check`, the **Connection** block in the asset details (`AssetStatePanel.jsx`).
+
+* **A link.** An asset (usually a Database or Server) is tied to one of the person's own Robin connections (one each; linking another replaces it). Only the link and the result of the last check are kept.
+* **State.** Shown from the Data Manager's connection state service (`connected`, `not_connected`, `dropped`, `failed`, `needs_verification`, or `unknown` when the connection is gone), so it always follows the connection. A dropped, failed or unverified linked asset is an attention item (`dashboard_items`; it is not yet a dashboard tile).
+* **Check and start several.** *Check now* asks the Data Manager to bring the connection up (its trial session, opened and closed; only for a connection that saves its credentials or is a file database) and keeps when, whether it was up and why not. A module that needs several databases at once asks `start_many` (up to 50): each answers on its own and one failing never stops the others.
+* **Not built:** *stopping* (closing a person's session is theirs to do in the Data Manager; the state follows), starting or stopping a database server process (not Robin's job), a Start-several control in the asset list, a dashboard tile for linked assets that are down, and a periodic check (the scheduler item).
+* **Needs the broker.** Without the Data Manager's session broker installed, Check says it cannot start the connection (the state still shows).
+
+## Permissions and sharing, 28 December 2026 (owner direction 2026-12-28; supersedes the waiting in PM-D6)
+
+Code: `work_store/access.py`, table `share_grant` (schema version 5), routes under `/cdeadmin/work/access`, the **Shared with** block under an incident (`SharePanel.jsx`). Two layers, both in the local store:
+
+* **Capabilities** (Robin permissions a role holds; an Administrator holds all; a user the host cannot read holds none): `pm.people.edit` (the directory and its sources), `pm.assets.types` (define or change asset types), `pm.oncall.edit` (the rota), `pm.share` (share with everyone). Reading needs none. Refusals are 403 with the permission named. They are listed in the roles screen under *Project Manager*.
+* **Grants** share a record, or all of an owner's records of one kind, with a Robin user, a team of the directory (a grant to a department reaches the teams inside it) or everyone, at a level: **view**, **edit** (read and change) or **manage** (also share onward and delete). The owner always has *manage*. The highest level any grant gives wins. A record shared with nobody you are reads as *not found*; a level too low says what you may do. Kinds: incident, work item, runbook link, on-call rota, handover log. Lists include what others share with the person; a shift, runbook or handover entry is written into a shared owner's record with `owner_id` when the person has *edit*.
+* **Not built:** per-asset or per-type restriction (assets and types are shared by the whole installation; PM-AST-12), sharing across installations (the master), and notifying the person a record was shared with.
 
 ## People directory, 28 December 2026 (PM-D17, owner direction 2026-12-28)
 

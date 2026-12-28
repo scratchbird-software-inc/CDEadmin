@@ -127,6 +127,58 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // Database assets and their connection's state (asset_state.py).
+  async assetState(assetId) {
+    const response = await this.api.get(`${BASE}/assets/${encodeURIComponent(assetId)}/state`);
+    return response?.data?.data || null;
+  }
+
+  async assetConnections() {
+    const response = await this.api.get(`${BASE}/asset-state/connections`);
+    return response?.data?.data?.items || [];
+  }
+
+  async linkConnection(assetId, connectionId) {
+    const response = await this.api.put(`${BASE}/assets/${encodeURIComponent(assetId)}/connection`, {connection_id: connectionId});
+    return response?.data?.data || null;
+  }
+
+  async unlinkConnection(assetId) {
+    const response = await this.api.delete(`${BASE}/assets/${encodeURIComponent(assetId)}/connection`);
+    return response?.data?.data || null;
+  }
+
+  async checkAsset(assetId) {
+    const response = await this.api.post(`${BASE}/assets/${encodeURIComponent(assetId)}/check`);
+    return response?.data?.data || null;
+  }
+
+  async startAssets(assetIds) {
+    const response = await this.api.post(`${BASE}/asset-state/start`, {asset_ids: assetIds});
+    return response?.data?.data?.items || [];
+  }
+
+  // Sharing and capabilities (access.py): who a record is shared with, and what this person may do store-wide.
+  async access() {
+    const response = await this.api.get(`${BASE}/access/me`);
+    return response?.data?.data || {capabilities: {}, labels: {}, teams: [], shared_with_me: []};
+  }
+
+  async grants(kind, id = '*') {
+    const response = await this.api.get(`${BASE}/access/grants`, {params: {kind, id}});
+    return response?.data?.data?.items || [];
+  }
+
+  async share(request) {
+    const response = await this.api.post(`${BASE}/access/grants`, request);
+    return response?.data?.data?.items || [];
+  }
+
+  async revokeShare(id) {
+    const response = await this.api.delete(`${BASE}/access/grants/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
   // The people directory (PM-D17): people, teams, the management tree and the sources they come from.
   async people(params = {}) {
     const response = await this.api.get(`${BASE}/people`, {params});

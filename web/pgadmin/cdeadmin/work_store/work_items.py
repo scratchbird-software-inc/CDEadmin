@@ -53,15 +53,21 @@ def present(row, today: date | None = None) -> dict[str, Any]:
 
 
 class WorkItems:
-    def __init__(self, store: WorkStore | None = None, clock: Callable[[], str] | None = None):
+    def __init__(self, store: WorkStore | None = None, clock: Callable[[], str] | None = None, access=None):
         self.store = store or WorkStore()
         self._clock = clock or _now
+        self.access = access                      # who else may see and change an item (access.py); none: only its owner
 
-    def _row(self, conn, user_id, item_id):
-        row = conn.execute(f'SELECT {", ".join(COLUMNS)} FROM work_item WHERE id = ? AND owner_id = ?', (str(item_id), int(user_id))).fetchone()
+    def _row(self, conn, user_id, item_id, need='view'):
+        row = conn.execute(f'SELECT {", ".join(COLUMNS)} FROM work_item WHERE id = ?', (str(item_id),)).fetchone()
         if row is None:
             raise WorkStoreNotFound('That work item was not found.')
-        return {name: row[i] for i, name in enumerate(COLUMNS)}
+        found = {name: row[i] for i, name in enumerate(COLUMNS)}
+        if int(found['owner_id']) != int(user_id):
+            if self.access is None:
+                raise WorkStoreNotFound('That work item was not found.')
+            self.access.require(user_id, 'work_item', found['id'], found['owner_id'], need)
+        return found
 
     def create(self, user_id, title, *, kind='task', description='', assignee='', due_on=None, labels='', link_kind='', link_id='') -> dict[str, Any]:
         if kind not in KINDS:
@@ -83,7 +89,7 @@ class WorkItems:
         now = self._clock()
 
         def write(conn):
-            row = self._row(conn, user_id, item_id)
+            row = self._row(conn, user_id, item_id, 'edit')
             if int(version) != row['version']:
                 raise WorkStoreConflict('The work item changed since you read it.')
             sets: dict[str, Any] = {}
@@ -107,7 +113,7 @@ class WorkItems:
 
     def delete(self, user_id, item_id, *, version) -> dict[str, Any]:
         def write(conn):
-            row = self._row(conn, user_id, item_id)
+            row = self._row(conn, user_id, item_id, 'manage')
             if int(version) != row['version']:
                 raise WorkStoreConflict('The work item changed since you read it.')
             conn.execute('DELETE FROM work_item WHERE id = ?', (row['id'],))
@@ -116,6 +122,11 @@ class WorkItems:
 
     def list(self, user_id, *, status=None, link_kind=None, link_id=None, limit=500) -> list[dict[str, Any]]:
         clause, values = 'owner_id = ?', [int(user_id)]
+        if self.access is not None:
+            wide = self.access.owners_visible(user_id, 'work_item')
+            single = self.access.granted_ids(user_id, 'work_item')
+            clause = '(%s)' % ' OR '.join(['owner_id = ?'] + ['owner_id = ?' for _ in wide] + ['id = ?' for _ in single])
+            values = [int(user_id), *wide, *[rid for _o, rid in single]]
         if status == 'open':
             clause += " AND status <> 'done'"
         elif status in STATUSES:
@@ -131,13 +142,14 @@ class WorkItems:
     def follow_up(self, user_id, incident_id, title, *, assignee='', due_on=None, description='') -> dict[str, Any]:
         """An action out of an incident (PM-SUP-04): a work item of kind follow_up linked to it. The incident must be the person's own."""
         from .incidents import Incidents
-        Incidents(self.store).get(user_id, incident_id)
+        incidents = Incidents(self.store, access=self.access)
+        incidents.store.run(lambda c: incidents._row(c, user_id, incident_id, 'edit'))     # a follow-up is added by someone who may change the incident
         return self.create(user_id, title, kind='follow_up', description=description, assignee=assignee, due_on=due_on, link_kind='incident', link_id=incident_id)
 
     def attention(self, user_id, today: date | None = None) -> dict[str, Any]:
         """What is overdue or due within three days, for the dashboard and reminders: counts and the first few items."""
         day = today or datetime.now(timezone.utc).date()
         soon = (day.toordinal() + 3)
-        items = [i for i in self.list(user_id, status='open') if i['due_on']]
+        items = [i for i in self.list(user_id, status='open') if i['due_on'] and int(i['owner_id']) == int(user_id)]       # what the person owns; others' items are on their own lists
         due = [i for i in items if i['overdue'] or date.fromisoformat(i['due_on']).toordinal() <= soon]
         return {'overdue': sum(1 for i in due if i['overdue']), 'due_soon': sum(1 for i in due if not i['overdue']), 'items': due[:5]}

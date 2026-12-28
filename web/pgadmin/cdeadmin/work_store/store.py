@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 6
 
 
 class WorkStoreError(Exception):
@@ -254,6 +254,29 @@ TABLES: tuple[tuple[str, str], ...] = (
         added_at  VARCHAR(40) NOT NULL,
         PRIMARY KEY (team_id, person_id)
     )"""),
+    ('asset_connection', """
+    CREATE TABLE asset_connection (
+        asset_id        VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id        INTEGER NOT NULL,
+        connection_id   VARCHAR(200) NOT NULL,
+        linked_at       VARCHAR(40) NOT NULL,
+        checked_at      VARCHAR(40) DEFAULT '' NOT NULL,
+        check_up        SMALLINT DEFAULT 0 NOT NULL,
+        check_state     VARCHAR(30) DEFAULT '' NOT NULL,
+        check_message   VARCHAR(500) DEFAULT '' NOT NULL
+    )"""),
+    ('share_grant', """
+    CREATE TABLE share_grant (
+        id             VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id       INTEGER NOT NULL,
+        kind           VARCHAR(20) NOT NULL,
+        resource_id    VARCHAR(200) NOT NULL,
+        principal_kind VARCHAR(10) NOT NULL,
+        principal_id   VARCHAR(80) NOT NULL,
+        level          VARCHAR(10) NOT NULL,
+        created_by     INTEGER NOT NULL,
+        created_at     VARCHAR(40) NOT NULL
+    )"""),
     ('asset_import_batch', """
     CREATE TABLE asset_import_batch (
         id           VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -282,6 +305,9 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_person_source', 'CREATE INDEX idx_person_source ON person(source_id, external_id)'),
     ('idx_team_parent', 'CREATE INDEX idx_team_parent ON team(parent_id)'),
     ('idx_member_person', 'CREATE INDEX idx_member_person ON team_member(person_id)'),
+    ('idx_assetconn_connection', 'CREATE INDEX idx_assetconn_connection ON asset_connection(connection_id)'),
+    ('idx_grant_resource', 'CREATE INDEX idx_grant_resource ON share_grant(kind, resource_id)'),
+    ('idx_grant_principal', 'CREATE INDEX idx_grant_principal ON share_grant(principal_kind, principal_id)'),
     ('idx_asset_type', 'CREATE INDEX idx_asset_type ON asset(type_id, deleted_at)'),
     ('idx_asset_history_asset', 'CREATE INDEX idx_asset_history_asset ON asset_history(asset_id, version)'),
     ('idx_asset_history_batch', 'CREATE INDEX idx_asset_history_batch ON asset_history(batch_id)'),

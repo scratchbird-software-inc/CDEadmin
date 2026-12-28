@@ -17,6 +17,7 @@ import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {workErrorMessage} from './workClient';
 import AttachmentsPanel from '../../attachments/AttachmentsPanel';
+import AssetStatePanel from './AssetStatePanel';
 
 const cell = (value) => (value === null || value === undefined || value === '' ? 'unknown' : String(value));
 
@@ -99,6 +100,7 @@ export default function AssetDetails({client, asset, onClose, onChanged}) {
             </tbody>
           </table>
         </section>
+        <AssetStatePanel key={`state-${current.id}`} client={client} assetId={String(current.id)} />
         <AttachmentsPanel key={current.id} ownerKind="pm.asset" ownerId={String(current.id)} />
       </Stack>
     </Box>
