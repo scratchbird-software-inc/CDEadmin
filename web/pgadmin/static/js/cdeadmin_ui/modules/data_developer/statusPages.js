@@ -16,8 +16,8 @@ export const STATUS_PAGES = Object.freeze([
     id: 'source', label: 'Source control', summary: 'The structure of a database as files in Git, with history, branches and a remote; the files are the desired state.',
     waits: ['Nothing external for local commits; the push and pull credentials use the encrypted store'],
     rows: [
-      ['DD-GIT-01', 'Export the live structure to files, one per object, in the engine\'s own SQL', 'not_built', 'No structure-as-files export exists. Design DDN text can be written to a linked Git worktree from the ERD designer (Git Sync), which is the design, not the database.'],
-      ['DD-GIT-06', 'Commit, branch, switch, diff, history and tag inside Robin', 'partly', 'A local Git store with commit, history and read-back exists for Analytics jobs (bi_jobs/git_store.py); it is not used for database structure.'],
+      ['DD-GIT-01', 'Export the live structure to files, one per object, in the engine\'s own SQL', 'partly', 'Built (above): one SQL file per object with a manifest of what could not be written. It uses the Schema Comparison capture for the six engines; a kind with no definition in the catalog is listed, not written. Not yet run against live databases of every engine.'],
+      ['DD-GIT-06', 'Commit, branch, switch, diff, history and tag inside Robin', 'partly', 'Built (above): commit, branches, switch, tag, history, the differences and a file at a commit, local only, in Robin\'s own repositories (one folder per person). Not yet in the project\'s repository: that waits on the Project Manager.'],
       ['DD-GIT-07', 'Push and pull to a remote with credentials in the encrypted store; conflicts shown plainly (DD-D27)', 'partly', 'Clone, pull (fast-forward only) and push exist for Analytics jobs; no conflict screen.'],
       ['DD-GIT-08', 'Associate branches with environments', 'not_built', 'Optional; waits on environments.'],
     ],

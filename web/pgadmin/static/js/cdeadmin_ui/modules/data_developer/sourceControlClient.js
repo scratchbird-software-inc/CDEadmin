@@ -1,0 +1,49 @@
+/////////////////////////////////////////////////////////////
+//
+// CDEadmin - Multi-engine Database Administration
+//
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
+// This software is released under the PostgreSQL Licence
+//
+//////////////////////////////////////////////////////////////
+
+import getApiInstance from 'sources/api_instance';
+
+const BASE = '/cdeadmin/data_developer/source';
+
+// Transport for pgadmin/cdeadmin/data_developer/source_routes.py. It carries no credential: a side is a registered server and a database.
+export class SourceControlClient {
+  constructor(api = getApiInstance()) {
+    this.api = api;
+  }
+
+  async _post(action, body) {
+    const response = await this.api.post(`${BASE}/${action}`, body);
+    return response?.data?.data || null;
+  }
+
+  async repositories() {
+    const response = await this.api.get(`${BASE}/repositories`);
+    return response?.data?.data || {repositories: [], can_write: false};
+  }
+
+  create(repository) { return this._post('create', {repository}); }
+
+  status(repository) { return this._post('status', {repository}); }
+
+  exportStructure(repository, side, label, commit, message) { return this._post('export', {repository, side, label, commit, message}); }
+
+  commit(repository, message) { return this._post('commit', {repository, message}); }
+
+  createBranch(repository, name) { return this._post('branch', {repository, name}); }
+
+  switchBranch(repository, name) { return this._post('switch', {repository, name}); }
+
+  tag(repository, name) { return this._post('tag', {repository, name}); }
+
+  history(repository, path) { return this._post('history', {repository, path}); }
+
+  diff(repository, base, target) { return this._post('diff', {repository, base, target}); }
+
+  file(repository, path, commit) { return this._post('file', {repository, path, commit}); }
+}

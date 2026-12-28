@@ -26,6 +26,8 @@ import MaskedCopyWorkspace from './MaskedCopyWorkspace';
 import TestDataLauncher from './TestDataLauncher';
 import DataDeveloperHome from './DataDeveloperHome';
 import {MaskedCopyClient} from './maskedCopyClient';
+import SourceControlPanel from './SourceControlPanel';
+import {SourceControlClient} from './sourceControlClient';
 import {developerSelection, useDeveloperSelection} from './developerSelection';
 import {statusPage} from './statusPages';
 import {buildDataDeveloperMenus, buildDataDeveloperTiB} from './dataDeveloperTib';
@@ -39,9 +41,10 @@ function StatusSurface({id}) {
 }
 StatusSurface.propTypes = {id: PropTypes.string};
 
-export default function DataDeveloperSurface({client}) {
+export default function DataDeveloperSurface({client, sourceClient}) {
   const selection = useDeveloperSelection();
   const copyClient = useMemo(() => client || new MaskedCopyClient(), [client]);
+  const gitClient = useMemo(() => sourceClient || new SourceControlClient(), [sourceClient]);
   const {entries} = useSQLConnections();
   const shell = useProjectShell();
   const shellRef = useRef(shell);
@@ -77,10 +80,11 @@ export default function DataDeveloperSurface({client}) {
         {selection.tab === 'home' ? <DataDeveloperHome client={copyClient} connections={entries} refreshKey={selection.changes} /> : null}
         {selection.tab === 'testdata' ? <TestDataLauncher client={copyClient} connections={entries} /> : null}
         {selection.tab === 'copy' ? <MaskedCopyWorkspace client={copyClient} connections={entries} /> : null}
+        {selection.tab === 'status' && selection.status === 'source' ? <SourceControlPanel client={gitClient} connections={entries} /> : null}
         {selection.tab === 'status' ? <StatusSurface id={selection.status} /> : null}
       </Box>
     </Box>
   );
 }
 
-DataDeveloperSurface.propTypes = {client: PropTypes.object};
+DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object};

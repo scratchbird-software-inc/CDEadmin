@@ -1,0 +1,149 @@
+##########################################################################
+#
+# CDEadmin - Multi-engine Database Administration
+#
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
+# This software is released under the PostgreSQL Licence
+#
+##########################################################################
+
+"""Routes of the Source control surface (docs/DATA_DEVELOPER.md DD-GIT-01, 06): ``/cdeadmin/data_developer/source/...``.
+
+Repositories are kept by Robin in a folder of its own, one folder per signed-in user, so a person's structure files (which describe their databases) are not
+another person's. Reading needs only the sign-in; export, commit, branch, switch and tag need ``dd.source.write`` (a proposed key). Exporting reads the database's
+catalog behind the same checks as Schema Comparison. Nothing here pushes or pulls (DD-GIT-07).
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from . import source_control as sc
+
+WRITE = 'dd.source.write'
+
+
+def repositories_root(user_id) -> Path:
+    explicit = os.environ.get('CDEADMIN_STRUCTURE_REPOSITORIES')
+    if explicit:
+        base = Path(explicit)
+    else:
+        from pgadmin.cdeadmin.design_store.service import default_store_path
+        base = Path(default_store_path()).parent / 'structure_repositories'
+    return base / ('user-%s' % int(user_id))
+
+
+def capture_snapshot(app, user_id, side):
+    """The snapshot of one connected database: ``(engine, value)``. Replaced in tests."""
+    from .routes import _capture
+    from .schema_compare import SchemaCompare
+    done = SchemaCompare(_capture(app, user_id)).capture(side)
+    return done['value']['engine'], done['value'], done.get('warnings') or []
+
+
+def init_app(app) -> None:
+    from flask import Blueprint, jsonify, request
+    from flask_security import current_user
+    from pgadmin.user_login_check import pga_login_required
+
+    from .schema_compare import SchemaCompareRefused
+
+    if 'cdeadmin_source_control' in app.blueprints:
+        return
+    api = Blueprint('cdeadmin_source_control', __name__)
+    base = '/cdeadmin/data_developer/source'
+
+    def body():
+        data = request.get_json(silent=True)
+        return data if isinstance(data, dict) else {}
+
+    def holds(permission):
+        check = getattr(current_user, 'has_permission', None)
+        try:
+            return bool(check(permission)) if callable(check) else False
+        except Exception:  # noqa: BLE001
+            return False
+
+    def uid():
+        return int(current_user.id)
+
+    def fail(message, status=400):
+        return jsonify(success=0, errormsg=str(message)), status
+
+    def serve(action, *, write=False, create=False):
+        if write and not holds(WRITE):
+            return fail('You do not have the permission this needs (%s).' % WRITE, 403)
+        data = body()
+        try:
+            repo = sc.repository(repositories_root(uid()), data.get('repository') or request.args.get('repository') or '', create=create and holds(WRITE))
+            return jsonify(success=1, data=action(repo, data))
+        except (sc.SourceControlRefused, SchemaCompareRefused) as error:
+            return fail(error)
+
+    @api.route(base + '/repositories', methods=['GET'])
+    @pga_login_required
+    def listing():
+        return jsonify(success=1, data={'repositories': sc.repositories(repositories_root(uid())), 'can_write': holds(WRITE)})
+
+    @api.route(base + '/create', methods=['POST'])
+    @pga_login_required
+    def create():
+        return serve(lambda repo, _d: {'repository': repo.name, **sc.status(repo)}, write=True, create=True)
+
+    @api.route(base + '/status', methods=['POST'])
+    @pga_login_required
+    def status():
+        return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo)})
+
+    @api.route(base + '/export', methods=['POST'])
+    @pga_login_required
+    def export():
+        """Write the live structure of a connected database into the repository's ``structure`` folder, and commit it when asked (DD-GIT-01)."""
+        def work(repo, data):
+            engine, value, warnings = capture_snapshot(app, uid(), data.get('side') or {})
+            built = sc.layout(engine, value)
+            written = sc.write_structure(repo, built)
+            answer = {'engine': engine, 'revision': value.get('revision'), 'files': written, 'not_written': built['skipped'][:500], 'not_written_total': len(built['skipped']),
+                      'warnings': warnings}
+            if data.get('commit') is True:
+                answer['commit'] = sc.commit(repo, str(data.get('message') or 'Structure of %s' % (data.get('label') or engine)), str(getattr(current_user, 'username', '') or ''))
+            return {**answer, **sc.status(repo)}
+        return serve(work, write=True)
+
+    @api.route(base + '/commit', methods=['POST'])
+    @pga_login_required
+    def commit():
+        return serve(lambda repo, d: {**sc.commit(repo, d.get('message'), str(getattr(current_user, 'username', '') or '')), **sc.status(repo)}, write=True)
+
+    @api.route(base + '/branch', methods=['POST'])
+    @pga_login_required
+    def branch():
+        return serve(lambda repo, d: sc.create_branch(repo, d.get('name')), write=True)
+
+    @api.route(base + '/switch', methods=['POST'])
+    @pga_login_required
+    def switch():
+        return serve(lambda repo, d: {**sc.switch_branch(repo, d.get('name')), **sc.status(repo)}, write=True)
+
+    @api.route(base + '/tag', methods=['POST'])
+    @pga_login_required
+    def tag():
+        return serve(lambda repo, d: {'tags': sc.tag(repo, d.get('name'))}, write=True)
+
+    @api.route(base + '/history', methods=['POST'])
+    @pga_login_required
+    def history():
+        return serve(lambda repo, d: {'items': sc.history(repo, d.get('path') or None, int(d.get('limit') or 50))})
+
+    @api.route(base + '/diff', methods=['POST'])
+    @pga_login_required
+    def diff():
+        return serve(lambda repo, d: sc.diff(repo, d.get('base') or None, d.get('target') or None))
+
+    @api.route(base + '/file', methods=['POST'])
+    @pga_login_required
+    def file_at():
+        return serve(lambda repo, d: {'text': sc.file_at(repo, str(d.get('path') or ''), str(d.get('commit') or ''))})
+
+    app.register_blueprint(api)
