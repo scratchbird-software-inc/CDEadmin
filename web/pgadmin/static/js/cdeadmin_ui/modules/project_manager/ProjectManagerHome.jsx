@@ -7,9 +7,9 @@
 //
 //////////////////////////////////////////////////////////////
 
-// Project Manager Home (docs/UI_HOME_DESIGNS.md, mockup project_manager/00-home.html). What exists today is the asset registry, so the Home shows it fully: assets at a glance,
-// what has expired or is due soon (worst first), recently changed assets, the registry by type, and how to start. Work items, incidents and on call are not built; the Home says
-// so in the figures (unknown, never zero) and in the panel instead of showing an empty box.
+// Project Manager Home (docs/UI_HOME_DESIGNS.md, mockup project_manager/00-home.html). The Home shows the asset registry fully (assets at a glance,
+// what has expired or is due soon (worst first), recently changed assets, the registry by type, and how to start) and the open incidents and open work items counts. A count that
+// cannot be read shows as unknown, never zero.
 
 import {useCallback} from 'react';
 import PropTypes from 'prop-types';
@@ -31,6 +31,7 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
         client.assets(t.id, {sort: 'updated_at', descending: true, limit: 3}).catch(() => ({assets: []}))]);
       return {type: t, expired, soon, latest};
     }));
+    const openWorkItems = await (client.workItems ? client.workItems('open').then((r) => r.items.length).catch(() => null) : Promise.resolve(null));
     const openIncidents = await (client.incidents ? client.incidents('open').then((r) => r.items.length).catch(() => null) : Promise.resolve(null));
     const expiredTotal = per.reduce((n, p) => n + (p.expired.total || 0), 0);
     const soonTotal = per.reduce((n, p) => n + (p.soon.total || 0), 0);
@@ -46,12 +47,12 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
         {id: 'types', value: types.length, label: gettext('Asset types')},
         {id: 'soon', value: soonTotal, label: gettext('Due soon'), tone: soonTotal ? 'warn' : 'neutral'},
         {id: 'expired', value: expiredTotal, label: gettext('Expired'), tone: expiredTotal ? 'bad' : 'neutral'},
-        {id: 'incidents', value: openIncidents ?? 0, unknown: openIncidents == null, label: gettext('Open incidents'), tone: openIncidents ? 'warn' : 'neutral', onClick: () => workSelection.set({tab: 'incidents'})}, {id: 'items', value: 0, unknown: true, label: gettext('Open work items')},
+        {id: 'incidents', value: openIncidents ?? 0, unknown: openIncidents == null, label: gettext('Open incidents'), tone: openIncidents ? 'warn' : 'neutral', onClick: () => workSelection.set({tab: 'incidents'})}, {id: 'items', value: openWorkItems ?? 0, unknown: openWorkItems == null, label: gettext('Open work items'), onClick: () => workSelection.set({tab: 'support'})},
       ],
       attention, recent,
       panels: [
         {id: 'registry', title: gettext('Asset registry'), lines: types.map((t) => ({id: t.id, label: t.name, detail: `${t.asset_count || 0}`})), empty: gettext('No asset types yet.')},
-        {id: 'later', title: gettext('Work, incidents and on call'), note: gettext('Work items, runbooks, the on-call rota and the handover log are on the Support tab. Sharing with a team waits for the master. Assets with their expiry dates and your own incidents with their timelines work now.')},
+        {id: 'later', title: gettext('Work, incidents and on call'), note: gettext('Work items, runbooks, the on-call rota and the handover log are on the Support tab. Sharing with a team is under an incident (the Shared with block). Assets with their expiry dates and your own incidents with their timelines work now.')},
       ],
     };
   }, [client]);

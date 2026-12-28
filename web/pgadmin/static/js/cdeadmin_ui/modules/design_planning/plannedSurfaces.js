@@ -16,7 +16,7 @@ export const STATE = Object.freeze({built: 'Built', partly: 'Partly', not_built:
 export const PLANNED_SURFACES = Object.freeze([
   {
     id: 'landscapes', label: 'Landscapes', summary: 'System diagrams of servers, databases, hosts and the links between them, with live status.',
-    waits: ['Health Reporter (the status overlay; it is not built)', 'DDN profiles network.basic@1 and network.rack@1 (confirm they work in the shared libraries)'],
+    waits: ['Health Reporter (the status overlay; the Health Reporter status views exist, no link to a drawn element yet)', 'DDN profiles network.basic@1 and network.rack@1 (confirm they work in the shared libraries)'],
     rows: [
       ['DP-LAND-01', 'Generate a landscape from the registered servers, database targets, replication links and hosts', 'not_built', 'The estate data exists (connections, assets); no generator or surface.'],
       ['DP-LAND-02', 'Hand-drawn landscapes with elements bound to a connection, host or asset', 'not_built', ''],
@@ -36,7 +36,7 @@ export const PLANNED_SURFACES = Object.freeze([
   },
   {
     id: 'mindmaps', label: 'Mind maps', summary: 'Branches that link to work items, tickets, assets and database objects, exported as an outline or an image.',
-    waits: ['DDN: mindmap.basic@1 and its layout (named in the workspace allow-list only)', 'Project Manager work items (not built) for branch status'],
+    waits: ['DDN: mindmap.basic@1 and its layout (named in the workspace allow-list only)', 'Project Manager work items (built; no link from a branch yet) for branch status'],
     rows: [
       ['DP-MM-01', 'Create, edit, collapse and expand branches; reorder by drag', 'not_built', ''],
       ['DP-MM-02', 'A branch links to a work item or ticket and shows its status with "as of"', 'not_built', 'Waits on Project Manager work items.'],
@@ -79,12 +79,12 @@ export const PLANNED_SURFACES = Object.freeze([
   },
   {
     id: 'modelfiles', label: 'Model and files', summary: 'The model and the SQL files in Git kept in step, with every difference shown and decided by a person.',
-    waits: ['Data Developer source control (DD-GIT-01), which is not built as a module'],
+    waits: ['Data Developer source control (DD-GIT-01), partly built'],
     rows: [
       ['DP-SRC-01', 'Generate SQL files from the physical level', 'partly', 'Migration scripts for an alter plan (plain SQL, Flyway, Liquibase, Atlas) are generated; nothing writes them to a repository.'],
       ['DP-SRC-02', 'Import files into the model', 'partly', 'DDL text imports into a model; reading files from a repository does not exist.'],
       ['DP-SRC-03', 'Differences between model, files and live database; the person decides the direction (DP-D17)', 'partly', 'Model against live catalogue exists (alter plan, drift); model against files does not; there is no Compare tab (DP-D12).'],
-      ['DP-SRC-05', 'A change plan reaches a database only through Data Developer compare and deploy', 'partly', 'The plan is a reviewed operation; Data Developer\'s compare and deploy is not built.'],
+      ['DP-SRC-05', 'A change plan reaches a database only through Data Developer compare and deploy', 'partly', 'The plan is a reviewed operation; Data Developer\'s compare and deploy is partly built (Source control surface); the ERD does not yet hand a plan to it.'],
     ],
   },
 ]);

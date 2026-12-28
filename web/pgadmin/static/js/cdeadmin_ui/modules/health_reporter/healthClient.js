@@ -17,7 +17,7 @@ export function healthError(error) {
   return {message: error?.message || 'The request failed.', status: 0};
 }
 
-// Transport for pgadmin/cdeadmin/health_reporter/routes.py (docs/HEALTH_REPORTER.md 5.6). Read-only; it carries no credential.
+// Transport for pgadmin/cdeadmin/health_reporter/routes.py (docs/HEALTH_REPORTER.md 5.6). It carries no credential; the control, configuration and import calls change state and are checked by the routes.
 export class HealthClient {
   constructor(api = getApiInstance()) {
     this.api = api;

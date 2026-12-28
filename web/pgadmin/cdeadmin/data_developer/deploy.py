@@ -13,10 +13,10 @@ A deploy is the first thing in Data Developer that *changes* a database, so it i
 
 * It starts from the plan Robin shows (``source_control.plan``): creates from the structure files and, only when asked, drops. A plan with a **review** step (a changed
   definition Robin cannot write) is refused: a person must settle it first.
-* Three safeguards run first, as steps 1 to 3 (DD-D12): the **window check** (the calendar is not built, so it is recorded as not checked, with the person's reason),
+* Three safeguards run first, as steps 1 to 3 (DD-D12): the **window check** (not yet connected to the Project Manager calendar, so it is recorded as not checked, with the person's reason),
   the **structure snapshot** of the objects the plan touches, kept in the receipt (a data snapshot is not offered), and the **drift check** (the database is read again;
   if it is not what the plan was made against, nothing runs).
-* Every target needs its **name typed**, and every destructive step **acknowledged** one by one. Environments are not built, so no target can be known not to be production:
+* Every target needs its **name typed**, and every destructive step **acknowledged** one by one. The environment tag is not read yet, so no target can be known not to be production:
   all are treated as production.
 * PostgreSQL, SQLite and DuckDB run every step in one transaction: a failure rolls all of it back. MySQL, MariaDB and Firebird commit each step (their DDL cannot be rolled
   back, or cannot be used in the transaction that makes it), so a failure stops with the earlier steps applied, and says so.

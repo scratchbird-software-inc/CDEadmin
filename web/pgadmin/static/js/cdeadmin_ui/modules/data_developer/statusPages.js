@@ -7,8 +7,8 @@
 //
 //////////////////////////////////////////////////////////////
 
-// The Data Developer surfaces that are not built, as docs/DATA_DEVELOPER.md states them (sections 5 to 9, 14; DD-D9 limits are first-class): each says what it will do (the requirement ids), what
-// exists today and what it waits on, so no surface opens to an empty area and nothing is offered as working that is not. ``member`` names an existing framework module that can be opened.
+// The Data Developer status pages, as docs/DATA_DEVELOPER.md states them (sections 5 to 9, 14; DD-D9 limits are first-class): each says what it does (the requirement ids) and its honest state (built, partly, not built),
+// what exists today and what it waits on, so no surface opens to an empty area and nothing is offered as working that is not. ``member`` names an existing framework module that can be opened.
 // ``connected`` marks one that reads connected databases (each does only what its rows say); the others have screens and no engine adapter.
 
 export const STATUS_PAGES = Object.freeze([
@@ -18,7 +18,7 @@ export const STATUS_PAGES = Object.freeze([
     rows: [
       ['DD-GIT-01', 'Export the live structure to files, one per object, in the engine\'s own SQL', 'partly', 'Built (above): one SQL file per object with a manifest of what could not be written. It uses the Schema Comparison capture for the six engines; a kind with no definition in the catalog is listed, not written. Not yet run against live databases of every engine.'],
       ['DD-GIT-06', 'Commit, branch, switch, diff, history and tag inside Robin', 'partly', 'Built (above): commit, branches, switch, tag, history, the differences and a file at a commit, local only, in Robin\'s own repositories (one folder per person). Not yet in the project\'s repository: that waits on the Project Manager.'],
-      ['DD-GIT-07', 'Push and pull to a remote with credentials in the encrypted store; conflicts shown plainly (DD-D27)', 'partly', 'Clone, pull (fast-forward only) and push exist for Analytics jobs; no conflict screen.'],
+      ['DD-GIT-07', 'Push and pull to a remote with credentials in the encrypted store; conflicts shown plainly (DD-D27)', 'partly', 'Built (27 December 2026): remote, pull, push and the conflict screen (Keep mine, Take theirs, Edit). Clone and an https remote are not exercised.'],
       ['DD-GIT-08', 'Associate branches with environments', 'not_built', 'Optional; waits on environments.'],
     ],
   },
@@ -28,7 +28,7 @@ export const STATUS_PAGES = Object.freeze([
     rows: [
       ['DD-CMP-01', 'Compare live to live, live to files and files to files', 'partly', 'Schema Comparison compares two connected databases of the six engines (live to live). Files do not exist yet. Firebird grants, collations and character sets are not compared.'],
       ['DD-CMP-02', 'Comparison options: whitespace, comments, grants, identifier case, system objects, kinds', 'partly', 'The options exist in Schema Comparison and are tested there; they have not been checked against each engine\'s captured facts.'],
-      ['DD-CMP-03', 'Renames and moves proposed and confirmed by the person', 'not_built', 'The Mapping Review screen exists in the framework only.'],
+      ['DD-CMP-03', 'Renames and moves proposed and confirmed by the person', 'partly', 'Built for the files plan (27 December 2026): rename and column-rename proposals with a mapping review. Not in live-to-live compare; pairing by hand is not offered.'],
       ['DD-CMP-04', 'A change plan in dependency order with destructive steps separate', 'partly', 'Schema Comparison writes create and drop statements; a change to an existing object is left as a comment, the order is not worked out from dependencies, and nothing is applied. Per-engine schema plan back ends run reviewed operations.'],
       ['DD-CMP-05', 'Export a plan as a migration file or SQL', 'partly', 'Migration scripts (plain SQL, Flyway, Liquibase, Atlas) are generated for an alter plan of a data model; nothing writes them to a repository.'],
     ],
@@ -37,22 +37,22 @@ export const STATUS_PAGES = Object.freeze([
     id: 'deploy', label: 'Deploy', summary: 'Run a reviewed plan against a target with the four safeguards, a receipt per step and an unknown outcome kept as unknown.',
     waits: ['Compare and change plans connected (above)', 'Environments (the promotion path is set in Data & Engine Manager)', 'The Project Manager calendar for the window check'],
     rows: [
-      ['DD-DEP-01', 'Deploy a plan with the safeguards of DD-D8', 'not_built', ''],
-      ['DD-DEP-02', 'Drift check first: stop and show the difference if the target changed (a step, DD-D12)', 'not_built', ''],
-      ['DD-DEP-03', 'Pre-deploy snapshot: a structure snapshot of the touched objects, plus a file copy for SQLite, DuckDB and embedded Firebird (DD-D19)', 'not_built', 'A data snapshot is not offered and the limits table says why.'],
-      ['DD-DEP-04', 'Window check against the Project Manager calendar; outside the window is a warning with a recorded reason (DD-D14)', 'not_built', 'Waits on the calendar, which is not built.'],
-      ['DD-DEP-05', 'Receipts per step, with unknown outcomes kept and never retried (DD-D17)', 'partly', 'The native-operation review keeps receipts for the operations it runs; there is no deploy receipt.'],
+      ['DD-DEP-01', 'Deploy a plan with the safeguards of DD-D8', 'partly', 'Built (27 December 2026) on the Source control surface: runs the files plan with the typed target name and each destructive step acknowledged. Not run against live PostgreSQL, MySQL, MariaDB or Firebird.'],
+      ['DD-DEP-02', 'Drift check first: stop and show the difference if the target changed (a step, DD-D12)', 'partly', 'Built: step 3 of a deploy re-reads the database and stops if it is not what the plan was made against.'],
+      ['DD-DEP-03', 'Pre-deploy snapshot: a structure snapshot of the touched objects, plus a file copy for SQLite, DuckDB and embedded Firebird (DD-D19)', 'partly', 'A structure snapshot is kept in the receipt (27 December 2026). A data snapshot is not offered and the limits table says why.'],
+      ['DD-DEP-04', 'Window check against the Project Manager calendar; outside the window is a warning with a recorded reason (DD-D14)', 'not_built', 'Recorded as not checked with the person\'s reason; not yet read from the Project Manager calendar, which now exists.'],
+      ['DD-DEP-05', 'Receipts per step, with unknown outcomes kept and never retried (DD-D17)', 'partly', 'A deploy keeps its own receipt per step in the repository (27 December 2026), unknown outcomes kept and never retried; it is not in the native-operation bus.'],
       ['DD-DEP-06', 'A reverse plan, offered only after steps were applied (DD-D16); never an undo', 'not_built', ''],
-      ['DD-D4', 'Production needs the target\'s name typed, and each destructive step acknowledged', 'not_built', ''],
+      ['DD-D4', 'Production needs the target\'s name typed, and each destructive step acknowledged', 'partly', 'Built for every deploy (27 December 2026): all targets are treated as production because the environment tag is not read yet.'],
     ],
   },
   {
     id: 'migrations', label: 'Migrations', summary: 'Numbered scripts generated from the difference between files and a target, run in order, with a record of what ran and drift flagged.',
     waits: ['Structure as files', 'The applied-migration record (a table in the target, mirrored in Robin\'s store)'],
     rows: [
-      ['DD-GIT-03', 'Generate an ordered migration from files against a target, destructive steps flagged', 'not_built', ''],
-      ['DD-GIT-04', 'Write and run numbered scripts and record which ran', 'not_built', 'Where the record lives was decided (DD-13.1): the target, mirrored in Robin.'],
-      ['DD-GIT-05', 'Drift detection against files and against the recorded migrations (DD-D15: kept, not dropped)', 'not_built', ''],
+      ['DD-GIT-03', 'Generate an ordered migration from files against a target, destructive steps flagged', 'partly', 'Built (27 December 2026): numbered scripts in dependency order by kind; a changed definition is a comment, never an ALTER.'],
+      ['DD-GIT-04', 'Write and run numbered scripts and record which ran', 'partly', 'Built (27 December 2026): scripts run, the record kept in the target and mirrored in Robin. One target at a time.'],
+      ['DD-GIT-05', 'Drift detection against files and against the recorded migrations (DD-D15: kept, not dropped)', 'partly', 'Built (27 December 2026): drift from the files and from the recorded migrations.'],
     ],
   },
   {
@@ -62,8 +62,8 @@ export const STATUS_PAGES = Object.freeze([
       ['DD-IO-01', 'Import CSV, TSV, JSON, XLSX, ODS and SQL with column mapping and a not-imported report', 'partly', 'The import wizard (27 December 2026) reads CSV, TSV, JSON, XLSX and ODS, maps columns, converts by type, previews and reports rejected rows, then writes in one transaction. SQL scripts are not imported by it. Per-engine imports remain in the engine dialogs.'],
       ['DD-IO-02', 'Export tables, results and structure to CSV, JSON, XLSX, ODS and SQL', 'partly', 'The Move data export (27 December 2026) writes chosen tables to CSV, TSV, JSON, XLSX, ODS or SQL (with definitions if asked). Query results are exported from the SQL editor; structure alone from Source control.'],
       ['DD-IO-03', 'Transfer structure and data between two targets, with a conversion table and the lossy items listed', 'partly', 'The transfer (27 December 2026) creates tables (columns and NOT NULL only) or adds to existing ones across the six engines through an editable conversion table, lists lossy conversions, and writes in chunks. Keys, constraints, indexes, defaults and routines are not carried; not resumable.'],
-      ['DD-IO-04', 'Large transfers chunked and resumable, an unknown chunk never retried', 'not_built', ''],
-      ['DD-IO-05', 'Show exactly what will change before it is applied', 'not_built', ''],
+      ['DD-IO-04', 'Large transfers chunked and resumable, an unknown chunk never retried', 'partly', 'Built (27 December 2026): chunked, resumable, with progress; a chunk is settled by its count only.'],
+      ['DD-IO-05', 'Show exactly what will change before it is applied', 'partly', 'Import shows the count to write, the count rejected and the first rows before it runs; transfer lists lossy conversions first.'],
     ],
   },
   {
@@ -97,7 +97,7 @@ export const STATUS_PAGES = Object.freeze([
   },
   {
     id: 'environments', label: 'Environments', summary: 'A connection is tagged with an environment (Development, Staging, Production); a promotion path orders them and production warns more loudly.',
-    waits: ['The Environments page of Data & Engine Manager (DM-D18), where the path is set; it is not built'],
+    waits: ['The Environments page of Data & Engine Manager (DM-D18), where the path is set (built); Data Developer does not read the tag yet'],
     rows: [
       ['DD-ENV', 'Environment tags and a promotion path, shown read-only here (DD-D21)', 'not_built', ''],
       ['DD-DEP-07', 'Promote the same reviewed plan along the path, re-planned per target', 'not_built', ''],

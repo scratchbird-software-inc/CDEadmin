@@ -10,7 +10,7 @@
 
 // The Project Manager icon bar and menus (docs/UI_PROJECT_MANAGER_SCREENS.md, docs/UI_PATTERNS.md sections 5 and 6): Home, then the tab of the screen open (Assets or
 // Import), then View. A control is enabled while the screen showing registers its command (pmCommands.jsx); a control for a screen or step not built yet is shown
-// disabled with its reason (DD-D9), never hidden and never pretending. The Incidents and Support screens have their own tabs; Plan has no screen yet, so it has no controls here. Sharing with a team waits for the master (PM-D6), so no control pretends to share.
+// disabled with its reason (DD-D9), never hidden and never pretending. The Incidents, Support, Systems, Plan, Schedule and People screens have their own tabs. Sharing with a team waits for the master (PM-D6), so no control pretends to share.
 
 import gettext from 'sources/gettext';
 import {makeRibbonKit} from '../shared/ribbonKit';
@@ -22,7 +22,7 @@ const WAITS = {
   paste: gettext('Paste values into a column of the grid with Ctrl+V on the cell; a paste control is not built yet'),
   fill: gettext('Choose two or more assets, then choose the column in Fill down above the grid'),
   history: gettext('An asset\'s history is in its details; a history list for the whole type is not built yet'),
-  checks: gettext('This check has no screen yet (backup proof, access review and version currency are specified, not built)'),
+  checks: gettext('This check has no screen yet (backup proof and access review are specified, not built; version currency is on the Systems tab)'),
   mapping: gettext('Columns are matched automatically when the file is read; editing the mapping is in the table below'),
   report: gettext('A report of the rows not imported is not built yet; the preview lists them'),
   file: gettext('Choose a spreadsheet file first'),

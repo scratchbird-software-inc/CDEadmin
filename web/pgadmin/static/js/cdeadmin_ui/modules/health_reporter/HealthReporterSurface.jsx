@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 // The Health Reporter Status surface (docs/HEALTH_REPORTER.md 5.6, HR-NAG-VIEW-01 to 05): the tactical overview, the problem, host and service lists, the group view and
-// the outages, with the detail of the host or service chosen. It reads what the engine has kept and changes nothing. Unknown and not-yet-checked objects are never shown as good.
+// the outages, with the detail of the host or service chosen. It shows what the engine has kept; acknowledging, downtime, comments, switches and configuration are in the Control and Configure views. Unknown and not-yet-checked objects are never shown as good.
 
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
@@ -232,7 +232,7 @@ export default function HealthReporterSurface({client}) {
     if (view === 'configure') return <ConfigurePanel client={health} selection={selection} />;
     if (error) return <div role="alert" style={{padding: 8}}>{error}</div>;
     if (!data) return <Box sx={{padding: 2}}>{gettext('Reading…')}</Box>;
-    if (!data.configured) return <Box sx={{padding: 2}} role="status">{gettext('Nothing is monitored yet. Import a Nagios configuration with the flask cde-health-import command; the import screen is not built yet.')}</Box>;
+    if (!data.configured) return <Box sx={{padding: 2}} role="status">{gettext('Nothing is monitored yet. Import a Nagios configuration from Import and export.')}</Box>;
     if (view === 'tactical') return <Tactical data={data} />;
     if (view === 'groups') return <Groups data={data} />;
     if (view === 'outages') return <Outages data={data} />;

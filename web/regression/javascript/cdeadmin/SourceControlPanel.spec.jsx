@@ -18,7 +18,7 @@ const fake = (over = {}) => ({
   resolve: jest.fn().mockResolvedValue({remaining: 0}), finishMerge: jest.fn().mockResolvedValue({}), abortMerge: jest.fn().mockResolvedValue({}),
   migration: jest.fn().mockImplementation((r, side, name, write) => Promise.resolve({creates: 2, review: 1, drops: 1, destructive: 1, steps: [{action: 'create'}], script: '-- Step 1: CREATE table x', ...(write ? {path: 'migrations/0001_up.sql'} : {})})),
   deploy: jest.fn().mockResolvedValue({receipt: {outcome: 'unknown', note: 'The outcome is unknown. Robin has not retried and will not.', steps: [{n: 1, action: 'create', kind: 'table', name: 'orders', path: 'structure/_/table/orders.sql', state: 'unknown', error: ''}],
-    safeguards: [{step: 1, name: 'Window check', state: 'not_checked', detail: 'The maintenance calendar is not built.'}]}}),
+    safeguards: [{step: 1, name: 'Window check', state: 'not_checked', detail: 'The window check is not connected to the Project Manager calendar yet.'}]}}),
   commit: jest.fn().mockResolvedValue({}), createBranch: jest.fn().mockResolvedValue({}), switchBranch: jest.fn().mockResolvedValue({}), tag: jest.fn().mockResolvedValue({}),
   diff: jest.fn().mockResolvedValue({files: [{state: 'changed', path: 'structure/public/table/orders.sql'}], text: '+total int', truncated: false}), ...over});
 function choose(label, option) {

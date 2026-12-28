@@ -36,7 +36,7 @@ export const MODULE_MEMBERS = Object.freeze({
   'design-planning': Object.freeze([app('erd-designer'), app('cube-designer')]),
 });
 
-// The modules whose own surface is not built yet: they open ModuleHome.
+// The modules that open their own surface from a Home page (ModuleHome) rather than from a member application.
 export const MODULES_WITH_HOME = Object.freeze(['project-manager', 'health-reporter', 'reporting', 'data-developer', 'design-planning']);
 
 /**

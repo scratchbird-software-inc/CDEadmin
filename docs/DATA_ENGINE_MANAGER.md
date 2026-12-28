@@ -69,7 +69,7 @@ Read this before starting a row. Each item is built; the evidence is in the row.
 | Monitoring history archive | Local Firebird file by default; ScratchBird optional | `workspace/monitoring_history.py`, `monitoring_history_local.py` | `test_monitoring_history_local.py`, `test_monitoring_history.py` |
 | Where used in designs | All engines | `tools.json`, `designShortcut.js` | `test_postgresql_tools_openers.py` |
 | SQL notebooks | Validation, project asset, UI | `workspace/sql_notebooks.py`, `SQLNotebook.jsx` | `test_sql_notebooks.py` |
-| Environment tag | The tag only; there is no Environments page | `endpoints/environment_tags.py` | `test_environment_tags.py` |
+| Environment tag | The tag, and the Environments page (`EnvironmentsSurface`, DM-D18; the promotion path is set there) | `endpoints/environment_tags.py` | `test_environment_tags.py` |
 
 Still open and decided by the owner or by the engine, not by missing code: a Test restore for MariaDB, MySQL and PostgreSQL (Firebird is built).
 

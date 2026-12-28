@@ -290,7 +290,7 @@ def init_app(app) -> None:
     @pga_login_required
     def deploy_route():
         """Run the plan from the structure files against a connected database (DD-DEP-01 to 05). Everything that can stop it is checked before anything runs, and the
-        reasons are in the answer. Environments are not built, so every target is treated as production: it needs ``dd.deploy.production``, its name typed, and each
+        reasons are in the answer. The environment tag is not read yet, so every target is treated as production: it needs ``dd.deploy.production``, its name typed, and each
         destructive step acknowledged."""
         from . import deploy as dp
         if not holds(DEPLOY):
@@ -315,7 +315,7 @@ def init_app(app) -> None:
             except dp.DeployRefused:
                 raise
             safeguards = [
-                {'step': 1, 'name': 'Window check', 'state': 'not_checked', 'detail': 'The maintenance calendar is not built, so no window was checked.' + (' Your reason: %s' % reason if reason else '')},
+                {'step': 1, 'name': 'Window check', 'state': 'not_checked', 'detail': 'The window check is not connected to the Project Manager calendar yet, so no window was checked.' + (' Your reason: %s' % reason if reason else '')},
                 {'step': 2, 'name': 'Structure snapshot', 'state': 'ok', 'detail': 'The structure of the %d object(s) the plan touches is kept in the receipt. A data snapshot is not offered, and no copy of the database file was made.' % len(dp.snapshot_of(steps, built))},
                 {'step': 3, 'name': 'Drift check', 'state': 'ok', 'detail': 'The database is as it was when the plan was made.'}]
             ran = run_on_target(app, uid(), side, engine, steps)

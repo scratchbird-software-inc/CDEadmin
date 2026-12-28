@@ -432,11 +432,8 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
 
-### Defects found in the code (5)
+### Defects found in the code (2)
 
-* **Important.** Empty-state message tells the user to run the flask cde-health-import command and says "the import screen is not built yet", but ImportPanel (Import and export view) exists and is reachable from Home (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx:235`; Read HealthReporterSurface.jsx 228-240 and ImportPanel.jsx)
-* Header says the surface "reads what the engine has kept and changes nothing" and healthClient.js:20 says "Read-only"; the same files implement acknowledge, downtime, comment, switches, passive results, config edit and import (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx:11`; Read both headers against healthClient.js methods and routes)
-* Comment says time periods keep rows until the calendar editor is built; TimePeriodFields.jsx and a Jest test (spec line 260) show the editor exists (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js:15`; Read configFields.js:15 and TimePeriodFields.jsx)
 * Monitor Navigator shows only the six Status rows with counts; Configure, Control, Reports, Engine, Containment, Import are reachable only from the Home Start group, unlike the spec where the navigator is the module tree (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthNavigator.jsx:31`; Read HealthNavigator.jsx rows array)
 * Specification says Reports are built on Analytics; the panel reads Health Reporter report routes directly. Whether this is acceptable is a spec decision (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx`; Read ReportsPanel.jsx clients and routes.py report endpoints)
 

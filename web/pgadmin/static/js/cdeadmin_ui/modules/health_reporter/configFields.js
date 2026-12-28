@@ -12,7 +12,7 @@ import gettext from 'sources/gettext';
 
 // The typed fields of each kind of object (docs/HEALTH_REPORTER.md 5.1). ``pick`` names the kind of object a value must refer to: ``one`` is a single choice,
 // ``many`` a list of choices; ``call`` is a command name followed by its arguments (``name!arg1!arg2``). Attributes a kind has no field for stay as rows below the form,
-// so nothing written in an imported file is lost. Time periods keep rows until the calendar editor is built.
+// so nothing written in an imported file is lost. Time periods use the calendar editor (TimePeriodFields).
 const T = (name, label, extra = {}) => ({name, label, type: 'text', ...extra});
 const N = (name, label, extra = {}) => ({name, label, type: 'number', ...extra});
 const ONE = (name, label, pick, extra = {}) => ({name, label, type: 'one', pick, ...extra});

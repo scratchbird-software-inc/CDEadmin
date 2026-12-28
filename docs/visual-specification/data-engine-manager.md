@@ -680,7 +680,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
 
-### Defects found in the code (13)
+### Defects found in the code (12)
 
 * **Important.** Engine literal branches in shared security UI (engine === 'postgresql' at 113,154,247; 'mysql'/'mariadb' quoting at 143) and ObjectPermissionsMatrix.jsx:174,198,458-461. Rule 5 forbids engine comparisons outside descriptor loader and provider backends. (`web/pgadmin/static/js/cdeadmin_ui/security/PrincipalSecurityManager.jsx:113`; grep and opened lines)
 * **Important.** Many engine === branches in editors/ (nativeCompletion.js 14-84, nativeLexing.js 21-156, nativeFormatting.js:13, SessionCatalog.jsx:56,65, MySQLQueryOptions.jsx:5,17-18). (`web/pgadmin/static/js/cdeadmin_ui/editors/nativeCompletion.js:14`; grep output seen; whether lexing/completion counts as provider backend code is a policy question)
@@ -688,7 +688,6 @@ Code read by four reviewers against the specification data, with a sample of fin
 * **Important.** Dialogs directory has 139 files; 111 import @mui. Many engine-named (MySQL*, Firebird*, SQLite*). Rule 6 and lint baseline engine_panels_in_dialogs 112 still true. (`web/pgadmin/static/js/Dialogs`; ls and grep -l count; tools/ui_lint_maximums.json)
 * control === 'json' renders a raw JSON textarea; lint baseline json_controls_in_provider_forms 301. (`web/pgadmin/static/js/cdeadmin_ui/objects/FieldControl.jsx:118`; opened file)
 * Section 5 counts differ from descriptors now: tools file lengths mysql 41 (doc 39), mariadb 29 (27), sqlite 29 (27), duckdb 29 (27), postgresql 47 (43); form file counts postgresql 42 (41), mysql 29 (28), mariadb 32 (31), firebird 26 (24). Finding 111 still true. Counts are file/list lengths, not re-derived by the doc's method. (`docs/DATA_ENGINE_MANAGER.md:125`; python len of tools.json, ls forms)
-* 'Finished work' table says Environment tag: 'there is no Environments page'; EnvironmentsSurface exists (BrowserComponent.jsx:4618, DM-D18 says built 11 Dec). (`docs/DATA_ENGINE_MANAGER.md:75`; read doc and code)
 * **Important.** DM-VIEW-01..07 and DM-SQL-01..03 are marked Built with no per-control evidence; bar controls such as Replace (data), Count rows, Histogram, Value inspector, JSON tree, Compare results, Index advice are absent. (`docs/DATA_ENGINE_MANAGER.md:195`; grep of gettext strings in DataEditSurface/RecordDataView/SqlEditorSurface)
 * Implementation ledger baseline is 2026-11-17 commit 74a6da838; file last changed 2026-12-18; 'not established as complete' list not reconciled. (`docs/en_US/data_navigator_surfaces.rst:647`; read ledger, git log)
 * No Jest spec found by name for ObjectPropertiesInspector.jsx, RecordColumnOrderDialog.jsx, NativeDataImport.jsx (ServerRegistrationHost has one under families/). (`web/regression/javascript/cdeadmin`; grep -rl over regression/javascript)
