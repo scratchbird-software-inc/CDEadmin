@@ -87,12 +87,12 @@ export const STATUS_PAGES = Object.freeze([
   },
   {
     id: 'replication', label: 'Replication', summary: 'Topology, lag, conflicts the engine reports, and a failover plan (a plan only, never executed by Robin).', member: 'replication', connected: true,
-    waits: ['Lag history, events and a failover plan'],
+    waits: ['Background reading, so the history has no gaps', 'Reading several servers as one topology'],
     rows: [
-      ['DD-REP', 'Topology, participants, links, lag history, events', 'partly', 'Replication Topology reads each connected PostgreSQL, MySQL, MariaDB and Firebird server: role, position, named peers and reported lag. Read only; no history. Tried live on standalone servers only.'],
+      ['DD-REP', 'Topology, participants, links, lag history, events', 'partly', 'Replication Topology reads each connected PostgreSQL, MySQL, MariaDB and Firebird server: role, position, named peers and reported lag. The Replication history page (27 December 2026) keeps each reading, shows lag and link state over time and records events (role change, link down or up, lag over a limit you set, idle slot, new conflicts). Robin reads when asked; nothing watches in the background, and only one server at a time is read (the others it names are not connected to). Tried live on standalone PostgreSQL only.'],
       ['DD-REP', 'SQLite and DuckDB: not viable, with the reason', 'built', 'Stated in the limits table (an embedded file with no replication service).'],
-      ['DD-D20', 'Conflicts the engine reports, read-only', 'not_built', ''],
-      ['DD-REP', 'Failover as a plan only', 'not_built', ''],
+      ['DD-D20', 'Conflicts the engine reports, read-only', 'partly', 'PostgreSQL standby query cancellations and subscription apply errors, and MySQL applier errors, are listed as the engine reports them. MariaDB shows its link errors only; Firebird reports none. Nothing is resolved by Robin. Tried live on standalone PostgreSQL (queries run, nothing to report); not on a replica.'],
+      ['DD-REP', 'Failover as a plan only', 'partly', 'For a PostgreSQL, MySQL or MariaDB replica, a plan of checks (link, lag), risks (loss window, split brain) and steps with the statements and where each runs. It is never run and never run by Robin. Firebird is not planned. It knows only the one server it reads, not the rest of the topology.'],
     ],
   },
   {

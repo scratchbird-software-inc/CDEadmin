@@ -34,6 +34,8 @@ import PipelinesPanel from './PipelinesPanel';
 import {PipelineClient} from './pipelineClient';
 import ChangeCapturePanel from './ChangeCapturePanel';
 import {CaptureClient} from './captureClient';
+import ReplicationPanel from './ReplicationPanel';
+import {ReplicationClient} from './replicationClient';
 import {developerSelection, useDeveloperSelection} from './developerSelection';
 import {statusPage} from './statusPages';
 import {buildDataDeveloperMenus, buildDataDeveloperTiB} from './dataDeveloperTib';
@@ -47,11 +49,12 @@ function StatusSurface({id}) {
 }
 StatusSurface.propTypes = {id: PropTypes.string};
 
-export default function DataDeveloperSurface({client, sourceClient, moveClient, pipelineClient, captureClient}) {
+export default function DataDeveloperSurface({client, sourceClient, moveClient, pipelineClient, captureClient, replicationClient}) {
   const selection = useDeveloperSelection();
   const copyClient = useMemo(() => client || new MaskedCopyClient(), [client]);
   const gitClient = useMemo(() => sourceClient || new SourceControlClient(), [sourceClient]);
   const importClient = useMemo(() => moveClient || new MoveDataClient(), [moveClient]);
+  const replClient = useMemo(() => replicationClient || new ReplicationClient(), [replicationClient]);
   const cdcClient = useMemo(() => captureClient || new CaptureClient(), [captureClient]);
   const etlClient = useMemo(() => pipelineClient || new PipelineClient(), [pipelineClient]);
   const {entries} = useSQLConnections();
@@ -93,10 +96,11 @@ export default function DataDeveloperSurface({client, sourceClient, moveClient, 
         {selection.tab === 'status' && selection.status === 'move' ? <MoveDataPanel client={importClient} connections={entries} /> : null}
         {selection.tab === 'status' && selection.status === 'pipelines' ? <PipelinesPanel client={etlClient} moveClient={importClient} connections={entries} /> : null}
         {selection.tab === 'status' && selection.status === 'capture' ? <ChangeCapturePanel client={cdcClient} moveClient={importClient} connections={entries} /> : null}
+        {selection.tab === 'status' && selection.status === 'replication' ? <ReplicationPanel client={replClient} connections={entries} /> : null}
         {selection.tab === 'status' ? <StatusSurface id={selection.status} /> : null}
       </Box>
     </Box>
   );
 }
 
-DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object, moveClient: PropTypes.object, pipelineClient: PropTypes.object, captureClient: PropTypes.object};
+DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object, moveClient: PropTypes.object, pipelineClient: PropTypes.object, captureClient: PropTypes.object, replicationClient: PropTypes.object};

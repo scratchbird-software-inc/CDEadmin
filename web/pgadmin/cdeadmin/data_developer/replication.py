@@ -46,6 +46,7 @@ class Found:
     def __init__(self, engine, label):
         self.engine, self.label = engine, label
         self.participants, self.links, self.lag, self.warnings, self.mechanisms = [], [], [], [], []
+        self.conflicts = []
         self.limitations = ['Read-only: failover, pausing and other replication commands are not built.',
                             'Only what this server reports is shown; the other servers it names are not connected to.']
         self.version = engine
@@ -137,6 +138,17 @@ def postgresql(found, query):
         if not row.get('active'):
             found.warnings.append('Replication slot "%s" is not in use and holds %s bytes of WAL.'
                                   % (row.get('slot_name'), int(row.get('retained') or 0)))
+    conflicts = attempt(found, query, ['SELECT datname, confl_tablespace, confl_lock, confl_snapshot, confl_bufferpin, confl_deadlock FROM pg_stat_database_conflicts '
+                                       'WHERE datname = current_database()'], 'Standby query conflicts') if standby else None
+    for row in conflicts or []:
+        for kind, count in row.items():
+            if kind.startswith('confl_') and count:
+                found.conflicts.append({'source': 'standby query cancelled', 'kind': kind[6:], 'count': int(count), 'detail': 'Queries on this standby were cancelled because they conflicted with replayed changes.'})
+    applied = attempt(found, query, ['SELECT subname, apply_error_count, sync_error_count FROM pg_stat_subscription_stats'], 'Subscription errors')
+    for row in applied or []:
+        for kind in ('apply_error_count', 'sync_error_count'):
+            if row.get(kind):
+                found.conflicts.append({'source': 'subscription "%s"' % row.get('subname'), 'kind': kind[:-12], 'count': int(row[kind]), 'detail': 'The subscription reported errors applying changes.'})
     found.slots = [{k: (float(v) if k == 'retained' and v is not None else v) for k, v in row.items()} for row in slots or []]
 
 
@@ -176,6 +188,11 @@ def mysql(found, query):
                    errors=(_first(row, 'last_io_error'), _first(row, 'last_sql_error', 'last_error')),
                    details={'channel': _first(row, 'channel_name', 'connection_name')})
         found.measure(key, 'seconds', _first(row, 'seconds_behind_source', 'seconds_behind_master'), 'Seconds_Behind_Source')
+    if not maria:
+        workers = attempt(found, query, ["SELECT channel_name, last_error_number AS number, last_error_message AS message FROM performance_schema.replication_applier_status_by_worker "
+                                         'WHERE last_error_number <> 0'], 'Applier errors')
+        for row in workers or []:
+            found.conflicts.append({'source': 'applier %s' % (row.get('channel_name') or 'default'), 'kind': 'error %s' % row.get('number'), 'count': 1, 'detail': str(row.get('message') or '')[:400]})
     for index, row in enumerate(replicas or []):
         host = '%s:%s' % (_first(row, 'host') or 'server %s' % row.get('server_id'), _first(row, 'port') or '')
         key = found.server('replica-%d' % (index + 1), host, 'read_only_replica', 'registered replica', 'registered with this server', None,
@@ -213,7 +230,7 @@ def discover(engine, label, query):
     state = 'partial' if found.warnings else 'supported_via_cdeadmin'
     return {'engine': engine, 'supportState': state, 'providerVersion': found.version, 'observedAt': found.observed,
             'warnings': list(dict.fromkeys(found.warnings)), 'limitations': found.limitations, 'mechanisms': found.mechanisms,
-            'participants': found.participants, 'links': found.links, 'lagSamples': found.lag, 'slots': found.slots}
+            'participants': found.participants, 'links': found.links, 'lagSamples': found.lag, 'slots': found.slots, 'conflicts': found.conflicts}
 
 
 def _rows(cursor):
