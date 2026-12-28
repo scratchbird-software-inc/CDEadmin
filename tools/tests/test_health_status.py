@@ -248,6 +248,8 @@ def test_configure_views_and_changes_that_cannot_break_the_configuration(tmp_pat
     store.close()
     summary = client.get('/cdeadmin/health/config').get_json()['data']
     assert summary['counts']['by_type']['host'] == 3 and summary['can_edit'] is True and summary['errors'] == 1 and 'service group "web"' in summary['findings'][0]['message']
+    names = client.get('/cdeadmin/health/config/names').get_json()['data']
+    assert names['host'] == ['app', 'db', 'gw'] and 'c' in names['command']
     hosts = client.get('/cdeadmin/health/config/objects?type=host').get_json()['data']['items']
     assert [h['label'] for h in hosts] == ['gw', 'app', 'db']
     one = client.get('/cdeadmin/health/config/object/%d' % hosts[1]['index']).get_json()['data']

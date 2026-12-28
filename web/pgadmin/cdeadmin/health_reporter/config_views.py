@@ -138,3 +138,17 @@ def check_option(name, value):
     if rule[0] == 'flag' and number not in (0, 1):
         return None, '%s is 0 or 1.' % name
     return ('%d' % number if number == int(number) else '%g' % number), None
+
+
+def names(definitions):
+    """The names that other objects can point at, for pick-lists: ``{'host': [...], 'command': [...], 'template:host': [...]}``."""
+    out = {}
+    for definition in definitions:
+        if definition.is_template:
+            if definition.attrs.get('name'):
+                out.setdefault('template:%s' % definition.type, []).append(definition.attrs['name'])
+            continue
+        field = nagios_resolve.NAME_ATTRIBUTE.get(definition.type)
+        if field and definition.attrs.get(field):
+            out.setdefault(definition.type, []).append(definition.attrs[field])
+    return {kind: sorted(set(values)) for kind, values in out.items()}

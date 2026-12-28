@@ -619,3 +619,13 @@ The Engine screen (Monitor Navigator) shows process and performance information,
 * **Scheduling queue:** the **expected** next check of each active object, worked out from its last check and its interval (the retry interval while a problem is soft). The engine's own queue is in its memory and is not kept, so this is an estimate; never-checked objects come first, overdue ones are flagged (which also shows an engine that is not running). The first 300 are listed, with the total.
 * **Comments and downtime:** every comment (delete, subject to the acknowledge permission) and every downtime, in force or scheduled (cancel, subject to the downtime permission); each links to its object.
 * **Not built:** the event log on this surface (HR-D23), check latency and execution time statistics, the engine start time and version, and an engine health alert. "Running" is inferred from results, not from a heartbeat. Not seen in the running application.
+
+## Typed forms for Configure built (first part), 27 December 2026
+
+The Configure editor now has named fields and pick-lists instead of attribute rows for hosts, services, host groups, service groups, contacts, contact groups, commands and templates (HR-NAG-CFG-01 to 06, 08, 09, in part).
+
+* **Pick-lists draw on what is defined:** check, notification and period fields offer the defined commands and time periods; parents, groups, members, contacts and templates offer the defined hosts, groups, contacts and templates of the right kind (`GET /cdeadmin/health/config/names`). A value that is not defined is flagged beside the field, and the host still refuses a save that would add that error.
+* **Check command** is a choice of command plus its arguments (`name!arg1!arg2`). Named fields per command need the macro reference and are not built.
+* **Inherited values** show where they came from beside the field ("from generic: ping"). Templates use the fields of their kind with a template name.
+* **Nothing is lost:** attributes a kind has no field for (weekday rows, `_` custom variables, unusual options) stay as editable rows under "Other attributes" and are saved with the rest. The contact form has the Robin user id (`_robin_user`) that ties a contact to a tray.
+* **Not built:** the calendar-style time period editor (time periods, dependencies and escalations still use attribute rows), the parent dependency tree, a form per custom variable, macro pick-lists, and bulk edit. Not seen in the running application.

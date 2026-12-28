@@ -333,6 +333,12 @@ def init_app(app) -> None:
         with_store(lambda store: store.set_option(name, value))
         return jsonify(success=1, data={'restart_needed': True})
 
+    @api.route(base + '/config/names', methods=['GET'])
+    @pga_login_required
+    def config_names():
+        """The names objects can point at (hosts, commands, time periods, templates...), for the pick-lists of the Configure forms."""
+        return jsonify(success=1, data=with_store(lambda store: config_views.names(store.configuration()[0])))
+
     @api.route(base + '/config/objects', methods=['GET'])
     @pga_login_required
     def config_objects():

@@ -19,6 +19,9 @@ import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
+import {Select} from '../../primitives/Choice';
+import {MultiSelect} from '../../primitives/AdvancedControls';
+import {fieldsFor, joinCall, joinList, splitCall, splitList} from './configFields';
 import {CommandBinder} from './healthCommands';
 import {healthError} from './healthClient';
 import {healthSelection} from './healthSelection';
@@ -26,49 +29,83 @@ import {healthSelection} from './healthSelection';
 export const KINDS = [['host', gettext('Hosts')], ['service', gettext('Services')], ['hostgroup', gettext('Host groups')], ['servicegroup', gettext('Service groups')],
   ['template', gettext('Templates')], ['contact', gettext('Contacts')], ['contactgroup', gettext('Contact groups')], ['timeperiod', gettext('Time periods')], ['command', gettext('Commands')],
   ['servicedependency', gettext('Service dependencies')], ['hostdependency', gettext('Host dependencies')], ['serviceescalation', gettext('Service escalations')], ['hostescalation', gettext('Host escalations')]];
-const PRESETS = {
-  host: ['host_name', 'alias', 'address', 'parents', 'hostgroups', 'use', 'check_command', 'check_period', 'check_interval', 'retry_interval', 'max_check_attempts'],
-  service: ['host_name', 'service_description', 'use', 'check_command', 'check_period', 'check_interval', 'retry_interval', 'max_check_attempts', 'servicegroups'],
-  hostgroup: ['hostgroup_name', 'alias', 'members'], servicegroup: ['servicegroup_name', 'alias', 'members'],
-  template: ['name', 'register', 'use', 'check_command', 'check_period', 'check_interval', 'retry_interval', 'max_check_attempts'],
-};
 
-export function rowsOf(attrs, kind) {
-  const present = Object.keys(attrs || {});
-  const preset = PRESETS[kind] || [];
-  return [...preset, ...present.filter((name) => !preset.includes(name))].map((name) => [name, (attrs || {})[name] ?? (name === 'register' ? '0' : '')]);
+const EXTRA_HINT = () => gettext('Other attributes');
+
+function Typed({field, values, set, names, template, kind}) {
+  const raw = values[field.name] ?? '';
+  const pool = field.pick === 'template' ? (names[`template:${kind}`] || []) : (names[field.pick] || []);
+  const unknown = (name) => !pool.includes(name);
+  if (field.type === 'one') {
+    const options = [{value: '', label: gettext('(none)')}, ...[...new Set([...pool, ...(raw && unknown(raw) ? [raw] : [])])].map((n) => ({value: n, label: n}))];
+    return <Select label={field.label} value={raw} options={options} onChange={(v) => set(field.name, v)} validationMessage={raw && unknown(raw) ? `${raw} ${gettext('is not defined')}` : undefined} />;
+  }
+  if (field.type === 'many') {
+    const picked = splitList(raw);
+    const bad = picked.filter((n) => n !== '*' && !n.startsWith('!') && unknown(n));
+    return <MultiSelect label={field.label} options={[...new Set([...pool, ...picked])]} value={picked} onChange={(v) => set(field.name, joinList(v))} validationMessage={bad.length ? `${bad.join(', ')} ${gettext('is not defined')}` : undefined} />;
+  }
+  if (field.type === 'call') {
+    const [name, args] = splitCall(raw);
+    const options = [{value: '', label: gettext('(none)')}, ...[...new Set([...pool, ...(name && unknown(name) ? [name] : [])])].map((n) => ({value: n, label: n}))];
+    return (<Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
+      <Select label={field.label} value={name} options={options} onChange={(v) => set(field.name, joinCall(v, args))} validationMessage={name && unknown(name) ? `${name} ${gettext('is not defined')}` : undefined} />
+      <TextField label={gettext('Arguments (separated by !)')} value={args} onChange={(e) => set(field.name, joinCall(name, e.target.value))} /></Box>);
+  }
+  return <TextField label={field.label} type={field.type === 'number' ? 'number' : 'text'} required={Boolean(field.required) && !template} helperText={field.help} value={raw} onChange={(e) => set(field.name, e.target.value)} />;
 }
+Typed.propTypes = {field: PropTypes.object.isRequired, values: PropTypes.object.isRequired, set: PropTypes.func.isRequired, names: PropTypes.object.isRequired, template: PropTypes.bool, kind: PropTypes.string};
 
 function Editor({client, kind, index, onDone, onClose}) {
   const [detail, setDetail] = useState(null);
-  const [rows, setRows] = useState(null);
+  const [values, setValues] = useState(null);
+  const [extra, setExtra] = useState([]);
+  const [names, setNames] = useState({});
   const [message, setMessage] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copy, setCopy] = useState('');
+  const template = kind === 'template' || Boolean(detail?.template);
+  const type = detail?.type || (kind === 'template' ? 'host' : kind);
+  const fields = fieldsFor(type, template);
   useEffect(() => {
     let live = true;
     setMessage(null);
-    if (index === null) { setDetail(null); setRows(rowsOf({}, kind)); return undefined; }
-    client.configObject(index).then((answer) => { if (live) { setDetail(answer); setRows(rowsOf(answer.attrs, answer.template ? 'template' : answer.type)); } }).catch((e) => { if (live) setMessage(healthError(e).message); });
+    client.configNames().then((a) => { if (live) setNames(a); }).catch(() => {});
+    if (index === null) { setDetail(null); setValues(kind === 'template' ? {register: '0'} : {}); setExtra([]); return () => { live = false; }; }
+    client.configObject(index).then((answer) => { if (live) { setDetail(answer); setValues(answer.attrs); setExtra([]); } }).catch((e) => { if (live) setMessage(healthError(e).message); });
     return () => { live = false; };
   }, [client, kind, index]);
-  if (!rows) return <Box sx={{padding: 2}}>{message || gettext('Reading…')}</Box>;
-  const attrs = () => Object.fromEntries(rows.filter(([name, value]) => name.trim() && String(value).trim() !== '').map(([name, value]) => [name.trim(), value]));
+  if (!values) return <Box sx={{padding: 2}}>{message || gettext('Reading…')}</Box>;
+  const typed = new Set([...fields.map((f) => f.name), 'register']);
+  const others = Object.keys(values).filter((name) => !typed.has(name));
+  const set = (name, value) => setValues({...values, [name]: value});
+  const attrs = () => {
+    const out = Object.fromEntries(Object.entries(values).filter(([, value]) => String(value).trim() !== ''));
+    extra.forEach(([name, value]) => { if (name.trim() && String(value).trim() !== '') out[name.trim()] = value; });
+    return out;
+  };
   const guard = async (work) => { setMessage(null); try { await work(); } catch (e) { setMessage(healthError(e).message); } };
-  const type = kind === 'template' ? 'host' : kind;
   const save = () => guard(async () => { if (index === null) await client.configAdd(type, attrs()); else await client.configSave(index, attrs()); onDone(); });
+  const origin = (name) => (detail && detail.attrs[name] === undefined && detail.sources[name] ? `${gettext('from')} ${detail.sources[name]}: ${detail.effective[name]}` : '');
   return (
     <Box component="section" aria-label={gettext('Object')} data-testid="health-config-editor" sx={{padding: 2, borderTop: '1px solid', borderColor: 'divider'}}>
       <Stack sx={{gap: 1}}>
         <h3 style={{margin: 0}}>{index === null ? gettext('New') : detail?.label}</h3>
+        {fields.map((field) => (
+          <Box key={field.name}>
+            <Typed field={field} values={values} set={set} names={names} template={template} kind={type} />
+            {origin(field.name) ? <div style={{opacity: 0.8}}>{origin(field.name)}</div> : null}
+          </Box>))}
+        {others.length || extra.length ? <h4 style={{margin: '8px 0 0'}}>{EXTRA_HINT()}</h4> : null}
         <table aria-label={gettext('Attributes')} style={{borderCollapse: 'collapse'}}><tbody>
-          {rows.map(([name, value], i) => (
-            <tr key={i}><td>{PRESETS[kind]?.includes(name) || detail?.attrs?.[name] !== undefined ? name : <TextField aria-label={gettext('Attribute name')} value={name} onChange={(e) => setRows(rows.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} />}</td>
-              <td><TextField aria-label={name || gettext('Value')} value={value} onChange={(e) => setRows(rows.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} /></td>
-              <td style={{opacity: 0.8}}>{detail && detail.sources[name] && !(detail.attrs[name] !== undefined) ? `${gettext('from')} ${detail.sources[name]}: ${detail.effective[name]}` : ''}</td></tr>))}
+          {others.map((name) => (
+            <tr key={name}><td>{name}</td><td><TextField aria-label={name} value={values[name]} onChange={(e) => set(name, e.target.value)} /></td></tr>))}
+          {extra.map(([name, value], i) => (
+            <tr key={`new${i}`}><td><TextField aria-label={gettext('Attribute name')} value={name} onChange={(e) => setExtra(extra.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} /></td>
+              <td><TextField aria-label={gettext('Value')} value={value} onChange={(e) => setExtra(extra.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} /></td></tr>))}
         </tbody></table>
         <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
-          <Button onClick={() => setRows([...rows, ['', '']])}>{gettext('Add attribute')}</Button>
+          <Button onClick={() => setExtra([...extra, ['', '']])}>{gettext('Add attribute')}</Button>
           <Button intent="primary" onClick={save}>{index === null ? gettext('Add') : gettext('Save')}</Button>
           <Button onClick={onClose}>{gettext('Close')}</Button>
         </Box>
