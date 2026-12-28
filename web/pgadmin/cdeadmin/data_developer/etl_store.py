@@ -167,6 +167,10 @@ class PipelineStore:
         return self._run(lambda conn: conn.execute('UPDATE etl_run SET run_state = ?, finished_at = ?, detail_json = ? WHERE owner_id = ? AND run_state = ? AND started_at < ?',
                                                    ('unknown', time.time(), json.dumps({'note': 'The process that ran this went away before it recorded an end.'}), owner, 'running', limit)).rowcount)
 
+    def pipeline_of_run(self, owner: int, run_id: str) -> str | None:
+        r = self._run(lambda conn: conn.execute('SELECT pipeline_id FROM etl_run WHERE id = ? AND owner_id = ?', (run_id, owner)).fetchone())
+        return str(r[0]) if r else None
+
     def acknowledge_unknown(self, owner: int, run_id: str, person: str) -> bool:
         """A person has looked at the target; the run stays *unknown* in the history but no longer blocks the next run."""
         def work(conn):

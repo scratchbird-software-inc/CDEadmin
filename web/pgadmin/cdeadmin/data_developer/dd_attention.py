@@ -117,7 +117,7 @@ def _tag(text: str) -> str:
     return hashlib.sha1(str(text).encode('utf-8')).hexdigest()[:10]
 
 
-def sync_replication(app, owner: int, server_key: str, label: str, summary: Any, lag_seconds: float) -> None:
+def sync_replication(app, owner: int, server_key: str, label: str, summary: Any, lag_seconds: float, events: Any = ()) -> None:
     """Raise or clear the items of one observed server from what the observation shows now: a link that is unhealthy, a link whose lag (in seconds) is above the user's limit for this server, and
     slots nobody reads. ``lag_seconds`` is that limit (60 until the user sets it on the Replication page)."""
     try:
@@ -141,6 +141,9 @@ def sync_replication(app, owner: int, server_key: str, label: str, summary: Any,
                 _post(feed, owner, late, 'warning', f'Replication lag on {name} ({label}) is {lagging[link]:.0f} seconds, above your limit of {lag_seconds:.0f}.', subject, action)
             else:
                 feed.clear(owner, late, _one_line(f'Replication lag on {name} ({label}) is back within {lag_seconds:.0f} seconds'))
+        for event in events or ():                                                                       # a change of role is a moment, not a state: the item stays open until a person acknowledges it
+            if event.get('kind') == 'role_changed':
+                _post(feed, owner, f'{base}:role', 'critical', f'{label}: {event["detail"]}', subject, action)
         idle = f'{base}:slots'
         if summary.get('idle_slots', 0) > 0:
             _post(feed, owner, idle, 'warning', f'{summary["idle_slots"]} replication slot(s) on {label} are not being read and hold changes on the server.', subject, action)
@@ -148,3 +151,23 @@ def sync_replication(app, owner: int, server_key: str, label: str, summary: Any,
             feed.clear(owner, idle, _one_line(f'The replication slots on {label} are being read'))
     except Exception:  # noqa: BLE001
         LOG.debug('The attention feed could not be written for a replication observation', exc_info=True)
+
+
+def sync_pipeline_run(app, owner: int, pipeline_id: str, name: str | None, state: str) -> None:
+    """The end of a run of a pipeline, whoever started it: a failed run is a warning, one with an unknown outcome is critical (nothing runs again until a person settles it); a run that worked, or a
+    run a person settled, clears the item. A run refused before it was recorded (the pipeline could not be built) is not a run and is shown to whoever started it."""
+    try:
+        feed = _feed(app)
+        if feed is None:
+            return
+        key = f'dd.pipe:{pipeline_id}:run'
+        label = name or 'a pipeline'
+        subject, action = {'kind': 'dd.pipeline', 'id': pipeline_id}, {'open': 'data_developer', 'panel': 'pipeline', 'id': pipeline_id}
+        if state == 'unknown':
+            _post(feed, owner, key, 'critical', f'The last run of pipeline {label} has an unknown outcome. Look at the target and settle it; it will not run again until you do.', subject, action)
+        elif state == 'failed':
+            _post(feed, owner, key, 'warning', f'The last run of pipeline {label} failed. Nothing was written.', subject, action)
+        else:
+            feed.clear(owner, key, _one_line(f'Pipeline {label} ran without a fault' if state == 'done' else f'The unknown run of pipeline {label} was settled'))
+    except Exception:  # noqa: BLE001
+        LOG.debug('The attention feed could not be written for a pipeline run', exc_info=True)

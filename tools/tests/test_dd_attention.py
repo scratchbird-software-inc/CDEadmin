@@ -147,3 +147,26 @@ def test_an_observation_tells_the_feed_with_the_limit_stored_for_that_user_and_s
     assert 'above your limit of 60' in next(iter(open_items(app).values()))['message']
     repl_routes.observe_side(app, 7, {'sid': 3, 'label': 'orders'}, store, 100)                                 # the limit is the user's, set per server
     assert open_items(app) == {}
+
+
+def test_a_change_of_role_stays_open_until_a_person_acknowledges_it(app):
+    event = {'kind': 'role_changed', 'level': 'critical', 'detail': 'The role changed from replica to primary.'}
+    da.sync_replication(app, 7, '1:', 'orders', observed(), 60.0, [event])
+    item = next(i for i in open_items(app).values() if i['key'].endswith(':role'))
+    assert item['severity'] == 'critical' and 'replica to primary' in item['message']
+    da.sync_replication(app, 7, '1:', 'orders', observed(), 60.0, [])                                         # a later quiet observation does not clear it
+    assert any(k.endswith(':role') for k in open_items(app))
+    app._cdeadmin_attention_feed.acknowledge(7, item['id'], 'ann')
+    assert next(i for i in app._cdeadmin_attention_feed.items(7) if i['id'] == item['id'])['acknowledged'] is True
+
+
+def test_a_pipeline_run_that_fails_or_has_an_unknown_outcome_is_raised_and_a_good_or_settled_run_clears_it(app):
+    da.sync_pipeline_run(app, 7, 'p1', 'nightly', 'failed')
+    assert open_items(app)['dd.pipe:p1:run']['severity'] == 'warning' and 'failed' in open_items(app)['dd.pipe:p1:run']['message']
+    da.sync_pipeline_run(app, 7, 'p1', 'nightly', 'unknown')
+    assert open_items(app)['dd.pipe:p1:run']['severity'] == 'critical' and len(open_items(app)) == 1
+    da.sync_pipeline_run(app, 7, 'p1', None, 'settled')
+    assert open_items(app) == {}
+    da.sync_pipeline_run(app, 7, 'p1', 'nightly', 'failed')
+    da.sync_pipeline_run(app, 7, 'p1', 'nightly', 'done')
+    assert open_items(app) == {}

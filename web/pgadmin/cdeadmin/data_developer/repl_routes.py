@@ -38,7 +38,7 @@ def observe_side(app, owner, side, store, lag_seconds=None):
     events = rh.events_between(store.last(owner, key), summary, limit)
     store.record(owner, key, str(side.get('label') or key)[:200], summary, events)
     from . import dd_attention
-    dd_attention.sync_replication(app, owner, key, str(side.get('label') or key)[:80], summary, limit)
+    dd_attention.sync_replication(app, owner, key, str(side.get("label") or key)[:80], summary, limit, events)
     return {'discovery': found, 'summary': summary, 'events': events, 'lag_seconds': limit}
 
 

@@ -158,6 +158,8 @@ def run_definition(app, owner: int, store, pipeline_id: str, version: int, defin
     except Exception as error:  # noqa: BLE001 - recorded by class only
         state, detail['error'] = 'unknown', {'error_type': type(error).__name__}
     store.finish_run(owner, run_id, state, got['read'], written, rejected, detail)
+    from . import dd_attention
+    dd_attention.sync_pipeline_run(app, owner, pipeline_id, definition.get('name'), state)
     from pgadmin.cdeadmin.workspace import activity_hooks
     activity_hooks.pipeline_finished(owner, {'done': 'ok', 'failed': 'failed', 'unknown': 'unknown'}[state], duration_ms=int((time.monotonic() - started) * 1000))
     note = {'done': 'The rows were written in one transaction.' if written else 'There was nothing to write.',
@@ -247,7 +249,13 @@ def init_app(app) -> None:
         def work(data, owner, store):
             if not holds(RUN):
                 raise etl.PipelineRefused('You do not have the permission this needs (%s).' % RUN)
-            return {'settled': store.acknowledge_unknown(owner, str(data.get('run') or ''), str(getattr(current_user, 'username', '') or ''))}
+            run = str(data.get('run') or '')
+            pipeline = store.pipeline_of_run(owner, run)
+            settled = store.acknowledge_unknown(owner, run, str(getattr(current_user, 'username', '') or ''))
+            if settled and pipeline:
+                from . import dd_attention
+                dd_attention.sync_pipeline_run(app, owner, pipeline, None, 'settled')
+            return {'settled': settled}
         return guarded(work)
 
     @api.route(base + '/preview', methods=['POST'])
