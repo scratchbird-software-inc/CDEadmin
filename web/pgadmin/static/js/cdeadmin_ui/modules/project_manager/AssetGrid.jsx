@@ -159,6 +159,7 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
     refresh();
   };
 
+  const exportXlsx = () => { const link = document.createElement('a'); link.href = client.exportUrl(typeId, 'xlsx'); link.download = ''; link.click(); };
   const exportCsv = () => { const link = document.createElement('a'); link.href = client.exportUrl(typeId); link.download = ''; link.click(); };
 
   const addAsset = async () => {
@@ -261,7 +262,7 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
     <Box sx={{padding: 2}} data-testid="asset-grid">
       <CommandBinder commands={{
         'asset.add': type && newName.trim() ? addAsset : null, 'asset.delete': selected.length ? removeSelected : null,
-        'asset.export': type ? exportCsv : null, 'asset.bulk.apply': bulk ? applyBulk : null,
+        'asset.export': type ? exportCsv : null, 'asset.export.xlsx': type ? exportXlsx : null, 'asset.bulk.apply': bulk ? applyBulk : null,
       }} />
       <Stack sx={{gap: 1.5}}>
         <Box role="tablist" aria-label="Asset types" sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
@@ -287,7 +288,8 @@ export default function AssetGrid({client, typeId: chosenType, onTypeChange, onC
                 options={Object.keys(views).map((name) => ({value: name, label: name}))} onChange={openView} />
               <TextField label="Save this view as" value={viewName} onChange={(event) => setViewName(event.target.value)} />
               <Button onClick={saveView} disabled={!viewName.trim()}>Save view</Button>
-              <a href={client.exportUrl(typeId)} download>Export CSV</a>
+              <a href={client.exportUrl(typeId)} download>Export CSV</a>{' '}
+              <a href={client.exportUrl(typeId, 'xlsx')} download>Export Excel</a>
             </Box>
             <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
               <TextField label="New asset name" value={newName} onChange={(event) => setNewName(event.target.value)}

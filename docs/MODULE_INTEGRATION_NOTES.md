@@ -133,7 +133,7 @@ Built (section 15): only the asset registry store and API (`work_store/`, `work.
 | --- | --- | --- | --- |
 | module shell, Work Navigator drawer | Phase 1 | "Not built; recorded as unsurfaced" | phase 1 |
 | PM-AST-03 | Spreadsheet-style asset grid (paste, fill down, frozen columns, saved views) | "Not built" - "the API has no screen" | module shell. Acceptance item 1 "not yet met" |
-| PM-AST-04/05 | Excel import and export (CSV built) | "Not built" | owner decision to add a library (openpyxl, MIT) |
+| PM-AST-04/05 | Excel import and export | "Built 28 December 2026" | openpyxl (MIT) added by owner decision |
 | PM-AST-10 | Attachments; field kind "file" | "Not built" | shared attachment capability (docs/ATTACHMENTS.md), not built |
 | PM-AST-07 | Database assets filled from connections | "Not built" | reading connection state service into the Database type |
 | PM-AST-12 | Permissions per asset type | "Not built" (all signed-in users use every type) | shared use through master (PM-D6) |

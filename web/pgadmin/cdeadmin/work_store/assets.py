@@ -629,6 +629,10 @@ class AssetRegistry:
         from . import asset_csv
         return asset_csv.export_csv(self, type_id, include_deleted=include_deleted)
 
+    def export_xlsx(self, type_id, *, include_deleted=False) -> bytes:
+        from . import asset_xlsx
+        return asset_xlsx.export_xlsx(self, type_id, include_deleted=include_deleted)
+
     def import_preview(self, type_id, text, mapping=None, key_column=None, date_format=None) -> dict[str, Any]:
         from . import asset_csv
         return asset_csv.import_preview(self, type_id, text, mapping, key_column, date_format)

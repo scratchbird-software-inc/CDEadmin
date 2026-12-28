@@ -390,6 +390,43 @@ def test_exporting_and_importing_the_same_file_changes_nothing(registry, stocked
     assert preview['date_format'] == '%Y-%m-%d' and not preview['needs_date_format_confirmation']
 
 
+# -- Excel export (openpyxl) ------------------------------------------------------------------------------------
+def test_the_excel_export_has_typed_cells_a_frozen_filtered_header_and_choice_lists_and_never_a_formula(registry, licence):
+    import io
+    import datetime
+    from openpyxl import load_workbook
+    registry.create_asset(1, licence['id'], '+cmd', {'vendor': '=HYPERLINK("http://x","click")', 'seats': 12, 'renews': '2027-03-01'})
+    gone = registry.create_asset(1, licence['id'], 'Gone')
+    registry.delete_asset(1, gone['id'])
+    book = load_workbook(io.BytesIO(registry.export_xlsx(licence['id'])))
+    sheet = book.active
+    assert sheet.title == 'Licence' and sheet.freeze_panes == 'C2' and sheet.auto_filter.ref.startswith('A1:') and sheet.max_row == 2
+    header = [c.value for c in sheet[1]]
+    assert header[:3] == ['Asset ID', 'Name', 'Vendor'] and header[-1] == 'Status' and sheet['A1'].font.bold
+    row = dict(zip(header, [c.value for c in sheet[2]]))
+    assert row['Seats'] == 12 and isinstance(row['Renews'], datetime.datetime) and row['Renews'].date() == datetime.date(2027, 3, 1)
+    assert row['Name'] == "'+cmd" and row['Vendor'] == "'=HYPERLINK(\"http://x\",\"click\")"
+    assert sheet['C2'].data_type == 's'                                                          # text, not a formula
+    assert sheet['B2'].data_type == 's'
+    assert len(list(load_workbook(io.BytesIO(registry.export_xlsx(licence['id'], include_deleted=True))).active.rows)) == 3
+
+
+def test_exporting_to_excel_and_importing_the_same_file_changes_nothing(registry, stocked):
+    from pgadmin.cdeadmin.spreadsheet import read_workbook, sheet_to_csv
+    book = read_workbook(registry.export_xlsx(stocked['id']))
+    preview = registry.import_preview(stocked['id'], sheet_to_csv(book['sheets'][0]['rows']), key_column='Asset ID')
+    assert preview['counts'] == {'add': 0, 'update': 0, 'unchanged': 4, 'duplicate': 0, 'error': 0}
+
+
+def test_a_sheet_name_is_made_legal_and_the_excel_route_downloads_a_workbook(api):
+    from pgadmin.cdeadmin.work_store.asset_xlsx import _sheet_name
+    assert _sheet_name('A/B:[C]') == 'A_B__C_' and len(_sheet_name('x' * 80)) == 31 and _sheet_name('') == 'Assets'
+    types_ = api.client.get('/cdeadmin/work/asset_types').get_json()['data']
+    answer = api.client.get('/cdeadmin/work/asset_types/%s/export.xlsx' % types_[0]['id'])
+    assert answer.status_code == 200 and answer.data[:2] == b'PK' and 'spreadsheetml.sheet' in answer.mimetype and '.xlsx' in answer.headers['Content-Disposition']
+    assert api.client.get('/cdeadmin/work/asset_types/nope/export.xlsx').status_code == 404
+
+
 # -- CSV import -------------------------------------------------------------------------------------------------
 SHEET = ('Name,Vendor,Seats,Renews\r\n'
          'Alpha,Acme Corp,12,2027-01-31\r\n'      # existing: vendor and seats change

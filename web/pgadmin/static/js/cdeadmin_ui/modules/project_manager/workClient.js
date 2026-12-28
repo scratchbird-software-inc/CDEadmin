@@ -225,7 +225,7 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
-  exportUrl(typeId) {
-    return `${BASE}/asset_types/${encodeURIComponent(typeId)}/export.csv`;
+  exportUrl(typeId, format = 'csv') {
+    return `${BASE}/asset_types/${encodeURIComponent(typeId)}/export.${format === 'xlsx' ? 'xlsx' : 'csv'}`;
   }
 }

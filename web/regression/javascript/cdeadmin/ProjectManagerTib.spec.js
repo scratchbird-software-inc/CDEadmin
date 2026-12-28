@@ -25,7 +25,7 @@ describe('Project Manager icon bar', () => {
     expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support)', 'Drawers (Navigator, Properties)']});
   });
   it('adds the Assets tab with the specified groups', () => {
-    expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Paste)', 'Edit (Bulk change, Fill down, History)',
+    expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Export Excel, Paste)', 'Edit (Bulk change, Fill down, History)',
       'Checks (Backup proof, Access review, Currency)']);
   });
   it('adds the Import tab with the specified groups', () => {

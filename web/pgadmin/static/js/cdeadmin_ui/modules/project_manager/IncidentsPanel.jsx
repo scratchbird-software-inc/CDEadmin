@@ -20,6 +20,7 @@ import {TextField, TextArea} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {workErrorMessage} from './workClient';
 import {CommandBinder} from './pmCommands';
+import AttachmentsPanel from '../../attachments/AttachmentsPanel';
 
 const SEVERITIES = ['low', 'medium', 'high', 'critical'];
 const STATES = ['acknowledged', 'investigating', 'mitigated', 'resolved'];
@@ -153,6 +154,7 @@ export default function IncidentsPanel({client, onChanged, onOpenRunbook}) {
               {(chosen.activity || []).map((a, i) => <li key={i}>{a.at} · {a.kind}{a.summary ? ` · ${a.summary}` : ''}{a.outcome && a.outcome !== 'ok' ? ` · ${a.outcome}` : ''}</li>)}
               {(chosen.activity || []).length ? null : <li>{gettext('Nothing from your activity journal in this window.')}</li>}
             </ul>
+            <AttachmentsPanel key={chosen.id} ownerKind="pm.incident" ownerId={chosen.id} />
             <ol aria-label={gettext('Timeline')}>
               {chosen.timeline.map((e, i) => <li key={i}>{e.at} · {e.kind === 'state' ? `${gettext('State')}: ${e.state}` : (e.kind === 'link' ? gettext('Link') : gettext('Note'))}{e.text ? ` · ${e.text}` : ''}</li>)}
             </ol>

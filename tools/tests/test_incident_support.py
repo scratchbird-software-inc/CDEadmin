@@ -200,3 +200,19 @@ def test_the_routes_start_from_an_alert_link_runbooks_make_follow_ups_and_keep_t
     assert api.routes.incident_alert_acknowledged(api.app, 7, 'health:host:gw', 'gw')['created'] is False
     broken = types.SimpleNamespace(logger=types.SimpleNamespace(warning=lambda *a: None), _cdeadmin_incidents=types.SimpleNamespace(from_alert=lambda *a, **k: 1 / 0))
     assert api.routes.incident_alert_acknowledged(broken, 7, 'x:y', 't') is None            # never raises into an alert source
+
+
+def test_assets_incidents_and_work_items_can_carry_attachments_but_only_your_own(api, store):
+    from pgadmin.cdeadmin import attachments_api
+    for kind in ('pm.asset', 'pm.incident', 'pm.work_item'):
+        assert kind in attachments_api.OWNERS
+    c = api.client
+    mine = c.post('/cdeadmin/work/incidents', json={'title': 'Disk full'}).get_json()['data']
+    item = c.post('/cdeadmin/work/items', json={'title': 'Replace the disk'}).get_json()['data']
+    import flask_security
+    assert attachments_api.OWNERS['pm.incident']['exists'](mine['id']) is True
+    assert attachments_api.OWNERS['pm.work_item']['exists'](item['id']) is True
+    assert attachments_api.OWNERS['pm.incident']['exists']('nope') is False
+    flask_security.current_user.id = 8                                                     # another person: it reads as absent
+    assert attachments_api.OWNERS['pm.incident']['exists'](mine['id']) is False
+    assert attachments_api.OWNERS['pm.work_item']['exists'](item['id']) is False

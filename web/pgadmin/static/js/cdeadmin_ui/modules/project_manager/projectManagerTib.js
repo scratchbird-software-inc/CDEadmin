@@ -49,6 +49,7 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const del = cmd('asset.delete', 'tib.record_delete', gettext('Delete'), 'asset.delete', gettext('Delete the chosen assets; a deleted asset can be restored'), gettext('Tick one or more assets first'));
   const importBtn = reg('asset.import', 'tib.import_data', gettext('Import'), () => h.importAssets(), gettext('Bring in assets from a spreadsheet file'));
   const exportBtn = cmd('asset.export', 'tib.export_data', gettext('Export'), 'asset.export', gettext('Download this asset type as CSV'), WAITS.type);
+  const exportXlsxBtn = cmd('asset.exportxlsx', 'tib.export_data', gettext('Export Excel'), 'asset.export.xlsx', gettext('Download this asset type as an Excel workbook'), WAITS.type);
   const paste = wait('asset.paste', 'tib.paste', gettext('Paste'), WAITS.paste);
   const bulk = cmd('asset.bulk', 'tib.hybrid_edit', gettext('Bulk change'), 'asset.bulk.apply', gettext('Apply the previewed bulk change to all the chosen assets'), WAITS.fill);
   const fill = wait('asset.fill', 'tib.copy_insert', gettext('Fill down'), WAITS.fill);
@@ -95,7 +96,7 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
       group('list', gettext('List'), [refreshSup])]},
     assets: {id: `${pfx}.tab.assets`, label: gettext('Assets'), groups: [
       group('asset', gettext('Asset'), [newAsset, editTypes, del]),
-      group('sheet', gettext('Spreadsheet'), [importBtn, exportBtn, paste]),
+      group('sheet', gettext('Spreadsheet'), [importBtn, exportBtn, exportXlsxBtn, paste]),
       group('edit', gettext('Edit'), [bulk, fill, history]),
       group('checks', gettext('Checks'), [backup, access, currency])]},
     import: {id: `${pfx}.tab.import`, label: gettext('Import'), groups: [
@@ -113,7 +114,7 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
       group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab]),
       group('drawers', gettext('Drawers'), [left, right])]},
   ];
-  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, bulk, choose, back, next}};
+  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, exportXlsxBtn, bulk, choose, back, next}};
 }
 
 // A menu is listed only with the items that work on the screen open, so none is greyed without a reason (docs/UI_PATTERNS.md section 5).
@@ -123,7 +124,7 @@ export function buildPmMenus(pfx, ids, available) {
   const menus = [
     {name: 'pm-assets', label: gettext('Assets'), index: 10, items: keep([item(ids.assets, gettext('Open the asset registry'), 'tib.accessible_table', 10),
       available.has('asset.add') && item(ids.newAsset, gettext('New asset'), 'tib.record_insert', 20), available.has('asset.delete') && item(ids.del, gettext('Delete'), 'tib.record_delete', 30),
-      item(ids.importBtn, gettext('Import from a spreadsheet'), 'tib.import_data', 40), available.has('asset.export') && item(ids.exportBtn, gettext('Export'), 'tib.export_data', 50),
+      item(ids.importBtn, gettext('Import from a spreadsheet'), 'tib.import_data', 40), available.has('asset.export') && item(ids.exportBtn, gettext('Export'), 'tib.export_data', 50), available.has('asset.export.xlsx') && item(ids.exportXlsxBtn, gettext('Export Excel'), 'tib.export_data', 55),
       available.has('asset.bulk.apply') && item(ids.bulk, gettext('Apply bulk change'), 'tib.hybrid_edit', 60)])},
     available.has('import.choose') && {name: 'pm-import', label: gettext('Import'), index: 20, items: keep([item(ids.choose, gettext('Choose file'), 'tib.import_data', 10),
       available.has('import.cancel') && item(ids.back, gettext('Start again'), 'tib.rollback', 20), available.has('import.apply') && item(ids.next, gettext('Import the rows'), 'tib.nav_next_row', 30)])},

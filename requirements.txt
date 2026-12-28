@@ -99,3 +99,5 @@ WTForms==3.2.*
 # Server-side DDN rendering (web/pgadmin/cdeadmin/ddn_render): fontTools reads the standard fonts (MIT), HarfBuzz via uharfbuzz shapes text (MIT).
 fonttools==4.*
 uharfbuzz==0.*
+# Excel import and export of Project Manager assets (web/pgadmin/cdeadmin/work_store/asset_xlsx.py): openpyxl (MIT) with its only dependency et_xmlfile (MIT); owner decision 2026-12-28.
+openpyxl==3.1.*

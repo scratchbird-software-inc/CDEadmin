@@ -101,6 +101,32 @@ def init_app(app) -> None:
     api = Blueprint('cdeadmin_work_assets', __name__)
     base = '/cdeadmin/work'
 
+    # What may carry attachments (docs/ATTACHMENTS.md, section 3): an asset, and the person's own incidents and work items. An owner id that is not the signed-in
+    # person's own reads as absent, so one person cannot attach to or read another's record (PM-D6).
+    try:
+        from pgadmin.cdeadmin import attachments_api
+
+        def _mine(table):
+            def exists(owner_id):
+                try:
+                    me = int(current_user.id)
+                    return bool(_incidents(app).store.run(lambda c: c.execute('SELECT 1 FROM %s WHERE id = ? AND owner_id = ?' % table, (str(owner_id), me)).fetchone()))
+                except Exception:  # noqa: BLE001 - unreadable is absent
+                    return False
+            return exists
+
+        def _asset_exists(owner_id):
+            try:
+                _registry(app).get_asset(owner_id)
+                return True
+            except Exception:  # noqa: BLE001
+                return False
+        attachments_api.register_owner('pm.asset', _asset_exists)
+        attachments_api.register_owner('pm.incident', _mine('incident'))
+        attachments_api.register_owner('pm.work_item', _mine('work_item'))
+    except Exception:  # noqa: BLE001 - the module still works without attachments
+        pass
+
     def user_id():
         return int(current_user.id)
 
@@ -272,6 +298,21 @@ def init_app(app) -> None:
         # A byte order mark so a spreadsheet reads the text as UTF-8.
         return Response('﻿' + text, mimetype='text/csv; charset=utf-8', headers={
             'Content-Disposition': 'attachment; filename="%s.csv"' % name, 'Cache-Control': 'no-store'})
+
+    @api.route(base + '/asset_types/<type_id>/export.xlsx', methods=['GET'])
+    @pga_login_required
+    def export_xlsx(type_id):
+        try:
+            registry = _registry(app)
+            atype = registry.get_type(type_id)
+            data = registry.export_xlsx(type_id, include_deleted=flag('include_deleted'))
+        except WorkStoreNotFound as error:
+            return jsonify(success=0, errormsg=str(error), code=error.code), 404
+        except WorkStoreError as error:
+            return jsonify(success=0, errormsg=str(error), code=error.code), 400
+        name = _FILENAME.sub('_', atype['name']).strip('_') or 'assets'
+        return Response(data, mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', headers={
+            'Content-Disposition': 'attachment; filename="%s.xlsx"' % name, 'Cache-Control': 'no-store'})
 
     @api.route(base + '/import/workbook', methods=['POST'])
     @pga_login_required

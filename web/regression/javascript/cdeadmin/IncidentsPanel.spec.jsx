@@ -2,6 +2,7 @@
  * The Project Manager's incidents screen (docs/PROJECT_MANAGER.md section 8.1, PM-INC): start, open, move through the states with the version read, record a cause and a
  * note, and read the timeline and the response times. Every answer is the host's (tools/tests/test_report_pm_sources.py), mocked here.
  */
+jest.mock('sources/cdeadmin_ui/attachments/AttachmentsPanel', () => ({__esModule: true, default: ({ownerKind, ownerId}) => <div data-testid="attachments">{ownerKind}:{ownerId}</div>}));
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import IncidentsPanel from 'sources/cdeadmin_ui/modules/project_manager/IncidentsPanel';
@@ -30,6 +31,7 @@ describe('IncidentsPanel', () => {
     const detail = await screen.findByTestId('incident-detail');
     expect(detail).toHaveTextContent('high · investigating · started by hand');
     expect(detail).toHaveTextContent('To acknowledge: not yet');
+    expect(screen.getByTestId('attachments')).toHaveTextContent('pm.incident:i1');
     expect(within(screen.getByRole('list', {name: 'Timeline'})).getByText(/State: investigating · Started by hand/)).toBeInTheDocument();
   });
 
