@@ -36,7 +36,7 @@ describe('the icon bar', () => {
     expect(actions.length).toBe(new Set(ids).size);
     actions.filter((a) => a.status === 'enabled' || a.status === undefined || a.status).forEach((a) => a.target.invoke());
     expect(new Set(calls).size).toBeGreaterThan(8);
-    ['create.landscape', 'create.whiteboard', 'create.mindmap', 'document.new', 'document.publish'].forEach((suffix) => {
+    ['create.landscape', 'create.whiteboard', 'create.mindmap'].forEach((suffix) => {
       const a = byId.get(`dp.i1.${suffix}`);
       expect(a.status).not.toBe(byId.get('dp.i1.home').status);
       expect(a.defaultHint).toMatch(/Planned, not available yet/);

@@ -3739,6 +3739,14 @@ def validate_asset_request(value, project_key, asset_key):
             content = validate(content)
         except ValueError as exc:
             raise ProjectAssetError(str(exc)) from None
+    if asset_type == 'cdeadmin.markdown-document.v1':
+        from .markdown_documents import ASSET_TYPE as DOCUMENT_TYPE, validate as validate_document
+        if schema_name != DOCUMENT_TYPE or value.get('schema_version', 1) != 1:
+            raise ProjectAssetError('Unsupported document schema')
+        try:
+            content = validate_document(content)
+        except ValueError as exc:
+            raise ProjectAssetError(str(exc)) from None
     if value.get('schema') == 'cdeadmin.ddn-asset.v1':
         reference = value.get('assetRef') or {}
         if reference.get('projectId') != project_key or (

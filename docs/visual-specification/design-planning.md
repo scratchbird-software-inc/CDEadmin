@@ -13,7 +13,7 @@ Text form of the visual specification for **Design & Planning** (navigator: Desi
 | [Landscape](#design-planning-landscape) | Hosts, databases and links with live status; racks and cloud. | 4 | 33 | 12 | 1 / 0 |
 | [Whiteboard](#design-planning-whiteboard) | Free-form drafting before everything is known. | 4 | 25 | 13 | 0 / 0 |
 | [Mind map](#design-planning-mind-map) | Branches that link to work, assets, tables and tickets. | 4 | 33 | 19 | 1 / 0 |
-| [Document](#design-planning-document) | Documents, the data dictionary and published pages. | 4 | 35 | 15 | 1 / 0 |
+| [Document](#design-planning-document) | Documents, the data dictionary and published pages. Built 28 December 2026: the Markdown editor with live preview, formatting buttons, [[kind:name]] links with broken-link marks, publish as PDF, Word, ODT, HTML and Markdown, and search; Git, images and diagram links are not built. | 4 | 37 | 8 | 1 / 0 |
 | [Data dictionary](#design-planning-data-dictionary) | Every table and column of a model with what it means, who owns it and how sensitive it is. | 4 | 22 | 1 | 0 / 0 |
 | [Screen mesh designer](#design-planning-screen-mesh-designer) | Wireframes of forms and screens, linked to data and to each other. | 5 | 43 | 43 | 2 / 0 |
 | [Cube designer](#design-planning-cube-designer) | Dimensions, measures and aggregations. | 4 | 21 | 17 | 1 / 1 |
@@ -411,7 +411,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 ## <a id="design-planning-document"></a>Document
 
-Documents, the data dictionary and published pages.
+Documents, the data dictionary and published pages. Built 28 December 2026: the Markdown editor with live preview, formatting buttons, [[kind:name]] links with broken-link marks, publish as PDF, Word, ODT, HTML and Markdown, and search; Git, images and diagram links are not built.
 
 Window: icon bar above; Design Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-design-planning-document.html` of the visual specification.
 
@@ -419,8 +419,8 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 **Format**
 
-* Text: Bold, Italic **[NEW]**, Heading **[NEW]**, List, Quote **[NEW]**
-* Insert: Table, Image, Link `DP-DOC-P1`, Code block **[NEW]**, Diagram, Chart **[NEW]**
+* Text: Bold, Italic, Heading, List, Quote
+* Insert: Table, Image `NOT BUILT`, Link `DP-DOC-P1`, Code block, Diagram `NOT BUILT`, Chart **[NEW]**
 * Structure: Table of contents **[NEW]**, Footnote **[NEW]**, Page break **[NEW]**
 
 **Link**
@@ -435,25 +435,18 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 **Publish**
 
-* Publish: Publish `DP-DOC-05`, Preview, Git, History
-* Output (shared section *Output*): Export PDF **[NEW]**, Export Word **[NEW]**, Export HTML **[NEW]**, Site **[NEW]**
+* Publish: Publish `DP-DOC-05`, Preview, Git `NOT BUILT`, History
+* Output (shared section *Output*): Export PDF, Export Word, Export HTML, Export ODT, Export Markdown, Site **[NEW]**
 * Find (shared section *Find*): Search `DP-DOC-07`, Replace **[NEW]**
 
-### Proposed additions awaiting an owner decision (15)
+### Proposed additions awaiting an owner decision (8)
 
-* Italic (Format / Text)
-* Heading (Format / Text)
-* Quote (Format / Text)
-* Code block (Format / Insert)
 * Chart (Format / Insert)
 * Table of contents (Format / Structure)
 * Footnote (Format / Structure)
 * Page break (Format / Structure)
 * Comment (Link / Notes)
 * Refresh (Dictionary / Generate)
-* Export PDF (Publish / Output)
-* Export Word (Publish / Output)
-* Export HTML (Publish / Output)
 * Site (Publish / Output)
 * Replace (Publish / Find)
 
@@ -654,6 +647,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 
 | Requirement | Control (work area / tab / control) |
 | --- | --- |
+| `BUILT` | Document / Format / Image; Document / Format / Diagram; Document / Publish / Git |
 | `DP-D5` | Model designer / Attributes / Description; Model designer / Attributes / Owner; Document / Dictionary / Owners; Data dictionary / Describe / Owner; Data dictionary / Describe / Sensitivity |
 | `DP-D6` | Model designer / Layout / Crow foot; Diagram / Diagram / Notation |
 | `DP-D15` | Data dictionary / Describe / Shared domain; Data dictionary / Describe / Suggest columns |
@@ -689,3 +683,4 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DP-SRC-01` | Model designer / Generate / Generate SQL |
 | `DP-SRC-03` | Model designer / Generate / Compare to database |
 | `DP-WB-P1` | Whiteboard / Draw / Sticky note |
+| `NOT` | Document / Format / Image; Document / Format / Diagram; Document / Publish / Git |

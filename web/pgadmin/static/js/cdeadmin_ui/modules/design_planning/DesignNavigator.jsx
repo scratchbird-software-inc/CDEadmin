@@ -51,6 +51,9 @@ export default function DesignNavigator({client}) {
     <Box role="tree" aria-label={gettext('Design Navigator')} data-testid="design-navigator" sx={{height: '100%', overflow: 'auto'}}>
       <Row label={gettext('Home')} selected={selection.tab === 'home'} onClick={() => designSelection.home()} />
       {ORDER.map((entry) => {
+        if (entry.id === 'documents') {
+          return <Row key={entry.id} label={entry.label()} selected={selection.tab === 'documents'} onClick={() => designSelection.showDocuments()} />;
+        }
         if (entry.id === 'dictionary') {
           return <Row key={entry.id} label={entry.label()} selected={selection.tab === 'dictionary'} onClick={() => designSelection.showDictionary()} />;
         }

@@ -50,10 +50,10 @@ export const PLANNED_SURFACES = Object.freeze([
     id: 'documents', label: 'Documents', summary: 'Markdown documents in the project with a live preview, linked to diagrams, models and dictionary entries, kept in Git.',
     waits: [],
     rows: [
-      ['DP-DOC-04', 'Markdown documents: edit with preview, link to diagrams and models, keep in Git', 'not_built', 'Project assets and Markdown notebooks exist elsewhere; nothing in this module. Needs little from DDN, so it can be built now.'],
-      ['DP-DOC-P1', 'A link written in the text, [[kind:name]]; a broken link is marked broken (DP-D23)', 'not_built', 'Proposal approved as DP-D23.'],
-      ['DP-DOC-05', 'Publish through Reporting (PDF, Word, ODT, HTML, Markdown)', 'not_built', 'The Reporting writers now exist, so publishing a document can use them.'],
-      ['DP-DOC-07', 'Search across documents, descriptions and notes', 'not_built', ''],
+      ['DP-DOC-04', 'Markdown documents: edit with preview, link to diagrams and models, keep in Git', 'partly', 'Built 28 December 2026: documents are project assets (versioned, shared with the project) written with a live preview and links to models, cubes, screens, documents and dictionary entries. Keeping them in Git waits on the project\'s repository (Project Manager); diagrams are not linkable yet.'],
+      ['DP-DOC-P1', 'A link written in the text, [[kind:name]]; a broken link is marked broken (DP-D23)', 'built', 'A link that does not resolve shows the word broken and the reason; a name that matches more than one thing is broken, never a guess.'],
+      ['DP-DOC-05', 'Publish through Reporting (PDF, Word, ODT, HTML, Markdown)', 'partly', 'A document and a model\'s data dictionary are written in those five formats by the Reporting writers; there is no Reporting template for them yet and nothing is sent.'],
+      ['DP-DOC-07', 'Search across documents, descriptions and notes', 'partly', 'Documents and data dictionary descriptions, owners and names are searched; element notes (DDNN) do not exist yet.'],
     ],
   },
   {

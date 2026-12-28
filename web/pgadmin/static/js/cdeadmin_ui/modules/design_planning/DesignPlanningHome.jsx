@@ -51,8 +51,9 @@ export default function DesignPlanningHome({client, refreshKey = 0}) {
   const start = [
     {id: 'model', label: gettext('New data model'), hint: gettext('blank, from a template, from a database or from SQL or DBML'), onClick: () => requestERDModelCreate()},
     {id: 'cube', label: gettext('New cube'), hint: gettext('dimensions, measures, hierarchies'), onClick: () => requestCubeCreate()},
+    {id: 'documents', label: gettext('New document'), hint: gettext('Markdown with a live preview'), onClick: () => designSelection.showDocuments()},
     ...[['landscapes', gettext('New landscape'), gettext('servers, databases and hosts with live status')], ['whiteboards', gettext('New whiteboard'), gettext('sketch before you know the details')],
-      ['mindmaps', gettext('New mind map'), gettext('plan and link to work and assets')], ['documents', gettext('New document'), gettext('Markdown with a live preview')]]
+      ['mindmaps', gettext('New mind map'), gettext('plan and link to work and assets')]]
       .map(([id, l, h]) => ({id, label: l, hint: h, disabled: true, reason: gettext('Planned, not available yet. Choose it in the navigator to see what it waits on.')})),
   ];
   return <HomePage attentionFirst moduleId="design-planning" title={gettext('Design & Planning')} load={load} start={start} refreshKey={refreshKey}

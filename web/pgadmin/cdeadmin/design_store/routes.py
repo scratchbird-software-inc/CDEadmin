@@ -1945,6 +1945,90 @@ def _register_routes(app, project_asset_service) -> None:
             )
         )
 
+    DOCUMENT_TYPE = 'cdeadmin.markdown-document.v1'
+
+    def _project_documents(uid, role_ids, project_id, with_text=False):
+        """The project's Markdown documents as ``{asset_id, name, path, text?}`` (none when there is no project service)."""
+        if project_asset_service is None:
+            return []
+        try:
+            assets = project_asset_service.project_state(uid, role_ids, project_id).get('assets') or []
+        except Exception:  # noqa: BLE001 - a project that is not registered has no documents
+            return []
+        found = []
+        for asset in [a for a in assets if a.get('asset_type') == DOCUMENT_TYPE][:200]:
+            item = {'asset_id': asset['asset_id'], 'name': asset['name'], 'path': asset.get('path')}
+            if with_text:
+                item['text'] = project_asset_service.get_asset(uid, role_ids, project_id, asset['asset_id'])['content']['text']
+            found.append(item)
+        return found
+
+    def _targets(store, uid, role_ids, project_id):
+        from . import data_dictionary as dd
+        from .documents import Targets
+        designs = store.list_designs(project_id=project_id)
+        return Targets(designs=designs, documents=_project_documents(uid, role_ids, project_id), project_id=project_id,
+                       dictionary=lambda design_id: dd.read_dictionary(store, design_id=design_id)['rows'])
+
+    @api.route('/cdeadmin/api/projects/<project_id>/documents/preview', methods=['POST'])
+    @pga_login_required
+    def documents_preview(project_id: str):
+        """A Markdown text as blocks with every ``[[kind:name]]`` link resolved or broken (DP-DOC-04, DP-D23). Reads only; stores nothing."""
+        uid, role_ids = principal()
+        _check_project_access(project_asset_service, uid, role_ids, project_id, 'viewer')
+        body = request.get_json(silent=True) or {}
+        text = body.get('text')
+        if not isinstance(text, str) or len(text.encode('utf-8')) > 512 * 1024:
+            return jsonify(success=0, errormsg='Give the text of a document of at most 512 KiB.'), 400
+        from .documents import preview
+        return invoke(lambda store, _proc: preview(text, _targets(store, uid, role_ids, project_id)))
+
+    @api.route('/cdeadmin/api/projects/<project_id>/documents/publish', methods=['POST'])
+    @pga_login_required
+    def documents_publish(project_id: str):
+        """A document, or a model's data dictionary, written as PDF, Word, ODT, HTML or Markdown by the Reporting writers (DP-DOC-05). The file comes back as base64."""
+        uid, role_ids = principal()
+        _check_project_access(project_asset_service, uid, role_ids, project_id, 'viewer')
+        body = request.get_json(silent=True) or {}
+        from . import data_dictionary as dd
+        from . import documents as docs
+
+        def _publish(store, _proc):
+            import base64
+            author = str(body.get('author') or '')[:80] or None
+            if body.get('design_id'):
+                read = dd.read_dictionary(store, design_id=str(body['design_id']))
+                document, name = docs.dictionary_document(read, author=author), 'data-dictionary-%s' % read['title']
+            else:
+                asset = str(body.get('document_id') or '')
+                found = next((d for d in _project_documents(uid, role_ids, project_id, with_text=True) if d['asset_id'] == asset), None)
+                if found is None:
+                    raise docs.DocumentRefused('That document was not found in this project.')
+                targets = _targets(store, uid, role_ids, project_id)
+                blocks = docs.parse(found['text'])
+                document, name = docs.to_report_document(found['name'], blocks, docs.resolve(docs.refs_of(blocks), targets), author=author), found['name']
+            done = docs.publish(document, str(body.get('format') or ''), filename=name)
+            return {'filename': done['filename'], 'content_type': done['content_type'], 'size': len(done['data']), 'data_base64': base64.b64encode(done['data']).decode('ascii')}
+
+        return invoke(_publish)
+
+    @api.route('/cdeadmin/api/projects/<project_id>/documents/search', methods=['POST'])
+    @pga_login_required
+    def documents_search(project_id: str):
+        """Documents and data dictionary descriptions that contain the words (DP-DOC-07)."""
+        uid, role_ids = principal()
+        _check_project_access(project_asset_service, uid, role_ids, project_id, 'viewer')
+        body = request.get_json(silent=True) or {}
+        from . import data_dictionary as dd
+        from . import documents as docs
+
+        def _search(store, _proc):
+            models = [{'design_id': d['id'], 'title': d.get('title') or d.get('key'), 'rows': dd.read_dictionary(store, design_id=d['id'])['rows']}
+                      for d in store.list_designs(project_id=project_id, kind='erd')[:100]]
+            return {'results': docs.search(str(body.get('q') or ''), _project_documents(uid, role_ids, project_id, with_text=True), models)}
+
+        return invoke(_search)
+
     @api.route(
         '/cdeadmin/api/projects/<project_id>/designs/<design_id>/erd/dictionary',
         methods=['POST'],

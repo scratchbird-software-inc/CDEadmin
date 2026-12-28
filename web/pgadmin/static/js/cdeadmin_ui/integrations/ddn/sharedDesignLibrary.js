@@ -1273,6 +1273,19 @@ export class DesignStoreClient {
     );
   }
 
+  // Markdown documents of a project (DP-DOC-04, 05, 07): the text as blocks with its links resolved, a file in one format, and a search.
+  documentsPreview(projectId, payload = {}) {
+    return callApi(() => this.api.post(`${ROOT}/${segment(projectId)}/documents/preview`, payload));
+  }
+
+  documentsPublish(projectId, payload = {}) {
+    return callApi(() => this.api.post(`${ROOT}/${segment(projectId)}/documents/publish`, payload));
+  }
+
+  documentsSearch(projectId, payload = {}) {
+    return callApi(() => this.api.post(`${ROOT}/${segment(projectId)}/documents/search`, payload));
+  }
+
   // The data dictionary of a model (DP-DOC): action read, save, history, compare, plan or submit_review.
   erdDictionary(projectId, designId, payload = {}) {
     return callApi(() =>

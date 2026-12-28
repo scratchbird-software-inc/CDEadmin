@@ -27,6 +27,18 @@ The **Data dictionary** is a tab of the module (Design Navigator row, Document g
 * **Not built, said plainly:** reading the database's existing comments back (DP-DOC-01 side by side and DP-DOC-02's import need each engine's catalogue read to carry comments), shared domain elements (DP-D15), element notes (DP-DOC-03, waits on DDNN), publication through Reporting (DP-DOC-05) and search (DP-DOC-07). Comment statements were not run against live PostgreSQL, MySQL, MariaDB or Firebird servers (only DuckDB), and the screen was not seen in a browser.
 * **Tests:** `tools/tests/test_data_dictionary.py` (9: real embedded Firebird design store, the routes, a real DuckDB), Jest `DataDictionary.spec.jsx` (4) and the updated `DesignPlanning*.spec.jsx`.
 
+### Markdown documents, 28 December 2026 (DP-DOC-04, 05, 07, DP-D3, DP-D23, in part)
+
+The **Documents** tab (Design Navigator row, Home tile "New document", Document group of the icon bar). Code: `workspace/markdown_documents.py` (the asset type), `design_store/documents.py` (reading, links, publish, search), routes `POST /cdeadmin/api/projects/<project>/documents/preview|publish|search`, front end `DocumentsPanel.jsx` and `documentsModel.js`.
+
+* **A document is a project asset** of type `cdeadmin.markdown-document.v1` with content `{format, text}` only (512 KiB; text with a credential-looking string, a private key or a null character is refused). It is versioned with `expected_version`, listed with the project's other assets and shared with the project.
+* **Reading is safe:** the host reads the text into blocks (headings, paragraphs, lists with depth, quotes, code, tables, rules, bold, italic, code, web links) and the screen draws elements, never markup. Raw HTML is text; a link is kept only for http, https and mailto; an image is shown as its address.
+* **Links written in the text (DP-D23):** `[[model:Name]]`, `cube`, `screen`, `question`, `dashboard`, `document` and `dictionary` (`[[dictionary:Model/table.column]]`). A link that does not resolve, matches more than one thing or names a kind that is not built (landscape, whiteboard, mind map) is drawn struck through with the word "broken" and the reason.
+* **Publish (DP-DOC-05):** a document, or a model's data dictionary (a section per table with a column table), is written by the Reporting writers as PDF, Word, ODT, HTML or Markdown and downloaded. Nothing is sent; a broken link is published as "(broken link)".
+* **Search (DP-DOC-07):** documents (text and name) and data dictionary descriptions, owners and names, case ignored.
+* **Not built, said plainly:** keeping a document in Git (waits on the project's repository, Project Manager), links to diagrams, landscapes, whiteboards and mind maps, a Reporting template for them, element notes (DDNN) in the search, formatting shortcuts and images.
+* **Tests:** `tools/tests/test_markdown_documents.py` (6: the reading, links, the asset check, every format opened as that format, search, the routes over the real embedded Firebird design store), Jest `DocumentsPanel.spec.jsx` (4).
+
 ### What still needs to be finished (the unified list)
 
 Built and reachable now: models (four levels, import from SQL, DBML and catalogue, standards, checkpoints, alter plan, drift for deployment diagrams), cubes (model, usage, accept, perspectives, translations, export), diagrams (Crow's foot and the relations graph).
@@ -34,7 +46,7 @@ Built and reachable now: models (four levels, import from SQL, DBML and catalogu
 | Area | Requirement ids | State | What it needs | Waits on |
 | --- | --- | --- | --- | --- |
 | Data dictionary | DP-DOC-01, 02, 06, DP-D15 | **Partly (28 December 2026): the dictionary, descriptions, owners and sensitivity in the model, the history, the differences with a connected database and the comment plan built; reading the database's own comments and shared domains (DP-D15) not** | Reading existing database comments back (per engine; the catalogue model carries none yet); shared domain elements (DP-D15); element notes in DDNN (DP-DOC-03) | Nothing external for the first two |
-| Markdown documents | DP-DOC-04, 05, 07, DP-D23 | Not built | Editor with preview, `[[kind:name]]` links, Git, publish through Reporting (its writers now exist), search | Nothing external |
+| Markdown documents | DP-DOC-04, 05, 07, DP-D23 | Partly | Git (Project Manager), links to diagrams and the planned surfaces, a Reporting template, notes in search | Project Manager, DDN notes |
 | Model and files | DP-SRC-01 to 05, DP-D12, DP-D17 | Partly | A Compare tab; write generated SQL to a repository; read files back; per-difference Carry, Direction, Effect | Data Developer source control (DD-GIT-01) |
 | Landscapes | DP-LAND-01 to 07, DP-D19 to D21 | Not built (ERD drift only) | Generator from the registered estate, bound hand-drawn elements, drift overlay with Ignore and Keep as planned, rack view as its own screen | DDN `network.*` profiles; Health Reporter for status |
 | Whiteboards (stand-alone) | DP-WB, DP-WB-P1 | Not built | A stand-alone asset on the shared libraries | DDN confirmation of pen and sticky notes |

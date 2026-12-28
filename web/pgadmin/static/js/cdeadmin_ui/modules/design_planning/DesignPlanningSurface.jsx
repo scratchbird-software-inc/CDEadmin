@@ -22,6 +22,7 @@ import {CubeDesignerSurface} from '../../integrations/ddn/CubeDesignerSurface';
 import DesignPlanningHome from './DesignPlanningHome';
 import PlannedSurface from './PlannedSurface';
 import DataDictionary from './DataDictionary';
+import DocumentsPanel from './DocumentsPanel';
 import {plannedSurface} from './plannedSurfaces';
 import {designSelection, useDesignSelection} from './designSelection';
 import {useProjectInstanceScope, useProjectShell} from '../../shell/ProjectShell';
@@ -51,7 +52,7 @@ export default function DesignPlanningSurface({client}) {
     window.dispatchEvent(new CustomEvent('scratchrobin:designer-tool-action', {detail: {appId: open.kind === 'cube' ? 'cube-designer' : 'erd-designer', tool: name}}));
   };
   const handlers = {
-    home: () => designSelection.home(), dictionary: () => designSelection.showDictionary(), newModel: () => requestERDModelCreate(), newCube: () => requestCubeCreate(), closeDesign: () => designSelection.closeItem(),
+    home: () => designSelection.home(), dictionary: () => designSelection.showDictionary(), documents: () => designSelection.showDocuments(), newModel: () => requestERDModelCreate(), newCube: () => requestCubeCreate(), closeDesign: () => designSelection.closeItem(),
     refresh: () => designSelection.changed(),
     customise: () => { designSelection.home(); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: 'design-planning'}})), 0); },
     toggleLeftDrawer: () => shellRef.current?.toggleLeftDrawer?.(), toggleRightDrawer: () => shellRef.current?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
@@ -69,7 +70,7 @@ export default function DesignPlanningSurface({client}) {
       renderStatus: () => <span aria-label={gettext('Status')}>{item ? `${item.name || item.designId} · ${item.kind === 'cube' ? gettext('cube') : gettext('model')}` : gettext('Design & Planning · Home')}</span>});
   // tibKey stands for the open design, which is rebuilt on every render.
   }, [instId, tibKey]);
-  const tabs = [['home', gettext('Home')], ['dictionary', gettext('Data dictionary')], ...(item ? [['item', `${(KIND_WORD[item.kind] || (() => ''))()}: ${item.name || item.designId}`]] : []),
+  const tabs = [['home', gettext('Home')], ['dictionary', gettext('Data dictionary')], ['documents', gettext('Documents')], ...(item ? [['item', `${(KIND_WORD[item.kind] || (() => ''))()}: ${item.name || item.designId}`]] : []),
     ...(selection.planned && plannedSurface(selection.planned) ? [['planned', plannedSurface(selection.planned).label]] : [])];
   const Surface = item?.kind === 'cube' ? CubeDesignerSurface : ERDDesignerSurface;
   return (
@@ -83,6 +84,7 @@ export default function DesignPlanningSurface({client}) {
       <Box sx={{flex: 1, minHeight: 0, overflow: 'auto'}}>
         {selection.tab === 'home' ? <DesignPlanningHome client={designs} refreshKey={selection.changes} /> : null}
         {selection.tab === 'item' && item ? <Surface key={`${item.kind}:${item.designId}`} client={designs} projectId={item.projectId} designId={item.designId} /> : null}
+        {selection.tab === 'documents' ? <DocumentsPanel client={designs} /> : null}
         {selection.tab === 'dictionary' ? <DataDictionary client={designs} open={item?.kind === 'erd' ? item : null} /> : null}
         {selection.tab === 'planned' && selection.planned ? <PlannedSurface id={selection.planned} /> : null}
       </Box>

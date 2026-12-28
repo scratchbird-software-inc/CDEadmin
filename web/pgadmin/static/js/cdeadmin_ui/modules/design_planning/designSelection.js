@@ -21,6 +21,7 @@ export const designSelection = {
   set(patch) { state = Object.freeze({...state, ...patch}); listeners.forEach((l) => l()); },
   // An item opened from the navigator or the Home: {kind: 'erd' | 'cube', projectId, designId, name}.
   openItem(item) { designSelection.set({tab: 'item', open: item, planned: null}); },
+  showDocuments() { designSelection.set({tab: 'documents', planned: null}); },
   showDictionary() { designSelection.set({tab: 'dictionary', planned: null}); },
   openPlanned(id) { designSelection.set({tab: 'planned', planned: id}); },
   home() { designSelection.set({tab: 'home'}); },
