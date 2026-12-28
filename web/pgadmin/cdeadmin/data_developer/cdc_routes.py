@@ -98,6 +98,80 @@ def schema_type(types: Mapping[str, str], name: str) -> str:
     return types.get(name.lower(), 'text')
 
 
+def read_flow_source(app, owner, flow):
+    d = flow['definition']
+    engine, columns, rows, truncated = read_table(app, owner, d['source'], cap.MAX_ROWS)
+    if truncated:
+        raise cap.CaptureRefused('%s holds more than %d rows, more than a pass reads. Capture a smaller table, or a view of part of it.' % (d['source']['table'], cap.MAX_ROWS))
+    _e, table_columns = target_columns(app, owner, d['source'])
+    return engine, columns, rows, table_columns
+
+
+def project(columns, rows, names):
+    index = [list(columns).index(n) for n in names]
+    return [[r[i] for i in index] for r in rows]
+
+
+def deliver_events(app, owner, flow, store, events, advance):
+    """Apply events to the sink. Returns the delivery result; an unknown outcome marks the flow unknown."""
+    d = flow['definition']
+    if not d['sink'] or not events:
+        return {'state': 'none', 'delivered': 0}
+    sink_engine, sink_columns = target_columns(app, owner, d['sink'])
+    by = {c['name'].lower(): c for c in sink_columns}
+    missing = [c['name'] for c in flow['schema'] if c['name'].lower() not in by]
+    if missing:
+        raise cap.CaptureRefused('The sink table has no column %s.' % missing[0])
+    schema = [{'name': by[c['name'].lower()]['name'], 'type': by[c['name'].lower()]['type']} for c in flow['schema']]
+    rename = {c['name']: by[c['name'].lower()]['name'] for c in flow['schema']}
+    key = [rename[k] for k in d['key']]
+    mapped = [{**e, 'key': e['key'], 'before': e['before'], 'after': {rename[k]: v for k, v in e['after'].items()} if e['after'] else None} for e in events]
+    done = write_events(app, owner, d['sink'], sink_engine, schema, key, mapped)
+    from pgadmin.cdeadmin.workspace import activity_hooks
+    if done['outcome'] == 'ok':
+        if advance:
+            store.delivered(owner, flow['id'], events[-1]['seq'])
+        return {'state': 'delivered', 'delivered': len(events)}
+    if done['outcome'] == 'unknown':
+        store.mark_unknown(owner, flow['id'], 'A delivery to the sink did not confirm (%s). Look at the sink, then settle it.' % done['error'].get('error_type'))
+        activity_hooks.capture_finished(owner, 'unknown')
+        return {'state': 'unknown', 'delivered': None, 'error': done['error']}
+    activity_hooks.capture_finished(owner, 'failed')
+    return {'state': 'failed', 'delivered': 0, 'error': done['error']}
+
+
+def capture_pass(app, owner, store, flow) -> dict[str, Any]:
+    """One capture pass: compare the table with the saved snapshot, keep the events, move the snapshot on, and (with a sink) deliver the pending events. The caller has checked who may and the typed name."""
+    d = flow['definition']
+    if flow['state'] == 'new':
+        raise cap.CaptureRefused('Take a baseline first, so the pass knows what the table held.')
+    if flow['state'] == 'stopped':
+        raise cap.CaptureRefused('This flow stopped on a change to the table\'s columns. Choose what to do with it first.')
+    if flow['state'] == 'unknown':
+        raise cap.CaptureRefused('The last delivery of this flow has an unknown outcome. Look at the sink and settle it first.')
+    started = time.monotonic()
+    _e, columns, rows, table_columns = read_flow_source(app, owner, flow)
+    current = cap.schema_of(table_columns, d['columns'], d['key'])
+    change = cap.schema_change(flow['schema'], current, bool(d['columns']))
+    if change:
+        store.stop(owner, flow['id'], change, 'The table\'s columns changed.')
+        return {'state': 'stopped', 'change': change, 'events': 0, 'note': 'The columns of the table changed, so the flow stopped. Choose Add, Ignore or leave it stopped.'}
+    names = [c['name'] for c in current]
+    before = store.snapshot(owner, flow['id'])
+    after = cap.snapshot(names, project(columns, rows, names), d['key'])
+    events = cap.compare(names, before or {}, after, d['key'])
+    made = store.record_pass(owner, flow['id'], after, len(rows), events)
+    result: dict[str, Any] = {'state': 'captured', 'rows_seen': len(rows), 'events': len(events), 'from_seq': made['from_seq'], 'to_seq': made['to_seq'], 'delivery': {'state': 'none', 'delivered': 0}}
+    if d['sink']:
+        fresh = store.flow(owner, flow['id'])
+        pending = store.events(owner, flow['id'], after=fresh['delivered_seq'], limit=DELIVER_AT_A_TIME)
+        result['delivery'] = deliver_events(app, owner, fresh, store, pending, True)
+    from pgadmin.cdeadmin.workspace import activity_hooks
+    if result['delivery']['state'] not in ('unknown', 'failed'):
+        activity_hooks.capture_finished(owner, 'ok', duration_ms=int((time.monotonic() - started) * 1000))
+    return result
+
+
 def init_app(app) -> None:
     from flask import Blueprint, jsonify, request
     from flask_security import current_user
@@ -133,43 +207,10 @@ def init_app(app) -> None:
         return flow
 
     def read_source(owner, flow):
-        d = flow['definition']
-        engine, columns, rows, truncated = read_table(app, owner, d['source'], cap.MAX_ROWS)
-        if truncated:
-            raise cap.CaptureRefused('%s holds more than %d rows, more than a pass reads. Capture a smaller table, or a view of part of it.' % (d['source']['table'], cap.MAX_ROWS))
-        _e, table_columns = target_columns(app, owner, d['source'])
-        return engine, columns, rows, table_columns
-
-    def project(columns, rows, names):
-        index = [list(columns).index(n) for n in names]
-        return [[r[i] for i in index] for r in rows]
+        return read_flow_source(app, owner, flow)
 
     def deliver(owner, flow, store, events, advance):
-        """Apply events to the sink. Returns the delivery result; an unknown outcome marks the flow unknown."""
-        d = flow['definition']
-        if not d['sink'] or not events:
-            return {'state': 'none', 'delivered': 0}
-        sink_engine, sink_columns = target_columns(app, owner, d['sink'])
-        by = {c['name'].lower(): c for c in sink_columns}
-        missing = [c['name'] for c in flow['schema'] if c['name'].lower() not in by]
-        if missing:
-            raise cap.CaptureRefused('The sink table has no column %s.' % missing[0])
-        schema = [{'name': by[c['name'].lower()]['name'], 'type': by[c['name'].lower()]['type']} for c in flow['schema']]
-        rename = {c['name']: by[c['name'].lower()]['name'] for c in flow['schema']}
-        key = [rename[k] for k in d['key']]
-        mapped = [{**e, 'key': e['key'], 'before': e['before'], 'after': {rename[k]: v for k, v in e['after'].items()} if e['after'] else None} for e in events]
-        done = write_events(app, owner, d['sink'], sink_engine, schema, key, mapped)
-        from pgadmin.cdeadmin.workspace import activity_hooks
-        if done['outcome'] == 'ok':
-            if advance:
-                store.delivered(owner, flow['id'], events[-1]['seq'])
-            return {'state': 'delivered', 'delivered': len(events)}
-        if done['outcome'] == 'unknown':
-            store.mark_unknown(owner, flow['id'], 'A delivery to the sink did not confirm (%s). Look at the sink, then settle it.' % done['error'].get('error_type'))
-            activity_hooks.capture_finished(owner, 'unknown')
-            return {'state': 'unknown', 'delivered': None, 'error': done['error']}
-        activity_hooks.capture_finished(owner, 'failed')
-        return {'state': 'failed', 'delivered': 0, 'error': done['error']}
+        return deliver_events(app, owner, flow, store, events, advance)
 
     @api.route(base + '/flows', methods=['POST'])
     @pga_login_required
@@ -219,35 +260,9 @@ def init_app(app) -> None:
             need()
             flow = load(store, owner, data)
             d = flow['definition']
-            if flow['state'] == 'new':
-                raise cap.CaptureRefused('Take a baseline first, so the pass knows what the table held.')
-            if flow['state'] == 'stopped':
-                raise cap.CaptureRefused('This flow stopped on a change to the table\'s columns. Choose what to do with it first.')
-            if flow['state'] == 'unknown':
-                raise cap.CaptureRefused('The last delivery of this flow has an unknown outcome. Look at the sink and settle it first.')
             if d['sink'] and str(data.get('typed') or '') != d['sink']['label']:
                 raise cap.CaptureRefused('Type the name of the sink database exactly to confirm: %s.' % d['sink']['label'])
-            started = time.monotonic()
-            _e, columns, rows, table_columns = read_source(owner, flow)
-            current = cap.schema_of(table_columns, d['columns'], d['key'])
-            change = cap.schema_change(flow['schema'], current, bool(d['columns']))
-            if change:
-                store.stop(owner, flow['id'], change, 'The table\'s columns changed.')
-                return {'state': 'stopped', 'change': change, 'events': 0, 'note': 'The columns of the table changed, so the flow stopped. Choose Add, Ignore or leave it stopped.'}
-            names = [c['name'] for c in current]
-            before = store.snapshot(owner, flow['id'])
-            after = cap.snapshot(names, project(columns, rows, names), d['key'])
-            events = cap.compare(names, before or {}, after, d['key'])
-            made = store.record_pass(owner, flow['id'], after, len(rows), events)
-            result: dict[str, Any] = {'state': 'captured', 'rows_seen': len(rows), 'events': len(events), 'from_seq': made['from_seq'], 'to_seq': made['to_seq'], 'delivery': {'state': 'none', 'delivered': 0}}
-            if d['sink']:
-                fresh = store.flow(owner, flow['id'])
-                pending = store.events(owner, flow['id'], after=fresh['delivered_seq'], limit=DELIVER_AT_A_TIME)
-                result['delivery'] = deliver(owner, fresh, store, pending, True)
-            from pgadmin.cdeadmin.workspace import activity_hooks
-            if result['delivery']['state'] not in ('unknown', 'failed'):
-                activity_hooks.capture_finished(owner, 'ok', duration_ms=int((time.monotonic() - started) * 1000))
-            return result
+            return capture_pass(app, owner, store, flow)
         return guarded(work)
 
     @api.route(base + '/decide', methods=['POST'])

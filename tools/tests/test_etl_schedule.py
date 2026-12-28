@@ -27,8 +27,8 @@ TABLES = {'cde_dd_etl_schedule', 'cde_dd_etl_delegation', 'cde_dd_etl_credential
 
 
 def test_the_migration_chains_enforces_its_constraints_and_reverses():
-    previous, mine = load('cde_bi_jobs_v8'), load('cde_dd_etl_schedule_v1')
-    assert mine.down_revision == previous.revision
+    previous, mine, kinds = load('cde_bi_jobs_v8'), load('cde_dd_etl_schedule_v1'), load('cde_dd_schedule_kinds_v1')
+    assert mine.down_revision == previous.revision and kinds.down_revision == mine.revision
     engine = sa.create_engine('sqlite:///:memory:')
     with engine.connect() as c:
         meta = sa.MetaData()
@@ -39,16 +39,19 @@ def test_the_migration_chains_enforces_its_constraints_and_reverses():
         mine.upgrade()
         assert TABLES <= set(sa.inspect(c).get_table_names())
         c.commit()
+        kinds.op = mine.op
+        kinds.upgrade()
+        c.commit()
         c.execute(sa.text('PRAGMA foreign_keys=ON'))
         c.execute(sa.text('INSERT INTO user (id) VALUES (1)'))
         c.execute(sa.text("INSERT INTO cde_endpoint (id) VALUES ('ep')"))
         now = datetime.now(timezone.utc)
         table = sa.Table('cde_dd_etl_schedule', sa.MetaData(), autoload_with=c)
-        base = dict(user_id=1, pipeline_id='p', pipeline_version=1, name='n', status='active', schedule='{}', schedule_anchor=now, servers='{}', acknowledged='{}',
+        base = dict(user_id=1, kind='pipeline', subject_id='p', subject_version=1, name='n', status='active', schedule='{}', schedule_anchor=now, servers='{}', acknowledged='{}',
                     consecutive_failures=0, created_at=now, updated_at=now)
         c.execute(table.insert().values(id='a', **base))
-        for label, values in {'one schedule per pipeline': dict(id='b', **base), 'status': dict(id='c', **{**base, 'status': 'gone', 'pipeline_id': 'q'}),
-                              'user': dict(id='d', **{**base, 'user_id': 9, 'pipeline_id': 'r'})}.items():
+        for label, values in {'one schedule per subject': dict(id='b', **{**base, 'kind': 'capture'}), 'status': dict(id='c', **{**base, 'status': 'gone', 'subject_id': 'q'}),
+                              'user': dict(id='d', **{**base, 'user_id': 9, 'subject_id': 'r'})}.items():
             with pytest.raises(sa.exc.IntegrityError):
                 c.execute(table.insert().values(**values))
         delegation = sa.Table('cde_dd_etl_delegation', sa.MetaData(), autoload_with=c)
@@ -64,11 +67,16 @@ def test_the_migration_chains_enforces_its_constraints_and_reverses():
             c.execute(occurrence.insert().values(id='o2', **o))                                           # one claim per instant
         with pytest.raises(sa.exc.IntegrityError):
             c.execute(occurrence.insert().values(id='o3', **{**o, 'scheduled_for': now + timedelta(hours=1), 'state': 'bogus'}))
+        c.execute(table.insert().values(id='a3', **{**base, 'kind': 'capture', 'subject_id': 'z'}))
         c.execute(sa.text("DELETE FROM cde_dd_etl_schedule WHERE id = 'a'"))                              # deleting a schedule removes its delegations and occurrences
         assert c.execute(sa.select(sa.func.count()).select_from(occurrence)).scalar() == 0
+        kinds.downgrade()                                                                                  # a capture schedule has no place in the old shape and goes
+        old = {col['name'] for col in sa.inspect(c).get_columns('cde_dd_etl_schedule')}
+        assert 'pipeline_id' in old and 'kind' not in old and c.execute(sa.text('SELECT COUNT(*) FROM cde_dd_etl_schedule')).scalar() == 0
         mine.downgrade()
         assert not TABLES & set(sa.inspect(c).get_table_names())
         mine.upgrade()
+        kinds.upgrade()
         assert TABLES <= set(sa.inspect(c).get_table_names())
         for model, name in (('DDEtlSchedule', 'cde_dd_etl_schedule'), ('DDEtlDelegation', 'cde_dd_etl_delegation'), ('DDEtlCredential', 'cde_dd_etl_credential'),
                             ('DDEtlOccurrence', 'cde_dd_etl_occurrence')):
@@ -85,7 +93,7 @@ def test_the_scheduler_is_the_report_scheduler_with_its_own_envelope_and_write_a
     s = es.PipelineScheduler(None, SimpleNamespace(secrets=secrets), None, repository=SimpleNamespace())
     assert s.resolver_id != 'cdeadmin.delegated-report-worker' and s.aad_schema == 'cdeadmin.etl-credential.v1' and s.credential_model == 'DDEtlCredential'
     assert 'data_write' in s._permissions(Row(writes=True)) and 'data_write' not in s._permissions(Row(writes=False))
-    schedule = Row(status='active', schedule=json.dumps({'expression': '0 * * * *', 'timezone': 'UTC'}), schedule_anchor=datetime(2026, 1, 1))
+    schedule = Row(status='active', kind='pipeline', schedule=json.dumps({'expression': '0 * * * *', 'timezone': 'UTC'}), schedule_anchor=datetime(2026, 1, 1))
     assert s._schedule_for(Row(is_primary=True, schedule=schedule)) == {'expression': '0 * * * *', 'timezone': 'UTC'}
     with pytest.raises(ReportSchedulerError):
         s._schedule_for(Row(is_primary=False, schedule=schedule))                                       # a read-only server's delegation is never scheduled itself
@@ -167,8 +175,8 @@ class MemoryRepository:
     def __init__(self):
         self.rows = {}
 
-    def get(self, owner, pipeline_id):
-        return next((r for r in self.rows.values() if (r.user_id, r.pipeline_id) == (owner, pipeline_id)), None)
+    def get(self, owner, subject_id, kind='pipeline'):
+        return next((r for r in self.rows.values() if (r.user_id, r.kind, r.subject_id) == (owner, kind, subject_id)), None)
 
     def save(self, row):
         self.rows[row.id] = row
@@ -194,7 +202,7 @@ class Stack:
         self.clock = [datetime(2026, 12, 27, 9, 0)]
         self.scheduler, self.repo, self.pipes = FakeScheduler(), MemoryRepository(), Pipelines(definition(mode, **kw))
         self.ran, self.result = [], {'state': 'done', 'run': 'run1'}
-        self.service = es.ScheduleService(self.scheduler, self.repo, lambda: self.pipes, self.runner, lambda row: __import__('contextlib').nullcontext(), lambda: self.clock[0])
+        self.service = es.ScheduleService(self.scheduler, self.repo, es.PipelineKind(lambda: self.pipes, self.runner), lambda row: __import__('contextlib').nullcontext(), lambda: self.clock[0])
         self.servers = {1: Row(id=1, user_id=7), 2: Row(id=2, user_id=7), 3: Row(id=3, user_id=7)}
 
     def runner(self, owner, store, pid, version, defn, trigger):
@@ -225,7 +233,7 @@ def test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_
     st.servers[3] = Row(id=3, user_id=7)
     assert st.repo.rows == {} and st.scheduler.rows == []                                                # nothing was created by a refusal
     shown = st.authorize()
-    assert shown['status'] == 'active' and shown['pipeline_version'] == 1 and shown['acknowledged'] == {'replace': True, 'append': False}
+    assert shown['status'] == 'active' and shown['subject_version'] == 1 and shown['acknowledged'] == {'replace': True}
     assert sorted((s['primary'], s['writes']) for s in shown['servers']) == [(False, False), (False, False), (True, True)] and all(s['unattended'] for s in shown['servers'])
     assert shown['next'] == ['2026-12-28T03:00:00Z', '2026-12-29T03:00:00Z', '2026-12-30T03:00:00Z']
     assert st.service.get(7, 'p1')['id'] == shown['id'] and st.service.get(8, 'p1') is None
@@ -235,7 +243,7 @@ def test_an_appending_pipeline_needs_its_own_acknowledgement_and_a_failed_author
     st = Stack('append')
     with pytest.raises(es.ScheduleRefused, match='adds its rows again'):
         st.authorize(acknowledged={'replace': True})
-    assert st.authorize(acknowledged={'append': True})['acknowledged'] == {'replace': False, 'append': True}
+    assert st.authorize(acknowledged={'append': True})['acknowledged'] == {'append': True}
     st2 = Stack(with_sid=3)
     st2.scheduler.fail_on = 3
     with pytest.raises(RuntimeError):
@@ -366,7 +374,7 @@ def test_the_report_scheduler_machinery_serves_the_pipeline_tables_for_real(tmp_
         scheduler = es.PipelineScheduler(None, SimpleNamespace(secrets=secrets), ring)
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         anchor = now - timedelta(hours=3)
-        schedule = models.DDEtlSchedule(id='s1', user_id=1, pipeline_id='p1', pipeline_version=1, name='n', status='active', schedule=json.dumps({'expression': '0 * * * *', 'timezone': 'UTC'}),
+        schedule = models.DDEtlSchedule(id='s1', user_id=1, kind='pipeline', subject_id='p1', subject_version=1, name='n', status='active', schedule=json.dumps({'expression': '0 * * * *', 'timezone': 'UTC'}),
                                         schedule_anchor=anchor, servers='{}', acknowledged='{}', consecutive_failures=0, created_at=anchor, updated_at=anchor)
         primary = models.DDEtlDelegation(id='d1', schedule_id='s1', user_id=1, endpoint_id='ep1', is_primary=True, writes=True, route_id='r', endpoint_generation='g', state='active',
                                          credential_generation=1, created_at=anchor, updated_at=anchor, expires_at=now + timedelta(days=1))
@@ -379,7 +387,7 @@ def test_the_report_scheduler_machinery_serves_the_pipeline_tables_for_real(tmp_
         assert models.DDEtlOccurrence.query.filter_by(delegation_id='d2').count() == 0 and models.DDEtlOccurrence.query.filter_by(delegation_id='d1').count() == counts['scheduled'] + counts['missed']
         assert scheduler.enqueue_due() == {'scheduled': 0, 'missed': 0, 'expired': 0}                      # an instant is queued once
         claimed = scheduler.claim('w1')
-        assert claimed is not None and claimed[0].state == 'claimed' and claimed[0].delegation.schedule.pipeline_id == 'p1'
+        assert claimed is not None and claimed[0].state == 'claimed' and claimed[0].delegation.schedule.subject_id == 'p1'
         occurrence, token = claimed
         scheduler.transition(occurrence.id, token, 'executing', 'executing', progress='{}')
         scheduler.transition(occurrence.id, token, 'delivered', 'finished', progress='{}', run_id='run9')

@@ -27,4 +27,10 @@ export class ReplicationClient {
   history(side) { return this._post('history', {side}); }
 
   plan(side) { return this._post('plan', {side}); }
+
+  scheduleGet(id) { return this._post('schedule/get', {id}); }
+
+  scheduleAuthorize(id, body) { return this._post('schedule/authorize', {id, ...body}); }
+
+  scheduleAct(action, id) { return this._post(`schedule/${action}`, {id}); }
 }

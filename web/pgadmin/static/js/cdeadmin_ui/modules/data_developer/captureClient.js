@@ -45,4 +45,10 @@ export class CaptureClient {
   replay(id, range, typed) { return this._post('replay', {id, ...range, typed}); }
 
   settle(id, deliveredSeq) { return this._post('settle', {id, delivered_seq: deliveredSeq}); }
+
+  scheduleGet(id) { return this._post('schedule/get', {id}); }
+
+  scheduleAuthorize(id, body) { return this._post('schedule/authorize', {id, ...body}); }
+
+  scheduleAct(action, id) { return this._post(`schedule/${action}`, {id}); }
 }

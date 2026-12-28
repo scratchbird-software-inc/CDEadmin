@@ -15,6 +15,31 @@ from __future__ import annotations
 from . import repl_history as rh, repl_store
 
 
+def key_of(side):
+    return '%s:%s' % (side.get('sid'), side.get('database_target_id') or '')
+
+
+def observe_side(app, owner, side, store, lag_seconds=None):
+    """Read the server now, keep the observation and the events that differ from the last one. Used by the page and by a scheduled observation."""
+    from .routes import _discover
+    key = key_of(side)
+    if lag_seconds is not None:
+        try:
+            value = float(lag_seconds)
+        except (TypeError, ValueError):
+            value = -1
+        if not 0 < value <= 86400 * 7:
+            from .host import MaskedCopyRefused
+            raise MaskedCopyRefused('The lag limit is a number of seconds above 0 and up to a week.')
+        store.set_lag_seconds(owner, key, value)
+    limit = store.lag_seconds(owner, key, rh.DEFAULT_LAG_SECONDS)
+    found = _discover(app, owner, side, 'replication')
+    summary = rh.summarise(found)
+    events = rh.events_between(store.last(owner, key), summary, limit)
+    store.record(owner, key, str(side.get('label') or key)[:200], summary, events)
+    return {'discovery': found, 'summary': summary, 'events': events, 'lag_seconds': limit}
+
+
 def init_app(app) -> None:
     from flask import Blueprint, jsonify, request
     from flask_security import current_user
@@ -24,9 +49,6 @@ def init_app(app) -> None:
         return
     api = Blueprint('cdeadmin_repl', __name__)
     base = '/cdeadmin/data_developer/replication'
-
-    def key_of(side):
-        return '%s:%s' % (side.get('sid'), side.get('database_target_id') or '')
 
     def guarded(action):
         from .host import MaskedCopyRefused
@@ -49,22 +71,7 @@ def init_app(app) -> None:
     def observe():
         """Read the server now, keep the observation and the events that differ from the last one."""
         def work(data, side, owner, store):
-            key = key_of(side)
-            if data.get('lag_seconds') is not None:
-                try:
-                    value = float(data['lag_seconds'])
-                except (TypeError, ValueError):
-                    value = -1
-                if not 0 < value <= 86400 * 7:
-                    from .host import MaskedCopyRefused
-                    raise MaskedCopyRefused('The lag limit is a number of seconds above 0 and up to a week.')
-                store.set_lag_seconds(owner, key, value)
-            limit = store.lag_seconds(owner, key, rh.DEFAULT_LAG_SECONDS)
-            found = read(owner, side)
-            summary = rh.summarise(found)
-            events = rh.events_between(store.last(owner, key), summary, limit)
-            store.record(owner, key, str(side.get('label') or key)[:200], summary, events)
-            return {'discovery': found, 'summary': summary, 'events': events, 'lag_seconds': limit}
+            return observe_side(app, owner, side, store, data.get('lag_seconds'))
         return guarded(work)
 
     @api.route(base + '/history', methods=['POST'])

@@ -1862,11 +1862,11 @@ class BIAlertEvent(db.Model):
 
 
 class DDEtlSchedule(db.Model):
-    """The schedule of one Data Developer pipeline (the pipeline is in its own store)."""
+    """The unattended-run schedule of one Data Developer pipeline, capture flow or replication server (the subject is in its own store)."""
     __tablename__ = 'cde_dd_etl_schedule'
     __table_args__ = (
         db.UniqueConstraint(
-            'user_id', 'pipeline_id', name='uq_cde_dd_etl_schedule_pipeline'
+            'user_id', 'subject_id', name='uq_cde_dd_etl_schedule_pipeline'
         ),
         db.CheckConstraint(
             "status IN ('active', 'paused')",
@@ -1877,8 +1877,12 @@ class DDEtlSchedule(db.Model):
     user_id = db.Column(
         db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False
     )
-    pipeline_id = db.Column(db.String(36), nullable=False)
-    pipeline_version = db.Column(db.Integer, nullable=False)
+    kind = db.Column(
+        db.String(16), nullable=False, default='pipeline',
+        server_default='pipeline'
+    )
+    subject_id = db.Column(db.String(36), nullable=False)
+    subject_version = db.Column(db.Integer, nullable=False)
     name = db.Column(db.String(256), nullable=False)
     status = db.Column(db.String(16), nullable=False, default='active')
     pause_reason = db.Column(db.String(48), nullable=True)

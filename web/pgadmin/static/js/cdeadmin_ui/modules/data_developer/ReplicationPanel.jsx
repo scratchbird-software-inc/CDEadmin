@@ -17,6 +17,7 @@ import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
+import UnattendedSchedule from './UnattendedSchedule';
 
 const why = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
 const when = (t) => new Date(t * 1000).toISOString().replace('T', ' ').slice(0, 19);
@@ -75,6 +76,9 @@ export default function ReplicationPanel({client, connections = []}) {
           <ul aria-label={gettext('Risks')}>{plan.risks.map((r, i) => <li key={i}>{r}</li>)}</ul>
           <ol aria-label={gettext('Steps')}>{plan.steps.map((s) => <li key={s.n}>{`${s.where}: ${s.what}`}{s.sql ? <pre>{s.sql}</pre> : null}</li>)}</ol>
         </section>) : null}
+      {side && client.scheduleGet ? (side.database_target_id
+        ? <div>{gettext('A scheduled observation is of a server: choose the server connection, not a database inside it, to schedule it.')}</div>
+        : <UnattendedSchedule client={client} id={String(side.sid)} name={side.label} noun="server observation" />) : null}
     </Box>
   );
 }

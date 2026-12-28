@@ -490,9 +490,9 @@ class ProfileMigrationSourceTests(unittest.TestCase):
                 revisions.add(revision.group(1))
             if predecessor:
                 predecessors.add(predecessor.group(1))
-        # One linear head; cde_bi_jobs_v8 since 2026-12-02.
+        # One linear head; cde_dd_schedule_kinds_v1 since 2026-12-28 (cde_dd_etl_schedule_v1 on 2026-12-27, cde_bi_jobs_v8 before).
         self.assertEqual(
-            {'cde_bi_jobs_v8'},
+            {'cde_dd_schedule_kinds_v1'},
             revisions - predecessors,
         )
 

@@ -19,6 +19,7 @@ import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {TablePick} from './PipelinesPanel';
+import UnattendedSchedule from './UnattendedSchedule';
 
 const SUPPORTED = /postgres|sqlite|duckdb|mysql|mariadb|firebird/i;
 const why = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
@@ -133,6 +134,9 @@ export default function ChangeCapturePanel({client, moveClient, connections = []
               </Box>
             </section>) : null}
           {flow.passes?.length ? <section aria-label={gettext('Passes')}><h4 style={{margin: '4px 0'}}>{gettext('Passes')}</h4><ul style={{listStyle: 'none', paddingLeft: 0}}>{flow.passes.map((p, i) => <li key={i}>{`${new Date(p.started_at * 1000).toISOString().replace('T', ' ').slice(0, 19)} · ${p.outcome} · ${p.rows_seen} ${gettext('rows')}, ${p.events_found} ${gettext('events')}`}</li>)}</ul></section> : null}
+          {client.scheduleGet ? (
+            <UnattendedSchedule client={client} id={id} name={draft.name} noun="capture flow" typedLabel={needsTyped ? gettext('Type the name of the sink database to confirm') : null}
+              ack={needsTyped ? {key: 'deliver', label: gettext('I know every run delivers the changes it finds to the sink')} : null} />) : null}
         </Box>) : null}
     </Box>
   );
