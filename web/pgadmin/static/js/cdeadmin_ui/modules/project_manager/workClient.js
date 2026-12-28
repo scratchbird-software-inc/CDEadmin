@@ -22,6 +22,37 @@ export class WorkClient {
     this.api = api;
   }
 
+  // The person's own incidents (PM-INC): {items, states}; one with its timeline; and the steps of working it.
+  async incidents(state) {
+    const response = await this.api.get(`${BASE}/incidents`, {params: state ? {state} : {}});
+    return response?.data?.data || {items: [], states: []};
+  }
+
+  async incident(id) {
+    const response = await this.api.get(`${BASE}/incidents/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async startIncident(request) {
+    const response = await this.api.post(`${BASE}/incidents`, request);
+    return response?.data?.data || null;
+  }
+
+  async setIncidentState(id, state, {version, note} = {}) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(id)}/state`, {state, version, note});
+    return response?.data?.data || null;
+  }
+
+  async addIncidentNote(id, text, link = false) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(id)}/notes`, {text, link});
+    return response?.data?.data || null;
+  }
+
+  async setIncidentCause(id, cause) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(id)}/cause`, {cause});
+    return response?.data?.data || null;
+  }
+
   async types() {
     const response = await this.api.get(`${BASE}/asset_types`);
     return response?.data?.data || [];

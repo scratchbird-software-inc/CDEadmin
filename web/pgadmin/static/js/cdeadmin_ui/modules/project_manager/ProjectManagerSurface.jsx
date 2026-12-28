@@ -10,7 +10,7 @@
 // The Project Manager module's own surface (docs/PROJECT_MANAGER.md, docs/MODULE_MAP.md). Assets is the registry grid with the selected
 // asset's history and relationships beneath it; Import maps a spreadsheet into the chosen asset type; Home lists the tools that already
 // do its work. The Work Navigator (the left drawer) and this surface share the chosen type through ``workSelection``. Work, Plan,
-// Incidents and Runbooks are not built and are not shown as tabs.
+// Incidents is the person's own incident record; Runbooks are not built and are not shown as tabs.
 
 import {useCallback, useMemo, useState} from 'react';
 import gettext from 'sources/gettext';
@@ -25,10 +25,11 @@ import {buildPmMenus, buildPmTiB} from './projectManagerTib';
 import ProjectManagerHome from './ProjectManagerHome';
 import AssetGrid from './AssetGrid';
 import AssetImport from './AssetImport';
+import IncidentsPanel from './IncidentsPanel';
 import {WorkClient} from './workClient';
 import {useWorkSelection, workSelection} from './workSelection';
 
-const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import']];
+const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import'], ['incidents', 'Incidents']];
 
 export default function ProjectManagerSurface({appId = 'project-manager', client}) {
   const selection = useWorkSelection();
@@ -39,13 +40,13 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
   const shell = useProjectShell();
   const available = usePmCommands();
   const handlers = {
-    home: () => workSelection.set({tab: 'home'}), assets: () => workSelection.set({tab: 'assets'}), importAssets: () => workSelection.set({tab: 'import'}),
+    home: () => workSelection.set({tab: 'home'}), assets: () => workSelection.set({tab: 'assets'}), importAssets: () => workSelection.set({tab: 'import'}), incidents: () => workSelection.set({tab: 'incidents'}),
     refresh: () => workSelection.changed(),
     customise: () => { workSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
     toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(), toggleRightDrawer: () => shell?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
     run: (name) => pmCommands.run(name),
   };
-  const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import')}[tab] || '';
+  const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import'), incidents: gettext('Incidents')}[tab] || '';
   useModuleChrome({
     prefix: 'project-manager', handlers, available, stateKey: tab, status: `${gettext('Project Manager')} · ${where}`,
     build: ({pfx, available: set, handlers: proxy}) => {
@@ -70,6 +71,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
         </>
       ) : null}
       {tab === 'import' ? <AssetImport client={work} type={type} onChanged={changed} /> : null}
+      {tab === 'incidents' ? <IncidentsPanel client={work} onChanged={changed} /> : null}
       {tab === 'home' ? <ProjectManagerHome client={work} refreshKey={selection.changes} /> : null}
     </Box>
   );

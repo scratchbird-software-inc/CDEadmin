@@ -72,10 +72,26 @@ def add_routes(app, api, helpers) -> None:
             return custom(uid)
         from .routes import assets_provider
         from .preview import NoAccess, SourceUnavailable
-        display = connections = principals = journal = health = None
+        display = connections = principals = journal = health = incidents = backup = None
         try:
             from pgadmin.cdeadmin.design_store.activity_journal import shared_journal
             journal = journal_adapter(shared_journal(), uid)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from pgadmin.cdeadmin.work_store.routes import _incidents
+            from .sources import incidents_adapter
+            incidents = incidents_adapter(_incidents(app), uid, journal=shared_journal())
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from pgadmin.cdeadmin.estate.records import BackupRecords
+            from pgadmin.model import Server
+            from .sources import backup_adapter
+            found = app.extensions.get('cdeadmin_backup_records')
+            if found is None:
+                found = app.extensions['cdeadmin_backup_records'] = BackupRecords()
+            backup = backup_adapter(found, uid, servers=lambda: [(s.id, s.name) for s in Server.query.filter_by(user_id=uid).all()])
         except Exception:  # noqa: BLE001
             pass
         try:
@@ -112,7 +128,7 @@ def add_routes(app, api, helpers) -> None:
             display = display_adapter(read_job, owner_reader(app, uid, CacheEngine(store_for_app(app))))
         except Exception:  # noqa: BLE001
             pass
-        return ReportSources(assets=assets_provider(registry()), display=display, journal=journal, connections=connections, principals=principals, health=health)
+        return ReportSources(assets=assets_provider(registry()), display=display, journal=journal, connections=connections, principals=principals, health=health, incidents=incidents, backup=backup)
 
     def username() -> str | None:
         try:
@@ -444,5 +460,12 @@ def add_routes(app, api, helpers) -> None:
     if app.config.get('CDEADMIN_REPORT_SCHEDULER', not app.testing and 'pytest' not in __import__('sys').modules):
         start_scheduler()
     app._cdeadmin_report_generate = generate_as
+
+    def incident_resolved(incident):
+        """The incident record calls this when an incident is resolved: every matching enabled trigger makes a draft, as the person who set it up (RP-D28). The incident's own
+        owner is the person the draft is for; the trigger filters read severity, project, connection and asset."""
+        return schedules().emit('incident_resolved', {'severity': incident['severity'], 'project': incident['project'], 'connection': incident['server_id'] or '', 'asset': incident['asset'],
+                                                      'incident_owner': incident['owner_id'], 'incident': incident['id']}, generate_as)
+    app._cdeadmin_incident_resolved = incident_resolved
     app._cdeadmin_report_schedules_factory = schedules
     app._cdeadmin_report_auto_send = lambda report_id: auto_send(reports(), sender(), schedules(), report_id)

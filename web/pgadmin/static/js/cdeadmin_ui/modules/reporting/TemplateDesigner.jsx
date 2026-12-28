@@ -24,6 +24,7 @@ import SegmentsEditor from './SegmentsEditor';
 import {CommandBinder} from './reportCommands';
 import {reportSelection, useReportSelection} from './reportSelection';
 import {reportError} from './reportClient';
+import SpreadsheetImports from './SpreadsheetImports';
 import {BLOCK_LABELS, STATUS_WORDS, addBlock, duplicateBlock, moveBlock, newBlock, newSample, removeBlock, renameSample, samplesInUse, sameTemplate,
   segmentsText, statusActions, typesInside, updateBlock, locateBlock} from './templateModel';
 
@@ -139,7 +140,7 @@ function fromTsv(text) {
   return {columns, rows: lines.slice(1).map((l) => { const cells = l.split('\t'); return columns.map((_, i) => cells[i] ?? ''); })};
 }
 
-function SamplesTab({template, editable, set, setTemplate}) {
+function SamplesTab({client, template, editable, set, setTemplate}) {
   const names = Object.keys(template.samples);
   const used = samplesInUse(template);
   const [texts, setTexts] = useState({});
@@ -157,10 +158,11 @@ function SamplesTab({template, editable, set, setTemplate}) {
             onChange={(event) => { setTexts({...texts, [name]: event.target.value}); set({samples: {...template.samples, [name]: fromTsv(event.target.value)}}); }} />
         </Box>))}
       {editable && names.length < 10 ? <Box><Button onClick={() => set({samples: {...template.samples, [`sample_${names.length + 1}`]: newSample()}})}>Add sample data</Button></Box> : null}
+      <SpreadsheetImports client={client} template={template} editable={editable} set={set} />
     </Stack>
   );
 }
-SamplesTab.propTypes = {template: PropTypes.object.isRequired, editable: PropTypes.bool, set: PropTypes.func.isRequired, setTemplate: PropTypes.func.isRequired};
+SamplesTab.propTypes = {client: PropTypes.object.isRequired, template: PropTypes.object.isRequired, editable: PropTypes.bool, set: PropTypes.func.isRequired, setTemplate: PropTypes.func.isRequired};
 
 function PreviewTab({client, template, record}) {
   const [mode, setMode] = useState('sample');
@@ -291,7 +293,7 @@ export default function TemplateDesigner({client, templateId, catalog, onChanged
           </>) : null}
         {tab === 'parameters' ? <ParametersTab template={draft} editable={editable} set={set} /> : null}
         {tab === 'page' ? <PageTab template={draft} catalog={catalog} editable={editable} set={set} /> : null}
-        {tab === 'samples' ? <SamplesTab template={draft} editable={editable} set={set} setTemplate={setDraft} /> : null}
+        {tab === 'samples' ? <SamplesTab client={client} template={draft} editable={editable} set={set} setTemplate={setDraft} /> : null}
         {tab === 'preview' ? <PreviewTab client={client} template={draft} record={record} /> : null}
       </Stack>
     </Box>

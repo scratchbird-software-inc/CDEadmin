@@ -55,6 +55,12 @@ def _label(src: Mapping) -> str:
         return 'your activity journal, last %d day%s%s' % (src['days'], '' if src['days'] == 1 else 's', ', %s' % src['category'] if src.get('category') else '')
     if src['kind'] == 'health':
         return 'Health Reporter %s, last %d day%s' % (src['report'], src['days'], '' if src['days'] == 1 else 's')
+    if src['kind'] == 'incidents':
+        return ('the timeline of the chosen incident' if src['report'] == 'timeline' else 'your incidents (%s), last %d days' % (src['report'], src['days']))
+    if src['kind'] == 'backup':
+        return 'the backup record (%s)%s' % (src['report'], ', last %d days' % src['days'] if src['report'] == 'records' else '')
+    if src['kind'] == 'imported':
+        return 'imported spreadsheet "%s"' % src['name']
     if src['kind'] == 'connections':
         return 'your registered connections'
     if src['kind'] == 'principals':

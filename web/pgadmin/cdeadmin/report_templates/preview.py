@@ -110,8 +110,18 @@ class _Context:
         if src['kind'] == 'sample':
             sample = self.template['samples'][src['name']]
             return list(sample['columns']), [list(r) for r in sample['rows']]
+        if src['kind'] == 'imported':
+            imported = self.template.get('imports', {}).get(src['name'])
+            if imported is None:
+                raise SourceUnavailable('the imported spreadsheet is not in this template')
+            return list(imported['columns']), [list(r) for r in imported['rows']]
         if self.sample_mode:
             raise SourceUnavailable('real data is not used in a sample preview')
+        if src['kind'] == 'incidents' and src.get('report') == 'timeline':
+            chosen = str(self.params.get(src['param']) or '').strip()
+            if not chosen:
+                raise SourceUnavailable('no incident was chosen (the %s parameter is empty)' % src['param'])
+            src = dict(src, incident=chosen)
         return self.provider(src)
 
 

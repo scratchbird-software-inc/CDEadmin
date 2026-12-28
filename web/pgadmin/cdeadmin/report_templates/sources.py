@@ -44,9 +44,11 @@ class ReportSources:
                  connections: Callable[[], list[Mapping]] | None = None,
                  principals: Callable[[int], Mapping] | None = None,
                  health: Callable[[str, int], tuple[list[str], list[list[Any]]]] | None = None,
+                 incidents: Callable[..., tuple[list[str], list[list[Any]]]] | None = None,
+                 backup: Callable[[str, int], tuple[list[str], list[list[Any]]]] | None = None,
                  clock: Callable[[], datetime.datetime] | None = None):
         self._assets, self._display, self._journal, self._connections, self._principals = assets, display, journal, connections, principals
-        self._health = health
+        self._health, self._incidents, self._backup = health, incidents, backup
         self._clock = clock or (lambda: datetime.datetime.now(datetime.timezone.utc))
         self._displays: dict[tuple[str, str], Mapping] = {}
 
@@ -54,7 +56,7 @@ class ReportSources:
     def provider(self, source: Mapping) -> tuple[list[str], list[list[Any]]]:
         kind = source.get('kind')
         reader = {'assets': self._read_assets, 'display': self._read_display, 'journal': self._read_journal, 'connections': self._read_connections,
-                  'principals': self._read_principals, 'health': self._read_health}.get(kind)
+                  'principals': self._read_principals, 'health': self._read_health, 'incidents': self._read_incidents, 'backup': self._read_backup}.get(kind)
         if reader is None:
             raise SourceUnavailable('this kind of source is not available to reports')
         columns, rows = reader(source)
@@ -82,6 +84,14 @@ class ReportSources:
 
     def _read_health(self, source):
         columns, rows = self._need(self._health, 'Health Reporter reports')(source['report'], int(source['days']))
+        return list(columns), [list(r) for r in rows]
+
+    def _read_incidents(self, source):
+        columns, rows = self._need(self._incidents, 'incidents')(source['report'], days=source.get('days'), incident=source.get('incident'))
+        return list(columns), [list(r) for r in rows]
+
+    def _read_backup(self, source):
+        columns, rows = self._need(self._backup, 'the backup record')(source['report'], int(source['days']))
         return list(columns), [list(r) for r in rows]
 
     def _read_connections(self, source):
@@ -114,6 +124,13 @@ class ReportSources:
 
 AVAILABILITY_COLUMNS = ['Object', 'Kind', 'Available (%)', 'Problem time (min)', 'Scheduled downtime (min)', 'Unknown time (min)']
 ALERT_COLUMNS = ['When (UTC)', 'Object', 'Event', 'State', 'Detail']
+TREND_COLUMNS = ['Day (UTC)', 'Object', 'Kind', 'Available (%)', 'Scheduled downtime (min)', 'Unknown time (min)']
+MAX_TREND_DAYS = 90
+INCIDENT_LIST_COLUMNS = ['Started (UTC)', 'Title', 'Severity', 'State', 'Cause', 'To acknowledge (min)', 'To mitigate (min)', 'To resolve (min)']
+INCIDENT_TIMELINE_COLUMNS = ['When (UTC)', 'Source', 'What', 'State', 'Detail']
+INCIDENT_CAUSE_COLUMNS = ['Cause', 'Incidents', 'Resolved', 'Mean time to resolve (min)', 'Longest to resolve (min)']
+BACKUP_RECORD_COLUMNS = ['When (UTC)', 'Server', 'Database', 'Kind', 'Result', 'Recorded', 'Detail']
+BACKUP_LATEST_COLUMNS = ['Server', 'Last backup (UTC)', 'Backup result', 'Last restore test (UTC)', 'Restore test result', 'Proof']
 
 
 def health_adapter(open_store: Callable[[], Any], load: Callable[[Any], tuple], clock: Callable[[], float] | None = None):
@@ -139,6 +156,17 @@ def health_adapter(open_store: Callable[[], Any], load: Callable[[Any], tuple], 
                 rows = [[datetime.datetime.fromtimestamp(i['at'], datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S'), i['key'], i['kind'], i.get('state') or '', str(i.get('detail') or '')[:200]]
                         for i in hr.alerts(store, start, end)]
                 return ALERT_COLUMNS, rows
+            if report == 'trends':
+                if days > MAX_TREND_DAYS:
+                    raise SourceUnavailable('trends cover at most %d days' % MAX_TREND_DAYS)
+                config = load(store)[0]
+                rows = []
+                for back in range(days, 0, -1):
+                    day_end = end - (back - 1) * 86400
+                    for r in hr.availability(store, config, day_end - 86400, day_end):
+                        rows.append([datetime.datetime.fromtimestamp(day_end - 86400, datetime.timezone.utc).strftime('%Y-%m-%d'), r['description'], r['kind'],
+                                     '' if r['available'] is None else '%.3f' % r['available'], str(round(r['downtime'] / 60)), str(round(r['undetermined'] / 60))])
+                return TREND_COLUMNS, rows
             raise SourceUnavailable('this Health Reporter report is not available to reports')
         finally:
             store.close()
@@ -172,4 +200,72 @@ def display_adapter(read_job: Callable[[str], Mapping], read_rows: Callable) -> 
         except Exception as error:  # noqa: BLE001 - the reason is the class and message of Analytics' own refusal, never a value
             raise SourceUnavailable('Analytics could not read the display (%s)' % type(error).__name__) from None
         return display, table['columns'], table['rows']
+    return read
+
+
+def _minutes(seconds):
+    return '' if seconds is None else str(round(seconds / 60))
+
+
+def incidents_adapter(incidents, user_id: int, journal=None) -> Callable[..., tuple[list[str], list[list[Any]]]]:
+    """The person's own incidents (PM-INC) as table rows. ``list`` has the response times worked out from the incident's own times (PM-SUP-05); ``causes`` counts by the
+    cause chosen on the incident (PM-SUP-03); ``timeline`` is the incident's own entries and, when the person shared a window of their activity journal with it, those
+    entries too (never statement text). An incident that is not the person's is not found."""
+    from pgadmin.cdeadmin.work_store.store import WorkStoreNotFound
+
+    def read(report: str, *, days=None, incident=None):
+        if report == 'list':
+            return INCIDENT_LIST_COLUMNS, [[i['started_at'], i['title'], i['severity'], i['state'], i['cause'] or 'not set', _minutes(i['durations']['to_acknowledge']),
+                                            _minutes(i['durations']['to_mitigate']), _minutes(i['durations']['to_resolve'])] for i in incidents.list(user_id, days=days or 30)]
+        if report == 'causes':
+            groups: dict[str, list] = {}
+            for i in incidents.list(user_id, days=days or 30):
+                groups.setdefault(i['cause'] or 'not set', []).append(i)
+            rows = []
+            for cause, found in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+                taken = [i['durations']['to_resolve'] for i in found if i['durations']['to_resolve'] is not None]
+                rows.append([cause, str(len(found)), str(len(taken)), _minutes(sum(taken) / len(taken)) if taken else '', _minutes(max(taken)) if taken else ''])
+            return INCIDENT_CAUSE_COLUMNS, rows
+        if report == 'timeline':
+            try:
+                found = incidents.get(user_id, incident)
+            except WorkStoreNotFound:
+                raise SourceUnavailable('that incident was not found among your incidents') from None
+            rows = [[e['at'], 'Incident record', {'state': 'State change', 'note': 'Note', 'link': 'Link'}.get(e['kind'], e['kind']), e['state'], e['text']] for e in found['timeline']]
+            if journal is not None:
+                try:
+                    for e in journal.shared_entries('incident', found['id']):
+                        rows.append([str(e.get('occurred_at') or ''), 'Activity journal', str(e.get('kind') or ''), str(e.get('outcome') or ''), str(e.get('summary') or '')])
+                except Exception:  # noqa: BLE001 - the journal is optional; the incident's own entries stand alone
+                    pass
+            return INCIDENT_TIMELINE_COLUMNS, sorted(rows, key=lambda r: r[0])
+        raise SourceUnavailable('this incident report is not available to reports')
+    return read
+
+
+def backup_adapter(records, user_id: int, servers: Callable[[], list[tuple[int, str]]] | None = None, clock: Callable[[], datetime.datetime] | None = None):
+    """Backup proof (DM-OPS-06, PM-SYS): ``records`` is every backup, restore and restore test written down for the person; ``latest`` has one row for each of the person's
+    servers and says **Not recorded** where nothing is written down, never "ok" (an unknown result stays unknown)."""
+    now = clock or (lambda: datetime.datetime.now(datetime.timezone.utc))
+
+    def names() -> dict[int, str]:
+        return {int(i): str(n) for i, n in (servers() if servers else [])}
+
+    def read(report: str, days: int):
+        if report == 'records':
+            since = (now() - datetime.timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+            label = names()
+            return BACKUP_RECORD_COLUMNS, [[r['happened_at'], label.get(r['server_id'], 'Server %d' % r['server_id']), r['database_name'], r['kind'].replace('_', ' '), r['result'],
+                                            'by Robin' if r['source'] == 'robin' else 'made elsewhere, not verified', r['detail']]
+                                           for r in records.list(user_id, limit=MAX_ROWS) if r['happened_at'] >= since]
+        if report == 'latest':
+            newest, label, rows = records.latest(user_id), names(), []
+            for sid in sorted(set(label) | set(newest), key=lambda i: label.get(i, '').casefold()):
+                proof = newest.get(sid, {})
+                backup, test = proof.get('backup'), proof.get('restore_test')
+                rows.append([label.get(sid, 'Server %d' % sid), backup['happened_at'] if backup else '', backup['result'] if backup else 'not recorded',
+                             test['happened_at'] if test else '', test['result'] if test else 'not recorded',
+                             'A backup and a restore test are recorded' if backup and test else ('A backup is recorded; it was never test restored' if backup else 'Not recorded')])
+            return BACKUP_LATEST_COLUMNS, rows
+        raise SourceUnavailable('this backup report is not available to reports')
     return read

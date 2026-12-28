@@ -79,7 +79,7 @@ def test_the_standard_templates_are_listed_and_copied_and_a_copy_needs_the_edit_
     api.held.add('report.template.edit')
     assert call(api, 'post', '/standard/nope/copy', json={})[0] == 404
     status, out = call(api, 'post', '/standard/asset_register/copy', json={'name': 'Our register'})
-    assert status == 200 and out['data']['name'] == 'Our register' and out['data']['template']['copied_from']['version'] == 1 and out['data']['status'] == 'WIP'
+    assert status == 200 and out['data']['name'] == 'Our register' and out['data']['template']['copied_from']['version'] == 2 and out['data']['status'] == 'WIP'
     tid = out['data']['id']
     status, plan = call(api, 'get', '/templates/%s/update-plan' % tid)
     assert status == 200 and plan['data']['available'] is False
@@ -214,3 +214,49 @@ def test_templates_go_to_git_and_back_and_recipients_are_approved_only_with_the_
     assert call(api, 'delete', '/recipients?kind=domain&value=partner.test')[0] == 404
     api.held.discard('report.recipients.approve')
     assert call(api, 'delete', '/recipients?kind=domain&value=x.test')[0] == 403
+
+
+def test_resolving_an_incident_over_the_routes_makes_a_draft_incident_report_for_each_matching_trigger(api, tmp_path):
+    from pgadmin.cdeadmin.report_templates.sources import incidents_adapter
+    from pgadmin.cdeadmin.work_store import routes as work_routes
+    from pgadmin.cdeadmin.work_store.incidents import Incidents
+    from pgadmin.cdeadmin.work_store.store import WorkStore
+
+    app = api.app
+    app._cdeadmin_incidents = Incidents(WorkStore(tmp_path / 'incidents.fdb'), on_resolved=lambda i: app._cdeadmin_incident_resolved(i))
+    app._cdeadmin_report_sources = lambda uid: ReportSources(incidents=incidents_adapter(app._cdeadmin_incidents, uid))
+    work_routes.init_app(app)
+    status, out = call(api, 'post', '/standard/incident/copy', json={'name': 'Post-incident'})
+    tid = out['data']['id']
+    for name, severity in (('High ones', ['high']), ('Low ones', ['low'])):
+        status, made = call(api, 'post', '/schedules', json={'name': name, 'template_id': tid, 'definition': {'kind': 'event', 'event': 'incident_resolved', 'filters': {'severity': severity}, 'parameters': {}}})
+        assert status == 200, made
+    work = app.test_client()
+    started = work.post('/cdeadmin/work/incidents', json={'title': 'Orders down', 'severity': 'high', 'project': 'p1'}).get_json()['data']
+    assert work.post('/cdeadmin/work/incidents/%s/notes' % started['id'], json={'text': 'Disk replaced'}).status_code == 200
+    assert work.post('/cdeadmin/work/incidents/%s/notes' % started['id'], json={'text': 'DELETE FROM orders'}).status_code == 400
+    mitigated = work.post('/cdeadmin/work/incidents/%s/state' % started['id'], json={'state': 'mitigated', 'version': started['version']})
+    assert mitigated.status_code == 409                                                               # the note changed it since it was read
+    resolved = work.post('/cdeadmin/work/incidents/%s/state' % started['id'], json={'state': 'resolved'}).get_json()['data']
+    assert resolved['state'] == 'resolved' and [t['outcome'] for t in resolved['triggers']] == ['ok']       # only the trigger for high severity ran
+    status, items = call(api, 'get', '/items')
+    assert [i['name'] for i in items['data']['items']] == ['Post-incident, scheduled']
+    status, report = call(api, 'get', '/items/%s' % items['data']['items'][0]['id'])
+    text = str(report['data']['parts'])
+    assert started['id'] in str(report['data']) and 'Disk replaced' in text and 'Incident record' in text
+    assert work.get('/cdeadmin/work/incidents?state=open').get_json()['data']['items'] == []
+
+
+def test_a_workbook_sheet_is_read_for_the_designer_only_with_the_edit_permission_and_nothing_is_stored(api):
+    import base64
+
+    from pgadmin.cdeadmin.results.renderers import export_xlsx
+    book = export_xlsx({'schema': {'columns': [{'name': 'Server'}, {'name': 'Owner'}]}}, [{'Server': 'alpha', 'Owner': 'Ann'}])
+    body = {'workbook': base64.b64encode(book).decode(), 'filename': 'estate.xlsx', 'taken': ['sheet1']}
+    status, out = call(api, 'post', '/templates/import-workbook', json=body)
+    assert status == 200 and out['data']['imported']['rows'] == [['alpha', 'Ann']] and out['data']['sheets']
+    assert call(api, 'post', '/templates/import-workbook', json=dict(body, workbook='!!!'))[0] == 400
+    assert call(api, 'post', '/templates/import-workbook', json=dict(body, sheet='Nope'))[0] == 400
+    api.held.discard('report.template.edit')
+    assert call(api, 'post', '/templates/import-workbook', json=body)[0] == 403
+    assert call(api, 'get', '/templates')[1]['data']['items'] == []

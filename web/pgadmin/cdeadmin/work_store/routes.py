@@ -26,6 +26,14 @@ def _registry(app):
     return registry
 
 
+def _incidents(app):
+    from .incidents import Incidents
+    found = getattr(app, '_cdeadmin_incidents', None)
+    if found is None:
+        found = app._cdeadmin_incidents = Incidents(on_resolved=lambda incident: getattr(app, '_cdeadmin_incident_resolved', lambda _i: [])(incident))
+    return found
+
+
 def init_app(app) -> None:
     """Register the blueprint (idempotent)."""
     from flask import Blueprint, Response, jsonify, request
@@ -261,5 +269,40 @@ def init_app(app) -> None:
     @pga_login_required
     def undo_import(batch_id):
         return guarded(lambda: _registry(app).undo_import(user_id(), batch_id))
+
+    # -- incidents (PM-INC): the person's own, started by hand or from an acknowledged alert -----------------------
+    @api.route(base + '/incidents', methods=['GET'])
+    @pga_login_required
+    def list_incidents():
+        return guarded(lambda: {'items': _incidents(app).list(user_id(), state=request.args.get('state'), days=number('days', None)), 'states': ['acknowledged', 'investigating', 'mitigated', 'resolved']})
+
+    @api.route(base + '/incidents', methods=['POST'])
+    @pga_login_required
+    def start_incident():
+        data = body()
+        return guarded(lambda: _incidents(app).start(user_id(), data.get('title'), severity=data.get('severity') or 'medium', started_at=data.get('started_at'), alert=data.get('alert'),
+                                                     server_id=data.get('server_id'), asset=data.get('asset'), project=data.get('project')))
+
+    @api.route(base + '/incidents/<incident_id>', methods=['GET'])
+    @pga_login_required
+    def get_incident(incident_id):
+        return guarded(lambda: _incidents(app).get(user_id(), incident_id))
+
+    @api.route(base + '/incidents/<incident_id>/state', methods=['POST'])
+    @pga_login_required
+    def set_incident_state(incident_id):
+        data = body()
+        return guarded(lambda: _incidents(app).set_state(user_id(), incident_id, data.get('state'), version=data.get('version'), note=data.get('note')))
+
+    @api.route(base + '/incidents/<incident_id>/notes', methods=['POST'])
+    @pga_login_required
+    def add_incident_note(incident_id):
+        data = body()
+        return guarded(lambda: _incidents(app).add_note(user_id(), incident_id, data.get('text'), link=bool(data.get('link'))))
+
+    @api.route(base + '/incidents/<incident_id>/cause', methods=['POST'])
+    @pga_login_required
+    def set_incident_cause(incident_id):
+        return guarded(lambda: _incidents(app).set_cause(user_id(), incident_id, body().get('cause', '')))
 
     app.register_blueprint(api)

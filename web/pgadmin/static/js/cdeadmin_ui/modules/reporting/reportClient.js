@@ -60,6 +60,9 @@ export class ReportClient {
     return `${BASE}/templates/${encodeURIComponent(id)}/export${version ? `?version=${version}` : ''}`;
   }
 
+  // A sheet of an XLSX or ODS the person chose, read as an imported data set (nothing is stored; the template holds it once saved).
+  importWorkbook(payload) { return this._data(this.api.post(`${BASE}/templates/import-workbook`, payload)); }
+
   // A preview of the template as it is now (saved or not): sample data, or real data the person may read. It writes nothing.
   preview(template, {parameters = {}, mode = 'sample', includeSensitive = false, version = null} = {}) {
     return this._data(this.api.post(`${BASE}/templates/preview`, {template, parameters, mode, include_sensitive: includeSensitive, version}));

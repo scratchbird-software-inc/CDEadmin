@@ -20,8 +20,8 @@ then, ``auto_send`` reviews and sends with the schedule's delivery settings, as 
 * **A missed schedule** (the application was closed) runs once when it next starts, marked ``late``, never once per missed time.
 * **Unreviewed drafts** a schedule made are kept; those older than 90 days are listed for the person to delete and are never removed automatically.
 * **Events.** ``emit`` matches an event with the enabled event triggers by their filters (severity, project, connection or asset); the draft goes to the person the
-  event names (the incident owner, else the project owner), else to the person who set the trigger up. Nothing in this repository raises ``incident_resolved``
-  yet (there is no incident record); ``emit`` is what the incident record will call.
+  event names (the incident owner, else the project owner), else to the person who set the trigger up. The incident record (``work_store/incidents.py``) raises ``incident_resolved`` when an incident is resolved,
+  through ``emit``.
 """
 
 from __future__ import annotations
@@ -241,7 +241,10 @@ class Schedules:
         outcome, report = 'ok', None
         try:
             name = '%s, scheduled%s' % (self.store.get(found['template_id'])['template']['name'], ' (late)' if late else '')
-            report = generate(owner, found['template_id'], self._parameters(definition, now), name)
+            parameters = self._parameters(definition, now)
+            if event is not None and event.get('incident'):
+                parameters['incident'] = str(event['incident'])          # the incident that was resolved: the report's timeline source reads it
+            report = generate(owner, found['template_id'], parameters, name)
         except Exception as error:  # noqa: BLE001 - recorded by class: the message may hold a value
             outcome = 'failed: %s' % type(error).__name__
 

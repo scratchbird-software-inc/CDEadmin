@@ -7,7 +7,7 @@ Text form of the visual specification for **Reporting** (navigator: Report Libra
 
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
-| [Template designer](#reporting-template-designer) | A full report designer: pages, bands, sections, data, charts, diagrams and formatting. | 9 | 153 | 101 | 11 / 0 |
+| [Template designer](#reporting-template-designer) | A full report designer: pages, bands, sections, data, charts, diagrams and formatting. Data sources added 28 December 2026: incidents, backup proof, Health Reporter trends and imported spreadsheets (on the Sample data tab). | 9 | 153 | 101 | 11 / 0 |
 | [Report editor](#reporting-report-editor) | A generated report: edited by hand where needed, signed off, then sent. | 5 | 45 | 28 | 3 / 0 |
 | [Send](#reporting-send) | Choosing how and to whom, and reviewing before anything leaves. | 3 | 19 | 7 | 1 / 0 |
 | [Schedules](#reporting-schedules) | Reports made on a timetable or when an event happens. | 3 | 23 | 15 | 1 / 0 |
@@ -15,7 +15,7 @@ Text form of the visual specification for **Reporting** (navigator: Report Libra
 
 ## <a id="reporting-template-designer"></a>Template designer
 
-A full report designer: pages, bands, sections, data, charts, diagrams and formatting.
+A full report designer: pages, bands, sections, data, charts, diagrams and formatting. Data sources added 28 December 2026: incidents, backup proof, Health Reporter trends and imported spreadsheets (on the Sample data tab).
 
 Window: icon bar above; Report Library on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-reporting-template-designer.html` of the visual specification.
 

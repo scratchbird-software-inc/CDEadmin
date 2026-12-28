@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class WorkStoreError(Exception):
@@ -119,6 +119,37 @@ TABLES: tuple[tuple[str, str], ...] = (
         name      VARCHAR(32) NOT NULL,
         PRIMARY KEY (user_id, step_no)
     )"""),
+    ('incident', """
+    CREATE TABLE incident (
+        id               VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id         INTEGER NOT NULL,
+        title            VARCHAR(200) NOT NULL,
+        severity         VARCHAR(10) NOT NULL,
+        state            VARCHAR(14) NOT NULL,
+        origin           VARCHAR(10) NOT NULL,
+        alert_ref        VARCHAR(200) DEFAULT '' NOT NULL,
+        server_id        INTEGER,
+        asset            VARCHAR(200) DEFAULT '' NOT NULL,
+        project          VARCHAR(80) DEFAULT '' NOT NULL,
+        cause            VARCHAR(80) DEFAULT '' NOT NULL,
+        started_at       VARCHAR(40) NOT NULL,
+        acknowledged_at  VARCHAR(40),
+        mitigated_at     VARCHAR(40),
+        resolved_at      VARCHAR(40),
+        created_at       VARCHAR(40) NOT NULL,
+        updated_at       VARCHAR(40) NOT NULL,
+        version          INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('incident_event', """
+    CREATE TABLE incident_event (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        incident_id  VARCHAR(36) NOT NULL REFERENCES incident(id),
+        occurred_at  VARCHAR(40) NOT NULL,
+        actor_id     INTEGER NOT NULL,
+        kind         VARCHAR(10) NOT NULL,
+        state        VARCHAR(14) DEFAULT '' NOT NULL,
+        text         VARCHAR(2000) DEFAULT '' NOT NULL
+    )"""),
     ('asset_import_batch', """
     CREATE TABLE asset_import_batch (
         id           VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -135,6 +166,8 @@ TABLES: tuple[tuple[str, str], ...] = (
 
 INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_backup_record', 'CREATE INDEX idx_backup_record ON backup_record(user_id, server_id, happened_at)'),
+    ('idx_incident_owner', 'CREATE INDEX idx_incident_owner ON incident(owner_id, started_at)'),
+    ('idx_incident_event', 'CREATE INDEX idx_incident_event ON incident_event(incident_id, occurred_at)'),
     ('idx_asset_type', 'CREATE INDEX idx_asset_type ON asset(type_id, deleted_at)'),
     ('idx_asset_history_asset', 'CREATE INDEX idx_asset_history_asset ON asset_history(asset_id, version)'),
     ('idx_asset_history_batch', 'CREATE INDEX idx_asset_history_batch ON asset_history(batch_id)'),

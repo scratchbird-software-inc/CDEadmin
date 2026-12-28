@@ -11,7 +11,7 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
-| [Incident](#project-manager-incident) | A live incident with its timeline. | 4 | 32 | 10 | 2 / 0 |
+| [Incident](#project-manager-incident) | A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) without its own icon bar yet; the controls below are the planned bar. | 4 | 32 | 10 | 2 / 0 |
 | [Incident report](#project-manager-incident-report) | The generated incident report, sent only when a person chooses. | 4 | 27 | 7 | 0 / 0 |
 | [Runbook](#project-manager-runbook) | Step-by-step procedures linked to alerts and assets. | 4 | 30 | 12 | 0 / 0 |
 | [Systems checks](#project-manager-systems-checks) | Version currency, backup proof, access review and capacity. | 5 | 31 | 11 | 2 / 0 |
@@ -275,7 +275,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ## <a id="project-manager-incident"></a>Incident
 
-A live incident with its timeline.
+A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) without its own icon bar yet; the controls below are the planned bar.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-incident.html` of the visual specification.
 

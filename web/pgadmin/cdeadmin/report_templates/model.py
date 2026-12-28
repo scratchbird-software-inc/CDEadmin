@@ -30,7 +30,12 @@ PARAM_TYPES = ('text', 'number', 'date', 'period', 'choice', 'person', 'asset_ty
 CLASSIFICATIONS = ('Public', 'Internal', 'Confidential', 'Restricted', 'Personal')            # RP-D21
 OPERATORS = ('equals', 'not_equals', 'less', 'greater', 'contains')                          # RP-D23
 FORMATS = ('text', 'number', 'date', 'percent')
-SOURCE_KINDS = ('sample', 'assets', 'display', 'journal', 'connections', 'principals', 'health')
+SOURCE_KINDS = ('sample', 'assets', 'display', 'journal', 'connections', 'principals', 'health', 'incidents', 'backup', 'imported')
+INCIDENT_REPORTS = ('list', 'timeline', 'causes')
+BACKUP_REPORTS = ('records', 'latest')
+MAX_IMPORT_SETS = 5
+MAX_IMPORT_ROWS = 2000
+MAX_IMPORT_COLUMNS = 30
 ALIGNS = ('left', 'right', 'centre')
 META_FIELDS = ('title', 'template', 'version', 'generated_at', 'as_of', 'author', 'classification')
 FOOTER_FIELDS = META_FIELDS + ('page', 'pages')
@@ -173,7 +178,13 @@ def segments(value: Any, path: str, parameters: set, *, in_repeat: bool, footer:
 
 
 # -- sources, conditions -------------------------------------------------------------------------------------------------------------------------------------
+class _Sets(dict):
+    """The template's sample data sets, carrying its imported spreadsheets so ``source`` can check a name against both without a new argument at every call."""
+    imports: dict = {}
+
+
 def source(value: Any, path: str, samples: Mapping) -> dict:
+    imports = getattr(samples, 'imports', {})
     value = _mapping(value, path)
     kind = _choice(value.get('kind'), path + '.kind', SOURCE_KINDS)
     if kind == 'sample':
@@ -192,9 +203,32 @@ def source(value: Any, path: str, samples: Mapping) -> dict:
     if kind == 'health':
         _no_unknown(value, {'kind', 'report', 'days'}, path)
         report = _text(value.get('report'), path + '.report', limit=20, required=True, one_line=True)
-        if report not in ('availability', 'alerts'):
-            _fail(path + '.report', 'must be availability or alerts.')
+        if report not in ('availability', 'alerts', 'trends'):
+            _fail(path + '.report', 'must be availability, alerts or trends.')
         return {'kind': 'health', 'report': report, 'days': _int(value.get('days'), path + '.days', 1, 366, 7)}
+    if kind == 'incidents':
+        _no_unknown(value, {'kind', 'report', 'days', 'param'}, path)
+        report = _text(value.get('report'), path + '.report', limit=20, required=True, one_line=True)
+        if report not in INCIDENT_REPORTS:
+            _fail(path + '.report', 'must be one of: %s.' % ', '.join(INCIDENT_REPORTS))
+        if report == 'timeline':
+            param = _text(value.get('param'), path + '.param', limit=40, required=True, one_line=True)
+            if not _KEY.match(param):
+                _fail(path + '.param', 'names a template parameter (lower case letters, digits and underscores).')
+            return {'kind': 'incidents', 'report': report, 'param': param}
+        return {'kind': 'incidents', 'report': report, 'days': _int(value.get('days'), path + '.days', 1, 3650, 30)}
+    if kind == 'backup':
+        _no_unknown(value, {'kind', 'report', 'days'}, path)
+        report = _text(value.get('report'), path + '.report', limit=20, required=True, one_line=True)
+        if report not in BACKUP_REPORTS:
+            _fail(path + '.report', 'must be records or latest.')
+        return {'kind': 'backup', 'report': report, 'days': _int(value.get('days'), path + '.days', 1, 3650, 90)}
+    if kind == 'imported':
+        _no_unknown(value, {'kind', 'name'}, path)
+        name = _text(value.get('name'), path + '.name', limit=40, required=True, one_line=True)
+        if name not in imports:
+            _fail(path + '.name', 'names an imported spreadsheet the template does not have.')
+        return {'kind': 'imported', 'name': name}
     if kind == 'connections':
         _no_unknown(value, {'kind'}, path)
         return {'kind': 'connections'}
@@ -458,15 +492,41 @@ def _samples(value: Any, path: str) -> dict:
     return out
 
 
+def _imports(value: Any, path: str) -> dict:
+    """Spreadsheet sheets the person imported into the template (RP-TPL-05): the values as they were read, frozen at ``imported_at``, never refreshed from the file."""
+    value = _mapping(value or {}, path)
+    if len(value) > MAX_IMPORT_SETS:
+        _fail(path, 'has more than %d imported spreadsheets.' % MAX_IMPORT_SETS)
+    out = {}
+    for name, item in value.items():
+        where = '%s.%s' % (path, name)
+        if not isinstance(name, str) or not _KEY.match(name):
+            _fail(path, 'an imported spreadsheet is named with lower case letters, digits and underscores.')
+        item = _mapping(item, where)
+        _no_unknown(item, {'columns', 'rows', 'file', 'sheet', 'imported_at'}, where)
+        columns = [_text(c, '%s.columns[%d]' % (where, i), limit=80, required=True, one_line=True) for i, c in enumerate(_list(item.get('columns'), where + '.columns', MAX_IMPORT_COLUMNS))]
+        if not columns or len(set(columns)) != len(columns):
+            _fail(where + '.columns', 'needs at least one column, each named once.')
+        rows = []
+        for r, row in enumerate(_list(item.get('rows'), where + '.rows', MAX_IMPORT_ROWS)):
+            if not isinstance(row, list) or len(row) != len(columns):
+                _fail('%s.rows[%d]' % (where, r), 'must have one value for each of the %d columns.' % len(columns))
+            rows.append([_text(cell if cell is None else str(cell), '%s.rows[%d][%d]' % (where, r, c), limit=400, one_line=True) for c, cell in enumerate(row)])
+        out[name] = {'columns': columns, 'rows': rows, 'file': _text(item.get('file'), where + '.file', limit=120, one_line=True),
+                     'sheet': _text(item.get('sheet'), where + '.sheet', limit=80, one_line=True), 'imported_at': _text(item.get('imported_at'), where + '.imported_at', limit=40, one_line=True)}
+    return out
+
+
 def normalize(raw: Any) -> dict:
     """The template in its stored form, or ``TemplateError`` saying where it is wrong."""
     raw = _mapping(raw, '')
-    _no_unknown(raw, {'schema', 'name', 'description', 'parameters', 'style', 'header', 'footer', 'classification', 'samples', 'blocks', 'automatic_send', 'copied_from'}, '')
+    _no_unknown(raw, {'schema', 'name', 'description', 'parameters', 'style', 'header', 'footer', 'classification', 'samples', 'imports', 'blocks', 'automatic_send', 'copied_from'}, '')
     if raw.get('schema', SCHEMA) != SCHEMA:
         _fail('schema', 'is not %s.' % SCHEMA)
     parameters = _parameters(raw.get('parameters'), 'parameters')
     keys = {p['key'] for p in parameters}
-    samples = _samples(raw.get('samples'), 'samples')
+    samples = _Sets(_samples(raw.get('samples'), 'samples'))
+    samples.imports = _imports(raw.get('imports'), 'imports')
     classification = raw.get('classification')
     if classification is not None and classification not in CLASSIFICATIONS:
         _fail('classification', 'is one of: %s.' % ', '.join(CLASSIFICATIONS))
@@ -477,7 +537,7 @@ def normalize(raw: Any) -> dict:
         'description': _text(raw.get('description'), 'description', limit=600), 'classification': classification,
         'parameters': parameters, 'style': _style(raw.get('style'), 'style'),
         'header': _band(raw.get('header'), 'header', keys, footer=True), 'footer': _band(raw.get('footer'), 'footer', keys, footer=True),
-        'samples': samples, 'blocks': _blocks(raw.get('blocks'), 'blocks', ctx, 0, False, ids),
+        'samples': dict(samples), 'imports': samples.imports, 'blocks': _blocks(raw.get('blocks'), 'blocks', ctx, 0, False, ids),
         'copied_from': _copied_from(raw.get('copied_from')),
         'automatic_send': _bool(raw.get('automatic_send'), 'automatic_send'),            # RP-D14: a template marked so may be sent without a person, once signed off
     }

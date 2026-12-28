@@ -13,7 +13,7 @@ Standard templates are shipped with the application, read-only and versioned; a 
 remembers the standard version and a hash of every block as copied). When the application ships a newer version, ``update_plan`` compares block by block, with
 the hash saying which side changed, and ``apply_update`` takes the person's choice per block (keep mine, take new, or show both); nothing merges automatically.
 
-A section whose data source does not exist yet (the incident record, Health Reporter results, backup proof) is written as a visible **gap** text that says what is
+A section whose data source does not exist is written as a visible **gap** text that says what is
 missing, and a prompted field beside it so the person can fill the section by hand: a standard template never invents data (RP-D8).
 """
 
@@ -26,7 +26,7 @@ from typing import Any, Mapping
 
 from .model import normalize
 
-VERSION = 1
+VERSION = 2          # 2 (28 December 2026): the incident record, backup proof and Health Reporter trends are real sources, so those sections are tables, not gaps
 
 
 def _h(i, level, *parts):
@@ -59,12 +59,12 @@ _PERIOD = {'key': 'period', 'label': 'Period', 'type': 'period', 'required': Tru
 
 def _incident():
     return {'name': 'Incident report', 'description': 'What happened, who was affected, why, and what changes.', 'classification': 'Confidential',
-            'parameters': [{'key': 'incident', 'label': 'Incident', 'type': 'text', 'required': True}, {'key': 'owner', 'label': 'Incident owner', 'type': 'person'}],
+            'parameters': [{'key': 'incident', 'label': 'Incident (its identifier)', 'type': 'text', 'required': True}, {'key': 'owner', 'label': 'Incident owner', 'type': 'person'}],
             'blocks': [
                 _h('title', 1, 'Incident report: ', {'field': 'param:incident'}),
                 _t('prepared', 'Prepared ', {'field': 'meta:generated_at'}, ' by ', {'field': 'meta:author'}, '. Owner: ', {'field': 'param:owner', 'bold': True}),
                 _h('summary-h', 2, 'Summary'),
-                _gap('record', 'the incident record and its timeline (Project Manager incidents)'),
+                _table('record', {'kind': 'incidents', 'report': 'timeline', 'param': 'incident'}, 'Timeline of the incident', ['When (UTC)', 'Source', 'What', 'State', 'Detail']),
                 _p('impact', 'Impact', 'Who was affected, what they could not do, and for how long.', True),
                 _p('cause', 'Cause', 'What triggered the incident.'),
                 _p('root', 'Root cause', 'Why it was possible: the underlying condition.'),
@@ -88,7 +88,7 @@ def _access():
                 _h('changes-h', 2, 'Changes made in Robin in the last 30 days'),
                 _table('changes', {'kind': 'journal', 'days': 30, 'category': 'operation'}, 'Operations', ['When', 'Outcome', 'What happened', 'Engine', 'Target']),
                 _h('backup-h', 2, 'Backup proof'),
-                _gap('backup', 'backup verification results'),
+                _table('backup', {'kind': 'backup', 'report': 'latest', 'days': 90}, 'The newest backup and restore test of each server', ['Server', 'Last backup (UTC)', 'Backup result', 'Last restore test (UTC)', 'Restore test result', 'Proof']),
                 _p('findings', 'Findings', 'Accounts or privileges that should change, and why.'),
                 _p('decision', 'Decision', 'What the reviewer decided for each finding.', True),
                 _SIGN]}
@@ -122,8 +122,11 @@ def _estate():
                 _table('databases', _assets('Database'), 'Databases', ['Name', 'Engine', 'Version', 'Host', 'Owner', 'Support ends'], sort=[{'field': 'Support ends'}]),
                 _h('servers-h', 2, 'Servers'),
                 _table('servers', _assets('Server'), 'Servers', ['Name', 'Operating system', 'Owner', 'Support ends'], sort=[{'field': 'Support ends'}]),
-                _h('backup-h', 2, 'Backup proof'), _gap('backup', 'backup verification results'),
-                _h('incidents-h', 2, 'Open incidents and recurring causes'), _gap('incidents', 'the incident record'),
+                _h('backup-h', 2, 'Backup proof'),
+                _table('backup', {'kind': 'backup', 'report': 'latest', 'days': 90}, 'The newest backup and restore test of each server', ['Server', 'Last backup (UTC)', 'Backup result', 'Last restore test (UTC)', 'Restore test result', 'Proof']),
+                _h('incidents-h', 2, 'Incidents and recurring causes'),
+                _table('incidents', {'kind': 'incidents', 'report': 'list', 'days': 90}, 'Incidents in the last 90 days', ['Started (UTC)', 'Title', 'Severity', 'State', 'Cause', 'To resolve (min)']),
+                _table('causes', {'kind': 'incidents', 'report': 'causes', 'days': 90}, 'Recurring causes, last 90 days', ['Cause', 'Incidents', 'Resolved', 'Mean time to resolve (min)', 'Longest to resolve (min)']),
                 _p('attention', 'What needs attention', 'The items management should act on this period.', True),
                 _SIGN]}
 
@@ -136,7 +139,7 @@ def _health():
                 _t('period', 'Period: ', {'field': 'param:period', 'bold': True}, '. Generated ', {'field': 'meta:generated_at'}, '.'),
                 _h('avail-h', 2, 'Availability'), _table('avail', {'kind': 'health', 'report': 'availability', 'days': 30}, 'Availability of every monitored object, last 30 days', ['Object', 'Kind', 'Available (%)', 'Problem time (min)', 'Scheduled downtime (min)', 'Unknown time (min)']),
                 _h('alerts-h', 2, 'Alert history'), _table('alerts', {'kind': 'health', 'report': 'alerts', 'days': 30}, 'State changes, last 30 days', ['When (UTC)', 'Object', 'Event', 'State', 'Detail']),
-                _h('trend-h', 2, 'Trends'), _gap('trends', 'Health Reporter trend displays (an Analytics display can be added here as a chart block)'),
+                _h('trend-h', 2, 'Trends'), _table('trends', {'kind': 'health', 'report': 'trends', 'days': 30}, 'Availability of every monitored object for each of the last 30 days', ['Day (UTC)', 'Object', 'Kind', 'Available (%)', 'Scheduled downtime (min)', 'Unknown time (min)']),
                 _p('notes', 'Notes', 'Anything that explains the figures: maintenance windows, known causes.'),
                 _SIGN]}
 

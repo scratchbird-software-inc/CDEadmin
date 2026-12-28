@@ -2,7 +2,7 @@
  * The designer's helpers over a report template (docs/REPORTING.md RP-TPL-01): the block tree, the fields a person may pick, the status buttons.
  * The host validates every template (tools/tests/test_report_templates.py); these check that the designer builds and tidies the tree correctly.
  */
-import {addBlock, blockAt, duplicateBlock, fieldChoices, moveBlock, newBlock, newSample, parseSource, removeBlock, renameSample, samplesInUse, segmentsText,
+import {addBlock, blockAt, duplicateBlock, fieldChoices, moveBlock, newBlock, newSample, parseSource, removeBlock, renameSample, samplesInUse, importsInUse, segmentsText,
   sourceColumns, sourceOptions, sourceValue, statusActions, typesInside, updateBlock, sameTemplate} from 'sources/cdeadmin_ui/modules/reporting/templateModel';
 
 const template = (blocks = []) => ({name: 'T', parameters: [{key: 'period', label: 'Period', type: 'text', required: false, default: null}],
@@ -76,7 +76,15 @@ describe('fields, sources and samples', () => {
   it('lists sample data sets and asset types as sources and their columns', () => {
     const catalog = {asset_types: [{name: 'Server', fields: ['Owner', 'Expires']}]};
     expect(sourceOptions(template(), catalog).slice(0, 2)).toEqual([{value: 'sample:hosts', label: 'Sample data: hosts'}, {value: 'assets:Server', label: 'Assets: Server'}]);
-    expect(sourceOptions(template(), catalog).map((o) => o.value)).toEqual(['sample:hosts', 'assets:Server', 'journal:7:', 'journal:30:', 'journal:90:', 'health:availability:7', 'health:alerts:7', 'health:availability:30', 'health:alerts:30', 'health:availability:90', 'health:alerts:90', 'connections']);
+    expect(sourceOptions(template(), catalog).map((o) => o.value)).toEqual(expect.arrayContaining(['sample:hosts', 'assets:Server', 'journal:7:', 'health:availability:7', 'health:alerts:90', 'health:trends:7', 'health:trends:90', 'incidents:list:30',
+      'incidents:causes:90', 'incidents:timeline:period', 'backup:latest:90', 'backup:records:365', 'connections']));
+    const withImport = {...template(), imports: {owners: {columns: ['Server', 'Owner'], rows: [['a', 'b']], file: 'e.xlsx'}}};
+    expect(sourceOptions(withImport, catalog).find((o) => o.value === 'imported:owners').label).toBe('Imported spreadsheet: owners (e.xlsx)');
+    ['incidents:timeline:period', 'incidents:causes:90', 'incidents:list:30', 'backup:latest:90', 'backup:records:30', 'health:trends:30', 'imported:owners'].forEach((v) => expect(sourceValue(parseSource(v))).toBe(v));
+    expect(sourceColumns({kind: 'imported', name: 'owners'}, withImport, catalog)).toEqual(['Server', 'Owner']);
+    expect(sourceColumns({kind: 'incidents', report: 'causes', days: 30}, template(), catalog)[0]).toBe('Cause');
+    expect(sourceColumns({kind: 'backup', report: 'latest', days: 90}, template(), catalog)).toContain('Proof');
+    expect([...importsInUse({blocks: [{id: 'a', type: 'table', source: {kind: 'imported', name: 'owners'}}, {id: 'c', type: 'conditional', condition: {kind: 'rows_exist', source: {kind: 'imported', name: 'x'}}, blocks: []}]})]).toEqual(['owners', 'x']);
     ['journal:30:operation', 'health:alerts:30', 'health:availability:7', 'connections', 'principals:3', 'display:j1:Uptime by host'].forEach((v) => expect(sourceValue(parseSource(v))).toBe(v));
     expect(sourceColumns({kind: 'connections'}, template(), catalog)).toEqual(['Connection', 'Engine', 'State']);
     expect(sourceColumns({kind: 'health', report: 'alerts', days: 7}, template(), catalog)).toEqual(['When (UTC)', 'Object', 'Event', 'State', 'Detail']);

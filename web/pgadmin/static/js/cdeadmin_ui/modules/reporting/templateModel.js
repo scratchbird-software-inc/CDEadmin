@@ -156,6 +156,18 @@ export function samplesInUse(template) {
   return used;
 }
 
+// Which blocks read an imported spreadsheet (so removing it can say what it would break).
+export function importsInUse(template) {
+  const used = new Set();
+  const walk = (blocks) => blocks.forEach((b) => {
+    if (b.source?.kind === 'imported') used.add(b.source.name);
+    if (b.condition?.source?.kind === 'imported') used.add(b.condition.source.name);
+    if (b.blocks) walk(b.blocks);
+  });
+  walk(template.blocks);
+  return used;
+}
+
 // A template that differs from the saved one (the designer's dirty flag).
 export const sameTemplate = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -176,6 +188,16 @@ export const CONNECTION_COLUMNS = ['Connection', 'Engine', 'State'];
 export const HEALTH_COLUMNS = {
   availability: ['Object', 'Kind', 'Available (%)', 'Problem time (min)', 'Scheduled downtime (min)', 'Unknown time (min)'],
   alerts: ['When (UTC)', 'Object', 'Event', 'State', 'Detail'],
+  trends: ['Day (UTC)', 'Object', 'Kind', 'Available (%)', 'Scheduled downtime (min)', 'Unknown time (min)'],
+};
+export const INCIDENT_COLUMNS = {
+  list: ['Started (UTC)', 'Title', 'Severity', 'State', 'Cause', 'To acknowledge (min)', 'To mitigate (min)', 'To resolve (min)'],
+  timeline: ['When (UTC)', 'Source', 'What', 'State', 'Detail'],
+  causes: ['Cause', 'Incidents', 'Resolved', 'Mean time to resolve (min)', 'Longest to resolve (min)'],
+};
+export const BACKUP_COLUMNS = {
+  records: ['When (UTC)', 'Server', 'Database', 'Kind', 'Result', 'Recorded', 'Detail'],
+  latest: ['Server', 'Last backup (UTC)', 'Backup result', 'Last restore test (UTC)', 'Restore test result', 'Proof'],
 };
 export const PRINCIPAL_COLUMNS = ['Name', 'Host', 'Kind', 'Administrator', 'Locked', 'Roles held', 'System privileges'];
 
@@ -184,6 +206,12 @@ export function sourceOptions(template, catalog) {
   (catalog?.asset_types || []).forEach((t) => out.push({value: `assets:${t.name}`, label: `Assets: ${t.name}`}));
   [7, 30, 90].forEach((days) => out.push({value: `journal:${days}:`, label: `Your activity in the last ${days} days`}));
   [7, 30, 90].forEach((days) => { out.push({value: `health:availability:${days}`, label: `Health Reporter availability, last ${days} days`}); out.push({value: `health:alerts:${days}`, label: `Health Reporter alerts, last ${days} days`}); });
+  [7, 30, 90].forEach((days) => out.push({value: `health:trends:${days}`, label: `Health Reporter trends by day, last ${days} days`}));
+  [30, 90].forEach((days) => { out.push({value: `incidents:list:${days}`, label: `Your incidents, last ${days} days`}); out.push({value: `incidents:causes:${days}`, label: `Incident causes, last ${days} days`}); });
+  (template.parameters || []).forEach((p) => out.push({value: `incidents:timeline:${p.key}`, label: `Timeline of the incident in parameter "${p.label || p.key}"`}));
+  out.push({value: 'backup:latest:90', label: 'Backup proof: the newest of each server'});
+  [30, 90, 365].forEach((days) => out.push({value: `backup:records:${days}`, label: `Backup and restore record, last ${days} days`}));
+  Object.entries(template.imports || {}).forEach(([name, set]) => out.push({value: `imported:${name}`, label: `Imported spreadsheet: ${name}${set.file ? ` (${set.file})` : ''}`}));
   out.push({value: 'connections', label: 'Registered connections'});
   return out;
 }
@@ -194,6 +222,9 @@ export function sourceValue(src) {
   if (src.kind === 'assets') return `assets:${src.asset_type}`;
   if (src.kind === 'journal') return `journal:${src.days}:${src.category || ''}`;
   if (src.kind === 'health') return `health:${src.report}:${src.days}`;
+  if (src.kind === 'incidents') return src.report === 'timeline' ? `incidents:timeline:${src.param}` : `incidents:${src.report}:${src.days}`;
+  if (src.kind === 'backup') return `backup:${src.report}:${src.days}`;
+  if (src.kind === 'imported') return `imported:${src.name}`;
   if (src.kind === 'connections') return 'connections';
   if (src.kind === 'principals') return `principals:${src.sid}`;
   return `display:${src.job_id}:${src.display}`;
@@ -205,6 +236,9 @@ export function sourceLabel(src) {
   if (src.kind === 'assets') return `Assets: ${src.asset_type}`;
   if (src.kind === 'journal') return `Your activity in the last ${src.days} days${src.category ? ` (${src.category})` : ''}`;
   if (src.kind === 'health') return `Health Reporter ${src.report}, last ${src.days} days`;
+  if (src.kind === 'incidents') return src.report === 'timeline' ? `Timeline of the incident in parameter ${src.param}` : `Your incidents (${src.report}), last ${src.days} days`;
+  if (src.kind === 'backup') return src.report === 'latest' ? 'Backup proof: the newest of each server' : `Backup and restore record, last ${src.days} days`;
+  if (src.kind === 'imported') return `Imported spreadsheet: ${src.name}`;
   if (src.kind === 'connections') return 'Registered connections';
   if (src.kind === 'principals') return `Accounts of server ${src.sid}`;
   return `Analytics display: ${src.display}`;
@@ -215,7 +249,10 @@ export function parseSource(value) {
   const name = rest.join(':');
   if (kind === 'sample') return {kind: 'sample', name};
   if (kind === 'journal') { const [days, category] = name.split(':'); return {kind: 'journal', days: Number(days) || 7, category: category || null}; }
-  if (kind === 'health') { const [report, days] = name.split(':'); return {kind: 'health', report: report === 'alerts' ? 'alerts' : 'availability', days: Number(days) || 7}; }
+  if (kind === 'health') { const [report, days] = name.split(':'); return {kind: 'health', report: ['alerts', 'trends'].includes(report) ? report : 'availability', days: Number(days) || 7}; }
+  if (kind === 'incidents') { const [report, rest] = name.split(':'); return report === 'timeline' ? {kind: 'incidents', report, param: rest} : {kind: 'incidents', report: report === 'causes' ? 'causes' : 'list', days: Number(rest) || 30}; }
+  if (kind === 'backup') { const [report, days] = name.split(':'); return {kind: 'backup', report: report === 'records' ? 'records' : 'latest', days: Number(days) || 90}; }
+  if (kind === 'imported') return {kind: 'imported', name};
   if (kind === 'connections') return {kind: 'connections'};
   if (kind === 'principals') return {kind: 'principals', sid: Number(name) || 1};
   if (kind === 'display') { const [job, ...d] = name.split(':'); return {kind: 'display', job_id: job, display: d.join(':')}; }
@@ -232,6 +269,9 @@ export function sourceColumns(src, template, catalog) {
   }
   if (src.kind === 'journal') return JOURNAL_COLUMNS;
   if (src.kind === 'health') return HEALTH_COLUMNS[src.report] || [];
+  if (src.kind === 'incidents') return INCIDENT_COLUMNS[src.report] || [];
+  if (src.kind === 'backup') return BACKUP_COLUMNS[src.report] || [];
+  if (src.kind === 'imported') return template.imports?.[src.name]?.columns || [];
   if (src.kind === 'connections') return CONNECTION_COLUMNS;
   if (src.kind === 'principals') return PRINCIPAL_COLUMNS;
   return [];

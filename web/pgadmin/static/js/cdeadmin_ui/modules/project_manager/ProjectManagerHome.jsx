@@ -31,6 +31,7 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
         client.assets(t.id, {sort: 'updated_at', descending: true, limit: 3}).catch(() => ({assets: []}))]);
       return {type: t, expired, soon, latest};
     }));
+    const openIncidents = await (client.incidents ? client.incidents('open').then((r) => r.items.length).catch(() => null) : Promise.resolve(null));
     const expiredTotal = per.reduce((n, p) => n + (p.expired.total || 0), 0);
     const soonTotal = per.reduce((n, p) => n + (p.soon.total || 0), 0);
     const attention = [
@@ -45,19 +46,19 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
         {id: 'types', value: types.length, label: gettext('Asset types')},
         {id: 'soon', value: soonTotal, label: gettext('Due soon'), tone: soonTotal ? 'warn' : 'neutral'},
         {id: 'expired', value: expiredTotal, label: gettext('Expired'), tone: expiredTotal ? 'bad' : 'neutral'},
-        {id: 'incidents', value: 0, unknown: true, label: gettext('Open incidents')}, {id: 'items', value: 0, unknown: true, label: gettext('Open work items')},
+        {id: 'incidents', value: openIncidents ?? 0, unknown: openIncidents == null, label: gettext('Open incidents'), tone: openIncidents ? 'warn' : 'neutral', onClick: () => workSelection.set({tab: 'incidents'})}, {id: 'items', value: 0, unknown: true, label: gettext('Open work items')},
       ],
       attention, recent,
       panels: [
         {id: 'registry', title: gettext('Asset registry'), lines: types.map((t) => ({id: t.id, label: t.name, detail: `${t.asset_count || 0}`})), empty: gettext('No asset types yet.')},
-        {id: 'later', title: gettext('Work, incidents and on call'), note: gettext('Work items, incidents with their timelines, runbooks and on-call rotas are planned, not built yet. Assets and their expiry dates work now.')},
+        {id: 'later', title: gettext('Work, incidents and on call'), note: gettext('Work items, runbooks and on-call rotas are planned, not built yet. Assets with their expiry dates and your own incidents with their timelines work now.')},
       ],
     };
   }, [client]);
   const start = [
     {id: 'new-asset', label: gettext('New asset'), hint: gettext('a server, certificate, licence, anything'), onClick: () => workSelection.set({tab: 'assets'})},
     {id: 'import', label: gettext('Import assets'), hint: gettext('from a spreadsheet (CSV, XLSX or ODS)'), onClick: () => workSelection.set({tab: 'import'})},
-    {id: 'incident', label: gettext('Start an incident'), hint: gettext('with a timeline'), disabled: true, reason: gettext('Incidents are planned, not available yet.')},
+    {id: 'incident', label: gettext('Start an incident'), hint: gettext('with a timeline'), onClick: () => workSelection.set({tab: 'incidents'})},
     {id: 'item', label: gettext('New work item'), hint: gettext('with links to objects'), disabled: true, reason: gettext('Work items are planned, not available yet.')},
     {id: 'runbook', label: gettext('New runbook'), hint: gettext('steps for an alert'), disabled: true, reason: gettext('Runbooks are planned, not available yet.')},
   ];

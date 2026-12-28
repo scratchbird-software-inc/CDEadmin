@@ -323,6 +323,17 @@ Each phase is reviewed by the owner before the next.
 
 The module now has its tabbed icon bar and menus (Home, then Assets or Import for the screen open, then View), per `docs/UI_PROJECT_MANAGER_SCREENS.md` for the screens that are built. A control is enabled only while the open screen registers its command (`modules/project_manager/pmCommands.jsx`, on the shared bus in `modules/shared/`): New asset, Delete, Export and Bulk change on Assets; Choose file, Back and Next on Import. Controls for steps not built are shown disabled with the reason: Edit types, Paste, Fill down, History, the three Checks (backup proof, access review, currency), and Import's Auto-match, Clear, Save mapping, Rows not imported and Export report. Work, Plan, Incidents and Runbooks have no screens, so they have no controls. The right drawer (selected asset) and the Work Navigator's match to the mockup are the next phase. Seen working in the running app (add and delete an asset from the bar).
 
+## Incident record, 28 December 2026 (PM-INC, PM-SUP-03, PM-SUP-05, in part)
+
+Built so Reporting has a real incident source. Code: `work_store/incidents.py` (tables `incident` and `incident_event` in `work.fdb`, schema version 2), routes under `/cdeadmin/work/incidents` (list, start, one with its timeline, state, notes, cause), front end `modules/project_manager/IncidentsPanel.jsx` (an Incidents tab and the Home tile "Start an incident"). Tests: `tools/tests/test_report_pm_sources.py`, `test_report_routes.py` (resolving over the routes), Jest `IncidentsPanel.spec.jsx`.
+
+* **The record is the person's own** (PM-D6): another user's incident is not found. A person starts one by hand (the start time may be earlier than now) or from an alert they acknowledged (state *acknowledged* from the start).
+* **States** *acknowledged, investigating, mitigated, resolved*; each state change and note is an entry of the timeline, written with the state changed to and the time. A resolved incident is closed (a recurrence is a new incident). The state change takes the version the person read, so a stale screen is refused.
+* **Figures** (PM-SUP-05): seconds to acknowledge, to mitigate and to resolve, worked out from the incident's own times and empty where the step has not happened. The **cause** is a choice (change, capacity, hardware, software, network, security, human, third party, unknown) so incidents can be counted by it (PM-SUP-03).
+* **No SQL text and no credential** in a title, note or link (8.2): the host refuses one that reads as either, with the journal's own patterns.
+* **Resolving** calls the Reporting `incident_resolved` trigger; a failing trigger never undoes the resolution and is reported next to it.
+* **Not built:** starting an incident automatically when an alert is acknowledged (the alert sources do not call it yet), the incident report draft button on this screen (Reporting's "Incident report" template and an event trigger make it), runbooks on the alert, the on-call handover log, follow-up actions as work items (PM-SUP-01, 02, 04), and sharing across a team. The Data & Engine Manager's and the User Dashboard's incident tiles still read "not built"; they have not been connected to this record.
+
 ## Visual specification (27 December 2026)
 
 Every work area of Project Manager, its tabbed icon bar, the shared sections it reuses and the dialogs it opens are written out in `docs/visual-specification/project-manager.md` (the same content, with pictures, is the visual specification's HTML pages for non-technical review). How the two relate:

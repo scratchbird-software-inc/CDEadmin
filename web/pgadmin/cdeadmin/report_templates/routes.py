@@ -157,6 +157,26 @@ def init_app(app) -> None:
                     'sensitive': model.sensitive_blocks(model.normalize(content)), 'needed_prompts': model.needed_prompts(model.normalize(content))}
         return guarded(work)
 
+    @api.route(base + '/templates/import-workbook', methods=['POST'])
+    @pga_login_required
+    def import_workbook():
+        """Read a sheet of an XLSX or ODS the person chose (base64 in ``workbook``) as an imported data set. Nothing is stored here: the designer puts the answer in the template,
+        which the person then saves. The file is not kept."""
+        def work():
+            import base64
+            import binascii
+            from .workbook_import import WorkbookRefused, import_sheet
+            need(EDIT)
+            data = body()
+            try:
+                raw = base64.b64decode(data.get('workbook') or '', validate=True)
+                return import_sheet(raw, data.get('filename'), data.get('sheet') or None, taken=data.get('taken') or ())
+            except binascii.Error:
+                raise ReportStoreError('The file could not be read.') from None
+            except WorkbookRefused as error:
+                raise ReportStoreError(str(error)) from None
+        return guarded(work)
+
     @api.route(base + '/templates/<template_id>', methods=['GET'])
     @pga_login_required
     def get_template(template_id):
