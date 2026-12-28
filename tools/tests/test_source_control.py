@@ -250,3 +250,52 @@ def test_remote_routes_need_their_own_permission(tmp_path, monkeypatch):
     assert state['remote']['url'].endswith('remote.git') and state['merging'] is False and state['can_remote'] is True
     assert post('push', repository='shop').status_code == 400                                  # nothing committed: Git says so in its own words
     assert post('resolve', repository='shop', path='structure/x.sql', choice='mine').get_json()['errormsg'] == 'There is no merge waiting.'
+
+
+def test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run(tmp_path, monkeypatch):
+    held = {'dd.source.write'}
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', id=1, has_permission=lambda p: p in held))
+    monkeypatch.setenv('CDEADMIN_STRUCTURE_REPOSITORIES', str(tmp_path / 'repos'))
+    db = {'value': {'revision': 'x', 'objects': []}}
+    monkeypatch.setattr(source_routes, 'capture_snapshot', lambda app, uid, side: ('postgresql', db['value'], []))
+    app = Flask('t')
+    source_routes.init_app(app)
+    client = app.test_client()
+    post = lambda action, **body: client.post('/cdeadmin/data_developer/source/' + action, json=body)  # noqa: E731
+    post('create', repository='shop')
+    # the files describe the desired state: a table, a view on it, an index
+    desired = snapshot()
+    db['value'] = desired
+    post('export', repository='shop', side={}, commit=True, message='desired')
+    # the database is empty but for an object the files do not have, and an old table definition
+    old = {'revision': 'y', 'objects': [obj('table', ['public', 'orders'], 'CREATE TABLE public.orders (id bigint)'), obj('table', ['public', 'legacy'], 'CREATE TABLE public.legacy (a int)')]}
+    db['value'] = old
+    preview = post('migration', repository='shop', side={}, name='bring up').get_json()['data']
+    assert [(s['action'], s['name']) for s in preview['steps'] if s['action'] != 'create'] == [('review', 'public.orders'), ('drop', 'public.legacy')]
+    assert {s['name'] for s in preview['steps'] if s['action'] == 'create'} == {'a/b.../x', 'public.Orders', 'public.orders.orders_pk'}
+    actions = [s['action'] for s in preview['steps']]
+    assert actions == sorted(actions, key={'create': 0, 'review': 1, 'drop': 2}.get)                 # creates, then review, then drops
+    kinds = [s['kind'] for s in preview['steps'] if s['action'] == 'create']
+    assert kinds.index('table') < kinds.index('index') and kinds.index('table') < kinds.index('view')   # dependency order
+    drop = next(s for s in preview['steps'] if s['action'] == 'drop')
+    assert drop['destructive'] is True and drop['statement'].startswith('DROP TABLE') and preview['destructive'] == 1
+    review = next(s for s in preview['steps'] if s['action'] == 'review')
+    assert all(line.startswith('--') for line in review['statement'].splitlines()) and 'bigint' in review['statement']          # a comment only: no statement is guessed
+    assert 'Robin does not run it' in preview['script'] and '[DESTRUCTIVE]' in preview['script']
+    # writing: needs a name, makes the next number, never overwrites, and commits only the migrations folder
+    assert post('migration', repository='shop', side={}, write=True, name='').status_code == 400
+    first = post('migration', repository='shop', side={}, write=True, name='Bring up to date', commit=True).get_json()['data']
+    assert first['path'] == 'migrations/0001_bring-up-to-date.sql' and first['commit']['state'] == 'committed'
+    second = post('migration', repository='shop', side={}, write=True, name='again').get_json()['data']
+    assert second['path'] == 'migrations/0002_again.sql'
+    repo = tmp_path / 'repos' / 'user-1' / 'shop'
+    assert 'DROP TABLE' in (repo / first['path']).read_text()
+    # a database that already matches needs no migration; without the permission nothing is written
+    db['value'] = desired
+    assert 'nothing to migrate' in post('migration', repository='shop', side={}, write=True, name='x').get_json()['errormsg']
+    db['value'] = old
+    held.clear()
+    assert post('migration', repository='shop', side={}, write=True, name='z').status_code == 400
+    assert not (repo / 'migrations' / '0003_z.sql').exists()
+    assert post('status', repository='shop').get_json()['data']['migrations'] == ['0001_bring-up-to-date.sql', '0002_again.sql']

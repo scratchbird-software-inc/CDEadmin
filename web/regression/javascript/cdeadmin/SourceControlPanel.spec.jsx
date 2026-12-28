@@ -16,6 +16,7 @@ const fake = (over = {}) => ({
     ...(path ? {difference: '+total int'} : {})})),
   setRemote: jest.fn().mockResolvedValue({}), pull: jest.fn().mockResolvedValue({state: 'updated'}), push: jest.fn().mockResolvedValue({state: 'pushed'}),
   resolve: jest.fn().mockResolvedValue({remaining: 0}), finishMerge: jest.fn().mockResolvedValue({}), abortMerge: jest.fn().mockResolvedValue({}),
+  migration: jest.fn().mockImplementation((r, side, name, write) => Promise.resolve({creates: 2, review: 1, drops: 1, destructive: 1, steps: [{action: 'create'}], script: '-- Step 1: CREATE table x', ...(write ? {path: 'migrations/0001_up.sql'} : {})})),
   commit: jest.fn().mockResolvedValue({}), createBranch: jest.fn().mockResolvedValue({}), switchBranch: jest.fn().mockResolvedValue({}), tag: jest.fn().mockResolvedValue({}),
   diff: jest.fn().mockResolvedValue({files: [{state: 'changed', path: 'structure/public/table/orders.sql'}], text: '+total int', truncated: false}), ...over});
 function choose(label, option) {
@@ -23,6 +24,23 @@ function choose(label, option) {
   fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: option}));
 }
 const connections = [{id: 'c1', serverId: 1, label: 'Shop', engine: 'PostgreSQL 18'}];
+
+describe('SourceControlPanel migration', () => {
+  it('previews the script, then writes and commits it under a name', async () => {
+    const c = fake();
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Preview the migration'}));
+    expect(await screen.findByLabelText('Script')).toHaveTextContent('Step 1');
+    expect(screen.getByText(/2 to create, 1 to review, 1 to drop \(1 destructive\)/)).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Write and commit the migration'})).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Migration name'), {target: {value: 'up'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Write and commit the migration'}));
+    expect(await screen.findByText(/Written: migrations\/0001_up.sql/)).toBeInTheDocument();
+    expect(c.migration).toHaveBeenLastCalledWith('shop', {sid: 1, database_target_id: null}, 'up', true, true);
+  });
+});
 
 describe('SourceControlPanel remote', () => {
   const conflict = {path: 'structure/public/table/orders.sql', in_structure: true, mine: 'CREATE TABLE a (qty int);', theirs: 'CREATE TABLE a (total int);'};

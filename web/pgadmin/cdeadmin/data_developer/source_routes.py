@@ -109,7 +109,7 @@ def init_app(app) -> None:
     @api.route(base + '/status', methods=['POST'])
     @pga_login_required
     def status():
-        return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo), 'remote': sc.get_remote(repo), 'merging': sc.merge_in_progress(repo),
+        return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo), 'migrations': sc.migrations(repo), 'remote': sc.get_remote(repo), 'merging': sc.merge_in_progress(repo),
                                                          'conflicts': sc.conflicts(repo) if sc.merge_in_progress(repo) else [], 'can_remote': holds(REMOTE)})
 
     @api.route(base + '/export', methods=['POST'])
@@ -175,6 +175,33 @@ def init_app(app) -> None:
     @pga_login_required
     def abort_merge():
         return serve(lambda repo, _d: sc.abort_merge(repo), remote=True)
+
+    @api.route(base + '/migration', methods=['POST'])
+    @pga_login_required
+    def migration():
+        """Preview (``write`` false) or write the next numbered migration: the steps that would bring a connected database to the repository's structure files (DD-GIT-03).
+        Nothing is run against the database; the script is for a person to read and run."""
+        def work(repo, data):
+            engine, value, warnings = capture_snapshot(app, uid(), data.get('side') or {})
+            built = sc.layout(engine, value)
+            files = sc.read_files(repo, data.get('at') or None)
+            if not files:
+                raise sc.SourceControlRefused('The repository has no structure files. Write them first.')
+            made = sc.plan(engine, files, built)
+            answer = {**made, 'engine': engine, 'warnings': warnings}
+            if data.get('write') is True:
+                if not made['steps']:
+                    raise sc.SourceControlRefused('The database already matches the files; there is nothing to migrate.')
+                if not holds(WRITE):
+                    raise sc.SourceControlRefused('You do not have the permission this needs (%s).' % WRITE)
+                text = sc.script(engine, str(data.get('name') or ''), made)
+                answer['path'] = sc.write_migration(repo, str(data.get('name') or ''), text)
+                if data.get('commit') is True:
+                    answer['commit'] = sc.commit(repo, 'Migration %s' % answer['path'].split('/')[-1], str(getattr(current_user, 'username', '') or ''), sc.MIGRATIONS)
+            else:
+                answer['script'] = sc.script(engine, str(data.get('name') or 'preview'), made)
+            return answer
+        return serve(work)
 
     @api.route(base + '/commit', methods=['POST'])
     @pga_login_required

@@ -42,6 +42,8 @@ export default function SourceControlPanel({client, connections = []}) {
   const [editing, setEditing] = useState(null);
   const [editText, setEditText] = useState('');
   const [pulled, setPulled] = useState(null);
+  const [migName, setMigName] = useState('');
+  const [made, setMade] = useState(null);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function SourceControlPanel({client, connections = []}) {
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(reason(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(reason(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -150,6 +152,19 @@ export default function SourceControlPanel({client, connections = []}) {
                 <Button disabled={!state.remote || state.merging} onClick={() => run(async () => { const r = await client.pull(repo); setPulled(r); setNotice(r.state === 'conflict' ? null : `${gettext('Pull')}: ${r.state}`); })}>{gettext('Pull')}</Button>
                 <Button disabled={!state.remote || state.merging} onClick={() => run(async () => { const r = await client.push(repo); setNotice(`${gettext('Push')}: ${r.state}`); })}>{gettext('Push')}</Button></> : <span>{gettext('Push and pull need the permission to use a remote.')}</span>}
             </Box>) : null}
+          <section aria-label={gettext('Migration')}>
+            <h4 style={{margin: '4px 0'}}>{gettext('Migration')}</h4>
+            <p style={{margin: 0}}>{gettext('A numbered script that would bring the connected database to the files. Robin writes it for you to read and run; it never runs it. A changed definition is shown as a comment for you to decide.')}</p>
+            <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+              <TextField label={gettext('Migration name')} value={migName} onChange={(e) => setMigName(e.target.value)} />
+              <Button disabled={!chosen} onClick={() => run(async () => setMade(await client.migration(repo, sideOf(chosen), migName.trim() || 'preview', false, false)))}>{gettext('Preview the migration')}</Button>
+              {write ? <Button intent="primary" disabled={!chosen || !migName.trim()} onClick={() => run(async () => setMade(await client.migration(repo, sideOf(chosen), migName.trim(), true, true)))}>{gettext('Write and commit the migration')}</Button> : null}
+            </Box>
+            {made ? (
+              <div role="status">{made.path ? `${gettext('Written')}: ${made.path}. ` : ''}{made.creates} {gettext('to create')}, {made.review} {gettext('to review')}, {made.drops} {gettext('to drop')} ({made.destructive} {gettext('destructive')}).
+                {made.steps.length === 0 ? <div>{gettext('The database already matches the files.')}</div> : <pre aria-label={gettext('Script')} style={{maxHeight: 300, overflow: 'auto'}}>{made.script}</pre>}</div>) : null}
+            {state.migrations && state.migrations.length ? <div>{gettext('Migrations in this repository')}: {state.migrations.join(', ')}</div> : null}
+          </section>
           {state.tags && state.tags.length ? <div>{gettext('Tags')}: {state.tags.join(', ')}</div> : null}
           {diff ? (
             <section aria-label={gettext('Changes')}>

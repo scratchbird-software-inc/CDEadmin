@@ -30,6 +30,7 @@ from pathlib import Path
 
 FOLDER = 'structure'
 MANIFEST = FOLDER + '/.robin/structure.json'
+MIGRATIONS = 'migrations'
 ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'diff', 'branch', 'switch', 'tag', 'cat-file', 'show', 'ls-files', 'merge'})
 _REF = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$')
 _COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
@@ -74,7 +75,7 @@ def layout(engine: str, value: dict) -> dict:
         text = ddl.strip().rstrip(';') + ';\n'
         if native.get('ddl_written'):
             text = '-- Written from the catalog\'s column facts; storage options and ownership may be missing.\n' + text
-        files.append({'path': rel, 'content': text, 'kind': kind, 'name': name, 'sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()})
+        files.append({'path': rel, 'parts': parts, 'content': text, 'kind': kind, 'name': name, 'sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()})
     manifest = {'format': 'cdeadmin.structure-files.v1', 'engine': engine, 'revision': value.get('revision', ''),
                 'files': [{k: f[k] for k in ('path', 'kind', 'name', 'sha256')} for f in files], 'not_written': skipped}
     return {'files': files, 'skipped': skipped, 'manifest': manifest}
@@ -162,16 +163,18 @@ def status(repo: Path) -> dict:
     return {'branch': current_branch(repo), 'head': head, 'changes': changes[:2000], 'changes_total': len(changes)}
 
 
-def commit(repo: Path, message: str, author: str) -> dict:
-    """Commit what is in the ``structure`` folder (added, changed and removed files alike)."""
-    git(repo, 'add', '-A', '--', FOLDER)
-    if not git(repo, 'status', '--porcelain', '--', FOLDER).stdout.strip():
+def commit(repo: Path, message: str, author: str, folder: str = FOLDER) -> dict:
+    """Commit what is in the ``structure`` folder (added, changed and removed files alike), or in ``migrations``."""
+    if folder not in (FOLDER, MIGRATIONS):
+        raise SourceControlRefused('That folder is not one Robin commits.')
+    git(repo, 'add', '-A', '--', folder)
+    if not git(repo, 'status', '--porcelain', '--', folder).stdout.strip():
         return {'state': 'unchanged', 'commit': git(repo, 'rev-parse', '--verify', '-q', 'HEAD', check=False).stdout.strip() or None}
     subject = re.sub(r'[\r\n]+', ' ', str(message or '')).strip()[:200]
     if not subject:
         raise SourceControlRefused('Give the change a message.')
     name = re.sub(r'[<>\r\n]', '', str(author or ''))[:80] or 'ScratchRobin'
-    git(repo, 'commit', '--no-verify', '-m', subject, '--', FOLDER, config={'user.name': name, 'user.email': 'scratchrobin@localhost'})
+    git(repo, 'commit', '--no-verify', '-m', subject, '--', folder, config={'user.name': name, 'user.email': 'scratchrobin@localhost'})
     return {'state': 'committed', 'commit': git(repo, 'rev-parse', 'HEAD').stdout.strip()}
 
 
@@ -274,12 +277,14 @@ def read_files(repo: Path, commit_id: str | None = None) -> dict:
     found = {}
     if commit_id:
         listing = git(repo, 'ls-files', '-z', '--with-tree=%s' % _commit(commit_id), '--', FOLDER, check=False).stdout
-        for name in [n for n in listing.split('\x00') if n.endswith('.sql')][:20000]:
+        for name in [n for n in listing.split('\x00') if n.endswith('.sql') or n == MANIFEST][:20000]:
             found[name] = file_at(repo, name, commit_id)
         return found
     root = (Path(repo).resolve() / FOLDER)
     for path in sorted(root.rglob('*.sql')) if root.is_dir() else []:
         found[path.relative_to(Path(repo).resolve()).as_posix()] = path.read_text(encoding='utf-8', errors='replace')
+    if (Path(repo) / MANIFEST).is_file():
+        found[MANIFEST] = (Path(repo) / MANIFEST).read_text(encoding='utf-8', errors='replace')
     return found
 
 
@@ -290,6 +295,7 @@ def compare(files: dict, built: dict, limit: int = 500) -> dict:
     semicolon. ``only_in_files`` are files the database no longer has (dropped or renamed there); ``only_in_database`` are objects with no file. An object the capture
     could not write (``not_written``) is not a difference: it is listed, because Robin cannot say.
     """
+    files = {p: t for p, t in files.items() if p.endswith('.sql')}
     live = {f['path']: f for f in built['files']}
     only_files = sorted(p for p in files if p not in live)
     only_db = sorted(p for p in live if p not in files)
@@ -507,3 +513,106 @@ def push(repo: Path, credential) -> dict:
         return git_store.push(repo, remote, branch, credential=credential)
     except BIJobError as error:
         raise _net_error(error) from None
+
+
+# ---- migrations from the files (DD-GIT-03) ---------------------------------------------------------------------------------------
+#
+# A migration is a numbered SQL script, ``migrations/NNNN_<name>.sql``, made from the difference between the structure files and a database. It is a script to *read and
+# run by a person*: nothing here runs it. Creates come first in dependency order, then what needs a person's judgement, then drops last, flagged destructive.
+
+RANK = ['schema', 'extension', 'sequence', 'type', 'domain', 'table', 'function', 'procedure', 'view', 'materialized-view', 'index', 'trigger', 'constraint']
+_NAME = re.compile(r'[^a-z0-9]+')
+
+
+def _rank(kind: str) -> int:
+    return RANK.index(kind) if kind in RANK else len(RANK)
+
+
+def _kinds(files: dict) -> dict:
+    """``{path: (kind, name)}`` from the files' manifest, falling back to the folder a file is in."""
+    out = {}
+    try:
+        for item in json.loads(files.get(MANIFEST) or '{}').get('files') or []:
+            out[item['path']] = (item.get('kind') or '', item.get('name') or '')
+    except (ValueError, KeyError, TypeError):
+        pass
+    return out
+
+
+def plan(engine: str, files: dict, built: dict) -> dict:
+    """Statements that would bring the database to the files: ``{'steps': [...], 'destructive': n, 'review': n, 'creates': n, 'drops': n}``.
+
+    A step is ``{action, kind, name, statement, destructive, note}``. ``create``: an object in the files the database lacks (the file is its statement). ``drop``: an
+    object the database has that the files do not (written by Schema Comparison's own renderer). ``review``: a definition that differs; Robin does not write ALTER statements
+    for a changed definition, so the step is a comment with the two definitions' difference, never a guess.
+    """
+    from .schema_compare import SchemaCompareRefused, render
+    live = {f['path']: f for f in built['files']}
+    known = _kinds(files)
+    sql = {p: t for p, t in files.items() if p.endswith('.sql')}
+    steps = []
+    for path in sorted(p for p in sql if p not in live):
+        parts = path.split('/')
+        kind, name = known.get(path) or (parts[2] if len(parts) > 3 else '', parts[-1][:-4])
+        steps.append({'action': 'create', 'kind': kind, 'name': name, 'path': path, 'statement': sql[path].strip(), 'destructive': False, 'note': ''})
+    for path in sorted(p for p in sql if p in live and sql[p].strip() != live[p]['content'].strip()):
+        if _squash(sql[path]) == _squash(live[path]['content']):
+            continue                                               # formatting only: not a change
+        item = live[path]
+        note = 'Robin does not write ALTER statements for a changed definition. Decide how to change %s %s; the difference between the database (-) and the files (+):' % (item['kind'], item['name'])
+        difference = object_diff(live[path]['content'], sql[path], path)
+        steps.append({'action': 'review', 'kind': item['kind'], 'name': item['name'], 'path': path, 'destructive': False, 'note': note,
+                      'statement': '\n'.join('-- ' + line for line in [note, *difference.splitlines()[:200]])})
+    for path in sorted(p for p in live if p not in sql):
+        item = live[path]
+        try:
+            written = render(engine, {'action': 'drop', 'kind': item['kind'], 'qualifiedName': item['name']}, {'native': {'path': item.get('parts') or item['name'].split('.')}})
+            statement, executable = written['nativeStatement'], written['executable']
+        except SchemaCompareRefused as error:
+            statement, executable = '-- Robin cannot write a drop for %s %s: %s' % (item['kind'], item['name'], error), False
+        steps.append({'action': 'drop', 'kind': item['kind'], 'name': item['name'], 'path': path, 'statement': statement, 'destructive': executable,
+                      'note': 'Removes the object and the data it holds; it cannot be recreated from the schema.' if executable else ''})
+    order = {'create': 0, 'review': 1, 'drop': 2}
+    steps.sort(key=lambda s: (order[s['action']], _rank(s['kind']) if s['action'] != 'drop' else -_rank(s['kind']), s['name']))
+    count = lambda a: sum(1 for s in steps if s['action'] == a)  # noqa: E731
+    return {'steps': steps, 'creates': count('create'), 'drops': count('drop'), 'review': count('review'), 'destructive': sum(1 for s in steps if s['destructive']),
+            'not_written': len(built['skipped'])}
+
+
+def script(engine: str, name: str, made: dict) -> str:
+    """The text of the numbered script: a header that says what it is, then the steps in order, each marked."""
+    lines = ['-- Migration: %s' % re.sub(r'[\r\n]+', ' ', name)[:200], '-- Engine: %s' % engine,
+             '-- Made by ScratchRobin from the difference between the structure files and a database. Read it before you run it: Robin does not run it.',
+             '-- %d to create, %d to review, %d to drop (%d destructive). %d objects could not be compared and are not in this script.' % (
+                 made['creates'], made['review'], made['drops'], made['destructive'], made['not_written']), '']
+    for number, step in enumerate(made['steps'], 1):
+        lines.append('-- Step %d: %s %s %s%s' % (number, step['action'].upper(), step['kind'], step['name'], '  [DESTRUCTIVE]' if step['destructive'] else ''))
+        if step['note'] and step['action'] != 'review':
+            lines.append('-- ' + step['note'])
+        lines += [step['statement'].rstrip(), '']
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+def next_number(repo: Path) -> int:
+    folder = Path(repo) / MIGRATIONS
+    taken = [int(m.group(1)) for p in folder.glob('*.sql') for m in [re.match(r'^(\d{4,})_', p.name)] if m] if folder.is_dir() else []
+    return max(taken, default=0) + 1
+
+
+def write_migration(repo: Path, name: str, text: str) -> str:
+    """Write the next numbered script and return its path. An existing script is never overwritten or changed."""
+    label = _NAME.sub('-', str(name or '').lower()).strip('-')[:60]
+    if not label:
+        raise SourceControlRefused('Give the migration a name.')
+    folder = Path(repo).resolve() / MIGRATIONS
+    folder.mkdir(exist_ok=True)
+    rel = '%s/%04d_%s.sql' % (MIGRATIONS, next_number(repo), label)
+    target = Path(repo).resolve() / rel
+    with open(target, 'x', encoding='utf-8', newline='\n') as handle:
+        handle.write(text)
+    return rel
+
+
+def migrations(repo: Path) -> list:
+    folder = Path(repo) / MIGRATIONS
+    return sorted(p.name for p in folder.glob('*.sql')) if folder.is_dir() else []

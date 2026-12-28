@@ -45,6 +45,8 @@ export class SourceControlClient {
 
   diff(repository, base, target) { return this._post('diff', {repository, base, target}); }
 
+  migration(repository, side, name, write, commit) { return this._post('migration', {repository, side, name, write: write || undefined, commit: commit || undefined}); }
+
   setRemote(repository, url) { return this._post('remote', {repository, url}); }
 
   pull(repository) { return this._post('pull', {repository}); }
