@@ -55,6 +55,14 @@ export class SourceControlClient {
 
   planFiles(repository, body) { return this._post('plan_files', {repository, ...body}); }
 
+  seedExport(repository, body) { return this._post('seed/export', {repository, ...body}); }
+
+  seedList(repository, state) { return this._post('seed/list', {repository, state: state || undefined}); }
+
+  seedPlan(repository, body) { return this._post('seed/plan', {repository, ...body}); }
+
+  seedApply(repository, body) { return this._post('seed/apply', {repository, ...body}); }
+
   deploy(repository, body) { return this._post('deploy', {repository, ...body}); }
 
   deploys(repository, id) { return this._post('deploys', {repository, id}); }

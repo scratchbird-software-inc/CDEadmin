@@ -18,11 +18,14 @@ import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
+import SeedDataBlock from './SeedDataBlock';
+import {MoveDataClient} from './moveDataClient';
 
 const SUPPORTED = /postgres|sqlite|duckdb|mysql|mariadb|firebird/i;
 const why = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
 
-export default function SourceControlPanel({client, connections = []}) {
+export default function SourceControlPanel({client, connections = [], moveClient}) {
+  const mover = useMemo(() => moveClient || new MoveDataClient(), [moveClient]);
   const usable = useMemo(() => connections.filter((c) => SUPPORTED.test(String(c.engine || ''))), [connections]);
   const [repos, setRepos] = useState(null);
   const [repo, setRepo] = useState('');
@@ -255,6 +258,7 @@ export default function SourceControlPanel({client, connections = []}) {
               <ul>{diff.files.map((f) => <li key={f.path}>{`${f.state}: ${f.path}`}</li>)}</ul>
               {diff.files.length === 0 ? <div>{gettext('Nothing differs.')}</div> : <pre style={{maxHeight: 300, overflow: 'auto'}}>{diff.text}{diff.truncated ? `\n${gettext('(shortened)')}` : ''}</pre>}
             </section>) : null}
+          <SeedDataBlock client={client} repository={repo} connections={usable} canWrite={Boolean(write)} canApply={Boolean(state?.seed_apply_allowed)} tables={(side) => mover.tables(side)} />
           <section aria-label={gettext('History')}>
             <h4 style={{margin: '4px 0'}}>{gettext('History')}</h4>
             <div aria-label={gettext('Compare two states')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
@@ -302,4 +306,4 @@ export default function SourceControlPanel({client, connections = []}) {
     </Box>
   );
 }
-SourceControlPanel.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array};
+SourceControlPanel.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array, moveClient: PropTypes.object};

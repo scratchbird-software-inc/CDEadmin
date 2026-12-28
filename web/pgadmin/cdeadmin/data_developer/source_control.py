@@ -165,7 +165,7 @@ def status(repo: Path) -> dict:
 
 def commit(repo: Path, message: str, author: str, folder: str = FOLDER) -> dict:
     """Commit what is in the ``structure`` folder (added, changed and removed files alike), or in ``migrations``."""
-    if folder not in (FOLDER, MIGRATIONS):
+    if folder not in (FOLDER, MIGRATIONS, 'seed'):
         raise SourceControlRefused('That folder is not one Robin commits.')
     git(repo, 'add', '-A', '--', folder)
     if not git(repo, 'status', '--porcelain', '--', folder).stdout.strip():

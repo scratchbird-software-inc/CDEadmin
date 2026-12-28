@@ -159,7 +159,7 @@ def init_app(app) -> None:
     @pga_login_required
     def status():
         return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo), 'migrations': sc.migrations(repo), 'remote': sc.get_remote(repo), 'merging': sc.merge_in_progress(repo),
-                                                         'conflicts': sc.conflicts(repo) if sc.merge_in_progress(repo) else [], 'can_remote': holds(REMOTE), 'deploy_allowed': holds(DEPLOY)})
+                                                         'conflicts': sc.conflicts(repo) if sc.merge_in_progress(repo) else [], 'can_remote': holds(REMOTE), 'deploy_allowed': holds(DEPLOY), 'seed_apply_allowed': holds('dd.move.write')})
 
     @api.route(base + '/export', methods=['POST'])
     @pga_login_required
@@ -412,6 +412,9 @@ def init_app(app) -> None:
     def deploys():
         from . import deploy as dp
         return serve(lambda repo, d: {'items': dp.receipts(repo)} if not d.get('id') else dp.read_receipt(repo, d['id']))
+
+    from . import seed_routes
+    seed_routes.add(api, base, serve, app, uid, holds, fail, lambda: str(getattr(current_user, 'username', '') or ''))
 
     @api.route(base + '/commit', methods=['POST'])
     @pga_login_required

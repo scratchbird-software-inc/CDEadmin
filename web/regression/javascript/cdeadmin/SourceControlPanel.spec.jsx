@@ -9,7 +9,7 @@ const Panel = withTheme(SourceControlPanel);
 const state = (over = {}) => ({deploy_allowed: true, branch: 'main', head: 'abcdef123456', changes: [], changes_total: 0, branches: ['main', 'old'], current: 'main', tags: ['v1'], ...over});
 const fake = (over = {}) => ({
   repositories: jest.fn().mockResolvedValue({repositories: ['shop'], can_write: true}), create: jest.fn().mockResolvedValue({repository: 'new'}),
-  status: jest.fn().mockResolvedValue(state()), history: jest.fn().mockResolvedValue({items: [{commit: '1234567890ab', subject: 'First capture', author: 'ann', at: '2026-12-27', refs: 'HEAD -> main'}]}),
+  status: jest.fn().mockResolvedValue(state()), seedList: jest.fn().mockResolvedValue({items: []}), history: jest.fn().mockResolvedValue({items: [{commit: '1234567890ab', subject: 'First capture', author: 'ann', at: '2026-12-27', refs: 'HEAD -> main'}]}),
   exportStructure: jest.fn().mockResolvedValue({files: 4, not_written_total: 1, not_written: [{kind: 'function', name: 'public.f', reason: 'The catalog capture holds no definition for it.'}], warnings: ['careful']}),
   compare: jest.fn().mockImplementation((r, side, commit, path) => Promise.resolve({drifted: true, same: 3, changed: [{path: 'structure/public/table/orders.sql', kind: 'table', name: 'public.orders', formatting_only: false}],
     only_in_files: [{path: 'structure/public/view/Orders.sql'}], only_in_database: [{path: 'structure/public/sequence/seq.sql', kind: 'sequence', name: 'public.seq'}], not_written_total: 2, not_written: [],
