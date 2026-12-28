@@ -32,5 +32,17 @@ export class MoveDataClient {
 
   transferRun(request) { return this._post('transfer/run', request); }
 
+  resumableStart(request) { return this._post('resumable/start', request); }
+
+  resumableStep(id, budget) { return this._post('resumable/step', {id, budget}); }
+
+  resumableJobs() { return this._post('resumable/jobs', {}); }
+
+  resumableJob(id) { return this._post('resumable/jobs', {id}); }
+
+  resumableSettle(id, table, decision) { return this._post('resumable/settle', {id, table, decision}); }
+
+  resumableAbandon(id) { return this._post('resumable/abandon', {id}); }
+
   exportTables(request) { return this._post('export', request); }
 }

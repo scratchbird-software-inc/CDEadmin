@@ -351,4 +351,7 @@ def init_app(app) -> None:
                 'unknown': 'The outcome is unknown. Robin has not retried and will not, and has dropped nothing. Look at the target database before doing anything else.'}[ran['outcome']]
         return jsonify(success=1, data={**ran, 'note': note, 'lossy': view['lossy'], 'not_carried': view['not_carried']})
 
+    from . import resume_routes
+    resume_routes.add(api, base, lambda *a, **k: open_transfer(*a, **k), app, holds, fail, jsonify, request, current_user, transfer_view)
+
     app.register_blueprint(api)

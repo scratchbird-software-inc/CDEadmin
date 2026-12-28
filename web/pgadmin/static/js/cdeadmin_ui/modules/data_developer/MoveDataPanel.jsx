@@ -17,6 +17,7 @@ import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
+import ResumableTransfer from './ResumableTransfer';
 
 const SUPPORTED = /postgres|sqlite|duckdb|mysql|mariadb|firebird/i;
 const FORMATS = {csv: 'csv', tsv: 'tsv', tab: 'tsv', json: 'json', xlsx: 'xlsx', ods: 'ods'};
@@ -259,6 +260,7 @@ function TransferPane({client, connections = []}) {
             <Button intent="danger" disabled={busy || !typed || !view.can_run || !view.can_transfer} onClick={() => run(async () => setResult(await client.transferRun(request({label, typed}))))}>{gettext('Transfer')}</Button>
           </Box>
           {!view.can_transfer ? <div>{gettext('Transferring needs the permission to transfer tables.')}</div> : null}
+          <ResumableTransfer client={client} tables={view.tables} request={request} label={label} typed={typed} canTransfer={Boolean(view.can_transfer)} />
           {view.rows > view.limit ? <div>{`${gettext('A transfer is limited to')} ${view.limit} ${gettext('rows.')}`}</div> : null}
         </section>) : null}
       {result ? (
