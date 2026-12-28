@@ -1084,6 +1084,7 @@ class ShellAuthorityStore:
             {'id': 'attachment.attach', 'category': 'Attachments', 'label': 'Attach Files and Links'},
             {'id': 'attachment.remove', 'category': 'Attachments', 'label': 'Remove Attachments'},
             {'id': 'attachment.sensitive.view', 'category': 'Attachments', 'label': 'See Sensitive Attachments'},
+            {'id': 'dd.cdc.run', 'category': 'Data Developer', 'label': 'Run Change Capture'},
             {'id': 'dd.etl.run', 'category': 'Data Developer', 'label': 'Run Pipelines'},
             {'id': 'dd.move.transfer', 'category': 'Data Developer', 'label': 'Transfer Tables Between Databases'},
             {'id': 'dd.move.export', 'category': 'Data Developer', 'label': 'Export Tables to Files'},

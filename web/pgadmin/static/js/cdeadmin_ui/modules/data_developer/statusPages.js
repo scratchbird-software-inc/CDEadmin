@@ -77,12 +77,12 @@ export const STATUS_PAGES = Object.freeze([
   },
   {
     id: 'capture', label: 'Change capture', summary: 'Capture changes from each engine with its own method and limits, a stated delivery guarantee and a saved position.', member: 'cdc', connected: true,
-    waits: ['A capture runner and sinks'],
+    waits: ['A log-based capture method', 'Running on a schedule'],
     rows: [
-      ['DD-CDC', 'PostgreSQL logical decoding; MySQL and MariaDB binary log', 'partly', 'CDC Designer reads whether the server keeps a change log, whether the account may read it and the current position. Provisioning and streaming are not built there.'],
-      ['DD-CDC', 'SQLite session changesets', 'partly', 'Back-end modules exist; not connected.'],
-      ['DD-CDC', 'Firebird (triggers or log) and DuckDB (polling)', 'not_built', 'No capture code was found; the limits table states each method.'],
-      ['DD-D24', 'Sinks, and a schema change that stops the flow and asks (Add, Ignore, Stop)', 'not_built', ''],
+      ['DD-CDC', 'PostgreSQL logical decoding; MySQL and MariaDB binary log', 'partly', 'CDC Designer reads whether the server keeps a change log, whether the account may read it and the current position. Reading that log is not built; the capture on this page compares snapshots instead (next rows).'],
+      ['DD-CDC', 'Capture of a table through a key on any of the six engines, a saved position, events to inspect, export and replay', 'partly', 'Change capture (27 December 2026) compares the table with the snapshot of the last pass and keeps inserts, updates (before and after) and deletes as events. It sees what changed between two passes, not every change made, needs nothing set up on the server, and is limited to 100,000 rows. It is the method the limits table states for DuckDB, used here for every engine; the log-based methods are not built.'],
+      ['DD-CDC', 'SQLite session changesets; Firebird triggers or log', 'not_built', 'Not built; snapshot comparison covers these engines in the meantime.'],
+      ['DD-D24', 'Sinks, and a schema change that stops the flow and asks (Add, Ignore, Stop)', 'partly', 'A sink is a table of a connected database, applied by key in one transaction; at-least-once, with an unknown delivery kept as unknown until a person settles it. A change to the columns stops the flow (the default) and offers Add or Ignore. Files are produced by export, not as a live sink, and a flow cannot yet feed a pipeline.'],
     ],
   },
   {

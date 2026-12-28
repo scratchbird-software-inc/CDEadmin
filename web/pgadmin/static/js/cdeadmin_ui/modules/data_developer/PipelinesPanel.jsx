@@ -119,7 +119,7 @@ function Step({step, index, onChange, onRemove, usable, tablesOf}) {
 }
 Step.propTypes = {step: PropTypes.object, index: PropTypes.number, onChange: PropTypes.func, onRemove: PropTypes.func, usable: PropTypes.array, tablesOf: PropTypes.func};
 
-function TablePick({title, usable, value, tablesOf, onChange}) {
+export function TablePick({title, usable, value, tablesOf, onChange}) {
   const [tables, setTables] = useState(null);
   return (
     <Box role="group" aria-label={title} sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
