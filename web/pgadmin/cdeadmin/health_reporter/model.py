@@ -102,6 +102,9 @@ class Check:
     notify_delay: float = 0.0          # seconds a problem must last before the first notice
     notify_period: str = ''
     notify_on: bool = True
+    handler: str = ''                  # event_handler command name (HR-NAG-CTL-04); runs only when command execution is on (HR-D9)
+    handler_args: list = field(default_factory=list)
+    handler_on: bool = True
 
 
 @dataclass
@@ -234,6 +237,7 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
     def check(kind, obj, host, description, extra):
         attrs = obj.attrs
         name, args = split_command_call(attrs.get('check_command', ''))
+        handler, handler_args = split_command_call(attrs.get('event_handler', ''))
         attempts = _number(attrs, ('max_check_attempts',), 0)
         if attempts < 1:
             warn('no-max-attempts', 'The %s "%s" has no max_check_attempts; 3 is used.' % (kind, obj.name), obj)
@@ -250,7 +254,8 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
             low or 20.0, high or 30.0, _custom(attrs), where(obj), timeout=timeout, contacts=contacts_of(attrs),
             notify_options=_letters(attrs.get('notification_options')), notify_interval=_number(attrs, ('notification_interval',), 30) * unit,
             notify_delay=_number(attrs, ('first_notification_delay',), 0) * unit, notify_period=attrs.get('notification_period', ''),
-            notify_on=_number(attrs, ('notifications_enabled',), 1) != 0, **extra)
+            notify_on=_number(attrs, ('notifications_enabled',), 1) != 0, handler=handler, handler_args=handler_args,
+            handler_on=_number(attrs, ('event_handler_enabled',), 1) != 0, **extra)
 
     hosts = {obj.name: obj for obj in resolved.of_type('host') if obj.name}
     for name, obj in hosts.items():

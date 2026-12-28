@@ -31,6 +31,7 @@ const tree = () => ({levels: ['Site', 'Rack'], can_edit: true,
   unplaced: {hosts: [{key: 'host:gw', host: 'gw', state: 'UP', problem: false, unhandled: false, services: 0, service_problems: 0}], rollup: {objects: 1, problems: 0, unknown: 0, stale: 0, unhandled: 0, worst: 'UP', states: {}}}});
 const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer),
   hierarchy: jest.fn().mockResolvedValue(tree()), addPlace: jest.fn().mockResolvedValue({}), changePlace: jest.fn().mockResolvedValue({}), deletePlace: jest.fn().mockResolvedValue({}),
+  submitPassive: jest.fn().mockResolvedValue({}),
   placeHosts: jest.fn().mockResolvedValue({}), setLevels: jest.fn().mockResolvedValue({}),
   availabilityReport: jest.fn().mockResolvedValue({rows: [{key: 'host:db', kind: 'host', host: 'db', description: 'db', seconds: {UP: 600, DOWN: 200}, downtime: 200, undetermined: 0, known: 800, available: 75, period: 1000},
     {key: 'host:app', kind: 'host', host: 'app', description: 'app', seconds: {}, downtime: 0, undetermined: 1000, known: 0, available: null, period: 1000}]}),
@@ -405,5 +406,32 @@ describe('Containment', () => {
     fireEvent.change(screen.getByLabelText(/Level names/), {target: {value: 'Site, Rack, Server'}});
     fireEvent.click(screen.getByRole('button', {name: 'Save levels'}));
     await waitFor(() => expect(c.setLevels).toHaveBeenCalledWith(['Site', 'Rack', 'Server']));
+  });
+});
+
+
+describe('Handle: passive results and flexible downtime', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'problems', key: 'service:db/disk'}); });
+  it('submits a passive result with a state that fits a host', async () => {
+    const c = client();
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Passive result'}));
+    fireEvent.change(screen.getByLabelText('Output'), {target: {value: 'disk gone'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Submit result'}));
+    await waitFor(() => expect(c.submitPassive).toHaveBeenCalledWith('host:gw', 'DOWN', 'disk gone'));
+  });
+  it('schedules flexible downtime with its duration in seconds', async () => {
+    const c = client();
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Downtime'}));
+    fireEvent.click(screen.getByLabelText(/Flexible/));
+    fireEvent.change(screen.getByLabelText(/Lasts/), {target: {value: '30'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Schedule downtime'}));
+    await waitFor(() => expect(c.scheduleDowntime).toHaveBeenCalled());
+    const args = c.scheduleDowntime.mock.calls[0];
+    expect(args[0]).toBe('host:gw');
+    expect(args[5]).toBe(true);
+    expect(args[6]).toBe(1800);
   });
 });

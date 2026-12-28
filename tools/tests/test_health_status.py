@@ -681,9 +681,124 @@ def test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports(tm
     # reports can be scoped to a place (HR-ORG-07)
     rows = client.get('/cdeadmin/health/reports/availability?place=%s' % rack).get_json()['data']['rows']
     assert {r['key'] for r in rows} == {'host:app', 'host:db', 'service:app/http', 'service:db/disk'}
+    for report in ('alerts', 'events'):
+        every = client.get('/cdeadmin/health/reports/%s?kinds=hard,soft,recovery,hard-recovery' % report).get_json()['data']['items']
+        mine = client.get('/cdeadmin/health/reports/%s?place=%s' % (report, rack)).get_json()['data']['items']
+        assert all(i['key'] in {'host:app', 'host:db', 'service:app/http', 'service:db/disk'} for i in mine) and len(mine) <= len(every)
     # removing a place leaves its hosts unplaced
     assert client.delete('/cdeadmin/health/hierarchy/place/%s' % rack).status_code == 200
     assert client.delete('/cdeadmin/health/hierarchy/place/%s' % site).status_code == 200
     assert len(client.get('/cdeadmin/health/hierarchy').get_json()['data']['unplaced']['hosts']) == 3
     flask_security.current_user.has_permission = lambda p: False
     assert post('place', name='x').status_code == 403
+
+
+FLEX_OBJECTS = """
+define command {
+  command_name ping
+  command_line /bin/true
+}
+define command {
+  command_name restart
+  command_line /bin/restart $HOSTNAME$
+}
+define timeperiod {
+  timeperiod_name always
+  monday 00:00-24:00
+}
+define host {
+  host_name gw
+  address 10.0.0.1
+  check_command ping
+  max_check_attempts 2
+  check_interval 5
+  retry_interval 1
+  check_period always
+  event_handler restart
+}
+define service {
+  host_name gw
+  service_description web
+  check_command ping
+  max_check_attempts 2
+  check_interval 5
+  retry_interval 1
+  check_period always
+}
+"""
+
+
+def test_passive_results_flexible_downtime_event_handlers_and_scoped_reports(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter import runner as run_mod
+    from pgadmin.cdeadmin.health_reporter.engine import Engine
+    from pgadmin.cdeadmin.health_reporter.runner import PluginRunner
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    held = {'hr.control.downtime', 'hr.control.switches', 'hr.config.edit'}
+    flask_security.current_user.has_permission = lambda p: p in held
+    store = HealthStore()
+    defs = nagios_parse.parse_objects(FLEX_OBJECTS, 'x.cfg').definitions
+    store.replace_configuration(defs, [], 'test', time.time())
+    config = model.build(nagios_resolve.resolve(defs), {})
+    store.close()
+    assert config.checks['host:gw'].handler == 'restart'
+    base = '/cdeadmin/health/control/'
+    post = lambda path, **body: client.post(base + path, json=body)  # noqa: E731
+    # a passive result needs its own permission and a state that fits the kind of object
+    assert post('passive', key='service:gw/web', state='CRITICAL', output='disk gone').status_code == 403
+    held.add('hr.control.passive')
+    assert post('passive', key='service:gw/web', state='DOWN').status_code == 400
+    assert post('passive', key='host:gw', state='WARNING').status_code == 400
+    assert post('passive', key='service:nope/x', state='OK').status_code == 404
+    assert post('passive', key='service:gw/web', state='2', output='disk gone').status_code == 200
+    # the engine takes it in with nothing run, and drops it when passive checks are switched off for the object
+    store = HealthStore()
+    engine = Engine(config, store, PluginRunner(enabled=False, folders=()), clock=lambda: 10000.0)
+    engine.tick()
+    assert engine.states['service:gw/web'].state == 'CRITICAL' and 'passive' in engine.states['service:gw/web'].output and engine.states['service:gw/web'].state_type == 'SOFT'
+    assert post('switch', key='service:gw/web', name='passive_checks', value=False).status_code == 200
+    assert post('passive', key='service:gw/web', state='OK').status_code == 200
+    engine.tick()
+    assert engine.states['service:gw/web'].state == 'CRITICAL' and store.take_passive() == []
+    # flexible downtime waits, then starts when the problem is there and lasts its duration from then
+    now = time.time()
+    far = post('downtime', key='service:gw/web', start=now - 100, end=now + 7200, flexible=True, duration=30, comment='x')
+    assert far.status_code == 400
+    made = post('downtime', key='service:gw/web', start=now - 100, end=now + 7200, flexible=True, duration=1800, comment='patching')
+    assert made.status_code == 200
+    eng = client.get('/cdeadmin/health/engine').get_json()['data']
+    assert [d['flexible'] for d in eng['downtimes']] == [True] and store.downtimes(now) == []
+    engine.clock = lambda: now
+    engine._flexible(now)
+    started = store.downtimes(now + 1)
+    assert len(started) == 1 and started[0]['key'] == 'service:gw/web' and abs(started[0]['end'] - started[0]['start'] - 1800) < 1 and store.flexible_downtimes() == []
+    # a waiting one can be cancelled; one past its window never starts
+    waiting = post('downtime', key='host:gw', start=now - 10, end=now + 600, flexible=True, duration=120).get_json()['data']['id']
+    assert client.delete(base + 'downtime', json={'id': waiting}).status_code == 200 and store.flexible_downtimes() == []
+    # an event handler runs only with command execution on, on a state change, and is logged
+    ran = []
+
+    class Fake:
+        enabled = True
+
+        def run(self, line, macros, **kw):
+            ran.append((line, macros.get('HOSTNAME')))
+            return run_mod.Outcome('OK', 'restarted')
+    engine.runner = Fake()
+    record = [{'key': 'host:gw', 'state': st.CheckState(state='DOWN', state_type='HARD'), 'events': [st.Event('hard', 'UP to DOWN')], 'now': now}]
+    engine.runner = PluginRunner(enabled=False, folders=())
+    engine._handlers(record, now)
+    assert ran == []
+    engine.runner = Fake()
+    engine._handlers(record, now)
+    assert ran and ran[0][1] == 'gw' and any(e['kind'] == 'handler' and 'restarted' in e['detail'] for e in store.events_between(0, now + 10, None, 'host:gw', 50))
+    engine.switches = {'host:gw': {'event_handlers': False}}
+    ran.clear()
+    engine._handlers(record, now)
+    assert ran == []
+    engine.close()
+    store.close()

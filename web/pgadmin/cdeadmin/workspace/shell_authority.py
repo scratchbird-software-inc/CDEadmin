@@ -1084,6 +1084,7 @@ class ShellAuthorityStore:
             {'id': 'attachment.attach', 'category': 'Attachments', 'label': 'Attach Files and Links'},
             {'id': 'attachment.remove', 'category': 'Attachments', 'label': 'Remove Attachments'},
             {'id': 'attachment.sensitive.view', 'category': 'Attachments', 'label': 'See Sensitive Attachments'},
+            {'id': 'hr.control.passive', 'category': 'Health Reporter', 'label': 'Submit Passive Results'},
             {'id': 'hr.control.acknowledge', 'category': 'Health Reporter', 'label': 'Acknowledge Problems & Comment'},
             {'id': 'hr.control.switches', 'category': 'Health Reporter', 'label': 'Switch Checks, Notices and Flap Detection'},
             {'id': 'hr.control.downtime', 'category': 'Health Reporter', 'label': 'Schedule Downtime'},

@@ -9,13 +9,13 @@
 
 
 // What a person does about a problem (docs/HEALTH_REPORTER.md 5.5): acknowledge it, comment on it, schedule downtime, or ask for a check now. Shown with the detail of the
-// host or service chosen; the host refuses what the person may not do and says why. Downtime here is fixed (a start and an end); flexible downtime and the calendar link are not built.
+// host or service chosen; the host refuses what the person may not do and says why. Downtime here is fixed (a start and an end); flexible downtime waits in its window; the calendar link is not built.
 
 import {useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
-import {Checkbox} from '../../primitives/Choice';
+import {Checkbox, Select} from '../../primitives/Choice';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {healthError} from './healthClient';
@@ -30,6 +30,9 @@ export default function HandlePanel({client, row, action, onDone, onPick}) {
   const [start, setStart] = useState(local(new Date()));
   const [end, setEnd] = useState(local(new Date(Date.now() + 3600000)));
   const [message, setMessage] = useState(null);
+  const [flexible, setFlexible] = useState(false);
+  const [minutes, setMinutes] = useState('60');
+  const [passive, setPassive] = useState(row.kind === 'host' ? 'DOWN' : 'CRITICAL');
   const guard = async (work) => {
     setMessage(null);
     try { await work(); onDone(); } catch (error) { setMessage(healthError(error).message); }
@@ -52,8 +55,16 @@ export default function HandlePanel({client, row, action, onDone, onPick}) {
       <TextField label={gettext('Start')} type="datetime-local" value={start} onChange={(event) => setStart(event.target.value)} />
       <TextField label={gettext('End')} type="datetime-local" value={end} onChange={(event) => setEnd(event.target.value)} />
       {text(gettext('Comment'))}
+      <Checkbox label={gettext('Flexible: starts when a problem begins inside this window')} checked={flexible} onChange={(checked) => setFlexible(Boolean(checked))} />
+      {flexible ? <TextField label={gettext('Lasts (minutes)')} type="number" value={minutes} onChange={(event) => setMinutes(event.target.value)} /> : null}
       {row.kind === 'host' ? <Checkbox label={gettext('Include child hosts')} checked={children} onChange={(checked) => setChildren(Boolean(checked))} /> : null}
-      <Button intent="primary" onClick={() => guard(() => client.scheduleDowntime(row.key, new Date(start).getTime() / 1000, new Date(end).getTime() / 1000, comment, children))}>{gettext('Schedule downtime')}</Button></>);
+      <Button intent="primary" onClick={() => guard(() => client.scheduleDowntime(row.key, new Date(start).getTime() / 1000, new Date(end).getTime() / 1000, comment, children, flexible, Number(minutes) * 60))}>{gettext('Schedule downtime')}</Button></>);
+  } else if (action === 'passive') {
+    const names = row.kind === 'host' ? ['UP', 'DOWN', 'UNREACHABLE'] : ['OK', 'WARNING', 'CRITICAL', 'UNKNOWN'];
+    form = common(gettext('Passive result'), <>
+      <Select label={gettext('State')} value={passive} options={names.map((n) => ({value: n, label: n}))} onChange={(v) => setPassive(v)} />
+      {text(gettext('Output'))}
+      <Button intent="primary" onClick={() => guard(() => client.submitPassive(row.key, passive, comment))}>{gettext('Submit result')}</Button></>);
   }
   return (
     <Box component="section" aria-label={gettext('Handle')} data-testid="health-handle" sx={{paddingTop: 1}}>
@@ -62,6 +73,7 @@ export default function HandlePanel({client, row, action, onDone, onPick}) {
           {row.problem ? <Button onClick={() => onPick('ack')} aria-pressed={action === 'ack'}>{gettext('Acknowledge')}</Button> : null}
           <Button onClick={() => onPick('comment')} aria-pressed={action === 'comment'}>{gettext('Comment')}</Button>
           <Button onClick={() => onPick('downtime')} aria-pressed={action === 'downtime'}>{gettext('Downtime')}</Button>
+          <Button onClick={() => onPick('passive')} aria-pressed={action === 'passive'}>{gettext('Passive result')}</Button>
           <Button onClick={() => guard(() => client.checkNow([row.key]))}>{gettext('Check now')}</Button>
         </Box>
         {form}

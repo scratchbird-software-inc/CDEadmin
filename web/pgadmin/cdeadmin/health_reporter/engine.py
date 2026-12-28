@@ -74,7 +74,7 @@ class Engine:
         mine = self.switches.get(check.key, {}).get(name)
         if mine is not None:
             return mine
-        return {'active_checks': check.active, 'notifications': check.notify_on, 'flap_detection': check.flap_detection}[name]
+        return {'active_checks': check.active, 'notifications': check.notify_on, 'flap_detection': check.flap_detection, 'passive_checks': True, 'event_handlers': check.handler_on}[name]
 
     def _held_by(self, check):
         """The dependency that holds this check back, or None (HR-D19: the object keeps its last state)."""
@@ -98,6 +98,8 @@ class Engine:
         except Exception:  # noqa: BLE001 - keep the last known switches
             pass
         records = self._harvest(done=[future for future in self.running if future.done()], now=now)
+        records.extend(self._passive(now))
+        self._flexible(now)
         for key in self.store.take_check_requests():            # "check now" from the screens (HR-NAG-CTL-04)
             if key in self.next_check:
                 self.next_check[key] = now
@@ -129,7 +131,64 @@ class Engine:
         if records:
             self.store.record(records)
             self._notify(records, now)
+            self._handlers(records, now)
         return sum(1 for record in records if 'result' in record)
+
+    def _passive(self, now):
+        """Results sent in from outside (HR-NAG-CTL-04). Nothing is run: a passive result is taken as the answer, so it works with command execution off. A result for an
+        object whose passive checks are switched off, or that is not in the configuration, is dropped."""
+        from .runner import Outcome
+        try:
+            waiting = self.store.take_passive()
+        except Exception:  # noqa: BLE001 - leave them for the next step
+            return []
+        records = []
+        for key, state_name, output, source, _at in waiting:
+            check = self.config.checks.get(key)
+            if check is None or not self.on(check, 'passive_checks'):
+                continue
+            record = self._apply(check, Outcome(state_name, '%s (passive, from %s)' % (output or state_name, source)), None, now)
+            self.next_check[key] = max(self.next_check.get(key, now), now + check.interval) if not check.active else self.next_check.get(key, now)
+            records.append(record)
+        return records
+
+    def _flexible(self, now):
+        """A flexible downtime waits inside its window and starts when the object is first in a problem, lasting its duration from then (HR-NAG-CTL-01)."""
+        try:
+            waiting = self.store.flexible_downtimes()
+        except Exception:  # noqa: BLE001
+            return
+        for item in waiting:
+            if item['end'] <= now:
+                continue
+            current = self.states.get(item['key'])
+            if item['start'] <= now < item['end'] and current is not None and current.state not in (None, 'UP', 'OK') and current.state != 'PENDING' and current.note != 'checks off':
+                try:
+                    self.store.start_flexible(item['id'], now)
+                except Exception:  # noqa: BLE001
+                    return
+
+    def _handlers(self, records, now):
+        """Run each object's event handler on a state change, soft or hard (HR-NAG-CTL-04). It is a command, so it runs only when command execution is on (HR-D9), only for
+        a defined command, and its result is logged as an event; a handler's failure never stops checking."""
+        if not self.runner.enabled:
+            return
+        for item in records:
+            check = self.config.checks.get(item['key'])
+            kinds = {event.kind for event in item.get('events') or ()}
+            if check is None or not check.handler or not (kinds & {'soft', 'hard', 'recovery', 'soft-recovery'}) or not self.on(check, 'event_handlers'):
+                continue
+            command = self.config.commands.get(check.handler)
+            if command is None:
+                continue
+            try:
+                host = self.config.checks.get('host:%s' % check.host)
+                found = model.macros(check, item['state'], host, self.host_state(check.host), self.resources)
+                outcome = self.runner.run(command, found, timeout=check.timeout, secrets=self._secrets) if isinstance(command, str) else self.runner.run(command[0], found, timeout=check.timeout, secrets=self._secrets)
+                self.store.record([{'key': check.key, 'state': self.states[check.key], 'now': now,
+                                    'events': [states.Event('handler', 'event handler %s: %s' % (check.handler, (outcome.output or outcome.state)[:300]))]}])
+            except Exception:  # noqa: BLE001
+                continue
 
     def _notify(self, records, now):
         """Decide who would be told about these results and log it. Nothing is sent (notify.py)."""

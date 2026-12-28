@@ -43,7 +43,11 @@ export class HealthClient {
 
   deleteComment(id) { return this._data(this.api.delete(`${BASE}/control/comment`, {data: {id}})); }
 
-  scheduleDowntime(key, start, end, comment, children) { return this._data(this.api.post(`${BASE}/control/downtime`, {key, start, end, comment, children})); }
+  scheduleDowntime(key, start, end, comment, children, flexible = false, duration = null) {
+    return this._data(this.api.post(`${BASE}/control/downtime`, {key, start, end, comment, children, ...(flexible ? {flexible: true, duration} : {})}));
+  }
+
+  submitPassive(key, state, output) { return this._data(this.api.post(`${BASE}/control/passive`, {key, state, output})); }
 
   cancelDowntime(id) { return this._data(this.api.delete(`${BASE}/control/downtime`, {data: {id}})); }
 
@@ -63,11 +67,11 @@ export class HealthClient {
 
   engine() { return this._data(this.api.get(`${BASE}/engine`)); }
 
-  availabilityReport(start, end, type) { return this._data(this.api.get(`${BASE}/reports/availability`, {params: {start, end, ...(type ? {type} : {})}})); }
+  availabilityReport(start, end, type, place) { return this._data(this.api.get(`${BASE}/reports/availability`, {params: {start, end, ...(type ? {type} : {}), ...(place ? {place} : {})}})); }
 
-  alertReport(start, end) { return this._data(this.api.get(`${BASE}/reports/alerts`, {params: {start, end}})); }
+  alertReport(start, end, place) { return this._data(this.api.get(`${BASE}/reports/alerts`, {params: {start, end, ...(place ? {place} : {})}})); }
 
-  eventReport(start, end, kinds) { return this._data(this.api.get(`${BASE}/reports/events`, {params: {start, end, ...(kinds ? {kinds} : {})}})); }
+  eventReport(start, end, kinds, place) { return this._data(this.api.get(`${BASE}/reports/events`, {params: {start, end, ...(kinds ? {kinds} : {}), ...(place ? {place} : {})}})); }
 
   hierarchy() { return this._data(this.api.get(`${BASE}/hierarchy`)); }
 

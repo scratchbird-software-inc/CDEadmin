@@ -16,6 +16,7 @@ import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
 import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
+import {Select} from '../../primitives/Choice';
 import {Box} from '../../primitives/Layout';
 import {healthError} from './healthClient';
 import {healthSelection} from './healthSelection';
@@ -34,6 +35,12 @@ export default function ReportsPanel({client}) {
   const [tab, setTab] = useState('availability');
   const [seconds, setSeconds] = useState('86400');
   const [type, setType] = useState('');
+  const [place, setPlace] = useState('');
+  const [places, setPlaces] = useState([]);
+  useEffect(() => {
+    const flat = (nodes, prefix = '') => nodes.flatMap((n) => [{value: n.id, label: prefix + n.name}, ...flat(n.children, `${prefix}${n.name} / `)]);
+    Promise.resolve(client.hierarchy ? client.hierarchy() : null).then((h) => setPlaces(h ? flat(h.places) : [])).catch(() => setPlaces([]));
+  }, [client]);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -41,10 +48,10 @@ export default function ReportsPanel({client}) {
     const end = Math.floor(Date.now() / 1000);
     const start = end - Number(seconds);
     setData(null);
-    const ask = tab === 'availability' ? client.availabilityReport(start, end, type) : tab === 'events' ? client.eventReport(start, end) : client.alertReport(start, end);
+    const ask = tab === 'availability' ? client.availabilityReport(start, end, type, place) : tab === 'events' ? client.eventReport(start, end, null, place) : client.alertReport(start, end, place);
     ask.then((a) => { if (live) { setData({tab, ...a}); setError(null); } }).catch((e) => { if (live) setError(healthError(e).message); });
     return () => { live = false; };
-  }, [client, tab, seconds, type]);
+  }, [client, tab, seconds, type, place]);
   const header = (cols) => <thead><tr>{cols.map((h) => <th key={h} scope="col" style={{textAlign: 'left'}}>{h}</th>)}</tr></thead>;
   const fresh = data && data.tab === tab ? data : null;
   let body = <Box sx={{padding: 2}}>{gettext('Reading…')}</Box>;
@@ -87,6 +94,7 @@ export default function ReportsPanel({client}) {
         {tab === 'availability' ? [['', gettext('Hosts and services')], ['host', gettext('Hosts')], ['service', gettext('Services')]].map(([id, label]) => (
           <Button key={id || 'all'} aria-pressed={type === id} intent={type === id ? 'primary' : 'neutral'} onClick={() => setType(id)}>{label}</Button>)) : null}
       </Box>
+      {places.length ? <Select label={gettext('Place')} value={place} options={[{value: '', label: gettext('Whole estate')}, ...places]} onChange={(v) => setPlace(v)} /> : null}
       {tab === 'availability' ? <p style={{margin: '0 0 8px'}}>{gettext('Worked out from hard state changes. Time before anything is known is undetermined, not up. Scheduled downtime is shown apart and left out of the percentage.')}</p> : null}
       {body}
     </Box>

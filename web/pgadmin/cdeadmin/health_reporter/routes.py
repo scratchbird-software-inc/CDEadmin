@@ -31,6 +31,8 @@ IMPORT = 'hr.config.import'
 EDIT = 'hr.config.edit'
 SWITCHES = 'hr.control.switches'
 ACKNOWLEDGE, DOWNTIME, CHECK_NOW = 'hr.control.acknowledge', 'hr.control.downtime', 'hr.control.check_now'
+PASSIVE = 'hr.control.passive'
+PASSIVE_STATES = ('OK', 'WARNING', 'CRITICAL', 'UNKNOWN', 'UP', 'DOWN', 'UNREACHABLE')
 MAX_FINDINGS = 500
 
 
@@ -225,7 +227,7 @@ def init_app(app) -> None:
     @api.route(base + '/control/downtime', methods=['POST', 'DELETE'])
     @pga_login_required
     def downtime():
-        """Schedule fixed downtime on a host or service, with its child hosts if asked, or cancel one (HR-NAG-CTL-01). Flexible downtime and the calendar link are not built."""
+        """Schedule fixed downtime on a host or service, with its child hosts if asked, or cancel one (HR-NAG-CTL-01). Flexible downtime (``flexible`` and ``duration``) waits in its window and starts when the object is first in a problem. The calendar link is not built."""
         if not allowed(DOWNTIME):
             return refuse(DOWNTIME)
         data = request.get_json(silent=True) or {}
@@ -233,7 +235,10 @@ def init_app(app) -> None:
         def work(store):
             now = time.time()
             if request.method == 'DELETE':
-                if not store.cancel_downtime(str(data.get('id') or ''), who(), now):
+                ident = str(data.get('id') or '')
+                if store.cancel_flexible(ident, who(), now):
+                    return jsonify(success=1, data={})
+                if not store.cancel_downtime(ident, who(), now):
                     return bad('There is no such downtime, or it is already cancelled.', 'not_found', 404)
                 return jsonify(success=1, data={})
             check, _state = known(store, str(data.get('key') or ''))
@@ -247,10 +252,42 @@ def init_app(app) -> None:
                 return bad('The end must be after the start, and in the future.')
             if end - start > 366 * 86400:
                 return bad('Downtime is limited to one year.')
-            return jsonify(success=1, data={'id': store.add_downtime(check.key, start, end, who(), str(data.get('comment') or ''), data.get('children') is True and check.kind == 'host', now)})
+            children = data.get('children') is True and check.kind == 'host'
+            if data.get('flexible') is True:
+                try:
+                    duration = float(data.get('duration'))
+                except (TypeError, ValueError):
+                    return bad('Give how long the downtime lasts once the problem starts.')
+                if duration < 60 or duration > end - start or duration > 366 * 86400:
+                    return bad('The duration must be at least a minute and no longer than the window.')
+                return jsonify(success=1, data={'id': store.add_flexible_downtime(check.key, start, end, duration, who(), str(data.get('comment') or ''), children, now)})
+            return jsonify(success=1, data={'id': store.add_downtime(check.key, start, end, who(), str(data.get('comment') or ''), children, now)})
         return with_store(work)
 
-    SWITCH_NAMES = ('active_checks', 'notifications', 'flap_detection')
+    @api.route(base + '/control/passive', methods=['POST'])
+    @pga_login_required
+    def passive():
+        """Submit a result for a host or service (HR-NAG-CTL-04): taken in at the next step as if it were the answer to a check; nothing is run. The object's passive switch must be on."""
+        if not allowed(PASSIVE):
+            return refuse(PASSIVE)
+        data = request.get_json(silent=True) or {}
+        name = str(data.get('state') or '').upper()
+        numbers = {'0': 'OK', '1': 'WARNING', '2': 'CRITICAL', '3': 'UNKNOWN'}
+
+        def work(store):
+            check, _state = known(store, str(data.get('key') or ''))
+            if check is None:
+                return bad('There is no host or service %s.' % data.get('key'), 'not_found', 404)
+            result = numbers.get(name, name)
+            allowed_here = ('UP', 'DOWN', 'UNREACHABLE') if check.kind == 'host' else ('OK', 'WARNING', 'CRITICAL', 'UNKNOWN')
+            if result == 'OK' and check.kind == 'host':
+                result = 'UP'
+            if result not in allowed_here:
+                return bad('A %s result is one of %s.' % (check.kind, ', '.join(allowed_here)))
+            return jsonify(success=1, data={'id': store.add_passive(check.key, result, str(data.get('output') or '')[:4000], who(), time.time())})
+        return with_store(work)
+
+    SWITCH_NAMES = ('active_checks', 'notifications', 'flap_detection', 'passive_checks', 'event_handlers')
 
     @api.route(base + '/control/switch', methods=['POST'])
     @pga_login_required
@@ -311,7 +348,7 @@ def init_app(app) -> None:
             now = time.time()
             answer = status_views.engine_info(config, saved, store, now, store.switches())
             answer['comments'] = store.comments(None, 200)
-            answer['downtimes'] = [{**d, 'in_force': d['start'] <= now < d['end']} for d in store.downtimes()]
+            answer['downtimes'] = [{**d, 'in_force': d['start'] <= now < d['end']} for d in store.downtimes()] + [{**d, 'in_force': False} for d in store.flexible_downtimes() if d['end'] > now]
             answer['can_comment'] = allowed(ACKNOWLEDGE)
             answer['can_downtime'] = allowed(DOWNTIME)
             return answer
@@ -326,6 +363,15 @@ def init_app(app) -> None:
         except ValueError:
             return None
         return (start, end) if 0 < end - start <= 366 * 86400 else None
+
+    def scoped(store, items):
+        """Limit report rows to a point in the containment hierarchy when ``place`` is given (HR-ORG-07)."""
+        place = request.args.get('place')
+        if not place:
+            return items
+        config, _saved, _resolved, _has = load(store)
+        inside = hierarchy.keys_under(store.places(), store.placements(), place, config)
+        return [i for i in items if i['key'] in inside]
 
     @api.route(base + '/reports/availability', methods=['GET'])
     @pga_login_required
@@ -356,6 +402,7 @@ def init_app(app) -> None:
 
         def work(store):
             items = reports.alerts(store, span[0], span[1], request.args.get('key') or None)
+            items = scoped(store, items)
             return {'start': span[0], 'end': span[1], 'items': items[:500], 'total': len(items), 'summary': reports.summary(items)}
         return jsonify(success=1, data=with_store(work))
 
@@ -369,7 +416,7 @@ def init_app(app) -> None:
         kinds = [k for k in (request.args.get('kinds') or '').split(',') if k] or None
 
         def work(store):
-            items = list(reversed(store.events_between(span[0], span[1], kinds, request.args.get('key') or None, 2000)))
+            items = scoped(store, list(reversed(store.events_between(span[0], span[1], kinds, request.args.get('key') or None, 2000))))
             return {'start': span[0], 'end': span[1], 'items': items[:500], 'total': len(items)}
         return jsonify(success=1, data=with_store(work))
 

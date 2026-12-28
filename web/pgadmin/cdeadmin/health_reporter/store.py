@@ -27,7 +27,7 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 from .nagios_parse import Definition, MainConfig
 from .state import CheckState
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 RETENTION_DAYS = {'full': 14, 'hour': 90, 'day': 730}
 SPANS = {'hour': 3600, 'day': 86400}
 
@@ -60,6 +60,11 @@ TABLES = (
                             'kind VARCHAR(20) NOT NULL, state_name VARCHAR(20), contact VARCHAR(200), outcome VARCHAR(20) NOT NULL, reason VARCHAR(400), delivery VARCHAR(200))'),
     ('health_switch', 'CREATE TABLE health_switch (object_key VARCHAR(400) NOT NULL, switch_name VARCHAR(40) NOT NULL, switch_on SMALLINT NOT NULL, set_by VARCHAR(200) NOT NULL, '
                       'set_at DOUBLE PRECISION NOT NULL, PRIMARY KEY (object_key, switch_name))'),
+    ('health_passive', 'CREATE TABLE health_passive (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, state_name VARCHAR(20) NOT NULL, output_text VARCHAR(4000), '
+                       'source VARCHAR(200) NOT NULL, received_at DOUBLE PRECISION NOT NULL)'),
+    ('health_flexdown', 'CREATE TABLE health_flexdown (id VARCHAR(36) NOT NULL PRIMARY KEY, object_key VARCHAR(400) NOT NULL, window_start DOUBLE PRECISION NOT NULL, '
+                        'window_end DOUBLE PRECISION NOT NULL, duration DOUBLE PRECISION NOT NULL, include_children SMALLINT NOT NULL, author VARCHAR(200) NOT NULL, '
+                        'comment_text VARCHAR(2000), created_at DOUBLE PRECISION NOT NULL, cancelled_at DOUBLE PRECISION, triggered_at DOUBLE PRECISION)'),
     ('health_level', 'CREATE TABLE health_level (depth INTEGER NOT NULL PRIMARY KEY, level_name VARCHAR(100) NOT NULL)'),
     ('health_place', 'CREATE TABLE health_place (id VARCHAR(36) NOT NULL PRIMARY KEY, parent_id VARCHAR(36), place_name VARCHAR(200) NOT NULL, sort_no INTEGER NOT NULL)'),
     ('health_placement', 'CREATE TABLE health_placement (object_key VARCHAR(400) NOT NULL PRIMARY KEY, place_id VARCHAR(36) NOT NULL)'),
@@ -438,6 +443,63 @@ class HealthStore:
             for key in keys:
                 conn.upsert('health_force', {'object_key': key}, {'requested_by': author[:200], 'requested_at': now})
         self._run(work)
+
+    # -- passive results and flexible downtime ------------------------------------------------------------------------------------
+
+    def add_passive(self, key, state_name, output, source, now):
+        ident = uuid7()
+        self._run(lambda conn: conn.execute('INSERT INTO health_passive (id, object_key, state_name, output_text, source, received_at) VALUES (?, ?, ?, ?, ?, ?)',
+                                            (ident, key, state_name, (output or '')[:4000], source[:200], now)))
+        return ident
+
+    def take_passive(self):
+        """Passive results waiting, oldest first, forgotten once taken: ``[(key, state_name, output, source, received_at)]``."""
+        def work(conn):
+            rows = conn.execute('SELECT object_key, state_name, output_text, source, received_at FROM health_passive ORDER BY received_at').fetchall()
+            if rows:
+                conn.execute('DELETE FROM health_passive')
+            return [tuple(r) for r in rows]
+        return self._run(work)
+
+    def add_flexible_downtime(self, key, start, end, duration, author, comment, include_children, now):
+        ident = uuid7()
+
+        def work(conn):
+            conn.execute('INSERT INTO health_flexdown (id, object_key, window_start, window_end, duration, include_children, author, comment_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                         (ident, key, start, end, duration, 1 if include_children else 0, author[:200], (comment or '')[:2000], now))
+            self._event(conn, key, 'downtime-scheduled', '%s: flexible, %d minutes within the window. %s' % (author, duration // 60, comment or ''), now)
+        self._run(work)
+        return ident
+
+    def flexible_downtimes(self, waiting_only=True):
+        rows = self._rows('SELECT * FROM health_flexdown WHERE cancelled_at IS NULL ORDER BY window_start')
+        return [{'id': r['id'], 'key': r['object_key'], 'start': r['window_start'], 'end': r['window_end'], 'duration': r['duration'], 'children': bool(r['include_children']),
+                 'author': r['author'], 'comment': r['comment_text'] or '', 'triggered_at': r['triggered_at'], 'flexible': True}
+                for r in rows if not (waiting_only and r['triggered_at'] is not None)]
+
+    def start_flexible(self, ident, now):
+        """A flexible downtime's problem has begun: it becomes ordinary downtime for its duration, from ``now``."""
+        def work(conn):
+            row = conn.execute('SELECT object_key, duration, include_children, author, comment_text, window_end FROM health_flexdown WHERE id = ? AND triggered_at IS NULL AND cancelled_at IS NULL', (ident,)).fetchone()
+            if row is None:
+                return None
+            conn.execute('UPDATE health_flexdown SET triggered_at = ? WHERE id = ?', (now, ident))
+            made = uuid7()
+            conn.execute('INSERT INTO health_downtime (id, object_key, start_at, end_at, include_children, author, comment_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                         (made, row[0], now, now + row[1], row[2], row[3][:200], row[4], now))
+            self._event(conn, row[0], 'downtime-started', 'flexible downtime started by the problem (%s)' % row[3], now)
+            return made
+        return self._run(work)
+
+    def cancel_flexible(self, ident, author, now):
+        def work(conn):
+            row = conn.execute('SELECT object_key FROM health_flexdown WHERE id = ? AND cancelled_at IS NULL AND triggered_at IS NULL', (ident,)).fetchone()
+            if row is None:
+                return False
+            conn.execute('UPDATE health_flexdown SET cancelled_at = ? WHERE id = ?', (now, ident))
+            self._event(conn, row[0], 'downtime-cancelled', author, now)
+            return True
+        return self._run(work)
 
     def take_check_requests(self):
         """The objects whose check was asked for, forgotten once taken."""
