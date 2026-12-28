@@ -22,7 +22,7 @@ import os
 import time
 import zipfile
 
-from . import config_views, export, model, nagios_resolve, status_views
+from . import config_views, reports, export, model, nagios_resolve, status_views
 from .commands import read_configuration
 from .nagios_parse import Definition
 from .store import HealthStore
@@ -287,6 +287,57 @@ def init_app(app) -> None:
             answer['can_comment'] = allowed(ACKNOWLEDGE)
             answer['can_downtime'] = allowed(DOWNTIME)
             return answer
+        return jsonify(success=1, data=with_store(work))
+
+    def period():
+        """The period a report asks for: ``start`` and ``end`` in seconds, defaulting to the last 24 hours; at most a year."""
+        now = time.time()
+        try:
+            end = float(request.args.get('end') or now)
+            start = float(request.args.get('start') or end - 86400)
+        except ValueError:
+            return None
+        return (start, end) if 0 < end - start <= 366 * 86400 else None
+
+    @api.route(base + '/reports/availability', methods=['GET'])
+    @pga_login_required
+    def report_availability():
+        """Time in each state per object, from hard state changes, with scheduled downtime kept apart and unknown time not counted as up (HR-NAG-REP-01)."""
+        span = period()
+        if span is None:
+            return bad('Give a start and an end, at most a year apart.')
+        kind = request.args.get('type') if request.args.get('type') in ('host', 'service') else None
+
+        def work(store):
+            config, _saved, _resolved, _has = load(store)
+            return {'start': span[0], 'end': span[1], 'rows': reports.availability(store, config, span[0], span[1], kind)}
+        return jsonify(success=1, data=with_store(work))
+
+    @api.route(base + '/reports/alerts', methods=['GET'])
+    @pga_login_required
+    def report_alerts():
+        """Alert history and the summary of it (HR-NAG-REP-04)."""
+        span = period()
+        if span is None:
+            return bad('Give a start and an end, at most a year apart.')
+
+        def work(store):
+            items = reports.alerts(store, span[0], span[1], request.args.get('key') or None)
+            return {'start': span[0], 'end': span[1], 'items': items[:500], 'total': len(items), 'summary': reports.summary(items)}
+        return jsonify(success=1, data=with_store(work))
+
+    @api.route(base + '/reports/events', methods=['GET'])
+    @pga_login_required
+    def report_events():
+        """The event log: everything the engine recorded, newest first (HR-NAG-REP-06)."""
+        span = period()
+        if span is None:
+            return bad('Give a start and an end, at most a year apart.')
+        kinds = [k for k in (request.args.get('kinds') or '').split(',') if k] or None
+
+        def work(store):
+            items = list(reversed(store.events_between(span[0], span[1], kinds, request.args.get('key') or None, 2000)))
+            return {'start': span[0], 'end': span[1], 'items': items[:500], 'total': len(items)}
         return jsonify(success=1, data=with_store(work))
 
     @api.route(base + '/notifications', methods=['GET'])

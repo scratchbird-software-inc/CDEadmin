@@ -63,6 +63,12 @@ export class HealthClient {
 
   engine() { return this._data(this.api.get(`${BASE}/engine`)); }
 
+  availabilityReport(start, end, type) { return this._data(this.api.get(`${BASE}/reports/availability`, {params: {start, end, ...(type ? {type} : {})}})); }
+
+  alertReport(start, end) { return this._data(this.api.get(`${BASE}/reports/alerts`, {params: {start, end}})); }
+
+  eventReport(start, end, kinds) { return this._data(this.api.get(`${BASE}/reports/events`, {params: {start, end, ...(kinds ? {kinds} : {})}})); }
+
   configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
 
   configNames() { return this._data(this.api.get(`${BASE}/config/names`)); }

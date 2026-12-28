@@ -21,6 +21,10 @@ const data = (over = {}) => ({
   hosts: [row({key: 'host:gw', host: 'gw', state: 'DOWN', problem: true, unhandled: true, output: 'no reply'}), row({key: 'host:db', host: 'db'})],
   services: [row({key: 'service:db/disk', kind: 'service', host: 'db', description: 'disk', state: 'WARNING', state_type: 'SOFT', problem: true, unhandled: true, output: '80% full'})], ...over});
 const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer),
+  availabilityReport: jest.fn().mockResolvedValue({rows: [{key: 'host:db', kind: 'host', host: 'db', description: 'db', seconds: {UP: 600, DOWN: 200}, downtime: 200, undetermined: 0, known: 800, available: 75, period: 1000},
+    {key: 'host:app', kind: 'host', host: 'app', description: 'app', seconds: {}, downtime: 0, undetermined: 1000, known: 0, available: null, period: 1000}]}),
+  alertReport: jest.fn().mockResolvedValue({items: [{key: 'host:db', at: 1700000000, kind: 'hard', state: 'DOWN', detail: 'UP to DOWN'}], total: 1, summary: {by_state: {DOWN: 1}, top: [{key: 'host:db', alerts: 1}], total: 1}}),
+  eventReport: jest.fn().mockResolvedValue({items: [{key: 'host:db', at: 1700000000, kind: 'comment', detail: 'ann: rack moved'}], total: 1}),
   engine: jest.fn().mockResolvedValue({running: false, latest_result: null, results_recent: 0, recent_seconds: 300, rate_per_minute: 0, checks: 3, checked: 0, never_checked: 3, checks_off: 0, overdue: 3,
     queue: [{key: 'host:gw', kind: 'host', command: 'ping', interval: 300, last_check: null, due: null, overdue: true, soft: false}], queue_total: 1,
     comments: [{id: 'c1', key: 'host:gw', author: 'ann', text: 'rack moved', at: 1700000000}], downtimes: [{id: 'd1', key: 'host:db', start: 1700000000, end: 1700003600, children: true, author: 'ann', comment: 'patching', in_force: false}],
@@ -333,5 +337,25 @@ describe('Engine surface', () => {
     fireEvent.click(screen.getByRole('tab', {name: 'Downtime'}));
     fireEvent.click(await screen.findByRole('button', {name: 'Cancel downtime d1'}));
     await waitFor(() => expect(c.cancelDowntime).toHaveBeenCalledWith('d1'));
+  });
+});
+
+
+describe('Reports', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'reports'}); });
+  it('shows availability with unknown time as unknown, then the alert history, summary and event log', async () => {
+    const c = client();
+    render(<Surface client={c} />);
+    expect(await screen.findByText('75%')).toBeInTheDocument();
+    expect(screen.getByText('unknown')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Alert history'}));
+    expect(await screen.findByText('UP to DOWN')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Alert summary'}));
+    expect(await screen.findByText(/1 alerts: DOWN 1/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Event log'}));
+    expect(await screen.findByText('ann: rack moved')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Last 7 days'}));
+    await waitFor(() => expect(c.eventReport).toHaveBeenCalledTimes(2));
   });
 });

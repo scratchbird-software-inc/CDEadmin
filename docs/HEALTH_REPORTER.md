@@ -638,3 +638,13 @@ Time periods in Configure now have an editor in place of attribute rows (HR-NAG-
 * **Dates that differ:** a date written `YYYY-MM-DD` replaces the weekly ranges on that day; add and remove them by date. **Excludes** is a pick-list of the other periods.
 * **Checked on both sides:** the screen flags a range that is not valid, and the host refuses to save one (so a bad range cannot be kept by another client). Rules the engine does not apply yet (`january 1`, `monday 3 may` and the like) stay as rows under "Other attributes", saved unchanged and still warned about when the configuration is checked.
 * **Not built:** a calendar grid view, the time zone setting of HR-D32 (the engine reads times in the time zone of the machine it runs on), applying the named-date rules, and editing dependencies and escalations as forms. Not seen in the running application.
+
+## Reports built (first part), 27 December 2026
+
+The Reports screen (Monitor Navigator) has Availability, Alert history, Alert summary and Event log over the last 24 hours, 7 days or 30 days (HR-NAG-REP-01, 04, 06, in part). The charts, trends, histogram, performance graphs and notification report are **Analytics displays (HR-D12) and are not built**; this part produces the numbers and lists that the Analytics data source will need.
+
+* **Availability** is worked out from **hard** state changes (a soft state is not an outage). Per object: time in each state, **scheduled downtime kept apart** (own, host's, or an ancestor's with children), **undetermined** time, and the percentage of determined, non-downtime time. **Time before anything is known is undetermined, never counted as up**; an object with no hard change in the period and no earlier one is "unknown". Switched-off checks and stale results are not yet separated from the state before them.
+* **Alert history and summary:** hard changes and flapping, newest first (first 500 of the total), and counts by state and the top objects.
+* **Event log:** everything the engine recorded (state changes, comments, switches, acknowledgements), newest first.
+* **Routes:** `GET /cdeadmin/health/reports/availability|alerts|events?start&end` (period at most a year), read with the sign-in only. Code: `reports.py`.
+* **Not built:** the Analytics data source over `health.fdb` and the displays on it, assumed initial and assumed program-downtime states (HR-D31 options), the trend and histogram, performance graphs over the rollups, saving or scheduling a report, and export. Notification history stays on the Notifications screen. Not seen in the running application.

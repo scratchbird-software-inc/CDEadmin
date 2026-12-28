@@ -236,6 +236,23 @@ class HealthStore:
         latest = self._rows('SELECT MAX(happened_at) AS latest FROM health_result')
         return (rows[0]['n'] if rows else 0), (latest[0]['latest'] if latest else None)
 
+    def events_between(self, start, end, kinds=None, key=None, limit=2000):
+        """Events in a period, oldest first; ``kinds`` and ``key`` narrow them."""
+        sql = 'SELECT FIRST %d * FROM health_event WHERE happened_at >= ? AND happened_at < ? ' % int(limit)
+        params = [start, end]
+        if kinds:
+            sql += 'AND event_kind IN (%s) ' % ', '.join('?' for _ in kinds)
+            params += list(kinds)
+        if key:
+            sql += 'AND object_key = ? '
+            params.append(key)
+        return [{'key': r['object_key'], 'at': r['happened_at'], 'kind': r['event_kind'], 'detail': r['detail'] or ''} for r in self._rows(sql + 'ORDER BY happened_at, id', tuple(params))]
+
+    def last_event_before(self, key, before, kinds):
+        found = self._rows('SELECT FIRST 1 * FROM health_event WHERE object_key = ? AND happened_at < ? AND event_kind IN (%s) ORDER BY happened_at DESC, id DESC' % ', '.join('?' for _ in kinds),
+                           (key, before, *kinds))
+        return {'key': key, 'at': found[0]['happened_at'], 'kind': found[0]['event_kind'], 'detail': found[0]['detail'] or ''} if found else None
+
     def events(self, key, limit=100):
         return self._rows('SELECT FIRST %d * FROM health_event WHERE object_key = ? ORDER BY happened_at DESC, id DESC' % int(limit), (key,))
 

@@ -507,3 +507,38 @@ def test_engine_view_reports_running_queue_comments_and_downtime(tmp_path, monke
     s2.close()
     monkeypatch.setattr('time.time', lambda: now + 1000)
     assert client.get('/cdeadmin/health/engine').get_json()['data']['running'] is False
+
+
+def test_reports_work_out_availability_from_hard_changes_and_keep_downtime_apart(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: True
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    start = 1_700_000_000.0
+    end = start + 1000
+    ev = lambda key, at, kind, detail: store._run(lambda c: store._event(c, key, kind, detail, at))  # noqa: E731
+    ev('host:db', start - 500, 'hard', 'not yet checked to UP')
+    ev('host:db', start + 200, 'hard', 'UP to DOWN')
+    ev('host:db', start + 600, 'recovery', 'DOWN to UP')
+    ev('host:gw', start + 400, 'hard', 'not yet checked to UP')
+    store.add_downtime('host:db', start + 300, start + 500, 'ann', '', False, start)
+    store.close()
+    rows = {r['key']: r for r in client.get('/cdeadmin/health/reports/availability?start=%d&end=%d&type=host' % (start, end)).get_json()['data']['rows']}
+    db = rows['host:db']
+    # up 0-200, down 200-600 of which 200 s in downtime, up 600-1000
+    assert db['seconds'] == {'UP': 600, 'DOWN': 200} and db['downtime'] == 200 and db['undetermined'] == 0
+    assert db['available'] == 75.0
+    gw = rows['host:gw']
+    assert gw['undetermined'] == 400 and gw['seconds'] == {'UP': 600} and gw['available'] == 100.0     # unknown time is not up
+    assert rows['host:app']['available'] is None and rows['host:app']['undetermined'] == 1000
+    alerts = client.get('/cdeadmin/health/reports/alerts?start=%d&end=%d' % (start, end)).get_json()['data']
+    assert [i['state'] for i in alerts['items'] if i['key'] == 'host:db'] == ['UP', 'DOWN']
+    assert alerts['summary']['by_state'] == {'DOWN': 1} and alerts['summary']['top'][0]['key'] == 'host:db'
+    log = client.get('/cdeadmin/health/reports/events?start=%d&end=%d&kinds=hard' % (start, end)).get_json()['data']
+    assert log['total'] == 2 and log['items'][0]['at'] > log['items'][-1]['at']
+    assert client.get('/cdeadmin/health/reports/availability?start=1&end=999999999').status_code == 400
