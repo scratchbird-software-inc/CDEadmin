@@ -80,5 +80,5 @@ class ReplicationKind:
 
     def run(self, owner, subject_id, version, name, trigger):
         from .repl_routes import observe_side
-        found = (self.runner or observe_side)(self.app, owner, {'sid': int(subject_id), 'label': name}, self.store())
+        found = (self.runner or (lambda *a: observe_side(*a, scheduled=True)))(self.app, owner, {'sid': int(subject_id), 'label': name}, self.store())
         return {'state': 'done', 'run': None}

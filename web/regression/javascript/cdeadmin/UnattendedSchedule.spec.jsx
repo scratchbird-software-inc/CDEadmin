@@ -70,4 +70,16 @@ describe('UnattendedSchedule', () => {
     render(<Block client={client(info({can_schedule: false, can_run: false}))} id="p1" />);
     expect(await screen.findByText('Scheduling this needs a permission you do not hold.')).toBeInTheDocument();
   });
+  it('sets the lag limit of a replication schedule, or clears it to use the server\'s', async () => {
+    const c = client(info({schedule: active, lag: {schedule: 30, server: 60}}), {scheduleLimit: jest.fn().mockResolvedValue({})});
+    render(<Block client={c} id="1" noun="server observation" />);
+    const field = await screen.findByLabelText(/Lag limit for this schedule/);
+    expect(field).toHaveValue('30');
+    fireEvent.change(field, {target: {value: '90'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Save the lag limit'}));
+    await waitFor(() => expect(c.scheduleLimit).toHaveBeenCalledWith('1', 90));
+    fireEvent.change(await screen.findByLabelText(/Lag limit for this schedule/), {target: {value: ''}});
+    fireEvent.click(screen.getByRole('button', {name: 'Save the lag limit'}));
+    await waitFor(() => expect(c.scheduleLimit).toHaveBeenLastCalledWith('1', null));
+  });
 });

@@ -170,3 +170,56 @@ def test_a_pipeline_run_that_fails_or_has_an_unknown_outcome_is_raised_and_a_goo
     da.sync_pipeline_run(app, 7, 'p1', 'nightly', 'failed')
     da.sync_pipeline_run(app, 7, 'p1', 'nightly', 'done')
     assert open_items(app) == {}
+
+
+def test_a_schedule_has_a_lag_limit_of_its_own_that_the_scheduled_observation_and_the_alerts_use(app, monkeypatch):
+    from pgadmin.cdeadmin.data_developer import repl_routes
+    import pgadmin.cdeadmin.data_developer.routes as routes
+    kept = {}
+    store = SimpleNamespace(lag_seconds=lambda o, k, d: kept.get(k, d), set_lag_seconds=lambda o, k, v: kept.__setitem__(k, v), last=lambda o, k: None, record=lambda *a: None)
+    monkeypatch.setattr(routes, '_discover', lambda app_, owner, side, what: {'engine': 'postgresql', 'participants': [{'id': 'this'}], 'links': [{'id': 'l1', 'name': 'r', 'nativeState': 'streaming', 'health': {'overall': 'healthy'}}],
+                                                                              'lagSamples': [{'linkId': 'l1', 'unit': 'seconds', 'value': 75}]})
+    side = {'sid': 3, 'label': 'orders'}
+    repl_routes.observe_side(app, 7, side, store)
+    assert 'above your limit of 60' in next(iter(open_items(app).values()))['message']                          # no schedule limit: the server's (60)
+    kept[repl_routes.schedule_key(3)] = 120.0
+    repl_routes.observe_side(app, 7, side, store, None, True)
+    assert open_items(app) == {}                                                                                # the schedule's own limit is 120: 75 seconds is fine
+    kept[repl_routes.schedule_key(3)] = 30.0
+    repl_routes.observe_side(app, 7, side, store)                                                               # even a manual observation alerts by the schedule's limit
+    assert 'above your limit of 30' in next(iter(open_items(app).values()))['message']
+    assert repl_routes.check_limit('45') == 45.0
+    with pytest.raises(Exception, match='lag limit'):
+        repl_routes.check_limit(0)
+
+
+def test_the_replication_schedule_routes_set_show_and_clear_the_schedules_own_lag_limit(tmp_path, monkeypatch):
+    import flask_security
+    from flask import Flask
+    import pgadmin.user_login_check as login
+    from pgadmin.cdeadmin.data_developer import etl_schedule_routes, repl_store
+    monkeypatch.setenv('CDEADMIN_REPLICATION_STORE_PATH', str(tmp_path / 'r.fdb'))
+    repl_store._shared = None
+    held = {'dd.repl.schedule'}
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', id=7, has_permission=lambda p: p in held))
+    scheduled = {'3': True}
+    removed = []
+    service = SimpleNamespace(get=lambda owner, sid: {'id': 's'} if scheduled.get(sid) else None, remove=lambda owner, sid: removed.append(sid) or {'removed': True})
+    app = Flask('t')
+    etl_schedule_routes.init_app(app, services={'replication': service})
+    client = app.test_client()
+    post = lambda action, **body: client.post('/cdeadmin/data_developer/replication/schedule/' + action, json=body).get_json()  # noqa: E731
+    try:
+        assert post('get', id='3')['data']['lag'] == {'schedule': None, 'server': 60.0}
+        assert 'no schedule' in post('limit', id='9', lag_seconds=30)['errormsg']
+        assert 'lag limit' in post('limit', id='3', lag_seconds=0)['errormsg']
+        assert post('limit', id='3', lag_seconds=30)['data']['lag']['schedule'] == 30.0 and post('get', id='3')['data']['lag']['schedule'] == 30.0
+        assert post('limit', id='3', lag_seconds=None)['data']['lag']['schedule'] is None
+        post('limit', id='3', lag_seconds=45)
+        assert post('remove', id='3')['data']['removed'] is True and post('get', id='3')['data']['lag']['schedule'] is None   # removed with the schedule
+        held.clear()
+        assert 'permission' in post('limit', id='3', lag_seconds=30)['errormsg']
+    finally:
+        repl_store._shared and repl_store._shared.close()
+        repl_store._shared = None

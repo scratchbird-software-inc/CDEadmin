@@ -32,5 +32,7 @@ export class ReplicationClient {
 
   scheduleAuthorize(id, body) { return this._post('schedule/authorize', {id, ...body}); }
 
+  scheduleLimit(id, lagSeconds) { return this._post('schedule/limit', {id, lag_seconds: lagSeconds}); }
+
   scheduleAct(action, id) { return this._post(`schedule/${action}`, {id}); }
 }

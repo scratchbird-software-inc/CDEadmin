@@ -93,7 +93,31 @@ def init_app(app, endpoint_service=None, report_scheduler=None, services=None):
         def get():
             if service_of() is None:
                 return jsonify(success=1, data={'available': False, 'schedule': None, 'can_schedule': holds(SCHEDULE), 'can_run': holds(RUN)})
-            return guarded(None, lambda sv, d, owner: {'available': True, 'schedule': sv.get(owner, subject(d)), 'can_schedule': holds(SCHEDULE), 'can_run': holds(RUN)})
+            return guarded(None, lambda sv, d, owner: {'available': True, 'schedule': sv.get(owner, subject(d)), 'can_schedule': holds(SCHEDULE), 'can_run': holds(RUN), **limits(owner, d)})
+
+        def limits(owner, d):
+            """A replication schedule has a lag limit of its own beside the server's (the page's): ``lag`` says both, and the default."""
+            if kind != 'replication':
+                return {}
+            from . import repl_history as rh, repl_routes, repl_store
+            store = repl_store.shared_store()
+            return {'lag': {'schedule': store.lag_seconds(owner, repl_routes.schedule_key(subject(d)), None), 'server': store.lag_seconds(owner, '%s:' % subject(d), rh.DEFAULT_LAG_SECONDS)}}
+
+        if kind == 'replication':
+            @api.route(base + '/limit', methods=['POST'], endpoint='limit')
+            @pga_login_required
+            def limit():
+                def work(sv, d, owner):
+                    from . import repl_routes, repl_store
+                    if sv.get(owner, subject(d)) is None:
+                        raise es.ScheduleRefused('That server has no schedule.')
+                    store = repl_store.shared_store()
+                    if d.get('lag_seconds') in (None, ''):
+                        store.clear_lag_seconds(owner, repl_routes.schedule_key(subject(d)))
+                    else:
+                        store.set_lag_seconds(owner, repl_routes.schedule_key(subject(d)), repl_routes.check_limit(d['lag_seconds']))
+                    return limits(owner, d)
+                return guarded(SCHEDULE, work)
 
         @api.route(base + '/authorize', methods=['POST'], endpoint='authorize')
         @pga_login_required
@@ -112,7 +136,13 @@ def init_app(app, endpoint_service=None, report_scheduler=None, services=None):
         @api.route(base + '/remove', methods=['POST'], endpoint='remove')
         @pga_login_required
         def remove():
-            return guarded(SCHEDULE, lambda sv, d, owner: sv.remove(owner, subject(d)))
+            def work(sv, d, owner):
+                made = sv.remove(owner, subject(d))
+                if kind == 'replication':                                                                         # the schedule's own lag limit goes with it
+                    from . import repl_routes, repl_store
+                    repl_store.shared_store().clear_lag_seconds(owner, repl_routes.schedule_key(subject(d)))
+                return made
+            return guarded(SCHEDULE, work)
 
         @api.route(base + '/run_now', methods=['POST'], endpoint='run_now')
         @pga_login_required

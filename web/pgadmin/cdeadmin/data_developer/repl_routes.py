@@ -19,7 +19,23 @@ def key_of(side):
     return '%s:%s' % (side.get('sid'), side.get('database_target_id') or '')
 
 
-def observe_side(app, owner, side, store, lag_seconds=None):
+def schedule_key(sid) -> str:
+    """Where the lag limit of a server's *schedule* is kept (beside the server's own limit, which the page sets): a schedule has its own."""
+    return 'schedule:%s' % sid
+
+
+def check_limit(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        number = -1
+    if not 0 < number <= 86400 * 7:
+        from .host import MaskedCopyRefused
+        raise MaskedCopyRefused('The lag limit is a number of seconds above 0 and up to a week.')
+    return number
+
+
+def observe_side(app, owner, side, store, lag_seconds=None, scheduled=False):
     """Read the server now, keep the observation and the events that differ from the last one. Used by the page and by a scheduled observation."""
     from .routes import _discover
     key = key_of(side)
@@ -33,12 +49,13 @@ def observe_side(app, owner, side, store, lag_seconds=None):
             raise MaskedCopyRefused('The lag limit is a number of seconds above 0 and up to a week.')
         store.set_lag_seconds(owner, key, value)
     limit = store.lag_seconds(owner, key, rh.DEFAULT_LAG_SECONDS)
+    own = store.lag_seconds(owner, schedule_key(side.get('sid')), None)                                  # the schedule's own limit, when it has one
     found = _discover(app, owner, side, 'replication')
     summary = rh.summarise(found)
-    events = rh.events_between(store.last(owner, key), summary, limit)
+    events = rh.events_between(store.last(owner, key), summary, own if scheduled and own else limit)
     store.record(owner, key, str(side.get('label') or key)[:200], summary, events)
     from . import dd_attention
-    dd_attention.sync_replication(app, owner, key, str(side.get("label") or key)[:80], summary, limit, events)
+    dd_attention.sync_replication(app, owner, key, str(side.get("label") or key)[:80], summary, own or limit, events)
     return {'discovery': found, 'summary': summary, 'events': events, 'lag_seconds': limit}
 
 

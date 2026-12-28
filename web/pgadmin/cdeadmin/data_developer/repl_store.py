@@ -98,6 +98,9 @@ class ReplicationStore:
             return float(r[0]) if r else default
         return self._run(work)
 
+    def clear_lag_seconds(self, owner: int, key: str) -> None:
+        self._run(lambda c: c.execute('DELETE FROM repl_setting WHERE owner_id = ? AND server_key = ?', (owner, key)))
+
     def set_lag_seconds(self, owner: int, key: str, value: float) -> None:
         self._run(lambda c: c.upsert('repl_setting', {'owner_id': owner, 'server_key': key}, {'lag_seconds': float(value)}))
 

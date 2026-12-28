@@ -33,6 +33,7 @@ export default function UnattendedSchedule({client, id, name, noun = 'pipeline',
   const [days, setDays] = useState('30');
   const [acked, setAcked] = useState(false);
   const [typed, setTyped] = useState('');
+  const [lag, setLag] = useState(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => client.scheduleGet(id).then(setInfo).catch((e) => setProblem(why(e))), [client, id]);
@@ -41,6 +42,7 @@ export default function UnattendedSchedule({client, id, name, noun = 'pipeline',
   if (!info) return <div>{problem || gettext('Reading…')}</div>;
   if (!info.available) return <div role="group" aria-label={gettext('Schedule')}>{gettext('Unattended runs are not available: the worker key authority is not configured.')}</div>;
   const s = info.schedule;
+  const lagText = lag === null ? (info.lag?.schedule ?? '') : lag;
   return (
     <Box data-testid="unattended-schedule" role="group" aria-label={gettext('Schedule')} sx={{display: 'flex', flexDirection: 'column', gap: 1, borderTop: '1px solid', paddingTop: 1}}>
       <h4 style={{margin: '4px 0'}}>{gettext('Run on a schedule')}</h4>
@@ -59,6 +61,11 @@ export default function UnattendedSchedule({client, id, name, noun = 'pipeline',
               ? <Button disabled={busy} onClick={() => act(() => client.scheduleAct('pause', id))}>{gettext('Pause')}</Button>
               : <Button disabled={busy} onClick={() => act(() => client.scheduleAct('resume', id))}>{gettext('Resume')}</Button>) : null}
             {info.can_run && s.status === 'active' ? <Button disabled={busy} onClick={() => act(() => client.scheduleAct('run_now', id))}>{gettext('Run once now')}</Button> : null}
+            {info.lag && info.can_schedule ? (
+              <>
+                <TextField label={gettext('Lag limit for this schedule, in seconds (empty: the server\'s limit)')} value={String(lagText)} onChange={(e) => setLag(e.target.value)} />
+                <Button disabled={busy} onClick={() => act(async () => { await client.scheduleLimit(id, String(lagText).trim() === '' ? null : Number(lagText)); setLag(null); })}>{gettext('Save the lag limit')}</Button>
+              </>) : null}
             {info.can_schedule ? <Button disabled={busy} onClick={() => act(() => client.scheduleAct('revoke', id))}>{gettext('Revoke the authority')}</Button> : null}
             {info.can_schedule ? <Button intent="danger" disabled={busy} onClick={() => act(() => client.scheduleAct('remove', id))}>{gettext('Remove the schedule')}</Button> : null}
           </Box>
