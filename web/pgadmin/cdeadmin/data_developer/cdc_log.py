@@ -17,22 +17,26 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import cdc_capture as cap, cdc_pglog as pg
+from . import cdc_capture as cap, cdc_mylog as my, cdc_pglog as pg
 from .etl_routes import target_columns
 
 MAX_EVENTS_PER_PASS = cap.MAX_EVENTS_PER_PASS
 
 
-def _side(app, owner, flow, writing):
+def _resolve(app, owner, flow, writing):
     from .host import MaskedCopyRefused
     from .routes import _resolver
     d = flow['definition']
     try:
-        provider, route, engine, schema = _resolver(app, owner)(d['source']['side'], writing)
+        return _resolver(app, owner)(d['source']['side'], writing)
     except MaskedCopyRefused as error:
         raise cap.CaptureRefused(str(error)) from None
+
+
+def _side(app, owner, flow, writing):
+    provider, route, engine, schema = _resolve(app, owner, flow, writing)
     if engine != 'postgresql':
-        raise cap.CaptureRefused('Log capture is built for PostgreSQL. Other engines use the compare method.')
+        raise cap.CaptureRefused('Log capture is built for PostgreSQL, MySQL and MariaDB. Other engines use the compare method.')
     if not schema:
         raise cap.CaptureRefused('Choose the PostgreSQL schema of the source table.')
     return provider, route, engine, schema
@@ -66,6 +70,9 @@ def setup(app, owner, store, flow) -> dict[str, Any]:
         raise cap.CaptureRefused('The log is already set up for this flow.')
     if flow['state'] == 'unknown':
         raise cap.CaptureRefused('The last delivery of this flow has an unknown outcome. Look at the sink and settle it first.')
+    resolved = _resolve(app, owner, flow, False)
+    if resolved[2] in my.ENGINES:
+        return my.setup(app, owner, store, flow, resolved)
     name = pg.names_for(flow['id'])
     table = d['source']['table']
     _e, table_columns = target_columns(app, owner, d['source'])
@@ -116,6 +123,8 @@ def teardown(app, owner, store, flow) -> dict[str, Any]:
     log = flow['log']
     if log is None:
         raise cap.CaptureRefused('This flow has no log on the server.')
+    if log.get('kind') == 'binlog':
+        return my.teardown(app, owner, store, flow)
     if flow['state'] == 'unknown':
         raise cap.CaptureRefused('The last delivery of this flow has an unknown outcome. Look at the sink and settle it first.')
     teardown_server(app, owner, flow, log)
@@ -129,6 +138,8 @@ def read(app, owner, store, flow) -> dict[str, Any]:
     log = flow['log']
     if log is None or log.get('pending'):
         raise cap.CaptureRefused('Set the log up first, so the flow has somewhere to read from.')
+    if log.get('kind') == 'binlog':
+        return my.read(app, owner, store, flow, _resolve(app, owner, flow, False))
     opened, schema = _open(app, owner, flow, False)
     with opened as endpoint:
         rows = _guard(lambda: pg.peek(endpoint, log['slot'], log['publication']))

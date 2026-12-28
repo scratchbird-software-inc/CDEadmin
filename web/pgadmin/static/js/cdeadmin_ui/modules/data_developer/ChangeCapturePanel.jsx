@@ -83,7 +83,7 @@ export default function ChangeCapturePanel({client, moveClient, connections = []
   const ready = ok && flow.state === 'ready';
   return (
     <Box data-testid="capture-panel" role="group" aria-label={gettext('Change capture')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
-      <p style={{margin: 0}}>{gettext('A capture flow watches one table through a key. A compare flow compares the table with the snapshot of the last pass and keeps what changed as events: it finds what changed between two passes, not every change made, and needs nothing set up on the server. A log flow (PostgreSQL) follows the server\'s change log, so every committed change is seen in commit order; it needs a publication and a replication slot on the server, which hold back WAL until the flow reads them. A pass is started by you or runs on a schedule you authorise. Delivery to a sink table is at least once and by key, so applying an event again leaves the table as it was.')}</p>
+      <p style={{margin: 0}}>{gettext('A capture flow watches one table through a key. A compare flow compares the table with the snapshot of the last pass and keeps what changed as events: it finds what changed between two passes, not every change made, and needs nothing set up on the server. A log flow follows the server\'s change log, so every committed change is seen in commit order. On PostgreSQL it needs a publication and a replication slot, which hold back WAL until the flow reads them; on MySQL and MariaDB it reads the binary log from a saved position and creates nothing, but the server must still hold the file. A pass is started by you or runs on a schedule you authorise. Delivery to a sink table is at least once and by key, so applying an event again leaves the table as it was.')}</p>
       {problem ? <div role="alert">{problem}</div> : null}
       <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
         <Select label={gettext('Saved flows')} value={id} options={[{value: '', label: gettext('Choose a flow')}, ...items.map((f) => ({value: f.id, label: `${f.name} · ${STATE[f.state]}${f.pending ? ` · ${f.pending} ${gettext('to deliver')}` : ''}`}))]} onChange={(v) => act(() => open(v))} />
@@ -92,7 +92,7 @@ export default function ChangeCapturePanel({client, moveClient, connections = []
       </Box>
       <TextField label={gettext('Name of the flow')} value={draft.name} onChange={(e) => set({name: e.target.value})} />
       <TablePick title={gettext('Watch')} usable={usable} value={draft.source} tablesOf={(s) => moveClient.tables(s)} onChange={(v) => set({source: v})} />
-      <Select label={gettext('How changes are found')} value={draft.method || 'compare'} options={[{value: 'compare', label: gettext('Compare the table at each pass (any database)')}, {value: 'log', label: gettext('Follow the server\'s change log (PostgreSQL)')}]} onChange={(v) => set({method: v})} />
+      <Select label={gettext('How changes are found')} value={draft.method || 'compare'} options={[{value: 'compare', label: gettext('Compare the table at each pass (any database)')}, {value: 'log', label: gettext('Follow the server\'s change log (PostgreSQL, MySQL, MariaDB)')}]} onChange={(v) => set({method: v})} />
       <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
         <TextField label={gettext('Key columns, separated by commas')} value={draft.key} onChange={(e) => set({key: e.target.value})} />
         <TextField label={gettext('Columns to capture, separated by commas (all if empty)')} value={draft.columns} onChange={(e) => set({columns: e.target.value})} />
@@ -105,15 +105,17 @@ export default function ChangeCapturePanel({client, moveClient, connections = []
         <Box role="group" aria-label={gettext('Flow')} sx={{display: 'flex', flexDirection: 'column', gap: 1, borderTop: '1px solid', paddingTop: 1}}>
           <div>{`${STATE[flow.state]} · ${gettext('events')} ${flow.first_seq}–${flow.last_seq}${sinkName ? ` · ${gettext('delivered up to')} ${flow.delivered_seq}` : ''}`}</div>
           {flow.note ? <div>{flow.note}</div> : null}
-          {isLog && flow.log ? <div>{`${gettext('Log')}: ${flow.log.slot} · ${gettext('read up to')} ${flow.log.lsn || gettext('not yet')} · ${gettext('the slot holds WAL on the server until it is read')}`}</div> : null}
+          {isLog && flow.log ? <div>{flow.log.kind === 'binlog'
+            ? `${gettext('Binary log')}: ${flow.log.lsn} · ${gettext('the server removes old log files, so keep passes running')}`
+            : `${gettext('Log')}: ${flow.log.slot} · ${gettext('read up to')} ${flow.log.lsn || gettext('not yet')} · ${gettext('the slot holds WAL on the server until it is read')}`}</div> : null}
           {canRun ? (
             <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
               {needsTyped ? <TextField label={gettext('Type the name of the sink database to confirm')} value={typed} onChange={(e) => setTyped(e.target.value)} /> : null}
               {isLog ? (
                 <>
                   <TextField label={gettext('Type the name of the source database to confirm')} value={typedSource} onChange={(e) => setTypedSource(e.target.value)} />
-                  {!flow.log ? <Button disabled={busy || !typedSource || flow.state === 'unknown'} onClick={() => act(async () => { setResult(await client.logSetup(id, typedSource)); await refresh(id); })}>{gettext('Set the log up on the server')}</Button>
-                    : <Button disabled={busy || !typedSource || flow.state === 'unknown'} onClick={() => act(async () => { setResult(await client.logTeardown(id, typedSource)); await refresh(id); })}>{gettext('Remove the log from the server')}</Button>}
+                  {!flow.log ? <Button disabled={busy || !typedSource || flow.state === 'unknown'} onClick={() => act(async () => { setResult(await client.logSetup(id, typedSource)); await refresh(id); })}>{gettext('Set the log up')}</Button>
+                    : <Button disabled={busy || !typedSource || flow.state === 'unknown'} onClick={() => act(async () => { setResult(await client.logTeardown(id, typedSource)); await refresh(id); })}>{flow.log.kind === 'binlog' ? gettext('Stop following the log') : gettext('Remove the log from the server')}</Button>}
                 </>) : (
                 <Button disabled={busy || flow.state === 'unknown'} onClick={() => act(async () => { setResult(await client.baseline(id)); await refresh(id); })}>{flow.state === 'new' ? gettext('Take the baseline') : gettext('Take a new baseline')}</Button>)}
               <Button intent="primary" disabled={busy || !ready || (needsTyped && !typed)} onClick={() => act(async () => { setResult(await client.capture(id, typed)); await refresh(id); })}>{gettext('Capture now')}</Button>

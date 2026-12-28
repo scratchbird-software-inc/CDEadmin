@@ -86,7 +86,7 @@ describe('ChangeCapturePanel', () => {
     const c = client({get, logSetup: jest.fn().mockImplementation(async () => { get.mockResolvedValue(set); return {note: 'The log is followed from 0/1.'}; }), logTeardown: jest.fn().mockResolvedValue({note: 'removed'})});
     await opened(c, jest.fn());
     expect(screen.queryByRole('button', {name: 'Take the baseline'})).toBeNull();
-    const setUp = screen.getByRole('button', {name: 'Set the log up on the server'});
+    const setUp = screen.getByRole('button', {name: 'Set the log up'});
     expect(setUp).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Type the name of the source database to confirm'), {target: {value: 'Shop'}});
     fireEvent.click(setUp);
@@ -94,5 +94,12 @@ describe('ChangeCapturePanel', () => {
     fireEvent.click(await screen.findByRole('button', {name: 'Remove the log from the server'}));
     await waitFor(() => expect(c.logTeardown).toHaveBeenCalledWith('f1', 'Shop'));
     expect(await screen.findByText(/sr_cdc_abc/)).toBeInTheDocument();
+  });
+  it('says where a binary-log flow reads from and that nothing is removed from the server', async () => {
+    const c = client({get: jest.fn().mockResolvedValue(flowOf({definition: {...definition, method: 'log'}, state: 'ready', log: {kind: 'binlog', file: 'b.000003', pos: 120, lsn: 'b.000003:120'}}))});
+    await opened(c, jest.fn());
+    expect(screen.getByText(/b\.000003:120/)).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Stop following the log'})).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Remove the log from the server'})).toBeNull();
   });
 });

@@ -122,7 +122,7 @@ class CaptureStore:
                 old = json.loads(_text(row[1]))
                 changed = {k: old.get(k) for k in ('source', 'key', 'columns')} != {k: definition.get(k) for k in ('source', 'key', 'columns')} or old.get('method', 'compare') != definition.get('method', 'compare')
                 if changed and conn.execute('SELECT log_json FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()[0] is not None:
-                    raise StoreRefused('This flow has a publication and a slot on the server. Remove them first, then change the source, key, columns or method.')
+                    raise StoreRefused('This flow follows a log (a publication and a slot on PostgreSQL, a saved position on MySQL and MariaDB). Remove the log first, then change the source, key, columns or method.')
                 conn.execute('UPDATE cdc_flow SET flow_name = ?, definition_json = ?, version_no = ?, updated_at = ? WHERE id = ? AND owner_id = ?',
                              (definition['name'], json.dumps(definition, sort_keys=True), int(row[0]) + 1, now, flow_id, owner))
                 if changed:
@@ -160,7 +160,7 @@ class CaptureStore:
                 raise StoreRefused('A flow whose last delivery has an unknown outcome cannot be deleted. Look at the sink and settle it first.')
             held = c.execute('SELECT log_json FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()
             if held and held[0] is not None:
-                raise StoreRefused('This flow has a publication and a slot on the server, and the slot holds back its log. Remove them first.')
+                raise StoreRefused('This flow follows a log (a publication and a slot on PostgreSQL, which holds back the server\'s log; a saved position on MySQL and MariaDB). Remove the log first.')
             c.execute('DELETE FROM cdc_event WHERE flow_id = ?', (flow_id,))
             c.execute('DELETE FROM cdc_pass WHERE flow_id = ? AND owner_id = ?', (flow_id, owner))
             return c.execute('DELETE FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).rowcount > 0
