@@ -11,6 +11,7 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
+| [Planning](#project-manager-planning) | Built 28 December 2026: a Plan tab with tasks, milestones, releases and windows, dependencies and four DDN views (Gantt, roadmap, calendar, workload). Add to plan and Refresh are on the icon bar; the other controls are in the panel. | 1 | 2 | 0 | 0 / 0 |
 | [Rotations and escalation](#project-manager-rotations-and-escalation) | Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet. | 1 | 6 | 0 | 0 / 0 |
 | [Schedules](#project-manager-schedules) | A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026. | 1 | 5 | 0 | 0 / 0 |
 | [Database state](#project-manager-database-state) | A Connection block in the asset details: the linked connection, its live state, Check now, Unlink and Link to a connection. Built 28 December 2026; Start several and a Stop are not on the icon bar yet. | 1 | 4 | 0 | 0 / 0 |
@@ -277,6 +278,23 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 ### Dialogs opened from here
 
 * **Rows not imported** (Simple input; planned). Fields: Row; Reason; Fix. Buttons: Export report, Close.
+
+## <a id="project-manager-planning"></a>Planning
+
+Built 28 December 2026: a Plan tab with tasks, milestones, releases and windows, dependencies and four DDN views (Gantt, roadmap, calendar, workload). Add to plan and Refresh are on the icon bar; the other controls are in the panel.
+
+Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-planning.html` of the visual specification.
+
+### Tabbed icon bar
+
+**Plan**
+
+* Plan: Add to plan `PM-WI-04`
+* List: Refresh
+
+### Dialogs opened from here
+
+No planned dialog recorded for this area.
 
 ## <a id="project-manager-rotations-and-escalation"></a>Rotations and escalation
 
@@ -641,6 +659,6 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 | `PM-WI-01` | Work items / Work / New item; Work items / Work / Set status; Work items / View / Status set |
 | `PM-WI-02` | Work items / Work / Add link |
 | `PM-WI-03` | Work items / View / Calendar; Work items / View / Linked board |
-| `PM-WI-04` | Work items / Plan / New milestone; Plan / Create / Milestone |
+| `PM-WI-04` | Work items / Plan / New milestone; Plan / Create / Milestone; Planning / Plan / Add to plan |
 | `PM-WI-05` | Plan / Create / Release; Plan / Show / Roadmap |
 | `PM-WI-06` | Work items / Time / Workload |

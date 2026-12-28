@@ -1,0 +1,22 @@
+version ddn-next-1
+
+view "load" as "resource.load@1"
+    with
+        id "load"
+        title "Workload"
+        projection
+            options
+                bucket "week"
+    element "Ann" as container
+        with
+            metadata
+                x_load
+                    capacity 40
+                    unit "hours"
+        element "Build charts"
+            with
+                metadata
+                    x_load
+                        from "2026-10-08"
+                        to "2026-10-23"
+                        amount 30

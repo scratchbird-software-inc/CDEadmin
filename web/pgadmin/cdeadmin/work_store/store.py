@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 class WorkStoreError(Exception):
@@ -254,6 +254,34 @@ TABLES: tuple[tuple[str, str], ...] = (
         added_at  VARCHAR(40) NOT NULL,
         PRIMARY KEY (team_id, person_id)
     )"""),
+    ('plan_item', """
+    CREATE TABLE plan_item (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id    INTEGER NOT NULL,
+        kind        VARCHAR(12) NOT NULL,
+        title       VARCHAR(200) NOT NULL,
+        label       VARCHAR(60) DEFAULT '' NOT NULL,
+        starts_on   VARCHAR(10) NOT NULL,
+        ends_on     VARCHAR(10) NOT NULL,
+        status      VARCHAR(20) NOT NULL,
+        project     VARCHAR(80) DEFAULT '' NOT NULL,
+        parent_id   VARCHAR(36) DEFAULT '' NOT NULL,
+        progress    SMALLINT DEFAULT 0 NOT NULL,
+        assignee    VARCHAR(80) DEFAULT '' NOT NULL,
+        hours       NUMERIC(9, 2) DEFAULT 0 NOT NULL,
+        notes       VARCHAR(1000) DEFAULT '' NOT NULL,
+        created_at  VARCHAR(40) NOT NULL,
+        updated_at  VARCHAR(40) NOT NULL,
+        version     INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('plan_dependency', """
+    CREATE TABLE plan_dependency (
+        id         VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id   INTEGER NOT NULL,
+        before_id  VARCHAR(36) NOT NULL,
+        after_id   VARCHAR(36) NOT NULL,
+        created_at VARCHAR(40) NOT NULL
+    )"""),
     ('oncall_rotation', """
     CREATE TABLE oncall_rotation (
         id          VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -366,6 +394,8 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_person_source', 'CREATE INDEX idx_person_source ON person(source_id, external_id)'),
     ('idx_team_parent', 'CREATE INDEX idx_team_parent ON team(parent_id)'),
     ('idx_member_person', 'CREATE INDEX idx_member_person ON team_member(person_id)'),
+    ('idx_plan_owner', 'CREATE INDEX idx_plan_owner ON plan_item(owner_id, kind, starts_on)'),
+    ('idx_plan_dep', 'CREATE INDEX idx_plan_dep ON plan_dependency(owner_id, before_id)'),
     ('idx_override_rotation', 'CREATE INDEX idx_override_rotation ON oncall_override(rotation_id, starts_at)'),
     ('idx_schedule_next', 'CREATE INDEX idx_schedule_next ON pm_schedule(enabled, next_run_at)'),
     ('idx_assetconn_connection', 'CREATE INDEX idx_assetconn_connection ON asset_connection(connection_id)'),

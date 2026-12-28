@@ -41,6 +41,7 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
 
   const incidentsTab = reg('go.incidents', 'tib.problems', gettext('Incidents'), () => h.incidents(), gettext('Go to your incidents'));
   const supportTab = reg('go.support', 'tib.checklist', gettext('Support'), () => h.support(), gettext('Go to on call, handover, runbooks and work items'));
+  const planTab = reg('go.plan', 'tib.checklist', gettext('Plan'), () => h.plan(), gettext('Go to the plan: tasks, milestones, releases, windows and their views'));
   const scheduleTab = reg('go.schedule', 'tib.history', gettext('Schedules'), () => h.schedule(), gettext('Go to the schedules of the Project Manager\'s chores'));
   const peopleTab = reg('go.people', 'tib.user_new', gettext('People'), () => h.people(), gettext('Go to the people, teams and management tree'));
   const right = reg('view.right', 'tib.pane_secondary', gettext('Properties'), () => h.toggleRightDrawer(), gettext('Show or hide the chosen asset with its history and relationships'));
@@ -93,10 +94,15 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const addSourceBtn = cmd('people.source', 'tib.import_data', gettext('Add source'), 'people.source', gettext('Add the source described below (a file or a database table)'), gettext('Give the source a name first'));
   const refreshPeople = cmd('people.refresh', 'tib.refresh', gettext('Refresh'), 'people.refresh', gettext('Read the directory again'), gettext('Open the People tab first'));
 
+  const addPlanBtn = cmd('plan.add', 'tib.record_insert', gettext('Add to plan'), 'plan.add', gettext('Add the item described below to the plan'), gettext('Give the item a title and a day first'));
+  const refreshPlan = cmd('plan.refresh', 'tib.refresh', gettext('Refresh'), 'plan.refresh', gettext('Read the plan again'), gettext('Open the Plan tab first'));
   const addScheduleBtn = cmd('schedule.add', 'tib.record_insert', gettext('Add schedule'), 'schedule.add', gettext('Add the schedule described below'), gettext('Choose how often first'));
   const refreshSchedules = cmd('schedule.refresh', 'tib.refresh', gettext('Refresh'), 'schedule.refresh', gettext('Read the schedules again'), gettext('Open the Schedules tab first'));
 
   const surfaceTab = {
+    plan: {id: `${pfx}.tab.plan`, label: gettext('Plan'), groups: [
+      group('plan', gettext('Plan'), [addPlanBtn]),
+      group('list', gettext('List'), [refreshPlan])]},
     schedule: {id: `${pfx}.tab.schedule`, label: gettext('Schedules'), groups: [
       group('schedule', gettext('Schedules'), [addScheduleBtn]),
       group('list', gettext('List'), [refreshSchedules])]},
@@ -125,14 +131,14 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
 
   const ribbonTabs = [
     {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
-      group('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab, peopleTab, scheduleTab]),
+      group('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab, peopleTab, planTab, scheduleTab]),
       group('customise', gettext('Customise'), [customise, refresh])]},
     ...[surfaceTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab, peopleTab, scheduleTab]),
+      group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab, peopleTab, planTab, scheduleTab]),
       group('drawers', gettext('Drawers'), [left, right])]},
   ];
-  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, peopleTab, scheduleTab, addPersonBtn, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, exportXlsxBtn, bulk, choose, back, next}};
+  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, peopleTab, planTab, scheduleTab, addPersonBtn, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, exportXlsxBtn, bulk, choose, back, next}};
 }
 
 // A menu is listed only with the items that work on the screen open, so none is greyed without a reason (docs/UI_PATTERNS.md section 5).

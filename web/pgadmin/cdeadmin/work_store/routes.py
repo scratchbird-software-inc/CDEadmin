@@ -79,6 +79,11 @@ def _runbooks(app):
     return _kept(app, 'runbooks', lambda store, access: Runbooks(store, access=access))
 
 
+def _planning(app):
+    from .planning import Planning
+    return _kept(app, 'planning', lambda store, access: Planning(store, access=access))
+
+
 def _rotations(app):
     from .rotations import Rotations
     return _kept(app, 'rotations', lambda store, access: Rotations(store, access=access))
@@ -835,6 +840,88 @@ def init_app(app) -> None:
     @pga_login_required
     def unlink_runbook(link_id):
         return guarded(lambda: _runbooks(app).unlink(user_id(), link_id))
+
+    # -- planning: tasks, milestones, releases and windows, the calendar and the DDN views (planning.py, plan_ddn.py) -----
+    @api.route(base + '/plan', methods=['GET'])
+    @pga_login_required
+    def list_plan():
+        a = request.args
+        return guarded(lambda: {'items': _planning(app).list(user_id(), kind=a.get('kind') or None, project=a.get('project') or None, since=a.get('from') or None, until=a.get('to') or None,
+                                                             include_done=a.get('include_done', '1') != '0'),
+                                'dependencies': _planning(app).dependencies(user_id())})
+
+    @api.route(base + '/plan', methods=['POST'])
+    @pga_login_required
+    def add_plan_item():
+        d = body()
+        return guarded(lambda: _planning(app).add(user_id(), d.get('kind'), d.get('title'), d.get('starts_on'), d.get('ends_on'), label=d.get('label', ''), status=d.get('status', 'planned'),
+                                                  project=d.get('project', ''), parent_id=d.get('parent_id', ''), progress=d.get('progress', 0), assignee=d.get('assignee', ''),
+                                                  hours=d.get('hours', 0), notes=d.get('notes', '')))
+
+    @api.route(base + '/plan/<item_id>', methods=['PUT'])
+    @pga_login_required
+    def update_plan_item(item_id):
+        d = body()
+        keys = ('title', 'label', 'starts_on', 'ends_on', 'status', 'project', 'parent_id', 'progress', 'assignee', 'hours', 'notes')
+        return guarded(lambda: _planning(app).update(user_id(), item_id, version=d.get('version'), **{k: d[k] for k in keys if k in d}))
+
+    @api.route(base + '/plan/<item_id>', methods=['DELETE'])
+    @pga_login_required
+    def delete_plan_item(item_id):
+        return guarded(lambda: _planning(app).delete(user_id(), item_id, version=number('version', None)))
+
+    @api.route(base + '/plan/dependencies', methods=['POST'])
+    @pga_login_required
+    def add_plan_dependency():
+        d = body()
+        return guarded(lambda: _planning(app).depend(user_id(), d.get('before_id'), d.get('after_id')))
+
+    @api.route(base + '/plan/dependencies/<dependency_id>', methods=['DELETE'])
+    @pga_login_required
+    def remove_plan_dependency(dependency_id):
+        return guarded(lambda: _planning(app).undepend(user_id(), dependency_id))
+
+    @api.route(base + '/plan/calendar', methods=['GET'])
+    @pga_login_required
+    def plan_calendar():
+        def work():
+            uid = user_id()
+            try:
+                due = _registry(app).due_assets(within_days=400)
+            except Exception:  # noqa: BLE001 - the calendar still shows what it can
+                due = []
+            return {'items': _planning(app).calendar(uid, request.args.get('from'), request.args.get('to'), work_items=_work_items(app).list(uid, status='open'), assets=due)}
+        return guarded(work)
+
+    @api.route(base + '/plan/ddn', methods=['GET'])
+    @pga_login_required
+    def plan_ddn():
+        from . import plan_ddn as render
+
+        def work():
+            uid, a = user_id(), request.args
+            view = a.get('view', 'gantt')
+            if view not in render.VIEWS:
+                raise WorkStoreError('A view is one of: %s.' % ', '.join(render.VIEWS))
+            planning = _planning(app)
+            items = planning.list(uid, project=a.get('project') or None, since=a.get('from') or None, until=a.get('to') or None, include_done=a.get('include_done', '1') != '0')
+            try:
+                if view == 'gantt':
+                    text = render.gantt(items, planning.dependencies(uid), title=a.get('title') or 'Plan')
+                elif view == 'roadmap':
+                    text = render.roadmap(items, title=a.get('title') or 'Roadmap')
+                elif view == 'calendar':
+                    start, end = a.get('from'), a.get('to')
+                    if not start or not end:
+                        raise WorkStoreError('A calendar needs a first and a last day.')
+                    text = render.calendar(planning.calendar(uid, start, end, work_items=_work_items(app).list(uid, status='open')), title=a.get('title') or 'Calendar')
+                else:
+                    caps = {p['display_name']: p['capacity_hours'] for p in _people(app).list_people(status='active')}
+                    text = render.resources(items, caps, bucket=a.get('bucket', 'week'), title=a.get('title') or 'Workload')
+            except ValueError as error:
+                raise WorkStoreError(str(error)) from None
+            return {'view': view, 'ddn': text, 'items': len(items)}
+        return guarded(work)
 
     # -- rotations, overrides, swaps, tiers and escalation (rotations.py) -------------------------------------------
     @api.route(base + '/rotations', methods=['GET'])

@@ -29,11 +29,12 @@ import IncidentsPanel from './IncidentsPanel';
 import SupportPanel from './SupportPanel';
 import PeoplePanel from './PeoplePanel';
 import SchedulePanel from './SchedulePanel';
+import PlanPanel from './PlanPanel';
 import RotationsPanel from './RotationsPanel';
 import {WorkClient} from './workClient';
 import {useWorkSelection, workSelection} from './workSelection';
 
-const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import'], ['incidents', 'Incidents'], ['support', 'Support'], ['people', 'People'], ['schedule', 'Schedules']];
+const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import'], ['incidents', 'Incidents'], ['support', 'Support'], ['people', 'People'], ['plan', 'Plan'], ['schedule', 'Schedules']];
 
 export default function ProjectManagerSurface({appId = 'project-manager', client}) {
   const selection = useWorkSelection();
@@ -44,13 +45,13 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
   const shell = useProjectShell();
   const available = usePmCommands();
   const handlers = {
-    home: () => workSelection.set({tab: 'home'}), assets: () => workSelection.set({tab: 'assets'}), importAssets: () => workSelection.set({tab: 'import'}), incidents: () => workSelection.set({tab: 'incidents'}), support: () => workSelection.set({tab: 'support'}), people: () => workSelection.set({tab: 'people'}), schedule: () => workSelection.set({tab: 'schedule'}),
+    home: () => workSelection.set({tab: 'home'}), assets: () => workSelection.set({tab: 'assets'}), importAssets: () => workSelection.set({tab: 'import'}), incidents: () => workSelection.set({tab: 'incidents'}), support: () => workSelection.set({tab: 'support'}), people: () => workSelection.set({tab: 'people'}), plan: () => workSelection.set({tab: 'plan'}), schedule: () => workSelection.set({tab: 'schedule'}),
     refresh: () => workSelection.changed(),
     customise: () => { workSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
     toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(), toggleRightDrawer: () => shell?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
     run: (name) => pmCommands.run(name),
   };
-  const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import'), incidents: gettext('Incidents'), support: gettext('Support'), people: gettext('People'), schedule: gettext('Schedules')}[tab] || '';
+  const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import'), incidents: gettext('Incidents'), support: gettext('Support'), people: gettext('People'), plan: gettext('Plan'), schedule: gettext('Schedules')}[tab] || '';
   useModuleChrome({
     prefix: 'project-manager', handlers, available, stateKey: tab, status: `${gettext('Project Manager')} · ${where}`,
     build: ({pfx, available: set, handlers: proxy}) => {
@@ -79,6 +80,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
       {tab === 'import' ? <AssetImport client={work} type={type} onChanged={changed} /> : null}
       {tab === 'incidents' ? <IncidentsPanel client={work} onChanged={changed} onOpenRunbook={openRunbook} /> : null}
       {tab === 'support' ? <><SupportPanel client={work} onChanged={changed} onOpenRunbook={openRunbook} /><RotationsPanel client={work} /></> : null}
+      {tab === 'plan' ? <PlanPanel client={work} onChanged={changed} /> : null}
       {tab === 'schedule' ? <SchedulePanel client={work} /> : null}
       {tab === 'people' ? <PeoplePanel client={work} onChanged={changed} /> : null}
       {tab === 'home' ? <ProjectManagerHome client={work} refreshKey={selection.changes} /> : null}

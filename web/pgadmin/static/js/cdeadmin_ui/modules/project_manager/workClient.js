@@ -127,6 +127,42 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // Planning (planning.py, plan_ddn.py).
+  async plan(params = {}) {
+    const response = await this.api.get(`${BASE}/plan`, {params});
+    return response?.data?.data || {items: [], dependencies: []};
+  }
+
+  async addPlanItem(request) {
+    const response = await this.api.post(`${BASE}/plan`, request);
+    return response?.data?.data || null;
+  }
+
+  async updatePlanItem(id, request) {
+    const response = await this.api.put(`${BASE}/plan/${encodeURIComponent(id)}`, request);
+    return response?.data?.data || null;
+  }
+
+  async deletePlanItem(id, version) {
+    const response = await this.api.delete(`${BASE}/plan/${encodeURIComponent(id)}`, {params: {version}});
+    return response?.data?.data || null;
+  }
+
+  async addPlanDependency(beforeId, afterId) {
+    const response = await this.api.post(`${BASE}/plan/dependencies`, {before_id: beforeId, after_id: afterId});
+    return response?.data?.data || null;
+  }
+
+  async removePlanDependency(id) {
+    const response = await this.api.delete(`${BASE}/plan/dependencies/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async planView(view, params = {}) {
+    const response = await this.api.get(`${BASE}/plan/ddn`, {params: {view, ...params}});
+    return response?.data?.data || null;
+  }
+
   // On-call rotations, overrides, swaps, tiers and escalation (rotations.py).
   async rotations() {
     const response = await this.api.get(`${BASE}/rotations`);

@@ -16,14 +16,14 @@ import {buildPmMenus, buildPmTiB} from 'sources/cdeadmin_ui/modules/project_mana
 import {pmCommands} from 'sources/cdeadmin_ui/modules/project_manager/pmCommands';
 import {TIB_THREE_TONE_COMPONENTS} from 'sources/cdeadmin_ui/icons/tibThreeToneCatalog';
 
-const handlers = {home() {}, assets() {}, importAssets() {}, incidents() {}, support() {}, people() {}, schedule() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
+const handlers = {home() {}, assets() {}, importAssets() {}, incidents() {}, support() {}, people() {}, plan() {}, schedule() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
 const build = (tab, names = []) => buildPmTiB({pfx: 'p.1', state: {tab}, available: new Set(names), handlers});
 const label = (b, c) => b.actions.find((a) => a.id === (typeof c === 'string' ? c : c.actionId || c.id)).defaultText;
 const tabs = (b) => Object.fromEntries(b.ribbonTabs.map((t) => [t.label, t.groups.map((g) => `${g.label} (${g.controls.map((c) => label(b, c)).join(', ')})`)]));
 
 describe('Project Manager icon bar', () => {
   it('has Home and View on the Home', () => {
-    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support, People, Schedules)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support, People, Schedules)', 'Drawers (Navigator, Properties)']});
+    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support, People, Plan, Schedules)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support, People, Plan, Schedules)', 'Drawers (Navigator, Properties)']});
   });
   it('adds the Assets tab with the specified groups', () => {
     expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Export Excel, Paste)', 'Edit (Bulk change, Fill down, History)',
@@ -38,6 +38,9 @@ describe('Project Manager icon bar', () => {
   });
   it('adds the People tab', () => {
     expect(tabs(build('people')).People).toEqual(['People (Add person, Add team)', 'Sources (Add source)', 'List (Refresh)']);
+  });
+  it('adds the Plan tab', () => {
+    expect(tabs(build('plan')).Plan).toEqual(['Plan (Add to plan)', 'List (Refresh)']);
   });
   it('adds the Schedules tab', () => {
     expect(tabs(build('schedule')).Schedules).toEqual(['Schedules (Add schedule)', 'List (Refresh)']);
