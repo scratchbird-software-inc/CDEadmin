@@ -11,11 +11,11 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
-| [Incident](#project-manager-incident) | A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) without its own icon bar yet; the controls below are the planned bar. | 4 | 32 | 10 | 2 / 0 |
+| [Incident](#project-manager-incident) | A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) and, from the incident gaps work, its own tab on the icon bar: Start incident, Add note, Add earlier activity, Add follow-up, Draft report and Refresh are built; an incident also lists its linked runbooks, your activity in its window and its follow-up actions, and an acknowledged alert starts one. The rest of the controls below are the planned bar; Responders and Page on call cannot be built before the master (PM-D6). | 4 | 32 | 10 | 2 / 0 |
 | [Incident report](#project-manager-incident-report) | The generated incident report, sent only when a person chooses. | 4 | 27 | 7 | 0 / 0 |
 | [Runbook](#project-manager-runbook) | Step-by-step procedures linked to alerts and assets. | 4 | 30 | 12 | 0 / 0 |
 | [Systems checks](#project-manager-systems-checks) | Version currency, backup proof, access review and capacity. | 5 | 31 | 11 | 2 / 0 |
-| [Handover log](#project-manager-handover-log) | The shift log for the incoming on-call person. | 3 | 19 | 7 | 1 / 0 |
+| [Handover log](#project-manager-handover-log) | The shift log for the incoming on-call person. Built 28 December 2026 on the Support tab with the on-call rota, the linked runbooks and the work items (Add shift, Write handover, Link runbook, Add work item, Refresh); the rest of the controls below are the planned bar. | 3 | 19 | 7 | 1 / 0 |
 
 ## <a id="project-manager-work-items"></a>Work items
 
@@ -275,7 +275,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ## <a id="project-manager-incident"></a>Incident
 
-A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) without its own icon bar yet; the controls below are the planned bar.
+A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) and, from the incident gaps work, its own tab on the icon bar: Start incident, Add note, Add earlier activity, Add follow-up, Draft report and Refresh are built; an incident also lists its linked runbooks, your activity in its window and its follow-up actions, and an acknowledged alert starts one. The rest of the controls below are the planned bar; Responders and Page on call cannot be built before the master (PM-D6).
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-incident.html` of the visual specification.
 
@@ -468,7 +468,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ## <a id="project-manager-handover-log"></a>Handover log
 
-The shift log for the incoming on-call person.
+The shift log for the incoming on-call person. Built 28 December 2026 on the Support tab with the on-call rota, the linked runbooks and the work items (Add shift, Write handover, Link runbook, Add work item, Refresh); the rest of the controls below are the planned bar.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-handover-log.html` of the visual specification.
 

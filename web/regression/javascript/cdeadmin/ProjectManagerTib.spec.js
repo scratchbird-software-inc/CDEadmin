@@ -15,14 +15,14 @@ import {buildPmMenus, buildPmTiB} from 'sources/cdeadmin_ui/modules/project_mana
 import {pmCommands} from 'sources/cdeadmin_ui/modules/project_manager/pmCommands';
 import {TIB_THREE_TONE_COMPONENTS} from 'sources/cdeadmin_ui/icons/tibThreeToneCatalog';
 
-const handlers = {home() {}, assets() {}, importAssets() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
+const handlers = {home() {}, assets() {}, importAssets() {}, incidents() {}, support() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
 const build = (tab, names = []) => buildPmTiB({pfx: 'p.1', state: {tab}, available: new Set(names), handlers});
 const label = (b, c) => b.actions.find((a) => a.id === (typeof c === 'string' ? c : c.actionId || c.id)).defaultText;
 const tabs = (b) => Object.fromEntries(b.ribbonTabs.map((t) => [t.label, t.groups.map((g) => `${g.label} (${g.controls.map((c) => label(b, c)).join(', ')})`)]));
 
 describe('Project Manager icon bar', () => {
   it('has Home and View on the Home', () => {
-    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import)', 'Drawers (Navigator, Properties)']});
+    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support)', 'Drawers (Navigator, Properties)']});
   });
   it('adds the Assets tab with the specified groups', () => {
     expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Paste)', 'Edit (Bulk change, Fill down, History)',
@@ -30,6 +30,16 @@ describe('Project Manager icon bar', () => {
   });
   it('adds the Import tab with the specified groups', () => {
     expect(tabs(build('import')).Import).toEqual(['Import (Choose file, Back, Next)', 'Mapping (Auto-match, Clear, Save mapping)', 'Report (Rows not imported, Export report)']);
+  });
+  it('adds the Incidents and Support tabs with their groups', () => {
+    expect(tabs(build('incidents')).Incidents).toEqual(['Incident (Start incident, Add note, Add earlier activity)', 'After (Add follow-up, Draft report)', 'List (Refresh)']);
+    expect(tabs(build('support')).Support).toEqual(['On call (Add shift, Write handover)', 'Runbooks and work (Link runbook, Add work item)', 'List (Refresh)']);
+  });
+  it('enables an incident control only while its command is registered, and says why not otherwise', () => {
+    const off = build('incidents').actions.find((a) => a.id === 'p.1.incident.report');
+    expect(off.status).toBe('disabled');
+    expect(off.defaultHint).toMatch(/Open an incident from the list first/);
+    expect(build('incidents', ['incident.report']).actions.find((a) => a.id === 'p.1.incident.report').status).not.toBe('disabled');
   });
   it('enables a command control only while its command is registered, and says why when it is not', () => {
     const off = build('assets').actions.find((a) => a.id === 'p.1.asset.delete');

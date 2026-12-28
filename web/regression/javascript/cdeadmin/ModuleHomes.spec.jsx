@@ -97,7 +97,7 @@ describe('Reporting Home', () => {
 
 describe('Project Manager Home', () => {
   const Home = withTheme(ProjectManagerHome);
-  it('shows the registry, what has expired or is due soon, and says work items and incidents are planned', async () => {
+  it('shows the registry, what has expired or is due soon, and starts incidents and handovers from it', async () => {
     workSelection.reset();
     const asset = (id, name, state, label, date) => ({id, name, updated_at: '2026-12-05', status: {state, label, date}});
     const client = {
@@ -115,7 +115,8 @@ describe('Project Manager Home', () => {
     expect(screen.getByLabelText('5 Assets')).toBeInTheDocument();
     expect(screen.getByLabelText('Unknown Open incidents')).toBeInTheDocument();
     expect(screen.getByRole('group', {name: 'Asset registry'})).toHaveTextContent('Certificate');
-    expect(screen.getByRole('button', {name: /Start an incident/})).toBeDisabled();
+    expect(screen.getByRole('button', {name: /Start an incident/})).toBeEnabled();
+    expect(screen.getByRole('button', {name: /Write a handover/})).toBeEnabled();
     fireEvent.click(screen.getByRole('button', {name: /Import assets/}));
     expect(workSelection.get().tab).toBe('import');
   });

@@ -200,7 +200,19 @@ def init_app(app) -> None:
             if name is None or name in ('UP', 'OK'):
                 return bad('Only a problem can be acknowledged; %s is not in a problem state.' % key, 'not_a_problem')
             store.acknowledge(key, name, who(), str(data.get('comment') or ''), data.get('sticky') is True, time.time())
-            return jsonify(success=1, data={'acknowledged': True})
+            started = None
+            try:
+                # An acknowledged problem starts an incident (PM-D8): 'health:host:<key>' or 'health:service:<key>' is the alert, so runbooks and the report can find it.
+                from pgadmin.cdeadmin.work_store.routes import incident_alert_acknowledged
+                from flask import current_app
+                from flask_security import current_user as person
+                kind, _, rest = key.partition(':')
+                severity = 'critical' if name in ('DOWN', 'UNREACHABLE', 'CRITICAL') else 'medium'
+                made = incident_alert_acknowledged(current_app, int(person.id), 'health:%s:%s' % (kind, rest), '%s is %s' % (rest, name), severity=severity)
+                started = {'incident_id': made['id'], 'created': made['created']} if made else None
+            except Exception:  # noqa: BLE001 - the acknowledgement stands
+                started = None
+            return jsonify(success=1, data={'acknowledged': True, 'incident': started})
         return with_store(work)
 
     @api.route(base + '/control/comment', methods=['POST', 'DELETE'])

@@ -260,3 +260,29 @@ def test_a_workbook_sheet_is_read_for_the_designer_only_with_the_edit_permission
     api.held.discard('report.template.edit')
     assert call(api, 'post', '/templates/import-workbook', json=body)[0] == 403
     assert call(api, 'get', '/templates')[1]['data']['items'] == []
+
+
+def test_the_incident_screens_report_button_makes_one_draft_from_the_standard_template_and_needs_the_edit_permission_for_the_first_copy(api, tmp_path):
+    from pgadmin.cdeadmin.report_templates.sources import incidents_adapter
+    from pgadmin.cdeadmin.work_store import routes as work_routes
+    from pgadmin.cdeadmin.work_store.incidents import Incidents
+    from pgadmin.cdeadmin.work_store.store import WorkStore
+
+    app = api.app
+    app._cdeadmin_incidents = Incidents(WorkStore(tmp_path / 'incidents.fdb'))
+    app._cdeadmin_report_sources = lambda uid: ReportSources(incidents=incidents_adapter(app._cdeadmin_incidents, uid))
+    work_routes.init_app(app)
+    work = app.test_client()
+    started = work.post('/cdeadmin/work/incidents', json={'title': 'Orders down', 'severity': 'high'}).get_json()['data']
+    work.post('/cdeadmin/work/incidents/%s/notes' % started['id'], json={'text': 'Disk replaced'})
+    api.held.discard('report.template.edit')
+    assert work.post('/cdeadmin/work/incidents/%s/report' % started['id']).status_code == 403       # no template yet and no right to copy one
+    api.held.add('report.template.edit')
+    first = work.post('/cdeadmin/work/incidents/%s/report' % started['id'])
+    assert first.status_code == 200 and first.get_json()['data']['report_id']
+    again = work.post('/cdeadmin/work/incidents/%s/report' % started['id'])
+    assert again.status_code == 200
+    status, templates = call(api, 'get', '/templates')
+    assert [t['name'] for t in templates['data']['items']] == ['Incident report']                    # copied once, then reused
+    status, report = call(api, 'get', '/items/%s' % first.get_json()['data']['report_id'])
+    assert 'Disk replaced' in str(report['data']['parts'])

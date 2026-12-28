@@ -89,7 +89,25 @@ def database_health_status_view(data):
     return {'monitored': data.get('monitored'), 'counts': data.get('counts'), 'rows': [], 'hidden': True}
 
 
+def incidents_status_view(data):
+    """How many incidents are open and the worst severity, never a title."""
+    if not data:
+        return data
+    order = ('critical', 'high', 'medium', 'low')
+    worst = next((s for s in order if any(i['severity'] == s for i in data.get('items', []))), None)
+    follow = data.get('follow_ups') or {}
+    return {'open': data.get('open'), 'worst': worst, 'items': [], 'hidden': True, 'follow_ups': {'overdue': follow.get('overdue', 0), 'due_soon': follow.get('due_soon', 0), 'items': []}}
+
+
+def on_call_status_view(data):
+    """Whether someone is on call, never who."""
+    if not data:
+        return data
+    return {'covered': data.get('person') is not None, 'person': None, 'hidden': True}
+
+
 _STATUS_VIEWS: dict[str, Callable[[Any], Any]] = {
+    'incidents': incidents_status_view, 'on_call': on_call_status_view,
     'connections': connections_status_view, 'attention': attention_status_view,
     'database_health': database_health_status_view,
 }
@@ -112,8 +130,8 @@ CATALOG: tuple[Mapping[str, Any], ...] = (
     _tile('machines', 'status', 60, 'Health Reporter (not built)'),
     _tile('my_work', 'hidden', 60, 'Activity journal (connections), favourites; SQL history, project store and job '
                                    'library to follow', action='open_recent'),
-    _tile('on_call', 'hidden', 60, 'Project Manager (not built)'),
-    _tile('incidents', 'hidden', 60, 'Project Manager (not built)'),
+    _tile('on_call', 'status', 60, 'Project Manager on-call rota', action='open_project_manager'),
+    _tile('incidents', 'status', 60, 'Project Manager incident record', attention=True, action='open_project_manager'),
     # A tile's permission is the existing view permission of the module it reads (docs/USER_DASHBOARD.md decision 10). Only this one
     # names a permission the product enforces today (Schema Comparison, ``tools_schema_diff``). The tiles of Analytics runs, the
     # monitoring collectors, Health Reporter and Project Manager name none: those modules have no view permission in code yet

@@ -30,8 +30,62 @@ def _incidents(app):
     from .incidents import Incidents
     found = getattr(app, '_cdeadmin_incidents', None)
     if found is None:
-        found = app._cdeadmin_incidents = Incidents(on_resolved=lambda incident: getattr(app, '_cdeadmin_incident_resolved', lambda _i: [])(incident))
+        journal = None
+        try:
+            from pgadmin.cdeadmin.design_store.activity_journal import shared_journal
+            journal = shared_journal()
+        except Exception:  # noqa: BLE001 - the incident's own entries stand alone
+            pass
+        found = app._cdeadmin_incidents = Incidents(on_resolved=lambda incident: getattr(app, '_cdeadmin_incident_resolved', lambda _i: [])(incident), journal=journal)
     return found
+
+
+def _kept(app, name, factory):
+    """One of the support stores of this application (``app._cdeadmin_<name>`` replaces it, as the tests do)."""
+    key = '_cdeadmin_' + name
+    found = getattr(app, key, None)
+    if found is None:
+        found = factory(_incidents(app).store)
+        setattr(app, key, found)
+    return found
+
+
+def _work_items(app):
+    from .work_items import WorkItems
+    return _kept(app, 'work_items', WorkItems)
+
+
+def _runbooks(app):
+    from .support import Runbooks
+    return _kept(app, 'runbooks', Runbooks)
+
+
+def _on_call(app):
+    from .support import OnCall
+    return _kept(app, 'on_call', OnCall)
+
+
+def _handover(app):
+    from .support import Handover
+    return _kept(app, 'handover', Handover)
+
+
+def dashboard_summary(app, user_id):
+    """What the Open incidents and On call tiles show: the person's open incidents (worst first), their follow-ups that are overdue or due soon, and who is on call now."""
+    rank = {'critical': 0, 'high': 1, 'medium': 2, 'low': 3}
+    opened = sorted(_incidents(app).list(user_id, state='open'), key=lambda i: (rank.get(i['severity'], 9), i['started_at']))
+    return {'incidents': {'open': len(opened), 'items': [{'id': i['id'], 'title': i['title'], 'severity': i['severity'], 'state': i['state'], 'started_at': i['started_at']} for i in opened[:5]],
+                          'follow_ups': _work_items(app).attention(user_id)},
+            'on_call': _on_call(app).now(user_id)}
+
+
+def incident_alert_acknowledged(app, user_id, alert_ref, title, severity='medium', server_id=None, asset=''):
+    """What an alert source calls when a person acknowledges an alert: an incident starts (PM-D8) unless one is already open for it. Never raises into the caller."""
+    try:
+        return _incidents(app).from_alert(user_id, alert_ref, title, severity=severity, server_id=server_id, asset=asset)
+    except Exception:  # noqa: BLE001 - acknowledging the alert has succeeded either way
+        app.logger.warning('an incident could not be started from an acknowledged alert')
+        return None
 
 
 def init_app(app) -> None:
@@ -286,7 +340,127 @@ def init_app(app) -> None:
     @api.route(base + '/incidents/<incident_id>', methods=['GET'])
     @pga_login_required
     def get_incident(incident_id):
-        return guarded(lambda: _incidents(app).get(user_id(), incident_id))
+        def work():
+            found = _incidents(app).get(user_id(), incident_id)
+            found['runbooks'] = _runbooks(app).for_incident(user_id(), found)
+            found['follow_ups'] = _work_items(app).list(user_id(), link_kind='incident', link_id=found['id'])
+            return found
+        return guarded(work)
+
+    @api.route(base + '/incidents/from-alert', methods=['POST'])
+    @pga_login_required
+    def incident_from_alert():
+        """An acknowledged alert starts an incident (PM-D8); an open one for the same alert is returned instead of a second."""
+        data = body()
+        return guarded(lambda: _incidents(app).from_alert(user_id(), data.get('alert'), data.get('title'), severity=data.get('severity') or 'medium', server_id=data.get('server_id'),
+                                                           asset=data.get('asset') or ''))
+
+    @api.route(base + '/incidents/<incident_id>/start', methods=['POST'])
+    @pga_login_required
+    def move_incident_start(incident_id):
+        return guarded(lambda: _incidents(app).move_start(user_id(), incident_id, body().get('started_at')))
+
+    @api.route(base + '/incidents/<incident_id>/report', methods=['POST'])
+    @pga_login_required
+    def draft_incident_report(incident_id):
+        """Make the draft incident report for this incident (PM-REP): Reporting's Incident report template, filled from the record and left as a draft for the person to edit."""
+        def work():
+            maker = getattr(app, '_cdeadmin_incident_report', None)
+            if maker is None:
+                raise WorkStoreError('Reporting is not available in this application.')
+            found = _incidents(app).get(user_id(), incident_id)
+            try:
+                return maker(user_id(), found)
+            except Exception as error:  # noqa: BLE001 - Reporting's refusals (rights, a missing template) are answered as they are said
+                if type(error).__name__ == 'ReportStoreForbidden':
+                    forbidden.append(str(error))
+                    return None
+                if type(error).__name__.startswith('ReportStore') or type(error).__name__ == 'TemplateError':
+                    raise WorkStoreError(str(error)) from None
+                raise
+        forbidden: list[str] = []
+        answer = guarded(work)
+        if forbidden:
+            return jsonify(success=0, errormsg=forbidden[0], code='forbidden'), 403
+        return answer
+
+    @api.route(base + '/incidents/<incident_id>/follow-ups', methods=['POST'])
+    @pga_login_required
+    def add_follow_up(incident_id):
+        data = body()
+        return guarded(lambda: _work_items(app).follow_up(user_id(), incident_id, data.get('title'), assignee=data.get('assignee') or '', due_on=data.get('due_on'),
+                                                          description=data.get('description') or ''))
+
+    # -- work items (PM-WI-01, 02) and follow-ups (PM-SUP-04) ----------------------------------------------------
+    @api.route(base + '/items', methods=['GET'])
+    @pga_login_required
+    def list_work_items():
+        return guarded(lambda: {'items': _work_items(app).list(user_id(), status=request.args.get('status'), link_kind=request.args.get('link_kind'), link_id=request.args.get('link_id')),
+                                'attention': _work_items(app).attention(user_id())})
+
+    @api.route(base + '/items', methods=['POST'])
+    @pga_login_required
+    def create_work_item():
+        data = body()
+        return guarded(lambda: _work_items(app).create(user_id(), data.get('title'), kind=data.get('kind') or 'task', description=data.get('description') or '', assignee=data.get('assignee') or '',
+                                                       due_on=data.get('due_on'), labels=data.get('labels') or '', link_kind=data.get('link_kind') or '', link_id=data.get('link_id') or ''))
+
+    @api.route(base + '/items/<item_id>', methods=['PUT'])
+    @pga_login_required
+    def update_work_item(item_id):
+        data = body()
+        return guarded(lambda: _work_items(app).update(user_id(), item_id, version=data.get('version'), title=data.get('title'), description=data.get('description'), status=data.get('status'),
+                                                       assignee=data.get('assignee'), due_on=data.get('due_on'), labels=data.get('labels')))
+
+    @api.route(base + '/items/<item_id>', methods=['DELETE'])
+    @pga_login_required
+    def delete_work_item(item_id):
+        return guarded(lambda: _work_items(app).delete(user_id(), item_id, version=number('version', -1)))
+
+    # -- runbooks on alerts, connections and assets (PM-SUP-01) -----------------------------------------------
+    @api.route(base + '/runbooks', methods=['GET'])
+    @pga_login_required
+    def list_runbooks():
+        return guarded(lambda: {'items': _runbooks(app).list(user_id())})
+
+    @api.route(base + '/runbooks', methods=['POST'])
+    @pga_login_required
+    def link_runbook():
+        data = body()
+        return guarded(lambda: _runbooks(app).link(user_id(), data.get('target_kind'), data.get('target'), data.get('project_id'), data.get('asset_id'), data.get('title'), default=bool(data.get('default'))))
+
+    @api.route(base + '/runbooks/<link_id>', methods=['DELETE'])
+    @pga_login_required
+    def unlink_runbook(link_id):
+        return guarded(lambda: _runbooks(app).unlink(user_id(), link_id))
+
+    # -- on call (PM-SCH-02) and the handover log (PM-SUP-02) ---------------------------------------------------
+    @api.route(base + '/on-call', methods=['GET'])
+    @pga_login_required
+    def on_call():
+        return guarded(lambda: dict(_on_call(app).now(user_id()), shifts=_on_call(app).shifts(user_id(), since=_on_call(app).now(user_id())['as_of'])))
+
+    @api.route(base + '/on-call/shifts', methods=['POST'])
+    @pga_login_required
+    def add_shift():
+        data = body()
+        return guarded(lambda: _on_call(app).add_shift(user_id(), data.get('person'), data.get('starts_at'), data.get('ends_at'), data.get('note') or ''))
+
+    @api.route(base + '/on-call/shifts/<shift_id>', methods=['DELETE'])
+    @pga_login_required
+    def remove_shift(shift_id):
+        return guarded(lambda: _on_call(app).remove_shift(user_id(), shift_id))
+
+    @api.route(base + '/handover', methods=['GET'])
+    @pga_login_required
+    def handover():
+        return guarded(lambda: _handover(app).for_incoming(user_id(), _incidents(app), _on_call(app)))
+
+    @api.route(base + '/handover', methods=['POST'])
+    @pga_login_required
+    def write_handover():
+        data = body()
+        return guarded(lambda: _handover(app).write(user_id(), data.get('author'), data.get('happened') or '', data.get('still_open') or '', data.get('next_person') or ''))
 
     @api.route(base + '/incidents/<incident_id>/state', methods=['POST'])
     @pga_login_required

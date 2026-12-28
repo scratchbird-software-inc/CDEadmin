@@ -53,6 +53,80 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // From the incident screen: bring the start earlier (so earlier activity joins the timeline), make the draft report, and add a follow-up action (PM-SUP-04).
+  async moveIncidentStart(id, startedAt) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(id)}/start`, {started_at: startedAt});
+    return response?.data?.data || null;
+  }
+
+  async draftIncidentReport(id) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(id)}/report`, {});
+    return response?.data?.data || null;
+  }
+
+  async addFollowUp(id, request) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(id)}/follow-ups`, request);
+    return response?.data?.data || null;
+  }
+
+  // Work items (PM-WI-01, 02): a simple local list; a follow-up is one linked to its incident.
+  async workItems(status) {
+    const response = await this.api.get(`${BASE}/items`, {params: status ? {status} : {}});
+    return response?.data?.data || {items: [], attention: {overdue: 0, due_soon: 0, items: []}};
+  }
+
+  async createWorkItem(request) {
+    const response = await this.api.post(`${BASE}/items`, request);
+    return response?.data?.data || null;
+  }
+
+  async updateWorkItem(id, request) {
+    const response = await this.api.put(`${BASE}/items/${encodeURIComponent(id)}`, request);
+    return response?.data?.data || null;
+  }
+
+  // Runbooks linked to alert types, connections and assets (PM-SUP-01).
+  async runbooks() {
+    const response = await this.api.get(`${BASE}/runbooks`);
+    return response?.data?.data?.items || [];
+  }
+
+  async linkRunbook(request) {
+    const response = await this.api.post(`${BASE}/runbooks`, request);
+    return response?.data?.data || null;
+  }
+
+  async unlinkRunbook(id) {
+    const response = await this.api.delete(`${BASE}/runbooks/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  // The on-call rota (PM-SCH-02) and the handover log (PM-SUP-02).
+  async onCall() {
+    const response = await this.api.get(`${BASE}/on-call`);
+    return response?.data?.data || {person: null, shifts: []};
+  }
+
+  async addShift(request) {
+    const response = await this.api.post(`${BASE}/on-call/shifts`, request);
+    return response?.data?.data || null;
+  }
+
+  async removeShift(id) {
+    const response = await this.api.delete(`${BASE}/on-call/shifts/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async handover() {
+    const response = await this.api.get(`${BASE}/handover`);
+    return response?.data?.data || {on_call: {person: null}, entries: [], open_incidents: []};
+  }
+
+  async writeHandover(request) {
+    const response = await this.api.post(`${BASE}/handover`, request);
+    return response?.data?.data || null;
+  }
+
   async types() {
     const response = await this.api.get(`${BASE}/asset_types`);
     return response?.data?.data || [];

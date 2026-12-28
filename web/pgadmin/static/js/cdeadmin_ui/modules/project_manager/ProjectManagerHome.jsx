@@ -51,7 +51,7 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
       attention, recent,
       panels: [
         {id: 'registry', title: gettext('Asset registry'), lines: types.map((t) => ({id: t.id, label: t.name, detail: `${t.asset_count || 0}`})), empty: gettext('No asset types yet.')},
-        {id: 'later', title: gettext('Work, incidents and on call'), note: gettext('Work items, runbooks and on-call rotas are planned, not built yet. Assets with their expiry dates and your own incidents with their timelines work now.')},
+        {id: 'later', title: gettext('Work, incidents and on call'), note: gettext('Work items, runbooks, the on-call rota and the handover log are on the Support tab. Sharing with a team waits for the master. Assets with their expiry dates and your own incidents with their timelines work now.')},
       ],
     };
   }, [client]);
@@ -59,8 +59,9 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
     {id: 'new-asset', label: gettext('New asset'), hint: gettext('a server, certificate, licence, anything'), onClick: () => workSelection.set({tab: 'assets'})},
     {id: 'import', label: gettext('Import assets'), hint: gettext('from a spreadsheet (CSV, XLSX or ODS)'), onClick: () => workSelection.set({tab: 'import'})},
     {id: 'incident', label: gettext('Start an incident'), hint: gettext('with a timeline'), onClick: () => workSelection.set({tab: 'incidents'})},
-    {id: 'item', label: gettext('New work item'), hint: gettext('with links to objects'), disabled: true, reason: gettext('Work items are planned, not available yet.')},
-    {id: 'runbook', label: gettext('New runbook'), hint: gettext('steps for an alert'), disabled: true, reason: gettext('Runbooks are planned, not available yet.')},
+    {id: 'item', label: gettext('New work item'), hint: gettext('with links to objects'), onClick: () => workSelection.set({tab: 'support'})},
+    {id: 'runbook', label: gettext('Link a runbook'), hint: gettext('steps for an alert'), onClick: () => workSelection.set({tab: 'support'})},
+    {id: 'handover', label: gettext('Write a handover'), hint: gettext('for the next person on call'), onClick: () => workSelection.set({tab: 'support'})},
   ];
   return <HomePage moduleId="project-manager" title={gettext('Project Manager')} load={load} start={start} refreshKey={refreshKey}
     empty={{attention: gettext('No asset has expired or is due soon.'), recent: gettext('No assets yet. Add one or import a spreadsheet.'), panelsTitle: gettext('Registry and what is planned')}}

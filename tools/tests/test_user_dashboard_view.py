@@ -81,7 +81,7 @@ def test_the_standard_tiles_are_the_specified_ones_in_order_with_their_locked_de
     assert tiles.TILE_IDS == ('session', 'connections', 'attention', 'running_now', 'database_health', 'machines', 'my_work',
                               'on_call', 'incidents', 'change_in_flight', 'quick_starts', 'organisation')
     assert {t for t, v in tiles.DEFAULT_LOCKED.items() if v == 'hidden'} == {
-        'session', 'my_work', 'on_call', 'incidents', 'change_in_flight', 'quick_starts'}
+        'session', 'my_work', 'change_in_flight', 'quick_starts'}
     assert tiles.TILES_BY_ID['organisation']['scope'] == 'master'
     assert layout.TILE_IDS == tiles.TILE_IDS and dict(layout.STANDARD_TILES) == tiles.DEFAULT_LOCKED
 

@@ -19,6 +19,11 @@ def _health(app, user_id):
     return database_health(list(hosts.values()), user_id)
 
 
+def _work_summary(app, user_id):
+    from pgadmin.cdeadmin.work_store.routes import dashboard_summary
+    return dashboard_summary(app, user_id)
+
+
 def definitions_for_user(user_id):
     """The user's registered endpoints as connection definitions.
 
@@ -211,7 +216,7 @@ def init_app(app) -> None:
         summary = build_summary(
             user=user, user_id=user_id, connection_state=states,
             recent_work=lambda: my_work(user_id), attention_feed=_feed(app),
-            health=lambda: _health(app, user_id))
+            health=lambda: _health(app, user_id), work=lambda: _work_summary(app, user_id))
         state = _state(app)
         answer = build_view(
             summary, mode=mode, layout=get_layout(_shell_store(app), user_id), user_id=user_id,

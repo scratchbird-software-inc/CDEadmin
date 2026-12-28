@@ -123,8 +123,10 @@ def _client(tmp_path, monkeypatch, allowed):
     from pgadmin.cdeadmin.health_reporter import routes
 
     monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
-    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', has_permission=lambda p: allowed and p == 'hr.config.import'))
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(id=5, username='ann', has_permission=lambda p: allowed and p == 'hr.config.import'))
     monkeypatch.setenv('CDEADMIN_HEALTH_STORE_PATH', str(tmp_path / 'health.fdb'))
+    monkeypatch.setenv('CDEADMIN_WORK_STORE_PATH', str(tmp_path / 'work.fdb'))                      # an acknowledged problem starts an incident here, never in a real folder
+    monkeypatch.setenv('CDEADMIN_JOURNAL_PATH', str(tmp_path / 'journal.fdb'))
     app = Flask('t')
     routes.init_app(app)
     return app.test_client()
@@ -185,7 +187,14 @@ def test_control_handles_problems_and_asks_the_engine_to_check(tmp_path, monkeyp
         return client.get('/cdeadmin/health/status').get_json()['data']
     assert status()['tactical']['unhandled_services'] == 2
     assert client.post('/cdeadmin/health/control/acknowledge', json={'key': 'host:gw'}).status_code == 400      # not a problem
-    assert client.post('/cdeadmin/health/control/acknowledge', json={'key': 'service:db/disk', 'comment': 'on it'}).status_code == 200
+    first = client.post('/cdeadmin/health/control/acknowledge', json={'key': 'service:db/disk', 'comment': 'on it'})
+    assert first.status_code == 200
+    # an acknowledged problem starts an incident (PM-D8), once: acknowledging again names the open one
+    from pgadmin.cdeadmin.work_store.store import WorkStore
+    from pgadmin.cdeadmin.work_store.incidents import Incidents
+    made = first.get_json()['data']['incident']
+    assert made['created'] is True and Incidents(WorkStore()).get(5, made['incident_id'])['alert_ref'] == 'health:service:db/disk'
+    assert client.post('/cdeadmin/health/control/acknowledge', json={'key': 'service:db/disk'}).get_json()['data']['incident'] == {'incident_id': made['incident_id'], 'created': False}
     assert status()['tactical']['unhandled_services'] == 1
     # a plain acknowledgement ends when the state changes
     s2 = HealthStore()

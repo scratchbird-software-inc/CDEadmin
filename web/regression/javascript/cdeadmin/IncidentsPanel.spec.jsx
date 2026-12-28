@@ -16,6 +16,10 @@ const client = (over = {}) => ({
   setIncidentState: jest.fn().mockResolvedValue(incident({state: 'resolved', triggers: [{outcome: 'ok'}]})),
   addIncidentNote: jest.fn().mockResolvedValue(incident()),
   setIncidentCause: jest.fn().mockResolvedValue(incident()),
+  moveIncidentStart: jest.fn().mockResolvedValue(incident()),
+  draftIncidentReport: jest.fn().mockResolvedValue({report_id: 'r1', name: 'Incident report: Orders down', status: 'draft'}),
+  addFollowUp: jest.fn().mockResolvedValue({id: 'w1'}),
+  updateWorkItem: jest.fn().mockResolvedValue({id: 'w1', status: 'done'}),
   ...over,
 });
 
@@ -49,5 +53,37 @@ describe('IncidentsPanel', () => {
     fireEvent.change(screen.getByLabelText('Add a note'), {target: {value: 'DELETE FROM orders'}});
     fireEvent.click(screen.getByRole('button', {name: 'Add note'}));
     expect(await screen.findByRole('alert')).toHaveTextContent('cannot hold SQL text or a credential');
+  });
+
+  it('shows the linked runbooks, your activity and the follow-ups, and opens a runbook where it is kept', async () => {
+    const full = incident({runbooks: [{id: 'b1', title: 'Disk full', is_default: true}], activity: [{at: '2026-12-20T10:05:00Z', kind: 'operation.applied', summary: 'Added an index', outcome: 'ok'}],
+      follow_ups: [{id: 'w1', title: 'Add disk alerts', status: 'open', version: 1, assignee: 'Ann', due_on: '2026-12-01', overdue: true}]});
+    const c = client({incident: jest.fn().mockResolvedValue(full)});
+    const open = jest.fn();
+    render(<Panel client={c} onOpenRunbook={open} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Open Orders down'}));
+    await screen.findByTestId('incident-detail');
+    fireEvent.click(within(screen.getByRole('list', {name: 'Runbooks'})).getByRole('button', {name: 'Disk full'}));
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({id: 'b1'}));
+    expect(screen.getByRole('list', {name: 'Your activity'})).toHaveTextContent('Added an index');
+    expect(screen.getByRole('list', {name: 'Follow-up actions'})).toHaveTextContent('Add disk alerts · Ann · 2026-12-01 · overdue');
+    fireEvent.click(screen.getByLabelText('Done: Add disk alerts'));
+    await waitFor(() => expect(c.updateWorkItem).toHaveBeenCalledWith('w1', {version: 1, status: 'done'}));
+  });
+
+  it('adds a follow-up, moves the start earlier and makes the draft report without sending anything', async () => {
+    const c = client();
+    render(<Panel client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Open Orders down'}));
+    await screen.findByTestId('incident-detail');
+    fireEvent.change(screen.getByLabelText('Follow-up action'), {target: {value: 'Review capacity'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Add follow-up'}));
+    await waitFor(() => expect(c.addFollowUp).toHaveBeenCalledWith('i1', {title: 'Review capacity', assignee: '', due_on: ''}));
+    fireEvent.change(screen.getByLabelText('Started earlier (UTC)'), {target: {value: '2026-12-20T09:30:00Z'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Add earlier activity'}));
+    await waitFor(() => expect(c.moveIncidentStart).toHaveBeenCalledWith('i1', '2026-12-20T09:30:00Z'));
+    fireEvent.click(screen.getByRole('button', {name: 'Draft report'}));
+    await waitFor(() => expect(c.draftIncidentReport).toHaveBeenCalledWith('i1'));
+    expect(await screen.findByText(/A draft report was made\. Open it in Reporting to review and edit; nothing was sent\./)).toBeInTheDocument();
   });
 });

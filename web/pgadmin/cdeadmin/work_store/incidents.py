@@ -78,10 +78,33 @@ def present(row: Mapping) -> dict[str, Any]:
 
 
 class Incidents:
-    def __init__(self, store: WorkStore | None = None, *, on_resolved: Callable[[dict], Any] | None = None, clock: Callable[[], str] | None = None):
+    def __init__(self, store: WorkStore | None = None, *, on_resolved: Callable[[dict], Any] | None = None, clock: Callable[[], str] | None = None, journal=None):
         self.store = store or WorkStore()
         self.on_resolved = on_resolved
         self._clock = clock or _now
+        self.journal = journal                      # the activity journal: the owner's activity in the incident's window is shared with it (8.2)
+
+    def _share(self, row: Mapping) -> None:
+        """Share the owner's journal entries from the incident's start to now (or to its resolution) with the incident, so its timeline can show what they did (PM-INC-02). The
+        window is replaced each time; a journal that cannot be reached leaves the incident's own entries standing."""
+        if self.journal is None:
+            return
+        try:
+            end = row.get('resolved_at') or self._clock()
+            self.journal.share(row['owner_id'], 'incident', row['id'], datetime.strptime(row['started_at'], _TIME).replace(tzinfo=timezone.utc),
+                               datetime.strptime(max(end, row['started_at']), _TIME).replace(tzinfo=timezone.utc, microsecond=999999))
+        except Exception:  # noqa: BLE001
+            pass
+
+    def activity(self, incident_id) -> list[dict[str, Any]]:
+        """The owner's journal entries inside the incident's window, oldest first, without statement text."""
+        if self.journal is None:
+            return []
+        try:
+            return [{'at': e.get('occurred_at'), 'kind': e.get('kind'), 'outcome': e.get('outcome'), 'summary': e.get('summary'), 'source': e.get('source')}
+                    for e in self.journal.shared_entries('incident', str(incident_id)) if e.get('kind') != 'journal.shared']
+        except Exception:  # noqa: BLE001
+            return []
 
     def _row(self, conn, user_id, incident_id):
         row = conn.execute(f'SELECT {", ".join(INCIDENT_COLUMNS)} FROM incident WHERE id = ? AND owner_id = ?', (str(incident_id), int(user_id))).fetchone()
@@ -113,7 +136,34 @@ class Incidents:
             conn.execute(f'INSERT INTO incident ({", ".join(INCIDENT_COLUMNS)}) VALUES ({", ".join("?" * len(INCIDENT_COLUMNS))})', tuple(row[n] for n in INCIDENT_COLUMNS))
             self._event(conn, row['id'], began, user_id, 'state', 'Started' + (' from an acknowledged alert' if from_alert else ' by hand'), state)
         self.store.run(write, write=True)
+        self._share(row)
         return present(row)
+
+    def from_alert(self, user_id, alert_ref, title, *, severity='medium', server_id=None, asset='', project='') -> dict[str, Any]:
+        """Start an incident because the person acknowledged an alert (PM-D8). One that is still open for the same alert is returned instead of a second (``created`` says which)."""
+        alert_ref = _line(alert_ref, 'The alert reference', 200, required=True)
+        found = self.store.run(lambda c: c.execute(f"SELECT {', '.join(INCIDENT_COLUMNS)} FROM incident WHERE owner_id = ? AND alert_ref = ? AND state <> 'resolved' ROWS 1",
+                                                   (int(user_id), alert_ref)).fetchone())
+        if found is not None:
+            return {**present({n: found[i] for i, n in enumerate(INCIDENT_COLUMNS)}), 'created': False}
+        return {**self.start(user_id, title, severity=severity, alert=alert_ref, server_id=server_id, asset=asset, project=project), 'created': True}
+
+    def move_start(self, user_id, incident_id, started_at) -> dict[str, Any]:
+        """"I started before I pressed the button": bring the start earlier (never later), so earlier activity joins the timeline and the figures count from the true start."""
+        began = _time(started_at, 'The start time')
+        if not began:
+            raise WorkStoreError('Give the earlier start time.')
+        now = self._clock()
+
+        def write(conn):
+            row = self._row(conn, user_id, incident_id)
+            if began >= row['started_at']:
+                raise WorkStoreError('The start can only be moved earlier than %s.' % row['started_at'])
+            conn.execute('UPDATE incident SET started_at = ?, updated_at = ?, version = version + 1 WHERE id = ?', (began, now, row['id']))
+            self._event(conn, row['id'], now, user_id, 'note', 'Start moved earlier, from %s to %s' % (row['started_at'], began))
+            return {**row, 'started_at': began}
+        self._share(self.store.run(write, write=True))
+        return self.get(user_id, incident_id)
 
     def set_state(self, user_id, incident_id, state, *, version=None, note='') -> dict[str, Any]:
         if state not in STATES:
@@ -138,7 +188,9 @@ class Incidents:
             conn.execute('UPDATE incident SET %s WHERE id = ?' % ', '.join('%s = ?' % k for k in sets), (*sets.values(), row['id']))
             self._event(conn, row['id'], now, user_id, 'state', note, state)
             return {**row, **sets}
-        done = present(self.store.run(write, write=True))
+        changed = self.store.run(write, write=True)
+        self._share(changed)
+        done = present(changed)
         if state == 'resolved' and self.on_resolved:
             try:
                 done['triggers'] = self.on_resolved(done)
@@ -154,7 +206,8 @@ class Incidents:
             row = self._row(conn, user_id, incident_id)
             self._event(conn, row['id'], now, user_id, 'link' if link else 'note', text)
             conn.execute('UPDATE incident SET updated_at = ?, version = version + 1 WHERE id = ?', (now, row['id']))
-        self.store.run(write, write=True)
+            return row
+        self._share(self.store.run(write, write=True))
         return self.get(user_id, incident_id)
 
     def set_cause(self, user_id, incident_id, cause) -> dict[str, Any]:
@@ -194,4 +247,5 @@ class Incidents:
     def get(self, user_id, incident_id) -> dict[str, Any]:
         found = present(self.store.run(lambda c: self._row(c, user_id, incident_id)))
         found['timeline'] = self.timeline(user_id, incident_id)
+        found['activity'] = self.activity(found['id'])
         return found

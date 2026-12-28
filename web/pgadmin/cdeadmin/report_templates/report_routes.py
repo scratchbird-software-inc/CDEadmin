@@ -467,5 +467,18 @@ def add_routes(app, api, helpers) -> None:
         return schedules().emit('incident_resolved', {'severity': incident['severity'], 'project': incident['project'], 'connection': incident['server_id'] or '', 'asset': incident['asset'],
                                                       'incident_owner': incident['owner_id'], 'incident': incident['id']}, generate_as)
     app._cdeadmin_incident_resolved = incident_resolved
+
+    def incident_report(uid, incident):
+        """The draft Incident report for one incident (PM-REP), as the person asking: Reporting's own Incident report template (copied from the standard one by someone who may
+        edit templates, if there is none yet) filled from the record. A draft only; nothing is sent."""
+        template = next((t for t in store().list() if t['name'] == 'Incident report'), None)
+        if template is None:
+            if not can(current_user, 'report.template.edit'):
+                raise ReportStoreForbidden('There is no Incident report template yet. Someone who may edit report templates copies the standard Incident report once.')
+            content = standard.copy_of('incident', 'Incident report')
+            template = store().create(uid, content['name'], content, action='copy_standard')
+        made = generate_as(uid, template['id'], {'incident': incident['id']}, 'Incident report: %s' % incident['title'][:80])
+        return {'report_id': made['id'], 'name': made.get('name'), 'status': made.get('status')}
+    app._cdeadmin_incident_report = incident_report
     app._cdeadmin_report_schedules_factory = schedules
     app._cdeadmin_report_auto_send = lambda report_id: auto_send(reports(), sender(), schedules(), report_id)

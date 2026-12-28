@@ -34,8 +34,6 @@ WAITING = {
     'running_now': 'No run source reports to the dashboard yet (Analytics refreshes, ETL, CDC and quality runs '
                    'each keep their own record).',
     'machines': 'Monitoring machines and processes belongs to the Health Reporter, which is not built yet.',
-    'on_call': 'The Project Manager is not built yet.',
-    'incidents': 'The Project Manager is not built yet.',
     'change_in_flight': 'No list of open schema comparison or diagram plans reports to the dashboard yet.',
 }
 
@@ -107,11 +105,25 @@ def _database_health(now, health):
     return _tile(now, data)
 
 
+def _work(now, work, key):
+    """The Project Manager's tiles (incidents, on call): its own record, read as the user. A store that cannot be read is said so, never zero."""
+    if work is None:
+        return _tile(now, reason='The Project Manager is not connected to this dashboard.')
+    try:
+        data = work()[key]
+    except Exception:  # noqa: BLE001
+        return _tile(now, reason='The Project Manager\'s record could not be read.')
+    if key == 'on_call' and data.get('person') is None and not data.get('next'):
+        return _tile(now, reason='No on-call rota is set up. Add shifts in the Project Manager.')
+    return _tile(now, data)
+
+
 def build_summary(*, user: dict, user_id: int | None, connection_state,
                   now: datetime | None = None,
                   recent_work: Callable[[], Any] | None = None,
                   attention_feed=None,
-                  health: Callable[[], Any] | None = None) -> dict[str, Any]:
+                  health: Callable[[], Any] | None = None,
+                  work: Callable[[], Any] | None = None) -> dict[str, Any]:
     """The tiles' data for one user.
 
     ``user`` has ``name`` and, if known, ``signed_in_at`` and ``last_sign_in``
@@ -122,20 +134,22 @@ def build_summary(*, user: dict, user_id: int | None, connection_state,
     """
     now = now or datetime.now(timezone.utc)
     if recent_work is None:
-        work = _tile(now, reason='Recent work is not connected to this '
-                                 'dashboard yet.')
+        my_work = _tile(now, reason='Recent work is not connected to this '
+                                    'dashboard yet.')
     else:
         try:
-            work = _tile(now, {'recent': recent_work()})
+            my_work = _tile(now, {'recent': recent_work()})
         except Exception:  # noqa: BLE001
-            work = _tile(now, reason='Recent work could not be read.')
+            my_work = _tile(now, reason='Recent work could not be read.')
     tiles = {
         'session': _session(now, user),
         'connections': _connections(now, connection_state, user_id),
         'attention': _attention(now, attention_feed, user_id),
         'database_health': _database_health(now, health),
+        'incidents': _work(now, work, 'incidents'),
+        'on_call': _work(now, work, 'on_call'),
         'quick_starts': _tile(now, {'actions': list(QUICK_STARTS)}),
-        'my_work': work,
+        'my_work': my_work,
         # Decision 5: until an administrator registers a master the tile says so and how; it is not an error.
         'organisation': _tile(now, {
             'registered': False,

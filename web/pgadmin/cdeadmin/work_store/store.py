@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class WorkStoreError(Exception):
@@ -150,6 +150,55 @@ TABLES: tuple[tuple[str, str], ...] = (
         state        VARCHAR(14) DEFAULT '' NOT NULL,
         text         VARCHAR(2000) DEFAULT '' NOT NULL
     )"""),
+    ('work_item', """
+    CREATE TABLE work_item (
+        id            VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id      INTEGER NOT NULL,
+        title         VARCHAR(200) NOT NULL,
+        description   VARCHAR(2000) DEFAULT '' NOT NULL,
+        kind          VARCHAR(12) NOT NULL,
+        status        VARCHAR(12) NOT NULL,
+        assignee      VARCHAR(80) DEFAULT '' NOT NULL,
+        due_on        VARCHAR(10),
+        labels        VARCHAR(200) DEFAULT '' NOT NULL,
+        link_kind     VARCHAR(20) DEFAULT '' NOT NULL,
+        link_id       VARCHAR(200) DEFAULT '' NOT NULL,
+        created_at    VARCHAR(40) NOT NULL,
+        updated_at    VARCHAR(40) NOT NULL,
+        completed_at  VARCHAR(40),
+        version       INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('runbook_link', """
+    CREATE TABLE runbook_link (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id     INTEGER NOT NULL,
+        target_kind  VARCHAR(12) NOT NULL,
+        target       VARCHAR(200) NOT NULL,
+        project_id   VARCHAR(80) NOT NULL,
+        asset_id     VARCHAR(80) NOT NULL,
+        title        VARCHAR(200) NOT NULL,
+        is_default   SMALLINT DEFAULT 0 NOT NULL,
+        created_at   VARCHAR(40) NOT NULL
+    )"""),
+    ('oncall_shift', """
+    CREATE TABLE oncall_shift (
+        id         VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id   INTEGER NOT NULL,
+        person     VARCHAR(80) NOT NULL,
+        starts_at  VARCHAR(40) NOT NULL,
+        ends_at    VARCHAR(40) NOT NULL,
+        note       VARCHAR(400) DEFAULT '' NOT NULL
+    )"""),
+    ('handover_entry', """
+    CREATE TABLE handover_entry (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id     INTEGER NOT NULL,
+        author       VARCHAR(80) NOT NULL,
+        written_at   VARCHAR(40) NOT NULL,
+        happened     VARCHAR(2000) DEFAULT '' NOT NULL,
+        still_open   VARCHAR(2000) DEFAULT '' NOT NULL,
+        next_person  VARCHAR(2000) DEFAULT '' NOT NULL
+    )"""),
     ('asset_import_batch', """
     CREATE TABLE asset_import_batch (
         id           VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -168,6 +217,11 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_backup_record', 'CREATE INDEX idx_backup_record ON backup_record(user_id, server_id, happened_at)'),
     ('idx_incident_owner', 'CREATE INDEX idx_incident_owner ON incident(owner_id, started_at)'),
     ('idx_incident_event', 'CREATE INDEX idx_incident_event ON incident_event(incident_id, occurred_at)'),
+    ('idx_work_item', 'CREATE INDEX idx_work_item ON work_item(owner_id, status, due_on)'),
+    ('idx_work_item_link', 'CREATE INDEX idx_work_item_link ON work_item(link_kind, link_id)'),
+    ('idx_runbook_target', 'CREATE INDEX idx_runbook_target ON runbook_link(owner_id, target_kind, target)'),
+    ('idx_oncall', 'CREATE INDEX idx_oncall ON oncall_shift(owner_id, starts_at)'),
+    ('idx_handover', 'CREATE INDEX idx_handover ON handover_entry(owner_id, written_at)'),
     ('idx_asset_type', 'CREATE INDEX idx_asset_type ON asset(type_id, deleted_at)'),
     ('idx_asset_history_asset', 'CREATE INDEX idx_asset_history_asset ON asset_history(asset_id, version)'),
     ('idx_asset_history_batch', 'CREATE INDEX idx_asset_history_batch ON asset_history(batch_id)'),

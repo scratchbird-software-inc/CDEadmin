@@ -10,7 +10,7 @@
 
 // The Project Manager icon bar and menus (docs/UI_PROJECT_MANAGER_SCREENS.md, docs/UI_PATTERNS.md sections 5 and 6): Home, then the tab of the screen open (Assets or
 // Import), then View. A control is enabled while the screen showing registers its command (pmCommands.jsx); a control for a screen or step not built yet is shown
-// disabled with its reason (DD-D9), never hidden and never pretending. Work, Plan, Incidents and Runbooks have no screens yet, so they have no controls here.
+// disabled with its reason (DD-D9), never hidden and never pretending. The Incidents and Support screens have their own tabs; Plan has no screen yet, so it has no controls here. Sharing with a team waits for the master (PM-D6), so no control pretends to share.
 
 import gettext from 'sources/gettext';
 import {makeRibbonKit} from '../shared/ribbonKit';
@@ -39,6 +39,8 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), gettext('Read the lists again'));
   const left = reg('view.left', 'tib.pane_primary', gettext('Navigator'), () => h.toggleLeftDrawer(), gettext('Show or hide the Work Navigator'));
 
+  const incidentsTab = reg('go.incidents', 'tib.problems', gettext('Incidents'), () => h.incidents(), gettext('Go to your incidents'));
+  const supportTab = reg('go.support', 'tib.checklist', gettext('Support'), () => h.support(), gettext('Go to on call, handover, runbooks and work items'));
   const right = reg('view.right', 'tib.pane_secondary', gettext('Properties'), () => h.toggleRightDrawer(), gettext('Show or hide the chosen asset with its history and relationships'));
 
   // Assets tab
@@ -65,7 +67,32 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const notImported = wait('import.rows', 'tib.show_rows', gettext('Rows not imported'), WAITS.report);
   const exportReport = wait('import.report', 'tib.export_data', gettext('Export report'), WAITS.report);
 
+  // Incidents tab
+  const WHY_START = gettext('Say what happened first');
+  const WHY_CHOSEN = gettext('Open an incident from the list first');
+  const startInc = cmd('incident.start', 'tib.record_insert', gettext('Start incident'), 'incident.start', gettext('Start the incident described above'), WHY_START);
+  const earlier = cmd('incident.earlier', 'tib.history', gettext('Add earlier activity'), 'incident.earlier', gettext('Move the start earlier so your activity from then joins the timeline'), gettext('Open an incident and give the earlier start time first'));
+  const noteInc = cmd('incident.note', 'tib.edit_item', gettext('Add note'), 'incident.note', gettext('Add the note to the incident timeline'), gettext('Open an incident and write the note first'));
+  const followInc = cmd('incident.followup', 'tib.link_incident', gettext('Add follow-up'), 'incident.followup', gettext('Add the follow-up action to this incident'), gettext('Open an incident and name the follow-up first'));
+  const reportInc = cmd('incident.report', 'tib.export_data', gettext('Draft report'), 'incident.report', gettext('Make a draft incident report in Reporting; nothing is sent'), WHY_CHOSEN);
+  const refreshInc = cmd('incident.refresh', 'tib.refresh', gettext('Refresh'), 'incident.refresh', gettext('Read the incidents again'), WHY_CHOSEN);
+
+  // Support tab
+  const shiftBtn = cmd('support.shift', 'tib.user_new', gettext('Add shift'), 'support.shift', gettext('Add the on-call shift described below'), gettext('Give the person and the start and end first'));
+  const handoverBtn = cmd('support.handover', 'tib.handover_to', gettext('Write handover'), 'support.handover', gettext('Write the handover entry for the next person on call'), gettext('Give your name and write something first'));
+  const linkBtn = cmd('support.runbook', 'tib.link_runbook', gettext('Link runbook'), 'support.runbook', gettext('Link the runbook to the alert type, connection or asset'), gettext('Fill in what it is linked to and which document first'));
+  const itemBtn = cmd('support.item', 'tib.link_tasks', gettext('Add work item'), 'support.item', gettext('Add the work item'), gettext('Name the work item first'));
+  const refreshSup = cmd('support.refresh', 'tib.refresh', gettext('Refresh'), 'support.refresh', gettext('Read the rota, log, runbooks and work items again'), gettext('Open the Support tab first'));
+
   const surfaceTab = {
+    incidents: {id: `${pfx}.tab.incidents`, label: gettext('Incidents'), groups: [
+      group('incident', gettext('Incident'), [startInc, noteInc, earlier]),
+      group('after', gettext('After'), [followInc, reportInc]),
+      group('list', gettext('List'), [refreshInc])]},
+    support: {id: `${pfx}.tab.support`, label: gettext('Support'), groups: [
+      group('oncall', gettext('On call'), [shiftBtn, handoverBtn]),
+      group('runbooks', gettext('Runbooks and work'), [linkBtn, itemBtn]),
+      group('list', gettext('List'), [refreshSup])]},
     assets: {id: `${pfx}.tab.assets`, label: gettext('Assets'), groups: [
       group('asset', gettext('Asset'), [newAsset, editTypes, del]),
       group('sheet', gettext('Spreadsheet'), [importBtn, exportBtn, paste]),
@@ -79,14 +106,14 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
 
   const ribbonTabs = [
     {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
-      group('start', gettext('Start'), [assets, importTab]),
+      group('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab]),
       group('customise', gettext('Customise'), [customise, refresh])]},
     ...[surfaceTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      group('go', gettext('Go to'), [home, assets, importTab]),
+      group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab]),
       group('drawers', gettext('Drawers'), [left, right])]},
   ];
-  return {actions, ribbonTabs, ids: {home, assets, importTab, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, bulk, choose, back, next}};
+  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, bulk, choose, back, next}};
 }
 
 // A menu is listed only with the items that work on the screen open, so none is greyed without a reason (docs/UI_PATTERNS.md section 5).
@@ -100,6 +127,9 @@ export function buildPmMenus(pfx, ids, available) {
       available.has('asset.bulk.apply') && item(ids.bulk, gettext('Apply bulk change'), 'tib.hybrid_edit', 60)])},
     available.has('import.choose') && {name: 'pm-import', label: gettext('Import'), index: 20, items: keep([item(ids.choose, gettext('Choose file'), 'tib.import_data', 10),
       available.has('import.cancel') && item(ids.back, gettext('Start again'), 'tib.rollback', 20), available.has('import.apply') && item(ids.next, gettext('Import the rows'), 'tib.nav_next_row', 30)])},
+    {name: 'pm-incidents', label: gettext('Incidents'), index: 25, items: keep([item(ids.incidentsTab, gettext('Open your incidents'), 'tib.problems', 10), available.has('incident.start') && item(ids.startInc, gettext('Start incident'), 'tib.record_insert', 20),
+      available.has('incident.report') && item(ids.reportInc, gettext('Draft report'), 'tib.export_data', 30), item(ids.supportTab, gettext('Open on call and handover'), 'tib.checklist', 40),
+      available.has('support.shift') && item(ids.shiftBtn, gettext('Add shift'), 'tib.user_new', 50), available.has('support.handover') && item(ids.handoverBtn, gettext('Write handover'), 'tib.handover_to', 60)])},
     {name: 'pm-view', label: gettext('View'), index: 30, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.right, gettext('Properties'), 'tib.pane_secondary', 25),
       item(ids.customise, gettext('Customise this Home'), 'tib.settings', 30), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 40)]},
   ];

@@ -37,7 +37,7 @@ def test_the_default_layout_is_the_standard_dashboard_in_the_specified_order():
     assert default['hidden'] == [] and default['locked'] == {}
     # Section 5: what each tile shows while locked by default.
     assert {tile: view for tile, view in layout.STANDARD_TILES if view == 'hidden'} == {
-        tile: 'hidden' for tile in ('session', 'my_work', 'on_call', 'incidents', 'change_in_flight', 'quick_starts')}
+        tile: 'hidden' for tile in ('session', 'my_work', 'change_in_flight', 'quick_starts')}
 
 
 def test_a_layout_is_stored_per_user_survives_a_new_store_object_and_resets(tmp_path):
