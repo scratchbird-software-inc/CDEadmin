@@ -41,6 +41,7 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
 
   const incidentsTab = reg('go.incidents', 'tib.problems', gettext('Incidents'), () => h.incidents(), gettext('Go to your incidents'));
   const supportTab = reg('go.support', 'tib.checklist', gettext('Support'), () => h.support(), gettext('Go to on call, handover, runbooks and work items'));
+  const peopleTab = reg('go.people', 'tib.user_new', gettext('People'), () => h.people(), gettext('Go to the people, teams and management tree'));
   const right = reg('view.right', 'tib.pane_secondary', gettext('Properties'), () => h.toggleRightDrawer(), gettext('Show or hide the chosen asset with its history and relationships'));
 
   // Assets tab
@@ -85,7 +86,17 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const itemBtn = cmd('support.item', 'tib.link_tasks', gettext('Add work item'), 'support.item', gettext('Add the work item'), gettext('Name the work item first'));
   const refreshSup = cmd('support.refresh', 'tib.refresh', gettext('Refresh'), 'support.refresh', gettext('Read the rota, log, runbooks and work items again'), gettext('Open the Support tab first'));
 
+  // People tab
+  const addPersonBtn = cmd('people.add', 'tib.user_new', gettext('Add person'), 'people.add', gettext('Add the person named below'), gettext('Give the name first'));
+  const addTeamBtn = cmd('people.team', 'tib.record_insert', gettext('Add team'), 'people.team', gettext('Add the team named below'), gettext('Give the team a name first'));
+  const addSourceBtn = cmd('people.source', 'tib.import_data', gettext('Add source'), 'people.source', gettext('Add the source described below (a file or a database table)'), gettext('Give the source a name first'));
+  const refreshPeople = cmd('people.refresh', 'tib.refresh', gettext('Refresh'), 'people.refresh', gettext('Read the directory again'), gettext('Open the People tab first'));
+
   const surfaceTab = {
+    people: {id: `${pfx}.tab.people`, label: gettext('People'), groups: [
+      group('people', gettext('People'), [addPersonBtn, addTeamBtn]),
+      group('sources', gettext('Sources'), [addSourceBtn]),
+      group('list', gettext('List'), [refreshPeople])]},
     incidents: {id: `${pfx}.tab.incidents`, label: gettext('Incidents'), groups: [
       group('incident', gettext('Incident'), [startInc, noteInc, earlier]),
       group('after', gettext('After'), [followInc, reportInc]),
@@ -107,14 +118,14 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
 
   const ribbonTabs = [
     {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
-      group('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab]),
+      group('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab, peopleTab]),
       group('customise', gettext('Customise'), [customise, refresh])]},
     ...[surfaceTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab]),
+      group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab, peopleTab]),
       group('drawers', gettext('Drawers'), [left, right])]},
   ];
-  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, exportXlsxBtn, bulk, choose, back, next}};
+  return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, peopleTab, addPersonBtn, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, exportXlsxBtn, bulk, choose, back, next}};
 }
 
 // A menu is listed only with the items that work on the screen open, so none is greyed without a reason (docs/UI_PATTERNS.md section 5).
@@ -131,6 +142,7 @@ export function buildPmMenus(pfx, ids, available) {
     {name: 'pm-incidents', label: gettext('Incidents'), index: 25, items: keep([item(ids.incidentsTab, gettext('Open your incidents'), 'tib.problems', 10), available.has('incident.start') && item(ids.startInc, gettext('Start incident'), 'tib.record_insert', 20),
       available.has('incident.report') && item(ids.reportInc, gettext('Draft report'), 'tib.export_data', 30), item(ids.supportTab, gettext('Open on call and handover'), 'tib.checklist', 40),
       available.has('support.shift') && item(ids.shiftBtn, gettext('Add shift'), 'tib.user_new', 50), available.has('support.handover') && item(ids.handoverBtn, gettext('Write handover'), 'tib.handover_to', 60)])},
+    {name: 'pm-people', label: gettext('People'), index: 26, items: keep([item(ids.peopleTab, gettext('Open people and teams'), 'tib.user_new', 10), available.has('people.add') && item(ids.addPersonBtn, gettext('Add person'), 'tib.user_new', 20)])},
     {name: 'pm-view', label: gettext('View'), index: 30, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.right, gettext('Properties'), 'tib.pane_secondary', 25),
       item(ids.customise, gettext('Customise this Home'), 'tib.settings', 30), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 40)]},
   ];

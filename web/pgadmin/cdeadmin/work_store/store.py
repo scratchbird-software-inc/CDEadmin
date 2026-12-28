@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class WorkStoreError(Exception):
@@ -199,6 +199,61 @@ TABLES: tuple[tuple[str, str], ...] = (
         still_open   VARCHAR(2000) DEFAULT '' NOT NULL,
         next_person  VARCHAR(2000) DEFAULT '' NOT NULL
     )"""),
+    ('people_source', """
+    CREATE TABLE people_source (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        name         VARCHAR(120) NOT NULL,
+        kind         VARCHAR(12) NOT NULL,
+        connection_ref VARCHAR(200) DEFAULT '' NOT NULL,
+        object_name  VARCHAR(300) DEFAULT '' NOT NULL,
+        mapping_json BLOB SUB_TYPE TEXT,
+        full_sync    SMALLINT DEFAULT 0 NOT NULL,
+        last_sync_at VARCHAR(40),
+        last_result  VARCHAR(400) DEFAULT '' NOT NULL,
+        created_at   VARCHAR(40) NOT NULL
+    )"""),
+    ('person', """
+    CREATE TABLE person (
+        id             VARCHAR(36) NOT NULL PRIMARY KEY,
+        display_name   VARCHAR(160) NOT NULL,
+        name_key       VARCHAR(160) NOT NULL,
+        email          VARCHAR(200) DEFAULT '' NOT NULL,
+        title          VARCHAR(160) DEFAULT '' NOT NULL,
+        phone          VARCHAR(60) DEFAULT '' NOT NULL,
+        kind           VARCHAR(12) NOT NULL,
+        status         VARCHAR(10) NOT NULL,
+        robin_user_id  INTEGER,
+        manager_id     VARCHAR(36),
+        source_id      VARCHAR(36),
+        external_id    VARCHAR(200) DEFAULT '' NOT NULL,
+        capacity_hours INTEGER DEFAULT 40 NOT NULL,
+        timezone       VARCHAR(60) DEFAULT '' NOT NULL,
+        created_at     VARCHAR(40) NOT NULL,
+        updated_at     VARCHAR(40) NOT NULL,
+        version        INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('team', """
+    CREATE TABLE team (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        name        VARCHAR(120) NOT NULL,
+        name_key    VARCHAR(120) NOT NULL,
+        kind        VARCHAR(12) NOT NULL,
+        description VARCHAR(400) DEFAULT '' NOT NULL,
+        parent_id   VARCHAR(36),
+        lead_id     VARCHAR(36),
+        source_id   VARCHAR(36),
+        created_at  VARCHAR(40) NOT NULL,
+        updated_at  VARCHAR(40) NOT NULL,
+        version     INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('team_member', """
+    CREATE TABLE team_member (
+        team_id   VARCHAR(36) NOT NULL,
+        person_id VARCHAR(36) NOT NULL,
+        role      VARCHAR(10) NOT NULL,
+        added_at  VARCHAR(40) NOT NULL,
+        PRIMARY KEY (team_id, person_id)
+    )"""),
     ('asset_import_batch', """
     CREATE TABLE asset_import_batch (
         id           VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -222,6 +277,11 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_runbook_target', 'CREATE INDEX idx_runbook_target ON runbook_link(owner_id, target_kind, target)'),
     ('idx_oncall', 'CREATE INDEX idx_oncall ON oncall_shift(owner_id, starts_at)'),
     ('idx_handover', 'CREATE INDEX idx_handover ON handover_entry(owner_id, written_at)'),
+    ('idx_person_name', 'CREATE INDEX idx_person_name ON person(name_key)'),
+    ('idx_person_manager', 'CREATE INDEX idx_person_manager ON person(manager_id)'),
+    ('idx_person_source', 'CREATE INDEX idx_person_source ON person(source_id, external_id)'),
+    ('idx_team_parent', 'CREATE INDEX idx_team_parent ON team(parent_id)'),
+    ('idx_member_person', 'CREATE INDEX idx_member_person ON team_member(person_id)'),
     ('idx_asset_type', 'CREATE INDEX idx_asset_type ON asset(type_id, deleted_at)'),
     ('idx_asset_history_asset', 'CREATE INDEX idx_asset_history_asset ON asset_history(asset_id, version)'),
     ('idx_asset_history_batch', 'CREATE INDEX idx_asset_history_batch ON asset_history(batch_id)'),

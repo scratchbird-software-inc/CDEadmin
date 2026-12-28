@@ -11,18 +11,19 @@
 // The Project Manager icon bar and menus (docs/UI_PROJECT_MANAGER_SCREENS.md): the tabs and groups the specification names for the screens that are built, a control
 // enabled only while its command is registered, planned controls disabled with a reason, and every icon in the three-tone catalog.
 
+jest.mock('sources/cdeadmin_ui/attachments/AttachmentsPanel', () => ({__esModule: true, default: ({ownerKind, ownerId}) => <div data-testid="attachments">{ownerKind}:{ownerId}</div>}));
 import {buildPmMenus, buildPmTiB} from 'sources/cdeadmin_ui/modules/project_manager/projectManagerTib';
 import {pmCommands} from 'sources/cdeadmin_ui/modules/project_manager/pmCommands';
 import {TIB_THREE_TONE_COMPONENTS} from 'sources/cdeadmin_ui/icons/tibThreeToneCatalog';
 
-const handlers = {home() {}, assets() {}, importAssets() {}, incidents() {}, support() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
+const handlers = {home() {}, assets() {}, importAssets() {}, incidents() {}, support() {}, people() {}, customise() {}, refresh() {}, toggleLeftDrawer() {}, toggleRightDrawer() {}, run: jest.fn()};
 const build = (tab, names = []) => buildPmTiB({pfx: 'p.1', state: {tab}, available: new Set(names), handlers});
 const label = (b, c) => b.actions.find((a) => a.id === (typeof c === 'string' ? c : c.actionId || c.id)).defaultText;
 const tabs = (b) => Object.fromEntries(b.ribbonTabs.map((t) => [t.label, t.groups.map((g) => `${g.label} (${g.controls.map((c) => label(b, c)).join(', ')})`)]));
 
 describe('Project Manager icon bar', () => {
   it('has Home and View on the Home', () => {
-    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support)', 'Drawers (Navigator, Properties)']});
+    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support, People)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support, People)', 'Drawers (Navigator, Properties)']});
   });
   it('adds the Assets tab with the specified groups', () => {
     expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Export Excel, Paste)', 'Edit (Bulk change, Fill down, History)',
@@ -34,6 +35,9 @@ describe('Project Manager icon bar', () => {
   it('adds the Incidents and Support tabs with their groups', () => {
     expect(tabs(build('incidents')).Incidents).toEqual(['Incident (Start incident, Add note, Add earlier activity)', 'After (Add follow-up, Draft report)', 'List (Refresh)']);
     expect(tabs(build('support')).Support).toEqual(['On call (Add shift, Write handover)', 'Runbooks and work (Link runbook, Add work item)', 'List (Refresh)']);
+  });
+  it('adds the People tab', () => {
+    expect(tabs(build('people')).People).toEqual(['People (Add person, Add team)', 'Sources (Add source)', 'List (Refresh)']);
   });
   it('enables an incident control only while its command is registered, and says why not otherwise', () => {
     const off = build('incidents').actions.find((a) => a.id === 'p.1.incident.report');

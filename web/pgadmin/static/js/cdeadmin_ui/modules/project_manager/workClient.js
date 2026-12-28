@@ -127,6 +127,97 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // The people directory (PM-D17): people, teams, the management tree and the sources they come from.
+  async people(params = {}) {
+    const response = await this.api.get(`${BASE}/people`, {params});
+    return response?.data?.data?.items || [];
+  }
+
+  async person(id) {
+    const response = await this.api.get(`${BASE}/people/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async addPerson(request) {
+    const response = await this.api.post(`${BASE}/people`, request);
+    return response?.data?.data || null;
+  }
+
+  async updatePerson(id, request) {
+    const response = await this.api.put(`${BASE}/people/${encodeURIComponent(id)}`, request);
+    return response?.data?.data || null;
+  }
+
+  async setManager(id, managerId, version) {
+    const response = await this.api.put(`${BASE}/people/${encodeURIComponent(id)}/manager`, {manager_id: managerId || null, version});
+    return response?.data?.data || null;
+  }
+
+  async managementTree(params = {}) {
+    const response = await this.api.get(`${BASE}/people/tree`, {params});
+    return response?.data?.data?.tree || [];
+  }
+
+  async resources(params = {}) {
+    const response = await this.api.get(`${BASE}/people/resources`, {params});
+    return response?.data?.data?.items || [];
+  }
+
+  async teams() {
+    const response = await this.api.get(`${BASE}/teams`);
+    return response?.data?.data || {items: [], tree: []};
+  }
+
+  async team(id) {
+    const response = await this.api.get(`${BASE}/teams/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async addTeam(request) {
+    const response = await this.api.post(`${BASE}/teams`, request);
+    return response?.data?.data || null;
+  }
+
+  async updateTeam(id, request) {
+    const response = await this.api.put(`${BASE}/teams/${encodeURIComponent(id)}`, request);
+    return response?.data?.data || null;
+  }
+
+  async deleteTeam(id, version) {
+    const response = await this.api.delete(`${BASE}/teams/${encodeURIComponent(id)}`, {params: {version}});
+    return response?.data?.data || null;
+  }
+
+  async addMember(teamId, personId, role = 'member') {
+    const response = await this.api.post(`${BASE}/teams/${encodeURIComponent(teamId)}/members`, {person_id: personId, role});
+    return response?.data?.data || null;
+  }
+
+  async removeMember(teamId, personId) {
+    const response = await this.api.delete(`${BASE}/teams/${encodeURIComponent(teamId)}/members/${encodeURIComponent(personId)}`);
+    return response?.data?.data || null;
+  }
+
+  async peopleSources() {
+    const response = await this.api.get(`${BASE}/people/sources`);
+    return response?.data?.data?.items || [];
+  }
+
+  async addPeopleSource(request) {
+    const response = await this.api.post(`${BASE}/people/sources`, request);
+    return response?.data?.data || null;
+  }
+
+  async removePeopleSource(id) {
+    const response = await this.api.delete(`${BASE}/people/sources/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async syncPeopleSource(id, {apply = false, fullSync} = {}) {
+    const response = await this.api.post(`${BASE}/people/sources/${encodeURIComponent(id)}/sync`, {apply, full_sync: fullSync});
+    return response?.data?.data || null;
+  }
+
   async types() {
     const response = await this.api.get(`${BASE}/asset_types`);
     return response?.data?.data || [];

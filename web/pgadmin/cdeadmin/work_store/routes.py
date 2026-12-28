@@ -55,6 +55,11 @@ def _work_items(app):
     return _kept(app, 'work_items', WorkItems)
 
 
+def _people(app):
+    from .people import People
+    return _kept(app, 'people', People)
+
+
 def _runbooks(app):
     from .support import Runbooks
     return _kept(app, 'runbooks', Runbooks)
@@ -457,6 +462,150 @@ def init_app(app) -> None:
     @pga_login_required
     def delete_work_item(item_id):
         return guarded(lambda: _work_items(app).delete(user_id(), item_id, version=number('version', -1)))
+
+    # -- the people directory: people, teams and the management tree (PM-D17) ---------------------------------------
+    @api.route(base + '/people', methods=['GET'])
+    @pga_login_required
+    def list_people():
+        return guarded(lambda: {'items': _people(app).list_people(query=request.args.get('query', ''), status=request.args.get('status'), team_id=request.args.get('team'),
+                                                                  kind=request.args.get('kind'), limit=number('limit', 500))})
+
+    @api.route(base + '/people', methods=['POST'])
+    @pga_login_required
+    def add_person():
+        d = body()
+        return guarded(lambda: _people(app).add_person(d.get('display_name'), email=d.get('email') or '', title=d.get('title') or '', phone=d.get('phone') or '', kind=d.get('kind') or 'person',
+                                                       robin_user_id=d.get('robin_user_id'), manager_id=d.get('manager_id'), capacity_hours=d.get('capacity_hours'),
+                                                       timezone_name=d.get('timezone') or ''))
+
+    @api.route(base + '/people/<person_id>', methods=['GET'])
+    @pga_login_required
+    def get_person(person_id):
+        return guarded(lambda: _people(app).get_person(person_id))
+
+    @api.route(base + '/people/<person_id>', methods=['PUT'])
+    @pga_login_required
+    def update_person(person_id):
+        d = body()
+        extra = {'robin_user_id': d['robin_user_id']} if 'robin_user_id' in d else {}
+        return guarded(lambda: _people(app).update_person(person_id, version=d.get('version'), display_name=d.get('display_name'), email=d.get('email'), title=d.get('title'), phone=d.get('phone'),
+                                                          kind=d.get('kind'), status=d.get('status'), capacity_hours=d.get('capacity_hours'), timezone_name=d.get('timezone'), **extra))
+
+    @api.route(base + '/people/<person_id>/manager', methods=['PUT'])
+    @pga_login_required
+    def set_manager(person_id):
+        d = body()
+        return guarded(lambda: _people(app).set_manager(person_id, d.get('manager_id'), version=d.get('version')))
+
+    @api.route(base + '/people/tree', methods=['GET'])
+    @pga_login_required
+    def management_tree():
+        return guarded(lambda: {'tree': _people(app).tree(request.args.get('root'), include_inactive=flag('include_inactive'))})
+
+    @api.route(base + '/people/resources', methods=['GET'])
+    @pga_login_required
+    def people_resources():
+        return guarded(lambda: {'items': _people(app).resources(team_id=request.args.get('team'))})
+
+    @api.route(base + '/teams', methods=['GET'])
+    @pga_login_required
+    def list_teams():
+        return guarded(lambda: {'items': _people(app).list_teams(), 'tree': _people(app).team_tree()})
+
+    @api.route(base + '/teams', methods=['POST'])
+    @pga_login_required
+    def add_team():
+        d = body()
+        return guarded(lambda: _people(app).add_team(d.get('name'), kind=d.get('kind') or 'team', description=d.get('description') or '', parent_id=d.get('parent_id'), lead_id=d.get('lead_id')))
+
+    @api.route(base + '/teams/<team_id>', methods=['GET'])
+    @pga_login_required
+    def get_team(team_id):
+        return guarded(lambda: _people(app).get_team(team_id))
+
+    @api.route(base + '/teams/<team_id>', methods=['PUT'])
+    @pga_login_required
+    def update_team(team_id):
+        d = body()
+        extra = {k: d[k] for k in ('parent_id', 'lead_id') if k in d}
+        return guarded(lambda: _people(app).update_team(team_id, version=d.get('version'), name=d.get('name'), description=d.get('description'), kind=d.get('kind'), **extra))
+
+    @api.route(base + '/teams/<team_id>', methods=['DELETE'])
+    @pga_login_required
+    def delete_team(team_id):
+        return guarded(lambda: _people(app).delete_team(team_id, version=number('version', -1)))
+
+    @api.route(base + '/teams/<team_id>/members', methods=['POST'])
+    @pga_login_required
+    def add_member(team_id):
+        d = body()
+        return guarded(lambda: _people(app).add_member(team_id, d.get('person_id'), d.get('role') or 'member'))
+
+    @api.route(base + '/teams/<team_id>/members/<person_id>', methods=['DELETE'])
+    @pga_login_required
+    def remove_member(team_id, person_id):
+        return guarded(lambda: _people(app).remove_member(team_id, person_id))
+
+    @api.route(base + '/people/sources', methods=['GET'])
+    @pga_login_required
+    def list_people_sources():
+        return guarded(lambda: {'items': _people(app).sources()})
+
+    @api.route(base + '/people/sources', methods=['POST'])
+    @pga_login_required
+    def add_people_source():
+        d = body()
+        return guarded(lambda: _people(app).add_source(d.get('name'), d.get('kind'), connection_ref=d.get('connection_ref') or '', object_name=d.get('object_name') or '',
+                                                       mapping=d.get('mapping') or {}, full_sync=bool(d.get('full_sync'))))
+
+    @api.route(base + '/people/sources/<source_id>', methods=['DELETE'])
+    @pga_login_required
+    def remove_people_source(source_id):
+        return guarded(lambda: _people(app).remove_source(source_id))
+
+    @api.route(base + '/people/sources/<source_id>/plan', methods=['POST'])
+    @pga_login_required
+    def plan_people_source(source_id):
+        d = body()
+        return guarded(lambda: _people(app).plan(source_id, d.get('rows') or [], full_sync=d.get('full_sync')))
+
+    @api.route(base + '/people/sources/<source_id>/apply', methods=['POST'])
+    @pga_login_required
+    def apply_people_source(source_id):
+        d = body()
+        return guarded(lambda: _people(app).apply(source_id, _people(app).plan(source_id, d.get('rows') or [], full_sync=d.get('full_sync'))))
+
+    @api.route(base + '/people/sources/<source_id>/sync', methods=['POST'])
+    @pga_login_required
+    def sync_people_source(source_id):
+        """Read a database source through the person's own open connection, plan it and (with ``apply``) apply it. The plan is made again on the host from the rows read."""
+        d = body()
+
+        def work():
+            people = _people(app)
+            source = people.source(source_id)
+            if source['kind'] != 'database':
+                raise WorkStoreError('Only a database source is read here; send the rows of a file source to its plan.')
+            columns = sorted({c for c in source['mapping'].values() if c})
+            reader = getattr(app, '_cdeadmin_people_reader', None)
+            if reader is None:
+                def reader(uid, server_id, obj, cols):
+                    from flask import current_app
+                    from pgadmin.cdeadmin.workspace.service import service_for_app
+                    from pgadmin.model import Server
+                    server = Server.query.filter_by(id=int(server_id), user_id=uid).first()
+                    if server is None:
+                        raise WorkStoreNotFound('That connection was not found among yours.')
+                    return service_for_app(current_app).bi_action(server, 'pm_people_read', {'object': obj, 'columns': cols})['rows']
+            try:
+                rows = reader(user_id(), source['connection_ref'], source['object_name'], columns)
+            except (WorkStoreError, KeyError):
+                raise
+            except Exception as error:  # noqa: BLE001 - the connection's own words, never a stack
+                raise WorkStoreError('The source could not be read: %s' % str(error)[:300]) from None
+            plan = people.plan(source_id, rows, full_sync=d.get('full_sync'))
+            return {'plan': plan, 'applied': people.apply(source_id, plan) if d.get('apply') else None}
+        return guarded(work)
 
     # -- runbooks on alerts, connections and assets (PM-SUP-01) -----------------------------------------------
     @api.route(base + '/runbooks', methods=['GET'])

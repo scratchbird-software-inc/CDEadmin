@@ -3493,6 +3493,8 @@ class ProviderWorkspaceService:
         if action.startswith('bi_job_'):
             return self._bi_job_action(server, action, request, context,
                                        _endpoint)
+        if action == 'pm_people_read':
+            return self._pm_people_read(request, context, _endpoint)
         if action in self._BI_SHARING_ACTIONS:
             return self._bi_sharing_action(service, action, request,
                                            user_id, endpoint_id)
@@ -3642,6 +3644,25 @@ class ProviderWorkspaceService:
         except SqlBuilderError as exc:
             raise ProviderWorkspaceError(str(exc)) from None
         return {**datasource, 'object': {**obj, 'written': (written, list(bound or []))}}
+
+    def _pm_people_read(self, request, context, endpoint):
+        """Project Manager people directory: the rows of the table or view a source names, read through the caller's own connection session (read-only, one SELECT per
+        window, the same reader the BI jobs use). Returns ``{'columns', 'rows'}`` with each row keyed by column name; the caller plans and applies them
+        (``work_store/people.py``). At most 50,000 rows."""
+        from pgadmin.cdeadmin.bi_jobs import remote_reader as rr
+        from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+        name = str(request.get('object') or '').strip()
+        columns = [str(c).strip() for c in (request.get('columns') or []) if str(c).strip()]
+        if not name or not columns:
+            raise ProviderWorkspaceError('Say which table or view to read and which columns.')
+        binding = self.endpoint_service.provider_registry.resolve(context)
+        datasource = {'name': 'people', 'object': {'kind': 'table', 'name': name}, 'columns': [{'name': c} for c in columns]}
+        try:
+            with self._bi_job_run(context, endpoint, binding.instance) as (run, engine):
+                rows = list(rr.QueryReader(run, engine).rows(datasource, columns=columns, limit=50000))
+        except BIJobError as exc:
+            raise ProviderWorkspaceError(str(exc)) from None
+        return {'columns': columns, 'rows': rows}
 
     def _bi_job_action(self, server, action, request, context, endpoint):
         from flask import current_app

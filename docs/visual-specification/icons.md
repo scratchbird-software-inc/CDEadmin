@@ -5,7 +5,7 @@
 Every control name on the planned bars has an icon. Hand-drawn icons are in `tibThreeToneCatalog.jsx`; 963 more were composed on 27 December 2026 from recipes in `tibComposedRecipes.js` (a motif, an optional badge and, only where two icons would otherwise match, a short text tag) and are a first draft for a designer to refine. A hand-drawn key with the same name always wins over a composed one.
 
 
-## Icons shared by suggestion (290)
+## Icons shared by suggestion (291)
 
 These control names reuse an icon that another action already has. They are listed so a designer can give each its own.
 
@@ -28,7 +28,7 @@ These control names reuse an icon that another action already has. They are list
 | Add note → tib.erd_note | `Project Manager / Incident` |
 | Alerts → tib.bi_alerts | `Health Reporter / Reports,Data Developer / Streaming` |
 | Applied record → tib.history | `Data Developer / Migrations` |
-| Apply → tib.record_accept | `Data & Engine Manager / Object editor,Data & Engine Manager / Security,Data & Engine Manager / Engine tools,Analytics / Dashboard viewer` |
+| Apply → tib.record_accept | `Project Manager / People and teams,Data & Engine Manager / Object editor,Data & Engine Manager / Security,Data & Engine Manager / Engine tools,Analytics / Dashboard viewer` |
 | Approve → tib.record_accept | `Project Manager / Runbook,Reporting / Template designer,Data Developer / Source control,Data Developer / Deploy,Analytics / Job workspace,Analytics / Dashboard designer` |
 | As of → tib.window_live | `Design & Planning / Landscape` |
 | Asset → tib.accessible_table | `Design & Planning / Mind map` |
@@ -195,6 +195,7 @@ These control names reuse an icon that another action already has. They are list
 | Pen → tib.canvas_sketch | `Design & Planning / Whiteboard` |
 | Permissions → tib.type_permissions | `Data & Engine Manager / Inspector and search,Analytics / Library` |
 | Physical → tib.erd_level_physical | `Design & Planning / Model designer` |
+| Plan → tib.bulk_plan | `Project Manager / People and teams` |
 | PNG → tib.export_data | `Design & Planning / Mind map` |
 | Presets → tib.layout_template | `Analytics / Dashboard designer` |
 | Preview SQL → tib.ddl_preview | `Analytics / Display editor,Analytics / Query builder` |

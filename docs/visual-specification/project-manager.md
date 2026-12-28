@@ -11,6 +11,7 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
+| [People and teams](#project-manager-people-and-teams) | The directory of people, teams and groups and the management tree. Built 28 December 2026 as a People tab: Add person, Add team, Add source and Refresh are on the icon bar; sources are planned before they are applied. | 2 | 12 | 0 | 0 / 0 |
 | [Incident](#project-manager-incident) | A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) and, from the incident gaps work, its own tab on the icon bar: Start incident, Add note, Add earlier activity, Add follow-up, Draft report and Refresh are built; an incident also lists its linked runbooks, your activity in its window and its follow-up actions, and an acknowledged alert starts one. The rest of the controls below are the planned bar; Responders and Page on call cannot be built before the master (PM-D6). | 4 | 32 | 10 | 2 / 0 |
 | [Incident report](#project-manager-incident-report) | The generated incident report, sent only when a person chooses. | 4 | 27 | 7 | 0 / 0 |
 | [Runbook](#project-manager-runbook) | Step-by-step procedures linked to alerts and assets. | 4 | 30 | 12 | 0 / 0 |
@@ -273,6 +274,27 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 * **Rows not imported** (Simple input; planned). Fields: Row; Reason; Fix. Buttons: Export report, Close.
 
+## <a id="project-manager-people-and-teams"></a>People and teams
+
+The directory of people, teams and groups and the management tree. Built 28 December 2026 as a People tab: Add person, Add team, Add source and Refresh are on the icon bar; sources are planned before they are applied.
+
+Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-people-and-teams.html` of the visual specification.
+
+### Tabbed icon bar
+
+**People**
+
+* People: Add person `PM-D17`, Add team `PM-D17`, Make inactive, Set manager
+* Sources: Add source `PM-D17`, Plan, Apply, Remove source
+
+**View**
+
+* Show: People, Management tree, Teams, Resources
+
+### Dialogs opened from here
+
+No planned dialog recorded for this area.
+
 ## <a id="project-manager-incident"></a>Incident
 
 A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) and, from the incident gaps work, its own tab on the icon bar: Start incident, Add note, Add earlier activity, Add follow-up, Draft report and Refresh are built; an incident also lists its linked runbooks, your activity in its window and its follow-up actions, and an acknowledged alert starts one. The rest of the controls below are the planned bar; Responders and Page on call cannot be built before the master (PM-D6).
@@ -526,6 +548,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 | `PM-AST-11` | Assets / Grid / Bulk change |
 | `PM-AST-12` | Assets / Checks / Type permissions |
 | `PM-D12` | Incident / Report / My journal |
+| `PM-D17` | People and teams / People / Add person; People and teams / People / Add team; People and teams / People / Add source |
 | `PM-INC-01` | Incident / Incident / Start incident |
 | `PM-INC-02` | Incident / Timeline / Filter sources |
 | `PM-LINK` | Work items / Work / Link ticket; Work items / Trackers / Connect tracker |
