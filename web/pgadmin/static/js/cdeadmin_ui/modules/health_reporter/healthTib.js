@@ -69,10 +69,11 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const openControl = go('control', 'tib.control_panel', gettext('Control panel'), gettext('Switch checks, notifications or flap detection off for everything, and see what differs (HR-NAG-CTL-04)'));
   const openEngine = go('engine', 'tib.process_info', gettext('Engine'), gettext('Is the engine running, how much it checks, what is due next, and every comment and downtime (HR-NAG-VIEW-06)'));
   const openReports = go('reports', 'tib.alert_history', gettext('Reports'), gettext('Availability, alert history, alert summary and the event log over a period (HR-NAG-REP)'));
+  const openContainment = go('containment', 'tib.hierarchy', gettext('Containment'), gettext('The estate by site, rack and the levels you name, with the worst state below each place (HR-ORG)'));
   const openImport = go('import', 'tib.import', gettext('Import and export'), gettext('Bring a Nagios configuration in and write one back out'));
 
   const ribbonTabs = [
-    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services, openNotifications, openConfigure, openSettings, openControl, openEngine, openReports, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
+    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services, openNotifications, openConfigure, openSettings, openControl, openEngine, openReports, openContainment, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
     {id: `${pfx}.tab.status`, label: gettext('Status'), groups: [
       group('lists', gettext('Lists'), [problems, hosts, services, tactical]),
       group('views', gettext('Views'), [groups, outages, mapView]),
@@ -85,14 +86,14 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
     {id: `${pfx}.tab.detail`, label: gettext('Detail'), groups: [group('item', gettext('Item'), [hostDetail]), group('history', gettext('History'), [stateHistory])]},
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [group('go', gettext('Go to'), [home, tactical, hosts]), group('drawers', gettext('Drawers'), [left])]},
   ];
-  return {actions, ribbonTabs, ids: {openReports, openEngine, openControl, openSettings, openNotifications, openConfigure, openImport, home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
+  return {actions, ribbonTabs, ids: {openContainment, openReports, openEngine, openControl, openSettings, openNotifications, openConfigure, openImport, home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
 }
 
 export function buildHealthMenus(pfx, ids, available) {
   const {item} = makeRibbonKit({pfx: '', application: HEALTH_APPLICATION, available, run: () => {}});
   return [
     {name: 'health-status', label: gettext('Status'), index: 10, items: [item(ids.tactical, gettext('Tactical overview'), 'tib.tactical_overview', 10), item(ids.problems, gettext('Problems'), 'tib.problems', 20),
-      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60), item(ids.openNotifications, gettext('Notifications'), 'tib.notification_log', 64), item(ids.openReports, gettext('Reports'), 'tib.alert_history', 69), item(ids.openEngine, gettext('Engine'), 'tib.process_info', 68), item(ids.openControl, gettext('Control panel'), 'tib.control_panel', 67), item(ids.openSettings, gettext('Engine settings'), 'tib.engine_settings', 66), item(ids.openConfigure, gettext('Configure'), 'tib.configuration_viewer', 65), item(ids.openImport, gettext('Import and export'), 'tib.import', 70)]},
+      item(ids.hosts, gettext('Hosts'), 'tib.hosts', 30), item(ids.services, gettext('Services'), 'tib.services', 40), item(ids.groups, gettext('Groups'), 'tib.groups', 50), item(ids.outages, gettext('Outages'), 'tib.outages', 60), item(ids.openNotifications, gettext('Notifications'), 'tib.notification_log', 64), item(ids.openContainment, gettext('Containment'), 'tib.hierarchy', 55), item(ids.openReports, gettext('Reports'), 'tib.alert_history', 69), item(ids.openEngine, gettext('Engine'), 'tib.process_info', 68), item(ids.openControl, gettext('Control panel'), 'tib.control_panel', 67), item(ids.openSettings, gettext('Engine settings'), 'tib.engine_settings', 66), item(ids.openConfigure, gettext('Configure'), 'tib.configuration_viewer', 65), item(ids.openImport, gettext('Import and export'), 'tib.import', 70)]},
     {name: 'health-view', label: gettext('View'), index: 20, items: [item(ids.home, gettext('Home'), 'tib.home', 10), item(ids.left, gettext('Navigator'), 'tib.pane_primary', 20), item(ids.refresh, gettext('Refresh'), 'tib.refresh', 30)]},
   ];
 }

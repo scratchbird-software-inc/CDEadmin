@@ -23,7 +23,15 @@ const data = (over = {}) => ({
   tactical: {hosts: {UP: 1, DOWN: 1, UNREACHABLE: 0, PENDING: 0}, services: {OK: 0, WARNING: 1, CRITICAL: 0, UNKNOWN: 0, PENDING: 0}, unhandled_hosts: 1, unhandled_services: 1, handled: 0, flapping: 0, stale: 0, soft: 1},
   hosts: [row({key: 'host:gw', host: 'gw', state: 'DOWN', problem: true, unhandled: true, output: 'no reply'}), row({key: 'host:db', host: 'db'})],
   services: [row({key: 'service:db/disk', kind: 'service', host: 'db', description: 'disk', state: 'WARNING', state_type: 'SOFT', problem: true, unhandled: true, output: '80% full'})], ...over});
+const tree = () => ({levels: ['Site', 'Rack'], can_edit: true,
+  places: [{id: 'p1', name: 'Oslo', depth: 0, level: 'Site', hosts: [], rollup: {objects: 4, problems: 1, unknown: 0, stale: 0, unhandled: 1, worst: 'CRITICAL', states: {}},
+    children: [{id: 'p2', name: 'Rack 1', depth: 1, level: 'Rack', children: [], rollup: {objects: 4, problems: 1, unknown: 0, stale: 0, unhandled: 1, worst: 'CRITICAL', states: {}},
+      hosts: [{key: 'host:app', host: 'app', state: 'UP', problem: false, unhandled: false, services: 1, service_problems: 1}]},
+    {id: 'p3', name: 'Rack 2', depth: 1, level: 'Rack', children: [], hosts: [], rollup: {objects: 0, problems: 0, unknown: 0, stale: 0, unhandled: 0, worst: null, states: {}}}]}],
+  unplaced: {hosts: [{key: 'host:gw', host: 'gw', state: 'UP', problem: false, unhandled: false, services: 0, service_problems: 0}], rollup: {objects: 1, problems: 0, unknown: 0, stale: 0, unhandled: 0, worst: 'UP', states: {}}}});
 const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer),
+  hierarchy: jest.fn().mockResolvedValue(tree()), addPlace: jest.fn().mockResolvedValue({}), changePlace: jest.fn().mockResolvedValue({}), deletePlace: jest.fn().mockResolvedValue({}),
+  placeHosts: jest.fn().mockResolvedValue({}), setLevels: jest.fn().mockResolvedValue({}),
   availabilityReport: jest.fn().mockResolvedValue({rows: [{key: 'host:db', kind: 'host', host: 'db', description: 'db', seconds: {UP: 600, DOWN: 200}, downtime: 200, undetermined: 0, known: 800, available: 75, period: 1000},
     {key: 'host:app', kind: 'host', host: 'app', description: 'app', seconds: {}, downtime: 0, undetermined: 1000, known: 0, available: null, period: 1000}]}),
   alertReport: jest.fn().mockResolvedValue({items: [{key: 'host:db', at: 1700000000, kind: 'hard', state: 'DOWN', detail: 'UP to DOWN'}], total: 1, summary: {by_state: {DOWN: 1}, top: [{key: 'host:db', alerts: 1}], total: 1}}),
@@ -371,5 +379,31 @@ describe('Reports', () => {
     expect(await screen.findByText('ann: rack moved')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'Last 7 days'}));
     await waitFor(() => expect(c.eventReport).toHaveBeenCalledTimes(2));
+  });
+});
+
+
+describe('Containment', () => {
+  const Surface = withTheme(HealthReporterSurface);
+  beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'containment'}); });
+  it('opens to the places with a problem, rolls the worst state up, and drills to the failing host', async () => {
+    render(<Surface client={client()} />);
+    expect((await screen.findAllByText(/CRITICAL: 1 of 4/, {selector: 'span'})).length).toBe(2);        // the site and the rack under it
+    expect(screen.queryByRole('button', {name: 'Select place Rack 2'})).toBeNull();        // no problem there, so hidden by the default filter
+    expect(screen.getByText(/1 service problems/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Show host:app'}));
+    expect(healthSelection.get().key).toBe('host:app');
+    await screen.findByTestId('health-detail');
+  });
+  it('adds a place under the one selected and saves the level names', async () => {
+    const c = client();
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Select place Oslo'}));
+    fireEvent.change(screen.getByLabelText(/New place under Oslo/), {target: {value: 'Rack 3'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Add place'}));
+    await waitFor(() => expect(c.addPlace).toHaveBeenCalledWith('Rack 3', 'p1'));
+    fireEvent.change(screen.getByLabelText(/Level names/), {target: {value: 'Site, Rack, Server'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Save levels'}));
+    await waitFor(() => expect(c.setLevels).toHaveBeenCalledWith(['Site', 'Rack', 'Server']));
   });
 });

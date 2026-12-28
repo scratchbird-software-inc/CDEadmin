@@ -69,6 +69,18 @@ export class HealthClient {
 
   eventReport(start, end, kinds) { return this._data(this.api.get(`${BASE}/reports/events`, {params: {start, end, ...(kinds ? {kinds} : {})}})); }
 
+  hierarchy() { return this._data(this.api.get(`${BASE}/hierarchy`)); }
+
+  setLevels(names) { return this._data(this.api.put(`${BASE}/hierarchy/levels`, {names})); }
+
+  addPlace(name, parent) { return this._data(this.api.post(`${BASE}/hierarchy/place`, {name, parent})); }
+
+  changePlace(id, body) { return this._data(this.api.put(`${BASE}/hierarchy/place/${id}`, body)); }
+
+  deletePlace(id) { return this._data(this.api.delete(`${BASE}/hierarchy/place/${id}`)); }
+
+  placeHosts(id, keys) { return this._data(this.api.post(`${BASE}/hierarchy/place/${id}/objects`, {keys})); }
+
   configSummary() { return this._data(this.api.get(`${BASE}/config`)); }
 
   configNames() { return this._data(this.api.get(`${BASE}/config/names`)); }

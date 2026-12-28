@@ -32,6 +32,7 @@ import SettingsPanel from './SettingsPanel';
 import ControlPanel from './ControlPanel';
 import EnginePanel from './EnginePanel';
 import ReportsPanel from './ReportsPanel';
+import HierarchyPanel from './HierarchyPanel';
 
 const WORDS = {UP: gettext('Up'), DOWN: gettext('Down'), UNREACHABLE: gettext('Unreachable'), OK: gettext('OK'), WARNING: gettext('Warning'), CRITICAL: gettext('Critical'),
   UNKNOWN: gettext('Unknown'), PENDING: gettext('Not yet checked')};
@@ -222,6 +223,7 @@ export default function HealthReporterSurface({client}) {
   const body = () => {
     if (view === 'home') return <HealthReporterHome />;
     if (view === 'import') return <ImportPanel client={health} />;
+    if (view === 'containment') return <HierarchyPanel client={health} />;
     if (view === 'reports') return <ReportsPanel client={health} />;
     if (view === 'engine') return <EnginePanel client={health} />;
     if (view === 'control') return <ControlPanel client={health} />;

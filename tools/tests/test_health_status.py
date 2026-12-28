@@ -640,3 +640,50 @@ def test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules(tmp_path
     assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.service', 'owner_id': 'service:db/disk', 'url': 'https://x.example', 'title': 'Runbook'}).status_code == 200
     assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.hostgroup', 'owner_id': 'core', 'url': 'https://x.example', 'title': 'Site'}).status_code == 200
     assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.hostgroup', 'owner_id': 'nogroup', 'url': 'https://x.example', 'title': 'Site'}).status_code == 404
+
+
+def test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports(tmp_path, monkeypatch):
+    import time
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    client = _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: True
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    now = time.time()
+    store.record([{'key': 'host:gw', 'now': now, 'state': st.CheckState(state='UP')}, {'key': 'host:app', 'now': now, 'state': st.CheckState(state='UP')},
+                  {'key': 'host:db', 'now': now, 'state': st.CheckState(state='UP')},
+                  {'key': 'service:app/http', 'now': now, 'state': st.CheckState(state='CRITICAL', state_type='HARD')},
+                  {'key': 'service:db/disk', 'now': now, 'state': st.CheckState(state='OK')}])
+    store.close()
+    put = lambda path, **body: client.put('/cdeadmin/health/hierarchy/' + path, json=body)  # noqa: E731
+    post = lambda path, **body: client.post('/cdeadmin/health/hierarchy/' + path, json=body)  # noqa: E731
+    assert put('levels', names=['Site', 'Rack']).status_code == 200
+    assert put('levels', names=['Site', 'site']).status_code == 400
+    site = post('place', name='Oslo').get_json()['data']['id']
+    rack = post('place', name='Rack 1', parent=site).get_json()['data']['id']
+    assert post('place', name='Rack 1', parent=site).status_code == 400                  # no twin under one parent
+    assert post('place', name='', parent=site).status_code == 400 and post('place', name='x', parent='nope').status_code == 400
+    assert post('place/%s/objects' % rack, keys=['host:app', 'host:db', 'service:db/disk']).get_json()['data']['placed'] == 2     # only hosts are placed
+    tree = client.get('/cdeadmin/health/hierarchy').get_json()['data']
+    oslo = tree['places'][0]
+    assert oslo['level'] == 'Site' and oslo['children'][0]['level'] == 'Rack' and oslo['children'][0]['depth'] == 1
+    assert oslo['rollup']['objects'] == 4 and oslo['rollup']['problems'] == 1 and oslo['rollup']['worst'] == 'CRITICAL'   # app, db and their two services
+    assert [h['host'] for h in tree['unplaced']['hosts']] == ['gw'] and tree['unplaced']['rollup']['problems'] == 0
+    assert oslo['children'][0]['hosts'][0]['service_problems'] == 1
+    # groups are untouched; a place cannot move into itself; one with children cannot be removed
+    assert any(g['name'] == 'core' for g in client.get('/cdeadmin/health/status').get_json()['data']['groups'])
+    assert put('place/%s' % site, parent=rack).status_code == 400
+    assert client.delete('/cdeadmin/health/hierarchy/place/%s' % site).status_code == 400
+    assert put('place/%s' % rack, name='Rack 2').status_code == 200
+    # reports can be scoped to a place (HR-ORG-07)
+    rows = client.get('/cdeadmin/health/reports/availability?place=%s' % rack).get_json()['data']['rows']
+    assert {r['key'] for r in rows} == {'host:app', 'host:db', 'service:app/http', 'service:db/disk'}
+    # removing a place leaves its hosts unplaced
+    assert client.delete('/cdeadmin/health/hierarchy/place/%s' % rack).status_code == 200
+    assert client.delete('/cdeadmin/health/hierarchy/place/%s' % site).status_code == 200
+    assert len(client.get('/cdeadmin/health/hierarchy').get_json()['data']['unplaced']['hosts']) == 3
+    flask_security.current_user.has_permission = lambda p: False
+    assert post('place', name='x').status_code == 403

@@ -22,7 +22,7 @@ import os
 import time
 import zipfile
 
-from . import config_views, reports, export, model, nagios_resolve, status_views
+from . import config_views, hierarchy, reports, export, model, nagios_resolve, status_views
 from .commands import read_configuration
 from .nagios_parse import Definition
 from .store import HealthStore
@@ -68,6 +68,14 @@ def _register_attachment_owners():
         return exists
     for kind in ('host', 'service', 'hostgroup', 'servicegroup'):
         attachments_api.register_owner('hr.%s' % kind, exists_check(kind))
+
+    def place_exists(owner_id):
+        store = HealthStore()
+        try:
+            return any(p['id'] == owner_id for p in store.places())
+        finally:
+            store.close()
+    attachments_api.register_owner('hr.place', place_exists)
 
 
 def init_app(app) -> None:
@@ -330,7 +338,12 @@ def init_app(app) -> None:
 
         def work(store):
             config, _saved, _resolved, _has = load(store)
-            return {'start': span[0], 'end': span[1], 'rows': reports.availability(store, config, span[0], span[1], kind)}
+            rows = reports.availability(store, config, span[0], span[1], kind)
+            place = request.args.get('place')
+            if place:
+                inside = hierarchy.keys_under(store.places(), store.placements(), place, config)
+                rows = [r for r in rows if r['key'] in inside]
+            return {'start': span[0], 'end': span[1], 'rows': rows}
         return jsonify(success=1, data=with_store(work))
 
     @api.route(base + '/reports/alerts', methods=['GET'])
@@ -359,6 +372,94 @@ def init_app(app) -> None:
             items = list(reversed(store.events_between(span[0], span[1], kinds, request.args.get('key') or None, 2000)))
             return {'start': span[0], 'end': span[1], 'items': items[:500], 'total': len(items)}
         return jsonify(success=1, data=with_store(work))
+
+    def hierarchy_view(store):
+        config, saved, resolved, _has = load(store)
+        answer = status_views.build(config, saved, resolved, control=control_state(store))
+        return hierarchy.tree(store.levels(), store.places(), store.placements(), answer['hosts'], answer['services'])
+
+    @api.route(base + '/hierarchy', methods=['GET'])
+    @pga_login_required
+    def hierarchy_get():
+        """The containment hierarchy with its roll-up (HR-ORG-01 to 03). Reading needs only the sign-in."""
+        def work(store):
+            answer = hierarchy_view(store)
+            answer['can_edit'] = allowed(EDIT)
+            return answer
+        return jsonify(success=1, data=with_store(work))
+
+    @api.route(base + '/hierarchy/levels', methods=['PUT'])
+    @pga_login_required
+    def hierarchy_levels():
+        """The names of the levels, top first (for example organisation, site, rack). A place's level is the name at its depth."""
+        if not allowed(EDIT):
+            return refuse(EDIT)
+        names = [str(n).strip() for n in ((request.get_json(silent=True) or {}).get('names') or [])]
+        if any(not n for n in names) or len(names) > 12 or len({n.casefold() for n in names}) != len(names):
+            return bad('Give each level a different name; up to 12 levels.')
+        with_store(lambda store: store.set_levels(names))
+        return jsonify(success=1, data={})
+
+    @api.route(base + '/hierarchy/place', methods=['POST'])
+    @pga_login_required
+    def hierarchy_add():
+        if not allowed(EDIT):
+            return refuse(EDIT)
+        data = request.get_json(silent=True) or {}
+        parent, name = data.get('parent') or None, str(data.get('name') or '').strip()
+
+        def work(store):
+            why = hierarchy.refusal(store.places(), None, name, parent)
+            if why:
+                return bad(why)
+            return jsonify(success=1, data={'id': store.add_place(name, parent)})
+        return with_store(work)
+
+    @api.route(base + '/hierarchy/place/<ident>', methods=['PUT', 'DELETE'])
+    @pga_login_required
+    def hierarchy_change(ident):
+        """Rename or move a place, or remove it (only when nothing is below it; what was placed in it becomes unplaced)."""
+        if not allowed(EDIT):
+            return refuse(EDIT)
+        data = request.get_json(silent=True) or {}
+
+        def work(store):
+            places = store.places()
+            current = next((p for p in places if p['id'] == ident), None)
+            if current is None:
+                return bad('There is no such place.', 'not_found', 404)
+            if request.method == 'DELETE':
+                if any(p['parent'] == ident for p in places):
+                    return bad('Remove or move what is below it first.')
+                store.delete_place(ident)
+                return jsonify(success=1, data={})
+            name = str(data['name']).strip() if 'name' in data else None
+            parent = (data.get('parent') or None) if 'parent' in data else False
+            why = hierarchy.refusal(places, ident, name if name is not None else current['name'], current['parent'] if parent is False else parent)
+            if why:
+                return bad(why)
+            store.update_place(ident, name, parent)
+            return jsonify(success=1, data={})
+        return with_store(work)
+
+    @api.route(base + '/hierarchy/place/<ident>/objects', methods=['POST'])
+    @pga_login_required
+    def hierarchy_place_objects(ident):
+        """Put hosts in a place, or (``ident`` is ``-``) take them out of any place. A host is in one place; groups and parents are unaffected (HR-ORG-04)."""
+        if not allowed(EDIT):
+            return refuse(EDIT)
+        keys = [str(k) for k in ((request.get_json(silent=True) or {}).get('keys') or [])][:500]
+
+        def work(store):
+            config, _saved, _resolved, _has = load(store)
+            hosts = [k for k in keys if k in config.checks and config.checks[k].kind == 'host']
+            if not hosts:
+                return bad('Choose hosts to place.')
+            if ident != '-' and not any(p['id'] == ident for p in store.places()):
+                return bad('There is no such place.', 'not_found', 404)
+            store.place_objects(None if ident == '-' else ident, hosts)
+            return jsonify(success=1, data={'placed': len(hosts)})
+        return with_store(work)
 
     @api.route(base + '/notifications', methods=['GET'])
     @pga_login_required

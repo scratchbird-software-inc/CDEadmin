@@ -27,7 +27,7 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 from .nagios_parse import Definition, MainConfig
 from .state import CheckState
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 RETENTION_DAYS = {'full': 14, 'hour': 90, 'day': 730}
 SPANS = {'hour': 3600, 'day': 86400}
 
@@ -60,6 +60,9 @@ TABLES = (
                             'kind VARCHAR(20) NOT NULL, state_name VARCHAR(20), contact VARCHAR(200), outcome VARCHAR(20) NOT NULL, reason VARCHAR(400), delivery VARCHAR(200))'),
     ('health_switch', 'CREATE TABLE health_switch (object_key VARCHAR(400) NOT NULL, switch_name VARCHAR(40) NOT NULL, switch_on SMALLINT NOT NULL, set_by VARCHAR(200) NOT NULL, '
                       'set_at DOUBLE PRECISION NOT NULL, PRIMARY KEY (object_key, switch_name))'),
+    ('health_level', 'CREATE TABLE health_level (depth INTEGER NOT NULL PRIMARY KEY, level_name VARCHAR(100) NOT NULL)'),
+    ('health_place', 'CREATE TABLE health_place (id VARCHAR(36) NOT NULL PRIMARY KEY, parent_id VARCHAR(36), place_name VARCHAR(200) NOT NULL, sort_no INTEGER NOT NULL)'),
+    ('health_placement', 'CREATE TABLE health_placement (object_key VARCHAR(400) NOT NULL PRIMARY KEY, place_id VARCHAR(36) NOT NULL)'),
     ('health_rollup', 'CREATE TABLE health_rollup (object_key VARCHAR(400) NOT NULL, metric VARCHAR(220) NOT NULL, '
                       'bucket_span VARCHAR(4) NOT NULL, bucket_start BIGINT NOT NULL, n_count INTEGER NOT NULL, '
                       'total_value DOUBLE PRECISION NOT NULL, low_value DOUBLE PRECISION NOT NULL, high_value DOUBLE PRECISION NOT NULL, '
@@ -377,6 +380,58 @@ class HealthStore:
         for r in self._rows('SELECT * FROM health_switch'):
             out.setdefault(r['object_key'], {})[r['switch_name']] = bool(r['switch_on'])
         return out
+
+    # -- containment (HR-ORG) ---------------------------------------------------------------------------------------------
+
+    def levels(self):
+        return [r['level_name'] for r in self._rows('SELECT * FROM health_level ORDER BY depth')]
+
+    def set_levels(self, names):
+        def work(conn):
+            conn.execute('DELETE FROM health_level')
+            for depth, name in enumerate(names):
+                conn.execute('INSERT INTO health_level (depth, level_name) VALUES (?, ?)', (depth, name[:100]))
+        self._run(work)
+
+    def places(self):
+        return [{'id': r['id'], 'parent': r['parent_id'], 'name': r['place_name'], 'sort': r['sort_no']} for r in self._rows('SELECT * FROM health_place ORDER BY sort_no, place_name')]
+
+    def add_place(self, name, parent):
+        ident = uuid7()
+
+        def work(conn):
+            row = conn.execute('SELECT MAX(sort_no) FROM health_place').fetchone()
+            conn.execute('INSERT INTO health_place (id, parent_id, place_name, sort_no) VALUES (?, ?, ?, ?)', (ident, parent, name[:200], (row[0] if row and row[0] is not None else -1) + 1))
+        self._run(work)
+        return ident
+
+    def update_place(self, ident, name=None, parent=False):
+        """Rename, and/or move under ``parent`` (``None`` for the top); ``parent=False`` leaves the parent alone."""
+        def work(conn):
+            if name is not None:
+                conn.execute('UPDATE health_place SET place_name = ? WHERE id = ?', (name[:200], ident))
+            if parent is not False:
+                conn.execute('UPDATE health_place SET parent_id = ? WHERE id = ?', (parent, ident))
+        self._run(work)
+
+    def delete_place(self, ident):
+        """Remove a place; what was placed in it becomes unplaced."""
+        def work(conn):
+            conn.execute('DELETE FROM health_placement WHERE place_id = ?', (ident,))
+            conn.execute('DELETE FROM health_place WHERE id = ?', (ident,))
+        self._run(work)
+
+    def placements(self):
+        return {r['object_key']: r['place_id'] for r in self._rows('SELECT * FROM health_placement')}
+
+    def place_objects(self, place, keys):
+        """Put these objects in a place (``place`` None takes them out of any place)."""
+        def work(conn):
+            for key in keys:
+                conn.execute('DELETE FROM health_placement WHERE object_key = ?', (key,))
+                if place:
+                    conn.execute('INSERT INTO health_placement (object_key, place_id) VALUES (?, ?)', (key, place))
+        self._run(work)
 
     def request_checks(self, keys, author, now):
         def work(conn):
