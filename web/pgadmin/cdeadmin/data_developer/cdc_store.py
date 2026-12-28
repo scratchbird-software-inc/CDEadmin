@@ -25,14 +25,14 @@ from pathlib import Path
 from pgadmin.cdeadmin.design_store.firebird_connection import open_database, table_names
 from pgadmin.cdeadmin.design_store.identifiers import uuid7
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 KEEP_EVENTS = 100_000
 TABLES = (
     ('cdc_meta', 'CREATE TABLE cdc_meta (meta_key VARCHAR(80) NOT NULL PRIMARY KEY, meta_value VARCHAR(400) NOT NULL)'),
     ('cdc_flow', 'CREATE TABLE cdc_flow (id VARCHAR(36) NOT NULL PRIMARY KEY, owner_id INTEGER NOT NULL, flow_name VARCHAR(200) NOT NULL, definition_json BLOB SUB_TYPE TEXT NOT NULL, '
                  'version_no INTEGER NOT NULL, flow_state VARCHAR(12) NOT NULL, schema_json BLOB SUB_TYPE TEXT, snapshot_json BLOB SUB_TYPE TEXT, snapshot_at DOUBLE PRECISION, '
                  'last_seq INTEGER NOT NULL, delivered_seq INTEGER NOT NULL, first_seq INTEGER NOT NULL, note_text VARCHAR(1000), created_at DOUBLE PRECISION NOT NULL, '
-                 'updated_at DOUBLE PRECISION NOT NULL)'),
+                 'updated_at DOUBLE PRECISION NOT NULL, log_json BLOB SUB_TYPE TEXT)'),
     ('cdc_event', 'CREATE TABLE cdc_event (id VARCHAR(36) NOT NULL PRIMARY KEY, flow_id VARCHAR(36) NOT NULL, seq INTEGER NOT NULL, pass_id VARCHAR(36) NOT NULL, kind VARCHAR(10) NOT NULL, '
                   'key_json VARCHAR(1000) NOT NULL, before_json BLOB SUB_TYPE TEXT, after_json BLOB SUB_TYPE TEXT, captured_at DOUBLE PRECISION NOT NULL)'),
     ('cdc_pass', 'CREATE TABLE cdc_pass (id VARCHAR(36) NOT NULL PRIMARY KEY, owner_id INTEGER NOT NULL, flow_id VARCHAR(36) NOT NULL, started_at DOUBLE PRECISION NOT NULL, rows_seen INTEGER, '
@@ -76,6 +76,9 @@ class CaptureStore:
                     if name not in have:
                         conn.execute(ddl)
                 conn.commit()
+                if not conn.execute("SELECT 1 FROM RDB$RELATION_FIELDS WHERE RDB$RELATION_NAME = 'CDC_FLOW' AND RDB$FIELD_NAME = 'LOG_JSON'").fetchall():
+                    conn.execute('ALTER TABLE cdc_flow ADD log_json BLOB SUB_TYPE TEXT')                         # version 2: the slot and position of a log-based flow
+                    conn.commit()
                 present = {str(r[0]).strip().lower() for r in conn.execute('SELECT RDB$INDEX_NAME FROM RDB$INDICES').fetchall()}
                 for name, ddl in INDEXES:
                     if name not in present:
@@ -101,8 +104,9 @@ class CaptureStore:
     @staticmethod
     def _flow(r):
         return {'id': str(r[0]), 'name': str(r[1]), 'definition': json.loads(_text(r[2])), 'version': int(r[3]), 'state': str(r[4]), 'schema': json.loads(_text(r[5]) or 'null'),
-                'snapshot_at': float(r[6]) if r[6] is not None else None, 'last_seq': int(r[7]), 'delivered_seq': int(r[8]), 'first_seq': int(r[9]), 'note': r[10]}
-    COLS = 'id, flow_name, definition_json, version_no, flow_state, schema_json, snapshot_at, last_seq, delivered_seq, first_seq, note_text'
+                'snapshot_at': float(r[6]) if r[6] is not None else None, 'last_seq': int(r[7]), 'delivered_seq': int(r[8]), 'first_seq': int(r[9]), 'note': r[10],
+                'log': json.loads(_text(r[11])) if r[11] is not None else None}
+    COLS = 'id, flow_name, definition_json, version_no, flow_state, schema_json, snapshot_at, last_seq, delivered_seq, first_seq, note_text, log_json'
 
     def save(self, owner: int, definition: dict, flow_id: str | None = None) -> dict:
         now = time.time()
@@ -116,7 +120,9 @@ class CaptureStore:
                 if clash and str(clash[0]) != flow_id:
                     raise StoreRefused('You already have a capture flow with that name.')
                 old = json.loads(_text(row[1]))
-                changed = {k: old.get(k) for k in ('source', 'key', 'columns')} != {k: definition.get(k) for k in ('source', 'key', 'columns')}
+                changed = {k: old.get(k) for k in ('source', 'key', 'columns')} != {k: definition.get(k) for k in ('source', 'key', 'columns')} or old.get('method', 'compare') != definition.get('method', 'compare')
+                if changed and conn.execute('SELECT log_json FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()[0] is not None:
+                    raise StoreRefused('This flow has a publication and a slot on the server. Remove them first, then change the source, key, columns or method.')
                 conn.execute('UPDATE cdc_flow SET flow_name = ?, definition_json = ?, version_no = ?, updated_at = ? WHERE id = ? AND owner_id = ?',
                              (definition['name'], json.dumps(definition, sort_keys=True), int(row[0]) + 1, now, flow_id, owner))
                 if changed:
@@ -152,6 +158,9 @@ class CaptureStore:
             r = c.execute('SELECT flow_state FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()
             if r and str(r[0]) == 'unknown':
                 raise StoreRefused('A flow whose last delivery has an unknown outcome cannot be deleted. Look at the sink and settle it first.')
+            held = c.execute('SELECT log_json FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()
+            if held and held[0] is not None:
+                raise StoreRefused('This flow has a publication and a slot on the server, and the slot holds back its log. Remove them first.')
             c.execute('DELETE FROM cdc_event WHERE flow_id = ?', (flow_id,))
             c.execute('DELETE FROM cdc_pass WHERE flow_id = ? AND owner_id = ?', (flow_id, owner))
             return c.execute('DELETE FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).rowcount > 0
@@ -193,6 +202,56 @@ class CaptureStore:
             c.execute('UPDATE cdc_flow SET snapshot_json = ?, snapshot_at = ?, last_seq = ?, updated_at = ? WHERE id = ? AND owner_id = ?', (json.dumps(snap), now, top, now, flow_id, owner))
             c.execute('INSERT INTO cdc_pass (id, owner_id, flow_id, started_at, rows_seen, events_found, from_seq, to_seq, outcome) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                       (pid, owner, flow_id, now, rows, len(events), last, top, 'captured'))
+            cut = top - KEEP_EVENTS
+            if cut > 0:
+                c.execute('DELETE FROM cdc_event WHERE flow_id = ? AND seq <= ?', (flow_id, cut))
+                c.execute('UPDATE cdc_flow SET first_seq = ? WHERE id = ? AND owner_id = ?', (cut + 1, flow_id, owner))
+            return {'pass': pid, 'from_seq': last, 'to_seq': top}
+        return self._run(work)
+
+    # -- log-based flows --------------------------------------------------------------------------------------------------------------------------
+    def log_begin(self, owner: int, flow_id: str, log: dict) -> None:
+        """Remember the names *before* anything is made on the server, so a crash leaves something to remove."""
+        def work(c):
+            c.execute("UPDATE cdc_flow SET log_json = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND log_json IS NULL", (json.dumps(log, sort_keys=True), time.time(), flow_id, owner))
+        self._run(work)
+
+    def log_ready(self, owner: int, flow_id: str, log: dict, schema: list) -> dict:
+        now = time.time()
+
+        def work(c):
+            r = c.execute('SELECT last_seq FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()
+            if r is None:
+                raise StoreRefused('That capture flow was not found.')
+            c.execute("UPDATE cdc_flow SET flow_state = 'ready', schema_json = ?, log_json = ?, snapshot_json = NULL, snapshot_at = ?, note_text = NULL, updated_at = ? WHERE id = ? AND owner_id = ?",
+                      (json.dumps(schema), json.dumps(log, sort_keys=True), now, now, flow_id, owner))
+            c.execute('INSERT INTO cdc_pass (id, owner_id, flow_id, started_at, rows_seen, events_found, from_seq, to_seq, outcome, detail_json) VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, ?)',
+                      (uuid7(), owner, flow_id, now, int(r[0]), int(r[0]), 'baseline', json.dumps({'reason': 'log set up', 'lsn': log.get('lsn')})))
+            return {'last_seq': int(r[0])}
+        return self._run(work)
+
+    def log_clear(self, owner: int, flow_id: str, note: str) -> None:
+        def work(c):
+            c.execute("UPDATE cdc_flow SET log_json = NULL, flow_state = 'new', schema_json = NULL, snapshot_json = NULL, note_text = ?, updated_at = ? WHERE id = ? AND owner_id = ?", (note, time.time(), flow_id, owner))
+        self._run(work)
+
+    def record_log(self, owner: int, flow_id: str, log: dict, events: list, transactions: int) -> dict:
+        """Save the events and the new log position together; the slot is advanced after this returns."""
+        now = time.time()
+
+        def work(c):
+            r = c.execute('SELECT flow_state, last_seq FROM cdc_flow WHERE id = ? AND owner_id = ?', (flow_id, owner)).fetchone()
+            if r is None or str(r[0]) != 'ready':
+                raise StoreRefused('This flow is not ready for a pass (state: %s).' % (str(r[0]) if r else 'missing'))
+            pid, last = uuid7(), int(r[1])
+            for i, e in enumerate(events, 1):
+                c.execute('INSERT INTO cdc_event (id, flow_id, seq, pass_id, kind, key_json, before_json, after_json, captured_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                          (uuid7(), flow_id, last + i, pid, e['kind'], json.dumps(e['key']), json.dumps(e['before']) if e['before'] is not None else None,
+                           json.dumps(e['after']) if e['after'] is not None else None, now))
+            top = last + len(events)
+            c.execute('UPDATE cdc_flow SET log_json = ?, last_seq = ?, updated_at = ? WHERE id = ? AND owner_id = ?', (json.dumps(log, sort_keys=True), top, now, flow_id, owner))
+            c.execute('INSERT INTO cdc_pass (id, owner_id, flow_id, started_at, rows_seen, events_found, from_seq, to_seq, outcome, detail_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                      (pid, owner, flow_id, now, transactions, len(events), last, top, 'captured', json.dumps({'lsn': log.get('lsn'), 'transactions': transactions})))
             cut = top - KEEP_EVENTS
             if cut > 0:
                 c.execute('DELETE FROM cdc_event WHERE flow_id = ? AND seq <= ?', (flow_id, cut))

@@ -8,7 +8,7 @@ import ChangeCapturePanel, {toFlow} from 'sources/cdeadmin_ui/modules/data_devel
 
 const Panel = withTheme(ChangeCapturePanel);
 const connections = [{id: 'c1', serverId: 1, label: 'Shop', engine: 'SQLite 3'}, {id: 'c2', serverId: 2, label: 'Mirror', engine: 'PostgreSQL 16'}];
-const definition = {name: 'people', source: {side: {sid: 1, database_target_id: null}, label: 'Shop', table: 'people'}, key: ['id'], columns: [], sink: {side: {sid: 2, database_target_id: null}, label: 'Mirror', table: 'mirror'}};
+const definition = {name: 'people', method: 'compare', source: {side: {sid: 1, database_target_id: null}, label: 'Shop', table: 'people'}, key: ['id'], columns: [], sink: {side: {sid: 2, database_target_id: null}, label: 'Mirror', table: 'mirror'}};
 const flowOf = (over = {}) => ({id: 'f1', name: 'people', definition, state: 'ready', first_seq: 1, last_seq: 3, delivered_seq: 3, note: null, schema: [], passes: [{started_at: 0, outcome: 'captured', rows_seen: 4, events_found: 3}], ...over});
 const client = (over = {}) => ({
   list: jest.fn().mockResolvedValue({items: [{id: 'f1', name: 'people', state: 'ready', pending: 0}], can_run: true}), get: jest.fn().mockResolvedValue(flowOf()), save: jest.fn().mockResolvedValue({id: 'f1', version: 1, rebaseline: false}),
@@ -76,7 +76,23 @@ describe('ChangeCapturePanel', () => {
     expect(c.capture).not.toHaveBeenCalled();
   });
   it('turns the editor state into the flow the host checks', () => {
-    expect(toFlow({name: 'f', source: {side: {sid: 1}, label: 'Shop', table: 't', key: 'x'}, key: 'id, org', columns: '', sink: null})).toEqual({name: 'f', source: {side: {sid: 1}, label: 'Shop', table: 't'}, key: ['id', 'org'], columns: []});
+    expect(toFlow({name: 'f', source: {side: {sid: 1}, label: 'Shop', table: 't', key: 'x'}, key: 'id, org', columns: '', sink: null})).toEqual({name: 'f', method: 'compare', source: {side: {sid: 1}, label: 'Shop', table: 't'}, key: ['id', 'org'], columns: []});
     expect(() => toFlow({name: 'f', source: null, key: '', columns: '', sink: null})).toThrow('Choose the table to watch.');
+  });
+  it('sets a log flow up and removes it only with the source name typed, and says what the slot costs', async () => {
+    const logged = flowOf({definition: {...definition, method: 'log'}, state: 'new', log: null});
+    const set = flowOf({definition: {...definition, method: 'log'}, state: 'ready', log: {slot: 'sr_cdc_abc', lsn: '0/1'}});
+    const get = jest.fn().mockResolvedValue(logged);
+    const c = client({get, logSetup: jest.fn().mockImplementation(async () => { get.mockResolvedValue(set); return {note: 'The log is followed from 0/1.'}; }), logTeardown: jest.fn().mockResolvedValue({note: 'removed'})});
+    await opened(c, jest.fn());
+    expect(screen.queryByRole('button', {name: 'Take the baseline'})).toBeNull();
+    const setUp = screen.getByRole('button', {name: 'Set the log up on the server'});
+    expect(setUp).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Type the name of the source database to confirm'), {target: {value: 'Shop'}});
+    fireEvent.click(setUp);
+    await waitFor(() => expect(c.logSetup).toHaveBeenCalledWith('f1', 'Shop'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Remove the log from the server'}));
+    await waitFor(() => expect(c.logTeardown).toHaveBeenCalledWith('f1', 'Shop'));
+    expect(await screen.findByText(/sr_cdc_abc/)).toBeInTheDocument();
   });
 });

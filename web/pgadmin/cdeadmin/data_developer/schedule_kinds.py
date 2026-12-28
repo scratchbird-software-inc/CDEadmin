@@ -43,7 +43,7 @@ class CaptureKind:
         sides = sides_from(specs)
         refuse = None
         if flow['state'] == 'new':
-            refuse = 'Take a baseline first, so a pass knows what the table held.'
+            refuse = 'Set the log up first.' if d.get('method') == 'log' else 'Take a baseline first, so a pass knows what the table held.'
         elif flow['state'] == 'stopped':
             refuse = 'This flow stopped on a change to the table\'s columns. Choose what to do with it first.'
         elif flow['state'] == 'unknown':

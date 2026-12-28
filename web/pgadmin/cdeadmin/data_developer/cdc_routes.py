@@ -141,15 +141,38 @@ def deliver_events(app, owner, flow, store, events, advance):
 
 
 def capture_pass(app, owner, store, flow) -> dict[str, Any]:
-    """One capture pass: compare the table with the saved snapshot, keep the events, move the snapshot on, and (with a sink) deliver the pending events. The caller has checked who may and the typed name."""
+    """One capture pass, and (with a sink) delivery of the pending events. A compare flow reads the table and compares it with the saved snapshot; a log flow reads the server's change log
+    (``cdc_log``). The caller has checked who may and the typed name."""
     d = flow['definition']
+    log = d.get('method') == 'log'
     if flow['state'] == 'new':
-        raise cap.CaptureRefused('Take a baseline first, so the pass knows what the table held.')
+        raise cap.CaptureRefused('Set the log up first, so the flow has somewhere to read from.' if log else 'Take a baseline first, so the pass knows what the table held.')
     if flow['state'] == 'stopped':
-        raise cap.CaptureRefused('This flow stopped on a change to the table\'s columns. Choose what to do with it first.')
+        raise cap.CaptureRefused(('This flow stopped on a change the log showed. Remove the log and set it up again.' if log else 'This flow stopped on a change to the table\'s columns. Choose what to do with it first.'))
     if flow['state'] == 'unknown':
         raise cap.CaptureRefused('The last delivery of this flow has an unknown outcome. Look at the sink and settle it first.')
     started = time.monotonic()
+    result = log_read(app, owner, store, flow) if log else compare_read(app, owner, store, flow)
+    if result['state'] == 'stopped':
+        return result
+    if d['sink']:
+        fresh = store.flow(owner, flow['id'])
+        pending = store.events(owner, flow['id'], after=fresh['delivered_seq'], limit=DELIVER_AT_A_TIME)
+        result['delivery'] = deliver_events(app, owner, fresh, store, pending, True)
+    from pgadmin.cdeadmin.workspace import activity_hooks
+    if result['delivery']['state'] not in ('unknown', 'failed'):
+        activity_hooks.capture_finished(owner, 'ok', duration_ms=int((time.monotonic() - started) * 1000))
+    return result
+
+
+def log_read(app, owner, store, flow) -> dict[str, Any]:
+    from . import cdc_log
+    return cdc_log.read(app, owner, store, flow)
+
+
+def compare_read(app, owner, store, flow) -> dict[str, Any]:
+    """Read the table, compare it with the saved snapshot, keep the events and move the snapshot on."""
+    d = flow['definition']
     _e, columns, rows, table_columns = read_flow_source(app, owner, flow)
     current = cap.schema_of(table_columns, d['columns'], d['key'])
     change = cap.schema_change(flow['schema'], current, bool(d['columns']))
@@ -161,15 +184,7 @@ def capture_pass(app, owner, store, flow) -> dict[str, Any]:
     after = cap.snapshot(names, project(columns, rows, names), d['key'])
     events = cap.compare(names, before or {}, after, d['key'])
     made = store.record_pass(owner, flow['id'], after, len(rows), events)
-    result: dict[str, Any] = {'state': 'captured', 'rows_seen': len(rows), 'events': len(events), 'from_seq': made['from_seq'], 'to_seq': made['to_seq'], 'delivery': {'state': 'none', 'delivered': 0}}
-    if d['sink']:
-        fresh = store.flow(owner, flow['id'])
-        pending = store.events(owner, flow['id'], after=fresh['delivered_seq'], limit=DELIVER_AT_A_TIME)
-        result['delivery'] = deliver_events(app, owner, fresh, store, pending, True)
-    from pgadmin.cdeadmin.workspace import activity_hooks
-    if result['delivery']['state'] not in ('unknown', 'failed'):
-        activity_hooks.capture_finished(owner, 'ok', duration_ms=int((time.monotonic() - started) * 1000))
-    return result
+    return {'state': 'captured', 'rows_seen': len(rows), 'events': len(events), 'from_seq': made['from_seq'], 'to_seq': made['to_seq'], 'delivery': {'state': 'none', 'delivered': 0}}
 
 
 def init_app(app) -> None:
@@ -243,6 +258,8 @@ def init_app(app) -> None:
         def work(data, owner, store):
             need()
             flow = load(store, owner, data)
+            if flow['definition'].get('method') == 'log':
+                raise cap.CaptureRefused('A log flow has no baseline: set the log up, and it follows changes from then on.')
             _e, columns, rows, table_columns = read_source(owner, flow)
             d = flow['definition']
             schema = cap.schema_of(table_columns, d['columns'], d['key'])
@@ -265,6 +282,35 @@ def init_app(app) -> None:
             return capture_pass(app, owner, store, flow)
         return guarded(work)
 
+    def need_source_name(flow, data):
+        label = flow['definition']['source']['label']
+        if str(data.get('typed') or '') != label:
+            raise cap.CaptureRefused('Type the name of the source database exactly to confirm: %s.' % label)
+
+    @api.route(base + '/log/setup', methods=['POST'])
+    @pga_login_required
+    def log_setup():
+        """Create the publication and the slot on the source server for a log flow."""
+        def work(data, owner, store):
+            from . import cdc_log
+            need()
+            flow = load(store, owner, data)
+            need_source_name(flow, data)
+            return cdc_log.setup(app, owner, store, flow)
+        return guarded(work)
+
+    @api.route(base + '/log/teardown', methods=['POST'])
+    @pga_login_required
+    def log_teardown():
+        """Remove the slot and the publication from the source server. Kept events stay."""
+        def work(data, owner, store):
+            from . import cdc_log
+            need()
+            flow = load(store, owner, data)
+            need_source_name(flow, data)
+            return cdc_log.teardown(app, owner, store, flow)
+        return guarded(work)
+
     @api.route(base + '/decide', methods=['POST'])
     @pga_login_required
     def decide():
@@ -275,6 +321,8 @@ def init_app(app) -> None:
             d = flow['definition']
             if flow['state'] != 'stopped':
                 raise cap.CaptureRefused('This flow has not stopped on a change to the columns.')
+            if d.get('method') == 'log':
+                raise cap.CaptureRefused('A log flow cannot go on past what the log showed. Remove the log and set it up again.')
             choice = data.get('choice')
             _e, columns, rows, table_columns = read_source(owner, flow)
             if choice == 'add':

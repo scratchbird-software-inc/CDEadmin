@@ -46,6 +46,10 @@ export class CaptureClient {
 
   settle(id, deliveredSeq) { return this._post('settle', {id, delivered_seq: deliveredSeq}); }
 
+  logSetup(id, typed) { return this._post('log/setup', {id, typed}); }
+
+  logTeardown(id, typed) { return this._post('log/teardown', {id, typed}); }
+
   scheduleGet(id) { return this._post('schedule/get', {id}); }
 
   scheduleAuthorize(id, body) { return this._post('schedule/authorize', {id, ...body}); }

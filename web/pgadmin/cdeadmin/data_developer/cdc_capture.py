@@ -77,6 +77,10 @@ def validate(flow: Any) -> dict[str, Any]:
            'columns': [one(c, 'A column') for c in columns], 'sink': None}
     if columns and any(k not in columns for k in key):
         raise CaptureRefused('The key columns must be among the columns captured.')
+    method = flow.get('method', 'compare')
+    if method not in ('compare', 'log'):
+        raise CaptureRefused('The method is compare (read the table each pass) or log (follow the server\'s change log).')
+    out['method'] = method
     if flow.get('sink'):
         out['sink'] = side(flow['sink'], 'The sink')
     return out
