@@ -173,12 +173,17 @@ export function statusActions(status, {canEdit, canApprove}) {
 // Where a table, a condition or a repeat may read: the template's own sample data sets and the Project Manager asset types the host lists.
 export const JOURNAL_COLUMNS = ['When', 'Kind', 'Outcome', 'What happened', 'Engine', 'Target', 'Duration (ms)'];
 export const CONNECTION_COLUMNS = ['Connection', 'Engine', 'State'];
+export const HEALTH_COLUMNS = {
+  availability: ['Object', 'Kind', 'Available (%)', 'Problem time (min)', 'Scheduled downtime (min)', 'Unknown time (min)'],
+  alerts: ['When (UTC)', 'Object', 'Event', 'State', 'Detail'],
+};
 export const PRINCIPAL_COLUMNS = ['Name', 'Host', 'Kind', 'Administrator', 'Locked', 'Roles held', 'System privileges'];
 
 export function sourceOptions(template, catalog) {
   const out = Object.keys(template.samples || {}).map((name) => ({value: `sample:${name}`, label: `Sample data: ${name}`}));
   (catalog?.asset_types || []).forEach((t) => out.push({value: `assets:${t.name}`, label: `Assets: ${t.name}`}));
   [7, 30, 90].forEach((days) => out.push({value: `journal:${days}:`, label: `Your activity in the last ${days} days`}));
+  [7, 30, 90].forEach((days) => { out.push({value: `health:availability:${days}`, label: `Health Reporter availability, last ${days} days`}); out.push({value: `health:alerts:${days}`, label: `Health Reporter alerts, last ${days} days`}); });
   out.push({value: 'connections', label: 'Registered connections'});
   return out;
 }
@@ -188,6 +193,7 @@ export function sourceValue(src) {
   if (src.kind === 'sample') return `sample:${src.name}`;
   if (src.kind === 'assets') return `assets:${src.asset_type}`;
   if (src.kind === 'journal') return `journal:${src.days}:${src.category || ''}`;
+  if (src.kind === 'health') return `health:${src.report}:${src.days}`;
   if (src.kind === 'connections') return 'connections';
   if (src.kind === 'principals') return `principals:${src.sid}`;
   return `display:${src.job_id}:${src.display}`;
@@ -198,6 +204,7 @@ export function sourceLabel(src) {
   if (src.kind === 'sample') return `Sample data: ${src.name}`;
   if (src.kind === 'assets') return `Assets: ${src.asset_type}`;
   if (src.kind === 'journal') return `Your activity in the last ${src.days} days${src.category ? ` (${src.category})` : ''}`;
+  if (src.kind === 'health') return `Health Reporter ${src.report}, last ${src.days} days`;
   if (src.kind === 'connections') return 'Registered connections';
   if (src.kind === 'principals') return `Accounts of server ${src.sid}`;
   return `Analytics display: ${src.display}`;
@@ -208,6 +215,7 @@ export function parseSource(value) {
   const name = rest.join(':');
   if (kind === 'sample') return {kind: 'sample', name};
   if (kind === 'journal') { const [days, category] = name.split(':'); return {kind: 'journal', days: Number(days) || 7, category: category || null}; }
+  if (kind === 'health') { const [report, days] = name.split(':'); return {kind: 'health', report: report === 'alerts' ? 'alerts' : 'availability', days: Number(days) || 7}; }
   if (kind === 'connections') return {kind: 'connections'};
   if (kind === 'principals') return {kind: 'principals', sid: Number(name) || 1};
   if (kind === 'display') { const [job, ...d] = name.split(':'); return {kind: 'display', job_id: job, display: d.join(':')}; }
@@ -223,6 +231,7 @@ export function sourceColumns(src, template, catalog) {
     return found ? ['Name', 'Status', ...found.fields] : [];
   }
   if (src.kind === 'journal') return JOURNAL_COLUMNS;
+  if (src.kind === 'health') return HEALTH_COLUMNS[src.report] || [];
   if (src.kind === 'connections') return CONNECTION_COLUMNS;
   if (src.kind === 'principals') return PRINCIPAL_COLUMNS;
   return [];

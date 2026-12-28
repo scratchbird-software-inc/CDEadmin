@@ -9,7 +9,7 @@ Text form of the visual specification for **Health Reporter** (navigator: Monito
 | --- | --- | --- | --- | --- | --- |
 | [Status](#health-reporter-status) | What is up, what is down and what needs a person. | 4 | 40 | 16 | 1 / 0 |
 | [Status map](#health-reporter-status-map) | Hosts laid out by their parents, drawn by the shared diagram libraries. | 3 | 21 | 15 | 0 / 0 |
-| [Configure](#health-reporter-configure) | Hosts, services, groups, contacts, time periods and the rest of the configuration. | 5 | 40 | 11 | 7 / 0 |
+| [Configure](#health-reporter-configure) | Hosts, services, groups, contacts, time periods and the rest of the configuration. | 5 | 44 | 11 | 7 / 0 |
 | [Control](#health-reporter-control) | Downtime, acknowledgements, comments and switches. | 4 | 24 | 6 | 1 / 0 |
 | [Reports](#health-reporter-reports) | Availability, trends, alerts and performance reports, built on Analytics. | 4 | 30 | 13 | 0 / 0 |
 | [Engine](#health-reporter-engine) | The check engine itself. | 3 | 22 | 7 | 0 / 0 |
@@ -134,7 +134,8 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 * Contacts: Contact `HR-NAG-CFG-05`, Contact group `HR-NAG-CFG-06`, On-call link **[NEW]**
 * Times: Time period `HR-NAG-CFG-07`, Holidays **[NEW]**
-* Escalation: Escalation `HR-NAG-CFG-12`, Notification rule `HR-NAG-NOT-02`
+* Escalation: Escalation `HR-NAG-CFG-12`, Escalation changes who is told and how often `HR-NAG-NOT-03`, Notification rule `HR-NAG-NOT-02`
+* Attach (shared section *Attach*): Attach to host, service or group `HR-ATT-01`, Attachment list `HR-ATT-02`
 
 **Logic**
 
@@ -381,7 +382,7 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 ## Requirement traceability
 
-54 of 71 requirement ids in `docs/HEALTH_REPORTER.md` are attached to a control above.
+55 of 71 requirement ids in `docs/HEALTH_REPORTER.md` are attached to a control above.
 
 Requirement ids with no control yet. Each needs a control or a note that no bar control applies:
 
@@ -394,7 +395,6 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `HR-NAG-CHK-07` Performance data parsed and stored
 * `HR-NAG-CHK-09` Obsessive-compulsive host and service processing
 * `HR-NAG-NOT-01` Notifications on down, unreachable, recovery, warning, critical, unknown, flapping and downtime events
-* `HR-NAG-NOT-03` Escalations
 * `HR-NAG-NOT-04` Suppression: downtime, acknowledgement, flapping, dependencies, disabled notifications
 * `HR-NAG-NOT-05` Notification logs
 * `HR-NAG-EVT-02` Handlers run for soft and hard changes with state-type macros
@@ -407,8 +407,8 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 
 | Requirement | Control (work area / tab / control) |
 | --- | --- |
-| `HR-ATT-01` | Status / Handle / Photo; Containment hierarchy / Attach / Photo |
-| `HR-ATT-02` | Status / Handle / Document; Containment hierarchy / Attach / Document; Containment hierarchy / Attach / Link |
+| `HR-ATT-01` | Status / Handle / Photo; Configure / People / service or group; Containment hierarchy / Attach / Photo |
+| `HR-ATT-02` | Status / Handle / Document; Configure / People / Attachment list; Containment hierarchy / Attach / Document; Containment hierarchy / Attach / Link |
 | `HR-ATT-03` | Containment hierarchy / Attach / Thumbnails |
 | `HR-ATT-07` | Containment hierarchy / Attach / Sensitive |
 | `HR-D8` | Engine / Engine / Retention |
@@ -445,6 +445,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `HR-NAG-IMP-04` | Configure / Exchange / Import state; Import and export / Exchange / Export state |
 | `HR-NAG-IMP-05` | Engine / Security / Distributed engines |
 | `HR-NAG-NOT-02` | Configure / People / Notification rule |
+| `HR-NAG-NOT-03` | Configure / People / Escalation changes who is told and how often |
 | `HR-NAG-REP-01` | Reports / Reports / Availability |
 | `HR-NAG-REP-02` | Reports / Reports / Trends |
 | `HR-NAG-REP-03` | Reports / Reports / Histogram |

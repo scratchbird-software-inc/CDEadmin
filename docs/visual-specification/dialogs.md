@@ -2,10 +2,10 @@
 
 *Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
-All dialogs: 120 planned (or planned changes to an existing one) and 160 found in the source. The six standard dialog types are in `web/pgadmin/static/js/cdeadmin_ui/foundations/specification/standard-dialogs.json`; a destructive action always uses the standard destructive dialog.
+All dialogs: 124 planned (or planned changes to an existing one) and 160 found in the source. The six standard dialog types are in `web/pgadmin/static/js/cdeadmin_ui/foundations/specification/standard-dialogs.json`; a destructive action always uses the standard destructive dialog.
 
 
-## Planned dialogs (120)
+## Planned dialogs (124)
 
 
 ### Project Manager
@@ -146,6 +146,13 @@ All dialogs: 120 planned (or planned changes to an existing one) and 160 found i
 **Streaming**
 
 * **New capture** (Wizard; planned). Fields: Source (selector); Tables; Target; Engine limits shown. Buttons: Cancel, Start.
+* **Log method setup** (Simple input; planned). Fields: Method (compare or follow the log); Log position; Server identity; Engine limits shown. Buttons: Cancel, Set the log up.
+* **Schedule authority** (Credentials; planned). Fields: Cron expression; Time zone; Days of authority; One authority per server; Target name typed; Effect acknowledged. Buttons: Cancel, Authorise and schedule.
+* **Lag limit** (Simple input; planned). Fields: Lag limit in seconds (server); Lag limit for this schedule (empty uses the server's). Buttons: Cancel, Save the lag limit.
+
+**Pipelines**
+
+* **Settle unknown run** (Simple input; planned). Fields: Run; What the target holds; Settled by. Buttons: Cancel, Settle.
 
 ### Design & Planning
 

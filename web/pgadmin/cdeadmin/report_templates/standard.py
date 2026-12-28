@@ -134,8 +134,8 @@ def _health():
             'blocks': [
                 _h('title', 1, 'Availability and health: ', {'field': 'param:subject'}),
                 _t('period', 'Period: ', {'field': 'param:period', 'bold': True}, '. Generated ', {'field': 'meta:generated_at'}, '.'),
-                _h('avail-h', 2, 'Availability'), _gap('avail', 'Health Reporter availability results'),
-                _h('alerts-h', 2, 'Alert history'), _gap('alerts', 'Health Reporter alert history'),
+                _h('avail-h', 2, 'Availability'), _table('avail', {'kind': 'health', 'report': 'availability', 'days': 30}, 'Availability of every monitored object, last 30 days', ['Object', 'Kind', 'Available (%)', 'Problem time (min)', 'Scheduled downtime (min)', 'Unknown time (min)']),
+                _h('alerts-h', 2, 'Alert history'), _table('alerts', {'kind': 'health', 'report': 'alerts', 'days': 30}, 'State changes, last 30 days', ['When (UTC)', 'Object', 'Event', 'State', 'Detail']),
                 _h('trend-h', 2, 'Trends'), _gap('trends', 'Health Reporter trend displays (an Analytics display can be added here as a chart block)'),
                 _p('notes', 'Notes', 'Anything that explains the figures: maintenance windows, known causes.'),
                 _SIGN]}

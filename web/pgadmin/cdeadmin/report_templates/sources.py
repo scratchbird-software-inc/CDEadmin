@@ -16,6 +16,8 @@ in the words of the gap when it cannot (``NoAccess``, ``SourceUnavailable``). Th
 * ``display``: an Analytics display, through the same result policy, filters and aggregation the display itself uses (``bi_jobs.runner.display_table``),
   so the numbers equal what Analytics shows; a chart block draws that display (``charts.py``).
 * ``journal``: the person's own activity journal for the last N days, optionally one category (``query``, ``operation``, ``job``, ``report``...).
+* ``health``: a Health Reporter report over the last N days: ``availability`` (time in each state per monitored object, scheduled downtime kept apart,
+  unknown time not counted as up) or ``alerts`` (hard state changes and flapping, newest first). The same code the Health Reporter's own reports run.
 * ``connections``: the person's registered connections with their engine and state.
 * ``principals``: the users and roles of a registered server, from the Security Manager's reading (not for a server that is managed through its own
   provider's Security Manager, nor for an embedded file engine, which has no principals; the gap says which).
@@ -41,8 +43,10 @@ class ReportSources:
                  journal: Callable[[int, str | None], list[Mapping]] | None = None,
                  connections: Callable[[], list[Mapping]] | None = None,
                  principals: Callable[[int], Mapping] | None = None,
+                 health: Callable[[str, int], tuple[list[str], list[list[Any]]]] | None = None,
                  clock: Callable[[], datetime.datetime] | None = None):
         self._assets, self._display, self._journal, self._connections, self._principals = assets, display, journal, connections, principals
+        self._health = health
         self._clock = clock or (lambda: datetime.datetime.now(datetime.timezone.utc))
         self._displays: dict[tuple[str, str], Mapping] = {}
 
@@ -50,7 +54,7 @@ class ReportSources:
     def provider(self, source: Mapping) -> tuple[list[str], list[list[Any]]]:
         kind = source.get('kind')
         reader = {'assets': self._read_assets, 'display': self._read_display, 'journal': self._read_journal, 'connections': self._read_connections,
-                  'principals': self._read_principals}.get(kind)
+                  'principals': self._read_principals, 'health': self._read_health}.get(kind)
         if reader is None:
             raise SourceUnavailable('this kind of source is not available to reports')
         columns, rows = reader(source)
@@ -75,6 +79,10 @@ class ReportSources:
         rows = [[str(e.get('occurred_at') or ''), str(e.get('kind') or ''), str(e.get('outcome') or ''), str(e.get('summary') or ''), str(e.get('engine') or ''),
                  str(e.get('target') or ''), '' if e.get('duration_ms') is None else str(e['duration_ms'])] for e in entries]
         return ['When', 'Kind', 'Outcome', 'What happened', 'Engine', 'Target', 'Duration (ms)'], rows
+
+    def _read_health(self, source):
+        columns, rows = self._need(self._health, 'Health Reporter reports')(source['report'], int(source['days']))
+        return list(columns), [list(r) for r in rows]
 
     def _read_connections(self, source):
         found = self._need(self._connections, 'connections')()
@@ -102,6 +110,39 @@ class ReportSources:
         if definition is None:
             raise SourceUnavailable('the display was not read')
         return chart_module.chart_for_block(definition, columns, rows, block)
+
+
+AVAILABILITY_COLUMNS = ['Object', 'Kind', 'Available (%)', 'Problem time (min)', 'Scheduled downtime (min)', 'Unknown time (min)']
+ALERT_COLUMNS = ['When (UTC)', 'Object', 'Event', 'State', 'Detail']
+
+
+def health_adapter(open_store: Callable[[], Any], load: Callable[[Any], tuple], clock: Callable[[], float] | None = None):
+    """Health Reporter availability and alert history as table rows: ``open_store()`` gives a store (closed after), ``load(store)`` its configuration.
+    Time with no known state is its own column, never counted as up."""
+    import time
+    from pgadmin.cdeadmin.health_reporter import reports as hr
+
+    def read(report: str, days: int):
+        end = (clock or time.time)()
+        start = end - days * 86400
+        store = open_store()
+        try:
+            if report == 'availability':
+                config = load(store)[0]
+                rows = []
+                for r in hr.availability(store, config, start, end):
+                    good = sum(v for s, v in r['seconds'].items() if s in hr.GOOD)
+                    rows.append([r['description'], r['kind'], '' if r['available'] is None else '%.3f' % r['available'], str(round((r['known'] - good) / 60)),
+                                 str(round(r['downtime'] / 60)), str(round(r['undetermined'] / 60))])
+                return AVAILABILITY_COLUMNS, rows
+            if report == 'alerts':
+                rows = [[datetime.datetime.fromtimestamp(i['at'], datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S'), i['key'], i['kind'], i.get('state') or '', str(i.get('detail') or '')[:200]]
+                        for i in hr.alerts(store, start, end)]
+                return ALERT_COLUMNS, rows
+            raise SourceUnavailable('this Health Reporter report is not available to reports')
+        finally:
+            store.close()
+    return read
 
 
 def journal_adapter(journal, user_id: int, clock: Callable[[], datetime.datetime] | None = None) -> Callable[[int, str | None], list[Mapping]]:

@@ -17,17 +17,17 @@ The visual specification is a set of linked pages for non-technical reviewers: f
 | --- | --- |
 | [project-manager.md](project-manager.md) | Project Manager: 9 work areas, 347 controls, 115 proposed additions; requirement ids with a control: 29 of 29 |
 | [reporting.md](reporting.md) | Reporting: 5 work areas, 263 controls, 163 proposed additions; requirement ids with a control: 13 of 13 |
-| [health-reporter.md](health-reporter.md) | Health Reporter: 8 work areas, 216 controls, 75 proposed additions; requirement ids with a control: 54 of 71 |
-| [data-developer.md](data-developer.md) | Data Developer: 9 work areas, 193 controls, 89 proposed additions; requirement ids with a control: 30 of 31 |
+| [health-reporter.md](health-reporter.md) | Health Reporter: 8 work areas, 220 controls, 75 proposed additions; requirement ids with a control: 55 of 71 |
+| [data-developer.md](data-developer.md) | Data Developer: 9 work areas, 237 controls, 88 proposed additions; requirement ids with a control: 30 of 31 |
 | [design-planning.md](design-planning.md) | Design & Planning: 9 work areas, 355 controls, 219 proposed additions; requirement ids with a control: 29 of 34 |
 | [data-engine-manager.md](data-engine-manager.md) | Data & Engine Manager: 13 work areas, 298 controls, 120 proposed additions; requirement ids with a control: 43 of 64 |
 | [analytics.md](analytics.md) | Analytics: 8 work areas, 283 controls, 114 proposed additions; requirement ids with a control: 0 of 149 |
-| [user-dashboard.md](user-dashboard.md) | User Dashboard: 2 work areas, 31 controls, 23 proposed additions; requirement ids with a control: n/a |
+| [user-dashboard.md](user-dashboard.md) | User Dashboard: 2 work areas, 35 controls, 23 proposed additions; requirement ids with a control: n/a |
 | [sections.md](sections.md) | The 14 shared sections, their behaviour, variants and where each is used |
-| [dialogs.md](dialogs.md) | 120 planned dialogs and 160 existing dialogs and panels |
+| [dialogs.md](dialogs.md) | 124 planned dialogs and 160 existing dialogs and panels |
 | [icons.md](icons.md) | How icons are supplied and which control names share an icon by suggestion |
 
-Totals: 63 work areas, 1986 controls, 918 proposed additions.
+Totals: 63 work areas, 2038 controls, 917 proposed additions.
 
 ## How to keep the two forms in step
 

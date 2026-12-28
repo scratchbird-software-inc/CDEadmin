@@ -53,7 +53,7 @@ Run something on a timetable or when an event happens.
 
 **Variants.** Trigger: Time, Event. Destination: E-mail, Folder, Printer.
 
-**Used in** (7): Project Manager / Work items / Plan; Reporting / Schedules / Schedule; Health Reporter / Control / Downtime; Data Developer / Deploy / Promote; Data Developer / Test data / Report; Data & Engine Manager / Server administration / Maintain; Data & Engine Manager / Version currency / Report.
+**Used in** (9): Project Manager / Work items / Plan; Reporting / Schedules / Schedule; Health Reporter / Control / Downtime; Data Developer / Deploy / Promote; Data Developer / Test data / Report; Data Developer / Pipelines / Pipeline; Data Developer / Streaming / CDC; Data & Engine Manager / Server administration / Maintain; Data & Engine Manager / Version currency / Report.
 
 ## Find
 
@@ -83,7 +83,7 @@ Attach a file, photo or link to the item.
 
 **Variants.** Kind: File, Photo, Link.
 
-**Used in** (4): Project Manager / Work items / Work; Project Manager / Assets / Dates and history; Project Manager / Handover log / Log; Health Reporter / Status / Handle.
+**Used in** (5): Project Manager / Work items / Work; Project Manager / Assets / Dates and history; Project Manager / Handover log / Log; Health Reporter / Status / Handle; Health Reporter / Configure / People.
 
 ## Send
 

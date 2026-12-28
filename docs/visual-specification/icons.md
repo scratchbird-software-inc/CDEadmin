@@ -5,7 +5,7 @@
 Every control name on the planned bars has an icon. Hand-drawn icons are in `tibThreeToneCatalog.jsx`; 963 more were composed on 27 December 2026 from recipes in `tibComposedRecipes.js` (a motif, an optional badge and, only where two icons would otherwise match, a short text tag) and are a first draft for a designer to refine. A hand-drawn key with the same name always wins over a composed one.
 
 
-## Icons shared by suggestion (308)
+## Icons shared by suggestion (290)
 
 These control names reuse an icon that another action already has. They are listed so a designer can give each its own.
 
@@ -14,9 +14,8 @@ These control names reuse an icon that another action already has. They are list
 | 24 hours → tib.window_24h | `Data & Engine Manager / Dashboard` |
 | 7 days → tib.window_30d | `Data & Engine Manager / Dashboard` |
 | Accept → tib.accept_drift | `Project Manager / Assets,Design & Planning / Cube designer,Analytics / Models` |
-| Acknowledge → tib.record_accept | `Project Manager / Handover log,Health Reporter / Status,Health Reporter / Control,User Dashboard / Dashboard` |
 | Add action → tib.bi_add_card | `Analytics / Dashboard designer` |
-| Add column → tib.record_insert | `Design & Planning / Model designer,Data & Engine Manager / Object editor` |
+| Add column → tib.record_insert | `Data Developer / Streaming,Design & Planning / Model designer,Data & Engine Manager / Object editor` |
 | Add constraint → tib.record_insert | `Data & Engine Manager / Object editor` |
 | Add display → tib.new_display | `Analytics / Dashboard designer` |
 | Add earlier activity → tib.history | `Project Manager / Incident` |
@@ -53,13 +52,10 @@ These control names reuse an icon that another action already has. They are list
 | Cards → tib.card_layout | `Analytics / Library` |
 | Change plan → tib.erd_alter_plan | `Data Developer / Deploy,Design & Planning / Model designer,Design & Planning / Compare and change plan` |
 | Chart → tib.org_chart | `Reporting / Template designer,Design & Planning / Document,Design & Planning / Screen mesh designer` |
-| Check config → tib.check_template | `Health Reporter / Configure,Health Reporter / Engine,Health Reporter / Import and export` |
-| Check now → tib.operation_start | `Health Reporter / Status,Health Reporter / Control` |
 | Check rows → tib.check_template | `Design & Planning / Compare and change plan` |
 | Checks → tib.check_template | `Analytics / Dashboard designer` |
 | Child → tib.add_block | `Design & Planning / Mind map` |
 | Choose cause → tib.type_scope | `Project Manager / Incident report` |
-| Choose files → tib.import_data | `Health Reporter / Import and export` |
 | Clear cache → tib.empty_trash | `Analytics / Job workspace` |
 | Click behaviour → tib.bi_cross_filter | `Analytics / Dashboard designer` |
 | Collapse → tib.caret | `Design & Planning / Mind map` |
@@ -67,14 +63,14 @@ These control names reuse an icon that another action already has. They are list
 | Column → tib.key_column | `Analytics / Display editor` |
 | Columns → tib.visible_columns | `Project Manager / Work items,Project Manager / Assets,Reporting / Template designer,Health Reporter / Status,Analytics / Library,Analytics / Query builder` |
 | Commands → tib.execute_script | `Health Reporter / Configure` |
-| Comment → tib.messages | `Project Manager / Work items,Reporting / Report editor,Health Reporter / Status,Health Reporter / Control,Design & Planning / Diagram,Design & Planning / Whiteboard,Design & Planning / Document,Design & Planning / Screen mesh designer,Data & Engine Manager / SQL editor` |
 | Compare revisions → tib.checkpoint_diff | `Analytics / Dashboard designer` |
 | Compare to files → tib.cmp_run | `Data Developer / Source control,Design & Planning / Model designer` |
 | Conceptual → tib.erd_level_conceptual | `Design & Planning / Model designer` |
 | Conditional formatting → tib.null_style | `Reporting / Template designer,Analytics / Display editor` |
+| Conflicts → tib.resolve_conflicts | `Data Developer / Streaming` |
 | Connector → tib.erd_add_relation | `Design & Planning / Diagram` |
 | Contact → tib.user_new | `Health Reporter / Configure` |
-| Control → tib.control_library | `Design & Planning / Screen mesh designer` |
+| Control → tib.control_panel | `Design & Planning / Screen mesh designer` |
 | Conversions → tib.erd_type_maps | `Data Developer / Move data` |
 | Convert earlier designs → tib.convert_designs | `Analytics / Job workspace` |
 | Cross filters → tib.bi_cross_filter | `Analytics / Dashboard viewer` |
@@ -95,8 +91,6 @@ These control names reuse an icon that another action already has. They are list
 | Dimension → tib.dimension_usage | `Design & Planning / Cube designer` |
 | Discard → tib.discard_changes | `Data Developer / Source control` |
 | Disconnect → tib.conn_disconnect | `Data & Engine Manager / Connections` |
-| Document → tib.document_map | `Health Reporter / Status,Health Reporter / Containment hierarchy,Data Developer / Pipelines` |
-| Downtime → tib.pause_schedule | `Health Reporter / Status` |
 | Draft → tib.ai_draft | `Design & Planning / Cube designer` |
 | Draw region → tib.mesh_draw_region | `Design & Planning / Screen mesh designer` |
 | Drift → tib.erd_system_drift | `Design & Planning / Landscape` |
@@ -141,11 +135,8 @@ These control names reuse an icon that another action already has. They are list
 | Generate SQL → tib.sql | `Design & Planning / Model designer,Data & Engine Manager / Object editor` |
 | Git → tib.git_sync | `Design & Planning / Landscape,Design & Planning / Document` |
 | Group → tib.layers | `Project Manager / Work items,Project Manager / Assets,Reporting / Template designer,Health Reporter / Status,Design & Planning / Diagram` |
-| Groups → tib.layers | `Health Reporter / Status` |
 | Handover log → tib.messages | `Project Manager / Plan` |
-| Host → tib.erd_deployment_node | `Health Reporter / Configure,Design & Planning / Landscape` |
-| Hosts → tib.erd_deployment_node | `Health Reporter / Status` |
-| Ignore → tib.ignore_case | `Design & Planning / Landscape` |
+| Ignore → tib.ignore_case | `Data Developer / Streaming,Design & Planning / Landscape` |
 | Ignore rules → tib.cmp_ignore_rules | `Data Developer / Compare,Design & Planning / Compare and change plan` |
 | Image → tib.mesh_upload_shot | `Project Manager / Incident report,Project Manager / Runbook,Reporting / Template designer,Reporting / Report editor,Design & Planning / Diagram,Design & Planning / Whiteboard,Design & Planning / Document,Design & Planning / Screen mesh designer` |
 | Import SRF → tib.mesh_import_srf | `Design & Planning / Screen mesh designer` |
@@ -198,7 +189,6 @@ These control names reuse an icon that another action already has. They are list
 | Open in tracker → tib.open_sql | `Project Manager / Work items` |
 | Open incidents → tib.new_alert | `Project Manager / Handover log` |
 | Options → tib.settings | `Data Developer / Compare,Analytics / Display editor` |
-| Outages → tib.cancel | `Health Reporter / Status` |
 | Outline → tib.section_navigation | `Design & Planning / Mind map` |
 | Overview → tib.inspect_overview | `Health Reporter / Status map,Data & Engine Manager / Inspector and search` |
 | Past reviews → tib.history | `Project Manager / Systems checks` |
@@ -210,7 +200,6 @@ These control names reuse an icon that another action already has. They are list
 | Preview SQL → tib.ddl_preview | `Analytics / Display editor,Analytics / Query builder` |
 | Print → tib.pdf_report | `Project Manager / Import assets,Project Manager / Incident report,Project Manager / Runbook,Project Manager / Systems checks,Project Manager / Handover log,Reporting / Report editor,Reporting / Send,Data & Engine Manager / Version currency,Analytics / Dashboard viewer` |
 | Privacy → tib.section_security | `Project Manager / Incident` |
-| Problems → tib.new_alert | `Health Reporter / Status` |
 | Profile → tib.metadata | `Design & Planning / Landscape` |
 | Progress → tib.gov_in_progress | `Project Manager / Work items,Design & Planning / Mind map` |
 | Project settings → tib.git_settings | `Analytics / Job workspace` |
@@ -223,7 +212,6 @@ These control names reuse an icon that another action already has. They are list
 | Rack → tib.erd_deployment_node | `Health Reporter / Status map,Design & Planning / Landscape` |
 | Rack or group → tib.layers | `Health Reporter / Control` |
 | Re-plan → tib.make_plan | `Data Developer / Deploy` |
-| Re-read → tib.refresh | `Project Manager / Import assets,Health Reporter / Import and export` |
 | Receipt → tib.ops_download_log | `Data Developer / Deploy` |
 | Receipts → tib.ops_download_log | `Data & Engine Manager / Backup and restore` |
 | Recipe → tib.snippets | `Data Developer / Test data,Data & Engine Manager / Import and export` |
@@ -237,13 +225,14 @@ These control names reuse an icon that another action already has. They are list
 | Relationship → tib.erd_add_relation | `Design & Planning / Model designer` |
 | Release → tib.publish_report | `Project Manager / Plan` |
 | Reopen → tib.file_revert | `Project Manager / Incident` |
+| replication → tib.replication_status | `User Dashboard / Dashboard` |
 | Report → tib.generate_report | `Project Manager / Systems checks,Health Reporter / Import and export` |
 | Report draft → tib.generate_report | `Project Manager / Incident` |
 | Reset → tib.reset_layout | `User Dashboard / Customise` |
 | Resolve → tib.record_accept | `Project Manager / Incident,Reporting / Report editor,Design & Planning / Diagram` |
 | Response times → tib.window_1h | `Project Manager / Handover log` |
 | Results → tib.result_sets | `Analytics / Monitor` |
-| Resume → tib.operation_start | `Health Reporter / Engine,Data Developer / Move data,Analytics / Monitor` |
+| Resume → tib.operation_start | `Health Reporter / Engine,Data Developer / Move data,Data Developer / Pipelines,Data Developer / Streaming,Analytics / Monitor` |
 | Retention → tib.prune_history | `Health Reporter / Engine,Data & Engine Manager / Backup and restore` |
 | Retry → tib.refresh | `Analytics / Monitor` |
 | Reverse plan → tib.rollback | `Data Developer / Deploy` |
@@ -270,23 +259,18 @@ These control names reuse an icon that another action already has. They are list
 | Section filter → tib.section_find_filter | `Data & Engine Manager / Inspector and search` |
 | Send back → tib.rollback | `Reporting / Template designer,Design & Planning / Diagram,Analytics / Job workspace` |
 | Server status → tib.monitor | `Data & Engine Manager / Server administration` |
-| Service → tib.metrics_plan | `Health Reporter / Configure` |
-| Services → tib.metrics_plan | `Health Reporter / Status` |
 | Set default → tib.bookmark | `Project Manager / Runbook` |
 | Shape → tib.erd_conceptual_box | `Design & Planning / Diagram` |
 | Skipped rows → tib.show_rows | `Data Developer / Move data` |
 | Snapshot → tib.refresh_snapshot | `Data Developer / Deploy` |
-| Soft states → tib.filter_builder | `Health Reporter / Status` |
 | Source → tib.cmp_left_source | `User Dashboard / Customise` |
 | SQL editor → tib.open_sql_editor | `Data & Engine Manager / Dashboard` |
 | SQL text → tib.sql | `Analytics / Display editor` |
 | Stage all → tib.staged_sql | `Data Developer / Source control` |
 | Stages → tib.builder | `Analytics / Display editor` |
-| Start → tib.start_shift | `Data Developer / Streaming` |
 | Start incident → tib.new_alert | `Project Manager / Incident` |
 | Start review → tib.operation_start | `Project Manager / Systems checks` |
 | Statistics → tib.deep_stats | `Data & Engine Manager / Dashboard` |
-| Status map → tib.canvas_autolayout | `Health Reporter / Status` |
 | Stop → tib.operation_stop | `Data Developer / Deploy,Data Developer / Pipelines,Data Developer / Streaming` |
 | Structure → tib.lint_structure | `Data & Engine Manager / Inspector and search` |
 | Suggest → tib.ai_draft | `Data Developer / Test data,Design & Planning / Cube designer` |
@@ -297,7 +281,6 @@ These control names reuse an icon that another action already has. They are list
 | Tab → tib.tab_data | `Analytics / Dashboard designer` |
 | Table → tib.grid | `Project Manager / Runbook,Reporting / Template designer,Reporting / Report editor,Data Developer / Pipelines,Design & Planning / Mind map,Design & Planning / Document,Analytics / Library` |
 | Tabs → tib.tab_view | `Design & Planning / Screen mesh designer,Analytics / Dashboard designer` |
-| Template → tib.check_template | `Health Reporter / Configure,Analytics / Job workspace` |
 | Test → tib.test_send | `Project Manager / Work items,Analytics / Job workspace` |
 | Test restore → tib.ops_restore | `Data & Engine Manager / Backup and restore` |
 | Text → tib.alt_text | `Design & Planning / Diagram,Design & Planning / Whiteboard` |
@@ -309,7 +292,6 @@ These control names reuse an icon that another action already has. They are list
 | Trash view → tib.move_to_trash | `Analytics / Library` |
 | Trends → tib.deep_stats | `Health Reporter / Reports` |
 | Type → tib.bi_chart_profile | `Project Manager / Work items,Design & Planning / Model designer,Analytics / Display editor` |
-| Unhandled → tib.filter_pin | `Health Reporter / Status,Health Reporter / Containment hierarchy` |
 | Usage → tib.dimension_usage | `Analytics / Library` |
 | Vacuum → tib.ops_sweep_vacuum | `Data & Engine Manager / Server administration` |
 | Verification → tib.check_template | `Data Developer / Test data` |

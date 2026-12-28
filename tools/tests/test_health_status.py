@@ -802,3 +802,42 @@ def test_passive_results_flexible_downtime_event_handlers_and_scoped_reports(tmp
     assert ran == []
     engine.close()
     store.close()
+
+
+def test_a_report_reads_health_reporter_availability_and_alerts_through_the_health_source(tmp_path, monkeypatch):
+    import time
+
+    import pytest
+
+    import flask_security
+    from pgadmin.cdeadmin.health_reporter.routes import load
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+    from pgadmin.cdeadmin.report_templates.model import normalize
+    from pgadmin.cdeadmin.report_templates.preview import SourceUnavailable
+    from pgadmin.cdeadmin.report_templates.sources import ReportSources, health_adapter
+
+    _client(tmp_path, monkeypatch, True)
+    flask_security.current_user.has_permission = lambda p: True
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    end = 1_700_001_000.0
+    ev = lambda key, at, kind, detail: store._run(lambda c: store._event(c, key, kind, detail, at))  # noqa: E731
+    ev('host:db', end - 85000, 'hard', 'not yet checked to UP')
+    ev('host:db', end - 800, 'hard', 'UP to DOWN')
+    ev('host:db', end - 400, 'recovery', 'DOWN to UP')
+    store.close()
+    sources = ReportSources(health=health_adapter(HealthStore, load, clock=lambda: end))
+    columns, rows = sources.provider({'kind': 'health', 'report': 'availability', 'days': 1})
+    assert columns[:3] == ['Object', 'Kind', 'Available (%)'] and len(columns) == 6
+    db = next(r for r in rows if r[0] == 'db' or 'db' in r[0])
+    assert float(db[2]) < 100.0 and int(db[3]) == 7                                     # 400 s down, shown in whole minutes
+    never = [r for r in rows if r[2] == '']                                              # an object never checked has no percentage: it is not called up
+    assert never and all(int(r[5]) >= 1400 for r in never)
+    columns, rows = sources.provider({'kind': 'health', 'report': 'alerts', 'days': 1})
+    assert columns == ['When (UTC)', 'Object', 'Event', 'State', 'Detail'] and [r[3] for r in rows if r[1] == 'host:db'][:2] == ['UP', 'DOWN']
+    with pytest.raises(SourceUnavailable):
+        ReportSources().provider({'kind': 'health', 'report': 'alerts', 'days': 1})
+    assert normalize({'name': 'T', 'blocks': [{'type': 'table', 'source': {'kind': 'health', 'report': 'alerts', 'days': 30}, 'columns': [{'field': 'When (UTC)'}]}]})['blocks'][0]['source'] == {
+        'kind': 'health', 'report': 'alerts', 'days': 30}
+    with pytest.raises(Exception, match='availability or alerts'):
+        normalize({'name': 'T', 'blocks': [{'type': 'table', 'source': {'kind': 'health', 'report': 'trends'}, 'columns': [{'field': 'x'}]}]})

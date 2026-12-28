@@ -30,7 +30,7 @@ PARAM_TYPES = ('text', 'number', 'date', 'period', 'choice', 'person', 'asset_ty
 CLASSIFICATIONS = ('Public', 'Internal', 'Confidential', 'Restricted', 'Personal')            # RP-D21
 OPERATORS = ('equals', 'not_equals', 'less', 'greater', 'contains')                          # RP-D23
 FORMATS = ('text', 'number', 'date', 'percent')
-SOURCE_KINDS = ('sample', 'assets', 'display', 'journal', 'connections', 'principals')
+SOURCE_KINDS = ('sample', 'assets', 'display', 'journal', 'connections', 'principals', 'health')
 ALIGNS = ('left', 'right', 'centre')
 META_FIELDS = ('title', 'template', 'version', 'generated_at', 'as_of', 'author', 'classification')
 FOOTER_FIELDS = META_FIELDS + ('page', 'pages')
@@ -189,6 +189,12 @@ def source(value: Any, path: str, samples: Mapping) -> dict:
         _no_unknown(value, {'kind', 'days', 'category'}, path)
         return {'kind': 'journal', 'days': _int(value.get('days'), path + '.days', 1, 365, 7),
                 'category': _text(value.get('category'), path + '.category', limit=40, one_line=True)}
+    if kind == 'health':
+        _no_unknown(value, {'kind', 'report', 'days'}, path)
+        report = _text(value.get('report'), path + '.report', limit=20, required=True, one_line=True)
+        if report not in ('availability', 'alerts'):
+            _fail(path + '.report', 'must be availability or alerts.')
+        return {'kind': 'health', 'report': report, 'days': _int(value.get('days'), path + '.days', 1, 366, 7)}
     if kind == 'connections':
         _no_unknown(value, {'kind'}, path)
         return {'kind': 'connections'}

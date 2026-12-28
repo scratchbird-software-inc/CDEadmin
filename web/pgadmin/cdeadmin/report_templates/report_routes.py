@@ -72,7 +72,7 @@ def add_routes(app, api, helpers) -> None:
             return custom(uid)
         from .routes import assets_provider
         from .preview import NoAccess, SourceUnavailable
-        display = connections = principals = journal = None
+        display = connections = principals = journal = health = None
         try:
             from pgadmin.cdeadmin.design_store.activity_journal import shared_journal
             journal = journal_adapter(shared_journal(), uid)
@@ -81,6 +81,13 @@ def add_routes(app, api, helpers) -> None:
         try:
             from pgadmin.cdeadmin.user_dashboard.routes import definitions_for_user
             connections = lambda: definitions_for_user(uid)  # noqa: E731
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            from pgadmin.cdeadmin.health_reporter.routes import load as health_load
+            from pgadmin.cdeadmin.health_reporter.store import HealthStore
+            from .sources import health_adapter
+            health = health_adapter(HealthStore, health_load)
         except Exception:  # noqa: BLE001
             pass
         try:
@@ -105,7 +112,7 @@ def add_routes(app, api, helpers) -> None:
             display = display_adapter(read_job, owner_reader(app, uid, CacheEngine(store_for_app(app))))
         except Exception:  # noqa: BLE001
             pass
-        return ReportSources(assets=assets_provider(registry()), display=display, journal=journal, connections=connections, principals=principals)
+        return ReportSources(assets=assets_provider(registry()), display=display, journal=journal, connections=connections, principals=principals, health=health)
 
     def username() -> str | None:
         try:

@@ -7,7 +7,7 @@ Text form of the visual specification for **User Dashboard** (navigator: none (f
 
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
-| [Dashboard](#user-dashboard-dashboard) | The first page: what needs attention, what is running, my work. | 2 | 10 | 10 | 1 / 0 |
+| [Dashboard](#user-dashboard-dashboard) | The first page: what needs attention, what is running, my work. | 2 | 14 | 10 | 1 / 0 |
 | [Customise](#user-dashboard-customise) | Choosing and arranging tiles. | 3 | 21 | 13 | 1 / 0 |
 
 ## <a id="user-dashboard-dashboard"></a>Dashboard
@@ -21,7 +21,7 @@ Window: icon bar above; none (full width) on the left; the work in the middle; a
 **Dashboard**
 
 * View: Refresh **[NEW]**, Full screen **[NEW]**, Compact **[NEW]**
-* Attention: Acknowledge **[NEW]**, Snooze **[NEW]**, Open **[NEW]**
+* Attention: Acknowledge **[NEW]**, Snooze **[NEW]**, Open **[NEW]**, From Data Developer: schedules, capture flows, replication, pipeline runs `DD-D17`
 * Customise: Customise **[NEW]**
 
 **Filter**
@@ -92,3 +92,9 @@ Window: icon bar above; none (full width) on the left; the work in the middle; a
 ## Requirement traceability
 
 No requirement table of this form was found in the module specification.
+
+### Control by requirement id
+
+| Requirement | Control (work area / tab / control) |
+| --- | --- |
+| `DD-D17` | Dashboard / Dashboard / pipeline runs |

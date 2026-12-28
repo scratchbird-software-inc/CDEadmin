@@ -53,6 +53,8 @@ def _label(src: Mapping) -> str:
         return 'Analytics display %s' % src.get('display', '')
     if src['kind'] == 'journal':
         return 'your activity journal, last %d day%s%s' % (src['days'], '' if src['days'] == 1 else 's', ', %s' % src['category'] if src.get('category') else '')
+    if src['kind'] == 'health':
+        return 'Health Reporter %s, last %d day%s' % (src['report'], src['days'], '' if src['days'] == 1 else 's')
     if src['kind'] == 'connections':
         return 'your registered connections'
     if src['kind'] == 'principals':

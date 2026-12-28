@@ -13,8 +13,8 @@ Text form of the visual specification for **Data Developer** (navigator: Streams
 | [Migrations](#data-developer-migrations) | Ordered numbered scripts and the record of what ran. | 3 | 18 | 9 | 0 / 0 |
 | [Move data](#data-developer-move-data) | Importing, exporting and transferring between targets. | 4 | 26 | 9 | 1 / 0 |
 | [Test data](#data-developer-test-data) | Making realistic data and masked copies. | 3 | 19 | 9 | 1 / 0 |
-| [Pipelines](#data-developer-pipelines) | ETL pipelines drawn as nodes. | 4 | 32 | 20 | 1 / 0 |
-| [Streaming](#data-developer-streaming) | Change data capture and replication. | 2 | 17 | 9 | 1 / 0 |
+| [Pipelines](#data-developer-pipelines) | ETL pipelines drawn as nodes. | 4 | 41 | 20 | 2 / 0 |
+| [Streaming](#data-developer-streaming) | Change data capture and replication. | 5 | 52 | 8 | 4 / 0 |
 | [Environments](#data-developer-environments) | Development, staging and production, and the path between them. | 1 | 8 | 3 | 0 / 0 |
 
 ## <a id="data-developer-source-control"></a>Source control
@@ -286,7 +286,9 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 
 **Pipeline**
 
-* Pipeline: Run, Stop, Schedule, Save **[NEW]**
+* Pipeline: Run `DD-ETL`, Stop, Save **[NEW]**
+* Run: Settle unknown run `DD-ETL`, Run history `DD-ETL`, Lineage `DD-ETL`
+* Schedule (shared section *Schedule*): Schedule `DD-D7`, Authorise per server `DD-D7`, Pause, Resume, Run once now, Revoke, Remove `DD-D7`
 * Nodes: Add node, Mapping, Preview
 * Runs: Run monitor, Lineage
 
@@ -332,6 +334,7 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 ### Dialogs opened from here
 
 * **Add pipeline node** (Simple input; planned). Fields: Kind; Settings; Check on failure. Buttons: Cancel, Add.
+* **Settle unknown run** (Simple input; planned). Fields: Run; What the target holds; Settled by. Buttons: Cancel, Settle.
 
 ## <a id="data-developer-streaming"></a>Streaming
 
@@ -343,22 +346,37 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 
 **CDC**
 
-* Capture: New capture `DD-D2`, Start, Stop, Reposition **[NEW]**
-* Targets: Add target **[NEW]**, Mapping **[NEW]**
-* Health: Lag, Errors, Alerts **[NEW]**
+* Capture: New capture `DD-D2`, Capture now `DD-CDC`, Stop, Reposition **[NEW]**
+* Method: Compare snapshots `DD-CDC`, Follow the server's log `DD-CDC`, Set the log up `DD-CDC`, Stop following the log `DD-CDC`
+* Targets: Add target `DD-D24`, Mapping **[NEW]**, Settle unknown delivery `DD-D24`
+* Schema: Add column `DD-D24`, Ignore `DD-D24`, Stop `DD-D24`
+* Schedule (shared section *Schedule*): Schedule passes `DD-D7`, Authorise per server `DD-D7`, Pause, Resume, Run once now, Revoke, Remove
+
+**Health**
+
+* Health: Lag, Errors, Alerts `DD-D17`
+* Alert rules: Log lag limit **[NEW]**, Stopped flow `DD-D17`, Unknown delivery `DD-D17`
 
 **Replication**
 
-* Manage: New replica `DD-D2`, Promote **[NEW]**, Failover test **[NEW]**
-* Check (shared section *Check*): Lag `DD-D2`, Verify rows **[NEW]**, Resync **[NEW]**
+* Manage: New replica `DD-D2`, Failover plan `DD-REP`, Promote **[NEW]**, Failover test **[NEW]**
+* Check (shared section *Check*): Read it now `DD-REP`, Lag `DD-D2`, Conflicts `DD-D20`, Verify rows **[NEW]**, Resync **[NEW]**
 * Limits: Engine limits `DD-D9`, Unsupported **[NEW]**
 
-### Proposed additions awaiting an owner decision (9)
+**History**
+
+* Events: Link down, Lag high, Slots idle, Role changed `DD-REP`
+* Lag limit: Lag limit in seconds, per server `DD-REP`, Lag limit for this schedule `DD-REP`
+
+**Schedule**
+
+* Observe: Schedule observations `DD-D7`, Authorise read-only `DD-D7`, Pause, Resume, Run once now, Revoke, Remove
+
+### Proposed additions awaiting an owner decision (8)
 
 * Reposition (CDC / Capture)
-* Add target (CDC / Targets)
 * Mapping (CDC / Targets)
-* Alerts (CDC / Health)
+* Log lag limit (Health / Alert rules)
 * Promote (Replication / Manage)
 * Failover test (Replication / Manage)
 * Verify rows (Replication / Check)
@@ -368,6 +386,9 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 ### Dialogs opened from here
 
 * **New capture** (Wizard; planned). Fields: Source (selector); Tables; Target; Engine limits shown. Buttons: Cancel, Start.
+* **Log method setup** (Simple input; planned). Fields: Method (compare or follow the log); Log position; Server identity; Engine limits shown. Buttons: Cancel, Set the log up.
+* **Schedule authority** (Credentials; planned). Fields: Cron expression; Time zone; Days of authority; One authority per server; Target name typed; Effect acknowledged. Buttons: Cancel, Authorise and schedule.
+* **Lag limit** (Simple input; planned). Fields: Lag limit in seconds (server); Lag limit for this schedule (empty uses the server's). Buttons: Cancel, Save the lag limit.
 
 ## <a id="data-developer-environments"></a>Environments
 
@@ -405,6 +426,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 
 | Requirement | Control (work area / tab / control) |
 | --- | --- |
+| `DD-CDC` | Streaming / CDC / Capture now; Streaming / CDC / Compare snapshots; Streaming / CDC / Follow the server's log; Streaming / CDC / Set the log up; Streaming / CDC / Stop following the log |
 | `DD-CMP-01` | Compare / Compare / Compare |
 | `DD-CMP-02` | Compare / Compare / Options |
 | `DD-CMP-03` | Compare / Plan / Review renames |
@@ -412,9 +434,12 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DD-CMP-05` | Compare / Plan / Export SQL |
 | `DD-D2` | Streaming / CDC / New capture; Streaming / Replication / New replica; Streaming / Replication / Lag |
 | `DD-D4` | Deploy / Promote / Environments; Environments / Environments / Set path |
-| `DD-D7` | Pipelines / Nodes / Database; Pipelines / Nodes / File |
+| `DD-D7` | Pipelines / Pipeline / Schedule; Pipelines / Pipeline / Authorise per server; Pipelines / Pipeline / Remove; Pipelines / Nodes / Database; Pipelines / Nodes / File; Streaming / CDC / Schedule passes and 3 more |
 | `DD-D8` | Environments / Environments / Safeguards |
 | `DD-D9` | Streaming / Replication / Engine limits |
+| `DD-D17` | Streaming / Health / Alerts; Streaming / Health / Stopped flow; Streaming / Health / Unknown delivery |
+| `DD-D20` | Streaming / Replication / Conflicts |
+| `DD-D24` | Streaming / CDC / Add target; Streaming / CDC / Settle unknown delivery; Streaming / CDC / Add column; Streaming / CDC / Ignore; Streaming / CDC / Stop |
 | `DD-DEP-01` | Deploy / Deploy / Deploy |
 | `DD-DEP-02` | Deploy / Safeguards / Drift check |
 | `DD-DEP-03` | Deploy / Safeguards / Snapshot |
@@ -422,6 +447,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DD-DEP-05` | Deploy / Deploy / Receipt |
 | `DD-DEP-06` | Deploy / Deploy / Reverse plan |
 | `DD-DEP-07` | Deploy / Promote / Promote |
+| `DD-ETL` | Pipelines / Pipeline / Run; Pipelines / Pipeline / Settle unknown run; Pipelines / Pipeline / Run history; Pipelines / Pipeline / Lineage |
 | `DD-GIT-01` | Source control / Source / Save structure |
 | `DD-GIT-02` | Source control / Source / Compare to files |
 | `DD-GIT-03` | Migrations / Migration / Generate |
@@ -435,6 +461,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DD-IO-03` | Move data / Move / Transfer |
 | `DD-IO-04` | Move data / Move / Pause |
 | `DD-IO-05` | Move data / Preview / What will change |
+| `DD-REP` | Streaming / Replication / Failover plan; Streaming / Replication / Read it now; Streaming / History / Role changed; Streaming / History / per server; Streaming / History / Lag limit for this schedule |
 | `DD-TD-01` | Test data / Create / Generate |
 | `DD-TD-02` | Test data / Create / Recipe |
 | `DD-TD-03` | Test data / Create / Masked copy |
