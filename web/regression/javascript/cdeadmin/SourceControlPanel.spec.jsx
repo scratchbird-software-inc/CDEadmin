@@ -183,3 +183,40 @@ describe('SourceControlPanel', () => {
     expect(screen.queryByRole('button', {name: 'Commit'})).toBeNull();
   });
 });
+
+describe('SourceControlPanel migration record', () => {
+  const rec = (over = {}) => ({engine: 'postgresql', record_exists: true, notes: [], drift: [], next: 2,
+    items: [{number: 1, name: 'first', state: 'applied', destructive: [], review: 0}, {number: 2, name: 'second', state: 'pending', destructive: [{n: 2, kind: 'table', name: 'public.old'}], review: 0}], ...over});
+  it('shows each script\'s state and drift, sends the ticked destructive steps and shows the run', async () => {
+    const c = fake({status: jest.fn().mockResolvedValue(state({migrations: ['0001_first.sql', '0002_second.sql']})),
+      migrationStatus: jest.fn().mockResolvedValue(rec({drift: [{number: 1, what: 'The target no longer lists it.'}]})),
+      migrationApply: jest.fn().mockResolvedValue({outcome: 'ok', recorded: true, note: 'The script ran and is recorded.', steps: [{n: 1, action: 'create', kind: 'table', name: 'x', state: 'applied', error: ''}]})});
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Check the database against the scripts'}));
+    expect(await screen.findByText('0001 first: applied')).toBeInTheDocument();
+    expect(screen.getByText('0002 second: pending')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('The target no longer lists it.');
+    const run = screen.getByRole('button', {name: 'Run script 0002'});
+    expect(run).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/I accept that step 2 removes table public.old/));
+    fireEvent.change(screen.getByLabelText('Type the name of the database to confirm the run'), {target: {value: 'Shop'}});
+    fireEvent.click(run);
+    await waitFor(() => expect(c.migrationApply).toHaveBeenCalledWith('shop', {side: {sid: 1, database_target_id: null}, label: 'Shop', typed: 'Shop', number: 2, acknowledged: [2]}));
+    expect(await screen.findByText('Applied and recorded')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Make Robin\'s record match the database'}));
+    await waitFor(() => expect(c.migrationStatus).toHaveBeenCalledWith('shop', {sid: 1, database_target_id: null}, true));
+  });
+  it('does not offer a script that still needs a decision', async () => {
+    const c = fake({status: jest.fn().mockResolvedValue(state({migrations: ['0001_a.sql']})),
+      migrationStatus: jest.fn().mockResolvedValue(rec({items: [{number: 1, name: 'a', state: 'pending', destructive: [], review: 2}]}))});
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Check the database against the scripts'}));
+    expect(await screen.findByText(/2 step\(s\) of this script still need a decision/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Type the name of the database to confirm the run'), {target: {value: 'Shop'}});
+    expect(screen.getByRole('button', {name: 'Run script 0001'})).toBeDisabled();
+  });
+});

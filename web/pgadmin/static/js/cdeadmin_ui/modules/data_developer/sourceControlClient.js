@@ -45,6 +45,10 @@ export class SourceControlClient {
 
   diff(repository, base, target) { return this._post('diff', {repository, base, target}); }
 
+  migrationStatus(repository, side, sync) { return this._post('migrations/status', {repository, side, sync: sync || undefined}); }
+
+  migrationApply(repository, body) { return this._post('migrations/apply', {repository, ...body}); }
+
   migration(repository, side, name, write, commit) { return this._post('migration', {repository, side, name, write: write || undefined, commit: commit || undefined}); }
 
   deploy(repository, body) { return this._post('deploy', {repository, ...body}); }

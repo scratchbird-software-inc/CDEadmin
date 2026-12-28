@@ -49,6 +49,10 @@ export default function SourceControlPanel({client, connections = []}) {
   const [withDrops, setWithDrops] = useState(false);
   const [ticked, setTicked] = useState([]);
   const [receipt, setReceipt] = useState(null);
+  const [record, setRecord] = useState(null);
+  const [ranMigration, setRanMigration] = useState(null);
+  const [migTyped, setMigTyped] = useState('');
+  const [migTicked, setMigTicked] = useState([]);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
@@ -62,7 +66,7 @@ export default function SourceControlPanel({client, connections = []}) {
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(why(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setReceipt(null); setTicked([]); setTyped(''); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(why(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -192,6 +196,36 @@ export default function SourceControlPanel({client, connections = []}) {
                 <ul>{receipt.safeguards.map((g) => <li key={g.step}>{`${g.step}. ${g.name}: ${g.state}. ${g.detail}`}</li>)}</ul>
               </section>) : null}
             {state.migrations && state.migrations.length ? <div>{gettext('Migrations in this repository')}: {state.migrations.join(', ')}</div> : null}
+            {state.migrations && state.migrations.length ? (
+              <div aria-label={gettext('Migration record')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
+                <h4 style={{margin: '4px 0'}}>{gettext('Run migrations and the record')}</h4>
+                <p style={{margin: 0}}>{gettext('The target database keeps a small table listing the scripts that have run, and Robin keeps its own copy so a difference can be shown. The first run adds that table to the database. A script that has run is never run again, even if it was edited. Scripts with a step that still needs your decision cannot be run.')}</p>
+                <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
+                  <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen))))}>{gettext('Check the database against the scripts')}</Button>
+                  {record && record.drift.length ? <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen), true)))}>{gettext('Make Robin\'s record match the database')}</Button> : null}
+                </Box>
+                {record ? (
+                  <div>
+                    {record.notes.map((n) => <div key={n}>{n}</div>)}
+                    <ul>{record.items.map((i) => <li key={i.number}>{`${String(i.number).padStart(4, '0')} ${i.name || ''}: ${{pending: gettext('pending'), applied: gettext('applied'), changed: gettext('changed since it was applied'), missing: gettext('recorded as applied, but the script is missing'), out_of_order: gettext('pending, but a later script has already run'), unknown: gettext('outcome unknown')}[i.state]}`}</li>)}</ul>
+                    {record.drift.length ? <div role="alert"><strong>{gettext('The database and Robin disagree')}</strong><ul>{record.drift.map((d) => <li key={d.number}>{`${String(d.number).padStart(4, '0')}: ${d.what}`}</li>)}</ul></div> : null}
+                    {record.items.filter((i) => i.state === 'pending' || i.state === 'out_of_order').slice(0, 1).map((i) => (
+                      <div key={i.number}>
+                        {i.review ? <div role="alert">{`${i.review} ${gettext('step(s) of this script still need a decision from you.')}`}</div> : null}
+                        {i.destructive.map((d) => <Checkbox key={d.n} label={`${gettext('I accept that step')} ${d.n} ${gettext('removes')} ${d.kind} ${d.name} ${gettext('and the data it holds')}`} checked={migTicked.includes(d.n)} onChange={(c) => setMigTicked(c ? [...migTicked, d.n] : migTicked.filter((n) => n !== d.n))} />)}
+                        <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+                          <TextField label={gettext('Type the name of the database to confirm the run')} value={migTyped} onChange={(e) => setMigTyped(e.target.value)} />
+                          <Button intent="danger" disabled={!chosen || !migTyped || i.review > 0 || !state.deploy_allowed}
+                            onClick={() => run(async () => { setRanMigration(await client.migrationApply(repo, {side: sideOf(chosen), label: chosen.label || chosen.name, typed: migTyped, number: i.number, acknowledged: migTicked})); setRecord(await client.migrationStatus(repo, sideOf(chosen))); })}>{`${gettext('Run script')} ${String(i.number).padStart(4, '0')}`}</Button>
+                        </Box>
+                      </div>))}
+                  </div>) : null}
+                {ranMigration ? (
+                  <section aria-label={gettext('Migration result')} role="status">
+                    <strong>{{ok: ranMigration.recorded ? gettext('Applied and recorded') : gettext('Steps ran, not recorded'), failed: gettext('Failed'), unknown: gettext('Outcome unknown')}[ranMigration.outcome]}</strong>: {ranMigration.note}
+                    <ul>{ranMigration.steps.map((x) => <li key={x.n}>{`${x.n}. ${x.action} ${x.kind} ${x.name}: ${x.state}${x.error ? ` (${x.error})` : ''}`}</li>)}</ul>
+                  </section>) : null}
+              </div>) : null}
           </section>
           {state.tags && state.tags.length ? <div>{gettext('Tags')}: {state.tags.join(', ')}</div> : null}
           {diff ? (

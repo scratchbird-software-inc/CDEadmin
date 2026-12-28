@@ -66,6 +66,32 @@ def run_on_target(app, user_id, side, engine, steps):
             pass
 
 
+def target_state(app, user_id, side, writing):
+    """A context manager yielding ``(engine, endpoint, record or None)`` for one connected database: its migration record (None when it has no record table). Replaced in tests."""
+    from contextlib import contextmanager
+    from . import migration_record as mr
+    from .host import MaskedCopyRefused, catalog, open_side
+    from .routes import _resolver
+
+    @contextmanager
+    def opened():
+        try:
+            provider, route, engine, schema = _resolver(app, user_id)(side, writing)
+            with open_side(provider, route, engine, schema or ('public' if engine == 'postgresql' else None), writing=writing) as endpoint:
+                present = any(t['table'].lower() == mr.TABLE for t in catalog(endpoint, engine, schema))
+                record = mr.read_record(endpoint) if present else None
+                if not writing:
+                    endpoint.end('rollback')
+                yield engine, endpoint, record
+        except MaskedCopyRefused as error:
+            raise mr.MigrationRefused(str(error)) from None
+        except mr.MigrationRefused:
+            raise
+        except Exception:  # noqa: BLE001 - never what the driver said: it can name hosts, users and files
+            raise mr.MigrationRefused('The database could not be read. Check that it is connected and that the account may read it.') from None
+    return opened()
+
+
 def init_app(app) -> None:
     from flask import Blueprint, jsonify, request
     from flask_security import current_user
@@ -270,6 +296,80 @@ def init_app(app) -> None:
             try:
                 return work(repo, data)
             except _dp.DeployRefused as error:
+                raise sc.SourceControlRefused(str(error)) from None
+        return serve(guarded)
+
+    def mirror_key(data):
+        side = data.get('side') or {}
+        return '%s-%s' % (side.get('sid'), side.get('database_target_id') or 'default')
+
+    @api.route(base + '/migrations/status', methods=['POST'])
+    @pga_login_required
+    def migration_status():
+        """The scripts, the target's record and Robin's mirror, compared (DD-GIT-04, 05). ``sync`` makes the mirror match the target (needs the write permission)."""
+        from . import migration_record as mr
+
+        def work(repo, data):
+            with target_state(app, uid(), data.get('side') or {}, False) as (engine, _endpoint, record):
+                if data.get('sync') is True:
+                    if not holds(WRITE):
+                        raise sc.SourceControlRefused('You do not have the permission this needs (%s).' % WRITE)
+                    mr.write_mirror(repo, mirror_key(data), record or [])
+                made = mr.status(mr.scripts(repo), record, mr.read_mirror(repo, mirror_key(data)))
+            by_number = {f['number']: mr.parse_script(f['text']) for f in mr.scripts(repo)}
+            for item in made['items']:
+                parsed = by_number.get(item['number'], [])
+                item['destructive'] = [{'n': x['n'], 'kind': x['kind'], 'name': x['name']} for x in parsed if x['destructive']]
+                item['review'] = sum(1 for x in parsed if x['action'] == 'review')
+            made['engine'] = engine
+            made['notes'] = [] if record is not None else ['The target has no record table yet. The first run adds %s to it.' % mr.TABLE]
+            return made
+
+        def guarded(repo, data):
+            try:
+                return work(repo, data)
+            except mr.MigrationRefused as error:
+                raise sc.SourceControlRefused(str(error)) from None
+        return serve(guarded)
+
+    @api.route(base + '/migrations/apply', methods=['POST'])
+    @pga_login_required
+    def migration_apply():
+        """Run one numbered script on the target and record it (DD-GIT-04). Same safeguards as a deploy; every target is treated as production."""
+        from . import deploy as dp, migration_record as mr
+        if not holds(DEPLOY):
+            return fail('You do not have the permission this needs (%s).' % DEPLOY, 403)
+
+        def work(repo, data):
+            import time
+            started = time.time()
+            label = str(data.get('label') or '')
+            chosen = data.get('number') if isinstance(data.get('number'), int) and not isinstance(data.get('number'), bool) else None
+            with target_state(app, uid(), data.get('side') or {}, True) as (engine, endpoint, record):
+                files = mr.scripts(repo)
+                state = mr.status(files, record, mr.read_mirror(repo, mirror_key(data)))
+                steps, create_table = mr.prepare(next((f for f in files if f['number'] == (chosen if chosen is not None else state['next'])), {'text': '', 'number': -1}), state,
+                                                 data.get('acknowledged') or [], str(data.get('typed') or ''), label, chosen)
+                script = next(f for f in files if f['number'] == (chosen if chosen is not None else state['next']))
+                ran = mr.run_steps(endpoint, engine, script, steps, create_table, str(getattr(current_user, 'username', '') or ''),
+                                   lambda ep, plan: dp.execute(ep, plan, engine in dp.TRANSACTIONAL))
+            mirror = [r for r in mr.read_mirror(repo, mirror_key(data)) if r.get('number') != script['number']]
+            if ran['outcome'] == 'ok' and ran['recorded']:
+                mirror.append(ran['row'])
+            elif ran['outcome'] == 'unknown':
+                mirror.append({**ran['row'], 'outcome': 'unknown'})
+            mr.write_mirror(repo, mirror_key(data), mirror)
+            from pgadmin.cdeadmin.workspace import activity_hooks
+            activity_hooks.deploy_finished(uid(), ran['outcome'], duration_ms=int((time.time() - started) * 1000))
+            note = {'ok': 'The script ran and is recorded.' if ran['recorded'] else 'The steps ran but the record row was not written. The script is not recorded.',
+                    'failed': 'A step failed. ' + ('Nothing was changed: the whole run was rolled back.' if engine in dp.TRANSACTIONAL else 'The steps before it were applied and stay applied; the script is not recorded.'),
+                    'unknown': 'The outcome is unknown. Robin has not retried and will not. Look at the database before doing anything else.'}[ran['outcome']]
+            return {'outcome': ran['outcome'], 'recorded': ran['recorded'], 'steps': ran['steps'], 'number': script['number'], 'created_record_table': create_table, 'note': note}
+
+        def guarded(repo, data):
+            try:
+                return work(repo, data)
+            except (mr.MigrationRefused, dp.DeployRefused) as error:
                 raise sc.SourceControlRefused(str(error)) from None
         return serve(guarded)
 
