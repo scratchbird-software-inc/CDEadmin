@@ -256,6 +256,17 @@ def reported_run(user_id: Any, job_kind: Any, run_id: Any, outcome: Any, *, dura
         return False
 
 
+def deploy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
+    """A deploy ended (``job.deploy``). An unknown outcome is kept as unknown: it needs action and is never retried. Which database and which statements are not kept."""
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or outcome not in ('ok', 'failed', 'unknown'):
+            return
+        _journal().job_run(user_id, 'deploy', 'deploy', outcome, duration_ms=duration_ms,
+                           summary='A deploy %s' % {'ok': 'finished', 'failed': 'failed', 'unknown': 'ended with an unknown outcome'}[outcome])
+    except Exception:  # noqa: BLE001
+        return
+
+
 def masked_copy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
     """A masked copy ended (``job.masked_copy``). Which tables, which database and the rules are not kept."""
     try:

@@ -47,6 +47,10 @@ export class SourceControlClient {
 
   migration(repository, side, name, write, commit) { return this._post('migration', {repository, side, name, write: write || undefined, commit: commit || undefined}); }
 
+  deploy(repository, body) { return this._post('deploy', {repository, ...body}); }
+
+  deploys(repository, id) { return this._post('deploys', {repository, id}); }
+
   setRemote(repository, url) { return this._post('remote', {repository, url}); }
 
   pull(repository) { return this._post('pull', {repository}); }

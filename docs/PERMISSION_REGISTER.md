@@ -58,7 +58,7 @@
 | Per-action provider permissions | Existing (code) | Each native action is checked before dispatch; the names live in the engine descriptors and must not be renamed | by role | DM-SEC-04 |
 | `dd.source.write` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Export structure files, commit, branch, switch and tag (local Git) | Editor | DD-GIT-01, 06 |
 | `dd.git.remote` | **Enforced (27 December 2026) for structure repositories; the key is still a proposal the owner has not approved** | Hold a Git remote credential; push and pull | Administrator | DD-GIT-07 |
-| `dd.deploy.production` | Proposed | Deploy to a production target | Administrator | DD-D13 |
+| `dd.deploy.production` | **Enforced (27 December 2026) for every deploy, because environments are not built and no target can be known not to be production; the key is still a proposal the owner has not approved** | Deploy to a production target | Administrator | DD-D13 |
 | `dd.pipeline.run` | Proposed | Schedule or run ETL, CDC and replication | Editor | DD-ETL, DD-CDC |
 | `cube.edit` | Proposed | Design a cube | Editor | CUBES |
 | `cube.accept` | Proposed | Accept a cube (becomes the active cube) | "Flexible, follows the security setup" | CUBES section 2 (not defined) |

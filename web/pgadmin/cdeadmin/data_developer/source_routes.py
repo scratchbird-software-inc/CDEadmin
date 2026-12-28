@@ -23,6 +23,7 @@ from . import source_control as sc
 
 WRITE = 'dd.source.write'
 REMOTE = 'dd.git.remote'
+DEPLOY = 'dd.deploy.production'
 
 
 def repositories_root(user_id) -> Path:
@@ -41,6 +42,28 @@ def capture_snapshot(app, user_id, side):
     from .schema_compare import SchemaCompare
     done = SchemaCompare(_capture(app, user_id)).capture(side)
     return done['value']['engine'], done['value'], done.get('warnings') or []
+
+
+def run_on_target(app, user_id, side, engine, steps):
+    """Open the target for writing and run the steps. A connection that cannot be opened ran nothing, and says so. Replaced in tests."""
+    from . import deploy
+    from .host import MaskedCopyRefused, open_side
+    from .routes import _resolver
+    try:
+        provider, route, found, schema = _resolver(app, user_id)(side, True)
+        opened = open_side(provider, route, found, schema or ('public' if found == 'postgresql' else None), writing=True)
+        endpoint = opened.__enter__()
+    except MaskedCopyRefused as error:
+        raise deploy.DeployRefused(str(error)) from None
+    except Exception:  # noqa: BLE001 - never what the driver said: it can name hosts, users and files
+        raise deploy.DeployRefused('The target could not be opened for writing. Nothing was run.') from None
+    try:
+        return deploy.execute(endpoint, steps, engine in deploy.TRANSACTIONAL)
+    finally:
+        try:
+            opened.__exit__(None, None, None)
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def init_app(app) -> None:
@@ -110,7 +133,7 @@ def init_app(app) -> None:
     @pga_login_required
     def status():
         return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo), 'migrations': sc.migrations(repo), 'remote': sc.get_remote(repo), 'merging': sc.merge_in_progress(repo),
-                                                         'conflicts': sc.conflicts(repo) if sc.merge_in_progress(repo) else [], 'can_remote': holds(REMOTE)})
+                                                         'conflicts': sc.conflicts(repo) if sc.merge_in_progress(repo) else [], 'can_remote': holds(REMOTE), 'deploy_allowed': holds(DEPLOY)})
 
     @api.route(base + '/export', methods=['POST'])
     @pga_login_required
@@ -188,7 +211,7 @@ def init_app(app) -> None:
             if not files:
                 raise sc.SourceControlRefused('The repository has no structure files. Write them first.')
             made = sc.plan(engine, files, built)
-            answer = {**made, 'engine': engine, 'warnings': warnings}
+            answer = {**made, 'engine': engine, 'warnings': warnings, 'revision': value.get('revision')}
             if data.get('write') is True:
                 if not made['steps']:
                     raise sc.SourceControlRefused('The database already matches the files; there is nothing to migrate.')
@@ -202,6 +225,59 @@ def init_app(app) -> None:
                 answer['script'] = sc.script(engine, str(data.get('name') or 'preview'), made)
             return answer
         return serve(work)
+
+    @api.route(base + '/deploy', methods=['POST'])
+    @pga_login_required
+    def deploy_route():
+        """Run the plan from the structure files against a connected database (DD-DEP-01 to 05). Everything that can stop it is checked before anything runs, and the
+        reasons are in the answer. Environments are not built, so every target is treated as production: it needs ``dd.deploy.production``, its name typed, and each
+        destructive step acknowledged."""
+        from . import deploy as dp
+        if not holds(DEPLOY):
+            return fail('You do not have the permission this needs (%s).' % DEPLOY, 403)
+
+        def work(repo, data):
+            import time
+            started = time.time()
+            side, label = data.get('side') or {}, str(data.get('label') or '')
+            engine, value, _warnings = capture_snapshot(app, uid(), side)                # step 3's re-read; step 2's snapshot comes from the same read
+            built = sc.layout(engine, value)
+            files = sc.read_files(repo, data.get('at') or None)
+            if not files:
+                raise sc.SourceControlRefused('The repository has no structure files. Write them first.')
+            made = sc.plan(engine, files, built)
+            reason = str(data.get('reason') or '').strip()[:500]
+            expected = str(data.get('expected_revision') or '')
+            if not expected or expected != value.get('revision'):
+                raise dp.DeployRefused('Stopped at step 3, the drift check: the database is not what the plan was made against (or no plan was previewed). Preview the plan again and review it.')
+            try:
+                steps = dp.check_plan(made, data.get('include_drops') is True, data.get('acknowledged') or [], str(data.get('typed') or ''), label)
+            except dp.DeployRefused:
+                raise
+            safeguards = [
+                {'step': 1, 'name': 'Window check', 'state': 'not_checked', 'detail': 'The maintenance calendar is not built, so no window was checked.' + (' Your reason: %s' % reason if reason else '')},
+                {'step': 2, 'name': 'Structure snapshot', 'state': 'ok', 'detail': 'The structure of the %d object(s) the plan touches is kept in the receipt. A data snapshot is not offered, and no copy of the database file was made.' % len(dp.snapshot_of(steps, built))},
+                {'step': 3, 'name': 'Drift check', 'state': 'ok', 'detail': 'The database is as it was when the plan was made.'}]
+            ran = run_on_target(app, uid(), side, engine, steps)
+            record = dp.receipt(engine, label, steps, ran, safeguards, dp.snapshot_of(steps, built), started, str(getattr(current_user, 'username', '') or ''))
+            saved = dp.save_receipt(repo, record)
+            from pgadmin.cdeadmin.workspace import activity_hooks
+            activity_hooks.deploy_finished(uid(), ran['outcome'], duration_ms=int((record['finished_at'] - started) * 1000))
+            return {'receipt': record, 'saved': saved}
+        from . import deploy as _dp
+
+        def guarded(repo, data):
+            try:
+                return work(repo, data)
+            except _dp.DeployRefused as error:
+                raise sc.SourceControlRefused(str(error)) from None
+        return serve(guarded)
+
+    @api.route(base + '/deploys', methods=['POST'])
+    @pga_login_required
+    def deploys():
+        from . import deploy as dp
+        return serve(lambda repo, d: {'items': dp.receipts(repo)} if not d.get('id') else dp.read_receipt(repo, d['id']))
 
     @api.route(base + '/commit', methods=['POST'])
     @pga_login_required

@@ -17,10 +17,10 @@ import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
-import {Select} from '../../primitives/Choice';
+import {Checkbox, Select} from '../../primitives/Choice';
 
 const SUPPORTED = /postgres|sqlite|duckdb|mysql|mariadb|firebird/i;
-const reason = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
+const why = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
 
 export default function SourceControlPanel({client, connections = []}) {
   const usable = useMemo(() => connections.filter((c) => SUPPORTED.test(String(c.engine || ''))), [connections]);
@@ -44,22 +44,27 @@ export default function SourceControlPanel({client, connections = []}) {
   const [pulled, setPulled] = useState(null);
   const [migName, setMigName] = useState('');
   const [made, setMade] = useState(null);
+  const [typed, setTyped] = useState('');
+  const [reason, setReason] = useState('');
+  const [withDrops, setWithDrops] = useState(false);
+  const [ticked, setTicked] = useState([]);
+  const [receipt, setReceipt] = useState(null);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
     let live = true;
-    client.repositories().then((r) => { if (live) { setRepos(r); if (!repo && r.repositories.length) setRepo(r.repositories[0]); } }).catch((e) => { if (live) setProblem(reason(e)); });
+    client.repositories().then((r) => { if (live) { setRepos(r); if (!repo && r.repositories.length) setRepo(r.repositories[0]); } }).catch((e) => { if (live) setProblem(why(e)); });
     return () => { live = false; };
   }, [client, tick]);
   useEffect(() => {
     let live = true;
     if (!repo) { setState(null); setHistory([]); return undefined; }
-    Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(reason(e)); });
+    Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(why(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setReceipt(null); setTicked([]); setTyped(''); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
-  const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(reason(e)); } };
+  const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(why(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
   const sideOf = (c) => ({sid: c.serverId, database_target_id: c.databaseTargetId || null});
   const write = repos.can_write;
@@ -163,6 +168,29 @@ export default function SourceControlPanel({client, connections = []}) {
             {made ? (
               <div role="status">{made.path ? `${gettext('Written')}: ${made.path}. ` : ''}{made.creates} {gettext('to create')}, {made.review} {gettext('to review')}, {made.drops} {gettext('to drop')} ({made.destructive} {gettext('destructive')}).
                 {made.steps.length === 0 ? <div>{gettext('The database already matches the files.')}</div> : <pre aria-label={gettext('Script')} style={{maxHeight: 300, overflow: 'auto'}}>{made.script}</pre>}</div>) : null}
+            {made && made.steps.length ? (
+              <div aria-label={gettext('Deploy')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
+                <h4 style={{margin: '4px 0'}}>{gettext('Deploy')}</h4>
+                <p style={{margin: 0}}>{gettext('Run what Robin can write against the connected database. First it records that no maintenance window was checked, keeps the structure of what it will touch, and checks that the database is still as previewed. Every database is treated as production: type its name, and tick each destructive step. If a step cannot be confirmed its outcome is shown as unknown and is never retried.')}</p>
+                {made.review ? <div role="alert">{made.review} {gettext('step(s) need a decision from you and cannot be run by Robin. Settle them first.')}</div> : null}
+                <Checkbox label={gettext('Also run the drops')} checked={withDrops} onChange={(c) => setWithDrops(Boolean(c))} />
+                {withDrops ? made.steps.filter((x) => x.action === 'drop' && x.destructive).map((x) => (
+                  <Checkbox key={x.path} label={`${gettext('I accept that this removes')} ${x.kind} ${x.name} ${gettext('and the data it holds')}`} checked={ticked.includes(x.path)}
+                    onChange={(c) => setTicked(c ? [...ticked, x.path] : ticked.filter((p) => p !== x.path))} />)) : null}
+                <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+                  <TextField label={gettext('Reason for the time (optional)')} value={reason} onChange={(e) => setReason(e.target.value)} />
+                  <TextField label={gettext('Type the name of the database to confirm')} value={typed} onChange={(e) => setTyped(e.target.value)} />
+                  <Button intent="danger" disabled={!chosen || !typed || made.review > 0 || !state.deploy_allowed}
+                    onClick={() => run(async () => setReceipt((await client.deploy(repo, {side: sideOf(chosen), label: chosen.label || chosen.name, typed, expected_revision: made.revision, include_drops: withDrops, acknowledged: ticked, reason})).receipt))}>{gettext('Deploy')}</Button>
+                </Box>
+                {!state.deploy_allowed ? <div>{gettext('Deploying needs the permission to deploy to production.')}</div> : null}
+              </div>) : null}
+            {receipt ? (
+              <section aria-label={gettext('Receipt')} role="status">
+                <strong>{{ok: gettext('Deployed'), failed: gettext('Failed'), unknown: gettext('Outcome unknown')}[receipt.outcome]}</strong>: {receipt.note}
+                <ul>{receipt.steps.map((x) => <li key={x.path}>{`${x.n}. ${x.action} ${x.kind} ${x.name}: ${x.state}${x.error ? ` (${x.error})` : ''}`}</li>)}</ul>
+                <ul>{receipt.safeguards.map((g) => <li key={g.step}>{`${g.step}. ${g.name}: ${g.state}. ${g.detail}`}</li>)}</ul>
+              </section>) : null}
             {state.migrations && state.migrations.length ? <div>{gettext('Migrations in this repository')}: {state.migrations.join(', ')}</div> : null}
           </section>
           {state.tags && state.tags.length ? <div>{gettext('Tags')}: {state.tags.join(', ')}</div> : null}
