@@ -36,6 +36,7 @@ export default function SourceControlPanel({client, connections = []}) {
   const [diff, setDiff] = useState(null);
   const [branchName, setBranchName] = useState('');
   const [tagName, setTagName] = useState('');
+  const [found, setFound] = useState(null);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function SourceControlPanel({client, connections = []}) {
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(reason(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(reason(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -92,6 +93,20 @@ export default function SourceControlPanel({client, connections = []}) {
               <TextField label={gettext('Tag the last commit')} value={tagName} onChange={(e) => setTagName(e.target.value)} />
               <Button disabled={!tagName.trim()} onClick={() => run(async () => { await client.tag(repo, tagName.trim()); setTagName(''); })}>{gettext('Tag')}</Button>
             </Box>) : null}
+          <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+            <Button disabled={!chosen} onClick={() => run(async () => setFound(await client.compare(repo, sideOf(chosen))))}>{gettext('Compare the files with this database')}</Button>
+          </Box>
+          {found ? (
+            <section aria-label={gettext('Files against the database')}>
+              <div role="status">{found.drifted ? gettext('The database differs from the files.') : gettext('The database matches the files.')} {found.same} {gettext('objects are the same')}.</div>
+              {found.changed.length ? <><h4 style={{margin: '4px 0'}}>{gettext('Changed')}</h4><ul style={{listStyle: 'none', paddingLeft: 0}}>{found.changed.map((c) => (
+                <li key={c.path}>{`${c.kind} ${c.name}`}{c.formatting_only ? ` (${gettext('formatting only')})` : ''}{' '}
+                  <Button aria-label={`${gettext('Show the difference of')} ${c.name}`} onClick={() => run(async () => setFound({...found, difference: (await client.compare(repo, sideOf(chosen), null, c.path)).difference}))}>{gettext('Show difference')}</Button></li>))}</ul></> : null}
+              {found.only_in_files.length ? <><h4 style={{margin: '4px 0'}}>{gettext('In the files, not in the database')}</h4><ul>{found.only_in_files.map((o) => <li key={o.path}>{o.path}</li>)}</ul></> : null}
+              {found.only_in_database.length ? <><h4 style={{margin: '4px 0'}}>{gettext('In the database, not in the files')}</h4><ul>{found.only_in_database.map((o) => <li key={o.path}>{`${o.kind} ${o.name}`}</li>)}</ul></> : null}
+              {found.not_written_total ? <div>{found.not_written_total} {gettext('objects could not be compared: Robin has no definition for them.')}</div> : null}
+              {found.difference ? <pre style={{maxHeight: 300, overflow: 'auto'}}>{found.difference}</pre> : null}
+            </section>) : null}
           {state.tags && state.tags.length ? <div>{gettext('Tags')}: {state.tags.join(', ')}</div> : null}
           {diff ? (
             <section aria-label={gettext('Changes')}>

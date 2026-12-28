@@ -45,5 +45,7 @@ export class SourceControlClient {
 
   diff(repository, base, target) { return this._post('diff', {repository, base, target}); }
 
+  compare(repository, side, commit, path) { return this._post('compare', {repository, side, commit: commit || undefined, path: path || undefined}); }
+
   file(repository, path, commit) { return this._post('file', {repository, path, commit}); }
 }

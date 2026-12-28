@@ -261,3 +261,52 @@ def file_at(repo: Path, path: str, commit_id: str) -> str:
     if done.returncode != 0:
         raise SourceControlRefused('That file is not in that commit.')
     return done.stdout
+
+
+# ---- files against a database (DD-CMP-01 live to files, DD-GIT-05 drift from the files) -------------------------------------------
+
+def _squash(text: str) -> str:
+    return re.sub(r'\s+', ' ', re.sub(r'--[^\n]*', '', str(text))).strip().rstrip(';').strip().lower()
+
+
+def read_files(repo: Path, commit_id: str | None = None) -> dict:
+    """The structure files of the repository: ``{path: text}`` as they are on disk, or as they were at ``commit_id``."""
+    found = {}
+    if commit_id:
+        listing = git(repo, 'ls-files', '-z', '--with-tree=%s' % _commit(commit_id), '--', FOLDER, check=False).stdout
+        for name in [n for n in listing.split('\x00') if n.endswith('.sql')][:20000]:
+            found[name] = file_at(repo, name, commit_id)
+        return found
+    root = (Path(repo).resolve() / FOLDER)
+    for path in sorted(root.rglob('*.sql')) if root.is_dir() else []:
+        found[path.relative_to(Path(repo).resolve()).as_posix()] = path.read_text(encoding='utf-8', errors='replace')
+    return found
+
+
+def compare(files: dict, built: dict, limit: int = 500) -> dict:
+    """The structure files against the objects a database has now (the output of ``layout``).
+
+    ``changed`` objects have a file and a live definition that differ; ``formatting_only`` is the subset that differs only in white space, comments or the closing
+    semicolon. ``only_in_files`` are files the database no longer has (dropped or renamed there); ``only_in_database`` are objects with no file. An object the capture
+    could not write (``not_written``) is not a difference: it is listed, because Robin cannot say.
+    """
+    live = {f['path']: f for f in built['files']}
+    only_files = sorted(p for p in files if p not in live)
+    only_db = sorted(p for p in live if p not in files)
+    changed, same = [], 0
+    for path in sorted(p for p in live if p in files):
+        if files[path].strip() == live[path]['content'].strip():
+            same += 1
+            continue
+        changed.append({'path': path, 'kind': live[path]['kind'], 'name': live[path]['name'], 'formatting_only': _squash(files[path]) == _squash(live[path]['content'])})
+    drifted = bool(only_files or only_db or any(not c['formatting_only'] for c in changed))
+    return {'drifted': drifted, 'same': same, 'changed': changed[:limit], 'changed_total': len(changed),
+            'only_in_files': [{'path': p} for p in only_files[:limit]], 'only_in_files_total': len(only_files),
+            'only_in_database': [{'path': p, 'kind': live[p]['kind'], 'name': live[p]['name']} for p in only_db[:limit]], 'only_in_database_total': len(only_db),
+            'not_written': built['skipped'][:limit], 'not_written_total': len(built['skipped'])}
+
+
+def object_diff(file_text: str, live_text: str, path: str) -> str:
+    """A unified difference between a file and the live definition, for one object."""
+    import difflib
+    return ''.join(difflib.unified_diff(file_text.splitlines(True), live_text.splitlines(True), 'file: ' + path, 'database: ' + path, n=3))[:100000]

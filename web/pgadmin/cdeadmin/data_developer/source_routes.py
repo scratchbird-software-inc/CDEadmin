@@ -111,6 +111,25 @@ def init_app(app) -> None:
             return {**answer, **sc.status(repo)}
         return serve(work, write=True)
 
+    @api.route(base + '/compare', methods=['POST'])
+    @pga_login_required
+    def compare():
+        """The repository's structure files against a connected database as it is now (DD-CMP-01 live to files; DD-GIT-05 drift from the files). Reads only; nothing is
+        written to the repository or the database. ``commit`` compares the files as they were at a commit, ``path`` adds the difference of one object."""
+        def work(repo, data):
+            engine, value, warnings = capture_snapshot(app, uid(), data.get('side') or {})
+            built = sc.layout(engine, value)
+            files = sc.read_files(repo, data.get('commit') or None)
+            if not files:
+                raise sc.SourceControlRefused('The repository has no structure files%s. Write them first.' % (' at that commit' if data.get('commit') else ''))
+            answer = {**sc.compare(files, built), 'engine': engine, 'revision': value.get('revision'), 'warnings': warnings}
+            path = data.get('path')
+            if path:
+                live = next((f for f in built['files'] if f['path'] == path), None)
+                answer['difference'] = sc.object_diff(files.get(path, ''), live['content'] if live else '', path)
+            return answer
+        return serve(work)
+
     @api.route(base + '/commit', methods=['POST'])
     @pga_login_required
     def commit():

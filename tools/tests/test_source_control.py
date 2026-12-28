@@ -123,3 +123,44 @@ def test_routes_export_commit_and_keep_each_person_in_their_own_folder(tmp_path,
     held.add('dd.source.write')
     assert client.get('/cdeadmin/data_developer/source/repositories').get_json()['data']['repositories'] == []
     assert post('status', repository='shop').status_code == 400
+
+
+def test_compare_files_with_a_database_finds_what_differs_and_writes_nothing(tmp_path, monkeypatch):
+    held = {'dd.source.write'}
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', id=1, has_permission=lambda p: p in held))
+    monkeypatch.setenv('CDEADMIN_STRUCTURE_REPOSITORIES', str(tmp_path / 'repos'))
+    live = {'value': snapshot()}
+    monkeypatch.setattr(source_routes, 'capture_snapshot', lambda app, uid, side: ('postgresql', live['value'], []))
+    app = Flask('t')
+    source_routes.init_app(app)
+    client = app.test_client()
+    post = lambda action, **body: client.post('/cdeadmin/data_developer/source/' + action, json=body)  # noqa: E731
+    post('create', repository='shop')
+    assert post('compare', repository='shop', side={}).status_code == 400                      # no files yet: says so
+    post('export', repository='shop', side={}, commit=True, message='base')
+    same = post('compare', repository='shop', side={}).get_json()['data']
+    assert same['drifted'] is False and same['same'] == 4 and same['not_written_total'] == 2
+    # the database moves on: one definition changes, one object is dropped, one is new
+    moved = snapshot([obj('sequence', ['public', 'seq'], 'CREATE SEQUENCE public.seq')])
+    moved['objects'][0]['native']['ddl'] = 'CREATE TABLE public.orders (id int, total int)'
+    moved['objects'].pop(2)
+    live['value'] = moved
+    found = post('compare', repository='shop', side={}, path='structure/public/table/orders.sql').get_json()['data']
+    assert found['drifted'] is True
+    assert [c['path'] for c in found['changed']] == ['structure/public/table/orders.sql'] and found['changed'][0]['formatting_only'] is False
+    assert [o['path'] for o in found['only_in_files']] == ['structure/public/view/Orders.sql']
+    assert [o['name'] for o in found['only_in_database']] == ['public.seq']
+    assert '+CREATE TABLE public.orders (id int, total int);' in found['difference'] and '-CREATE TABLE public.orders (id int);' in found['difference']
+    # nothing was written: the repository still has no uncommitted change
+    assert post('status', repository='shop').get_json()['data']['changes_total'] == 0
+    # a file reformatted by a person is not drift; compared at an earlier commit, the files are those of that commit
+    repo = tmp_path / 'repos' / 'user-1' / 'shop'
+    target = repo / 'structure' / 'public' / 'table' / 'orders.sql'
+    live['value'] = snapshot()
+    target.write_text('-- reviewed\nCREATE TABLE public.orders   (id int)\n;\n')
+    noisy = post('compare', repository='shop', side={}).get_json()['data']
+    assert noisy['drifted'] is False and noisy['changed'][0]['formatting_only'] is True
+    first = post('history', repository='shop').get_json()['data']['items'][0]['commit']
+    assert post('compare', repository='shop', side={}, commit=first).get_json()['data']['changed'] == []
+    assert post('compare', repository='shop', side={}, commit='zz').status_code == 400

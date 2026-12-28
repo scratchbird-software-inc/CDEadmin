@@ -11,6 +11,9 @@ const fake = (over = {}) => ({
   repositories: jest.fn().mockResolvedValue({repositories: ['shop'], can_write: true}), create: jest.fn().mockResolvedValue({repository: 'new'}),
   status: jest.fn().mockResolvedValue(state()), history: jest.fn().mockResolvedValue({items: [{commit: '1234567890ab', subject: 'First capture', author: 'ann', at: '2026-12-27', refs: 'HEAD -> main'}]}),
   exportStructure: jest.fn().mockResolvedValue({files: 4, not_written_total: 1, not_written: [{kind: 'function', name: 'public.f', reason: 'The catalog capture holds no definition for it.'}], warnings: ['careful']}),
+  compare: jest.fn().mockImplementation((r, side, commit, path) => Promise.resolve({drifted: true, same: 3, changed: [{path: 'structure/public/table/orders.sql', kind: 'table', name: 'public.orders', formatting_only: false}],
+    only_in_files: [{path: 'structure/public/view/Orders.sql'}], only_in_database: [{path: 'structure/public/sequence/seq.sql', kind: 'sequence', name: 'public.seq'}], not_written_total: 2, not_written: [],
+    ...(path ? {difference: '+total int'} : {})})),
   commit: jest.fn().mockResolvedValue({}), createBranch: jest.fn().mockResolvedValue({}), switchBranch: jest.fn().mockResolvedValue({}), tag: jest.fn().mockResolvedValue({}),
   diff: jest.fn().mockResolvedValue({files: [{state: 'changed', path: 'structure/public/table/orders.sql'}], text: '+total int', truncated: false}), ...over});
 function choose(label, option) {
@@ -20,6 +23,21 @@ function choose(label, option) {
 const connections = [{id: 'c1', serverId: 1, label: 'Shop', engine: 'PostgreSQL 18'}];
 
 describe('SourceControlPanel', () => {
+  it('compares the files with a database and shows what differs, then one object\'s difference', async () => {
+    const c = fake();
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    expect(screen.getByRole('button', {name: 'Compare the files with this database'})).toBeDisabled();
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'Compare the files with this database'}));
+    expect(await screen.findByText(/The database differs from the files/)).toBeInTheDocument();
+    expect(screen.getByText('structure/public/view/Orders.sql')).toBeInTheDocument();
+    expect(screen.getByText('sequence public.seq')).toBeInTheDocument();
+    expect(screen.getByText(/2 objects could not be compared/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Show the difference of public.orders'}));
+    expect(await screen.findByText('+total int')).toBeInTheDocument();
+    expect(c.compare).toHaveBeenLastCalledWith('shop', {sid: 1, database_target_id: null}, null, 'structure/public/table/orders.sql');
+  });
   it('shows the branch, the history and what could not be written after an export', async () => {
     const c = fake();
     render(<Panel client={c} connections={connections} />);
