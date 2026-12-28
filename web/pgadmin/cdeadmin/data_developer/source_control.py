@@ -14,7 +14,7 @@ review them: ``structure/<schema>/<kind>/<name>.sql``. A manifest (``structure/.
 hash and what could not be written (and why). The content has no timestamp, so two exports of an unchanged database are identical and Git shows only real change.
 
 Git here is **local only**: ``init``, ``add``, ``commit``, ``status``, ``log``, ``diff``, ``branch``, ``switch``, ``tag`` and reading a file at a commit, with
-repository hooks off, no prompt, no shell and every name checked (nothing that starts with a dash, no ``..``). Push and pull are separate (DD-GIT-07) and are not here.
+repository hooks off, no prompt, no shell and every name checked (nothing that starts with a dash, no ``..``). Push and pull (DD-GIT-07) and the resolution of conflicts they can leave (DD-D27) are at the end of this file.
 Writing the structure replaces only the ``structure`` folder of the repository, never anything else in it.
 """
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 FOLDER = 'structure'
 MANIFEST = FOLDER + '/.robin/structure.json'
-ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'diff', 'branch', 'switch', 'tag', 'cat-file', 'show', 'ls-files'})
+ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'diff', 'branch', 'switch', 'tag', 'cat-file', 'show', 'ls-files', 'merge'})
 _REF = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$')
 _COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
 _SAFE = re.compile(r'[A-Za-z0-9_ .-]')
@@ -310,3 +310,200 @@ def object_diff(file_text: str, live_text: str, path: str) -> str:
     """A unified difference between a file and the live definition, for one object."""
     import difflib
     return ''.join(difflib.unified_diff(file_text.splitlines(True), live_text.splitlines(True), 'file: ' + path, 'database: ' + path, n=3))[:100000]
+
+
+# ---- remote: push, pull and conflicts (DD-GIT-07, DD-D27) ----------------------------------------------------------------------
+#
+# The network commands are those of ``bi_jobs/git_store`` (https or a repository folder only, no credential in an address, hooks off, a saved credential offered
+# only to its own host, push never forced). A pull first tries to fast-forward; a remote that has moved on is merged *without committing*, so that any conflict
+# stops with both versions in hand. Nothing is committed until every conflict has been resolved by a person.
+
+def _net_error(error):
+    return SourceControlRefused(str(error))
+
+
+def _remote_file(repo: Path) -> Path:
+    return Path(repo) / '.git' / 'robin-remote.json'
+
+
+def get_remote(repo: Path) -> dict | None:
+    try:
+        return json.loads(_remote_file(repo).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
+def set_remote(repo: Path, url: str) -> dict:
+    """Remember the remote of this repository (kept inside ``.git``, never committed). An address with a user or password in it is refused."""
+    from pgadmin.cdeadmin.bi_jobs import git_store
+    from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+    try:
+        remote = git_store.validate_remote(url)
+    except BIJobError as error:
+        raise _net_error(error) from None
+    _remote_file(repo).write_text(json.dumps({'url': remote['url']}), encoding='utf-8')
+    return {'url': remote['url'], 'kind': remote['kind']}
+
+
+def _remote_of(repo: Path) -> dict:
+    from pgadmin.cdeadmin.bi_jobs import git_store
+    from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+    saved = get_remote(repo)
+    if not saved:
+        raise SourceControlRefused('This repository has no remote yet. Give its address first.')
+    try:
+        return git_store.validate_remote(saved['url'])
+    except BIJobError as error:
+        raise _net_error(error) from None
+
+
+def merge_in_progress(repo: Path) -> bool:
+    return git(repo, 'rev-parse', '--verify', '-q', 'MERGE_HEAD', check=False).returncode == 0
+
+
+def conflicts(repo: Path) -> list:
+    """The files left unresolved by a merge: ``[{path, in_structure, mine, theirs}]``, each side's text (``None`` where that side removed the file)."""
+    listing = git(repo, 'ls-files', '-u', '-z', check=False).stdout
+    paths = sorted({entry.split('\t', 1)[1] for entry in listing.split('\x00') if '\t' in entry})
+    out = []
+    for path in paths[:200]:
+        inside = path.startswith(FOLDER + '/') and '..' not in path.split('/')
+        side = {}
+        for stage, name in ((2, 'mine'), (3, 'theirs')):
+            done = git(repo, 'show', ':%d:%s' % (stage, path), check=False) if inside else None
+            side[name] = done.stdout[:200000] if done is not None and done.returncode == 0 else None
+        out.append({'path': path, 'in_structure': inside, **side})
+    return out
+
+
+def _settle_manifest(repo: Path) -> None:
+    """The manifest is derived from the files, so a conflict in it is not a person's to settle: take this side's for now; it is rebuilt before the merge is committed."""
+    unmerged = {e.split('\t', 1)[1] for e in git(repo, 'ls-files', '-u', '-z', check=False).stdout.split('\x00') if '\t' in e}
+    if MANIFEST in unmerged:
+        mine = git(repo, 'show', ':2:' + MANIFEST, check=False)
+        theirs = git(repo, 'show', ':3:' + MANIFEST, check=False)
+        (Path(repo) / MANIFEST).write_text(mine.stdout if mine.returncode == 0 else theirs.stdout, encoding='utf-8', newline='\n')
+        git(repo, 'add', '--', MANIFEST)
+
+
+def _rebuild_manifest(repo: Path) -> None:
+    """After a merge: list the files that are there, with their hashes, keeping the kind and name each manifest recorded for them."""
+    root = Path(repo).resolve()
+    known = {}
+    for text in (git(repo, 'show', 'MERGE_HEAD:' + MANIFEST, check=False).stdout, (root / MANIFEST).read_text(encoding='utf-8') if (root / MANIFEST).exists() else ''):
+        try:
+            data = json.loads(text)
+        except ValueError:
+            continue
+        for item in data.get('files') or []:
+            known[item.get('path')] = item
+    try:
+        base = json.loads((root / MANIFEST).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        base = {'format': 'cdeadmin.structure-files.v1', 'engine': '', 'revision': '', 'not_written': []}
+    files = []
+    for path, content in sorted(read_files(repo).items()):
+        was = known.get(path) or {}
+        parts = path.split('/')
+        files.append({'path': path, 'kind': was.get('kind') or (parts[2] if len(parts) > 3 else ''), 'name': was.get('name') or parts[-1][:-4],
+                      'sha256': hashlib.sha256(content.encode('utf-8')).hexdigest()})
+    base.update(files=files, revision='')
+    (root / MANIFEST).write_text(json.dumps(base, indent=2, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+    git(repo, 'add', '--', MANIFEST)
+
+
+def _finish(repo: Path, message: str, author: str) -> dict:
+    if merge_in_progress(repo):
+        _rebuild_manifest(repo)
+    name = re.sub(r'[<>\r\n]', '', str(author or ''))[:80] or 'ScratchRobin'
+    git(repo, 'commit', '--no-verify', '-m', re.sub(r'[\r\n]+', ' ', message)[:200], config={'user.name': name, 'user.email': 'scratchrobin@localhost'})
+    return {'commit': git(repo, 'rev-parse', 'HEAD').stdout.strip()}
+
+
+def pull(repo: Path, credential, author: str) -> dict:
+    """Bring in the remote's changes to the current branch. ``state``: ``current``, ``updated`` (fast-forward), ``merged`` (merged, no conflict) or ``conflict``."""
+    from pgadmin.cdeadmin.bi_jobs import git_store
+    from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+    remote, branch = _remote_of(repo), current_branch(repo)
+    if not branch:
+        raise SourceControlRefused('The repository is not on a branch.')
+    if merge_in_progress(repo):
+        raise SourceControlRefused('A merge is waiting for you: resolve the conflicts, or cancel the merge.')
+    if any(c['state'] != 'new' or c['path'].startswith(FOLDER + '/') for c in status(repo)['changes']):
+        raise SourceControlRefused('There are changes that are not committed. Commit them first; a pull would mix them with the remote\'s.')
+    before = git(repo, 'rev-parse', '--verify', '-q', 'HEAD', check=False).stdout.strip() or None
+    try:
+        git_store._net(repo, remote, 'pull', '--ff-only', '--no-rebase', '--no-edit', '--no-recurse-submodules', '--', remote['url'], branch, credential=credential, identity=author)
+    except BIJobError as error:
+        if not re.search(r'fast-forward|diverging|not possible', getattr(error, 'raw', str(error)), re.I):
+            raise _net_error(error) from None
+        try:
+            git_store._net(repo, remote, 'pull', '--no-ff', '--no-commit', '--no-rebase', '--no-edit', '--no-recurse-submodules', '--', remote['url'], branch, credential=credential, identity=author)
+        except BIJobError as inner:
+            if not merge_in_progress(repo):
+                raise _net_error(inner) from None
+    after = git(repo, 'rev-parse', '--verify', '-q', 'HEAD', check=False).stdout.strip() or None
+    if merge_in_progress(repo):
+        _settle_manifest(repo)
+        left = conflicts(repo)
+        if left:
+            return {'state': 'conflict', 'conflicts': left}
+        return {'state': 'merged', **_finish(repo, 'Merge of %s' % branch, author)}
+    return {'state': 'current' if before == after else 'updated', 'before': before, 'after': after}
+
+
+def resolve(repo: Path, path: str, choice: str, text: str | None = None) -> dict:
+    """Settle one conflicted file: ``mine``, ``theirs`` or ``edit`` (with ``text``). Only files in the structure folder can be settled here."""
+    if not merge_in_progress(repo):
+        raise SourceControlRefused('There is no merge waiting.')
+    rel = _inside(path)
+    found = next((c for c in conflicts(repo) if c['path'] == rel), None)
+    if found is None:
+        raise SourceControlRefused('That file is not in conflict.')
+    if choice not in ('mine', 'theirs', 'edit'):
+        raise SourceControlRefused('Choose to keep mine, take theirs or edit.')
+    if choice == 'edit':
+        if not isinstance(text, str) or re.search(r'^(<<<<<<<|=======|>>>>>>>)', text, re.M):
+            raise SourceControlRefused('The text still has conflict markers (<<<<<<<, =======, >>>>>>>). Remove them.')
+        content = text
+    else:
+        content = found[choice]
+    target = (Path(repo).resolve() / rel).resolve()
+    if (Path(repo).resolve() / FOLDER).resolve() not in target.parents:
+        raise SourceControlRefused('That path is outside the structure folder.')
+    if content is None:                                    # that side removed the file
+        target.unlink(missing_ok=True)
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding='utf-8', newline='\n')
+    git(repo, 'add', '-A', '--', rel)
+    return {'remaining': len(conflicts(repo))}
+
+
+def finish_merge(repo: Path, author: str) -> dict:
+    if not merge_in_progress(repo):
+        raise SourceControlRefused('There is no merge waiting.')
+    if conflicts(repo):
+        raise SourceControlRefused('Some files are still in conflict. Settle every one first; nothing is committed until then.')
+    return _finish(repo, 'Merge of %s' % (current_branch(repo) or 'the remote'), author)
+
+
+def abort_merge(repo: Path) -> dict:
+    if not merge_in_progress(repo):
+        raise SourceControlRefused('There is no merge waiting.')
+    git(repo, 'merge', '--abort')
+    return {'aborted': True}
+
+
+def push(repo: Path, credential) -> dict:
+    from pgadmin.cdeadmin.bi_jobs import git_store
+    from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+    remote, branch = _remote_of(repo), current_branch(repo)
+    if not branch:
+        raise SourceControlRefused('The repository is not on a branch.')
+    if merge_in_progress(repo):
+        raise SourceControlRefused('A merge is waiting for you: resolve the conflicts first.')
+    try:
+        return git_store.push(repo, remote, branch, credential=credential)
+    except BIJobError as error:
+        raise _net_error(error) from None

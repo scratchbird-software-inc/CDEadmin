@@ -22,6 +22,7 @@ from pathlib import Path
 from . import source_control as sc
 
 WRITE = 'dd.source.write'
+REMOTE = 'dd.git.remote'
 
 
 def repositories_root(user_id) -> Path:
@@ -71,9 +72,23 @@ def init_app(app) -> None:
     def fail(message, status=400):
         return jsonify(success=0, errormsg=str(message)), status
 
-    def serve(action, *, write=False, create=False):
+    def credential_for(repo):
+        """The signed-in person's saved credential for the remote's host, decrypted for one command (the same store the Analytics Git settings use), or None."""
+        from pgadmin.cdeadmin.bi_jobs import git_store
+        from pgadmin.cdeadmin.bi_jobs.errors import BIJobError
+        from pgadmin.cdeadmin.bi_jobs.service import BIJobService
+        from pgadmin.model import db
+        remote = sc._remote_of(repo)
+        try:
+            return BIJobService(db.session)._credential(uid(), remote)
+        except BIJobError as error:
+            raise sc.SourceControlRefused(str(error)) from None
+
+    def serve(action, *, write=False, create=False, remote=False):
         if write and not holds(WRITE):
             return fail('You do not have the permission this needs (%s).' % WRITE, 403)
+        if remote and not holds(REMOTE):
+            return fail('You do not have the permission this needs (%s).' % REMOTE, 403)
         data = body()
         try:
             repo = sc.repository(repositories_root(uid()), data.get('repository') or request.args.get('repository') or '', create=create and holds(WRITE))
@@ -94,7 +109,8 @@ def init_app(app) -> None:
     @api.route(base + '/status', methods=['POST'])
     @pga_login_required
     def status():
-        return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo)})
+        return serve(lambda repo, _d: {**sc.status(repo), **sc.branches(repo), 'tags': sc.tags(repo), 'remote': sc.get_remote(repo), 'merging': sc.merge_in_progress(repo),
+                                                         'conflicts': sc.conflicts(repo) if sc.merge_in_progress(repo) else [], 'can_remote': holds(REMOTE)})
 
     @api.route(base + '/export', methods=['POST'])
     @pga_login_required
@@ -129,6 +145,36 @@ def init_app(app) -> None:
                 answer['difference'] = sc.object_diff(files.get(path, ''), live['content'] if live else '', path)
             return answer
         return serve(work)
+
+    @api.route(base + '/remote', methods=['POST'])
+    @pga_login_required
+    def remote():
+        return serve(lambda repo, d: sc.set_remote(repo, d.get('url')), remote=True)
+
+    @api.route(base + '/pull', methods=['POST'])
+    @pga_login_required
+    def pull():
+        return serve(lambda repo, _d: sc.pull(repo, credential_for(repo), str(getattr(current_user, 'username', '') or '')), remote=True)
+
+    @api.route(base + '/push', methods=['POST'])
+    @pga_login_required
+    def push():
+        return serve(lambda repo, _d: sc.push(repo, credential_for(repo)), remote=True)
+
+    @api.route(base + '/resolve', methods=['POST'])
+    @pga_login_required
+    def resolve():
+        return serve(lambda repo, d: sc.resolve(repo, str(d.get('path') or ''), str(d.get('choice') or ''), d.get('text')), remote=True)
+
+    @api.route(base + '/finish_merge', methods=['POST'])
+    @pga_login_required
+    def finish_merge():
+        return serve(lambda repo, _d: {**sc.finish_merge(repo, str(getattr(current_user, 'username', '') or '')), **sc.status(repo)}, remote=True)
+
+    @api.route(base + '/abort_merge', methods=['POST'])
+    @pga_login_required
+    def abort_merge():
+        return serve(lambda repo, _d: sc.abort_merge(repo), remote=True)
 
     @api.route(base + '/commit', methods=['POST'])
     @pga_login_required

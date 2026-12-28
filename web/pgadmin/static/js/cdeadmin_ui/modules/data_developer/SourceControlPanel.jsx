@@ -37,6 +37,11 @@ export default function SourceControlPanel({client, connections = []}) {
   const [branchName, setBranchName] = useState('');
   const [tagName, setTagName] = useState('');
   const [found, setFound] = useState(null);
+  const [remoteUrl, setRemoteUrl] = useState('');
+  const [notice, setNotice] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [pulled, setPulled] = useState(null);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
@@ -50,7 +55,7 @@ export default function SourceControlPanel({client, connections = []}) {
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(reason(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(reason(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -107,6 +112,44 @@ export default function SourceControlPanel({client, connections = []}) {
               {found.not_written_total ? <div>{found.not_written_total} {gettext('objects could not be compared: Robin has no definition for them.')}</div> : null}
               {found.difference ? <pre style={{maxHeight: 300, overflow: 'auto'}}>{found.difference}</pre> : null}
             </section>) : null}
+          {state.merging || pulled?.state === 'conflict' ? (
+            <section aria-label={gettext('Conflicts')}>
+              <div role="alert">{gettext('The remote and this repository both changed these files. Nothing is committed until every one is settled.')}</div>
+              {(state.conflicts?.length ? state.conflicts : pulled?.conflicts || []).map((c) => (
+                <div key={c.path} style={{borderTop: '1px solid', paddingTop: 4}}>
+                  <strong>{c.path}</strong>
+                  {c.in_structure ? (
+                    <>
+                      <Box sx={{display: 'flex', gap: 1}}>
+                        <pre aria-label={`${gettext('Mine')} ${c.path}`} style={{flex: 1, maxHeight: 200, overflow: 'auto'}}>{c.mine === null ? gettext('(removed here)') : c.mine}</pre>
+                        <pre aria-label={`${gettext('Theirs')} ${c.path}`} style={{flex: 1, maxHeight: 200, overflow: 'auto'}}>{c.theirs === null ? gettext('(removed there)') : c.theirs}</pre>
+                      </Box>
+                      <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+                        <Button aria-label={`${gettext('Keep mine')} ${c.path}`} onClick={() => run(() => client.resolve(repo, c.path, 'mine'))}>{gettext('Keep mine')}</Button>
+                        <Button aria-label={`${gettext('Take theirs')} ${c.path}`} onClick={() => run(() => client.resolve(repo, c.path, 'theirs'))}>{gettext('Take theirs')}</Button>
+                        <Button aria-label={`${gettext('Edit')} ${c.path}`} onClick={() => { setEditing(c.path); setEditText(c.mine || c.theirs || ''); }}>{gettext('Edit')}</Button>
+                      </Box>
+                      {editing === c.path ? (
+                        <Box sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
+                          <textarea aria-label={gettext('Edited text')} rows={8} value={editText} onChange={(e) => setEditText(e.target.value)} />
+                          <Button intent="primary" onClick={() => run(async () => { await client.resolve(repo, c.path, 'edit', editText); setEditing(null); })}>{gettext('Use this text')}</Button>
+                        </Box>) : null}
+                    </>) : <div>{gettext('This file is outside the structure folder; settle it with Git itself.')}</div>}
+                </div>))}
+              <Box sx={{display: 'flex', gap: 1, paddingTop: 1}}>
+                <Button intent="primary" onClick={() => run(async () => { await client.finishMerge(repo); setPulled(null); setNotice(gettext('The merge was committed.')); })}>{gettext('Finish the merge')}</Button>
+                <Button onClick={() => run(async () => { await client.abortMerge(repo); setPulled(null); setNotice(gettext('The merge was cancelled; the repository is as it was.')); })}>{gettext('Cancel the merge')}</Button>
+              </Box>
+            </section>) : null}
+          {notice ? <div role="status">{notice}</div> : null}
+          {write || state.can_remote ? (
+            <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+              <TextField label={gettext('Remote address (https or a folder)')} value={remoteUrl || state.remote?.url || ''} onChange={(e) => setRemoteUrl(e.target.value)} />
+              {state.can_remote ? <>
+                <Button disabled={!remoteUrl.trim()} onClick={() => run(async () => { await client.setRemote(repo, remoteUrl.trim()); setRemoteUrl(''); })}>{gettext('Save remote')}</Button>
+                <Button disabled={!state.remote || state.merging} onClick={() => run(async () => { const r = await client.pull(repo); setPulled(r); setNotice(r.state === 'conflict' ? null : `${gettext('Pull')}: ${r.state}`); })}>{gettext('Pull')}</Button>
+                <Button disabled={!state.remote || state.merging} onClick={() => run(async () => { const r = await client.push(repo); setNotice(`${gettext('Push')}: ${r.state}`); })}>{gettext('Push')}</Button></> : <span>{gettext('Push and pull need the permission to use a remote.')}</span>}
+            </Box>) : null}
           {state.tags && state.tags.length ? <div>{gettext('Tags')}: {state.tags.join(', ')}</div> : null}
           {diff ? (
             <section aria-label={gettext('Changes')}>

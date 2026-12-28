@@ -57,7 +57,7 @@
 | `dm.backup.run`, `dm.restore.run` | Proposed | Backup and restore operations | Administrator | DM-OPS-01 |
 | Per-action provider permissions | Existing (code) | Each native action is checked before dispatch; the names live in the engine descriptors and must not be renamed | by role | DM-SEC-04 |
 | `dd.source.write` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Export structure files, commit, branch, switch and tag (local Git) | Editor | DD-GIT-01, 06 |
-| `dd.git.remote` | Proposed | Hold a Git remote credential; push and pull | Administrator | DD-GIT-07 |
+| `dd.git.remote` | **Enforced (27 December 2026) for structure repositories; the key is still a proposal the owner has not approved** | Hold a Git remote credential; push and pull | Administrator | DD-GIT-07 |
 | `dd.deploy.production` | Proposed | Deploy to a production target | Administrator | DD-D13 |
 | `dd.pipeline.run` | Proposed | Schedule or run ETL, CDC and replication | Editor | DD-ETL, DD-CDC |
 | `cube.edit` | Proposed | Design a cube | Editor | CUBES |

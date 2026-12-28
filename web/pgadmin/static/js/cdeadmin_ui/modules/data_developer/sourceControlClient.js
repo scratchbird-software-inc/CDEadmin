@@ -45,6 +45,18 @@ export class SourceControlClient {
 
   diff(repository, base, target) { return this._post('diff', {repository, base, target}); }
 
+  setRemote(repository, url) { return this._post('remote', {repository, url}); }
+
+  pull(repository) { return this._post('pull', {repository}); }
+
+  push(repository) { return this._post('push', {repository}); }
+
+  resolve(repository, path, choice, text) { return this._post('resolve', {repository, path, choice, text}); }
+
+  finishMerge(repository) { return this._post('finish_merge', {repository}); }
+
+  abortMerge(repository) { return this._post('abort_merge', {repository}); }
+
   compare(repository, side, commit, path) { return this._post('compare', {repository, side, commit: commit || undefined, path: path || undefined}); }
 
   file(repository, path, commit) { return this._post('file', {repository, path, commit}); }

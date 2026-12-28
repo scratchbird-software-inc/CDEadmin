@@ -14,6 +14,8 @@ const fake = (over = {}) => ({
   compare: jest.fn().mockImplementation((r, side, commit, path) => Promise.resolve({drifted: true, same: 3, changed: [{path: 'structure/public/table/orders.sql', kind: 'table', name: 'public.orders', formatting_only: false}],
     only_in_files: [{path: 'structure/public/view/Orders.sql'}], only_in_database: [{path: 'structure/public/sequence/seq.sql', kind: 'sequence', name: 'public.seq'}], not_written_total: 2, not_written: [],
     ...(path ? {difference: '+total int'} : {})})),
+  setRemote: jest.fn().mockResolvedValue({}), pull: jest.fn().mockResolvedValue({state: 'updated'}), push: jest.fn().mockResolvedValue({state: 'pushed'}),
+  resolve: jest.fn().mockResolvedValue({remaining: 0}), finishMerge: jest.fn().mockResolvedValue({}), abortMerge: jest.fn().mockResolvedValue({}),
   commit: jest.fn().mockResolvedValue({}), createBranch: jest.fn().mockResolvedValue({}), switchBranch: jest.fn().mockResolvedValue({}), tag: jest.fn().mockResolvedValue({}),
   diff: jest.fn().mockResolvedValue({files: [{state: 'changed', path: 'structure/public/table/orders.sql'}], text: '+total int', truncated: false}), ...over});
 function choose(label, option) {
@@ -21,6 +23,42 @@ function choose(label, option) {
   fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', {name: option}));
 }
 const connections = [{id: 'c1', serverId: 1, label: 'Shop', engine: 'PostgreSQL 18'}];
+
+describe('SourceControlPanel remote', () => {
+  const conflict = {path: 'structure/public/table/orders.sql', in_structure: true, mine: 'CREATE TABLE a (qty int);', theirs: 'CREATE TABLE a (total int);'};
+  it('pushes and pulls only with the remote permission, and shows the result', async () => {
+    const c = fake({status: jest.fn().mockResolvedValue(state({remote: {url: '/r.git'}, can_remote: true, merging: false}))});
+    render(<Panel client={c} connections={connections} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Pull'}));
+    expect(await screen.findByText('Pull: updated')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Push'}));
+    expect(await screen.findByText('Push: pushed')).toBeInTheDocument();
+  });
+  it('says push and pull need the permission, and offers neither', async () => {
+    render(<Panel client={fake({status: jest.fn().mockResolvedValue(state({can_remote: false}))})} connections={connections} />);
+    expect(await screen.findByText(/need the permission to use a remote/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Push'})).toBeNull();
+  });
+  it('shows both versions of a conflict and settles it by keeping mine, taking theirs or editing, and commits only on finish', async () => {
+    const c = fake({status: jest.fn().mockResolvedValue(state({remote: {url: '/r.git'}, can_remote: true, merging: true, conflicts: [conflict]}))});
+    render(<Panel client={c} connections={connections} />);
+    expect(await screen.findByText(/Nothing is committed until every one is settled/)).toBeInTheDocument();
+    expect(screen.getByLabelText(`Mine ${conflict.path}`)).toHaveTextContent('qty');
+    expect(screen.getByLabelText(`Theirs ${conflict.path}`)).toHaveTextContent('total');
+    expect(screen.getByRole('button', {name: 'Pull'})).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', {name: `Keep mine ${conflict.path}`}));
+    await waitFor(() => expect(c.resolve).toHaveBeenCalledWith('shop', conflict.path, 'mine'));
+    fireEvent.click(screen.getByRole('button', {name: `Edit ${conflict.path}`}));
+    fireEvent.change(screen.getByLabelText('Edited text'), {target: {value: 'CREATE TABLE a (total int, qty int);'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Use this text'}));
+    await waitFor(() => expect(c.resolve).toHaveBeenLastCalledWith('shop', conflict.path, 'edit', 'CREATE TABLE a (total int, qty int);'));
+    expect(c.finishMerge).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', {name: 'Finish the merge'}));
+    await waitFor(() => expect(c.finishMerge).toHaveBeenCalledWith('shop'));
+    fireEvent.click(screen.getByRole('button', {name: 'Cancel the merge'}));
+    await waitFor(() => expect(c.abortMerge).toHaveBeenCalledWith('shop'));
+  });
+});
 
 describe('SourceControlPanel', () => {
   it('compares the files with a database and shows what differs, then one object\'s difference', async () => {

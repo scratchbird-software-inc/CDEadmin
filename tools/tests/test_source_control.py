@@ -164,3 +164,89 @@ def test_compare_files_with_a_database_finds_what_differs_and_writes_nothing(tmp
     first = post('history', repository='shop').get_json()['data']['items'][0]['commit']
     assert post('compare', repository='shop', side={}, commit=first).get_json()['data']['changed'] == []
     assert post('compare', repository='shop', side={}, commit='zz').status_code == 400
+
+
+def _bare(tmp_path):
+    import subprocess
+    remote = tmp_path / 'remote.git'
+    subprocess.run(['git', 'init', '--bare', '--initial-branch', 'main', str(remote)], check=True, capture_output=True)
+    return str(remote)
+
+
+def test_push_pull_and_a_conflict_settled_by_a_person(tmp_path):
+    remote = _bare(tmp_path)
+    a, b = sc.repository(tmp_path / 'a', 'shop'), sc.repository(tmp_path / 'b', 'shop')
+    for repo in (a, b):
+        sc.set_remote(repo, remote)
+    with pytest.raises(sc.SourceControlRefused, match='user or password'):
+        sc.set_remote(a, 'https://ann:secret@git.example.com/x/y')
+    with pytest.raises(sc.SourceControlRefused):
+        sc.set_remote(a, 'ssh://git@example.com/x')
+    sc.write_structure(a, sc.layout('postgresql', snapshot()))
+    sc.commit(a, 'base', 'ann')
+    assert sc.push(a, None)['state'] == 'pushed'
+    assert sc.pull(b, None, 'bob')['state'] == 'updated'
+    assert (b / 'structure' / 'public' / 'table' / 'orders.sql').exists()
+    assert sc.pull(b, None, 'bob')['state'] == 'current'
+    # both sides change the same table; the other side also changes an unrelated view
+    def change(repo, ddl, who, view=None):
+        value = snapshot()
+        value['objects'][0]['native']['ddl'] = ddl
+        if view:
+            value['objects'][2]['native']['ddl'] = view
+        sc.write_structure(repo, sc.layout('postgresql', value))
+        sc.commit(repo, 'change', who)
+    change(a, 'CREATE TABLE public.orders (id int, total int)', 'ann', view='CREATE VIEW public."Orders" AS SELECT 2;')
+    sc.push(a, None)
+    change(b, 'CREATE TABLE public.orders (id int, qty int)', 'bob')
+    with pytest.raises(sc.SourceControlRefused, match='pull first'):
+        sc.push(b, None)
+    pulled = sc.pull(b, None, 'bob')
+    assert pulled['state'] == 'conflict' and [c['path'] for c in pulled['conflicts']] == ['structure/public/table/orders.sql']
+    mine, theirs = pulled['conflicts'][0]['mine'], pulled['conflicts'][0]['theirs']
+    assert 'qty' in mine and 'total' in theirs and sc.merge_in_progress(b)
+    # nothing is committed, pushed or switched while it is unsettled
+    for action in (lambda: sc.finish_merge(b, 'bob'), lambda: sc.push(b, None), lambda: sc.pull(b, None, 'bob'), lambda: sc.switch_branch(b, 'main')):
+        with pytest.raises(sc.SourceControlRefused):
+            action()
+    with pytest.raises(sc.SourceControlRefused, match='conflict markers'):
+        sc.resolve(b, 'structure/public/table/orders.sql', 'edit', '<<<<<<< x\nstill\n')
+    with pytest.raises(sc.SourceControlRefused):
+        sc.resolve(b, '../x', 'mine')
+    assert sc.resolve(b, 'structure/public/table/orders.sql', 'edit', 'CREATE TABLE public.orders (id int, total int, qty int);\n')['remaining'] == 0
+    done = sc.finish_merge(b, 'bob')
+    assert 'qty' in (b / 'structure' / 'public' / 'table' / 'orders.sql').read_text() and 'SELECT 2' in (b / 'structure' / 'public' / 'view' / 'Orders.sql').read_text()
+    assert len(done['commit']) == 40 and sc.push(b, None)['state'] == 'pushed'
+    assert sc.pull(a, None, 'ann')['state'] == 'updated'
+    # cancel a merge: the repository returns to where it was
+    change(a, 'CREATE TABLE public.orders (id int, one int)', 'ann')
+    sc.push(a, None)
+    change(b, 'CREATE TABLE public.orders (id int, two int)', 'bob')
+    assert sc.pull(b, None, 'bob')['state'] == 'conflict'
+    sc.abort_merge(b)
+    assert not sc.merge_in_progress(b) and 'two' in (b / 'structure' / 'public' / 'table' / 'orders.sql').read_text() and sc.status(b)['changes_total'] == 0
+    # keep mine / take theirs
+    assert sc.pull(b, None, 'bob')['state'] == 'conflict'
+    sc.resolve(b, 'structure/public/table/orders.sql', 'theirs')
+    sc.finish_merge(b, 'bob')
+    assert 'one' in (b / 'structure' / 'public' / 'table' / 'orders.sql').read_text()
+
+
+def test_remote_routes_need_their_own_permission(tmp_path, monkeypatch):
+    held = {'dd.source.write'}
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', id=1, has_permission=lambda p: p in held))
+    monkeypatch.setenv('CDEADMIN_STRUCTURE_REPOSITORIES', str(tmp_path / 'repos'))
+    monkeypatch.setattr(source_routes, 'credential_for', lambda *a: None, raising=False)
+    app = Flask('t')
+    source_routes.init_app(app)
+    client = app.test_client()
+    post = lambda action, **body: client.post('/cdeadmin/data_developer/source/' + action, json=body)  # noqa: E731
+    post('create', repository='shop')
+    assert post('remote', repository='shop', url=_bare(tmp_path)).status_code == 403 and post('push', repository='shop').status_code == 403
+    held.add('dd.git.remote')
+    assert post('remote', repository='shop', url=_bare(tmp_path)).status_code == 200
+    state = post('status', repository='shop').get_json()['data']
+    assert state['remote']['url'].endswith('remote.git') and state['merging'] is False and state['can_remote'] is True
+    assert post('push', repository='shop').status_code == 400                                  # nothing committed: Git says so in its own words
+    assert post('resolve', repository='shop', path='structure/x.sql', choice='mine').get_json()['errormsg'] == 'There is no merge waiting.'

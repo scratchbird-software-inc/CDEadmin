@@ -252,7 +252,7 @@ esac
 """
 
 
-def _net(cwd: Path, remote: Mapping, *args: str, credential: Mapping | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
+def _net(cwd: Path, remote: Mapping, *args: str, credential: Mapping | None = None, timeout: int = 120, identity: str | None = None) -> subprocess.CompletedProcess:
     """Run one allow-listed network command for a user's request.
 
     The user's and the system's Git configuration are ignored; only the protocol this remote needs is allowed; credential helpers are
@@ -265,6 +265,9 @@ def _net(cwd: Path, remote: Mapping, *args: str, credential: Mapping | None = No
                '-c', 'credential.helper=', '-c', 'transfer.fsckObjects=true', '-c', 'core.fsmonitor=false', '-c', 'core.sshCommand=false']
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GIT_OPTIONAL_LOCKS='0', LC_ALL='C', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                GIT_ASKPASS='', SSH_ASKPASS='', GIT_PROTOCOL_FROM_USER='1')
+    if identity:                                 # who a commit this command may make is by (the structure repositories merge; nothing else here commits)
+        who = re.sub(r'[<>\r\n]', '', identity)[:80] or 'ScratchRobin'
+        env.update(GIT_AUTHOR_NAME=who, GIT_COMMITTER_NAME=who, GIT_AUTHOR_EMAIL='scratchrobin@localhost', GIT_COMMITTER_EMAIL='scratchrobin@localhost')
     for name in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_SSH', 'GIT_SSH_COMMAND', 'GIT_PROXY_COMMAND', 'GIT_EXEC_PATH'):
         env.pop(name, None)
     helper_dir = None
