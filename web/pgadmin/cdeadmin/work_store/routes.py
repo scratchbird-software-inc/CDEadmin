@@ -79,6 +79,17 @@ def _runbooks(app):
     return _kept(app, 'runbooks', lambda store, access: Runbooks(store, access=access))
 
 
+def _trackers(app):
+    from .trackers import TrackerLinks
+    hosts = tuple(h.strip() for h in str(app.config.get('CDEADMIN_TRACKER_HOSTS', '') or '').split(',') if h.strip())
+    return _kept(app, 'trackers', lambda store, access: TrackerLinks(store, access=access, extra_hosts=hosts))
+
+
+def _runbook_docs(app):
+    from .runbook_docs import RunbookDocs
+    return _kept(app, 'runbook_docs', lambda store, access: RunbookDocs(store, access=access))
+
+
 def _planning(app):
     from .planning import Planning
     return _kept(app, 'planning', lambda store, access: Planning(store, access=access))
@@ -150,6 +161,17 @@ def _schedules(app):
             done = _registry(app).post_reminders(_feed(app), uid)
         return '%d posted, %d cleared' % (done['posted'], done['cleared'])
 
+    def version_reminders(uid, _target):
+        from pgadmin.cdeadmin.user_dashboard.routes import _feed
+        from .system_checks import SystemChecks
+        with app.app_context():
+            done = SystemChecks(_registry(app)).post_reminders(_feed(app), uid)
+        return '%d posted, %d cleared' % (done['posted'], done['cleared'])
+
+    def tracker_refresh(uid, _target):
+        done = _trackers(app).refresh_all(uid)
+        return '%d refreshed, %d could not be read' % (done['refreshed'], done['failed'])
+
     def asset_checks(uid, target):
         states = _asset_states(app)
         ids = [target] if target else [s['asset_id'] for s in states.states(uid)]
@@ -165,7 +187,7 @@ def _schedules(app):
         plan = people.plan(target, rows)
         done = people.apply(target, plan)
         return '%d added, %d updated, %d made inactive, %d skipped' % (done['added'], done['updated'], done['deactivated'], done['skipped'])
-    found = app._cdeadmin_schedules = Schedules(_incidents(app).store, {'asset_reminders': asset_reminders, 'asset_checks': asset_checks, 'people_sync': people_sync})
+    found = app._cdeadmin_schedules = Schedules(_incidents(app).store, {'asset_reminders': asset_reminders, 'asset_checks': asset_checks, 'people_sync': people_sync, 'version_reminders': version_reminders, 'tracker_refresh': tracker_refresh})
     return found
 
 
@@ -840,6 +862,88 @@ def init_app(app) -> None:
     @pga_login_required
     def unlink_runbook(link_id):
         return guarded(lambda: _runbooks(app).unlink(user_id(), link_id))
+
+    # -- tracker links: read-only references with a cached snapshot (trackers.py) -----------------------------------------
+    @api.route(base + '/trackers', methods=['GET'])
+    @pga_login_required
+    def list_tracker_links():
+        a = request.args
+        from .trackers import PROVIDERS
+        return guarded(lambda: {'items': _trackers(app).list(user_id(), link_kind=a.get('link_kind') or None, link_id=a.get('link_id') or None),
+                                'providers': [{'id': k, 'label': v['label']} for k, v in PROVIDERS.items()]})
+
+    @api.route(base + '/trackers', methods=['POST'])
+    @pga_login_required
+    def add_tracker_link():
+        d = body()
+        return guarded(lambda: _trackers(app).link(user_id(), d.get('url'), link_kind=d.get('link_kind', ''), link_id=d.get('link_id', '')))
+
+    @api.route(base + '/trackers/refresh', methods=['POST'])
+    @pga_login_required
+    def refresh_tracker_links():
+        return guarded(lambda: _trackers(app).refresh_all(user_id()))
+
+    @api.route(base + '/trackers/<link_id>/refresh', methods=['POST'])
+    @pga_login_required
+    def refresh_tracker_link(link_id):
+        return guarded(lambda: _trackers(app).refresh(user_id(), link_id))
+
+    @api.route(base + '/trackers/<link_id>', methods=['DELETE'])
+    @pga_login_required
+    def unlink_tracker(link_id):
+        return guarded(lambda: _trackers(app).unlink(user_id(), link_id))
+
+    # -- runbook authoring (runbook_docs.py) ---------------------------------------------------------------------------
+    @api.route(base + '/runbook-docs', methods=['GET'])
+    @pga_login_required
+    def list_runbook_docs():
+        return guarded(lambda: {'items': _runbook_docs(app).list(user_id(), status=request.args.get('status') or None)})
+
+    @api.route(base + '/runbook-docs', methods=['POST'])
+    @pga_login_required
+    def create_runbook_doc():
+        d = body()
+        return guarded(lambda: _runbook_docs(app).create(user_id(), d.get('title'), d.get('summary', ''), d.get('steps')))
+
+    @api.route(base + '/runbook-docs/<doc_id>', methods=['GET'])
+    @pga_login_required
+    def get_runbook_doc(doc_id):
+        return guarded(lambda: _runbook_docs(app).get(user_id(), doc_id))
+
+    @api.route(base + '/runbook-docs/<doc_id>', methods=['PUT'])
+    @pga_login_required
+    def save_runbook_doc(doc_id):
+        d = body()
+        return guarded(lambda: _runbook_docs(app).save(user_id(), doc_id, version=d.get('version'), title=d.get('title'), summary=d.get('summary'), steps=d.get('steps'), status=d.get('status')))
+
+    @api.route(base + '/runbook-docs/<doc_id>', methods=['DELETE'])
+    @pga_login_required
+    def delete_runbook_doc(doc_id):
+        return guarded(lambda: _runbook_docs(app).delete(user_id(), doc_id, version=number('version', None)))
+
+    @api.route(base + '/runbook-docs/<doc_id>/link', methods=['POST'])
+    @pga_login_required
+    def link_runbook_doc(doc_id):
+        d = body()
+        return guarded(lambda: _runbook_docs(app).link(user_id(), doc_id, d.get('target_kind'), d.get('target'), default=bool(d.get('default'))))
+
+    @api.route(base + '/runbook-docs/<doc_id>/markdown', methods=['GET'])
+    @pga_login_required
+    def runbook_doc_markdown(doc_id):
+        return guarded(lambda: {'markdown': _runbook_docs(app).markdown(user_id(), doc_id)})
+
+    # -- system checks (system_checks.py) -----------------------------------------------------------------------------
+    @api.route(base + '/systems/version-currency', methods=['GET'])
+    @pga_login_required
+    def version_currency():
+        from .system_checks import SystemChecks
+        return guarded(lambda: SystemChecks(_registry(app)).version_currency())
+
+    @api.route(base + '/systems/version-currency/remind', methods=['POST'])
+    @pga_login_required
+    def version_currency_remind():
+        from .system_checks import SystemChecks
+        return guarded(lambda: SystemChecks(_registry(app)).post_reminders(_feed(app), user_id()))
 
     # -- planning: tasks, milestones, releases and windows, the calendar and the DDN views (planning.py, plan_ddn.py) -----
     @api.route(base + '/plan', methods=['GET'])

@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 11
 
 
 class WorkStoreError(Exception):
@@ -254,6 +254,43 @@ TABLES: tuple[tuple[str, str], ...] = (
         added_at  VARCHAR(40) NOT NULL,
         PRIMARY KEY (team_id, person_id)
     )"""),
+    ('tracker_link', """
+    CREATE TABLE tracker_link (
+        id           VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id     INTEGER NOT NULL,
+        tracker      VARCHAR(30) NOT NULL,
+        issue_key    VARCHAR(200) NOT NULL,
+        url          VARCHAR(500) NOT NULL,
+        title        VARCHAR(500) DEFAULT '' NOT NULL,
+        status       VARCHAR(100) DEFAULT '' NOT NULL,
+        assignee     VARCHAR(200) DEFAULT '' NOT NULL,
+        priority     VARCHAR(100) DEFAULT '' NOT NULL,
+        remote_updated VARCHAR(40) DEFAULT '' NOT NULL,
+        snapshot_at  VARCHAR(40) DEFAULT '' NOT NULL,
+        last_error   VARCHAR(300) DEFAULT '' NOT NULL,
+        link_kind    VARCHAR(20) DEFAULT '' NOT NULL,
+        link_id      VARCHAR(200) DEFAULT '' NOT NULL,
+        created_at   VARCHAR(40) NOT NULL
+    )"""),
+    ('runbook_doc', """
+    CREATE TABLE runbook_doc (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id    INTEGER NOT NULL,
+        title       VARCHAR(200) NOT NULL,
+        summary     VARCHAR(1000) DEFAULT '' NOT NULL,
+        status      VARCHAR(12) NOT NULL,
+        created_at  VARCHAR(40) NOT NULL,
+        updated_at  VARCHAR(40) NOT NULL,
+        version     INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('runbook_step', """
+    CREATE TABLE runbook_step (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        runbook_id  VARCHAR(36) NOT NULL,
+        seq         INTEGER NOT NULL,
+        body        VARCHAR(2000) NOT NULL,
+        expect      VARCHAR(500) DEFAULT '' NOT NULL
+    )"""),
     ('plan_item', """
     CREATE TABLE plan_item (
         id          VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -394,6 +431,8 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_person_source', 'CREATE INDEX idx_person_source ON person(source_id, external_id)'),
     ('idx_team_parent', 'CREATE INDEX idx_team_parent ON team(parent_id)'),
     ('idx_member_person', 'CREATE INDEX idx_member_person ON team_member(person_id)'),
+    ('idx_tracker_owner', 'CREATE INDEX idx_tracker_owner ON tracker_link(owner_id, link_kind, link_id)'),
+    ('idx_runbook_step', 'CREATE INDEX idx_runbook_step ON runbook_step(runbook_id, seq)'),
     ('idx_plan_owner', 'CREATE INDEX idx_plan_owner ON plan_item(owner_id, kind, starts_on)'),
     ('idx_plan_dep', 'CREATE INDEX idx_plan_dep ON plan_dependency(owner_id, before_id)'),
     ('idx_override_rotation', 'CREATE INDEX idx_override_rotation ON oncall_override(rotation_id, starts_at)'),

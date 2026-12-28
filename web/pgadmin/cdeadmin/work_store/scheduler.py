@@ -12,6 +12,8 @@
 A schedule runs one **job** for its owner every N minutes (15 minutes to 31 days), as that person and with their access. The jobs are the Project Manager's own chores that
 until now ran only when someone clicked:
 
+``tracker_refresh``    read the person's linked issues again (``TrackerLinks.refresh_all``); one that cannot be read keeps its snapshot and says why
+``version_reminders``  remind of databases whose engine version is unsupported or about to be (``SystemChecks.post_reminders``)
 ``asset_reminders``   put expired and due-soon assets into the person's attention feed and clear those no longer due (``AssetRegistry.post_reminders``)
 ``asset_checks``      check the connection of every linked asset, or one (``target`` = asset id), and keep the answer (``AssetStates.check``)
 ``people_sync``       read a people source (``target`` = source id), plan it and apply it (``People`` + the host's reader), so the directory follows an HR table
@@ -36,7 +38,7 @@ from pgadmin.cdeadmin.design_store.identifiers import uuid7
 
 from .store import WorkStore, WorkStoreError, WorkStoreNotFound
 
-JOBS = ('asset_reminders', 'asset_checks', 'people_sync')
+JOBS = ('asset_reminders', 'asset_checks', 'people_sync', 'version_reminders', 'tracker_refresh')
 MIN_MINUTES, MAX_MINUTES = 15, 31 * 24 * 60
 MAX_SCHEDULES = 100
 _TIME = '%Y-%m-%dT%H:%M:%SZ'

@@ -21,7 +21,7 @@ import {workErrorMessage} from './workClient';
 import {CommandBinder} from './pmCommands';
 
 const JOB_LABELS = {
-  asset_reminders: gettext('Remind of expiring assets'), asset_checks: gettext('Check database assets\' connections'), people_sync: gettext('Read a people source'),
+  asset_reminders: gettext('Remind of expiring assets'), asset_checks: gettext('Check database assets\' connections'), people_sync: gettext('Read a people source'), version_reminders: gettext('Remind of unsupported database versions'), tracker_refresh: gettext('Read linked issues again'),
 };
 
 export default function SchedulePanel({client}) {

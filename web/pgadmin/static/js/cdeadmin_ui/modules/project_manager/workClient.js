@@ -127,6 +127,62 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // System checks, runbook authoring and tracker links (system_checks.py, runbook_docs.py, trackers.py).
+  async versionCurrency() {
+    const response = await this.api.get(`${BASE}/systems/version-currency`);
+    return response?.data?.data || {items: [], counts: {}};
+  }
+
+  async runbookDocs() {
+    const response = await this.api.get(`${BASE}/runbook-docs`);
+    return response?.data?.data?.items || [];
+  }
+
+  async runbookDoc(id) {
+    const response = await this.api.get(`${BASE}/runbook-docs/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async addRunbookDoc(request) {
+    const response = await this.api.post(`${BASE}/runbook-docs`, request);
+    return response?.data?.data || null;
+  }
+
+  async saveRunbookDoc(id, request) {
+    const response = await this.api.put(`${BASE}/runbook-docs/${encodeURIComponent(id)}`, request);
+    return response?.data?.data || null;
+  }
+
+  async deleteRunbookDoc(id, version) {
+    const response = await this.api.delete(`${BASE}/runbook-docs/${encodeURIComponent(id)}`, {params: {version}});
+    return response?.data?.data || null;
+  }
+
+  async linkRunbookDoc(id, request) {
+    const response = await this.api.post(`${BASE}/runbook-docs/${encodeURIComponent(id)}/link`, request);
+    return response?.data?.data || null;
+  }
+
+  async trackerLinks(params = {}) {
+    const response = await this.api.get(`${BASE}/trackers`, {params});
+    return response?.data?.data || {items: [], providers: []};
+  }
+
+  async addTrackerLink(request) {
+    const response = await this.api.post(`${BASE}/trackers`, request);
+    return response?.data?.data || null;
+  }
+
+  async refreshTrackerLink(id) {
+    const response = await this.api.post(`${BASE}/trackers/${encodeURIComponent(id)}/refresh`);
+    return response?.data?.data || null;
+  }
+
+  async removeTrackerLink(id) {
+    const response = await this.api.delete(`${BASE}/trackers/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
   // Planning (planning.py, plan_ddn.py).
   async plan(params = {}) {
     const response = await this.api.get(`${BASE}/plan`, {params});
