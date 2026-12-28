@@ -686,6 +686,137 @@ def rename_statements(engine: str, kind: str, old: list, new: list) -> list:
     return out
 
 
+# -- column renames (DD-CMP-03, second half) -------------------------------------------------------------------------------------------------------------
+# Inside a table that exists in both places, a column the database has and the files lack, beside a column the files have and the database lacks, may be one column under two names. It is
+# PROPOSED, never assumed, and a confirmed pair becomes one RENAME COLUMN step. A proposal is an entry of the same list as an object rename, with ``kind`` ``column`` and ``from`` and
+# ``to`` of the form ``<table file path>#<column>``.
+
+_COLUMN_RENAME = {'postgresql': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}', 'sqlite': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}',
+                  'duckdb': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}', 'mysql': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}',
+                  'mariadb': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}', 'firebird': 'ALTER TABLE {table} ALTER COLUMN {old} TO {new}'}
+_COLUMN_NOTE = {'mysql': 'Needs MySQL 8.0 or later.', 'mariadb': 'Needs MariaDB 10.5.2 or later.', 'sqlite': 'Needs SQLite 3.25 or later (Robin supports 3.35 and later).'}
+_NOT_COLUMN = {'constraint', 'primary', 'unique', 'foreign', 'check', 'key', 'index', 'exclude', 'like', 'fulltext', 'spatial', 'period'}
+_TYPE_END = re.compile(r'\b(not|null|default|primary|references|check|collate|unique|generated|auto_increment|autoincrement|comment|constraint|identity|as|on)\b', re.I)
+
+
+def _body(text: str) -> str:
+    start = str(text).find('(')
+    if start < 0:
+        return ''
+    depth, quote = 0, None
+    for i in range(start, len(text)):
+        c = text[i]
+        if quote:
+            if c == quote:
+                quote = None
+        elif c in '\'"`':
+            quote = c
+        elif c == '(':
+            depth += 1
+        elif c == ')':
+            depth -= 1
+            if depth == 0:
+                return text[start + 1:i]
+    return ''
+
+
+def _split(body: str) -> list:
+    out, depth, quote, cur = [], 0, None, []
+    for c in body:
+        if quote:
+            cur.append(c)
+            if c == quote:
+                quote = None
+        elif c in '\'"`':
+            quote = c
+            cur.append(c)
+        elif c == '(':
+            depth += 1
+            cur.append(c)
+        elif c == ')':
+            depth -= 1
+            cur.append(c)
+        elif c == ',' and depth == 0:
+            out.append(''.join(cur))
+            cur = []
+        else:
+            cur.append(c)
+    out.append(''.join(cur))
+    return [x.strip() for x in out if x.strip()]
+
+
+def table_columns(text: str) -> list:
+    """The columns a CREATE TABLE defines: ``[{'name', 'type', 'rest'}]`` (``rest`` is the definition after the name, loosely normalised), or ``[]`` where the text is not one."""
+    body = _body(re.sub(r'--[^\n]*', '', str(text)))
+    cols = []
+    for item in _split(body):
+        m = re.match(r'^(?:"((?:[^"]|"")+)"|`((?:[^`]|``)+)`|(\w+))\s*(.*)$', item, re.S)
+        if not m:
+            continue
+        name = (m.group(1) or m.group(2) or m.group(3))
+        if m.group(3) and name.lower() in _NOT_COLUMN:
+            continue
+        rest = m.group(4)
+        end = _TYPE_END.search(rest)
+        kind = _loose(rest[:end.start()] if end else rest)
+        cols.append({'name': name.replace('""', '"').replace('``', '`'), 'type': kind, 'rest': _loose(rest)})
+    return cols
+
+
+def _loose(text: str) -> str:
+    return _squash(str(text).replace('"', '').replace('`', ''))
+
+
+def column_proposals(engine: str, files: dict, live: dict, known: dict) -> list:
+    """Columns that look renamed inside tables both the files and the database have."""
+    sql = {p: t for p, t in files.items() if p.endswith('.sql')}
+    out = []
+    for path in sorted(p for p in sql if p in live):
+        kind = (known.get(path) or ('', ''))[0] or live[path].get('kind') or (path.split('/')[2] if len(path.split('/')) > 3 else '')
+        if kind != 'table' or _squash(sql[path]) == _squash(live[path]['content']):
+            continue
+        have, want = table_columns(live[path]['content']), table_columns(sql[path])
+        if not have or not want:
+            continue
+        gone = [(i, c) for i, c in enumerate(have) if c['name'] not in {w['name'] for w in want}]
+        new = [(i, c) for i, c in enumerate(want) if c['name'] not in {h['name'] for h in have}]
+        scored = []
+        for i, a in gone:
+            for j, b in new:
+                if a['type'] != b['type'] or not a['type']:
+                    continue
+                scored.append((1.0 if a['rest'] == b['rest'] else 0.85, -abs(i - j), a, b))
+        scored.sort(key=lambda x: (-x[0], -x[1], x[2]['name'], x[3]['name']))
+        used_a, used_b, picked = set(), set(), []
+        for score, _near, a, b in scored:
+            if a['name'] in used_a or b['name'] in used_b:
+                continue
+            used_a.add(a['name'])
+            used_b.add(b['name'])
+            picked.append((score, a, b))
+        for score, a, b in picked:
+            statement = _COLUMN_RENAME.get(engine)
+            ties = sum(1 for s, _n, x, y in scored if (x['name'] == a['name'] or y['name'] == b['name']) and s == score) > 1
+            out.append({'from': '%s#%s' % (path, a['name']), 'to': '%s#%s' % (path, b['name']), 'kind': 'column', 'from_name': '%s.%s' % (path.split('/')[-1][:-4], a['name']),
+                        'to_name': b['name'], 'similarity': score, 'identical': score == 1.0 and not ties,
+                        'basis': ('The column is defined the same apart from its name.' if score == 1.0 else 'The column has the same type; its other settings differ.') + (' Several columns fit; check each pair.' if ties else ''),
+                        'can_rename': bool(statement), 'statements': [column_statement(engine, live[path], a['name'], b['name'])] if statement else [],
+                        'note': (_COLUMN_NOTE.get(engine, '') if statement else 'Robin does not write a column rename for %s.' % engine)})
+    return out
+
+
+def column_statement(engine: str, item: dict, old: str, new: str) -> str:
+    return _COLUMN_RENAME[engine].format(table=_qualified(engine, _parts_of(item, item['name'])), old=_ident(engine, old), new=_ident(engine, new))
+
+
+def substitute_columns(text: str, pairs: list) -> str:
+    """The definition with each renamed column's name replaced, so it can be compared with the file once the renames are accounted for."""
+    out = str(text)
+    for old, new in pairs:
+        out = re.sub(r'(?P<q>["`]?)\b%s\b(?P=q)' % re.escape(old), lambda m, n=new: '%s%s%s' % (m.group('q'), n, m.group('q')), out, flags=re.I)
+    return out
+
+
 def rename_proposals(engine: str, files: dict, live: dict, known: dict) -> list:
     """Pairs of (an object the database has and the files do not) and (a file the database lacks) of one kind that look like one object under two names."""
     sql = {p: t for p, t in files.items() if p.endswith('.sql')}
@@ -714,7 +845,7 @@ def rename_proposals(engine: str, files: dict, live: dict, known: dict) -> list:
                     'basis': 'The definitions are the same apart from the name.' if score == 1.0 else 'The definitions are %d%% alike once the name is set aside.' % int(score * 100),
                     'can_rename': bool(statements), 'statements': statements,
                     'note': '' if statements else 'Robin does not write a rename of a %s for %s, so this stays a drop and a create.' % (kind, engine)})
-    return out
+    return out + column_proposals(engine, files, live, known)
 
 
 def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
@@ -730,8 +861,15 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
     sql = {p: t for p, t in files.items() if p.endswith('.sql')}
     steps = []
     proposals = rename_proposals(engine, files, live, known)
-    confirmed = {}
+    confirmed, columns = {}, {}
     for pair in renames or []:
+        if isinstance(pair, dict) and '#' in str(pair.get('from')):
+            a, b = str(pair.get('from')).rsplit('#', 1), str(pair.get('to')).rsplit('#', 1)
+            ok = next((p for p in proposals if p['from'] == pair['from'] and p['to'] == pair['to'] and p['kind'] == 'column'), None)
+            if len(a) != 2 or len(b) != 2 or a[0] != b[0] or ok is None or not ok['can_rename']:
+                raise SourceControlRefused('A confirmed column rename is not one Robin proposes for this plan. Preview the plan again.')
+            columns.setdefault(a[0], []).append((a[1], b[1], ok))
+            continue
         if not isinstance(pair, dict) or pair.get('from') not in live or pair.get('from') in sql or pair.get('to') not in sql or pair.get('to') in live:
             raise SourceControlRefused('A confirmed rename names an object that is not a drop and a create in this plan. Preview the plan again.')
         confirmed[pair['from']] = pair['to']
@@ -761,12 +899,24 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
         parts = path.split('/')
         kind, name = known.get(path) or (parts[2] if len(parts) > 3 else '', parts[-1][:-4])
         steps.append({'action': 'create', 'kind': kind, 'name': name, 'path': path, 'statement': sql[path].strip(), 'destructive': False, 'note': ''})
+    for table, pairs in sorted(columns.items()):
+        item = live[table]
+        for old, new, found in pairs:
+            steps.append({'action': 'rename', 'kind': 'column', 'name': '%s.%s to %s' % (table.split('/')[-1][:-4], old, new), 'path': '%s#rename:%s:%s' % (table, old, new), 'from_path': table,
+                          'statement': found['statements'][0] + ';', 'destructive': False, 'note': 'The column keeps its data. ' + found['note']})
     for path in sorted(p for p in sql if p in live and sql[p].strip() != live[p]['content'].strip()):
         if _squash(sql[path]) == _squash(live[path]['content']):
             continue                                               # formatting only: not a change
         item = live[path]
+        if path in columns:
+            moved = substitute_columns(item['content'], [(o, n) for o, n, _f in columns[path]])
+            if _loose(moved) == _loose(sql[path]):
+                continue                                           # the renames are the whole difference
         note = 'Robin does not write ALTER statements for a changed definition. Decide how to change %s %s; the difference between the database (-) and the files (+):' % (item['kind'], item['name'])
         difference = object_diff(live[path]['content'], sql[path], path)
+        if path in columns:
+            note = 'After the column renames the definition still differs from the file. Robin does not write ALTER statements for that; the difference between the database with the renames (-) and the files (+):'
+            difference = object_diff(substitute_columns(item['content'], [(o, n) for o, n, _f in columns[path]]), sql[path], path)
         steps.append({'action': 'review', 'kind': item['kind'], 'name': item['name'], 'path': path, 'destructive': False, 'note': note,
                       'statement': '\n'.join('-- ' + line for line in [note, *difference.splitlines()[:200]])})
     for path in sorted(p for p in live if p not in sql and p not in done_from):
@@ -782,7 +932,7 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
     steps.sort(key=lambda s: (order[s['action']], _rank(s['kind']) if s['action'] != 'drop' else -_rank(s['kind']), s['name']))
     count = lambda a: sum(1 for s in steps if s['action'] == a)  # noqa: E731
     return {'steps': steps, 'creates': count('create'), 'drops': count('drop'), 'review': count('review'), 'renames': count('rename'), 'destructive': sum(1 for s in steps if s['destructive']),
-            'not_written': len(built['skipped']), 'proposals': [p for p in proposals if p['from'] not in confirmed]}
+            'not_written': len(built['skipped']), 'proposals': [p for p in proposals if p['from'] not in confirmed and not any(p['from'] == '%s#%s' % (t, o) for t, ps in columns.items() for o, _n, _f in ps)]}
 
 
 def script(engine: str, name: str, made: dict) -> str:
