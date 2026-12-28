@@ -28,6 +28,8 @@ import DataDeveloperHome from './DataDeveloperHome';
 import {MaskedCopyClient} from './maskedCopyClient';
 import SourceControlPanel from './SourceControlPanel';
 import {SourceControlClient} from './sourceControlClient';
+import {MoveDataClient} from './moveDataClient';
+import MoveDataPanel from './MoveDataPanel';
 import {developerSelection, useDeveloperSelection} from './developerSelection';
 import {statusPage} from './statusPages';
 import {buildDataDeveloperMenus, buildDataDeveloperTiB} from './dataDeveloperTib';
@@ -41,10 +43,11 @@ function StatusSurface({id}) {
 }
 StatusSurface.propTypes = {id: PropTypes.string};
 
-export default function DataDeveloperSurface({client, sourceClient}) {
+export default function DataDeveloperSurface({client, sourceClient, moveClient}) {
   const selection = useDeveloperSelection();
   const copyClient = useMemo(() => client || new MaskedCopyClient(), [client]);
   const gitClient = useMemo(() => sourceClient || new SourceControlClient(), [sourceClient]);
+  const importClient = useMemo(() => moveClient || new MoveDataClient(), [moveClient]);
   const {entries} = useSQLConnections();
   const shell = useProjectShell();
   const shellRef = useRef(shell);
@@ -81,10 +84,11 @@ export default function DataDeveloperSurface({client, sourceClient}) {
         {selection.tab === 'testdata' ? <TestDataLauncher client={copyClient} connections={entries} /> : null}
         {selection.tab === 'copy' ? <MaskedCopyWorkspace client={copyClient} connections={entries} /> : null}
         {selection.tab === 'status' && selection.status === 'source' ? <SourceControlPanel client={gitClient} connections={entries} /> : null}
+        {selection.tab === 'status' && selection.status === 'move' ? <MoveDataPanel client={importClient} connections={entries} /> : null}
         {selection.tab === 'status' ? <StatusSurface id={selection.status} /> : null}
       </Box>
     </Box>
   );
 }
 
-DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object};
+DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object, moveClient: PropTypes.object};

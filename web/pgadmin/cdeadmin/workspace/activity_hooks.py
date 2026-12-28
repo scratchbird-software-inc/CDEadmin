@@ -267,6 +267,17 @@ def deploy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> N
         return
 
 
+def import_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
+    """A file import ended (``job.import``). Unknown stays unknown. Which table, file and rows are not kept."""
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or outcome not in ('ok', 'failed', 'unknown'):
+            return
+        _journal().job_run(user_id, 'import', 'import', outcome, duration_ms=duration_ms,
+                           summary='An import %s' % {'ok': 'finished', 'failed': 'failed', 'unknown': 'ended with an unknown outcome'}[outcome])
+    except Exception:  # noqa: BLE001
+        return
+
+
 def masked_copy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
     """A masked copy ended (``job.masked_copy``). Which tables, which database and the rules are not kept."""
     try:

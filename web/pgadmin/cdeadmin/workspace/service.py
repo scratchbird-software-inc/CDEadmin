@@ -5943,6 +5943,8 @@ def init_app(
     init_masked_copy_routes(app)
     from pgadmin.cdeadmin.data_developer.source_routes import init_app as init_source_control_routes
     init_source_control_routes(app)
+    from pgadmin.cdeadmin.data_developer.move_routes import init_app as init_move_data_routes
+    init_move_data_routes(app)
     from pgadmin.cdeadmin.report_templates.routes import init_app as init_report_template_routes
     init_report_template_routes(app)
     from pgadmin.cdeadmin.ai_governance.routes import (
