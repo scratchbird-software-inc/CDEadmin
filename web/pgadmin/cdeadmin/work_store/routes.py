@@ -79,9 +79,29 @@ def _runbooks(app):
     return _kept(app, 'runbooks', lambda store, access: Runbooks(store, access=access))
 
 
+def _rotations(app):
+    from .rotations import Rotations
+    return _kept(app, 'rotations', lambda store, access: Rotations(store, access=access))
+
+
+def _escalations(app):
+    from .rotations import Escalations
+
+    def make(store, access):
+        def note(user_id, incident_id, text):
+            _incidents(app).add_note(user_id, incident_id, text)
+        return Escalations(store, _rotations(app), access=access, note=note, manual=lambda uid, at: _on_call(app).now(uid, at))
+    return _kept(app, 'escalations', make)
+
+
 def _on_call(app):
     from .support import OnCall
-    return _kept(app, 'on_call', lambda store, access: OnCall(store, access=access))
+
+    def make(store, access):
+        found = OnCall(store, access=access)
+        found.rotations = _rotations(app)
+        return found
+    return _kept(app, 'on_call', make)
 
 
 def _handover(app):
@@ -815,6 +835,97 @@ def init_app(app) -> None:
     @pga_login_required
     def unlink_runbook(link_id):
         return guarded(lambda: _runbooks(app).unlink(user_id(), link_id))
+
+    # -- rotations, overrides, swaps, tiers and escalation (rotations.py) -------------------------------------------
+    @api.route(base + '/rotations', methods=['GET'])
+    @pga_login_required
+    def list_rotations():
+        return guarded(lambda: {'items': _rotations(app).list(user_id()), 'tiers': _rotations(app).tiers_at(user_id(), None, (lambda n: {'person': n['person'], 'until': n['until']} if n['person'] else None)(_on_call(app).now(user_id())))})
+
+    @api.route(base + '/rotations', methods=['POST'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def add_rotation():
+        d = body()
+        return guarded(lambda: _rotations(app).add(user_id(), d.get('name'), d.get('people'), tier=d.get('tier', 1), shift_hours=d.get('shift_hours', 168), anchor_at=d.get('anchor_at')))
+
+    @api.route(base + '/rotations/<rotation_id>', methods=['PUT'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def update_rotation(rotation_id):
+        d = body()
+        return guarded(lambda: _rotations(app).update(user_id(), rotation_id, version=d.get('version'), people=d.get('people'), enabled=d.get('enabled'), shift_hours=d.get('shift_hours'),
+                                                    tier=d.get('tier'), name=d.get('name')))
+
+    @api.route(base + '/rotations/<rotation_id>', methods=['DELETE'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def remove_rotation(rotation_id):
+        return guarded(lambda: _rotations(app).remove(user_id(), rotation_id))
+
+    @api.route(base + '/rotations/<rotation_id>/timeline', methods=['GET'])
+    @pga_login_required
+    def rotation_timeline(rotation_id):
+        return guarded(lambda: {'items': _rotations(app).timeline(user_id(), rotation_id, request.args.get('from'), request.args.get('to')),
+                                'overrides': _rotations(app).overrides(user_id(), rotation_id, request.args.get('from'))})
+
+    @api.route(base + '/rotations/<rotation_id>/overrides', methods=['POST'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def add_override(rotation_id):
+        d = body()
+        return guarded(lambda: _rotations(app).override(user_id(), rotation_id, d.get('person'), d.get('starts_at'), d.get('ends_at'), d.get('reason', '')))
+
+    @api.route(base + '/rotations/<rotation_id>/swap', methods=['POST'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def swap_shifts(rotation_id):
+        d = body()
+        return guarded(lambda: {'items': _rotations(app).swap(user_id(), rotation_id, d.get('at_a'), d.get('at_b'), d.get('reason', ''))})
+
+    @api.route(base + '/overrides/<override_id>', methods=['DELETE'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def remove_override(override_id):
+        return guarded(lambda: _rotations(app).remove_override(user_id(), override_id))
+
+    @api.route(base + '/escalation/policies', methods=['GET'])
+    @pga_login_required
+    def list_policies():
+        return guarded(lambda: {'items': _escalations(app).policies(user_id())})
+
+    @api.route(base + '/escalation/policies', methods=['POST'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def add_policy():
+        d = body()
+        return guarded(lambda: _escalations(app).add_policy(user_id(), d.get('name'), d.get('steps'), default=bool(d.get('default'))))
+
+    @api.route(base + '/escalation/policies/<policy_id>', methods=['DELETE'])
+    @pga_login_required
+    @gate('pm.oncall.edit')
+    def remove_policy(policy_id):
+        return guarded(lambda: _escalations(app).remove_policy(user_id(), policy_id))
+
+    @api.route(base + '/incidents/<incident_id>/escalation', methods=['GET'])
+    @pga_login_required
+    def incident_escalation(incident_id):
+        def work():
+            incident = _incidents(app).get(user_id(), incident_id)
+            return {'due': _escalations(app).due(user_id(), incident['started_at'], policy_id=request.args.get('policy')) if incident['state'] != 'resolved' else [],
+                    'history': _escalations(app).history(incident_id)}
+        return guarded(work)
+
+    @api.route(base + '/incidents/<incident_id>/escalate', methods=['POST'])
+    @pga_login_required
+    def escalate_incident(incident_id):
+        def work():
+            incident = _incidents(app).get(user_id(), incident_id)
+            if incident['state'] == 'resolved':
+                raise WorkStoreError('A resolved incident is not escalated.')
+            fresh = _escalations(app).escalate(user_id(), incident_id, incident['started_at'], policy_id=(body().get('policy') or None))
+            return {'escalated': fresh, 'history': _escalations(app).history(incident_id)}
+        return guarded(work)
 
     # -- on call (PM-SCH-02) and the handover log (PM-SUP-02) ---------------------------------------------------
     @api.route(base + '/on-call', methods=['GET'])

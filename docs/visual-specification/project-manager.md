@@ -11,6 +11,7 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
+| [Rotations and escalation](#project-manager-rotations-and-escalation) | Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet. | 1 | 6 | 0 | 0 / 0 |
 | [Schedules](#project-manager-schedules) | A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026. | 1 | 5 | 0 | 0 / 0 |
 | [Database state](#project-manager-database-state) | A Connection block in the asset details: the linked connection, its live state, Check now, Unlink and Link to a connection. Built 28 December 2026; Start several and a Stop are not on the icon bar yet. | 1 | 4 | 0 | 0 / 0 |
 | [Sharing](#project-manager-sharing) | A Shared with block under an incident (and later under other records): who it is shared with and at what level, a form to share with a team, a user or everyone, and Stop on each share. Built 28 December 2026; there is no icon-bar control for it yet. | 1 | 2 | 0 | 0 / 0 |
@@ -276,6 +277,23 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 ### Dialogs opened from here
 
 * **Rows not imported** (Simple input; planned). Fields: Row; Reason; Fix. Buttons: Export report, Close.
+
+## <a id="project-manager-rotations-and-escalation"></a>Rotations and escalation
+
+Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet.
+
+Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-rotations-and-escalation.html` of the visual specification.
+
+### Tabbed icon bar
+
+**Support**
+
+* Rotations: Add rotation `PM-D22`, Add override `PM-D22`, Swap `PM-D22`, Remove
+* Escalation: Add policy `PM-D22`, Record escalation `PM-D22`
+
+### Dialogs opened from here
+
+No planned dialog recorded for this area.
 
 ## <a id="project-manager-schedules"></a>Schedules
 
@@ -603,6 +621,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 | `PM-D6` | Sharing / Incidents / Share |
 | `PM-D12` | Incident / Report / My journal |
 | `PM-D17` | People and teams / People / Add person; People and teams / People / Add team; People and teams / People / Add source |
+| `PM-D22` | Rotations and escalation / Support / Add rotation; Rotations and escalation / Support / Add override; Rotations and escalation / Support / Swap; Rotations and escalation / Support / Add policy; Rotations and escalation / Support / Record escalation |
 | `PM-INC-01` | Incident / Incident / Start incident |
 | `PM-INC-02` | Incident / Timeline / Filter sources |
 | `PM-LINK` | Work items / Work / Link ticket; Work items / Trackers / Connect tracker |

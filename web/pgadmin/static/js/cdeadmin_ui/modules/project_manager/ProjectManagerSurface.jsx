@@ -29,6 +29,7 @@ import IncidentsPanel from './IncidentsPanel';
 import SupportPanel from './SupportPanel';
 import PeoplePanel from './PeoplePanel';
 import SchedulePanel from './SchedulePanel';
+import RotationsPanel from './RotationsPanel';
 import {WorkClient} from './workClient';
 import {useWorkSelection, workSelection} from './workSelection';
 
@@ -77,7 +78,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
       ) : null}
       {tab === 'import' ? <AssetImport client={work} type={type} onChanged={changed} /> : null}
       {tab === 'incidents' ? <IncidentsPanel client={work} onChanged={changed} onOpenRunbook={openRunbook} /> : null}
-      {tab === 'support' ? <SupportPanel client={work} onChanged={changed} onOpenRunbook={openRunbook} /> : null}
+      {tab === 'support' ? <><SupportPanel client={work} onChanged={changed} onOpenRunbook={openRunbook} /><RotationsPanel client={work} /></> : null}
       {tab === 'schedule' ? <SchedulePanel client={work} /> : null}
       {tab === 'people' ? <PeoplePanel client={work} onChanged={changed} /> : null}
       {tab === 'home' ? <ProjectManagerHome client={work} refreshKey={selection.changes} /> : null}

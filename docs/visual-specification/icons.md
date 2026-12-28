@@ -276,7 +276,7 @@ These control names reuse an icon that another action already has. They are list
 | Structure → tib.lint_structure | `Data & Engine Manager / Inspector and search` |
 | Suggest → tib.ai_draft | `Data Developer / Test data,Design & Planning / Cube designer` |
 | SVG → tib.export_data | `Design & Planning / Mind map` |
-| Swap → tib.cmp_swap | `Project Manager / Plan` |
+| Swap → tib.cmp_swap | `Project Manager / Plan,Project Manager / Rotations and escalation` |
 | Swap sides → tib.cmp_swap | `Data Developer / Compare` |
 | Switch → tib.target_switch | `Data Developer / Source control` |
 | Tab → tib.tab_data | `Analytics / Dashboard designer` |

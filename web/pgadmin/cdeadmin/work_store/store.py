@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 
 class WorkStoreError(Exception):
@@ -254,6 +254,51 @@ TABLES: tuple[tuple[str, str], ...] = (
         added_at  VARCHAR(40) NOT NULL,
         PRIMARY KEY (team_id, person_id)
     )"""),
+    ('oncall_rotation', """
+    CREATE TABLE oncall_rotation (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id    INTEGER NOT NULL,
+        name        VARCHAR(80) NOT NULL,
+        tier        SMALLINT DEFAULT 1 NOT NULL,
+        people_json BLOB SUB_TYPE TEXT NOT NULL,
+        shift_hours INTEGER DEFAULT 168 NOT NULL,
+        anchor_at   VARCHAR(40) NOT NULL,
+        enabled     SMALLINT DEFAULT 1 NOT NULL,
+        created_at  VARCHAR(40) NOT NULL,
+        version     INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('oncall_override', """
+    CREATE TABLE oncall_override (
+        id          VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id    INTEGER NOT NULL,
+        rotation_id VARCHAR(36) NOT NULL,
+        person      VARCHAR(80) NOT NULL,
+        starts_at   VARCHAR(40) NOT NULL,
+        ends_at     VARCHAR(40) NOT NULL,
+        kind        VARCHAR(10) DEFAULT 'override' NOT NULL,
+        reason      VARCHAR(300) DEFAULT '' NOT NULL,
+        created_by  INTEGER NOT NULL,
+        created_at  VARCHAR(40) NOT NULL
+    )"""),
+    ('escalation_policy', """
+    CREATE TABLE escalation_policy (
+        id         VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id   INTEGER NOT NULL,
+        name       VARCHAR(80) NOT NULL,
+        steps_json BLOB SUB_TYPE TEXT NOT NULL,
+        is_default SMALLINT DEFAULT 0 NOT NULL,
+        created_at VARCHAR(40) NOT NULL,
+        version    INTEGER DEFAULT 1 NOT NULL
+    )"""),
+    ('escalation_event', """
+    CREATE TABLE escalation_event (
+        incident_id VARCHAR(36) NOT NULL,
+        tier        SMALLINT NOT NULL,
+        policy_id   VARCHAR(36) NOT NULL,
+        escalated_at VARCHAR(40) NOT NULL,
+        person      VARCHAR(80) DEFAULT '' NOT NULL,
+        PRIMARY KEY (incident_id, tier)
+    )"""),
     ('pm_schedule', """
     CREATE TABLE pm_schedule (
         id            VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -321,6 +366,7 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_person_source', 'CREATE INDEX idx_person_source ON person(source_id, external_id)'),
     ('idx_team_parent', 'CREATE INDEX idx_team_parent ON team(parent_id)'),
     ('idx_member_person', 'CREATE INDEX idx_member_person ON team_member(person_id)'),
+    ('idx_override_rotation', 'CREATE INDEX idx_override_rotation ON oncall_override(rotation_id, starts_at)'),
     ('idx_schedule_next', 'CREATE INDEX idx_schedule_next ON pm_schedule(enabled, next_run_at)'),
     ('idx_assetconn_connection', 'CREATE INDEX idx_assetconn_connection ON asset_connection(connection_id)'),
     ('idx_grant_resource', 'CREATE INDEX idx_grant_resource ON share_grant(kind, resource_id)'),

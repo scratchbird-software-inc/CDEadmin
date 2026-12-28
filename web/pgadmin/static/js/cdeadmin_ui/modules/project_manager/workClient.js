@@ -127,6 +127,67 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // On-call rotations, overrides, swaps, tiers and escalation (rotations.py).
+  async rotations() {
+    const response = await this.api.get(`${BASE}/rotations`);
+    return response?.data?.data || {items: [], tiers: []};
+  }
+
+  async addRotation(request) {
+    const response = await this.api.post(`${BASE}/rotations`, request);
+    return response?.data?.data || null;
+  }
+
+  async removeRotation(id) {
+    const response = await this.api.delete(`${BASE}/rotations/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async rotationTimeline(id, from, to) {
+    const response = await this.api.get(`${BASE}/rotations/${encodeURIComponent(id)}/timeline`, {params: {from, to}});
+    return response?.data?.data || {items: [], overrides: []};
+  }
+
+  async addOverride(rotationId, request) {
+    const response = await this.api.post(`${BASE}/rotations/${encodeURIComponent(rotationId)}/overrides`, request);
+    return response?.data?.data || null;
+  }
+
+  async removeOverride(id) {
+    const response = await this.api.delete(`${BASE}/overrides/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async swapShifts(rotationId, request) {
+    const response = await this.api.post(`${BASE}/rotations/${encodeURIComponent(rotationId)}/swap`, request);
+    return response?.data?.data?.items || [];
+  }
+
+  async escalationPolicies() {
+    const response = await this.api.get(`${BASE}/escalation/policies`);
+    return response?.data?.data?.items || [];
+  }
+
+  async addEscalationPolicy(request) {
+    const response = await this.api.post(`${BASE}/escalation/policies`, request);
+    return response?.data?.data || null;
+  }
+
+  async removeEscalationPolicy(id) {
+    const response = await this.api.delete(`${BASE}/escalation/policies/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async incidentEscalation(incidentId) {
+    const response = await this.api.get(`${BASE}/incidents/${encodeURIComponent(incidentId)}/escalation`);
+    return response?.data?.data || {due: [], history: []};
+  }
+
+  async escalateIncident(incidentId) {
+    const response = await this.api.post(`${BASE}/incidents/${encodeURIComponent(incidentId)}/escalate`, {});
+    return response?.data?.data || {escalated: [], history: []};
+  }
+
   // Schedules of the module's chores (scheduler.py).
   async schedules() {
     const response = await this.api.get(`${BASE}/schedules`);

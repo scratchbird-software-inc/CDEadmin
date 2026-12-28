@@ -134,6 +134,7 @@ class OnCall(_Scoped):
         self.store = store or WorkStore()
         self._clock = clock or _now
         self.access = access
+        self.rotations = None                       # rotations.Rotations, when the host has them: tiers and the rotation's person join the manual shifts
 
     def add_shift(self, user_id, person, starts_at, ends_at, note='', *, owner_id=None) -> dict[str, Any]:
         start, end = _time(starts_at, 'The start'), _time(ends_at, 'The end')
@@ -172,7 +173,17 @@ class OnCall(_Scoped):
         shifts = self.shifts(user_id, since=moment)
         current = next((s for s in shifts if s['starts_at'] <= moment < s['ends_at']), None)
         upcoming = next((s for s in shifts if s['starts_at'] > moment), None)
-        return {'person': current['person'] if current else None, 'until': current['ends_at'] if current else None, 'next': upcoming, 'as_of': moment}
+        answer = {'person': current['person'] if current else None, 'until': current['ends_at'] if current else None, 'next': upcoming, 'as_of': moment, 'tiers': []}
+        if self.rotations is not None:
+            try:
+                tiers = self.rotations.tiers_at(user_id, moment, {'person': answer['person'], 'until': answer['until']} if current else None)
+            except Exception:  # noqa: BLE001 - the manual rota still answers
+                tiers = []
+            answer['tiers'] = tiers
+            first = next((t for t in tiers if t['tier'] == 1), None)
+            if first and answer['person'] is None:
+                answer['person'], answer['until'] = first['person'], first['until']
+        return answer
 
 
 class Handover(_Scoped):

@@ -343,6 +343,17 @@ Built so Reporting has a real incident source. Code: `work_store/incidents.py` (
   * **Icon bar.** The Incidents and Support tabs have their own tabs on the icon bar (start, note, earlier activity, follow-up, draft report, shift, handover, link runbook, work item, refresh), enabled only while their command is registered, and a Project Manager menu *Incidents*; the Home offers *Write a handover*, *Link a runbook* and *New work item*.
 * **Cannot be built yet:** sharing an incident, the log or the rota with a team. PM-D6 keeps the record local until a master is registered, so nothing here pretends to share; there is no paging, no responder list and no assignment to another Robin user. Not tested: a real acknowledgement in the running application, a real Word or ODT copy of the draft report, and the Design & Planning side of *Open* (it opens the module; it does not select the document).
 
+## On-call rotations, overrides, swaps, tiers and escalation, 28 December 2026 (PM-D22, owner direction 2026-12-28)
+
+Code: `work_store/rotations.py` (tables `oncall_rotation`, `oncall_override`, `escalation_policy`, `escalation_event`; schema version 8), routes `/cdeadmin/work/rotations`, `/overrides`, `/escalation/...`, `/incidents/<id>/escalation` and `/escalate`; `RotationsPanel.jsx` (under Support) and `EscalationPanel.jsx` (under an open incident).
+
+* **Rotation.** A name, an ordered list of people, a **tier** (1 first line, to 5), a shift length in hours (default 168) and an anchor, the moment the first shift starts and so the handover time of day. Shift *k* goes to person *k* modulo the number of people; before the anchor nobody is on. **Times are UTC and a shift is a fixed number of hours: a rotation does not follow daylight saving time.**
+* **Override and swap.** An override puts a named person on for a period (the one made last wins on overlap; removing it restores the rotation). A **swap** exchanges two shifts as two overrides made together or not at all; a half swap cannot be removed, swap the same shifts again to undo it.
+* **Tiers.** *On now, by tier* shows who is on at each tier; a manual shift (the existing rota) counts as tier 1 and wins over a tier 1 rotation for its period. The rota answer (`/on-call`) now carries `tiers`, and its `person` is the tier 1 rotation person when no manual shift covers the moment, so the dashboard's *covered* is true when a rotation covers it.
+* **Escalation.** A policy is steps of *tier* and *minutes after the incident started*. For an unresolved incident the panel lists the tiers due and who is on at each now (or *nobody is on at this tier*, never a guess); *Record escalation* records each tier once and writes it on the incident's timeline. **Nothing is sent: Robin has no pager (PM-SCH-02);** the record says who to tell. Nothing triggers it by itself yet (a schedule job for it is not built), and acknowledgement does not stop it.
+* **Permissions.** Changing rotations, overrides, swaps and policies needs `pm.oncall.edit`; they are shared as the *rota* kind (*Permissions and sharing*).
+* **Not built:** a calendar view, following local time and daylight saving time, paging out, an escalation that runs on a schedule, and a rotation of people from the directory's teams (people are names typed in order; the directory's names are not yet offered).
+
 ## Scheduler, 28 December 2026 (PM-SCH-03, owner direction 2026-12-28)
 
 Code: `work_store/scheduler.py` (table `pm_schedule`, schema version 7), routes `/cdeadmin/work/schedules`, the **Schedules** tab (`SchedulePanel.jsx`).
