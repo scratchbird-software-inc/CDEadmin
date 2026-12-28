@@ -30,6 +30,8 @@ import SourceControlPanel from './SourceControlPanel';
 import {SourceControlClient} from './sourceControlClient';
 import {MoveDataClient} from './moveDataClient';
 import MoveDataPanel from './MoveDataPanel';
+import PipelinesPanel from './PipelinesPanel';
+import {PipelineClient} from './pipelineClient';
 import {developerSelection, useDeveloperSelection} from './developerSelection';
 import {statusPage} from './statusPages';
 import {buildDataDeveloperMenus, buildDataDeveloperTiB} from './dataDeveloperTib';
@@ -43,11 +45,12 @@ function StatusSurface({id}) {
 }
 StatusSurface.propTypes = {id: PropTypes.string};
 
-export default function DataDeveloperSurface({client, sourceClient, moveClient}) {
+export default function DataDeveloperSurface({client, sourceClient, moveClient, pipelineClient}) {
   const selection = useDeveloperSelection();
   const copyClient = useMemo(() => client || new MaskedCopyClient(), [client]);
   const gitClient = useMemo(() => sourceClient || new SourceControlClient(), [sourceClient]);
   const importClient = useMemo(() => moveClient || new MoveDataClient(), [moveClient]);
+  const etlClient = useMemo(() => pipelineClient || new PipelineClient(), [pipelineClient]);
   const {entries} = useSQLConnections();
   const shell = useProjectShell();
   const shellRef = useRef(shell);
@@ -85,10 +88,11 @@ export default function DataDeveloperSurface({client, sourceClient, moveClient})
         {selection.tab === 'copy' ? <MaskedCopyWorkspace client={copyClient} connections={entries} /> : null}
         {selection.tab === 'status' && selection.status === 'source' ? <SourceControlPanel client={gitClient} connections={entries} /> : null}
         {selection.tab === 'status' && selection.status === 'move' ? <MoveDataPanel client={importClient} connections={entries} /> : null}
+        {selection.tab === 'status' && selection.status === 'pipelines' ? <PipelinesPanel client={etlClient} moveClient={importClient} connections={entries} /> : null}
         {selection.tab === 'status' ? <StatusSurface id={selection.status} /> : null}
       </Box>
     </Box>
   );
 }
 
-DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object, moveClient: PropTypes.object};
+DataDeveloperSurface.propTypes = {client: PropTypes.object, sourceClient: PropTypes.object, moveClient: PropTypes.object, pipelineClient: PropTypes.object};

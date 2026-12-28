@@ -299,6 +299,17 @@ def transfer_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) ->
         return
 
 
+def pipeline_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
+    """A pipeline run ended (``job.pipeline``). Unknown stays unknown. Which pipeline, databases and rows are not kept."""
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or outcome not in ('ok', 'failed', 'unknown'):
+            return
+        _journal().job_run(user_id, 'pipeline', 'pipeline', outcome, duration_ms=duration_ms,
+                           summary='A pipeline run %s' % {'ok': 'finished', 'failed': 'failed', 'unknown': 'ended with an unknown outcome'}[outcome])
+    except Exception:  # noqa: BLE001
+        return
+
+
 def masked_copy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
     """A masked copy ended (``job.masked_copy``). Which tables, which database and the rules are not kept."""
     try:

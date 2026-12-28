@@ -232,9 +232,13 @@ def insert(endpoint, table: str, columns: list, rows: list) -> int:
     """Insert the rows with bound values in chunks, on the open transaction. Returns the count written."""
     sql = 'INSERT INTO %s (%s) VALUES (%s)' % (endpoint.table(table), ', '.join(endpoint.name(c) for c in columns), endpoint.placeholders(len(columns)))
     cursor = endpoint.cursor()
+    plain = type(endpoint.connection).__module__.startswith('sqlite3')                                   # sqlite3 binds no Decimal: its text is stored by the column's affinity
     try:
         for start in range(0, len(rows), CHUNK):
-            cursor.executemany(sql, rows[start:start + CHUNK])
+            chunk = rows[start:start + CHUNK]
+            if plain:
+                chunk = [[str(v) if isinstance(v, Decimal) else v for v in r] for r in chunk]
+            cursor.executemany(sql, chunk)
     finally:
         endpoint.release(cursor)
     return len(rows)

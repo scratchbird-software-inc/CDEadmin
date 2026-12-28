@@ -68,11 +68,11 @@ export const STATUS_PAGES = Object.freeze([
   },
   {
     id: 'pipelines', label: 'Pipelines', summary: 'Read, transform and write nodes on a canvas, run inside Robin on a schedule, with lineage and an unknown outcome kept as unknown.', member: 'etl',
-    waits: ['A pipeline runner with delegated credentials (the report scheduler pattern)', 'Engine adapters for the ETL framework'],
+    waits: ['A pipeline runner with delegated credentials (the report scheduler pattern)', 'Files as endpoints'],
     rows: [
-      ['DD-ETL', 'A pipeline designer with filter, project, map, join, lookup, aggregate, sort and union', 'partly', 'The designer, mapping editor, preview, schedule and run monitor screens exist in the framework and are tested; there is no runner and no adapter.'],
-      ['DD-D25', 'Run states queued, running, done, failed and unknown; unknown never retried', 'not_built', ''],
-      ['DD-ETL', 'Run while Robin is locked or minimised, with lineage and alerts', 'not_built', 'The report scheduler (report_scheduler/) is the pattern to reuse.'],
+      ['DD-ETL', 'A pipeline designer with filter, project, map, join, lookup, aggregate, sort and union', 'partly', 'The Pipelines page (27 December 2026) builds a pipeline from typed controls over a table of a connected database (all eight steps), saves it, previews it (read only, up to 1,000 rows of each table) and runs it into a table, in one transaction, on the six engines. Files are not yet endpoints, a step takes one condition or output at a time (a map or filter chain does the rest), and the canvas of the framework screens is not used.'],
+      ['DD-D25', 'Run states queued, running, done, failed and unknown; unknown never retried', 'partly', 'Runs are recorded as running, done, failed or unknown. A commit that is not confirmed, or a run whose process went away, is unknown; the same pipeline will not run again until a person has looked at the target and settled it. A run is started by a person and one runs at a time; nothing is queued. The maximum rows per run (100,000 from each table) is a starting figure, not a measured one.'],
+      ['DD-ETL', 'Run while Robin is locked or minimised, with lineage and alerts', 'partly', 'Each run records its sources and target (lineage) and is journalled by outcome. Running on a schedule with delegated credentials (the report scheduler is the pattern), and alerts for a failed or stalled pipeline, are not built: a run uses the credentials of the person who starts it.'],
     ],
   },
   {

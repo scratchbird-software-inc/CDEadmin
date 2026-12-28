@@ -5945,6 +5945,8 @@ def init_app(
     init_source_control_routes(app)
     from pgadmin.cdeadmin.data_developer.move_routes import init_app as init_move_data_routes
     init_move_data_routes(app)
+    from pgadmin.cdeadmin.data_developer.etl_routes import init_app as init_etl_routes
+    init_etl_routes(app)
     from pgadmin.cdeadmin.report_templates.routes import init_app as init_report_template_routes
     init_report_template_routes(app)
     from pgadmin.cdeadmin.ai_governance.routes import (
