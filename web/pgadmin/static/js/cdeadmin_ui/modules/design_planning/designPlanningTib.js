@@ -17,7 +17,7 @@ import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
 
 export const DESIGN_APPLICATION = 'design-planning';
 export const DESIGN_HANDLERS = Object.freeze([
-  'home', 'newModel', 'newCube', 'closeDesign', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer',
+  'home', 'dictionary', 'newModel', 'newCube', 'closeDesign', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer',
   'cut', 'copy', 'paste', 'pointer', 'marquee', 'align', 'layers', 'checkpoints',
 ]);
 const PLANNED = gettext('Planned, not available yet. Choose it in the Design Navigator to see what it waits on.');
@@ -40,7 +40,7 @@ export function buildDesignPlanningTiB({pfx, state: s, handlers: h}) {
   const newWhiteboard = reg('create.whiteboard', 'tib.new_whiteboard', gettext('New whiteboard'), () => {}, {enabled: false, hint: PLANNED});
   const newMindMap = reg('create.mindmap', 'tib.new_mind_map', gettext('New mind map'), () => {}, {enabled: false, hint: PLANNED});
   const newDocument = reg('document.new', 'tib.new_document', gettext('New document'), () => {}, {enabled: false, hint: PLANNED});
-  const dictionary = reg('document.dictionary', 'tib.data_dictionary', gettext('Data dictionary'), () => {}, {enabled: false, hint: PLANNED});
+  const dictionary = reg('document.dictionary', 'tib.data_dictionary', gettext('Data dictionary'), () => h.dictionary(), {hint: gettext('Tables and columns of a model with their descriptions, owners and sensitivity')});
   const publish = reg('document.publish', 'tib.publish_report', gettext('Publish through Reporting'), () => {}, {enabled: false, hint: PLANNED});
   const customise = reg('customise.page', 'tib.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), {hint: gettext('Read the design store again')});

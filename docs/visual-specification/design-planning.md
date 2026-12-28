@@ -14,6 +14,7 @@ Text form of the visual specification for **Design & Planning** (navigator: Desi
 | [Whiteboard](#design-planning-whiteboard) | Free-form drafting before everything is known. | 4 | 25 | 13 | 0 / 0 |
 | [Mind map](#design-planning-mind-map) | Branches that link to work, assets, tables and tickets. | 4 | 33 | 19 | 1 / 0 |
 | [Document](#design-planning-document) | Documents, the data dictionary and published pages. | 4 | 35 | 15 | 1 / 0 |
+| [Data dictionary](#design-planning-data-dictionary) | Every table and column of a model with what it means, who owns it and how sensitive it is. | 4 | 22 | 1 | 0 / 0 |
 | [Screen mesh designer](#design-planning-screen-mesh-designer) | Wireframes of forms and screens, linked to data and to each other. | 5 | 43 | 43 | 2 / 0 |
 | [Cube designer](#design-planning-cube-designer) | Dimensions, measures and aggregations. | 4 | 21 | 17 | 1 / 1 |
 
@@ -460,6 +461,42 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 * **Publish** (Wizard; planned). Fields: Documents; Format; Destination; Preview. Buttons: Cancel, Publish. Reuses section: Export.
 
+## <a id="design-planning-data-dictionary"></a>Data dictionary
+
+Every table and column of a model with what it means, who owns it and how sensitive it is.
+
+Window: icon bar above; Design Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-design-planning-data-dictionary.html` of the visual specification.
+
+### Tabbed icon bar
+
+**Dictionary**
+
+* Model: Choose model `DP-DOC-01`, Refresh, Save the descriptions `DP-DOC-02`
+* Show: Find, Not described, Without an owner, With a sensitivity label
+
+**Describe**
+
+* Describe: Description `DP-DOC-02`, Owner `DP-D5`, Sensitivity `DP-D5`
+* History (shared section *Versions and history*): Description history `DP-DOC-06`
+* Shared: Shared domain `DP-D15`, Suggest columns `DP-D15`
+
+**Database**
+
+* Compare (shared section *Compare*): Choose database, Compare `DP-DOC-01`, Differences `DP-DOC-01`
+* Comments: Plan the comments `DP-DOC-02`, Send to review `DP-DOC-02`, Read database comments `DP-DOC-02`
+
+**Publish**
+
+* Publish: Publish `DP-DOC-05`, Search `DP-DOC-07`, Export **[NEW]**
+
+### Proposed additions awaiting an owner decision (1)
+
+* Export (Publish / Publish)
+
+### Dialogs opened from here
+
+No planned dialog recorded for this area.
+
 ## <a id="design-planning-screen-mesh-designer"></a>Screen mesh designer
 
 Wireframes of forms and screens, linked to data and to each other.
@@ -617,14 +654,15 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 
 | Requirement | Control (work area / tab / control) |
 | --- | --- |
-| `DP-D5` | Model designer / Attributes / Description; Model designer / Attributes / Owner; Document / Dictionary / Owners |
+| `DP-D5` | Model designer / Attributes / Description; Model designer / Attributes / Owner; Document / Dictionary / Owners; Data dictionary / Describe / Owner; Data dictionary / Describe / Sensitivity |
 | `DP-D6` | Model designer / Layout / Crow foot; Diagram / Diagram / Notation |
-| `DP-DOC-01` | Model designer / Generate / Data dictionary; Document / Link / Dictionary; Document / Dictionary / Data dictionary |
-| `DP-DOC-02` | Document / Dictionary / Import descriptions |
+| `DP-D15` | Data dictionary / Describe / Shared domain; Data dictionary / Describe / Suggest columns |
+| `DP-DOC-01` | Model designer / Generate / Data dictionary; Document / Link / Dictionary; Document / Dictionary / Data dictionary; Data dictionary / Dictionary / Choose model; Data dictionary / Database / Compare; Data dictionary / Database / Differences |
+| `DP-DOC-02` | Document / Dictionary / Import descriptions; Data dictionary / Dictionary / Save the descriptions; Data dictionary / Describe / Description; Data dictionary / Database / Plan the comments; Data dictionary / Database / Send to review; Data dictionary / Database / Read database comments |
 | `DP-DOC-03` | Document / Link / Element note |
-| `DP-DOC-05` | Document / Publish / Publish |
-| `DP-DOC-06` | Document / Dictionary / Description history |
-| `DP-DOC-07` | Document / Publish / Search |
+| `DP-DOC-05` | Document / Publish / Publish; Data dictionary / Publish / Publish |
+| `DP-DOC-06` | Document / Dictionary / Description history; Data dictionary / Describe / Description history |
+| `DP-DOC-07` | Document / Publish / Search; Data dictionary / Publish / Search |
 | `DP-DOC-P1` | Document / Format / Link |
 | `DP-ERD-01` | Model designer / Model / Level |
 | `DP-ERD-02` | Model designer / Files / Import; Model designer / Files / Import DDL |

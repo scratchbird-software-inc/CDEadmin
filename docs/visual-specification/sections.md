@@ -33,7 +33,7 @@ Put two versions, files or databases side by side and carry chosen differences.
 
 **Variants.** Sides: Live to live, Live to files, Files to files, Versions. Engine: Six engines.
 
-**Used in** (11): Project Manager / Plan / Show; Project Manager / Incident report / Review; Project Manager / Systems checks / Access review; Reporting / Report editor / Report; Health Reporter / Configure / Exchange; Data Developer / Compare / Compare; Design & Planning / Model designer / Generate; Design & Planning / Compare and change plan / Compare; Data & Engine Manager / Object editor / Design; Data & Engine Manager / SQL editor / Results; Analytics / Display editor / Chart types.
+**Used in** (12): Project Manager / Plan / Show; Project Manager / Incident report / Review; Project Manager / Systems checks / Access review; Reporting / Report editor / Report; Health Reporter / Configure / Exchange; Data Developer / Compare / Compare; Design & Planning / Model designer / Generate; Design & Planning / Compare and change plan / Compare; Design & Planning / Data dictionary / Database; Data & Engine Manager / Object editor / Design; Data & Engine Manager / SQL editor / Results; Analytics / Display editor / Chart types.
 
 ## Share
 
@@ -73,7 +73,7 @@ Show earlier saved states, compare them and restore one.
 
 **Variants.** Subject: Design, Report, Query, Record.
 
-**Used in** (7): Project Manager / Assets / Dates and history; Health Reporter / Status / Detail; Design & Planning / Model designer / Versions; Design & Planning / Document / Dictionary; Design & Planning / Cube designer / Versions; Data & Engine Manager / Backup and restore / Backup; Analytics / Dashboard designer / Design.
+**Used in** (8): Project Manager / Assets / Dates and history; Health Reporter / Status / Detail; Design & Planning / Model designer / Versions; Design & Planning / Document / Dictionary; Design & Planning / Data dictionary / Describe; Design & Planning / Cube designer / Versions; Data & Engine Manager / Backup and restore / Backup; Analytics / Dashboard designer / Design.
 
 ## Attach
 

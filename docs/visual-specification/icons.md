@@ -87,7 +87,7 @@ These control names reuse an icon that another action already has. They are list
 | Device → tib.erd_deployment_node | `Design & Planning / Landscape` |
 | Diagram → tib.new_landscape | `Project Manager / Runbook,Design & Planning / Document,Data & Engine Manager / Object editor` |
 | Dictionary → tib.data_dictionary | `Design & Planning / Document,Analytics / Job workspace` |
-| Differences → tib.checkpoint_diff | `Data Developer / Deploy` |
+| Differences → tib.checkpoint_diff | `Data Developer / Deploy,Design & Planning / Data dictionary` |
 | Dimension → tib.dimension_usage | `Design & Planning / Cube designer` |
 | Discard → tib.discard_changes | `Data Developer / Source control` |
 | Disconnect → tib.conn_disconnect | `Data & Engine Manager / Connections` |
@@ -122,7 +122,7 @@ These control names reuse an icon that another action already has. They are list
 | File → tib.attach_file | `Data Developer / Pipelines` |
 | Filter → tib.row_filter | `Project Manager / Assets,Reporting / Template designer,Data Developer / Pipelines,Data & Engine Manager / SQL editor` |
 | Filter kinds → tib.filter_builder | `Data Developer / Compare` |
-| Find → tib.quick_find | `Reporting / Report editor,Data & Engine Manager / SQL editor` |
+| Find → tib.quick_find | `Reporting / Report editor,Design & Planning / Data dictionary,Data & Engine Manager / SQL editor` |
 | Fit → tib.auto_fit | `Project Manager / Plan,Health Reporter / Status map` |
 | Fix items → tib.edit_item | `Health Reporter / Import and export` |
 | Folder → tib.save_to_folder | `Reporting / Send,Data & Engine Manager / Connections,Data & Engine Manager / Backup and restore` |
@@ -204,7 +204,7 @@ These control names reuse an icon that another action already has. They are list
 | Progress → tib.gov_in_progress | `Project Manager / Work items,Design & Planning / Mind map` |
 | Project settings → tib.git_settings | `Analytics / Job workspace` |
 | Promote → tib.gov_accept_version | `Data Developer / Deploy,Data Developer / Streaming,Design & Planning / Whiteboard` |
-| Publish → tib.publish_report | `Reporting / Library,Design & Planning / Document,Analytics / Job workspace` |
+| Publish → tib.publish_report | `Reporting / Library,Design & Planning / Document,Design & Planning / Data dictionary,Analytics / Job workspace` |
 | Pull → tib.git_sync | `Data Developer / Source control,Data Developer / Migrations` |
 | Push → tib.git_sync | `Data Developer / Source control,Data Developer / Migrations` |
 | Query → tib.tab_query | `Project Manager / Systems checks,Reporting / Template designer` |

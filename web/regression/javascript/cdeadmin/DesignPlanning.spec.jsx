@@ -52,7 +52,7 @@ describe('DesignNavigator', () => {
   it('lists everything the module designs in the mockup order, marks the planned ones and opens a model or a cube', () => {
     render(<Navigator client={client()} />);
     const names = screen.getAllByRole('treeitem').map((n) => n.textContent.replace(/[▾▸○]/g, '').replace(/\s+/g, ' ').trim());
-    expect(names.slice(0, 9)).toEqual(['Home', 'Models', 'Diagrams', 'LandscapesPLANNED', 'WhiteboardsPLANNED', 'Mind mapsPLANNED', 'DocumentsPLANNED', 'Cubes', 'Data dictionaryPLANNED']);
+    expect(names.slice(0, 9)).toEqual(['Home', 'Models', 'Diagrams', 'LandscapesPLANNED', 'WhiteboardsPLANNED', 'Mind mapsPLANNED', 'DocumentsPLANNED', 'Cubes', 'Data dictionary']);
     fireEvent.click(screen.getByRole('button', {name: 'Open Frappe Books'}));
     expect(designSelection.get()).toMatchObject({tab: 'item', open: {kind: 'erd', projectId: 'p1', designId: 'd1', name: 'Frappe Books'}});
     fireEvent.click(screen.getByRole('button', {name: 'Open Sales cube'}));
@@ -75,7 +75,7 @@ describe('DesignPlanningSurface', () => {
     expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Home');
     fireEvent.click(await screen.findByRole('button', {name: 'Frappe Books awaits acceptance'}));
     expect(await screen.findByTestId('erd-surface')).toHaveTextContent('ERD p1/d1');
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Model: Frappe Books']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Data dictionary', 'Model: Frappe Books']);
     fireEvent.click(screen.getByRole('button', {name: 'Close the open design'}));
     expect(await screen.findByLabelText('1 Models')).toBeInTheDocument();
     expect(screen.queryByTestId('erd-surface')).toBeNull();

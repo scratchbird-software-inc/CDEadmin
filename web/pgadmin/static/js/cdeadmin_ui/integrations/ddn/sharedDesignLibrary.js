@@ -1273,6 +1273,16 @@ export class DesignStoreClient {
     );
   }
 
+  // The data dictionary of a model (DP-DOC): action read, save, history, compare, plan or submit_review.
+  erdDictionary(projectId, designId, payload = {}) {
+    return callApi(() =>
+      this.api.post(
+        `${ROOT}/${segment(projectId)}/designs/${segment(designId)}/erd/dictionary`,
+        payload
+      )
+    );
+  }
+
   deployErdPlan(projectId, designId, payload = {}) {
     return callApi(() =>
       this.api.post(

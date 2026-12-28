@@ -60,10 +60,10 @@ export const PLANNED_SURFACES = Object.freeze([
     id: 'dictionary', label: 'Data dictionary', summary: 'Tables, columns, types, keys, descriptions, owners and sensitivity labels, from a model and from the live catalogue, side by side.',
     waits: [],
     rows: [
-      ['DP-DOC-01', 'A data dictionary generated from a model and from the live catalogue, with the differences shown', 'not_built', 'Models and the live catalogue import exist; no dictionary view. Needs little from DDN.'],
-      ['DP-DOC-02', 'Descriptions and owners held in the model; read database comments; write them back through a reviewed plan', 'not_built', 'Comments exist on PostgreSQL, MySQL, MariaDB and Firebird; SQLite has none (stated limit).'],
+      ['DP-DOC-01', 'A data dictionary generated from a model and from the live catalogue, with the differences shown', 'partly', 'Built 28 December 2026: the dictionary of a chosen model with types, keys and references, and the differences in tables, columns, types and nullability with a connected database; the database\'s own comments are not read yet.'],
+      ['DP-DOC-02', 'Descriptions and owners held in the model; read database comments; write them back through a reviewed plan', 'partly', 'Built: descriptions, owners and sensitivity held in the model; a plan of native comments for PostgreSQL, Firebird, DuckDB and MySQL or MariaDB tables, sent to review (MySQL and MariaDB columns and SQLite are refused with the reason). Reading the database\'s existing comments is not built.'],
       ['DP-DOC-03', 'Element notes on diagram elements, stored in DDNN', 'not_built', 'Waits on DDNN support.'],
-      ['DP-DOC-06', 'A change history of a description (who, when)', 'not_built', 'Through design versions, which exist.'],
+      ['DP-DOC-06', 'A change history of a description (who, when)', 'built', 'Read from the design\'s own saved versions: who, when, before and after.'],
       ['DP-D15', 'Describe once: a shared domain element, with suggestions and never an automatic join', 'not_built', ''],
     ],
   },

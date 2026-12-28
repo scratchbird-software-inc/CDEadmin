@@ -1946,6 +1946,48 @@ def _register_routes(app, project_asset_service) -> None:
         )
 
     @api.route(
+        '/cdeadmin/api/projects/<project_id>/designs/<design_id>/erd/dictionary',
+        methods=['POST'],
+    )
+    @pga_login_required
+    def erd_dictionary_route(project_id: str, design_id: str):
+        """The data dictionary of a model (DP-DOC-01, 02, 06): read it, set descriptions, owners and sensitivity, see the differences with a catalogue snapshot
+        and a plan of native comments, and queue that plan for review. Nothing is written to a database here."""
+        uid, role_ids = principal()
+        body = request.get_json(silent=True) or {}
+        action = str(body.get('action') or 'read')
+        needed = 'editor' if action in ('save', 'submit_review') else 'viewer'
+        _check_project_access(
+            project_asset_service, uid, role_ids, project_id, needed
+        )
+        from . import data_dictionary as dd
+
+        def _work(store: DesignStore, proc: StoreDDNProcess):
+            version = int(body['version']) if body.get('version') else None
+            if action == 'read':
+                return dd.read_dictionary(store, design_id=design_id, version=version)
+            if action == 'save':
+                return dd.save_entries(store, proc, design_id=design_id, actor_id=uid, entries=body.get('entries'),
+                                       expected_head_version=int(body['expected_head_version']) if body.get('expected_head_version') else None,
+                                       note=str(body['note']) if body.get('note') else None)
+            if action == 'history':
+                return dd.history(store, design_id=design_id, element_id=str(body.get('element_id') or ''))
+            read = dd.read_dictionary(store, design_id=design_id, version=version)
+            if action == 'compare':
+                return {**dd.compare(read['rows'], body.get('catalog_tables')), 'version': read['version']}
+            if action in ('plan', 'submit_review'):
+                plan = dd.comment_plan(read['rows'], str(body.get('target_engine') or ''), body.get('catalog_tables'), only_ids=body.get('element_ids'))
+                if action == 'plan':
+                    return {**plan, 'version': read['version']}
+                design = store.get_design(design_id, version=version)
+                return dd.submit_comment_plan(plan, design_id=design_id, design_key=design['key'], version=read['version'], actor_id=uid,
+                                              endpoint_id=str(body.get('endpoint_id') or 'env-dev'), app=current_app, approvers=body.get('approvers'),
+                                              idempotency_key=body.get('idempotency_key'))
+            raise dd.DictionaryError('Unsupported dictionary action: %s.' % action)
+
+        return invoke(_work)
+
+    @api.route(
         '/cdeadmin/api/projects/<project_id>/designs/<design_id>/erd/deploy',
         methods=['POST'],
     )
