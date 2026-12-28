@@ -28,7 +28,7 @@ from pgadmin.cdeadmin.design_store.firebird_connection import (
     Connection, open_database, table_names,
 )
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 class WorkStoreError(Exception):
@@ -254,6 +254,22 @@ TABLES: tuple[tuple[str, str], ...] = (
         added_at  VARCHAR(40) NOT NULL,
         PRIMARY KEY (team_id, person_id)
     )"""),
+    ('pm_schedule', """
+    CREATE TABLE pm_schedule (
+        id            VARCHAR(36) NOT NULL PRIMARY KEY,
+        owner_id      INTEGER NOT NULL,
+        job           VARCHAR(30) NOT NULL,
+        target        VARCHAR(200) DEFAULT '' NOT NULL,
+        every_minutes INTEGER NOT NULL,
+        enabled       SMALLINT DEFAULT 1 NOT NULL,
+        next_run_at   VARCHAR(40) NOT NULL,
+        last_run_at   VARCHAR(40) DEFAULT '' NOT NULL,
+        last_ok       SMALLINT DEFAULT 1 NOT NULL,
+        last_result   VARCHAR(500) DEFAULT '' NOT NULL,
+        late          SMALLINT DEFAULT 0 NOT NULL,
+        created_at    VARCHAR(40) NOT NULL,
+        version       INTEGER DEFAULT 1 NOT NULL
+    )"""),
     ('asset_connection', """
     CREATE TABLE asset_connection (
         asset_id        VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -305,6 +321,7 @@ INDEXES: tuple[tuple[str, str], ...] = (
     ('idx_person_source', 'CREATE INDEX idx_person_source ON person(source_id, external_id)'),
     ('idx_team_parent', 'CREATE INDEX idx_team_parent ON team(parent_id)'),
     ('idx_member_person', 'CREATE INDEX idx_member_person ON team_member(person_id)'),
+    ('idx_schedule_next', 'CREATE INDEX idx_schedule_next ON pm_schedule(enabled, next_run_at)'),
     ('idx_assetconn_connection', 'CREATE INDEX idx_assetconn_connection ON asset_connection(connection_id)'),
     ('idx_grant_resource', 'CREATE INDEX idx_grant_resource ON share_grant(kind, resource_id)'),
     ('idx_grant_principal', 'CREATE INDEX idx_grant_principal ON share_grant(principal_kind, principal_id)'),

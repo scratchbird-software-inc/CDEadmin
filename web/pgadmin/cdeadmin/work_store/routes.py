@@ -89,6 +89,61 @@ def _handover(app):
     return _kept(app, 'handover', lambda store, access: Handover(store, access=access))
 
 
+def read_people_source(app, user_id, source) -> list:
+    """The rows of a database people source, read through the person's own connection (``pm_people_read``). ``app._cdeadmin_people_reader`` replaces the reading, as the tests do."""
+    from .store import WorkStoreError, WorkStoreNotFound
+    if source['kind'] != 'database':
+        raise WorkStoreError('Only a database source is read here; send the rows of a file source to its plan.')
+    columns = sorted({c for c in source['mapping'].values() if c})
+    reader = getattr(app, '_cdeadmin_people_reader', None)
+    if reader is None:
+        def reader(uid, server_id, obj, cols):
+            from pgadmin.cdeadmin.workspace.service import service_for_app
+            from pgadmin.model import Server
+            server = Server.query.filter_by(id=int(server_id), user_id=uid).first()
+            if server is None:
+                raise WorkStoreNotFound('That connection was not found among yours.')
+            return service_for_app(app).bi_action(server, 'pm_people_read', {'object': obj, 'columns': cols})['rows']
+    try:
+        return reader(user_id, source['connection_ref'], source['object_name'], columns)
+    except (WorkStoreError, KeyError):
+        raise
+    except Exception as error:  # noqa: BLE001 - the connection's own words, never a stack
+        raise WorkStoreError('The source could not be read: %s' % str(error)[:300]) from None
+
+
+def _schedules(app):
+    """The scheduler with the Project Manager's chores. The loop is started by the host (``CDEADMIN_WORK_SCHEDULER``), never by building this."""
+    found = getattr(app, '_cdeadmin_schedules', None)
+    if found is not None:
+        return found
+    from .scheduler import Schedules
+
+    def asset_reminders(uid, _target):
+        from pgadmin.cdeadmin.user_dashboard.routes import _feed
+        with app.app_context():
+            done = _registry(app).post_reminders(_feed(app), uid)
+        return '%d posted, %d cleared' % (done['posted'], done['cleared'])
+
+    def asset_checks(uid, target):
+        states = _asset_states(app)
+        ids = [target] if target else [s['asset_id'] for s in states.states(uid)]
+        with app.app_context():
+            answers = states.start_many(uid, ids) if ids else []
+        up = sum(1 for a in answers if a.get('state') == 'connected')
+        return '%d of %d up' % (up, len(answers))
+
+    def people_sync(uid, target):
+        people = _people(app)
+        with app.app_context():
+            rows = read_people_source(app, uid, people.source(target))
+        plan = people.plan(target, rows)
+        done = people.apply(target, plan)
+        return '%d added, %d updated, %d made inactive, %d skipped' % (done['added'], done['updated'], done['deactivated'], done['skipped'])
+    found = app._cdeadmin_schedules = Schedules(_incidents(app).store, {'asset_reminders': asset_reminders, 'asset_checks': asset_checks, 'people_sync': people_sync})
+    return found
+
+
 def _asset_states(app):
     """Database assets and their connections' live state. The connections are the Data Manager's, with the opener its AI broker provides where one is installed."""
     def tools():
@@ -129,6 +184,8 @@ def init_app(app) -> None:
         return
     api = Blueprint('cdeadmin_work_assets', __name__)
     base = '/cdeadmin/work'
+    if app.config.get('CDEADMIN_WORK_SCHEDULER'):                     # off unless the host asks: a loop that runs people's chores is started on purpose
+        _schedules(app).start()
 
     # What may carry attachments (docs/ATTACHMENTS.md, section 3): an asset, and the person's own incidents and work items. An owner id that is not the signed-in
     # person's own reads as absent, so one person cannot attach to or read another's record (PM-D6).
@@ -644,6 +701,34 @@ def init_app(app) -> None:
     def access_revoke(grant_id):
         return guarded(lambda: _access(app).revoke(user_id(), grant_id))
 
+    # -- the scheduler (scheduler.py) --------------------------------------------------------------------------------
+    @api.route(base + '/schedules', methods=['GET'])
+    @pga_login_required
+    def list_schedules():
+        return guarded(lambda: {'items': _schedules(app).list(user_id()), 'jobs': list(__import__('pgadmin.cdeadmin.work_store.scheduler', fromlist=['JOBS']).JOBS)})
+
+    @api.route(base + '/schedules', methods=['POST'])
+    @pga_login_required
+    def add_schedule():
+        data = body()
+        return guarded(lambda: _schedules(app).add(user_id(), data.get('job'), data.get('every_minutes'), target=data.get('target', '')))
+
+    @api.route(base + '/schedules/<schedule_id>', methods=['PUT'])
+    @pga_login_required
+    def update_schedule(schedule_id):
+        data = body()
+        return guarded(lambda: _schedules(app).update(user_id(), schedule_id, every_minutes=data.get('every_minutes'), enabled=data.get('enabled')))
+
+    @api.route(base + '/schedules/<schedule_id>', methods=['DELETE'])
+    @pga_login_required
+    def remove_schedule(schedule_id):
+        return guarded(lambda: _schedules(app).remove(user_id(), schedule_id))
+
+    @api.route(base + '/schedules/<schedule_id>/run', methods=['POST'])
+    @pga_login_required
+    def run_schedule(schedule_id):
+        return guarded(lambda: _schedules(app).run_now(user_id(), schedule_id))
+
     # -- database assets and their state (asset_state.py) -------------------------------------------------------------
     @api.route(base + '/asset-state', methods=['GET'])
     @pga_login_required
@@ -709,26 +794,7 @@ def init_app(app) -> None:
 
         def work():
             people = _people(app)
-            source = people.source(source_id)
-            if source['kind'] != 'database':
-                raise WorkStoreError('Only a database source is read here; send the rows of a file source to its plan.')
-            columns = sorted({c for c in source['mapping'].values() if c})
-            reader = getattr(app, '_cdeadmin_people_reader', None)
-            if reader is None:
-                def reader(uid, server_id, obj, cols):
-                    from flask import current_app
-                    from pgadmin.cdeadmin.workspace.service import service_for_app
-                    from pgadmin.model import Server
-                    server = Server.query.filter_by(id=int(server_id), user_id=uid).first()
-                    if server is None:
-                        raise WorkStoreNotFound('That connection was not found among yours.')
-                    return service_for_app(current_app).bi_action(server, 'pm_people_read', {'object': obj, 'columns': cols})['rows']
-            try:
-                rows = reader(user_id(), source['connection_ref'], source['object_name'], columns)
-            except (WorkStoreError, KeyError):
-                raise
-            except Exception as error:  # noqa: BLE001 - the connection's own words, never a stack
-                raise WorkStoreError('The source could not be read: %s' % str(error)[:300]) from None
+            rows = read_people_source(app, user_id(), people.source(source_id))
             plan = people.plan(source_id, rows, full_sync=d.get('full_sync'))
             return {'plan': plan, 'applied': people.apply(source_id, plan) if d.get('apply') else None}
         return guarded(work)

@@ -15,7 +15,7 @@ The visual specification is a set of linked pages for non-technical reviewers: f
 
 | File | Contents |
 | --- | --- |
-| [project-manager.md](project-manager.md) | Project Manager: 12 work areas, 365 controls, 115 proposed additions; requirement ids with a control: 29 of 29 |
+| [project-manager.md](project-manager.md) | Project Manager: 13 work areas, 370 controls, 115 proposed additions; requirement ids with a control: 29 of 29 |
 | [reporting.md](reporting.md) | Reporting: 5 work areas, 263 controls, 163 proposed additions; requirement ids with a control: 13 of 13 |
 | [health-reporter.md](health-reporter.md) | Health Reporter: 8 work areas, 220 controls, 75 proposed additions; requirement ids with a control: 55 of 71 |
 | [data-developer.md](data-developer.md) | Data Developer: 9 work areas, 237 controls, 88 proposed additions; requirement ids with a control: 30 of 31 |
@@ -27,7 +27,7 @@ The visual specification is a set of linked pages for non-technical reviewers: f
 | [dialogs.md](dialogs.md) | 124 planned dialogs and 160 existing dialogs and panels |
 | [icons.md](icons.md) | How icons are supplied and which control names share an icon by suggestion |
 
-Totals: 67 work areas, 2080 controls, 911 proposed additions.
+Totals: 68 work areas, 2085 controls, 911 proposed additions.
 
 ## How to keep the two forms in step
 

@@ -127,6 +127,32 @@ export class WorkClient {
     return response?.data?.data || null;
   }
 
+  // Schedules of the module's chores (scheduler.py).
+  async schedules() {
+    const response = await this.api.get(`${BASE}/schedules`);
+    return response?.data?.data || {items: [], jobs: []};
+  }
+
+  async addSchedule(request) {
+    const response = await this.api.post(`${BASE}/schedules`, request);
+    return response?.data?.data || null;
+  }
+
+  async updateSchedule(id, request) {
+    const response = await this.api.put(`${BASE}/schedules/${encodeURIComponent(id)}`, request);
+    return response?.data?.data || null;
+  }
+
+  async removeSchedule(id) {
+    const response = await this.api.delete(`${BASE}/schedules/${encodeURIComponent(id)}`);
+    return response?.data?.data || null;
+  }
+
+  async runSchedule(id) {
+    const response = await this.api.post(`${BASE}/schedules/${encodeURIComponent(id)}/run`);
+    return response?.data?.data || null;
+  }
+
   // Database assets and their connection's state (asset_state.py).
   async assetState(assetId) {
     const response = await this.api.get(`${BASE}/assets/${encodeURIComponent(assetId)}/state`);

@@ -11,6 +11,7 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
+| [Schedules](#project-manager-schedules) | A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026. | 1 | 5 | 0 | 0 / 0 |
 | [Database state](#project-manager-database-state) | A Connection block in the asset details: the linked connection, its live state, Check now, Unlink and Link to a connection. Built 28 December 2026; Start several and a Stop are not on the icon bar yet. | 1 | 4 | 0 | 0 / 0 |
 | [Sharing](#project-manager-sharing) | A Shared with block under an incident (and later under other records): who it is shared with and at what level, a form to share with a team, a user or everyone, and Stop on each share. Built 28 December 2026; there is no icon-bar control for it yet. | 1 | 2 | 0 | 0 / 0 |
 | [People and teams](#project-manager-people-and-teams) | The directory of people, teams and groups and the management tree. Built 28 December 2026 as a People tab: Add person, Add team, Add source and Refresh are on the icon bar; sources are planned before they are applied. | 2 | 12 | 0 | 0 / 0 |
@@ -275,6 +276,23 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 ### Dialogs opened from here
 
 * **Rows not imported** (Simple input; planned). Fields: Row; Reason; Fix. Buttons: Export report, Close.
+
+## <a id="project-manager-schedules"></a>Schedules
+
+A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026.
+
+Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-schedules.html` of the visual specification.
+
+### Tabbed icon bar
+
+**Schedules**
+
+* Schedules: Add schedule `PM-SCH-03`, Run now, Switch off, Remove
+* List: Refresh
+
+### Dialogs opened from here
+
+No planned dialog recorded for this area.
 
 ## <a id="project-manager-database-state"></a>Database state
 
@@ -591,6 +609,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 | `PM-REP` | Incident / Report / Report draft; Incident report / Draft / Regenerate |
 | `PM-SCH-01` | Plan / Create / Window; Plan / Show / Calendar |
 | `PM-SCH-02` | Plan / Create / Rotation |
+| `PM-SCH-03` | Schedules / Schedules / Add schedule |
 | `PM-SUP-01` | Incident / Incident / Link runbook; Runbook / Runbook / New runbook |
 | `PM-SUP-02` | Plan / Create / Handover log; Handover log / Log / Add entry |
 | `PM-SUP-03` | Incident report / Draft / Choose cause; Handover log / Analyse / Recurring causes |
