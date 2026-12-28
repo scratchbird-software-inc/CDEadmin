@@ -44,6 +44,13 @@ export default function SourceControlPanel({client, connections = []}) {
   const [pulled, setPulled] = useState(null);
   const [migName, setMigName] = useState('');
   const [made, setMade] = useState(null);
+  const [left, setLeft] = useState('');
+  const [right, setRight] = useState('working');
+  const [between, setBetween] = useState(null);
+  const [betweenDiff, setBetweenDiff] = useState(null);
+  const [pairs, setPairs] = useState([]);
+  const [betweenPlan, setBetweenPlan] = useState(null);
+  const [betweenName, setBetweenName] = useState('');
   const [renames, setRenames] = useState([]);
   const [candidates, setCandidates] = useState([]);
   const [typed, setTyped] = useState('');
@@ -68,7 +75,7 @@ export default function SourceControlPanel({client, connections = []}) {
     Promise.all([client.status(repo), client.history(repo)]).then(([s, h]) => { if (live) { setState(s); setHistory(h.items); } }).catch((e) => { if (live) setProblem(why(e)); });
     return () => { live = false; };
   }, [client, repo, tick]);
-  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setRenames([]); setCandidates([]); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
+  useEffect(() => { setDiff(null); setExported(null); setFound(null); setPulled(null); setNotice(null); setRemoteUrl(''); setMade(null); setBetween(null); setBetweenPlan(null); setBetweenDiff(null); setPairs([]); setRenames([]); setCandidates([]); setReceipt(null); setRecord(null); setRanMigration(null); setMigTicked([]); setTicked([]); setTyped(''); }, [repo]);
   if (!repos) return <Box sx={{padding: 2}}>{problem ? <div role="alert">{problem}</div> : gettext('Reading…')}</Box>;
   const run = async (work) => { setProblem(null); try { await work(); reload(); } catch (e) { setProblem(why(e)); } };
   const chosen = usable.find((c) => String(c.id) === connection);
@@ -250,6 +257,42 @@ export default function SourceControlPanel({client, connections = []}) {
             </section>) : null}
           <section aria-label={gettext('History')}>
             <h4 style={{margin: '4px 0'}}>{gettext('History')}</h4>
+            <div aria-label={gettext('Compare two states')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
+              <h4 style={{margin: '4px 0'}}>{gettext('Compare two states of the files')}</h4>
+              <p style={{margin: 0}}>{gettext('Compare the structure files as they are in two places: the working copy, a branch, a tag or a commit. Nothing is read from a database. The plan says what it would take to turn the first state into the second, with renames only as you confirm them.')}</p>
+              <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+                {[[gettext('From state'), left, setLeft], [gettext('To state'), right, setRight]].map(([label, value, set]) => (
+                  <Select key={label} label={label} value={value} onChange={(v) => { set(v); setBetween(null); setBetweenPlan(null); setPairs([]); }}
+                    options={[{value: '', label: gettext('Choose a state')}, {value: 'working', label: gettext('Working copy')}, ...(state.branches || []).map((b) => ({value: b, label: `${gettext('Branch')} ${b}`})), ...(state.tags || []).map((t) => ({value: t, label: `${gettext('Tag')} ${t}`})), ...history.map((h) => ({value: h.commit, label: `${h.commit.slice(0, 8)} ${h.subject}`}))]} />))}
+                <Button disabled={!left || !right} onClick={() => run(async () => { setBetweenPlan(null); setPairs([]); setBetween(await client.compareFiles(repo, left, right)); })}>{gettext('Compare the two states')}</Button>
+              </Box>
+              {between ? (
+                <div role="status">
+                  <div>{`${between.added_total} ${gettext('added')}, ${between.removed_total} ${gettext('removed')}, ${between.changed_total} ${gettext('changed')}, ${between.same} ${gettext('unchanged')}.`}</div>
+                  <ul>
+                    {between.added.map((a) => <li key={a.path}>{`${gettext('Added')}: ${a.path}`}</li>)}
+                    {between.removed.map((r) => <li key={r.path}>{`${gettext('Removed')}: ${r.path}`}</li>)}
+                    {between.changed.map((c) => (
+                      <li key={c.path}>{`${gettext('Changed')}: ${c.path}${c.formatting_only ? ` (${gettext('formatting only')})` : ''} `}
+                        <Button aria-label={`${gettext('Show the difference of')} ${c.path}`} onClick={() => run(async () => setBetweenDiff((await client.compareFiles(repo, left, right, c.path)).difference))}>{gettext('Show the difference')}</Button></li>))}
+                  </ul>
+                  {betweenDiff ? <pre aria-label={gettext('Difference')} style={{maxHeight: 240, overflow: 'auto'}}>{betweenDiff}</pre> : null}
+                  {between.proposals.map((p) => {
+                    const on = pairs.some((x) => x.from === p.from);
+                    return (
+                      <Checkbox key={p.from} label={`${gettext('Treat as renamed')}: ${p.kind} ${p.from_name} → ${p.to_name}. ${p.basis}${p.can_rename ? '' : ` ${p.note}`}`} checked={on} disabled={!p.can_rename}
+                        onChange={(v) => setPairs(v ? [...pairs, {from: p.from, to: p.to}] : pairs.filter((x) => x.from !== p.from))} />);
+                  })}
+                  <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+                    <Button onClick={() => run(async () => setBetweenPlan(await client.planFiles(repo, {left, right, renames: pairs, name: betweenName.trim() || 'preview'})))}>{gettext('Preview the plan between them')}</Button>
+                    {write ? <TextField label={gettext('Name of the migration')} value={betweenName} onChange={(e) => setBetweenName(e.target.value)} /> : null}
+                    {write ? <Button intent="primary" disabled={!betweenName.trim()} onClick={() => run(async () => setBetweenPlan(await client.planFiles(repo, {left, right, renames: pairs, name: betweenName.trim(), write: true, commit: true})))}>{gettext('Write and commit the plan as a migration')}</Button> : null}
+                  </Box>
+                </div>) : null}
+              {betweenPlan ? (
+                <div aria-label={gettext('Plan between the states')} role="status">{betweenPlan.path ? `${gettext('Written')}: ${betweenPlan.path}. ` : ''}{`${betweenPlan.renames} ${gettext('to rename')}, ${betweenPlan.creates} ${gettext('to create')}, ${betweenPlan.review} ${gettext('to review')}, ${betweenPlan.drops} ${gettext('to drop')} (${betweenPlan.destructive} ${gettext('destructive')}).`}
+                  {betweenPlan.steps.length === 0 ? <div>{gettext('The two states have the same structure.')}</div> : betweenPlan.script ? <pre aria-label={gettext('Plan script')} style={{maxHeight: 300, overflow: 'auto'}}>{betweenPlan.script}</pre> : null}</div>) : null}
+            </div>
             {history.length === 0 ? <div>{gettext('No commit yet.')}</div> : (
               <ul style={{listStyle: 'none', paddingLeft: 0}}>{history.map((h) => (
                 <li key={h.commit}>{h.commit.slice(0, 8)} {h.subject} <em>{h.author}, {h.at}</em>{h.refs ? ` (${h.refs})` : ''}{' '}

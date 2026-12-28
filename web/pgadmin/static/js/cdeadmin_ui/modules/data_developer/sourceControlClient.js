@@ -51,6 +51,10 @@ export class SourceControlClient {
 
   migration(repository, side, name, write, commit, renames) { return this._post('migration', {repository, side, name, write: write || undefined, commit: commit || undefined, renames: renames && renames.length ? renames : undefined}); }
 
+  compareFiles(repository, left, right, path) { return this._post('compare_files', {repository, left, right, path: path || undefined}); }
+
+  planFiles(repository, body) { return this._post('plan_files', {repository, ...body}); }
+
   deploy(repository, body) { return this._post('deploy', {repository, ...body}); }
 
   deploys(repository, id) { return this._post('deploys', {repository, id}); }

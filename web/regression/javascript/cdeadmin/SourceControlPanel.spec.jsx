@@ -252,3 +252,27 @@ describe('SourceControlPanel mapping review', () => {
     expect(await screen.findByLabelText(/stays a drop and a create/)).toBeDisabled();
   });
 });
+
+describe('SourceControlPanel compare two states', () => {
+  const between = {engine: 'sqlite', same: 1, changed: [{path: 'structure/_/table/pets.sql', formatting_only: false}], changed_total: 1, added: [{path: 'structure/_/table/people.sql'}], added_total: 1,
+    removed: [{path: 'structure/_/table/users.sql'}], removed_total: 1, different: true,
+    proposals: [{from: 'structure/_/table/users.sql', to: 'structure/_/table/people.sql', kind: 'table', from_name: 'users', to_name: 'people', can_rename: true, basis: 'The definitions are the same apart from the name.', note: ''}]};
+  it('compares two chosen states, shows one object\'s difference and plans with a confirmed rename, writing it as a migration', async () => {
+    const c = fake({compareFiles: jest.fn().mockImplementation((r, l, rr, path) => Promise.resolve(path ? {...between, difference: '-a\n+b'} : between)),
+      planFiles: jest.fn().mockResolvedValue({renames: 1, creates: 0, review: 0, drops: 0, destructive: 0, steps: [{action: 'rename'}], script: '-- Step 1: RENAME table users to people', path: 'migrations/0001_x.sql'})});
+    render(<Panel client={c} connections={connections} />);
+    await screen.findByText(/no uncommitted changes/);
+    choose('From state', 'Tag v1');
+    choose('To state', 'Working copy');
+    fireEvent.click(screen.getByRole('button', {name: 'Compare the two states'}));
+    expect(await screen.findByText('1 added, 1 removed, 1 changed, 1 unchanged.')).toBeInTheDocument();
+    expect(c.compareFiles).toHaveBeenCalledWith('shop', 'v1', 'working');
+    fireEvent.click(screen.getByRole('button', {name: 'Show the difference of structure/_/table/pets.sql'}));
+    expect(await screen.findByLabelText('Difference')).toHaveTextContent('+b');
+    fireEvent.click(screen.getByLabelText(/Treat as renamed: table users → people/));
+    fireEvent.change(screen.getByLabelText('Name of the migration'), {target: {value: 'v1 to now'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Write and commit the plan as a migration'}));
+    await waitFor(() => expect(c.planFiles).toHaveBeenCalledWith('shop', {left: 'v1', right: 'working', renames: [{from: 'structure/_/table/users.sql', to: 'structure/_/table/people.sql'}], name: 'v1 to now', write: true, commit: true}));
+    expect(await screen.findByText(/Written: migrations\/0001_x.sql. 1 to rename/)).toBeInTheDocument();
+  });
+});

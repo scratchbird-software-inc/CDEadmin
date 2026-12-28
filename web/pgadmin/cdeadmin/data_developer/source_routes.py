@@ -252,6 +252,40 @@ def init_app(app) -> None:
             return answer
         return serve(work)
 
+    @api.route(base + '/compare_files', methods=['POST'])
+    @pga_login_required
+    def compare_files():
+        """Two states of the structure files against each other (DD-CMP-01 files to files): ``left`` and ``right`` are the working copy ('working' or empty), a branch, a tag or a
+        commit. Reads only. ``path`` adds the difference of one object."""
+        def work(repo, data):
+            answer = sc.compare_states(repo, data.get('left'), data.get('right'))
+            if data.get('path'):
+                answer['difference'] = sc.state_object_diff(repo, data.get('left'), data.get('right'), str(data.get('path')))
+            return answer
+        return serve(work)
+
+    @api.route(base + '/plan_files', methods=['POST'])
+    @pga_login_required
+    def plan_files():
+        """The steps that turn the ``left`` structure into the ``right`` one (DD-CMP-04), as a script to read or, with ``write``, the next numbered migration file (DD-CMP-05).
+        Nothing is run against any database."""
+        def work(repo, data):
+            made = sc.plan_states(repo, data.get('left'), data.get('right'), data.get('renames') or [])
+            answer = dict(made)
+            name = str(data.get('name') or '')
+            if data.get('write') is True:
+                if not made['steps']:
+                    raise sc.SourceControlRefused('The two states have the same structure; there is nothing to migrate.')
+                if not holds(WRITE):
+                    raise sc.SourceControlRefused('You do not have the permission this needs (%s).' % WRITE)
+                answer['path'] = sc.write_migration(repo, name, sc.script(made['engine'], name, made))
+                if data.get('commit') is True:
+                    answer['commit'] = sc.commit(repo, 'Migration %s' % answer['path'].split('/')[-1], str(getattr(current_user, 'username', '') or ''), sc.MIGRATIONS)
+            else:
+                answer['script'] = sc.script(made['engine'], name or 'preview', made)
+            return answer
+        return serve(work)
+
     @api.route(base + '/deploy', methods=['POST'])
     @pga_login_required
     def deploy_route():

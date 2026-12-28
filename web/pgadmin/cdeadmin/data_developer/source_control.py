@@ -31,7 +31,7 @@ from pathlib import Path
 FOLDER = 'structure'
 MANIFEST = FOLDER + '/.robin/structure.json'
 MIGRATIONS = 'migrations'
-ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'diff', 'branch', 'switch', 'tag', 'cat-file', 'show', 'ls-files', 'merge'})
+ALLOWED = frozenset({'init', 'rev-parse', 'symbolic-ref', 'add', 'status', 'commit', 'log', 'diff', 'branch', 'switch', 'tag', 'cat-file', 'show', 'ls-files', 'ls-tree', 'merge'})
 _REF = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$')
 _COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
 _SAFE = re.compile(r'[A-Za-z0-9_ .-]')
@@ -276,7 +276,7 @@ def read_files(repo: Path, commit_id: str | None = None) -> dict:
     """The structure files of the repository: ``{path: text}`` as they are on disk, or as they were at ``commit_id``."""
     found = {}
     if commit_id:
-        listing = git(repo, 'ls-files', '-z', '--with-tree=%s' % _commit(commit_id), '--', FOLDER, check=False).stdout
+        listing = git(repo, 'ls-tree', '-r', '-z', '--name-only', _commit(commit_id), '--', FOLDER, check=False).stdout           # the commit's own tree, not the index
         for name in [n for n in listing.split('\x00') if n.endswith('.sql') or n == MANIFEST][:20000]:
             found[name] = file_at(repo, name, commit_id)
         return found
@@ -316,6 +316,83 @@ def object_diff(file_text: str, live_text: str, path: str) -> str:
     """A unified difference between a file and the live definition, for one object."""
     import difflib
     return ''.join(difflib.unified_diff(file_text.splitlines(True), live_text.splitlines(True), 'file: ' + path, 'database: ' + path, n=3))[:100000]
+
+
+# ---- files against files (DD-CMP-01 files to files, DD-CMP-04, 05) --------------------------------------------------------------------------------------
+# Two states of the repository's structure are compared: the working copy (the files as they are on disk, committed or not), or a branch, a tag or a commit. The first is
+# the "left" (what exists), the second the "right" (what is wanted); the plan says how to get from left to right with the same rules as a plan against a database.
+
+WORKING = 'working'
+
+
+def resolve_state(repo: Path, name) -> str | None:
+    """The commit a branch, tag or commit names, or None for the working copy. A name that is not a commit of this repository is refused."""
+    text = str(name or '').strip()
+    if not text or text == WORKING:
+        return None
+    done = git(repo, 'rev-parse', '--verify', '-q', ref(text, 'branch, tag or commit') + '^{commit}', check=False)
+    found = done.stdout.strip().lower()
+    if done.returncode != 0 or not _COMMIT.match(found):
+        raise SourceControlRefused('"%s" is not a branch, tag or commit of this repository.' % text[:80])
+    return found
+
+
+def as_built(files: dict) -> dict:
+    """The structure files in the shape ``layout`` gives a database, so one file set can stand in for the other side of a comparison."""
+    known = _kinds(files)
+    out = []
+    for path in sorted(p for p in files if p.endswith('.sql')):
+        parts_ = path.split('/')
+        kind, name = known.get(path) or (parts_[2] if len(parts_) > 3 else '', parts_[-1][:-4])
+        out.append({'path': path, 'content': files[path], 'kind': kind, 'name': name, 'parts': [p for p in name.split('.') if p], 'sha256': hashlib.sha256(files[path].encode('utf-8')).hexdigest()})
+    return {'files': out, 'skipped': []}
+
+
+def _state_engine(files: dict) -> str:
+    try:
+        return str(json.loads(files.get(MANIFEST) or '{}').get('engine') or '')
+    except (ValueError, TypeError):
+        return ''
+
+
+def states(repo: Path, left, right) -> tuple:
+    """``(left files, right files, engine, left commit, right commit)``; refuses an empty side and two engines."""
+    a, b = resolve_state(repo, left), resolve_state(repo, right)
+    fa, fb = read_files(repo, a), read_files(repo, b)
+    for files, label in ((fa, left), (fb, right)):
+        if not any(p.endswith('.sql') and p != MANIFEST for p in files):
+            raise SourceControlRefused('"%s" has no structure files.' % (str(label or WORKING)[:80]))
+    ea, eb = _state_engine(fa), _state_engine(fb)
+    if ea and eb and ea != eb:
+        raise SourceControlRefused('The two states are for different engines (%s and %s). Compare states of one engine.' % (ea, eb))
+    return fa, fb, ea or eb, a, b
+
+
+def compare_states(repo: Path, left, right, limit: int = 500) -> dict:
+    """The object-level difference from ``left`` to ``right``: what is added, removed and changed, with rename proposals for the removed and the added."""
+    fa, fb, engine, a, b = states(repo, left, right)
+    result = compare(fb, as_built(fa), limit)                       # "files" = the wanted state (right); "database" = the existing state (left)
+    known = _kinds(fb)
+    proposals = rename_proposals(engine, fb, {f['path']: f for f in as_built(fa)['files']}, known) if engine else []
+    return {'engine': engine, 'left': a, 'right': b, 'same': result['same'], 'changed': result['changed'], 'changed_total': result['changed_total'],
+            'added': [{'path': x['path']} for x in result['only_in_files']], 'added_total': result['only_in_files_total'],
+            'removed': result['only_in_database'], 'removed_total': result['only_in_database_total'], 'different': result['drifted'], 'proposals': proposals}
+
+
+def plan_states(repo: Path, left, right, renames=None) -> dict:
+    """The steps that would bring a database that has the ``left`` structure to the ``right`` structure (the plan of a database against files, with the left standing in for the database)."""
+    fa, fb, engine, a, b = states(repo, left, right)
+    if not engine:
+        raise SourceControlRefused('The engine of these structure files is not recorded. Write them again from a database.')
+    made = plan(engine, fb, as_built(fa), renames)
+    made['not_written'] = 0
+    return {**made, 'engine': engine, 'left': a, 'right': b}
+
+
+def state_object_diff(repo: Path, left, right, path: str) -> str:
+    fa, fb, _engine, _a, _b = states(repo, left, right)
+    path = _inside(path)
+    return object_diff(fa.get(path, ''), fb.get(path, ''), path).replace('file: ', 'left: ').replace('database: ', 'right: ')
 
 
 # ---- remote: push, pull and conflicts (DD-GIT-07, DD-D27) ----------------------------------------------------------------------
