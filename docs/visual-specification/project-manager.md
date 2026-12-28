@@ -1,6 +1,6 @@
 # Project Manager: work areas, icon bars and dialogs
 
-*Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
+*Documentation last reviewed: 28 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
 Text form of the visual specification for **Project Manager** (navigator: Work Navigator). The written requirements are in `docs/PROJECT_MANAGER.md` and stay the contract: a control tagged `PM-…` implements that requirement. A control marked **[NEW]** is a proposal added during the visual review because it is logically needed or current commercial products have it; it is **not** a requirement until the owner accepts it and it is written into the module specification. Derived from: docs/PROJECT_MANAGER.md sections 5 to 8; benchmarks: MS Project, Jira, Asana, Smartsheet, ServiceNow.
 
@@ -11,8 +11,6 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
-| [Systems checks](#project-manager-systems-checks) | Built 28 December 2026: a Systems tab with the version currency of database assets. Runbook authoring and linked issues are panels under Support with no icon-bar controls of their own. | 1 | 1 | 0 | 2 / 0 |
-| [Planning](#project-manager-planning) | Built 28 December 2026: a Plan tab with tasks, milestones, releases and windows, dependencies and four DDN views (Gantt, roadmap, calendar, workload). Add to plan and Refresh are on the icon bar; the other controls are in the panel. | 1 | 2 | 0 | 0 / 0 |
 | [Rotations and escalation](#project-manager-rotations-and-escalation) | Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet. | 1 | 6 | 0 | 0 / 0 |
 | [Schedules](#project-manager-schedules) | A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026. | 1 | 5 | 0 | 0 / 0 |
 | [Database state](#project-manager-database-state) | A Connection block in the asset details: the linked connection, its live state, Check now, Unlink and Link to a connection. Built 28 December 2026; Start several and a Stop are not on the icon bar yet. | 1 | 4 | 0 | 0 / 0 |
@@ -27,6 +25,12 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 ## <a id="project-manager-work-items"></a>Work items
 
 The local work list, with links to tickets and database objects.
+
+**State (audit of 2026-12-28): Partly built.** Work items are a small list inside the Support tab, not a Work items surface with the listed tabs. Nothing seen running in a browser.
+
+Works now: New item (Add work item, title/assignee/due, Support tab); Set status (done checkbox only); Link ticket (paste issue URL); Open in tracker (link); Remove link (Unlink); Refresh tickets; Stale marker.
+
+Specified but not built: Edit, Duplicate, Delete item (route exists, no client/UI); Set owner/due date after creation; Labels/Type/Priority controls; Add link to a target (server supports link_kind/link_id; form has none); Depends/Blocked by on work items (dependencies exist on plan items only); Comment, Photo; View tab: Board, Timeline, Linked board, Search, Saved filters, Group, Sort, Columns, Custom fields; Plan/Time/Bulk tabs; Connect tracker with credentials/Test/Projects/Boards/Search issues/Refresh interval (links are by pasted URL, read-only).
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-work-items.html` of the visual specification.
 
@@ -100,14 +104,20 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **New work item** (Simple input; planned). Fields: Title; Type; Priority; Owner; Due date; Labels. Buttons: Cancel, Create.
-* **Link ticket** (Simple input; planned). Fields: Tracker; Ticket search; Preview. Buttons: Cancel, Link.
-* **Connect tracker** (Wizard; planned). Fields: Tracker kind; Address; Credentials; Projects; Refresh interval. Buttons: Test, Cancel, Connect.
-* **Delete work item** (Destructive action; planned). Fields: Item; Linked tickets; Consequence. Buttons: Cancel, Delete.
+* **New work item** (Simple input; partly built; Inline form: title, assignee, due only; no Type/Priority/Labels.). Fields: Title; Type; Priority; Owner; Due date; Labels. Buttons: Cancel, Create.
+* **Link ticket** (Simple input; partly built; Inline form with pasted URL; no ticket search or preview.). Fields: Tracker; Ticket search; Preview. Buttons: Cancel, Link.
+* **Connect tracker** (Wizard; planned; Trackers read by URL on declared hosts; no connect wizard, credentials or test.). Fields: Tracker kind; Address; Credentials; Projects; Refresh interval. Buttons: Test, Cancel, Connect.
+* **Delete work item** (Destructive action; planned; Route exists; no client method or control.). Fields: Item; Linked tickets; Consequence. Buttons: Cancel, Delete.
 
 ## <a id="project-manager-plan"></a>Plan
 
 Roadmap, calendar of windows and renewals, and the on-call rota.
+
+**State (audit of 2026-12-28): Partly built.** Spec Plan area mixes the Plan tab and the Support tab (rotations, handover live under Support).
+
+Works now: Add to plan (icon bar and panel); Dependencies add/remove; Gantt/roadmap/calendar/workload views; Handover log (Support tab); Milestone, Window, Release (kinds in Add to plan); Refresh; Roadmap, Gantt, Calendar, Workload views (DDN); Rotation, Override, Swap, Tier (RotationsPanel, in Support tab); Tasks, milestones, releases, windows, dependencies.
+
+Specified but not built: Renewal date and Holiday kinds; Recurring window/Copy plan templates; Range tab: Today, Zoom, Step, Go to; Edit tab: Indent, Link tasks, Fixed date, Lag, Slack; Layers, Baseline, Actual vs plan; Export image/calendar file/PDF; Reminders/Notify on call; Edit item in place (client updatePlanItem unused).
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-plan.html` of the visual specification.
 
@@ -168,12 +178,18 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **New window or milestone** (Simple input; planned). Fields: Kind; Title; Start; End; Repeat; Applies to. Buttons: Cancel, Create.
-* **On-call rotation** (Simple input; planned). Fields: People in order; Length; Overrides; Tiers. Buttons: Cancel, Save.
+* **New window or milestone** (Simple input; partly built; Inline form; no Repeat or Applies to.). Fields: Kind; Title; Start; End; Repeat; Applies to. Buttons: Cancel, Create.
+* **On-call rotation** (Simple input; partly built; Inline forms for rotation, override and swap; tiers via tier field. Not a dialog.). Fields: People in order; Length; Overrides; Tiers. Buttons: Cancel, Save.
 
 ## <a id="project-manager-assets"></a>Assets
 
 The asset registry that replaces the spreadsheet.
+
+**State (audit of 2026-12-28): Partly built.** Disabled Paste/Fill/History/Edit types buttons are not built controls; the underlying cell paste and fill do work through the grid.
+
+Works now: New asset (name only, then edit in cell); Delete (reversible); Types listed as chips; Paste (Ctrl+V on cell) and Fill down; Bulk change (previewed); Sort/Filter/Group/Frozen columns; Saved views (browser local) and Save view; Import (opens Import tab); Export CSV and Export Excel; Link connection/Check now/Unlink (AssetStatePanel); History and Restore version (AssetDetails); Attach file (AttachmentsPanel pm.asset); Link asset relationships shown (read only).
+
+Specified but not built: Edit types/New type/Fields UI (routes gated pm.assets.types exist; no client method; button disabled); Restore deleted (route exists, no client/UI); Fill from connections, Show differences, Accept; Mark renewal/Due soon/Reminders controls (reminders route has no UI); Compare versions; Checks buttons Backup proof/Access review/Currency are disabled placeholders; Type permissions (not built, stated in docs); Find and replace, Row height, Share view, Conditional colours, Totals, Scan network, CMDB import, Print label, QR code, cost fields.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-assets.html` of the visual specification.
 
@@ -230,15 +246,21 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **New asset** (Simple input; planned). Fields: Type; Name; Fields of the type. Buttons: Cancel, Create.
-* **Edit asset types** (Wizard; planned). Fields: Types; Fields; Starter types; Permissions. Buttons: Cancel, Save.
-* **Bulk change** (Simple input; planned). Fields: Rows chosen; Field; New value; Preview. Buttons: Cancel, Apply.
-* **Delete asset** (Destructive action; planned). Fields: Asset; Relationships; Restorable for. Buttons: Cancel, Delete.
-* **Fill from connections** (Wizard; planned). Fields: Connections (selector); Differences found; Accept. Buttons: Cancel, Accept.
+* **New asset** (Simple input; partly built; Name box only; fields edited in the grid; no type chooser dialog.). Fields: Type; Name; Fields of the type. Buttons: Cancel, Create.
+* **Edit asset types** (Wizard; planned; Gated routes exist; no client method or UI (Edit types is a disabled control).). Fields: Types; Fields; Starter types; Permissions. Buttons: Cancel, Save.
+* **Bulk change** (Simple input; built; Inline preview then Apply to all; not a dialog.). Fields: Rows chosen; Field; New value; Preview. Buttons: Cancel, Apply.
+* **Delete asset** (Destructive action; partly built; Delete selected works (reversible server side); no confirmation dialog with relationships, no restore UI.). Fields: Asset; Relationships; Restorable for. Buttons: Cancel, Delete.
+* **Fill from connections** (Wizard; planned; No code found for filling assets from connections.). Fields: Connections (selector); Differences found; Accept. Buttons: Cancel, Accept.
 
 ## <a id="project-manager-import-assets"></a>Import assets
 
 Bringing a spreadsheet in, with a column map and a report of rows not imported.
+
+**State (audit of 2026-12-28): Partly built.** 
+
+Works now: Choose file (CSV/XLSX/ODS), Choose sheet; Preview, Import, Undo import; Map column and Key column and Date format (table, auto-match on read); Add or update, duplicate keys skipped and listed; Back/Next/Cancel.
+
+Specified but not built: Save/Load mapping; Auto-match/Clear buttons (disabled placeholders); Export report, Fix rows, Print; Clean tab (Trim, Case, Split, Merge, Validate); Re-read.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-import-assets.html` of the visual specification.
 
@@ -278,45 +300,17 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Rows not imported** (Simple input; planned). Fields: Row; Reason; Fix. Buttons: Export report, Close.
-
-## <a id="project-manager-systems-checks"></a>Systems checks
-
-Built 28 December 2026: a Systems tab with the version currency of database assets. Runbook authoring and linked issues are panels under Support with no icon-bar controls of their own.
-
-Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-systems-checks.html` of the visual specification.
-
-### Tabbed icon bar
-
-**Systems**
-
-* List: Refresh
-
-### Dialogs opened from here
-
-* **Access review sign-off** (Simple input; planned). Fields: Accounts: keep, query, not decided; Note. Buttons: Cancel, Sign off.
-* **Record backup** (Simple input; planned). Fields: Database; Date; Result; Restore test. Buttons: Cancel, Record.
-
-## <a id="project-manager-planning"></a>Planning
-
-Built 28 December 2026: a Plan tab with tasks, milestones, releases and windows, dependencies and four DDN views (Gantt, roadmap, calendar, workload). Add to plan and Refresh are on the icon bar; the other controls are in the panel.
-
-Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-planning.html` of the visual specification.
-
-### Tabbed icon bar
-
-**Plan**
-
-* Plan: Add to plan `PM-WI-04`
-* List: Refresh
-
-### Dialogs opened from here
-
-No planned dialog recorded for this area.
+* **Rows not imported** (Simple input; partly built; Preview lists rows; Export report and Fix are disabled placeholders.). Fields: Row; Reason; Fix. Buttons: Export report, Close.
 
 ## <a id="project-manager-rotations-and-escalation"></a>Rotations and escalation
 
 Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet.
+
+**State (audit of 2026-12-28): Built.** Writes gated by pm.oncall.edit.
+
+Works now: Add rotation; Add override; Swap; Remove (rotation, override); Add policy; Record escalation (under open incident); Next four weeks timeline; On now by tier.
+
+Specified but not built: nothing.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-rotations-and-escalation.html` of the visual specification.
 
@@ -335,6 +329,12 @@ No planned dialog recorded for this area.
 
 A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026.
 
+**State (audit of 2026-12-28): Built.** The scheduler loop only runs when CDEADMIN_WORK_SCHEDULER is set (routes.py init_app), so jobs do not run by themselves otherwise; Run now always works.
+
+Works now: Add schedule; Run now; Switch off/on; Remove; Refresh.
+
+Specified but not built: nothing.
+
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-schedules.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -352,6 +352,12 @@ No planned dialog recorded for this area.
 
 A Connection block in the asset details: the linked connection, its live state, Check now, Unlink and Link to a connection. Built 28 December 2026; Start several and a Stop are not on the icon bar yet.
 
+**State (audit of 2026-12-28): Partly built.** The spec data lists Start several under built controls; no UI reaches it.
+
+Works now: Link; Check now; Unlink; State shown.
+
+Specified but not built: Start several (client startAssets and route exist; no control calls it).
+
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-database-state.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -368,6 +374,12 @@ No planned dialog recorded for this area.
 
 A Shared with block under an incident (and later under other records): who it is shared with and at what level, a form to share with a team, a user or everyone, and Stop on each share. Built 28 December 2026; there is no icon-bar control for it yet.
 
+**State (audit of 2026-12-28): Built.** Only used under an incident; docs say other kinds are shareable server-side but no other panel mounts SharePanel.
+
+Works now: Share (person, team, everyone); Stop sharing; Level view/edit/manage.
+
+Specified but not built: nothing.
+
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-sharing.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -383,6 +395,12 @@ No planned dialog recorded for this area.
 ## <a id="project-manager-people-and-teams"></a>People and teams
 
 The directory of people, teams and groups and the management tree. Built 28 December 2026 as a People tab: Add person, Add team, Add source and Refresh are on the icon bar; sources are planned before they are applied.
+
+**State (audit of 2026-12-28): Partly built.** 
+
+Works now: Add person; Add team; Make inactive/active; Set manager; Add source (database); Plan, Apply, Remove source; Management tree, Teams, Resources columns (all shown at once); Team members add/remove.
+
+Specified but not built: File source cannot be read from the UI (kind offered but no rows input, no Plan/Apply); Edit team/Delete team (client updateTeam/deleteTeam unused); View switch People/Tree/Teams/Resources (all sections always shown).
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-people-and-teams.html` of the visual specification.
 
@@ -404,6 +422,12 @@ No planned dialog recorded for this area.
 ## <a id="project-manager-incident"></a>Incident
 
 A live incident with its timeline. Built 28 December 2026 as an Incidents tab (list, start, move through the four states, cause, notes, timeline and response times; resolving starts the matching report triggers) and, from the incident gaps work, its own tab on the icon bar: Start incident, Add note, Add earlier activity, Add follow-up, Draft report and Refresh are built; an incident also lists its linked runbooks, your activity in its window and its follow-up actions, and an acknowledged alert starts one. The rest of the controls below are the planned bar; Responders and Page on call cannot be built before the master (PM-D6).
+
+**State (audit of 2026-12-28): Partly built.** 
+
+Works now: Start incident; Add note; Add earlier activity; Add follow-up; Draft report; Refresh; State moves (Mark acknowledged/investigating/mitigated/resolved/reopen); Cause; Linked runbooks, follow-ups, activity in window; Escalation and Sharing blocks.
+
+Specified but not built: Set severity after start; Link ticket/asset/runbook controls on an incident; Responders/Assign lead/Page on call (cannot be built before master); Timeline view modes, Entries edit/remove, Communicate tab, My journal.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-incident.html` of the visual specification.
 
@@ -447,12 +471,18 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Start incident** (Simple input; planned). Fields: Title; Severity; Linked alert or ticket; Lead. Buttons: Cancel, Start.
-* **Resolve incident** (Simple input; planned). Fields: Impact; Cause; Resolution. Buttons: Cancel, Resolve.
+* **Start incident** (Simple input; built; Inline form (title, severity, start, alert, asset); lead not offered.). Fields: Title; Severity; Linked alert or ticket; Lead. Buttons: Cancel, Start.
+* **Resolve incident** (Simple input; partly built; Mark resolved plus Cause select; no impact/resolution fields.). Fields: Impact; Cause; Resolution. Buttons: Cancel, Resolve.
 
 ## <a id="project-manager-incident-report"></a>Incident report
 
 The generated incident report, sent only when a person chooses.
+
+**State (audit of 2026-12-28): Planned.** No Project Manager surface; the Draft report action is part of Incident.
+
+Works now: nothing.
+
+Specified but not built: Everything listed: the draft is made in Reporting; PM only has the Draft report button.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-incident-report.html` of the visual specification.
 
@@ -496,6 +526,12 @@ No planned dialog recorded for this area.
 ## <a id="project-manager-runbook"></a>Runbook
 
 Step-by-step procedures linked to alerts and assets.
+
+**State (audit of 2026-12-28): Partly built.** 
+
+Works now: New runbook (Create), Save, Delete; Steps as text with expected result; Publish, Retire; Link (to alert type, connection, asset); Used by incidents (listed); Open (hands to Design & Planning).
+
+Specified but not built: Open as notebook, Duplicate; Reference query, Checklist, Insert image/diagram/table; Git commit/history/compare/branch; Review/approve/verify, Practise run, Print, Export PDF (Markdown route exists, no client).
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-runbook.html` of the visual specification.
 
@@ -545,6 +581,12 @@ No planned dialog recorded for this area.
 
 Version currency, backup proof, access review and capacity.
 
+**State (audit of 2026-12-28): Partly built.** Second entry with the same name; spec text of the planned four-check bar.
+
+Works now: Systems tab with Refresh; version currency table; Version currency report.
+
+Specified but not built: Backup proof, Access review, Capacity; Set support dates control (entered as asset field); Remind (route /systems/version-currency/remind exists, no client); Upgrade plan, Export, Print, Schedule report.
+
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-systems-checks.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -591,12 +633,18 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Access review sign-off** (Simple input; planned). Fields: Accounts: keep, query, not decided; Note. Buttons: Cancel, Sign off.
-* **Record backup** (Simple input; planned). Fields: Database; Date; Result; Restore test. Buttons: Cancel, Record.
+* **Access review sign-off** (Simple input; planned; No code.). Fields: Accounts: keep, query, not decided; Note. Buttons: Cancel, Sign off.
+* **Record backup** (Simple input; planned; No code.). Fields: Database; Date; Result; Restore test. Buttons: Cancel, Record.
 
 ## <a id="project-manager-handover-log"></a>Handover log
 
 The shift log for the incoming on-call person. Built 28 December 2026 on the Support tab with the on-call rota, the linked runbooks and the work items (Add shift, Write handover, Link runbook, Add work item, Refresh); the rest of the controls below are the planned bar.
+
+**State (audit of 2026-12-28): Partly built.** Spec text already says the rest is planned.
+
+Works now: Add entry (Write handover); Open incidents listed; Add shift; Link runbook; Add work item; Refresh.
+
+Specified but not built: Acknowledge/Edit entry; Start shift/End shift; Photo/Voice note; Follow-ups tab, Escalate/Reassign, recurring causes, response times, Export/Print.
 
 Window: icon bar above; Work Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-project-manager-handover-log.html` of the visual specification.
 
@@ -631,7 +679,42 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Handover** (Simple input; planned). Fields: To; Open incidents; Notes. Buttons: Cancel, Hand over.
+* **Handover** (Simple input; built; Inline form: author, what happened, still open, next person.). Fields: To; Open incidents; Notes. Buttons: Cancel, Hand over.
+
+## Audit of 2026-12-28
+
+Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
+
+### Defects found in the code (9)
+
+* Home panel text says sharing with a team waits for the master, but sharing is built (SharePanel, access.py grants). Also the Open work items figure is hard-coded unknown (line 49) although workItems() exists and the Support tab lists them; header comment (line 11) still says work items, incidents and on call are not built. (`web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/ProjectManagerHome.jsx:54`; Read the file and SharePanel/access.py; not run.)
+* Disabled Currency/Backup/Access buttons say "backup proof, access review and version currency are specified, not built" (WAITS.checks, line 20) but version currency is built on the Systems tab; header comment (line 12) says Plan has no screen. (`web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/projectManagerTib.js:20`; Read file and SystemsPanel.jsx.)
+* **Important.** The "Refresh, 6 December 2026" section (lines 8-43) still states that no code calls /cdeadmin/work/, work_store holds only assets, Excel, scheduler and incidents are not built; the code and the later sections show all of them built. Line 324 says Plan and Incidents have no screens; line 340 says writing a runbook is not built; line 412 says permissions on directory edits are not built (routes are gated pm.people.edit). (`docs/PROJECT_MANAGER.md:12`; Compared doc lines with work_store/routes.py gates and the panels listed above.)
+* The Add source form offers kind "file" but there is no way to supply rows (Plan/Apply buttons shown only for kind database, line 150-ish; client has no method for /people/sources/<id>/plan or /apply; server sync refuses non-database kinds, routes.py:131). (`web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx:170`; Read PeoplePanel.jsx, workClient.js, routes.py:128-148,822-848.)
+* link() deletes any existing asset_connection row for the asset regardless of owner (DELETE ... WHERE asset_id = ?), so a second user linking a shared asset silently removes the first user's link and check state. (`web/pgadmin/cdeadmin/work_store/asset_state.py:63`; Read asset_state.py:63-95; not run.)
+* Routes with no client method or control, so the features are unreachable: asset type create/update/delete, asset restore, work item delete, version-currency remind, assets reminders refresh, plan calendar, runbook markdown, trackers refresh. Client methods updateTeam, deleteTeam, updatePlanItem, startAssets are never called. (`web/pgadmin/cdeadmin/work_store/routes.py:314`; Listed every @api.route and every WorkClient method and cross-checked by grep of the module JSX files.)
+* The scheduler loop starts only when app.config CDEADMIN_WORK_SCHEDULER is set; the Schedules tab and docs present schedules as running, with no indication in the panel when the loop is off. (`web/pgadmin/cdeadmin/work_store/routes.py:229`; Read routes.py:229-230 and SchedulePanel.jsx; not run.)
+* access.py grants cover incident, work item, runbook link, on-call rota and handover log, but SharePanel is mounted only under incidents, so the other kinds cannot be shared from the UI. (`web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx:161`; grep of SharePanel usage in modules/project_manager.)
+* Two surfaces are named "Systems checks" (one built Refresh-only, one planned four-check bar) and "Planning" duplicates "Plan"; area keys in areas_extra.mjs use the name so they collide. (`/home/dcalford/SandBox/temp-workarea/icon-review/data/full_bars.mjs`; grep of surface names in full_bars.mjs and areas_extra.mjs:30.)
+
+### Built but not in the specification (9)
+
+* Project Manager Home (assets at a glance, expiring, open incidents)
+* Work Navigator left drawer (asset types tree)
+* Asset details right drawer (history, relationships, attachments)
+* Capabilities pm.people.edit, pm.assets.types, pm.oncall.edit, pm.share
+* Incident started from an acknowledged alert; activity in the incident window; response times
+* Schedule jobs: asset reminders, asset checks, people sync, version reminders, tracker refresh
+* People directory resources view (hours and open work per person)
+* Attention-feed producers: asset expiry and unsupported versions
+* Server-only APIs with no client: plan/calendar, runbook-docs markdown, version-currency remind, assets/due, assets/reminders/refresh, assets restore/purge, work item DELETE, trackers/refresh, rotations PUT
+
+### Not checked
+
+* Nothing was run in a browser
+* Per-control disabled/enabled state at runtime (read from code only)
+* Whether a trackers refresh or scheduler actually runs in the app
+* Tests were not run except PlanPanel and PeoplePanel specs (10 passed)
 
 ## Requirement traceability
 
@@ -677,6 +760,6 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 | `PM-WI-01` | Work items / Work / New item; Work items / Work / Set status; Work items / View / Status set |
 | `PM-WI-02` | Work items / Work / Add link |
 | `PM-WI-03` | Work items / View / Calendar; Work items / View / Linked board |
-| `PM-WI-04` | Work items / Plan / New milestone; Plan / Create / Milestone; Planning / Plan / Add to plan |
+| `PM-WI-04` | Work items / Plan / New milestone; Plan / Create / Milestone |
 | `PM-WI-05` | Plan / Create / Release; Plan / Show / Roadmap |
 | `PM-WI-06` | Work items / Time / Workload |

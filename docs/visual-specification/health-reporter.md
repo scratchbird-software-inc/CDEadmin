@@ -1,6 +1,6 @@
 # Health Reporter: work areas, icon bars and dialogs
 
-*Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
+*Documentation last reviewed: 28 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
 Text form of the visual specification for **Health Reporter** (navigator: Monitor Navigator). The written requirements are in `docs/HEALTH_REPORTER.md` and stay the contract: a control tagged `HR-…` implements that requirement. A control marked **[NEW]** is a proposal added during the visual review because it is logically needed or current commercial products have it; it is **not** a requirement until the owner accepts it and it is written into the module specification. Derived from: docs/HEALTH_REPORTER.md; benchmarks: Nagios XI, Zabbix, PRTG, Icinga, Datadog, SolarWinds, Grafana.
 
@@ -19,6 +19,12 @@ Text form of the visual specification for **Health Reporter** (navigator: Monito
 ## <a id="health-reporter-status"></a>Status
 
 What is up, what is down and what needs a person.
+
+**State (audit of 2026-12-28): Partly built.** All client URLs in healthClient.js have a matching route in health_reporter/routes.py. 33 Jest tests in HealthReporterStatus.spec.jsx passed when run once (evidence, not a browser check).
+
+Works now: Tactical overview, Problems, Hosts, Services, Groups, Outages lists with state badges, soft/hard, flapping/stale marks; Filters: unhandled, soft states, search; Acknowledge, Downtime (fixed or flexible, child hosts), Check now, Comment, Passive result; Photo and Document attachments through AttachmentsPanel; Host/service detail with recent results and state changes, remove acknowledgement, cancel downtime.
+
+Specified but not built: Rack view, Floor plan, Status map button (disabled), Flapping/Stale filters as separate toggles, Notify now, Create incident, Create work item, My dashboard, Wall display, Sort/Group/Columns, Auto-refresh, Sound.
 
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-status.html` of the visual specification.
 
@@ -68,11 +74,17 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 ### Dialogs opened from here
 
-* **Acknowledge problem** (Simple input; planned). Fields: Item; Comment; Sticky; Notify; Photo. Buttons: Cancel, Acknowledge.
+* **Acknowledge problem** (Simple input; partly built; Inline form: comment, sticky; no Notify or Photo field in the form (photo is a separate attachment panel).). Fields: Item; Comment; Sticky; Notify; Photo. Buttons: Cancel, Acknowledge.
 
 ## <a id="health-reporter-status-map"></a>Status map
 
 Hosts laid out by their parents, drawn by the shared diagram libraries.
+
+**State (audit of 2026-12-28): Planned.** Waiting on DDN. grep of modules/health_reporter and health_reporter backend for map/ddn/network.basic found nothing.
+
+Works now: nothing.
+
+Specified but not built: Everything; the ribbon control is registered disabled with the text "Waits for the status map (HR-NAG-VIEW-04)".
 
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-status-map.html` of the visual specification.
 
@@ -119,6 +131,12 @@ No planned dialog recorded for this area.
 ## <a id="health-reporter-configure"></a>Configure
 
 Hosts, services, groups, contacts, time periods and the rest of the configuration.
+
+**State (audit of 2026-12-28): Partly built.** Time-period editor exists although configFields.js:15 comment says rows only.
+
+Works now: Typed editors for host, service, host group, service group, template, contact, contact group, time period (weekly ranges), command, dependencies, escalations; Add, edit, duplicate, delete, check config, inherited-value display, unknown attributes kept as rows.
+
+Specified but not built: Disable, bulk edit, scan network, add from assets, wizard, test a check, macros editor beyond attributes, compare configurations, version history, where used.
 
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-configure.html` of the visual specification.
 
@@ -170,17 +188,23 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 ### Dialogs opened from here
 
-* **Host** (Wizard; planned). Fields: Name; Address; Parents; Check command; Intervals; Contacts; Template. Buttons: Test a check, Cancel, Save.
-* **Service** (Wizard; planned). Fields: Host; Description; Check command and arguments; Intervals; Contacts. Buttons: Test a check, Cancel, Save.
-* **Contact** (Simple input; planned). Fields: Name; Addresses; Notification periods and options. Buttons: Cancel, Save.
-* **Time period** (Simple input; planned). Fields: Name; Weekly ranges; Exceptions; Exclusions. Buttons: Cancel, Save.
-* **Command** (Simple input; planned). Fields: Name; Command line; Macros in use. Buttons: Cancel, Save.
-* **Escalation** (Simple input; planned). Fields: Applies to; From notification; To notification; Contacts; Interval. Buttons: Cancel, Save.
-* **Enable command execution** (Destructive action; planned). Fields: Who may run commands; Plugin folders; What this exposes. Buttons: Cancel, Enable.
+* **Host** (Wizard; built; Typed form, not a wizard; no Test a check.). Fields: Name; Address; Parents; Check command; Intervals; Contacts; Template. Buttons: Test a check, Cancel, Save.
+* **Service** (Wizard; built; Same.). Fields: Host; Description; Check command and arguments; Intervals; Contacts. Buttons: Test a check, Cancel, Save.
+* **Contact** (Simple input; built; Notification periods and options as typed fields.). Fields: Name; Addresses; Notification periods and options. Buttons: Cancel, Save.
+* **Time period** (Simple input; built; Weekly ranges and dates; unsupported rules kept as rows.). Fields: Name; Weekly ranges; Exceptions; Exclusions. Buttons: Cancel, Save.
+* **Command** (Simple input; built; Name and command line; macros-in-use list not shown.). Fields: Name; Command line; Macros in use. Buttons: Cancel, Save.
+* **Escalation** (Simple input; built; Host and service escalation kinds.). Fields: Applies to; From notification; To notification; Contacts; Interval. Buttons: Cancel, Save.
+* **Enable command execution** (Destructive action; planned; Only an environment setting; no dialog, no UI.). Fields: Who may run commands; Plugin folders; What this exposes. Buttons: Cancel, Enable.
 
 ## <a id="health-reporter-control"></a>Control
 
 Downtime, acknowledgements, comments and switches.
+
+**State (audit of 2026-12-28): Partly built.** 
+
+Works now: Global switches (notifications, checks, flap detection, event handlers) with differs-from-global list; Per-object switches in Handle; Downtime schedule and cancel (Engine panel and detail).
+
+Specified but not built: Downtime calendar view, recurring, rack or group scheduling, bulk acknowledge, external command and command log.
 
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-control.html` of the visual specification.
 
@@ -217,11 +241,17 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 ### Dialogs opened from here
 
-* **Schedule downtime** (Simple input; planned). Fields: Hosts or groups; Start; End; Fixed or flexible; Propagate to children; Comment; Photo. Buttons: Cancel, Schedule.
+* **Schedule downtime** (Simple input; partly built; Start, End, child hosts, flexible with duration; no host group/rack selector, no photo.). Fields: Hosts or groups; Start; End; Fixed or flexible; Propagate to children; Comment; Photo. Buttons: Cancel, Schedule.
 
 ## <a id="health-reporter-reports"></a>Reports
 
 Availability, trends, alerts and performance reports, built on Analytics.
+
+**State (audit of 2026-12-28): Partly built.** Spec says "built on Analytics"; the panel is Health Reporter own tables, not an Analytics job (not traced).
+
+Works now: Availability, alert history, alert summary, event log with period and place scope.
+
+Specified but not built: Trends, Histogram, Performance, SLA, forecast, anomalies, export/Add to report, schedule.
 
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-reports.html` of the visual specification.
 
@@ -272,6 +302,12 @@ No planned dialog recorded for this area.
 
 The check engine itself.
 
+**State (audit of 2026-12-28): Partly built.** Engine settings (main options) are in SettingsPanel; command execution is CDEADMIN_HEALTH_COMMANDS_ENABLED (value not printed).
+
+Works now: Process seen running or not, queue with next checks, overdue, comments, downtimes, results in last period.
+
+Specified but not built: Pause/Resume/Restart, retention, plugin folders, enable command execution (an environment variable only), passive listener tokens, NRPE, distributed engines, latency and scale tests.
+
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-engine.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -311,6 +347,12 @@ No planned dialog recorded for this area.
 
 Bringing a Nagios configuration in and writing one back out.
 
+**State (audit of 2026-12-28): Partly built.** 
+
+Works now: Path entry, Preview (nothing kept), report of items not taken, Import replaces the configuration, Export as Nagios files.
+
+Specified but not built: Choose files by dialog (a path is typed), Map macros (disabled), Merge or replace option, Import/Export state, Icinga/Zabbix formats.
+
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-import-and-export.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -338,11 +380,17 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 ### Dialogs opened from here
 
-* **Import Nagios configuration** (Wizard; planned). Fields: Files; Macros; Merge or replace; Preflight result. Buttons: Cancel, Import. Reuses section: Import.
+* **Import Nagios configuration** (Wizard; partly built; Inline panel, not a wizard; no macros or merge option.). Fields: Files; Macros; Merge or replace; Preflight result. Buttons: Cancel, Import. Reuses section: Import.
 
 ## <a id="health-reporter-containment-hierarchy"></a>Containment hierarchy
 
 Organisation, site, rack and machine levels with rolled-up status, separate from host groups.
+
+**State (audit of 2026-12-28): Partly built.** Reached from the Home Start group, not the Monitor Navigator rows.
+
+Works now: Level names, add/rename/remove place, place hosts, roll-up status, problems-only filter.
+
+Specified but not built: Fill from asset registry, review differences, attach photos/documents to places in this panel, scope reports and notifications, show in landscape, dashboard tile.
 
 Window: icon bar above; Monitor Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-health-reporter-containment-hierarchy.html` of the visual specification.
 
@@ -378,7 +426,34 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 ### Dialogs opened from here
 
-* **Hierarchy levels** (Simple input; planned). Fields: Level names; Order; Fill from asset registry. Buttons: Cancel, Save.
+* **Hierarchy levels** (Simple input; partly built; Comma-separated level names; no fill from asset registry.). Fields: Level names; Order; Fill from asset registry. Buttons: Cancel, Save.
+
+## Audit of 2026-12-28
+
+Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
+
+### Defects found in the code (5)
+
+* **Important.** Empty-state message tells the user to run the flask cde-health-import command and says "the import screen is not built yet", but ImportPanel (Import and export view) exists and is reachable from Home (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx:235`; Read HealthReporterSurface.jsx 228-240 and ImportPanel.jsx)
+* Header says the surface "reads what the engine has kept and changes nothing" and healthClient.js:20 says "Read-only"; the same files implement acknowledge, downtime, comment, switches, passive results, config edit and import (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx:11`; Read both headers against healthClient.js methods and routes)
+* Comment says time periods keep rows until the calendar editor is built; TimePeriodFields.jsx and a Jest test (spec line 260) show the editor exists (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js:15`; Read configFields.js:15 and TimePeriodFields.jsx)
+* Monitor Navigator shows only the six Status rows with counts; Configure, Control, Reports, Engine, Containment, Import are reachable only from the Home Start group, unlike the spec where the navigator is the module tree (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthNavigator.jsx:31`; Read HealthNavigator.jsx rows array)
+* Specification says Reports are built on Analytics; the panel reads Health Reporter report routes directly. Whether this is acceptable is a spec decision (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx`; Read ReportsPanel.jsx clients and routes.py report endpoints)
+
+### Built but not in the specification (4)
+
+* Notifications log (who would be told, who was kept quiet and why; nothing sent)
+* Engine settings (main configuration options table)
+* Passive result submission
+* Health status on the user dashboard
+
+### Not checked
+
+* Nothing seen running in a browser.
+* Whether the Hierarchy panel attaches photos/documents (HR-ATT) in the panel itself.
+* Whether Reports are traceable to Analytics datasources.
+* Only the HealthReporterStatus.spec.jsx run (33 passed); no pytest run.
+* Plugin/NRPE/passive listener support in the engine runner (not opened).
 
 ## Requirement traceability
 

@@ -1,6 +1,6 @@
 # Analytics: work areas, icon bars and dialogs
 
-*Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
+*Documentation last reviewed: 28 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
 Text form of the visual specification for **Analytics** (navigator: Analytics Navigator). The written requirements are in `docs/ANALYTICS_MODULE.md` and stay the contract: a control tagged `AN-…` implements that requirement. A control marked **[NEW]** is a proposal added during the visual review because it is logically needed or current commercial products have it; it is **not** a requirement until the owner accepts it and it is written into the module specification. Derived from: docs/ANALYTICS_MODULE.md section 9.2, extended; benchmarks: Tableau, Power BI, Metabase, Superset, Looker, Qlik, Grafana.
 
@@ -19,6 +19,12 @@ Text form of the visual specification for **Analytics** (navigator: Analytics Na
 ## <a id="analytics-library"></a>Library
 
 Browsing and organising jobs and collections.
+
+**State (audit of 2026-12-28): Partly built.** Search, filter and sort exist server-side but no control calls them (matches ANALYTICS_MODULE.md 6 Dec note on AN-LIB-02..08). Left drawer: BrowserComponent sets supportsLeftDrawer:false for 'analytics'; the navigator is drawn inside the surface, not in the shell drawer the mock-up names 'Analytics Navigator'.
+
+Works now: Create: New job, New collection, Duplicate job; Open: navigator tree (My jobs by type, Collections, Favourites, Recents, Shared with me, Trash) and AnalyticsHome; Organise: Move to collection, Rename, Rename or move collection, Tags (add/remove/rename/delete across library), Pin, Bookmark; Trash: Move to trash, Restore, Delete permanently (typed name), Empty trash (typed EMPTY), Trash allowance dialog; Exchange: Import dashboards (Superset, Metabase, job DDN), Export dashboards, Open earlier designs; Share: Share dialog (grants, inherit, owner transfer, audit).
+
+Specified but not built: Open recent [NEW] as a control (Recents exist only as a navigator node); New from template [NEW]; Import from Power BI [NEW]; View tab entirely: Table/Cards/Thumbnails, Search, Filters, Clear filters, Sort, Properties, Columns, Usage view; Public link / Permissions as separate controls [NEW]; Discover: Featured, Certified, Recommendations [NEW].
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-library.html` of the visual specification.
 
@@ -60,14 +66,20 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Dialogs opened from here
 
-* **New job** (Simple input; planned). Fields: Name; Type (private local, common, shared, public); Collection. Buttons: Cancel, Create.
-* **Move to collection** (Simple input; changes `LibraryDialogs.jsx`). Fields: Collection tree; New collection. Buttons: Cancel, Move.
+* **New job** (Simple input; partly built; Inline dialog with Name and Description only. Spec fields Type and Collection are absent (text says 'a new job is private and local').). Fields: Name; Type (private local, common, shared, public); Collection. Buttons: Cancel, Create.
+* **Move to collection** (Simple input; partly built; replaces `LibraryDialogs.jsx`; Move exists (client.moveJob); 'New collection' is a separate dialog, not inside this one. Whether the collection picker is a tree was not checked.). Fields: Collection tree; New collection. Buttons: Cancel, Move.
 
 Existing dialogs and panels found in the source for this area (1): Library (`static/js/cdeadmin_ui/modules/bi_jobs/LibraryDialogs.jsx`).
 
 ## <a id="analytics-job-workspace"></a>Job workspace
 
 One job: connections, data sources, displays, dashboards and delivery.
+
+**State (audit of 2026-12-28): Partly built.** The back end is broad (delivery, embeds, publications, Git, import/export all routed). The gap against the visual spec is the many [NEW] proposals and the structure: displays/dashboards are inline tables below the datasource table, not a separate Display group.
+
+Works now: Job: New job, Refresh job list, Move to trash; State: Job status (WIP/DRAFT/PENDING/APPROVED with checks), New revision; Exchange: Import, Export, Convert earlier designs; Project: Attach to project; Git: History, Settings, Project settings; Data: Choose connections, New datasource (live/cached/local, cache options, query datasource via SqlBuilderDialog), Edit, Show rows (Preview), Remove, Refresh now, Join builder; Deliver: Alerts, Subscriptions (New/Edit), Embeds, Dashboard server publications with devices, Notifications, Test (delivery test); Quality: Where used (usage), Compare with earlier revision.
+
+Specified but not built: Send back (no reviewer step; JobStatusDialog has Move to + Comment only); Cache: Clear cache; Combine: Union [NEW], Blend [NEW]; Prepare: Clean, Pivot, Calculated field [NEW], Parameters; Displays group: Arrange (Duplicate, Move), Reuse (Copy display, Template [NEW]); Deliver: Schedule [NEW] as a control, Test send (preview) [NEW]; Quality: Run all, Data tests, Description, Lineage, Dictionary [NEW]; Run-as and deprecation controls (routes exist, no client method); Edit local rows (client.write has no caller).
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-job-workspace.html` of the visual specification.
 
@@ -126,21 +138,27 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Dialogs opened from here
 
-* **Choose connections** (Simple input; changes `ConnectionsDialog.jsx`). Fields: Open connections (icon and name); Add or remove. Buttons: Cancel, OK.
-* **New datasource** (Wizard; changes `DatasourceDialog.jsx`). Fields: Table, view or procedure; Live, cached or local; Cache options. Buttons: Cancel, Back, Add.
-* **Join** (Simple input; changes `JoinDialog.jsx`). Fields: Left; Right; Type; Keys; Fan-out warning. Buttons: Cancel, OK.
-* **Job status** (Simple input; changes `JobStatusDialog.jsx`). Fields: Status; Reviewer; Note. Buttons: Cancel, Apply. Reuses section: Status.
-* **Export job** (Wizard; changes `ExportDialog.jsx`). Fields: Format (native, Metabase, Superset); Loss report. Buttons: Cancel, Export. Reuses section: Export.
-* **Import** (Wizard; changes `ImportDialog.jsx`). Fields: File; Source product; Loss report. Buttons: Cancel, Import. Reuses section: Import.
-* **Share** (Simple input; changes `ShareDialog.jsx`). Fields: People or groups; Access; Public link. Buttons: Cancel, Share. Reuses section: Share.
-* **Delivery** (Wizard; changes `DeliveryDialog.jsx`). Fields: Alert or subscription; Recipients; Schedule; Test send. Buttons: Cancel, Save. Reuses section: Schedule.
-* **Embed and publish** (Simple input; changes `PublicationDialog.jsx`). Fields: Embed options; Publishing identity; Device tokens. Buttons: Cancel, Publish.
+* **Choose connections** (Simple input; built; replaces `ConnectionsDialog.jsx`; No Jest spec names it.). Fields: Open connections (icon and name); Add or remove. Buttons: Cancel, OK.
+* **New datasource** (Wizard; built; replaces `DatasourceDialog.jsx`; Cache options, Back button and query builder present.). Fields: Table, view or procedure; Live, cached or local; Cache options. Buttons: Cancel, Back, Add.
+* **Join** (Simple input; built; replaces `JoinDialog.jsx`; Fan-out is a declared cardinality warning; no Jest spec names JoinDialog.). Fields: Left; Right; Type; Keys; Fan-out warning. Buttons: Cancel, OK.
+* **Job status** (Simple input; partly built; replaces `JobStatusDialog.jsx`; No Reviewer field.). Fields: Status; Reviewer; Note. Buttons: Cancel, Apply. Reuses section: Status.
+* **Export job** (Wizard; built; replaces `ExportDialog.jsx`). Fields: Format (native, Metabase, Superset); Loss report. Buttons: Cancel, Export. Reuses section: Export.
+* **Import** (Wizard; built; replaces `ImportDialog.jsx`; Real Metabase/Superset load is a 'verify' item in the spec (AN-IMP-03); not run.). Fields: File; Source product; Loss report. Buttons: Cancel, Import. Reuses section: Import.
+* **Share** (Simple input; partly built; replaces `ShareDialog.jsx`; No 'Public link' in this dialog; public access is the separate Embeds and Dashboard server dialogs.). Fields: People or groups; Access; Public link. Buttons: Cancel, Share. Reuses section: Share.
+* **Delivery** (Wizard; partly built; replaces `DeliveryDialog.jsx`; A list-plus-form dialog, not the Back/Save wizard the row names.). Fields: Alert or subscription; Recipients; Schedule; Test send. Buttons: Cancel, Save. Reuses section: Schedule.
+* **Embed and publish** (Simple input; built; replaces `PublicationDialog.jsx`; Two dialogs (EmbedDialog and PublicationDialog) cover the one planned row.). Fields: Embed options; Publishing identity; Device tokens. Buttons: Cancel, Publish.
 
 Existing dialogs and panels found in the source for this area (16): Dialogs (`static/js/cdeadmin_ui/modules/bi/Dialogs.jsx`); Connections (`static/js/cdeadmin_ui/modules/bi_jobs/ConnectionsDialog.jsx`); Convert (`static/js/cdeadmin_ui/modules/bi_jobs/ConvertDialog.jsx`); Datasource (`static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx`); Delivery (`static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx`); Embed (`static/js/cdeadmin_ui/modules/bi_jobs/EmbedDialog.jsx`); Export (`static/js/cdeadmin_ui/modules/bi_jobs/ExportDialog.jsx`); Git (`static/js/cdeadmin_ui/modules/bi_jobs/GitDialogs.jsx`); Import (`static/js/cdeadmin_ui/modules/bi_jobs/ImportDialog.jsx`); Inspect (`static/js/cdeadmin_ui/modules/bi_jobs/InspectDialogs.jsx`); Job Status (`static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx`); Join (`static/js/cdeadmin_ui/modules/bi_jobs/JoinDialog.jsx`); Project (`static/js/cdeadmin_ui/modules/bi_jobs/ProjectDialog.jsx`); Publication (`static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx`); Settings (`static/js/cdeadmin_ui/modules/bi_jobs/SettingsDialog.jsx`); Share (`static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx`).
 
 ## <a id="analytics-display-editor"></a>Display editor
 
 One chart, table or KPI: data, query, format and policy.
+
+**State (audit of 2026-12-28): Partly built.** Whether the DDN renderer draws all 25 types was not verified.
+
+Works now: DisplayDialog: Datasource, Display as (25 chart types), Sort, Top N, Colour, Series stacking, Legend, Axis titles, Scale min/max, Goal line, Currency/decimals/prefix/suffix, Date grain, Conditional formatting rules, Result policy (redact columns, export formats, cache time, page size), click behaviour, aggregate/group/series mapping, Undo/Redo; Draft with AI (opens the same dialog in draft mode); DisplayView: live rows, stale banner, data table toggle.
+
+Specified but not built: Mode: Edit/Explore switch; Query group in the display editor (Builder is only on the query datasource; no Stages/Windows/Expressions inside the display; no Explain, Lineage, Open in SQL Editor); Chart types in the spec not offered: Column, Sunburst, Network, Sankey, Violin, Gantt, Calendar heatmap, Radar, Map, Word cloud; 'graph' is accepted by the back end (CHART_PROFILE_MAP) but absent from the picker; Marks: Labels (only 'Show the values'), Shapes, Tooltips; Analytics: Trend line, Forecast, Reference line, Annotation, Outliers; Access: Who can see, Row filter (waits for SBsql, owner 2 Dec); Accessibility: Alt text, Colour-blind palette (Data table view exists).
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-display-editor.html` of the visual specification.
 
@@ -225,13 +243,19 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Dialogs opened from here
 
-* **Display options** (Simple input; changes `DisplayDialog.jsx`). Fields: Type; Series; Axis; Format; Conditional formatting. Buttons: Reset, Cancel, OK.
+* **Display options** (Simple input; built; replaces `DisplayDialog.jsx`; Type, Series, Axis, Format, Conditional formatting all present.). Fields: Type; Series; Axis; Format; Conditional formatting. Buttons: Reset, Cancel, OK.
 
 Existing dialogs and panels found in the source for this area (1): Display (`static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx`).
 
 ## <a id="analytics-dashboard-designer"></a>Dashboard designer
 
 Laying out displays, filters and interaction.
+
+**State (audit of 2026-12-28): Partly built.** A modal dialog edits the dashboard; it is not a canvas surface with drag and drop.
+
+Works now: DashboardDialog: tabs (add/remove), cards for display, text (markdown), metric panel; 24-column grid with move/size buttons; filters (kind, control, default, pinned, applies-to); click behaviour per card; links; auto-refresh; Undo/Redo.
+
+Specified but not built: Layout presets, Responsive, Mobile layout; Add image, Add web page, Add action; Filter: Cascading, Date range as separate [NEW]; Navigate group (Link to dashboard, Bookmarks); Format: Title/Tab/Markdown groups, Theme, Fonts, Colours, Background; Review: Checks and Where used are job-level only; Approve is job-level (JobStatusDialog), not on the designer; Test: Preview on device, Performance check.
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-dashboard-designer.html` of the visual specification.
 
@@ -284,13 +308,19 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Dialogs opened from here
 
-* **Dashboard settings** (Simple input; changes `DashboardDialog.jsx`). Fields: Title; Filters; Interaction defaults; Theme. Buttons: Cancel, OK.
+* **Dashboard settings** (Simple input; partly built; replaces `DashboardDialog.jsx`; Title, Filters and interaction defaults present; no Theme.). Fields: Title; Filters; Interaction defaults; Theme. Buttons: Cancel, OK.
 
 Existing dialogs and panels found in the source for this area (1): Dashboard (`static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx`).
 
 ## <a id="analytics-dashboard-viewer"></a>Dashboard viewer
 
 Using a dashboard.
+
+**State (audit of 2026-12-28): Partly built.** Still rendered inline below the datasource/display/dashboard tables (see earlier finding 21).
+
+Works now: DashboardView inline in the job page: filters (apply/clear), cross filters, full screen, presentation with TV size presets, auto-refresh with 'Refreshes every', links, show as data table; Drill: DrillDialog rows behind a mark with the filter context carried over; Export per display (formats allowed by the display policy: csv, json, jsonl, xlsx, svg, pdf in display.py).
+
+Specified but not built: Refresh all as an explicit control; Kiosk and Tour; Print; Drill down/Back [NEW]; Explore display, Ask a question [NEW]; Subscribe/Set alert from the viewer [NEW]; Personal: Bookmark view, Save filters, Notes [NEW]; Export PDF/image as a dashboard-level control.
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-dashboard-viewer.html` of the visual specification.
 
@@ -329,13 +359,19 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Dialogs opened from here
 
-* **Drill through** (Simple input; changes `DrillDialog.jsx`). Fields: Rows behind the value; Filter context. Buttons: Export, Close.
+* **Drill through** (Simple input; partly built; replaces `DrillDialog.jsx`; No Export button on the dialog (spec lists Export).). Fields: Rows behind the value; Filter context. Buttons: Export, Close.
 
 Existing dialogs and panels found in the source for this area (1): Drill (`static/js/cdeadmin_ui/modules/bi_jobs/DrillDialog.jsx`).
 
 ## <a id="analytics-query-builder"></a>Query builder
 
 Structured query with CTEs and window functions, or SQL text.
+
+**State (audit of 2026-12-28): Partly built.** Feature coverage of the builder against SQ-01..SQ-24 was not itemised here.
+
+Works now: Shared SqlBuilderDialog (editors/SqlBuilderDialog.jsx) mounted in the datasource dialog and the SQL Editor: expressions, conditions, window functions and frames, CTE, stage preview, source text; Back-end routes /query/builder (local) and /query/remote; Parse/convert with fidelity (parse op).
+
+Specified but not built: No Analytics-level Query builder surface or tab; reachable only inside 'New datasource > query'; Group: Rollup, Cube, Grouping sets [NEW]; Union [NEW]; Alias [NEW]; Fan-out warning in the builder (declared on the join dialog only; builder check not confirmed).
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-query-builder.html` of the visual specification.
 
@@ -368,13 +404,19 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Dialogs opened from here
 
-* **AI draft** (Simple input; changes `AiDraftDialog.jsx`). Fields: Request; Existing questions found; Draft for review. Buttons: Cancel, Use draft.
+* **AI draft** (Simple input; built; replaces `AiDraftDialog.jsx`; Hidden unless a provider is configured; the key is not stored. No live model call was made.). Fields: Request; Existing questions found; Draft for review. Buttons: Cancel, Use draft.
 
 Existing dialogs and panels found in the source for this area (1): Ai Draft (`static/js/cdeadmin_ui/modules/bi_jobs/AiDraftDialog.jsx`).
 
 ## <a id="analytics-models"></a>Models
 
 Semantic models and cubes.
+
+**State (audit of 2026-12-28): Partly built.** Per owner direction the Models view is left as it is; Analytics only connects (phase 9 not started).
+
+Works now: The legacy Models tool exists (modules/bi/models/BIModelsTool.jsx: model list, editor, fields, metrics, query panel) and is registered as surface 'bi.models' via the object tree.
+
+Specified but not built: Not reachable from the Analytics app: the 'Models' navigator node is a disabled placeholder (FUTURE_GROUPS), 'Use a cube' on AnalyticsHome is disabled; Open cube, Explore, Calculated field, Hide, Format, Role-playing, Segment, Time intelligence [NEW].
 
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-models.html` of the visual specification.
 
@@ -417,6 +459,12 @@ No planned dialog recorded for this area.
 
 Usage and health of Analytics itself.
 
+**State (audit of 2026-12-28): Partly built.** Matches ANALYTICS_MODULE.md P8 'built in part, 6 December'.
+
+Works now: MonitorDialog tabs: Refresh state with Retry (client.refresh), Schedules/queue with Pause/Resume (deliveryAction), Delivery failures, Allowance (trash and result allowance, shown not enforced); Analytics Settings dialog (read-only); Monitor tab in the ribbon.
+
+Specified but not built: Usage: Popular, Unused, Slow displays [NEW]; Cost: Query cost, Cache hit rate [NEW]; Notifications as a Monitor control (it is under Job > Deliver); Monitor as its own surface (a dialog); Allowance enforcement.
+
 Window: icon bar above; Analytics Navigator on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-analytics-monitor.html` of the visual specification.
 
 ### Tabbed icon bar
@@ -446,6 +494,45 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 No planned dialog recorded for this area.
 
 Existing dialogs and panels found in the source for this area (1): Monitor (`static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx`).
+
+## Audit of 2026-12-28
+
+Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
+
+### Defects found in the code (9)
+
+* Routes PUT /<id>/run-as (514), PUT /<id>/type (534), POST /<id>/deprecation (547), POST /<id>/datasources/<name>/write (683) and POST /import/monitoring (361) have no client method and no control; run-as, deprecation, move-type and local row editing are unreachable from the UI (AN-JOB-03, AN-JOB-04, AN-DS-04). DatasourceDialog does show run-as text, but nothing calls the route. (`web/pgadmin/cdeadmin/bi_jobs/routes.py:514`; Listed every api.get/post/put/delete URL in jobsClient.js and compared with @route lines; grep for client.write( and deprecation in modules/bi_jobs found no caller.)
+* DELETE /<job_id> calls service().delete(), which removes the job row and caches at once, bypassing the trash and the typed-name confirmation of delete-permanently. It needs manage level and refuses APPROVED, and jobsClient.remove() (line 56) is not called by the UI, but the API can bypass the trash step. (`web/pgadmin/cdeadmin/bi_jobs/routes.py:243`; Read routes.py:243-251 and service.py:852-863 versus library.py:359-366; grep client.remove( in bi_jobs.)
+* **Important.** The new module still imports the legacy bi package: bi.access (BIAccess, NAMES, PRINCIPAL_TYPES, RANK, BIPermissionDenied), bi.models.BIError, bi.embeds (EmbedDenied, EmbedRateLimited, TokenBuckets, _PLACEHOLDER), bi.embed_models, bi.embed_tokens, bi.embed_public.EmbedIsolation, bi.alert_delivery, bi.alert_models, bi.webhook.WebhookChannel, bi.sqltext.assert_read_only_select (also bi_jobs/embeds.py:34-38, embed_public.py:24-26, kiosk_public.py:23-24, delivery.py:33-34, publications.py:38-39, datasource.py:278-279, routes.py:69-123,847). It also imports design_store.bi_ddn, ddn_elements, bi_chart_marks, sqlmodel_migration and robin_scene_engine (job_ddn.py:29-30, display.py:25, legacy_convert.py:30-31, legacy_read.py:16). On the front end modules/bi_jobs/MarkdownView.jsx:16 imports modules/bi/markdown and DisplayView.jsx:20-21 imports integrations/ddn. Retiring the legacy bi package (P7, AD-15) means moving these first. (`web/pgadmin/cdeadmin/bi_jobs/access.py:28`; grep of 'from ..bi' / 'cdeadmin.bi' and design_store imports in bi_jobs/*.py and import lines of modules/bi_jobs/*.jsx.)
+* Selected rows use var(--sr-selection, #dbeafe) (also 462, 480; DrillDialog, LibraryDialogs, PublicationDialog). No stylesheet or theme file in static/js, scss or css defines --sr-selection, so the light blue fallback is used in every theme; other surfaces use --sr-surface-selected (ProjectExplorer.jsx:123). Earlier finding 24 (dark mode selected row) is therefore still expected. (`web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx:442`; grep for '--sr-selection' definitions found none; usages open in the files named. Dark-mode rendering was not seen.)
+* CHART_TYPES lists 'metric' and 'gauge' both with the label 'Gauge' (and 'kpi' beside 'number'), so the picker shows two identical entries; ANALYTICS_MODULE.md 14.1 says kpi and metric are aliases of number. 'graph' (accepted by the back end) is missing from the picker, while the spec tier-1 list includes graph and vector-neighbours. (`web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/jobModel.js:28`; Read jobModel.js:25-37 and design_store/bi_ddn.py:93-130.)
+* 'trashJob' is listed in TIB_HANDLERS and defined in BIJobsSurface.jsx but no control uses it (Move to trash uses deleteJob). Harmless but dead. (`web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/jobsTib.js:21`; grep trashJob in jobsTib.js and BIJobsSurface.jsx.)
+* Library > Open earlier designs opens app 'bi-designer'; moduleCatalog.js:28 still lists bi-designer, bi-library and bi-jobs as Analytics members, so the module still has three launchers' worth of surfaces. Retirement waits for owner acceptance (AD-15), consistent with the memory note. (`web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx:284`; Read BIJobsSurface.jsx:284 and shell/moduleCatalog.js:28.)
+* No Jest spec file mentions ProjectDialog, GitDialogs, ConvertDialog, JoinDialog, DrillDialog, JobStatusDialog or ConnectionsDialog by name (they may be exercised through BIJobsNavigator or AnalyticsShell; not checked). (`web/regression/javascript/cdeadmin`; grep -rl of the component names across web/regression/javascript/cdeadmin/*.js*; counts of 0.)
+* The P1 row says tabs Library, Job, Data, Display and the 'Refresh' note calls it a single four-tab surface; jobsTib.js now builds five tabs (adds Monitor). The visual spec (full_bars.mjs) describes eight separate work areas that the code does not have. (`docs/ANALYTICS_MODULE.md`; Read jobsTib.js ribbonTabs and the P1/P8 rows of ANALYTICS_MODULE.md section 15.)
+
+### Built but not in the specification (10)
+
+* Git dialogs: history, settings, project settings, credentials
+* Attach to project dialog
+* Convert earlier BI designs dialog (legacy conversion)
+* Where used and Compare with earlier revision dialogs
+* Trash allowance, tags manager, collection dialog, typed-confirm dialogs
+* Notifications dialog with unread count in the ribbon label
+* Analytics Settings (read-only) and Monitor dialogs
+* Monitoring dashboard import as static metric-panel job (server only, no UI)
+* AnalyticsHome landing page
+* Context-menu hand-off from SQL Editor (queryIntent)
+
+### Not checked
+
+* Anything running in a browser (all UI claims are from source).
+* That the DDN renderer draws all 25 chart types.
+* That the real Metabase/Superset bundles import (AN-IMP-03) and the multi-process embed limiter (AN-DLV-10).
+* Contents of docs/ANALYTICS_CONVERSION_REPORT.md and the equivalence proof (not read).
+* Whether modules/bi/module.js passes the wrong props to the legacy designer (AN-NAV-08); not traced.
+* Per-field contents of the Move to collection dialog and the SqlBuilderDialog against SQ-01..SQ-24.
+* Back-end test results (none run).
 
 ## Requirement traceability
 

@@ -1,6 +1,6 @@
 # Reporting: work areas, icon bars and dialogs
 
-*Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
+*Documentation last reviewed: 28 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
 Text form of the visual specification for **Reporting** (navigator: Report Library). The written requirements are in `docs/REPORTING.md` and stay the contract: a control tagged `RP-…` implements that requirement. A control marked **[NEW]** is a proposal added during the visual review because it is logically needed or current commercial products have it; it is **not** a requirement until the owner accepts it and it is written into the module specification. Derived from: docs/REPORTING.md; benchmarks: Crystal Reports, SSRS and Power BI paginated, JasperReports, Telerik, FastReport, BIRT, Word and Google Docs.
 
@@ -16,6 +16,12 @@ Text form of the visual specification for **Reporting** (navigator: Report Libra
 ## <a id="reporting-template-designer"></a>Template designer
 
 A full report designer: pages, bands, sections, data, charts, diagrams and formatting. Data sources added 28 December 2026: incidents, backup proof, Health Reporter trends and imported spreadsheets (on the Sample data tab).
+
+**State (audit of 2026-12-28): Partly built.** The visual spec lists far more [NEW] controls than the 11 block types the back end validates; most of the Page, Sections, Insert, Logic, Style and Arrange tabs are planned.
+
+Works now: Template: New, Save, Copy, Export (file), Import (JSON file), Status moves (Mark WIP/draft, send for approval, approve), Preview (sample or real data, parameters, include sensitive), Sample data tab, imported spreadsheet data sets, Git save/list/restore, standard-template update plan; Blocks (11 types): heading, text with fields, table (columns, sort, group, totals, formats), chart (Analytics job display), image, page break, sign-off, table of contents, prompted field, show-if, repeat-for-each; move up/down, duplicate, remove, nesting; Header and footer bands (left/centre/right segments with fields), classification, style (body size, colour, spacing, fonts); Data sources: sample, Project Manager assets, Analytics display, journal, connections, principals, Health Reporter, incidents, backup proof, imported spreadsheets; Parameters (key, label, type, choices, default, required).
+
+Specified but not built: Page: page size, orientation, margins, columns, bleed (template model has no page settings: BLOCK_TYPES/META_FIELDS in model.py:28-41); Report footer, first-page-different, odd/even, Page n of m as a control, Watermark, Border, Letterhead; Sections group (detail, group header/footer, summary, cover page, index, sub-report), Flow, Arrange (hide/suppress); Insert: cross-tab, list, running total, gantt, gauge, sparkline, KPI tile, map, logo, line, box, barcode, QR, diagrams from Design and Planning, frame/columns/spacer/divider, formula field; Data: Query source, cascading parameters, Shape (join/filter/sort/distinct), Calculate (formula, variable, expression builder); Logic: hyperlink, bookmark, drill-through, document map, toggle, redact; Style: themes, table style, banding, borders, shading, number/date/conditional formats, locale/RTL; Arrange: align, distribute, order, grid, snap, rulers; Run: Page view, Print layout, Export Excel from designer, accessibility/fonts/locale checks; Versions and Check ribbon buttons are disabled placeholders (wait()).
 
 Window: icon bar above; Report Library on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-reporting-template-designer.html` of the visual specification.
 
@@ -189,20 +195,26 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 ### Dialogs opened from here
 
 * **Page setup** (Simple input; planned). Fields: Page size; Orientation; Margins; Columns; Bleed and marks. Buttons: Reset, Cancel, OK.
-* **Header and footer** (Simple input; planned). Fields: Report header; Page header; Page footer; Report footer; First page different; Odd and even. Buttons: Cancel, OK.
+* **Header and footer** (Simple input; partly built; Left/centre/right segments with fields; no Report footer, First page different, Odd and even. Inline panel, not a dialog.). Fields: Report header; Page header; Page footer; Report footer; First page different; Odd and even. Buttons: Cancel, OK.
 * **Section properties** (Simple input; planned). Fields: Type (once, detail, group, repeating, summary, sub-report); Page break rules; Suppress if empty; Columns. Buttons: Cancel, OK.
-* **Data sources** (Wizard; planned). Fields: Source (Analytics, Project Manager, Health Reporter, query); Connection (selector); Fields; Joins. Buttons: Cancel, Back, Add.
-* **Parameters** (Simple input; planned). Fields: Name; Type; Prompt; Default; Cascades from. Buttons: Cancel, OK.
-* **Expression builder** (Simple input; planned). Fields: Expression; Fields; Functions; Test value. Buttons: Cancel, OK.
-* **Chart or diagram block** (Wizard; planned). Fields: Source (Analytics display, diagram); Size; Caption; Page behaviour. Buttons: Cancel, Insert.
-* **Table block** (Simple input; planned). Fields: Columns; Sort; Group; Totals; Number formats. Buttons: Cancel, OK. Reuses section: Columns.
-* **Prompted field** (Simple input; planned). Fields: Label; Guidance; Required. Buttons: Cancel, OK.
-* **Save template** (Unsaved changes; planned). Fields: Template name. Buttons: Don’t save, Cancel, Save.
-* **Send for approval** (Simple input; planned). Fields: Approver; Note. Buttons: Cancel, Send. Reuses section: Status.
+* **Data sources** (Wizard; partly built; Chosen per block from a list; no wizard, no Joins, no connection selector or ad hoc query source.). Fields: Source (Analytics, Project Manager, Health Reporter, query); Connection (selector); Fields; Joins. Buttons: Cancel, Back, Add.
+* **Parameters** (Simple input; partly built; Key, Label, Type, Choices, Default, Required present; no 'Cascades from' and no separate Prompt field.). Fields: Name; Type; Prompt; Default; Cascades from. Buttons: Cancel, OK.
+* **Expression builder** (Simple input; planned; No formula blocks in model.py.). Fields: Expression; Fields; Functions; Test value. Buttons: Cancel, OK.
+* **Chart or diagram block** (Wizard; partly built; Analytics display only; no diagram source and no page-behaviour option.). Fields: Source (Analytics display, diagram); Size; Caption; Page behaviour. Buttons: Cancel, Insert.
+* **Table block** (Simple input; built; Editor panel on the selected block, not a dialog.). Fields: Columns; Sort; Group; Totals; Number formats. Buttons: Cancel, OK. Reuses section: Columns.
+* **Prompted field** (Simple input; built). Fields: Label; Guidance; Required. Buttons: Cancel, OK.
+* **Save template** (Unsaved changes; partly built; No unsaved-changes dialog (no Don't save / Cancel / Save prompt found by grep).). Fields: Template name. Buttons: Don’t save, Cancel, Save.
+* **Send for approval** (Simple input; partly built; A status button; no Approver or Note fields.). Fields: Approver; Note. Buttons: Cancel, Send. Reuses section: Status.
 
 ## <a id="reporting-report-editor"></a>Report editor
 
 A generated report: edited by hand where needed, signed off, then sent.
+
+**State (audit of 2026-12-28): Partly built.** Report-level Excel and CSV exist server-side (_DOWNLOADS) and as links in ReportEditor.jsx:192 but not in the ribbon.
+
+Works now: Generate (from a template with parameters), Regenerate keeping edits with per-part conflict choice, Refresh one part; Edit: prompted-field answers, Put back (reset part), Add a heading/paragraph, Move part up/down, Remove, Rename; Review: Review (send for sign-off), Sign-off panel (approvers, approve, ask for changes with note); Export: PDF, Word, ODT, Markdown, HTML (ribbon) and XLSX/CSV links (download route).
+
+Specified but not built: Report group: Save and Versions are disabled placeholders; Data (Refresh data, Data as of, Show changes), Compare versions, Accept changes [NEW]; Format: Bold, Italic, List, Table, Image [NEW]; Review: Comment, Suggest change, Resolve; Checks: Check report, Accessibility; Approvers: order of approval; Page: view, zoom, header/footer, document map, find, go to page; PDF options: PDF/A, tagged, password, digital signature; Print and Print setup.
 
 Window: icon bar above; Report Library on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-reporting-report-editor.html` of the visual specification.
 
@@ -270,13 +282,19 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Generate report** (Wizard; planned). Fields: Template; Parameters; Data as of. Buttons: Cancel, Generate.
-* **Sign-off** (Simple input; planned). Fields: Approvers in order; Note; Digital signature. Buttons: Cancel, Sign off. Reuses section: Status.
-* **Export** (Wizard; planned). Fields: Format; PDF options (PDF/A, tagged, password); Destination. Buttons: Cancel, Export. Reuses section: Export.
+* **Generate report** (Wizard; partly built; Inline form; no Data as of option.). Fields: Template; Parameters; Data as of. Buttons: Cancel, Generate.
+* **Sign-off** (Simple input; partly built; No digital signature; panel not dialog; no Jest spec names SignOffPanel.). Fields: Approvers in order; Note; Digital signature. Buttons: Cancel, Sign off. Reuses section: Status.
+* **Export** (Wizard; partly built; Download links only; no PDF options (PDF/A, tagged, password) and no destination choice.). Fields: Format; PDF options (PDF/A, tagged, password); Destination. Buttons: Cancel, Export. Reuses section: Export.
 
 ## <a id="reporting-send"></a>Send
 
 Choosing how and to whom, and reviewing before anything leaves.
+
+**State (audit of 2026-12-28): Partly built.** Outward e-mail and folder delivery are off until the administrator enables them (report_routes.py docstring); real SMTP/folder sends were not run (REPORTING.md says so too).
+
+Works now: Send preview ('Review what would be sent'), Send now, Save to folder channel, e-mail channel with To/Cc/Bcc/Subject/Message, formats, recipient groups, sensitive-parts confirmation, Send log with Confirm delivered / not delivered (outcome unknown never retried), approved recipients and groups (managed in the Schedules tab).
+
+Specified but not built: Print and Network share channels [NEW]; message Templates [NEW]; Delivery status and Resend [NEW]; Formats ribbon button is a disabled placeholder; delivery profile management (New/Test/Edit/Delete profile in UI_REPORTING_SCREENS.md screen 18) has no UI: profiles come from config CDEADMIN_REPORT_DELIVERY_PROFILES; 'Safety: Approved recipients' lives on the Schedules tab, not on Send.
 
 Window: icon bar above; Report Library on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-reporting-send.html` of the visual specification.
 
@@ -309,11 +327,17 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Review and send** (Wizard; planned). Fields: Recipients; Subject; Message; What is sent; Sensitive items. Buttons: Cancel, Send. Reuses section: Send.
+* **Review and send** (Wizard; built; A panel on the report, not a wizard dialog.). Fields: Recipients; Subject; Message; What is sent; Sensitive items. Buttons: Cancel, Send. Reuses section: Send.
 
 ## <a id="reporting-schedules"></a>Schedules
 
 Reports made on a timetable or when an event happens.
+
+**State (audit of 2026-12-28): Partly built.** The live scheduler worker was not exercised (REPORTING.md says the same).
+
+Works now: Schedule: New schedule (name, template, trigger time or event, cron or period, time zone, formats, send-by, folder, recipients), Run now, Turn on/off (Pause), Delete; Event: on incident resolved (with severity filter), now raised from the work store; Rules: 'Drafts nobody reviewed' keep rule.
+
+Specified but not built: Check: Test run, Next runs, History are disabled placeholders (wait()); Time: Daily/Weekly/Monthly/Custom/Calendar pickers [NEW] (only Period and Cron fields); Event: On alert, On approval [NEW]; Rules: Skip holidays, Skip if no data; Parameters: Relative period, Saved values, Per recipient; Burst by recipient/group; Duplicate.
 
 Window: icon bar above; Report Library on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-reporting-schedules.html` of the visual specification.
 
@@ -355,11 +379,17 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **New schedule** (Wizard; planned). Fields: Report; Trigger (time or event); Parameters; Burst; Destination. Buttons: Cancel, Back, Save. Reuses section: Schedule.
+* **New schedule** (Wizard; partly built; No Burst; parameters by rule not offered; Destination via Send by/Folder.). Fields: Report; Trigger (time or event); Parameters; Burst; Destination. Buttons: Cancel, Back, Save. Reuses section: Schedule.
 
 ## <a id="reporting-library"></a>Library
 
 Finding templates and reports, and bringing in designs from other tools.
+
+**State (audit of 2026-12-28): Partly built.** There is no separate Library tab in the ribbon: reportingTib.js builds Home, Template, Report, Send, Schedule and View only.
+
+Works now: Left drawer Report Library (filters with counts, search, matching items), Home with attention feed, Standard templates (copy to my templates), New template, Import template file, Copy/Duplicate, Export; Git save/list/restore of templates.
+
+Specified but not built: Folders, Tags, Pin [NEW]; Trash/Restore for templates (no restore route; reports have soft delete only); Import from Crystal Reports, SSRS, JasperReports, Word [NEW]; Export as package; Share, Publish [NEW]; Recent, Sort controls, Open recent [NEW].
 
 Window: icon bar above; Report Library on the left; the work in the middle; a drawer on the right; status line below. HTML page: `pages/a-reporting-library.html` of the visual specification.
 
@@ -398,7 +428,39 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 ### Dialogs opened from here
 
-* **Import template** (Wizard; planned). Fields: Source (file, Crystal Reports, SSRS, JasperReports, Word); Report of what could not be converted. Buttons: Cancel, Import. Reuses section: Import.
+* **Import template** (Wizard; partly built; Only the native JSON template file; no Crystal Reports, SSRS, JasperReports or Word, and no conversion report.). Fields: Source (file, Crystal Reports, SSRS, JasperReports, Word); Report of what could not be converted. Buttons: Cancel, Import. Reuses section: Import.
+
+## Audit of 2026-12-28
+
+Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
+
+### Defects found in the code (7)
+
+* **Important.** sources() imports 'from pgadmin.cdeadmin.bi_jobs.cache import CacheEngine', but the module is bi_jobs/cache_engine.py (no cache.py exists). The import sits inside a try/except Exception: pass (lines ~115-132), so the failure is swallowed and the Analytics 'display' source adapter is never set in production: tables and charts that read an Analytics display will report the source unavailable. Tests bypass the code with app._cdeadmin_report_sources, and test_report_sources.py builds display_adapter by hand, so none exercises this path. A second flaw in the same block: read_job maps denial by checking 'forbidden' in the exception class name, but the denial classes are NotPermitted (bi_jobs/errors.py:13) and BIPermissionDenied (bi/access.py:49), so a no-access error would become 'unavailable' rather than 'no access'. (`web/pgadmin/cdeadmin/report_templates/report_routes.py:119`; ls bi_jobs shows cache_engine.py only; grep of 'bi_jobs.cache' across web/pgadmin and tools finds only this line; read errors.py class names. The route was not run.)
+* **Important.** Reports.list(), get() and document() take no user id, and report_routes.py routes /items, /items/<id>, /items/<id>/download/<fmt>, /send/preview and /sends (lines 250-380) check only the sign-in. Any signed-in user can list, open and download any other user's report by id, including with include_sensitive=1 (no permission check at report_routes.py:349-361). The report holds data the author could read, not data the reader may read (RP-D8 says generation uses only data the person may see; reading is open by documented design 'Reading and generating need only the sign-in', so this contradicts the confidentiality intent of RP-D7/RP-D8 rather than the written permission list). (`web/pgadmin/cdeadmin/report_templates/reports.py:67`; Read reports.py:61-82, send.py:140,219,406 and report_routes.py:158-380; no owner or access filter appears. Not run.)
+* **Important.** TemplateDesigner, BlockEditors, ReportEditor, SendPanel, SignOffPanel, SchedulesTab, ReportsTab, StandardTemplates, TemplateExtras, SpreadsheetImports and SegmentsEditor contain no gettext calls (count 0): all labels are hard-coded English. Only the ribbon, Home, navigator and right drawer are wrapped. REPORTING.md section 11 and the owner rule require the designer interface to be localised in the 15 locales; REPORTING.md says the locales are not done. (`web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx:1`; grep -c gettext over modules/reporting/*.jsx gives 0 for those files.)
+* Ribbon controls built with wait() are permanently disabled placeholders: template Versions and Check, report Save and Versions, Sign-off, Formats, and schedule Test run, Next runs, History. The back end already has /templates/<id>/versions/<n> and /events, /items/<id>/events, so Versions and History could be wired. (`web/pgadmin/static/js/cdeadmin_ui/modules/reporting/reportingTib.js:56`; Read reportingTib.js wait(...) calls and WAITS text; routes listed in routes.py:223-233 and report_routes.py:274.)
+* The 27 December refresh says the incident-resolved trigger 'can be saved but nothing raises it'. report_routes.py:464-469 sets app._cdeadmin_incident_resolved and work_store/routes.py:39 passes it as on_resolved, and commit b22800b8a states it is now raised. The text contradicts the code. (`docs/REPORTING.md:14`; Read the three code locations and the REPORTING.md line.)
+* MODULES_WITH_HOME comment says these modules' surfaces are not built yet, and MODULE_MEMBERS.reporting is empty, while BrowserComponent.jsx:4774 routes 'reporting' to ReportingSurface. Stale labelling only; behaviour works through the shared branch. (`web/pgadmin/static/js/cdeadmin_ui/shell/moduleCatalog.js:40`; Read moduleCatalog.js:28-40 and BrowserComponent.jsx:4755-4777.)
+* No Jest spec file mentions SignOffPanel or SegmentsEditor by name (SendPanel, SchedulesTab, ReportEditor are named in at least one spec; coverage depth not checked). (`web/regression/javascript/cdeadmin`; grep -rl of component names over web/regression/javascript/cdeadmin.)
+
+### Built but not in the specification (6)
+
+* Imported spreadsheet data sets (xlsx/ods) as template sources
+* Standard-template update plan (block-by-block choices)
+* Templates in Git (save, commits, bring back as new template)
+* Recipient groups and approved recipients/domains administration
+* Reporting Home with attention feed and customisable bands
+* Report XLSX and CSV downloads
+
+### Not checked
+
+* Anything running in a browser; no report was generated, sent or scheduled.
+* Back-end tests (153 report tests claimed in REPORTING.md) were not run; only ReportingTib.spec.js and AnalyticsShell.spec.jsx were run (pass).
+* DOCX/ODT/PDF output quality (REPORTING.md says opened in LibreOffice 26.8; not repeated).
+* That the owner-scoping gap is not enforced elsewhere (for example by a per-user store path); read only the report_templates store and routes.
+* Whether health/incident/backup sources work at runtime, since the same try/except pattern hides failures in sources().
+* The exact current permission list in the catalogue (report.send, report.signoff, report.template.edit) beyond what the route code names.
 
 ## Requirement traceability
 

@@ -1,6 +1,6 @@
 # Icons for the planned bars
 
-*Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
+*Documentation last reviewed: 28 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
 Every control name on the planned bars has an icon. Hand-drawn icons are in `tibThreeToneCatalog.jsx`; 963 more were composed on 27 December 2026 from recipes in `tibComposedRecipes.js` (a motif, an optional badge and, only where two icons would otherwise match, a short text tag) and are a first draft for a designer to refine. A hand-drawn key with the same name always wins over a composed one.
 

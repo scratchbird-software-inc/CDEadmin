@@ -1,6 +1,6 @@
 # Dialogs
 
-*Documentation last reviewed: 27 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
+*Documentation last reviewed: 28 December 2026, for Alpha 0.4 (in preparation, not yet released). Generated from the visual specification data; do not edit by hand (see [README](README.md)).*
 
 All dialogs: 124 planned (or planned changes to an existing one) and 160 found in the source. The six standard dialog types are in `web/pgadmin/static/js/cdeadmin_ui/foundations/specification/standard-dialogs.json`; a destructive action always uses the standard destructive dialog.
 
@@ -13,41 +13,41 @@ All dialogs: 124 planned (or planned changes to an existing one) and 160 found i
 
 **Work items**
 
-* **New work item** (Simple input; planned). Fields: Title; Type; Priority; Owner; Due date; Labels. Buttons: Cancel, Create.
-* **Link ticket** (Simple input; planned). Fields: Tracker; Ticket search; Preview. Buttons: Cancel, Link.
-* **Connect tracker** (Wizard; planned). Fields: Tracker kind; Address; Credentials; Projects; Refresh interval. Buttons: Test, Cancel, Connect.
-* **Delete work item** (Destructive action; planned). Fields: Item; Linked tickets; Consequence. Buttons: Cancel, Delete.
+* **New work item** (Simple input; partly built; Inline form: title, assignee, due only; no Type/Priority/Labels.). Fields: Title; Type; Priority; Owner; Due date; Labels. Buttons: Cancel, Create.
+* **Link ticket** (Simple input; partly built; Inline form with pasted URL; no ticket search or preview.). Fields: Tracker; Ticket search; Preview. Buttons: Cancel, Link.
+* **Connect tracker** (Wizard; planned; Trackers read by URL on declared hosts; no connect wizard, credentials or test.). Fields: Tracker kind; Address; Credentials; Projects; Refresh interval. Buttons: Test, Cancel, Connect.
+* **Delete work item** (Destructive action; planned; Route exists; no client method or control.). Fields: Item; Linked tickets; Consequence. Buttons: Cancel, Delete.
 
 **Plan**
 
-* **New window or milestone** (Simple input; planned). Fields: Kind; Title; Start; End; Repeat; Applies to. Buttons: Cancel, Create.
-* **On-call rotation** (Simple input; planned). Fields: People in order; Length; Overrides; Tiers. Buttons: Cancel, Save.
+* **New window or milestone** (Simple input; partly built; Inline form; no Repeat or Applies to.). Fields: Kind; Title; Start; End; Repeat; Applies to. Buttons: Cancel, Create.
+* **On-call rotation** (Simple input; partly built; Inline forms for rotation, override and swap; tiers via tier field. Not a dialog.). Fields: People in order; Length; Overrides; Tiers. Buttons: Cancel, Save.
 
 **Assets**
 
-* **New asset** (Simple input; planned). Fields: Type; Name; Fields of the type. Buttons: Cancel, Create.
-* **Edit asset types** (Wizard; planned). Fields: Types; Fields; Starter types; Permissions. Buttons: Cancel, Save.
-* **Bulk change** (Simple input; planned). Fields: Rows chosen; Field; New value; Preview. Buttons: Cancel, Apply.
-* **Delete asset** (Destructive action; planned). Fields: Asset; Relationships; Restorable for. Buttons: Cancel, Delete.
-* **Fill from connections** (Wizard; planned). Fields: Connections (selector); Differences found; Accept. Buttons: Cancel, Accept.
+* **New asset** (Simple input; partly built; Name box only; fields edited in the grid; no type chooser dialog.). Fields: Type; Name; Fields of the type. Buttons: Cancel, Create.
+* **Edit asset types** (Wizard; planned; Gated routes exist; no client method or UI (Edit types is a disabled control).). Fields: Types; Fields; Starter types; Permissions. Buttons: Cancel, Save.
+* **Bulk change** (Simple input; built; Inline preview then Apply to all; not a dialog.). Fields: Rows chosen; Field; New value; Preview. Buttons: Cancel, Apply.
+* **Delete asset** (Destructive action; partly built; Delete selected works (reversible server side); no confirmation dialog with relationships, no restore UI.). Fields: Asset; Relationships; Restorable for. Buttons: Cancel, Delete.
+* **Fill from connections** (Wizard; planned; No code found for filling assets from connections.). Fields: Connections (selector); Differences found; Accept. Buttons: Cancel, Accept.
 
 **Import assets**
 
-* **Rows not imported** (Simple input; planned). Fields: Row; Reason; Fix. Buttons: Export report, Close.
+* **Rows not imported** (Simple input; partly built; Preview lists rows; Export report and Fix are disabled placeholders.). Fields: Row; Reason; Fix. Buttons: Export report, Close.
 
 **Incident**
 
-* **Start incident** (Simple input; planned). Fields: Title; Severity; Linked alert or ticket; Lead. Buttons: Cancel, Start.
-* **Resolve incident** (Simple input; planned). Fields: Impact; Cause; Resolution. Buttons: Cancel, Resolve.
+* **Start incident** (Simple input; built; Inline form (title, severity, start, alert, asset); lead not offered.). Fields: Title; Severity; Linked alert or ticket; Lead. Buttons: Cancel, Start.
+* **Resolve incident** (Simple input; partly built; Mark resolved plus Cause select; no impact/resolution fields.). Fields: Impact; Cause; Resolution. Buttons: Cancel, Resolve.
 
 **Systems checks**
 
-* **Access review sign-off** (Simple input; planned). Fields: Accounts: keep, query, not decided; Note. Buttons: Cancel, Sign off.
-* **Record backup** (Simple input; planned). Fields: Database; Date; Result; Restore test. Buttons: Cancel, Record.
+* **Access review sign-off** (Simple input; planned; No code.). Fields: Accounts: keep, query, not decided; Note. Buttons: Cancel, Sign off.
+* **Record backup** (Simple input; planned; No code.). Fields: Database; Date; Result; Restore test. Buttons: Cancel, Record.
 
 **Handover log**
 
-* **Handover** (Simple input; planned). Fields: To; Open incidents; Notes. Buttons: Cancel, Hand over.
+* **Handover** (Simple input; built; Inline form: author, what happened, still open, next person.). Fields: To; Open incidents; Notes. Buttons: Cancel, Hand over.
 
 ### Reporting
 
@@ -55,268 +55,268 @@ All dialogs: 124 planned (or planned changes to an existing one) and 160 found i
 **Template designer**
 
 * **Page setup** (Simple input; planned). Fields: Page size; Orientation; Margins; Columns; Bleed and marks. Buttons: Reset, Cancel, OK.
-* **Header and footer** (Simple input; planned). Fields: Report header; Page header; Page footer; Report footer; First page different; Odd and even. Buttons: Cancel, OK.
+* **Header and footer** (Simple input; partly built; Left/centre/right segments with fields; no Report footer, First page different, Odd and even. Inline panel, not a dialog.). Fields: Report header; Page header; Page footer; Report footer; First page different; Odd and even. Buttons: Cancel, OK.
 * **Section properties** (Simple input; planned). Fields: Type (once, detail, group, repeating, summary, sub-report); Page break rules; Suppress if empty; Columns. Buttons: Cancel, OK.
-* **Data sources** (Wizard; planned). Fields: Source (Analytics, Project Manager, Health Reporter, query); Connection (selector); Fields; Joins. Buttons: Cancel, Back, Add.
-* **Parameters** (Simple input; planned). Fields: Name; Type; Prompt; Default; Cascades from. Buttons: Cancel, OK.
-* **Expression builder** (Simple input; planned). Fields: Expression; Fields; Functions; Test value. Buttons: Cancel, OK.
-* **Chart or diagram block** (Wizard; planned). Fields: Source (Analytics display, diagram); Size; Caption; Page behaviour. Buttons: Cancel, Insert.
-* **Table block** (Simple input; planned). Fields: Columns; Sort; Group; Totals; Number formats. Buttons: Cancel, OK. Reuses section: Columns.
-* **Prompted field** (Simple input; planned). Fields: Label; Guidance; Required. Buttons: Cancel, OK.
-* **Save template** (Unsaved changes; planned). Fields: Template name. Buttons: Don’t save, Cancel, Save.
-* **Send for approval** (Simple input; planned). Fields: Approver; Note. Buttons: Cancel, Send. Reuses section: Status.
+* **Data sources** (Wizard; partly built; Chosen per block from a list; no wizard, no Joins, no connection selector or ad hoc query source.). Fields: Source (Analytics, Project Manager, Health Reporter, query); Connection (selector); Fields; Joins. Buttons: Cancel, Back, Add.
+* **Parameters** (Simple input; partly built; Key, Label, Type, Choices, Default, Required present; no 'Cascades from' and no separate Prompt field.). Fields: Name; Type; Prompt; Default; Cascades from. Buttons: Cancel, OK.
+* **Expression builder** (Simple input; planned; No formula blocks in model.py.). Fields: Expression; Fields; Functions; Test value. Buttons: Cancel, OK.
+* **Chart or diagram block** (Wizard; partly built; Analytics display only; no diagram source and no page-behaviour option.). Fields: Source (Analytics display, diagram); Size; Caption; Page behaviour. Buttons: Cancel, Insert.
+* **Table block** (Simple input; built; Editor panel on the selected block, not a dialog.). Fields: Columns; Sort; Group; Totals; Number formats. Buttons: Cancel, OK. Reuses section: Columns.
+* **Prompted field** (Simple input; built). Fields: Label; Guidance; Required. Buttons: Cancel, OK.
+* **Save template** (Unsaved changes; partly built; No unsaved-changes dialog (no Don't save / Cancel / Save prompt found by grep).). Fields: Template name. Buttons: Don’t save, Cancel, Save.
+* **Send for approval** (Simple input; partly built; A status button; no Approver or Note fields.). Fields: Approver; Note. Buttons: Cancel, Send. Reuses section: Status.
 
 **Report editor**
 
-* **Generate report** (Wizard; planned). Fields: Template; Parameters; Data as of. Buttons: Cancel, Generate.
-* **Sign-off** (Simple input; planned). Fields: Approvers in order; Note; Digital signature. Buttons: Cancel, Sign off. Reuses section: Status.
-* **Export** (Wizard; planned). Fields: Format; PDF options (PDF/A, tagged, password); Destination. Buttons: Cancel, Export. Reuses section: Export.
+* **Generate report** (Wizard; partly built; Inline form; no Data as of option.). Fields: Template; Parameters; Data as of. Buttons: Cancel, Generate.
+* **Sign-off** (Simple input; partly built; No digital signature; panel not dialog; no Jest spec names SignOffPanel.). Fields: Approvers in order; Note; Digital signature. Buttons: Cancel, Sign off. Reuses section: Status.
+* **Export** (Wizard; partly built; Download links only; no PDF options (PDF/A, tagged, password) and no destination choice.). Fields: Format; PDF options (PDF/A, tagged, password); Destination. Buttons: Cancel, Export. Reuses section: Export.
 
 **Send**
 
-* **Review and send** (Wizard; planned). Fields: Recipients; Subject; Message; What is sent; Sensitive items. Buttons: Cancel, Send. Reuses section: Send.
+* **Review and send** (Wizard; built; A panel on the report, not a wizard dialog.). Fields: Recipients; Subject; Message; What is sent; Sensitive items. Buttons: Cancel, Send. Reuses section: Send.
 
 **Schedules**
 
-* **New schedule** (Wizard; planned). Fields: Report; Trigger (time or event); Parameters; Burst; Destination. Buttons: Cancel, Back, Save. Reuses section: Schedule.
+* **New schedule** (Wizard; partly built; No Burst; parameters by rule not offered; Destination via Send by/Folder.). Fields: Report; Trigger (time or event); Parameters; Burst; Destination. Buttons: Cancel, Back, Save. Reuses section: Schedule.
 
 **Library**
 
-* **Import template** (Wizard; planned). Fields: Source (file, Crystal Reports, SSRS, JasperReports, Word); Report of what could not be converted. Buttons: Cancel, Import. Reuses section: Import.
+* **Import template** (Wizard; partly built; Only the native JSON template file; no Crystal Reports, SSRS, JasperReports or Word, and no conversion report.). Fields: Source (file, Crystal Reports, SSRS, JasperReports, Word); Report of what could not be converted. Buttons: Cancel, Import. Reuses section: Import.
 
 ### Health Reporter
 
 
 **Status**
 
-* **Acknowledge problem** (Simple input; planned). Fields: Item; Comment; Sticky; Notify; Photo. Buttons: Cancel, Acknowledge.
+* **Acknowledge problem** (Simple input; partly built; Inline form: comment, sticky; no Notify or Photo field in the form (photo is a separate attachment panel).). Fields: Item; Comment; Sticky; Notify; Photo. Buttons: Cancel, Acknowledge.
 
 **Control**
 
-* **Schedule downtime** (Simple input; planned). Fields: Hosts or groups; Start; End; Fixed or flexible; Propagate to children; Comment; Photo. Buttons: Cancel, Schedule.
+* **Schedule downtime** (Simple input; partly built; Start, End, child hosts, flexible with duration; no host group/rack selector, no photo.). Fields: Hosts or groups; Start; End; Fixed or flexible; Propagate to children; Comment; Photo. Buttons: Cancel, Schedule.
 
 **Configure**
 
-* **Host** (Wizard; planned). Fields: Name; Address; Parents; Check command; Intervals; Contacts; Template. Buttons: Test a check, Cancel, Save.
-* **Service** (Wizard; planned). Fields: Host; Description; Check command and arguments; Intervals; Contacts. Buttons: Test a check, Cancel, Save.
-* **Contact** (Simple input; planned). Fields: Name; Addresses; Notification periods and options. Buttons: Cancel, Save.
-* **Time period** (Simple input; planned). Fields: Name; Weekly ranges; Exceptions; Exclusions. Buttons: Cancel, Save.
-* **Command** (Simple input; planned). Fields: Name; Command line; Macros in use. Buttons: Cancel, Save.
-* **Escalation** (Simple input; planned). Fields: Applies to; From notification; To notification; Contacts; Interval. Buttons: Cancel, Save.
-* **Enable command execution** (Destructive action; planned). Fields: Who may run commands; Plugin folders; What this exposes. Buttons: Cancel, Enable.
+* **Host** (Wizard; built; Typed form, not a wizard; no Test a check.). Fields: Name; Address; Parents; Check command; Intervals; Contacts; Template. Buttons: Test a check, Cancel, Save.
+* **Service** (Wizard; built; Same.). Fields: Host; Description; Check command and arguments; Intervals; Contacts. Buttons: Test a check, Cancel, Save.
+* **Contact** (Simple input; built; Notification periods and options as typed fields.). Fields: Name; Addresses; Notification periods and options. Buttons: Cancel, Save.
+* **Time period** (Simple input; built; Weekly ranges and dates; unsupported rules kept as rows.). Fields: Name; Weekly ranges; Exceptions; Exclusions. Buttons: Cancel, Save.
+* **Command** (Simple input; built; Name and command line; macros-in-use list not shown.). Fields: Name; Command line; Macros in use. Buttons: Cancel, Save.
+* **Escalation** (Simple input; built; Host and service escalation kinds.). Fields: Applies to; From notification; To notification; Contacts; Interval. Buttons: Cancel, Save.
+* **Enable command execution** (Destructive action; planned; Only an environment setting; no dialog, no UI.). Fields: Who may run commands; Plugin folders; What this exposes. Buttons: Cancel, Enable.
 
 **Import and export**
 
-* **Import Nagios configuration** (Wizard; planned). Fields: Files; Macros; Merge or replace; Preflight result. Buttons: Cancel, Import. Reuses section: Import.
+* **Import Nagios configuration** (Wizard; partly built; Inline panel, not a wizard; no macros or merge option.). Fields: Files; Macros; Merge or replace; Preflight result. Buttons: Cancel, Import. Reuses section: Import.
 
 **Containment hierarchy**
 
-* **Hierarchy levels** (Simple input; planned). Fields: Level names; Order; Fill from asset registry. Buttons: Cancel, Save.
+* **Hierarchy levels** (Simple input; partly built; Comma-separated level names; no fill from asset registry.). Fields: Level names; Order; Fill from asset registry. Buttons: Cancel, Save.
 
 ### Data Developer
 
 
 **Source control**
 
-* **Commit** (Simple input; planned). Fields: Message; Files staged; Branch. Buttons: Cancel, Commit.
-* **Push and pull** (Credentials; planned). Fields: Remote; Credentials from the encrypted store; Conflicts. Buttons: Cancel, Push.
+* **Commit** (Simple input; partly built; Message and Commit inline; no staged-files list.). Fields: Message; Files staged; Branch. Buttons: Cancel, Commit.
+* **Push and pull** (Credentials; partly built; Remote, Pull, Push and conflict screen; credentials from the encrypted store not seen in the panel.). Fields: Remote; Credentials from the encrypted store; Conflicts. Buttons: Cancel, Push.
 
 **Compare**
 
-* **Mapping review** (Simple input; planned). Fields: Proposed renames and moves; Confirm each. Buttons: Cancel, Confirm. Reuses section: Compare.
-* **Comparison options** (Simple input; planned). Fields: Whitespace; Comments; Grants; Identifier case; System objects. Buttons: Reset, Cancel, OK. Reuses section: Compare.
+* **Mapping review** (Simple input; built; Possible renames with checkbox per pair, feeds migration/deploy.). Fields: Proposed renames and moves; Confirm each. Buttons: Cancel, Confirm. Reuses section: Compare.
+* **Comparison options** (Simple input; partly built; Options live in the Schema Comparison application, not in a Data Developer dialog.). Fields: Whitespace; Comments; Grants; Identifier case; System objects. Buttons: Reset, Cancel, OK. Reuses section: Compare.
 
 **Deploy**
 
-* **Deploy plan** (Wizard; planned). Fields: Target (selector); Drift check; Snapshot; Window check; Approvals. Buttons: Cancel, Deploy.
-* **Deployment receipt** (Simple input; planned). Fields: Plan; Target; Outcome per step; Differences. Buttons: Export, Close.
+* **Deploy plan** (Wizard; partly built; Inline section; window check not performed, no approvals.). Fields: Target (selector); Drift check; Snapshot; Window check; Approvals. Buttons: Cancel, Deploy.
+* **Deployment receipt** (Simple input; built; Receipt per step and safeguards; history through deploys route; no differences/export control seen.). Fields: Plan; Target; Outcome per step; Differences. Buttons: Export, Close.
 
 **Move data**
 
-* **Transfer** (Wizard; planned). Fields: Source (selector); Target (selector); Objects; Mapping; Preview of changes. Buttons: Cancel, Back, Transfer. Reuses section: Import.
+* **Transfer** (Wizard; partly built; Plan, conversion table, typed confirm; no preview of exactly what changes (DD-IO-05).). Fields: Source (selector); Target (selector); Objects; Mapping; Preview of changes. Buttons: Cancel, Back, Transfer. Reuses section: Import.
 
 **Test data**
 
-* **Masked copy** (Wizard; planned). Fields: Source; Target; Rules per column; Suggested rules; Verification. Buttons: Cancel, Run.
+* **Masked copy** (Wizard; built; Source, target, rules, suggestions, verification; tested by MaskedCopy.spec.jsx and test_masked_copy*.py.). Fields: Source; Target; Rules per column; Suggested rules; Verification. Buttons: Cancel, Run.
 
 **Pipelines**
 
-* **Add pipeline node** (Simple input; planned). Fields: Kind; Settings; Check on failure. Buttons: Cancel, Add.
+* **Add pipeline node** (Simple input; partly built; Step added by typed controls, not a node dialog on a canvas.). Fields: Kind; Settings; Check on failure. Buttons: Cancel, Add.
 
 **Streaming**
 
-* **New capture** (Wizard; planned). Fields: Source (selector); Tables; Target; Engine limits shown. Buttons: Cancel, Start.
-* **Log method setup** (Simple input; planned). Fields: Method (compare or follow the log); Log position; Server identity; Engine limits shown. Buttons: Cancel, Set the log up.
-* **Schedule authority** (Credentials; planned). Fields: Cron expression; Time zone; Days of authority; One authority per server; Target name typed; Effect acknowledged. Buttons: Cancel, Authorise and schedule.
-* **Lag limit** (Simple input; planned). Fields: Lag limit in seconds (server); Lag limit for this schedule (empty uses the server's). Buttons: Cancel, Save the lag limit.
+* **New capture** (Wizard; built). Fields: Source (selector); Tables; Target; Engine limits shown. Buttons: Cancel, Start.
+* **Log method setup** (Simple input; built; Log setup and teardown buttons call log/setup and log/teardown.). Fields: Method (compare or follow the log); Log position; Server identity; Engine limits shown. Buttons: Cancel, Set the log up.
+* **Schedule authority** (Credentials; built; Shared by pipelines, capture, replication (kinds).). Fields: Cron expression; Time zone; Days of authority; One authority per server; Target name typed; Effect acknowledged. Buttons: Cancel, Authorise and schedule.
+* **Lag limit** (Simple input; built; Per-schedule limit in UnattendedSchedule; per-server limit assumed in ReplicationPanel (not opened).). Fields: Lag limit in seconds (server); Lag limit for this schedule (empty uses the server's). Buttons: Cancel, Save the lag limit.
 
 **Pipelines**
 
-* **Settle unknown run** (Simple input; planned). Fields: Run; What the target holds; Settled by. Buttons: Cancel, Settle.
+* **Settle unknown run** (Simple input; built; Button "I have checked the target".). Fields: Run; What the target holds; Settled by. Buttons: Cancel, Settle.
 
 ### Design & Planning
 
 
 **Model designer**
 
-* **New model** (Wizard; planned). Fields: Template or catalogue or DDL or DBML; Engine; Levels. Buttons: Cancel, Create.
-* **Naming standards waiver** (Simple input; planned). Fields: Rule; Element; Reason. Buttons: Cancel, Waive.
-* **Data type map** (Simple input; planned). Fields: From engine; To engine; Mappings; Lossy items. Buttons: Cancel, Save.
+* **New model** (Wizard; partly built; Two dialogs (New Data Model with Starter template; Import SQL DDL, DBML or Live Catalog), not one wizard.). Fields: Template or catalogue or DDL or DBML; Engine; Levels. Buttons: Cancel, Create.
+* **Naming standards waiver** (Simple input; built; "ERD Naming Standards & Waiver Inspector"; route erd/standards exists.). Fields: Rule; Element; Reason. Buttons: Cancel, Waive.
+* **Data type map** (Simple input; partly built; Convert ERD Engine dialog has Custom Engine Type Overrides and Loss Choices; no stand-alone saved map.). Fields: From engine; To engine; Mappings; Lossy items. Buttons: Cancel, Save.
 
 **Compare and change plan**
 
-* **Change plan** (Simple input; planned). Fields: Statements in order; Destructive warning. Buttons: Save file, Cancel, Send to Data Developer. Reuses section: Check.
+* **Change plan** (Simple input; partly built; Preview ERD alter plan; no Send to Data Developer, no Save file.). Fields: Statements in order; Destructive warning. Buttons: Save file, Cancel, Send to Data Developer. Reuses section: Check.
 
 **Diagram**
 
-* **Save diagram** (Unsaved changes; planned). Fields: Diagram name. Buttons: Don’t save, Cancel, Save.
-* **Bind to data** (Simple input; planned). Fields: Connection (selector); Object; Field to colour by. Buttons: Cancel, Bind.
+* **Save diagram** (Unsaved changes; partly built; Save/saved state labels exist; not the standard unsaved-changes dialog (not verified).). Fields: Diagram name. Buttons: Don’t save, Cancel, Save.
+* **Bind to data** (Simple input; planned; No diagram data-binding dialog found (Diagram surface).). Fields: Connection (selector); Object; Field to colour by. Buttons: Cancel, Bind.
 
 **Landscape**
 
-* **Drift overlay choice** (Simple input; planned). Fields: Difference; Ignore; Keep; Add to drawing. Buttons: Cancel, Apply.
+* **Drift overlay choice** (Simple input; partly built; Exists for ERD deployment diagrams (Ignore/Keep style review); not for a Landscape, which does not exist.). Fields: Difference; Ignore; Keep; Add to drawing. Buttons: Cancel, Apply.
 
 **Mind map**
 
-* **Link branch** (Simple input; planned). Fields: Work item, ticket, asset, table or diagram element. Buttons: Cancel, Link.
+* **Link branch** (Simple input; planned; Mind map not built.). Fields: Work item, ticket, asset, table or diagram element. Buttons: Cancel, Link.
 
 **Document**
 
-* **Publish** (Wizard; planned). Fields: Documents; Format; Destination; Preview. Buttons: Cancel, Publish. Reuses section: Export.
+* **Publish** (Wizard; partly built; Format buttons per document, no wizard, no destination/preview step, no Reporting template.). Fields: Documents; Format; Destination; Preview. Buttons: Cancel, Publish. Reuses section: Export.
 
 **Screen mesh designer**
 
-* **Redact regions** (Destructive action; planned). Fields: Regions; The stored screenshot is replaced and cannot be restored. Buttons: Cancel, Redact.
-* **Bind control to data** (Simple input; planned). Fields: Connection (selector); Table or query; Column. Buttons: Cancel, Bind.
+* **Redact regions** (Destructive action; built; "Redact Sensitive Regions..." calls redactScreenMeshScreenshot. Whether the dialog uses the standard destructive type not verified.). Fields: Regions; The stored screenshot is replaced and cannot be restored. Buttons: Cancel, Redact.
+* **Bind control to data** (Simple input; built; "+ Add Binding..." and Confirm Binding.). Fields: Connection (selector); Table or query; Column. Buttons: Cancel, Bind.
 
 **Cube designer**
 
-* **Accept cube version** (Simple input; planned). Fields: Changes against active version; Database changes for review; Approver. Buttons: Cancel, Accept. Reuses section: Status.
+* **Accept cube version** (Simple input; built; Shows database changes for review with acknowledgement; approval permission message; route version_accept requires permission.). Fields: Changes against active version; Database changes for review; Approver. Buttons: Cancel, Accept. Reuses section: Status.
 
 ### Data & Engine Manager
 
 
 **Connections**
 
-* **Register connection** (Wizard; changes `ConnectServerContent.jsx`). Fields: Engine icon; Name; Address or file; Port; Environment; Credentials (saved or prompted); Routes and failover. Buttons: Test, Cancel, Save. Reuses section: Check.
-* **Authenticate to connection** (Credentials; changes `ConnectServerContent.jsx`). Fields: Connection name; Login; Password; Save in encrypted store. Buttons: Cancel, Connect.
-* **Connect as another user** (Credentials; planned). Fields: Login; Password; This session only. Buttons: Cancel, Connect.
-* **Connection routes and failover** (Simple input; planned). Fields: Ordered routes; Test route; Failover limit. Buttons: Cancel, Save.
-* **Import connections** (Wizard; planned). Fields: Source (file, DBeaver, Navicat); Connections found; Conflicts. Buttons: Cancel, Back, Import.
-* **Dropped connection** (Simple input; planned). Fields: Connection name and icon; Environment; Since; Actions taken. Buttons: Open connection, Close, Reconnect.
+* **Register connection** (Wizard; built; replaces `ConnectServerContent.jsx`; Spec names ConnectServerContent.jsx as change file; registration form is descriptor driven. Wizard shape not confirmed.). Fields: Engine icon; Name; Address or file; Port; Environment; Credentials (saved or prompted); Routes and failover. Buttons: Test, Cancel, Save. Reuses section: Check.
+* **Authenticate to connection** (Credentials; built; replaces `ConnectServerContent.jsx`; Legacy Dialogs directory file.). Fields: Connection name; Login; Password; Save in encrypted store. Buttons: Cancel, Connect.
+* **Connect as another user** (Credentials; partly built; Field inside the authenticate dialog; no separate dialog; 'this session only' toggle not found.). Fields: Login; Password; This session only. Buttons: Cancel, Connect.
+* **Connection routes and failover** (Simple input; partly built; Back end routing built; route list edited in registration form; no separate dialog or Test route.). Fields: Ordered routes; Test route; Failover limit. Buttons: Cancel, Save.
+* **Import connections** (Wizard; planned; No code.). Fields: Source (file, DBeaver, Navicat); Connections found; Conflicts. Buttons: Cancel, Back, Import.
+* **Dropped connection** (Simple input; planned; Attention band shows count; no dialog.). Fields: Connection name and icon; Environment; Since; Actions taken. Buttons: Open connection, Close, Reconnect.
 
 **Object editor**
 
-* **Review changes (SQL tab)** (Simple input; planned). Fields: Exact SQL plan; Warnings; Destructive items. Buttons: Copy, Cancel, Apply.
-* **Drop object** (Destructive action; planned). Fields: Target identity; Environment; Consequence; Dependencies; Typed confirmation (production). Buttons: Cancel, Drop.
-* **Operation plan and receipt** (Wizard; planned). Fields: Plan; Execution host; Confirm; Receipt; Output. Buttons: Cancel, Run.
-* **Clone object to another database** (Simple input; planned). Fields: Target connection (selector); New name; Include data. Buttons: Cancel, Clone.
+* **Review changes (SQL tab)** (Simple input; built; SQL tab shows the plan; one-click apply.). Fields: Exact SQL plan; Warnings; Destructive items. Buttons: Copy, Cancel, Apply.
+* **Drop object** (Destructive action; partly built; Drop goes through operation dialog with typed name; environment-driven typed confirmation and a dedicated destructive dialog not found.). Fields: Target identity; Environment; Consequence; Dependencies; Typed confirmation (production). Buttons: Cancel, Drop.
+* **Operation plan and receipt** (Wizard; built; Plan, confirm, receipt; execution host not traced.). Fields: Plan; Execution host; Confirm; Receipt; Output. Buttons: Cancel, Run.
+* **Clone object to another database** (Simple input; planned; No generic clone.). Fields: Target connection (selector); New name; Include data. Buttons: Cancel, Clone.
 
 **Data viewer**
 
-* **Column display settings** (Simple input; changes `ColumnDisplaySettingsDialog.jsx`). Fields: Column; Format; Width; Visible. Buttons: Reset, Cancel, OK. Reuses section: Columns.
-* **Column order** (Simple input; changes `RecordColumnOrderDialog.jsx`). Fields: Column list with drag order; Freeze up to. Buttons: Reset, Cancel, OK. Reuses section: Columns.
-* **Filter builder** (Simple input; planned). Fields: Column; Operator; Value; Add condition; Group. Buttons: Clear, Cancel, Apply. Reuses section: Find.
-* **Export data** (Wizard; changes `SurfaceExportDialog.jsx`). Fields: Format; Destination; Columns; Options. Buttons: Cancel, Export. Reuses section: Export.
-* **Save changes** (Unsaved changes; changes `UncommittedWorkDialog.jsx`). Fields: Staged changes summary. Buttons: Don’t save, Cancel, Save.
-* **Paste batch** (Simple input; planned). Fields: Preview of pasted rows; Column mapping. Buttons: Cancel, Stage rows.
+* **Column display settings** (Simple input; built; replaces `ColumnDisplaySettingsDialog.jsx`). Fields: Column; Format; Width; Visible. Buttons: Reset, Cancel, OK. Reuses section: Columns.
+* **Column order** (Simple input; built; replaces `RecordColumnOrderDialog.jsx`; No dedicated Jest spec found by name.). Fields: Column list with drag order; Freeze up to. Buttons: Reset, Cancel, OK. Reuses section: Columns.
+* **Filter builder** (Simple input; built; Inline in DataEditSurface, not a separate dialog file.). Fields: Column; Operator; Value; Add condition; Group. Buttons: Clear, Cancel, Apply. Reuses section: Find.
+* **Export data** (Wizard; built; replaces `SurfaceExportDialog.jsx`). Fields: Format; Destination; Columns; Options. Buttons: Cancel, Export. Reuses section: Export.
+* **Save changes** (Unsaved changes; built; replaces `UncommittedWorkDialog.jsx`). Fields: Staged changes summary. Buttons: Don’t save, Cancel, Save.
+* **Paste batch** (Simple input; partly built; Import rows into staged batch exists; preview and column mapping not confirmed.). Fields: Preview of pasted rows; Column mapping. Buttons: Cancel, Stage rows.
 
 **SQL editor**
 
-* **Visual SQL builder** (Wizard; changes `SqlBuilderDialog.jsx`). Fields: Tables; Joins; Columns; Filters; CTEs; Window functions. Buttons: Open as text, Cancel, Use query. Reuses section: Check.
-* **Query parameters** (Simple input; planned). Fields: Parameter name; Type; Value. Buttons: Cancel, Run.
-* **Save to snippets** (Simple input; planned). Fields: Name; Tags; Scope (me, shared). Buttons: Cancel, Save.
-* **Explain plan** (Simple input; planned). Fields: Plan tree; Cost; Row estimates. Buttons: Copy, Close.
+* **Visual SQL builder** (Wizard; built; replaces `SqlBuilderDialog.jsx`; CTE/window coverage is Analytics-owned; not verified.). Fields: Tables; Joins; Columns; Filters; CTEs; Window functions. Buttons: Open as text, Cancel, Use query. Reuses section: Check.
+* **Query parameters** (Simple input; built; Inline in SqlEditorSurface.). Fields: Parameter name; Type; Value. Buttons: Cancel, Run.
+* **Save to snippets** (Simple input; built; Scope (me/shared) not confirmed.). Fields: Name; Tags; Scope (me, shared). Buttons: Cancel, Save.
+* **Explain plan** (Simple input; built; Panel rather than a dialog.). Fields: Plan tree; Cost; Row estimates. Buttons: Copy, Close.
 
 **Server administration**
 
-* **End session** (Destructive action; planned). Fields: Session; User; Current statement; Consequence. Buttons: Cancel, End session.
-* **Cancel query** (Destructive action; planned). Fields: Session; Statement; Consequence. Buttons: Cancel, Cancel query.
+* **End session** (Destructive action; partly built; PostgreSQL review then confirm; MySQL/MariaDB/Firebird as operations; no shared dialog.). Fields: Session; User; Current statement; Consequence. Buttons: Cancel, End session.
+* **Cancel query** (Destructive action; partly built; As End session.). Fields: Session; Statement; Consequence. Buttons: Cancel, Cancel query.
 
 **Backup and restore**
 
-* **Back up** (Wizard; planned). Fields: Database; Type; Destination; Encrypt; Retention; Review plan. Buttons: Cancel, Back, Run.
-* **Restore** (Wizard; planned). Fields: Backup; Target; Options; Review plan; Consequence. Buttons: Cancel, Back, Restore.
-* **Record restore drill** (Simple input; planned). Fields: Database; Date; By; Result; Notes. Buttons: Cancel, Record.
+* **Back up** (Wizard; partly built; Per-engine dialogs; PostgreSQL inherited dialog.). Fields: Database; Type; Destination; Encrypt; Retention; Review plan. Buttons: Cancel, Back, Run.
+* **Restore** (Wizard; partly built; Per-engine.). Fields: Backup; Target; Options; Review plan; Consequence. Buttons: Cancel, Back, Restore.
+* **Record restore drill** (Simple input; partly built; Form 'Record a backup made outside Robin' has date/result/note; 'By' field absent.). Fields: Database; Date; By; Result; Notes. Buttons: Cancel, Record.
 
 **Dashboard**
 
-* **Alert rule** (Simple input; planned). Fields: Metric; Condition; Duration; Notify who; Dropped-connection alert. Buttons: Cancel, Save.
-* **Choose metrics** (Simple input; planned). Fields: Metric catalogue for this engine version; Pinned set. Buttons: Reset, Cancel, OK.
+* **Alert rule** (Simple input; partly built; MySQL-named file serving all engines; notify-who not confirmed.). Fields: Metric; Condition; Duration; Notify who; Dropped-connection alert. Buttons: Cancel, Save.
+* **Choose metrics** (Simple input; partly built; Section toggles only; no metric catalogue picker.). Fields: Metric catalogue for this engine version; Pinned set. Buttons: Reset, Cancel, OK.
 
 **Security**
 
-* **New user or role** (Wizard; planned). Fields: Name; Authentication; Roles; Grants; Review plan. Buttons: Cancel, Create.
-* **Grant or revoke** (Simple input; planned). Fields: Principal; Object; Privileges; With grant option. Buttons: Cancel, Add to plan.
+* **New user or role** (Wizard; built; Contains engine branches (see defects).). Fields: Name; Authentication; Roles; Grants; Review plan. Buttons: Cancel, Create.
+* **Grant or revoke** (Simple input; built). Fields: Principal; Object; Privileges; With grant option. Buttons: Cancel, Add to plan.
 
 **Import and export**
 
-* **Import wizard** (Wizard; changes `NativeDataImport.jsx`). Fields: File; Format; Mapping; Preview; Options. Buttons: Cancel, Back, Next, Import. Reuses section: Import.
-* **Generate test data** (Wizard; planned). Fields: Tables; Rules; Row counts; Seed; Preview. Buttons: Cancel, Generate.
+* **Import wizard** (Wizard; built; replaces `NativeDataImport.jsx`; No Jest spec by name.). Fields: File; Format; Mapping; Preview; Options. Buttons: Cancel, Back, Next, Import. Reuses section: Import.
+* **Generate test data** (Wizard; built; Owned by Data Developer; live not run.). Fields: Tables; Rules; Row counts; Seed; Preview. Buttons: Cancel, Generate.
 
 **Inspector and search**
 
-* **Search objects** (Simple input; changes `MetadataSearch.jsx`). Fields: Text; Kind; Connection; Results list. Buttons: Close. Reuses section: Find.
+* **Search objects** (Simple input; built; replaces `MetadataSearch.jsx`; PostgreSQL uses inherited search.). Fields: Text; Kind; Connection; Results list. Buttons: Close. Reuses section: Find.
 
 **Version currency**
 
-* **Set support dates** (Simple input; planned). Fields: Engine; Version; Vendor end of support. Buttons: Cancel, Save.
+* **Set support dates** (Simple input; planned; Read-only table.). Fields: Engine; Version; Vendor end of support. Buttons: Cancel, Save.
 
 **Environments**
 
-* **Environment safeguards** (Simple input; planned). Fields: Environment; Approvals required; Windows; Typed confirmation. Buttons: Cancel, Save.
+* **Environment safeguards** (Simple input; planned; No safeguards, approvals or windows.). Fields: Environment; Approvals required; Windows; Typed confirmation. Buttons: Cancel, Save.
 
 **Connections**
 
-* **About** (About box; planned). Fields: Logo; Product; Version; Build; Company; Licence summary. Buttons: Copy diagnostics, Credits and licences, Close.
-* **Preferences** (Simple input; changes `ScratchPreferencesDialog.jsx`). Fields: Colour mode; Scheme; Language; Defaults. Buttons: Reset, Cancel, OK.
+* **About** (About box; built; Copy diagnostics / credits not checked.). Fields: Logo; Product; Version; Build; Company; Licence summary. Buttons: Copy diagnostics, Credits and licences, Close.
+* **Preferences** (Simple input; built; replaces `ScratchPreferencesDialog.jsx`). Fields: Colour mode; Scheme; Language; Defaults. Buttons: Reset, Cancel, OK.
 
 ### Analytics
 
 
 **Library**
 
-* **New job** (Simple input; planned). Fields: Name; Type (private local, common, shared, public); Collection. Buttons: Cancel, Create.
-* **Move to collection** (Simple input; changes `LibraryDialogs.jsx`). Fields: Collection tree; New collection. Buttons: Cancel, Move.
+* **New job** (Simple input; partly built; Inline dialog with Name and Description only. Spec fields Type and Collection are absent (text says 'a new job is private and local').). Fields: Name; Type (private local, common, shared, public); Collection. Buttons: Cancel, Create.
+* **Move to collection** (Simple input; partly built; replaces `LibraryDialogs.jsx`; Move exists (client.moveJob); 'New collection' is a separate dialog, not inside this one. Whether the collection picker is a tree was not checked.). Fields: Collection tree; New collection. Buttons: Cancel, Move.
 
 **Job workspace**
 
-* **Choose connections** (Simple input; changes `ConnectionsDialog.jsx`). Fields: Open connections (icon and name); Add or remove. Buttons: Cancel, OK.
-* **New datasource** (Wizard; changes `DatasourceDialog.jsx`). Fields: Table, view or procedure; Live, cached or local; Cache options. Buttons: Cancel, Back, Add.
-* **Join** (Simple input; changes `JoinDialog.jsx`). Fields: Left; Right; Type; Keys; Fan-out warning. Buttons: Cancel, OK.
-* **Job status** (Simple input; changes `JobStatusDialog.jsx`). Fields: Status; Reviewer; Note. Buttons: Cancel, Apply. Reuses section: Status.
-* **Export job** (Wizard; changes `ExportDialog.jsx`). Fields: Format (native, Metabase, Superset); Loss report. Buttons: Cancel, Export. Reuses section: Export.
-* **Import** (Wizard; changes `ImportDialog.jsx`). Fields: File; Source product; Loss report. Buttons: Cancel, Import. Reuses section: Import.
-* **Share** (Simple input; changes `ShareDialog.jsx`). Fields: People or groups; Access; Public link. Buttons: Cancel, Share. Reuses section: Share.
-* **Delivery** (Wizard; changes `DeliveryDialog.jsx`). Fields: Alert or subscription; Recipients; Schedule; Test send. Buttons: Cancel, Save. Reuses section: Schedule.
-* **Embed and publish** (Simple input; changes `PublicationDialog.jsx`). Fields: Embed options; Publishing identity; Device tokens. Buttons: Cancel, Publish.
+* **Choose connections** (Simple input; built; replaces `ConnectionsDialog.jsx`; No Jest spec names it.). Fields: Open connections (icon and name); Add or remove. Buttons: Cancel, OK.
+* **New datasource** (Wizard; built; replaces `DatasourceDialog.jsx`; Cache options, Back button and query builder present.). Fields: Table, view or procedure; Live, cached or local; Cache options. Buttons: Cancel, Back, Add.
+* **Join** (Simple input; built; replaces `JoinDialog.jsx`; Fan-out is a declared cardinality warning; no Jest spec names JoinDialog.). Fields: Left; Right; Type; Keys; Fan-out warning. Buttons: Cancel, OK.
+* **Job status** (Simple input; partly built; replaces `JobStatusDialog.jsx`; No Reviewer field.). Fields: Status; Reviewer; Note. Buttons: Cancel, Apply. Reuses section: Status.
+* **Export job** (Wizard; built; replaces `ExportDialog.jsx`). Fields: Format (native, Metabase, Superset); Loss report. Buttons: Cancel, Export. Reuses section: Export.
+* **Import** (Wizard; built; replaces `ImportDialog.jsx`; Real Metabase/Superset load is a 'verify' item in the spec (AN-IMP-03); not run.). Fields: File; Source product; Loss report. Buttons: Cancel, Import. Reuses section: Import.
+* **Share** (Simple input; partly built; replaces `ShareDialog.jsx`; No 'Public link' in this dialog; public access is the separate Embeds and Dashboard server dialogs.). Fields: People or groups; Access; Public link. Buttons: Cancel, Share. Reuses section: Share.
+* **Delivery** (Wizard; partly built; replaces `DeliveryDialog.jsx`; A list-plus-form dialog, not the Back/Save wizard the row names.). Fields: Alert or subscription; Recipients; Schedule; Test send. Buttons: Cancel, Save. Reuses section: Schedule.
+* **Embed and publish** (Simple input; built; replaces `PublicationDialog.jsx`; Two dialogs (EmbedDialog and PublicationDialog) cover the one planned row.). Fields: Embed options; Publishing identity; Device tokens. Buttons: Cancel, Publish.
 
 **Display editor**
 
-* **Display options** (Simple input; changes `DisplayDialog.jsx`). Fields: Type; Series; Axis; Format; Conditional formatting. Buttons: Reset, Cancel, OK.
+* **Display options** (Simple input; built; replaces `DisplayDialog.jsx`; Type, Series, Axis, Format, Conditional formatting all present.). Fields: Type; Series; Axis; Format; Conditional formatting. Buttons: Reset, Cancel, OK.
 
 **Dashboard designer**
 
-* **Dashboard settings** (Simple input; changes `DashboardDialog.jsx`). Fields: Title; Filters; Interaction defaults; Theme. Buttons: Cancel, OK.
+* **Dashboard settings** (Simple input; partly built; replaces `DashboardDialog.jsx`; Title, Filters and interaction defaults present; no Theme.). Fields: Title; Filters; Interaction defaults; Theme. Buttons: Cancel, OK.
 
 **Dashboard viewer**
 
-* **Drill through** (Simple input; changes `DrillDialog.jsx`). Fields: Rows behind the value; Filter context. Buttons: Export, Close.
+* **Drill through** (Simple input; partly built; replaces `DrillDialog.jsx`; No Export button on the dialog (spec lists Export).). Fields: Rows behind the value; Filter context. Buttons: Export, Close.
 
 **Query builder**
 
-* **AI draft** (Simple input; changes `AiDraftDialog.jsx`). Fields: Request; Existing questions found; Draft for review. Buttons: Cancel, Use draft.
+* **AI draft** (Simple input; built; replaces `AiDraftDialog.jsx`; Hidden unless a provider is configured; the key is not stored. No live model call was made.). Fields: Request; Existing questions found; Draft for review. Buttons: Cancel, Use draft.
 
 ### User Dashboard
 
 
 **Customise**
 
-* **Tile settings** (Simple input; planned). Fields: Source; Scope; Colour; Size; Click target. Buttons: Cancel, OK.
+* **Tile settings** (Simple input; partly built; Per-row Show and While locked only; no Source/Scope/Colour/Size/Click target.). Fields: Source; Scope; Colour; Size; Click target. Buttons: Cancel, OK.
 
 **Dashboard**
 
-* **Snooze attention item** (Simple input; planned). Fields: Item; Until. Buttons: Cancel, Snooze.
+* **Snooze attention item** (Simple input; planned; No snooze method, route or control; only acknowledge.). Fields: Item; Until. Buttons: Cancel, Snooze.
 
 ## Existing dialogs and panels (160)
 
