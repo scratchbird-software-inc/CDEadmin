@@ -36,6 +36,9 @@ def build(app, endpoint_service, report_scheduler):
     kinds = [es.PipelineKind(etl_store.shared_store, lambda owner, store, pid, version, definition, trigger: run_definition(app, owner, store, pid, version, definition, trigger)),
              CaptureKind(app), ReplicationKind(app)]
     services = {k.name: es.ScheduleService(scheduler, repository, k, forced) for k in kinds}
+    from . import dd_attention
+    for service in services.values():
+        service.on_change = lambda row, removed=False: dd_attention.sync_schedule(app, row.user_id, row, removed)
     scheduler.on_expired = lambda row: services[row.kind]._pause(row, 'delegation_expired')
     worker = es.PipelineWorker(scheduler, services)
     from pgadmin.cdeadmin.report_scheduler import register_companion

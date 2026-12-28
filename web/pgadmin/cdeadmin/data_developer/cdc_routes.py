@@ -141,6 +141,17 @@ def deliver_events(app, owner, flow, store, events, advance):
 
 
 def capture_pass(app, owner, store, flow) -> dict[str, Any]:
+    """A pass, and then what the attention feed should say about the flow (a stop, an unknown delivery, a log falling behind)."""
+    from . import dd_attention
+    result = None
+    try:
+        result = _capture_pass(app, owner, store, flow)
+        return result
+    finally:
+        dd_attention.sync_flow(app, owner, store.flow(owner, flow['id']), result)
+
+
+def _capture_pass(app, owner, store, flow) -> dict[str, Any]:
     """One capture pass, and (with a sink) delivery of the pending events. A compare flow reads the table and compares it with the saved snapshot; a log flow reads the server's change log
     (``cdc_log``). The caller has checked who may and the typed name."""
     d = flow['definition']
@@ -206,8 +217,14 @@ def init_app(app) -> None:
 
     def guarded(action):
         data = request.get_json(silent=True)
+        data = data if isinstance(data, dict) else {}
         try:
-            return jsonify(success=1, data=action(data if isinstance(data, dict) else {}, int(current_user.id), cdc_store.shared_store()))
+            made = action(data, int(current_user.id), cdc_store.shared_store())
+            if data.get('id'):                                                                                         # whatever the call did, the feed says what is true of the flow now
+                from . import dd_attention
+                owner, store = int(current_user.id), cdc_store.shared_store()
+                dd_attention.sync_flow(app, owner, store.flow(owner, str(data['id'])), flow_id=str(data['id']))
+            return jsonify(success=1, data=made)
         except (cap.CaptureRefused, cdc_store.StoreRefused) as error:
             return jsonify(success=0, errormsg=str(error)), 400
 

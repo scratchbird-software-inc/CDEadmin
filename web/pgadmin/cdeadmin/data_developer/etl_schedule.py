@@ -224,6 +224,7 @@ class ScheduleService:
     def __init__(self, scheduler, repository, kind, resolver_for: Callable[..., Callable], clock: Callable[[], datetime] = _now):
         self.scheduler, self.repository, self.kind, self.resolver_for, self.clock = scheduler, repository, kind, resolver_for, clock
         self.noun = kind.noun
+        self.on_change: Callable | None = None                                                                         # (row, removed) after a schedule changes: the attention feed hears of it
 
     # authorising ------------------------------------------------------------------------------------------------------------------------------
     def authorize(self, owner: int, subject_id: str, schedule: Any, days: Any, acknowledged: Any, typed: Any, server_for: Callable[[int], Any], name: Any = None) -> dict[str, Any]:
@@ -287,6 +288,11 @@ class ScheduleService:
     def _pause(self, row, reason):
         row.status, row.pause_reason, row.paused_at, row.updated_at = 'paused', reason, self.clock(), self.clock()
         self.repository.save(row)
+        self._changed(row)
+
+    def _changed(self, row, removed=False):
+        if self.on_change is not None:
+            self.on_change(row, removed)
 
     def resume(self, owner, subject_id):
         row = self._mine(owner, subject_id)
@@ -298,6 +304,7 @@ class ScheduleService:
             raise ScheduleRefused(problem)
         row.status, row.pause_reason, row.paused_at, row.schedule_anchor, row.updated_at, row.consecutive_failures = 'active', None, None, now, now, 0
         self.repository.save(row)
+        self._changed(row)
         return self.present(row)
 
     def revoke(self, owner, subject_id):
@@ -310,6 +317,7 @@ class ScheduleService:
         row = self._mine(owner, subject_id)
         self.scheduler.revoke_schedule(row.id)
         self.repository.delete(row)
+        self._changed(row, True)
         return {'removed': True}
 
     def blocked(self, row, now) -> str | None:
@@ -356,6 +364,7 @@ class ScheduleService:
             self._pause(row, 'outcome_unknown')
         elif state != 'done' and row.consecutive_failures >= MAX_FAILURES:
             self._pause(row, 'repeated_failures')
+        self._changed(row)
         mapped, phase = STATES.get(state, ('failed', 'run-failed'))
         return {'state': mapped, 'phase': phase, 'error_code': error and error[:120], 'run_id': (result or {}).get('run')}
 
