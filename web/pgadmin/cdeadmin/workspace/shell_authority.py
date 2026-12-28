@@ -1084,6 +1084,7 @@ class ShellAuthorityStore:
             {'id': 'attachment.attach', 'category': 'Attachments', 'label': 'Attach Files and Links'},
             {'id': 'attachment.remove', 'category': 'Attachments', 'label': 'Remove Attachments'},
             {'id': 'attachment.sensitive.view', 'category': 'Attachments', 'label': 'See Sensitive Attachments'},
+            {'id': 'dd.move.export', 'category': 'Data Developer', 'label': 'Export Tables to Files'},
             {'id': 'dd.move.write', 'category': 'Data Developer', 'label': 'Import Files into Tables'},
             {'id': 'dd.git.remote', 'category': 'Data Developer', 'label': 'Push and Pull Structure Repositories'},
             {'id': 'dd.deploy.production', 'category': 'Data Developer', 'label': 'Deploy to a Database'},

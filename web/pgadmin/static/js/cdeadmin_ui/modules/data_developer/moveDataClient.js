@@ -9,7 +9,7 @@
 
 import getApiInstance from 'sources/api_instance';
 
-const BASE = '/cdeadmin/data_developer/move/import';
+const BASE = '/cdeadmin/data_developer/move';
 
 // Transport for pgadmin/cdeadmin/data_developer/move_routes.py. The file is sent as base64 with each request: the host keeps nothing between the preview and the run.
 export class MoveDataClient {
@@ -22,7 +22,11 @@ export class MoveDataClient {
     return response?.data?.data || null;
   }
 
-  preview(request) { return this._post('preview', request); }
+  preview(request) { return this._post('import/preview', request); }
 
-  run(request) { return this._post('run', request); }
+  run(request) { return this._post('import/run', request); }
+
+  tables(side) { return this._post('tables', {side}); }
+
+  exportTables(request) { return this._post('export', request); }
 }

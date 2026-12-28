@@ -60,7 +60,7 @@ export const STATUS_PAGES = Object.freeze([
     waits: ['A common interface over the per-engine back ends'],
     rows: [
       ['DD-IO-01', 'Import CSV, TSV, JSON, XLSX, ODS and SQL with column mapping and a not-imported report', 'partly', 'The import wizard (27 December 2026) reads CSV, TSV, JSON, XLSX and ODS, maps columns, converts by type, previews and reports rejected rows, then writes in one transaction. SQL scripts are not imported by it. Per-engine imports remain in the engine dialogs.'],
-      ['DD-IO-02', 'Export tables, results and structure to CSV, JSON, XLSX, ODS and SQL', 'partly', 'The shared result-export service and the SQL editor export CSV, JSON, XLSX, ODS and more; structure export is per-engine.'],
+      ['DD-IO-02', 'Export tables, results and structure to CSV, JSON, XLSX, ODS and SQL', 'partly', 'The Move data export (27 December 2026) writes chosen tables to CSV, TSV, JSON, XLSX, ODS or SQL (with definitions if asked). Query results are exported from the SQL editor; structure alone from Source control.'],
       ['DD-IO-03', 'Transfer structure and data between two targets, with a conversion table and the lossy items listed', 'not_built', 'No cross-engine transfer service was found.'],
       ['DD-IO-04', 'Large transfers chunked and resumable, an unknown chunk never retried', 'not_built', ''],
       ['DD-IO-05', 'Show exactly what will change before it is applied', 'not_built', ''],

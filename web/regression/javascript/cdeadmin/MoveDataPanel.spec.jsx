@@ -70,3 +70,37 @@ describe('MoveDataPanel', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('A JSON file must be a list of objects');
   });
 });
+
+describe('MoveDataPanel export', () => {
+  const tables = {engine: 'sqlite', can_export: true, can_import: true, tables: [{table: 'people', columns: [{name: 'id'}, {name: 'name'}]}, {table: 'pets', columns: [{name: 'n'}]}]};
+  const answer = {filename: 'people.csv', mime: 'text/csv', content: btoa('id\n1\n'), rows: 1, bytes: 5, truncated: ['people'], note: 'The rows of people stop at the row limit; the tables hold more.'};
+  it('lists the tables, refuses several tables for a one-table format, and hands the file over with its note', async () => {
+    const c = fake({tables: jest.fn().mockResolvedValue(tables), exportTables: jest.fn().mockResolvedValue(answer)});
+    const download = jest.fn();
+    render(<Panel client={c} connections={connections} download={download} />);
+    fireEvent.click(screen.getByRole('tab', {name: 'Export'}));
+    expect(screen.getByRole('tab', {name: 'Transfer (not built)'})).toBeDisabled();
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'List the tables'}));
+    fireEvent.click(await screen.findByLabelText('people (2 columns)'));
+    fireEvent.click(screen.getByLabelText('pets (1 columns)'));
+    expect(screen.getByRole('button', {name: 'Export'})).toBeDisabled();
+    expect(screen.getByText(/holds one table/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('pets (1 columns)'));
+    fireEvent.click(screen.getByRole('button', {name: 'Export'}));
+    await waitFor(() => expect(c.exportTables).toHaveBeenCalledWith({side: {sid: 1, database_target_id: null}, tables: [{table: 'people'}], format: 'csv', max_rows: 100000, structure: false}));
+    expect(await screen.findByText(/people.csv: 1 row\(s\), 5 bytes./)).toBeInTheDocument();
+    expect(screen.getByText(/stop at the row limit/)).toBeInTheDocument();
+    expect(download).toHaveBeenCalledWith(answer);
+  });
+  it('does not offer the export without the permission', async () => {
+    const c = fake({tables: jest.fn().mockResolvedValue({...tables, can_export: false})});
+    render(<Panel client={c} connections={connections} />);
+    fireEvent.click(screen.getByRole('tab', {name: 'Export'}));
+    choose('Database', 'Shop');
+    fireEvent.click(screen.getByRole('button', {name: 'List the tables'}));
+    fireEvent.click(await screen.findByLabelText('people (2 columns)'));
+    expect(screen.getByRole('button', {name: 'Export'})).toBeDisabled();
+    expect(screen.getByText(/needs the permission/)).toBeInTheDocument();
+  });
+});

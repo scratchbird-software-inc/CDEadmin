@@ -58,6 +58,7 @@
 | Per-action provider permissions | Existing (code) | Each native action is checked before dispatch; the names live in the engine descriptors and must not be renamed | by role | DM-SEC-04 |
 | `dd.source.write` | **Enforced (27 December 2026); the key is still a proposal the owner has not approved** | Export structure files, commit, branch, switch and tag (local Git) | Editor | DD-GIT-01, 06 |
 | `dd.git.remote` | **Enforced (27 December 2026) for structure repositories; the key is still a proposal the owner has not approved** | Hold a Git remote credential; push and pull | Administrator | DD-GIT-07 |
+| `dd.move.export` | **Enforced (27 December 2026) for exporting table rows to a file; the key is a proposal the owner has not approved** | Read table data out into CSV, TSV, JSON, XLSX, ODS or SQL |
 | `dd.move.write` | **Enforced (27 December 2026) for running a file import; the key is a proposal the owner has not approved** | Write the rows of an imported file into a table (previewing needs only the sign-in) |
 | `dd.deploy.production` | **Enforced (27 December 2026) for every deploy, because environments are not built and no target can be known not to be production; the key is still a proposal the owner has not approved** | Deploy to a production target | Administrator | DD-D13 |
 | `dd.pipeline.run` | Proposed | Schedule or run ETL, CDC and replication | Editor | DD-ETL, DD-CDC |

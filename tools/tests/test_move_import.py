@@ -148,3 +148,86 @@ def test_a_workbook_is_read_through_the_shared_reader():
     assert got['columns'] == ['id', 'name'] and got['rows'] == [['1', 'Ann'], ['2', 'Bob']] and got['sheets'] == ['People']
     with pytest.raises(mi.ImportRefused, match='Choose a sheet'):
         mi.read_file(data, 'ods', 'Missing')
+
+
+# ---- export -------------------------------------------------------------------------------------------------------------------------------
+
+import datetime
+from decimal import Decimal
+
+from pgadmin.cdeadmin.data_developer import move_export as me
+
+
+def test_values_and_literals():
+    assert me.plain(Decimal('1.10')) == '1.10' and me.plain(datetime.date(2026, 12, 31)) == '2026-12-31' and me.plain(datetime.datetime(2026, 1, 2, 3, 4, 5)) == '2026-01-02 03:04:05'
+    assert me.plain(b'\x01\xff') == '\\x01ff' and me.plain(None) is None
+    assert me.literal("o'brien", 'postgresql') == "'o''brien'" and me.literal('a\\b', 'mysql') == "'a\\\\b'" and me.literal('a\\b', 'postgresql') == "'a\\b'"
+    assert me.literal(True, 'sqlite') == '1' and me.literal(True, 'postgresql') == 'TRUE' and me.literal(None, 'duckdb') == 'NULL' and me.literal(Decimal('2.50'), 'sqlite') == '2.50'
+    assert me.literal(b'\x01', 'postgresql') == "'\\x01'" and me.literal(b'\x01', 'sqlite') == "X'01'"
+    for bad, engine in ((float('nan'), 'sqlite'), (b'x', 'duckdb')):
+        with pytest.raises(me.ExportRefused):
+            me.literal(bad, engine)
+
+
+PARTS = [{'table': 'people', 'columns': ['id', 'name'], 'rows': [[1, "O'Brien"], [2, None]], 'truncated': False, 'definition': 'CREATE TABLE people (id integer, name text)'},
+         {'table': 'pets', 'columns': ['n'], 'rows': [[Decimal('1.5')]], 'truncated': True}]
+
+
+def test_each_format_holds_what_was_read():
+    one = PARTS[:1]
+    assert me.build('csv', 'sqlite', one)['content'] == b'id,name\r\n1,O\'Brien\r\n2,\r\n'
+    assert me.build('tsv', 'sqlite', one)['content'].startswith(b'id\tname\r\n1\t')
+    assert json.loads(me.build('json', 'sqlite', one)['content']) == [{'id': 1, 'name': "O'Brien"}, {'id': 2, 'name': None}]
+    sql = me.build('sql', 'sqlite', PARTS)
+    text = sql['content'].decode()
+    assert 'CREATE TABLE people (id integer, name text);' in text and "INSERT INTO \"people\" (\"id\", \"name\") VALUES (1, 'O''Brien');" in text and 'VALUES (2, NULL);' in text
+    assert 'INSERT INTO "pets" ("n") VALUES (1.5);' in text and 'pets stop at the row limit' in text and sql['truncated'] == ['pets'] and sql['rows'] == 3
+    assert "`people`" in me.build('sql', 'mysql', one)['content'].decode()
+    back = mi.read_file(me.build('xlsx', 'sqlite', one)['content'], 'xlsx')
+    assert back['columns'] == ['id', 'name'] and back['rows'][0] == ['1', "O'Brien"] and back['rows'][1][0] == '2'
+    book = mi.read_file(me.build('ods', 'sqlite', PARTS)['content'], 'ods', 'pets')
+    assert book['columns'] == ['n'] and book['rows'] == [['1.5']] and book['sheets'] == ['people', 'pets']
+    for fmt in ('csv', 'tsv', 'json', 'xlsx'):
+        with pytest.raises(me.ExportRefused, match='one table'):
+            me.build(fmt, 'sqlite', PARTS)
+    with pytest.raises(me.ExportRefused):
+        me.build('pdf', 'sqlite', one)
+
+
+def test_a_file_exported_can_be_imported_again(tmp_path):
+    db = str(tmp_path / 'r.db')
+    c = sqlite3.connect(db, isolation_level=None)
+    c.execute('CREATE TABLE t (id integer, name text, score numeric)')
+    c.executemany('INSERT INTO t VALUES (?,?,?)', [(i, 'n,%d "q"\nline' % i, i / 4) for i in range(1, 2500)])
+    ep = CopyEndpoint(c, paramstyle='qmark', quote='"')
+    got = me.read_rows(ep, 't', None, 1000)
+    assert len(got['rows']) == 1000 and got['truncated'] is True and got['columns'] == ['id', 'name', 'score']
+    assert me.read_rows(ep, 't', ['name'], 5000)['truncated'] is False
+    for fmt in ('csv', 'tsv', 'json', 'xlsx'):
+        back = mi.read_file(me.build(fmt, 'sqlite', [{'table': 't', **got}])['content'], fmt)
+        assert back['columns'] == ['id', 'name', 'score'] and len(back['rows']) == 1000 and 'line' in str(back['rows'][0][1])
+    c.close()
+
+
+def test_export_route(tmp_path, monkeypatch):
+    held = {'dd.move.export'}
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    monkeypatch.setattr(flask_security, 'current_user', SimpleNamespace(username='ann', id=1, has_permission=lambda p: p in held))
+    seen = {}
+
+    def read(app, uid, side, wanted, limit, structure):
+        seen.update(wanted=wanted, limit=limit, structure=structure)
+        return 'sqlite', [dict(PARTS[0])]
+    monkeypatch.setattr(move_routes, 'read_tables', read)
+    app = Flask('t')
+    move_routes.init_app(app)
+    post = lambda **body: app.test_client().post('/cdeadmin/data_developer/move/export', json=body)  # noqa: E731
+    ok = post(side={'sid': 1}, tables=[{'table': 'people'}], format='csv', max_rows=10).get_json()['data']
+    assert ok['filename'] == 'people.csv' and base64.b64decode(ok['content']).startswith(b'id,name') and ok['rows'] == 2 and seen['limit'] == 10 and seen['structure'] is False
+    assert post(side={}, tables=[{'table': 'a'}, {'table': 'b'}], format='csv').get_json()['errormsg'].startswith('CSV holds one table')
+    assert 'row limit' in post(side={}, tables=[{'table': 'a'}], format='csv', max_rows=10**9).get_json()['errormsg']
+    assert post(side={}, tables=[], format='csv').get_json()['errormsg'] == 'Choose at least one table.'
+    post(side={}, tables=[{'table': 'a'}], format='sql', structure=True)
+    assert seen['structure'] is True
+    held.clear()
+    assert post(side={}, tables=[{'table': 'a'}], format='csv').status_code == 403

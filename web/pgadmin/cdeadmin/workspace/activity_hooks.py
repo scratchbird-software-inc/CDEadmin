@@ -278,6 +278,16 @@ def import_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> N
         return
 
 
+def export_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
+    """A table export ended (``job.export``). Which tables, which database and the rows are not kept."""
+    try:
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or outcome not in ('ok', 'failed'):
+            return
+        _journal().job_run(user_id, 'export', 'export', outcome, duration_ms=duration_ms, summary='An export %s' % ('finished' if outcome == 'ok' else 'failed'))
+    except Exception:  # noqa: BLE001
+        return
+
+
 def masked_copy_finished(user_id: Any, outcome: Any, *, duration_ms: Any = None) -> None:
     """A masked copy ended (``job.masked_copy``). Which tables, which database and the rules are not kept."""
     try:

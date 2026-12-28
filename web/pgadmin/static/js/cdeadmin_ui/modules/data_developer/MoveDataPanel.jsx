@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-// Move data, import (docs/DATA_DEVELOPER.md DD-IO-01, DD-IO-05, DD-D18): choose a file and a table, check the mapping, read what a run would write and what it would reject, then write.
+// Move data: import (DD-IO-01, DD-IO-05) and export (DD-IO-02), switched by chips (DD-D18); transfer (DD-IO-03) is not built. Import (docs/DATA_DEVELOPER.md DD-IO-01, DD-IO-05, DD-D18): choose a file and a table, check the mapping, read what a run would write and what it would reject, then write.
 // Every conversion, refusal and outcome is the host's; this panel sends the file, shows the answer and never retries a run.
 
 import {useMemo, useRef, useState} from 'react';
@@ -29,7 +29,7 @@ const toBase64 = (buffer) => {
   return btoa(text);
 };
 
-export default function MoveDataPanel({client, connections = []}) {
+function ImportPane({client, connections = []}) {
   const usable = useMemo(() => connections.filter((c) => SUPPORTED.test(String(c.engine || ''))), [connections]);
   const [connection, setConnection] = useState('');
   const [table, setTable] = useState('');
@@ -74,7 +74,7 @@ export default function MoveDataPanel({client, connections = []}) {
   });
 
   return (
-    <Box data-testid="move-data-panel" role="group" aria-label={gettext('Import a file')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
+    <Box data-testid="import-pane" role="group" aria-label={gettext('Import a file')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
       <p style={{margin: 0}}>{gettext('Import a file into an existing table. Robin reads the file, matches its columns to the table, converts every value to the column\'s type and shows what a run would write and what it would reject. Nothing is written until you run it. Rows are added; existing rows are never changed.')}</p>
       {problem ? <div role="alert">{problem}</div> : null}
       <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
@@ -124,4 +124,87 @@ export default function MoveDataPanel({client, connections = []}) {
   );
 }
 
-MoveDataPanel.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array};
+ImportPane.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array};
+
+const EXPORT_FORMATS = [['csv', 'CSV'], ['tsv', 'TSV'], ['json', 'JSON'], ['xlsx', 'XLSX'], ['ods', 'ODS'], ['sql', 'SQL']];
+const ONE_TABLE = ['csv', 'tsv', 'json', 'xlsx'];
+
+export function save(answer) {
+  const bytes = Uint8Array.from(atob(answer.content), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], {type: answer.mime}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = answer.filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function ExportPane({client, connections = [], download = save}) {
+  const usable = useMemo(() => connections.filter((c) => SUPPORTED.test(String(c.engine || ''))), [connections]);
+  const [connection, setConnection] = useState('');
+  const [found, setFound] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [format, setFormat] = useState('csv');
+  const [structure, setStructure] = useState(false);
+  const [limit, setLimit] = useState('100000');
+  const [result, setResult] = useState(null);
+  const [problem, setProblem] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const chosen = usable.find((c) => String(c.id) === connection);
+  const side = chosen ? {sid: chosen.serverId, database_target_id: chosen.databaseTargetId || null} : null;
+  const run = async (action) => {
+    setBusy(true);
+    setProblem(null);
+    try { await action(); } catch (e) { setProblem(why(e)); } finally { setBusy(false); }
+  };
+  const toggle = (name, on) => setPicked(on ? [...picked, name] : picked.filter((n) => n !== name));
+  return (
+    <Box data-testid="export-pane" role="group" aria-label={gettext('Export tables')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
+      <p style={{margin: 0}}>{gettext('Export the rows of tables to a file. The rows are read on one read-only connection, up to the row limit, and the file says when it stopped there. CSV, TSV and ODS hold the data exactly as it is: a cell that starts with = + - or @ is not changed, so opening such a file in a spreadsheet is your risk. The results of a query are exported from the SQL editor.')}</p>
+      {problem ? <div role="alert">{problem}</div> : null}
+      <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+        <Select label={gettext('Database')} value={connection} options={[{value: '', label: usable.length ? gettext('Choose a connected database') : gettext('No database is connected')}, ...usable.map((c) => ({value: String(c.id), label: c.label || c.name || String(c.id)}))]}
+          onChange={(v) => { setConnection(v); setFound(null); setPicked([]); setResult(null); }} />
+        <Button disabled={!chosen || busy} onClick={() => run(async () => { setFound(await client.tables(side)); setPicked([]); })}>{gettext('List the tables')}</Button>
+      </Box>
+      {found ? (
+        <>
+          <div role="group" aria-label={gettext('Tables')}>
+            {found.tables.length ? found.tables.map((t) => <Checkbox key={t.table} label={`${t.table} (${t.columns.length} ${gettext('columns')})`} checked={picked.includes(t.table)} onChange={(c) => toggle(t.table, Boolean(c))} />) : <div>{gettext('The database has no tables.')}</div>}
+          </div>
+          <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+            <Select label={gettext('Export as')} value={format} options={EXPORT_FORMATS.map(([value, label]) => ({value, label}))} onChange={(v) => { setFormat(v); setResult(null); }} />
+            <TextField label={gettext('Row limit per table')} value={limit} onChange={(e) => setLimit(e.target.value)} />
+            {format === 'sql' ? <Checkbox label={gettext('Include each table\'s definition')} checked={structure} onChange={(c) => setStructure(Boolean(c))} /> : null}
+            <Button intent="primary" disabled={busy || !picked.length || !found.can_export || (ONE_TABLE.includes(format) && picked.length > 1)}
+              onClick={() => run(async () => { const answer = await client.exportTables({side, tables: picked.map((table) => ({table})), format, max_rows: Number(limit), structure}); setResult(answer); download(answer); })}>{gettext('Export')}</Button>
+          </Box>
+          {ONE_TABLE.includes(format) && picked.length > 1 ? <div>{gettext('This format holds one table. Choose one table, or use ODS or SQL.')}</div> : null}
+          {!found.can_export ? <div>{gettext('Exporting needs the permission to export tables.')}</div> : null}
+        </>) : null}
+      {result ? (
+        <section aria-label={gettext('Exported')} role="status">
+          {`${result.filename}: ${result.rows} ${gettext('row(s)')}, ${result.bytes} ${gettext('bytes')}.`}
+          {result.note ? <div>{result.note}</div> : null}
+        </section>) : null}
+    </Box>
+  );
+}
+ExportPane.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array, download: PropTypes.func};
+
+export default function MoveDataPanel({client, connections = [], download}) {
+  const [mode, setMode] = useState('import');
+  return (
+    <Box data-testid="move-data-panel" sx={{display: 'flex', flexDirection: 'column'}}>
+      <Box role="tablist" aria-label={gettext('Move data')} sx={{display: 'flex', gap: '6px', padding: '6px 8px'}}>
+        <Button role="tab" aria-selected={mode === 'import'} intent={mode === 'import' ? 'primary' : 'neutral'} onClick={() => setMode('import')}>{gettext('Import')}</Button>
+        <Button role="tab" aria-selected={mode === 'export'} intent={mode === 'export' ? 'primary' : 'neutral'} onClick={() => setMode('export')}>{gettext('Export')}</Button>
+        <Button role="tab" disabled title={gettext('Transfer between databases is not built yet.')}>{gettext('Transfer (not built)')}</Button>
+      </Box>
+      {mode === 'import' ? <ImportPane client={client} connections={connections} /> : <ExportPane client={client} connections={connections} download={download} />}
+    </Box>
+  );
+}
+MoveDataPanel.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array, download: PropTypes.func};
