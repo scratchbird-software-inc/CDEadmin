@@ -39,8 +39,8 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const downtime = cmd('act.downtime', 'tib.downtime', gettext('Downtime'), 'health.downtime', gettext('Schedule fixed downtime for the host or service chosen (HR-NAG-CTL-01)'), WAIT_SELECT);
   const checkNow = cmd('act.check', 'tib.check_now', gettext('Check now'), 'health.check', gettext('Ask the engine to check the host or service chosen as soon as it can (HR-NAG-CTL-04)'), WAIT_SELECT);
   const comment = cmd('act.comment', 'tib.comment', gettext('Comment'), 'health.comment', gettext('Write a comment on the host or service chosen (HR-NAG-CTL-03)'), WAIT_SELECT);
-  const photo = wait('att.photo', 'tib.photo', gettext('Photo'), gettext('Waits for attachments on monitored objects (HR-ATT-01)'));
-  const document = wait('att.document', 'tib.document', gettext('Document'), gettext('Waits for attachments on monitored objects (HR-ATT-02)'));
+  const photo = cmd('att.photo', 'tib.photo', gettext('Photo'), 'health.photo', gettext('Attach a photo to the host or service chosen (HR-ATT-01)'), WAIT_SELECT);
+  const document = cmd('att.document', 'tib.document', gettext('Document'), 'health.document', gettext('Attach a document or a link to the host or service chosen (HR-ATT-02)'), WAIT_SELECT);
 
   const hostDetail = cmd('detail.host', 'tib.host_detail', gettext('Host detail'), 'health.detail', gettext('Show the host or service chosen: its state, how it is checked and its recent results'), WAIT_SELECT);
   const stateHistory = cmd('detail.history', 'tib.state_history', gettext('State history'), 'health.detail', gettext('Show the recent results and state changes of the object chosen'), WAIT_SELECT);

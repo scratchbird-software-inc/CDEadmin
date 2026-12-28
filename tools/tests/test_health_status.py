@@ -576,3 +576,67 @@ define hostescalation {
     assert told(1, now + 100, last) == set()                                                # not yet due
     assert told(3, now + 130, {'at': now, 'kind': 'reminder'}) == set()                     # notice 4: past the range, the object's own 10 minutes apply again
     assert told(3, now + 700, {'at': now, 'kind': 'reminder'}) == {'ann'}                   # and its own contacts
+
+
+def test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules(tmp_path, monkeypatch):
+    import io
+    import time
+    from types import SimpleNamespace
+
+    import flask_security
+    from flask import Flask
+    import pgadmin.user_login_check as login
+    from pgadmin.cdeadmin import attachments_api
+    from pgadmin.cdeadmin.design_store.service import APP_EXTENSION_KEY, DesignStore
+    from pgadmin.cdeadmin.health_reporter import routes
+    from pgadmin.cdeadmin.health_reporter.store import HealthStore
+
+    monkeypatch.setattr(login, 'pga_login_required', lambda f: f)
+    held = {'attachment.attach', 'attachment.remove'}
+    user = SimpleNamespace(username='ann', id=7, has_permission=lambda p: p in held)
+    monkeypatch.setattr(flask_security, 'current_user', user)
+    monkeypatch.setenv('CDEADMIN_HEALTH_STORE_PATH', str(tmp_path / 'health.fdb'))
+    store = HealthStore()
+    store.replace_configuration(nagios_parse.parse_objects(OBJECTS, 'x.cfg').definitions, [], 'test', time.time())
+    store.close()
+    app = Flask('t')
+    app.extensions[APP_EXTENSION_KEY] = DesignStore(db_path=tmp_path / 'designs.fdb')
+    routes.init_app(app)
+    attachments_api.init_app(app)
+    client = app.test_client()
+    png = b'\x89PNG\r\n\x1a\n' + b'0' * 64
+    up = lambda name, data, **form: client.post('/cdeadmin/attachments/file', data={'owner_kind': 'hr.host', 'owner_id': 'host:gw', 'file': (io.BytesIO(data), name), **form}, content_type='multipart/form-data')  # noqa: E731
+    made = up('rack.png', png, title='Rack front')
+    assert made.status_code == 200 and made.get_json()['data']['kind'] == 'image'
+    aid = made.get_json()['data']['id']
+    # the item must exist, the kind must be registered, a program is refused whatever it is called
+    assert client.post('/cdeadmin/attachments/file', data={'owner_kind': 'hr.host', 'owner_id': 'host:nope', 'file': (io.BytesIO(png), 'a.png')}, content_type='multipart/form-data').status_code == 404
+    assert client.get('/cdeadmin/attachments?owner_kind=zz.thing&owner_id=1').status_code == 400
+    assert up('tool.png', b'MZ' + b'\0' * 58 + (64).to_bytes(4, 'little') + b'PE\0\0' + b'\0' * 40).status_code == 400
+    assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.host', 'owner_id': 'host:gw', 'url': 'https://vendor.example/drivers', 'title': 'Drivers'}).status_code == 200
+    assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.host', 'owner_id': 'host:gw', 'url': 'javascript:alert(1)', 'title': 'x'}).status_code == 400
+    listing = client.get('/cdeadmin/attachments?owner_kind=hr.host&owner_id=host:gw').get_json()['data']
+    assert [i['title'] for i in listing['items']] == ['Rack front', 'Drivers'] and listing['can_attach'] is True and listing['can_see_sensitive'] is False
+    # an image is shown inline with nothing that could run; a document is only ever a download
+    shown = client.get('/cdeadmin/attachments/%s/file' % aid)
+    assert shown.data == png and shown.headers['Content-Disposition'].startswith('inline') and shown.headers['X-Content-Type-Options'] == 'nosniff' and 'sandbox' in shown.headers['Content-Security-Policy']
+    doc = up('manual.txt', b'<script>alert(1)</script>', title='Manual').get_json()['data']['id']
+    got = client.get('/cdeadmin/attachments/%s/file' % doc)
+    assert got.headers['Content-Disposition'].startswith('attachment') and got.mimetype == 'application/octet-stream'
+    # sensitive attachments are hidden from someone without the permission, and removal needs its own permission
+    assert client.post('/cdeadmin/attachments/%s/sensitive' % aid, json={'sensitive': True}).status_code == 200
+    assert [i['title'] for i in client.get('/cdeadmin/attachments?owner_kind=hr.host&owner_id=host:gw').get_json()['data']['items']] == ['Drivers', 'Manual']
+    assert client.get('/cdeadmin/attachments/%s/file' % aid).status_code == 404
+    held.add('attachment.sensitive.view')
+    assert len(client.get('/cdeadmin/attachments?owner_kind=hr.host&owner_id=host:gw').get_json()['data']['items']) == 3
+    held.discard('attachment.remove')
+    assert client.delete('/cdeadmin/attachments/%s' % doc).status_code == 403
+    held.add('attachment.remove')
+    assert client.delete('/cdeadmin/attachments/%s' % doc).status_code == 200
+    held.discard('attachment.attach')
+    assert up('b.png', png).status_code == 403
+    # service and group owners
+    held.add('attachment.attach')
+    assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.service', 'owner_id': 'service:db/disk', 'url': 'https://x.example', 'title': 'Runbook'}).status_code == 200
+    assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.hostgroup', 'owner_id': 'core', 'url': 'https://x.example', 'title': 'Site'}).status_code == 200
+    assert client.post('/cdeadmin/attachments/link', json={'owner_kind': 'hr.hostgroup', 'owner_id': 'nogroup', 'url': 'https://x.example', 'title': 'Site'}).status_code == 404

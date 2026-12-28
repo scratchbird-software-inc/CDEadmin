@@ -61,8 +61,8 @@
 | `cube.edit` | Proposed | Design a cube | Editor | CUBES |
 | `cube.accept` | Proposed | Accept a cube (becomes the active cube) | "Flexible, follows the security setup" | CUBES section 2 (not defined) |
 | `cube.endpoint.administer` | Proposed | Turn on and configure the query endpoint (OE-15) | Administrator | CB-END |
-| `attachment.attach`, `attachment.remove` | Proposed, separable | Attach to, or remove from, an item | Follows the item's permission | AT-11 |
-| `attachment.sensitive.view` | Proposed | See sensitive attachments | Owner; Administrator | AT-10 |
+| `attachment.attach`, `attachment.remove` | **Enforced (27 December 2026) by the shared attachment routes; the keys are still proposals the owner has not approved** | Attach to, or remove from, an item | Follows the item's permission | AT-11 |
+| `attachment.sensitive.view` | **Enforced (27 December 2026); still a proposal** | See sensitive attachments | Owner; Administrator | AT-10 |
 | `ud.tile.<tile>` | Not defined as keys; the mechanism is built | See a dashboard tile (a tile the user may not see is absent) | Each tile names its own | UD tile contract |
 | `tools_schema_diff` (tile `change_in_flight`) | Existing (code) | See the Change in flight tile (it reads Schema Comparison) | Administrator | `user_dashboard/tiles.py` |
 | `ud.master.register` | Proposed | Register this Robin with a master | Administrator | UD section 7 |

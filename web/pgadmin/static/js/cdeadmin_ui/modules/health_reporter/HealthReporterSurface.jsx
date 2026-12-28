@@ -25,6 +25,7 @@ import {HealthClient, healthError} from './healthClient';
 import {healthSelection, useHealthSelection} from './healthSelection';
 import ImportPanel from './ImportPanel';
 import HandlePanel from './HandlePanel';
+import AttachmentsPanel from '../../attachments/AttachmentsPanel';
 import ConfigurePanel from './ConfigurePanel';
 import NotificationsPanel from './NotificationsPanel';
 import SettingsPanel from './SettingsPanel';
@@ -151,6 +152,7 @@ function Detail({client, objectKey, action, changes, onClose}) {
           <div key={d.id}>{gettext('Downtime')} {when(d.start)} {gettext('to')} {when(d.end)}{d.children ? ` (${gettext('with child hosts')})` : ''} {d.comment}{' '}
             <Button aria-label={`${gettext('Cancel downtime')} ${d.id}`} onClick={() => undo(() => client.cancelDowntime(d.id))}>{gettext('Cancel downtime')}</Button></div>))}
         <HandlePanel client={client} row={row} action={action} onDone={refresh} onPick={(a) => healthSelection.set({action: a})} />
+        <AttachmentsPanel ownerKind={`hr.${row.kind}`} ownerId={row.key} open={action === 'photo' ? 'file' : action === 'document' ? 'file' : null} />
         {answer.comments.length ? (
           <table aria-label={gettext('Comments')} style={{borderCollapse: 'collapse'}}><tbody>
             {answer.comments.map((c) => <tr key={c.id}><td>{when(c.at)}</td><td>{c.author}</td><td>{c.text}</td>
@@ -211,6 +213,8 @@ export default function HealthReporterSurface({client}) {
     'health.ack': chosen && chosen.problem ? () => healthSelection.set({action: 'ack'}) : null,
     'health.comment': chosen ? () => healthSelection.set({action: 'comment'}) : null,
     'health.downtime': chosen ? () => healthSelection.set({action: 'downtime'}) : null,
+    'health.photo': chosen ? () => healthSelection.set({action: 'photo'}) : null,
+    'health.document': chosen ? () => healthSelection.set({action: 'document'}) : null,
     'health.check': chosen ? () => health.checkNow([chosen.key]).then(() => healthSelection.changed()).catch((e) => setError(healthError(e).message)) : null,
   };
 

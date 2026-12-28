@@ -684,6 +684,8 @@ def create_app(app_name=None):
     )
     init_cde_ui_descriptors(app)
     init_cde_health_commands(app)
+    from pgadmin.cdeadmin.attachments_api import init_app as init_cde_attachments
+    init_cde_attachments(app)
     authenticate.init_app(app)
     heartbeat.init_app(app)
 

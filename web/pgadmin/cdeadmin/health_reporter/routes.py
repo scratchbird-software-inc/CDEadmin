@@ -50,6 +50,26 @@ def load(store):
     return config, store.states(), resolved, bool(definitions)
 
 
+def _register_attachment_owners():
+    """The items of Health Reporter that may carry attachments (HR-ATT-01): hosts, services, and host and service groups. The owner id is the object's key, or the group's name."""
+    from pgadmin.cdeadmin import attachments_api
+
+    def exists_check(kind):
+        def exists(owner_id):
+            store = HealthStore()
+            try:
+                config, _saved, resolved, _has = load(store)
+                if kind in ('host', 'service'):
+                    found = config.checks.get(owner_id)
+                    return found is not None and found.kind == kind
+                return owner_id in status_views.groups_of(resolved).get(kind.replace('group', ''), {})
+            finally:
+                store.close()
+        return exists
+    for kind in ('host', 'service', 'hostgroup', 'servicegroup'):
+        attachments_api.register_owner('hr.%s' % kind, exists_check(kind))
+
+
 def init_app(app) -> None:
     from flask import Blueprint, Response, jsonify, request
     from flask_security import current_user
@@ -491,3 +511,4 @@ def init_app(app) -> None:
         return change(plan)
 
     app.register_blueprint(api)
+    _register_attachment_owners()

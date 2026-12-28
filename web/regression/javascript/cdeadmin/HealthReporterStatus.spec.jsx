@@ -11,6 +11,9 @@ import {healthSelection} from 'sources/cdeadmin_ui/modules/health_reporter/healt
 import {healthCommands} from 'sources/cdeadmin_ui/modules/health_reporter/healthCommands';
 import {TIB_THREE_TONE_COMPONENTS} from 'sources/cdeadmin_ui/icons/tibThreeToneCatalog';
 
+jest.mock('sources/cdeadmin_ui/attachments/attachmentsClient', () => ({AttachmentsClient: class {
+  list() { return Promise.resolve({items: [], can_attach: false, can_remove: false, can_see_sensitive: false, limit: 52428800}); }
+}}));
 jest.mock('sources/cdeadmin_ui/shell/home/ModuleHomes', () => ({HealthReporterHome: () => <div data-testid="health-home" />}));
 
 const row = (over) => ({key: 'host:gw', kind: 'host', host: 'gw', description: 'gw', state: 'UP', state_type: 'HARD', attempt: 1, max_attempts: 3, flapping: false, output: 'ok', note: '',
@@ -51,7 +54,7 @@ describe('Health Reporter icon bar', () => {
   });
   it('shows what cannot be done yet disabled with its reason, never hidden, and the Handle controls only for an object chosen', () => {
     const b = build();
-    ['go.map', 'att.photo', 'att.document'].forEach((id) => {
+    ['go.map'].forEach((id) => {
       const a = b.actions.find((x) => x.id === `h.1.${id}`);
       expect(a.status).toBe('disabled');
       expect(a.defaultHint.length).toBeGreaterThan(20);

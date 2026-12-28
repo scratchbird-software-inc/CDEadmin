@@ -658,3 +658,9 @@ Escalations now change who is told and how often (HR-NAG-NOT-03, HR-NAG-CFG-12),
 * **Host and service escalations** are expanded to the objects they name (host lists, groups, service descriptions). An escalation that names no existing contact is reported in the configuration check ("escalates to nobody") and not applied. The old "escalations are kept but not applied" warning is gone.
 * **Forms:** host and service dependencies and escalations have named fields and pick-lists like the other kinds. Dependency criteria and escalation options are letters, with the letters explained beside the field.
 * **Not built:** the dependency view (HR-NAG-CFG-11 "shown in the dependency view"), a notification-count column on the Notifications screen, escalation for event handlers, and checking the overlap rules against a real Nagios. Not seen in the running application.
+
+## Attachments on monitored items built (first part), 27 December 2026
+
+Hosts, services, host groups and service groups can carry photos, documents and links (HR-ATT-01, 02, 03, 06, in part), through the shared attachment capability (`docs/ATTACHMENTS.md` section 7). The Attachments panel is in the detail of a chosen host or service, and **Photo** and **Document** in Handle open the attach form. Photos show as thumbnails and open full size; they are stored in the local Robin store (`designs.fdb`), never in DDN or Git, and never leave Robin automatically (HR-ATT-06). A photo can be marked sensitive and is then hidden from anyone without the permission (HR-ATT-07, in part).
+
+* **Not built:** attachments on the levels of the containment hierarchy (the hierarchy itself is not built), a photo added to a comment, acknowledgement or downtime (HR-ATT-04), use in a report or an incident (HR-ATT-05), thumbnails on group views and racks, and removal of location data from a photo. Whether the owner key names `attachment.*` stay is the owner's decision.
