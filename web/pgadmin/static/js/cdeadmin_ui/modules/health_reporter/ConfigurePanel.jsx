@@ -21,6 +21,7 @@ import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
 import {MultiSelect} from '../../primitives/AdvancedControls';
+import TimePeriodFields, {periodKeys} from './TimePeriodFields';
 import {fieldsFor, joinCall, joinList, splitCall, splitList} from './configFields';
 import {CommandBinder} from './healthCommands';
 import {healthError} from './healthClient';
@@ -76,11 +77,12 @@ function Editor({client, kind, index, onDone, onClose}) {
     return () => { live = false; };
   }, [client, kind, index]);
   if (!values) return <Box sx={{padding: 2}}>{message || gettext('Reading…')}</Box>;
-  const typed = new Set([...fields.map((f) => f.name), 'register']);
-  const others = Object.keys(values).filter((name) => !typed.has(name));
+  const isPeriod = type === 'timeperiod';
+  const typed = new Set([...fields.map((f) => f.name), 'register', ...(isPeriod ? periodKeys(values) : [])]);
+  const others = Object.keys(values).filter((name) => !typed.has(name) && name !== '__newDate');
   const set = (name, value) => setValues({...values, [name]: value});
   const attrs = () => {
-    const out = Object.fromEntries(Object.entries(values).filter(([, value]) => String(value).trim() !== ''));
+    const out = Object.fromEntries(Object.entries(values).filter(([name, value]) => name !== '__newDate' && String(value).trim() !== ''));
     extra.forEach(([name, value]) => { if (name.trim() && String(value).trim() !== '') out[name.trim()] = value; });
     return out;
   };
@@ -96,6 +98,7 @@ function Editor({client, kind, index, onDone, onClose}) {
             <Typed field={field} values={values} set={set} names={names} template={template} kind={type} />
             {origin(field.name) ? <div style={{opacity: 0.8}}>{origin(field.name)}</div> : null}
           </Box>))}
+        {isPeriod ? <TimePeriodFields values={values} set={set} setValues={setValues} /> : null}
         {others.length || extra.length ? <h4 style={{margin: '8px 0 0'}}>{EXTRA_HINT()}</h4> : null}
         <table aria-label={gettext('Attributes')} style={{borderCollapse: 'collapse'}}><tbody>
           {others.map((name) => (

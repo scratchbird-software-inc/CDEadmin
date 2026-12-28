@@ -42,13 +42,14 @@ export const FIELDS = () => ({
     MANY('host_notification_commands', gettext('Host notification commands'), 'command'), MANY('service_notification_commands', gettext('Service notification commands'), 'command'),
     T('_robin_user', gettext('Robin user id'), {help: gettext('Notices for this contact go to that user\'s tray.')})],
   contactgroup: [T('contactgroup_name', gettext('Name'), {required: true}), T('alias', gettext('Alias')), MANY('members', gettext('Members'), 'contact')],
+  timeperiod: [T('timeperiod_name', gettext('Name'), {required: true}), T('alias', gettext('Alias')), MANY('exclude', gettext('Excludes'), 'timeperiod')],
   command: [T('command_name', gettext('Name'), {required: true}), T('command_line', gettext('Command line'), {wide: true})],
 });
 
 /** Fields of a kind; a template has the fields of its kind with a name in place of the identifying name. */
 export function fieldsFor(kind, template) {
   const all = FIELDS()[kind] || [];
-  return template ? [T('name', gettext('Template name'), {required: true}), ...all.filter((f) => !['host_name', 'service_description', 'contact_name', 'hostgroup_name', 'servicegroup_name', 'contactgroup_name', 'command_name'].includes(f.name))] : all;
+  return template ? [T('name', gettext('Template name'), {required: true}), ...all.filter((f) => !['host_name', 'service_description', 'contact_name', 'hostgroup_name', 'servicegroup_name', 'contactgroup_name', 'command_name', 'timeperiod_name'].includes(f.name))] : all;
 }
 
 export const splitList = (text) => String(text || '').split(',').map((s) => s.trim()).filter(Boolean);

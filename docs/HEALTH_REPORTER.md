@@ -629,3 +629,12 @@ The Configure editor now has named fields and pick-lists instead of attribute ro
 * **Inherited values** show where they came from beside the field ("from generic: ping"). Templates use the fields of their kind with a template name.
 * **Nothing is lost:** attributes a kind has no field for (weekday rows, `_` custom variables, unusual options) stay as editable rows under "Other attributes" and are saved with the rest. The contact form has the Robin user id (`_robin_user`) that ties a contact to a tray.
 * **Not built:** the calendar-style time period editor (time periods, dependencies and escalations still use attribute rows), the parent dependency tree, a form per custom variable, macro pick-lists, and bulk edit. Not seen in the running application.
+
+## Time period editor built (first part), 27 December 2026
+
+Time periods in Configure now have an editor in place of attribute rows (HR-NAG-CFG-07, HR-D32, in part).
+
+* **Weekly ranges:** each weekday has its own list of ranges (start and end, `HH:MM`, end after start, by 24:00), with Add range, Remove, All day, and shortcuts "Every day, all day" and "Weekdays 09:00 to 17:00".
+* **Dates that differ:** a date written `YYYY-MM-DD` replaces the weekly ranges on that day; add and remove them by date. **Excludes** is a pick-list of the other periods.
+* **Checked on both sides:** the screen flags a range that is not valid, and the host refuses to save one (so a bad range cannot be kept by another client). Rules the engine does not apply yet (`january 1`, `monday 3 may` and the like) stay as rows under "Other attributes", saved unchanged and still warned about when the configuration is checked.
+* **Not built:** a calendar grid view, the time zone setting of HR-D32 (the engine reads times in the time zone of the machine it runs on), applying the named-date rules, and editing dependencies and escalations as forms. Not seen in the running application.

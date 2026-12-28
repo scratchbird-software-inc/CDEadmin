@@ -263,6 +263,9 @@ def test_configure_views_and_changes_that_cannot_break_the_configuration(tmp_pat
     assert bad.status_code == 400 and 'nothing' in bad.get_json()['errormsg']
     assert client.get('/cdeadmin/health/config/object/%d' % index).get_json()['data']['attrs']['check_command'] == 'c'
     assert client.put('/cdeadmin/health/config/object/%d' % index, json={'attrs': {'host_name': 'web', 'address': '10.0.0.10', 'check_command': 'c', 'max_check_attempts': '3'}}).status_code == 200
+    period = client.post('/cdeadmin/health/config/object', json={'type': 'timeperiod', 'attrs': {'timeperiod_name': 'late', 'monday': '18:00-09:00'}})
+    assert period.status_code == 400 and 'monday' in period.get_json()['errormsg']
+    assert client.post('/cdeadmin/health/config/object', json={'type': 'timeperiod', 'attrs': {'timeperiod_name': 'late', 'monday': '09:00-17:00,18:00-24:00'}}).status_code == 200
     # duplicate, then delete the copy; deleting the command everything uses is refused
     assert client.post('/cdeadmin/health/config/object/%d/duplicate' % index, json={'name': 'web2'}).status_code == 200
     assert client.post('/cdeadmin/health/config/object/%d/duplicate' % index, json={'name': ''}).status_code == 400

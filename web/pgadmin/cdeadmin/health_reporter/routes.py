@@ -394,6 +394,8 @@ def init_app(app) -> None:
             attrs = config_views.clean_attrs(data.get('attrs'))
             if kind not in config_views.TYPES:
                 return bad('Choose what to add.')
+            if config_views.period_problem(kind, attrs):
+                return bad(config_views.period_problem(kind, attrs))
             if not attrs:
                 return bad('Fill in at least the name.')
             return definitions + [made(kind, attrs)], (lambda store: store.add_definition(kind, attrs, who(), time.time())), {'index': len(definitions)}
@@ -413,6 +415,8 @@ def init_app(app) -> None:
             attrs = config_views.clean_attrs(data.get('attrs'))
             if not attrs:
                 return bad('Fill in at least the name.')
+            if config_views.period_problem(definitions[index].type, attrs):
+                return bad(config_views.period_problem(definitions[index].type, attrs))
             changed = definitions[:index] + [made(definitions[index].type, attrs)] + definitions[index + 1:]
             return changed, (lambda store: store.update_definition(positions[index], attrs)), {'index': index}
         return change(plan)

@@ -241,6 +241,20 @@ describe('Configure', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Save'}));
     await waitFor(() => expect(c.configSave).toHaveBeenCalledWith(0, expect.objectContaining({check_command: 'ping!-w 9', weird_setting: 'x'})));
   });
+  it('edits a time period as weekly ranges and dates, keeping a rule the engine cannot apply as a row', async () => {
+    const c = config();
+    c.configObjects.mockResolvedValue({items: [{index: 3, type: 'timeperiod', label: 'work', address: '', uses: '', command: '', file: 'a.cfg', line: 9}]});
+    c.configObject.mockResolvedValue({index: 3, type: 'timeperiod', label: 'work', template: false, attrs: {timeperiod_name: 'work', monday: '09:00-17:00', '2026-12-25': '00:00-24:00', 'january 1': '00:00-24:00'}, effective: {}, sources: {}, templates: []});
+    healthSelection.set({cfgKind: 'timeperiod'});
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Open work'}));
+    fireEvent.change(await screen.findByLabelText('Monday to 1'), {target: {value: '18:00'}});
+    expect(screen.getByRole('group', {name: '2026-12-25'})).toBeInTheDocument();
+    expect(screen.getByLabelText('january 1')).toHaveValue('00:00-24:00');
+    fireEvent.click(screen.getByRole('button', {name: 'All day Tuesday'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(c.configSave).toHaveBeenCalledWith(3, expect.objectContaining({monday: '09:00-18:00', tuesday: '00:00-24:00', 'january 1': '00:00-24:00', '2026-12-25': '00:00-24:00'})));
+  });
   it('says changing needs the permission when the person cannot edit', async () => {
     render(<Surface client={config(false)} />);
     expect(await screen.findByText(/needs the permission to edit it/)).toBeInTheDocument();

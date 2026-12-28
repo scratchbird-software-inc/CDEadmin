@@ -152,3 +152,15 @@ def names(definitions):
         if field and definition.attrs.get(field):
             out.setdefault(definition.type, []).append(definition.attrs[field])
     return {kind: sorted(set(values)) for kind, values in out.items()}
+
+
+def period_problem(kind, attrs):
+    """Why a time period's ranges cannot be kept, or None. Weekday and YYYY-MM-DD rules must be ``HH:MM-HH:MM`` lists that end after they start."""
+    if kind != 'timeperiod':
+        return None
+    for name, value in attrs.items():
+        if name in model.WEEKDAYS or model.DATE.match(name):
+            parts = [p for p in str(value).split(',') if p.strip()]
+            if any(len(model._ranges(p)) != 1 for p in parts):
+                return 'The ranges of %s must be like 09:00-17:00, each ending after it starts and by 24:00.' % name
+    return None
