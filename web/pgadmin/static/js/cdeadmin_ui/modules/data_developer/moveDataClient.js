@@ -28,5 +28,9 @@ export class MoveDataClient {
 
   tables(side) { return this._post('tables', {side}); }
 
+  transferPlan(request) { return this._post('transfer/plan', request); }
+
+  transferRun(request) { return this._post('transfer/run', request); }
+
   exportTables(request) { return this._post('export', request); }
 }

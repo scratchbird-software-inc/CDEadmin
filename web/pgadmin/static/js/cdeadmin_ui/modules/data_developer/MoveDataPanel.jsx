@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-// Move data: import (DD-IO-01, DD-IO-05) and export (DD-IO-02), switched by chips (DD-D18); transfer (DD-IO-03) is not built. Import (docs/DATA_DEVELOPER.md DD-IO-01, DD-IO-05, DD-D18): choose a file and a table, check the mapping, read what a run would write and what it would reject, then write.
+// Move data: import (DD-IO-01, DD-IO-05) and export (DD-IO-02), switched by chips (DD-D18); Import (docs/DATA_DEVELOPER.md DD-IO-01, DD-IO-05, DD-D18): choose a file and a table, check the mapping, read what a run would write and what it would reject, then write.
 // Every conversion, refusal and outcome is the host's; this panel sends the file, shows the answer and never retries a run.
 
 import {useMemo, useRef, useState} from 'react';
@@ -194,6 +194,84 @@ function ExportPane({client, connections = [], download = save}) {
 }
 ExportPane.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array, download: PropTypes.func};
 
+const sideOf = (c) => ({sid: c.serverId, database_target_id: c.databaseTargetId || null});
+
+function TransferPane({client, connections = []}) {
+  const usable = useMemo(() => connections.filter((c) => SUPPORTED.test(String(c.engine || ''))), [connections]);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [found, setFound] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [append, setAppend] = useState(false);
+  const [types, setTypes] = useState({});
+  const [view, setView] = useState(null);
+  const [typed, setTyped] = useState('');
+  const [result, setResult] = useState(null);
+  const [problem, setProblem] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const source = usable.find((c) => String(c.id) === from);
+  const target = usable.find((c) => String(c.id) === to);
+  const label = target ? (target.label || target.name || '') : '';
+  const request = (extra = {}) => ({source: sideOf(source), target: sideOf(target), tables: picked, append, types, ...extra});
+  const run = async (action) => {
+    setBusy(true);
+    setProblem(null);
+    try { await action(); } catch (e) { setProblem(why(e)); } finally { setBusy(false); }
+  };
+  const options = [{value: '', label: usable.length ? gettext('Choose a connected database') : gettext('No database is connected')}, ...usable.map((c) => ({value: String(c.id), label: c.label || c.name || String(c.id)}))];
+  const reset = () => { setView(null); setResult(null); };
+  return (
+    <Box data-testid="transfer-pane" role="group" aria-label={gettext('Transfer tables')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
+      <p style={{margin: 0}}>{gettext('Copy tables and their rows from one connected database to another, including another kind of database. Each table is created in the target, or added to if you allow it. Robin shows every type it will use, lists the conversions that lose something and lets you change a type before anything is written. Keys, constraints, indexes, defaults, triggers, views and routines are not carried.')}</p>
+      {problem ? <div role="alert">{problem}</div> : null}
+      <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+        <Select label={gettext('From database')} value={from} options={options} onChange={(v) => { setFrom(v); setFound(null); setPicked([]); reset(); }} />
+        <Select label={gettext('To database')} value={to} options={options} onChange={(v) => { setTo(v); reset(); }} />
+        <Button disabled={!source || busy} onClick={() => run(async () => { setFound(await client.tables(sideOf(source))); setPicked([]); reset(); })}>{gettext('List the source tables')}</Button>
+      </Box>
+      {found ? (
+        <>
+          <div role="group" aria-label={gettext('Tables')}>
+            {found.tables.map((t) => <Checkbox key={t.table} label={`${t.table} (${t.columns.length} ${gettext('columns')})`} checked={picked.includes(t.table)} onChange={(c) => { setPicked(c ? [...picked, t.table] : picked.filter((n) => n !== t.table)); reset(); }} />)}
+          </div>
+          <Checkbox label={gettext('Add to a table that already exists in the target')} checked={append} onChange={(c) => { setAppend(Boolean(c)); reset(); }} />
+          <Button intent="primary" disabled={busy || !source || !target || !picked.length} onClick={() => run(async () => setView(await client.transferPlan(request())))}>{gettext('Plan the transfer')}</Button>
+        </>) : null}
+      {view ? (
+        <section aria-label={gettext('Transfer plan')}>
+          <p role="status">{`${view.rows} ${gettext('row(s) from')} ${view.tables.length} ${gettext('table(s)')}. ${view.atomic ? gettext('Written in one transaction.') : gettext('This target cannot roll back a table definition: if the transfer fails, Robin drops the tables it created.')}`}</p>
+          {view.tables.map((t) => (
+            <div key={t.table} role="group" aria-label={t.table}>
+              <strong>{`${t.table}: ${t.mode === 'create' ? gettext('created') : gettext('added to')}`}</strong>
+              {t.columns.map((c) => (
+                <div key={c.name}>
+                  {t.mode === 'create'
+                    ? <TextField label={`${t.table}.${c.name} (${c.source_type})`} value={types[`${t.table}.${c.name}`] ?? c.type ?? ''} onChange={(e) => setTypes({...types, [`${t.table}.${c.name}`]: e.target.value})} />
+                    : <span>{`${c.name}: ${c.source_type} → ${c.type}`}</span>}
+                </div>))}
+            </div>))}
+          {view.lossy.length ? <div aria-label={gettext('Lossy conversions')}><strong>{gettext('These conversions lose something')}</strong><ul>{view.lossy.map((l) => <li key={l.column}>{`${l.column}: ${l.source_type} → ${l.type}. ${l.reason}`}</li>)}</ul></div> : null}
+          {view.needs_type.length ? <div role="alert">{`${gettext('Choose a type for')} ${view.needs_type.join(', ')}.`}</div> : null}
+          <div>{`${gettext('Not carried')}: ${view.not_carried.join(', ')}.`}</div>
+          <Button disabled={busy} onClick={() => run(async () => setView(await client.transferPlan(request())))}>{gettext('Plan again with these types')}</Button>
+          <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+            <TextField label={gettext('Type the name of the target database to confirm')} value={typed} onChange={(e) => setTyped(e.target.value)} />
+            <Button intent="danger" disabled={busy || !typed || !view.can_run || !view.can_transfer} onClick={() => run(async () => setResult(await client.transferRun(request({label, typed}))))}>{gettext('Transfer')}</Button>
+          </Box>
+          {!view.can_transfer ? <div>{gettext('Transferring needs the permission to transfer tables.')}</div> : null}
+          {view.rows > view.limit ? <div>{`${gettext('A transfer is limited to')} ${view.limit} ${gettext('rows.')}`}</div> : null}
+        </section>) : null}
+      {result ? (
+        <section aria-label={gettext('Result')} role="status">
+          <strong>{{ok: gettext('Transferred'), failed: gettext('Failed'), unknown: gettext('Outcome unknown')}[result.outcome]}</strong>: {result.note}
+          {result.tables.map((t) => <div key={t.table}>{`${t.table}: ${t.rows} ${gettext('row(s)')}`}</div>)}
+          {result.error && result.error.message ? <div>{result.error.message}</div> : null}
+        </section>) : null}
+    </Box>
+  );
+}
+TransferPane.propTypes = {client: PropTypes.object.isRequired, connections: PropTypes.array};
+
 export default function MoveDataPanel({client, connections = [], download}) {
   const [mode, setMode] = useState('import');
   return (
@@ -201,9 +279,9 @@ export default function MoveDataPanel({client, connections = [], download}) {
       <Box role="tablist" aria-label={gettext('Move data')} sx={{display: 'flex', gap: '6px', padding: '6px 8px'}}>
         <Button role="tab" aria-selected={mode === 'import'} intent={mode === 'import' ? 'primary' : 'neutral'} onClick={() => setMode('import')}>{gettext('Import')}</Button>
         <Button role="tab" aria-selected={mode === 'export'} intent={mode === 'export' ? 'primary' : 'neutral'} onClick={() => setMode('export')}>{gettext('Export')}</Button>
-        <Button role="tab" disabled title={gettext('Transfer between databases is not built yet.')}>{gettext('Transfer (not built)')}</Button>
+        <Button role="tab" aria-selected={mode === 'transfer'} intent={mode === 'transfer' ? 'primary' : 'neutral'} onClick={() => setMode('transfer')}>{gettext('Transfer')}</Button>
       </Box>
-      {mode === 'import' ? <ImportPane client={client} connections={connections} /> : <ExportPane client={client} connections={connections} download={download} />}
+      {mode === 'import' ? <ImportPane client={client} connections={connections} /> : mode === 'export' ? <ExportPane client={client} connections={connections} download={download} /> : <TransferPane client={client} connections={connections} />}
     </Box>
   );
 }

@@ -18,9 +18,12 @@ import base64
 
 from . import move_export as me
 from . import move_import as mi
+from . import move_transfer as mt
 
 WRITE = 'dd.move.write'
 EXPORT = 'dd.move.export'
+TRANSFER = 'dd.move.transfer'
+TRANSFER_MAX_ROWS = 1_000_000
 
 
 def table_columns(app, user_id, side: Mapping[str, Any], table: str):
@@ -119,6 +122,59 @@ def read_tables(app, user_id, side: Mapping[str, Any], wanted: list, limit: int,
             match = [f for f in files if f['kind'] == 'table' and f['parts'] and f['parts'][-1] == part['table']]
             part['definition'] = match[0]['content'] if len(match) == 1 else None
     return engine, parts
+
+
+def open_transfer(app, user_id, data: Mapping[str, Any], writing: bool):
+    """A context manager that yields ``(source engine, target engine, source endpoint, target endpoint, [plan], total rows)`` with both sides open (the target for writing
+    only when ``writing``) and the plan made from what the two databases say now. Replaced in tests."""
+    from contextlib import ExitStack, contextmanager
+    from .host import MaskedCopyRefused, catalog, open_side, require_transactional
+    from .routes import _resolver
+
+    @contextmanager
+    def opened():
+        tables, overrides = data.get('tables'), data.get('types') if isinstance(data.get('types'), dict) else {}
+        if not isinstance(tables, list) or not tables or any(not isinstance(t, str) or not t for t in tables) or len(set(tables)) != len(tables):
+            raise mt.TransferRefused('Choose the tables to transfer, each once.')
+        resolve = _resolver(app, user_id)
+        try:
+            s_provider, s_route, s_engine, s_schema = resolve(data.get('source') or {}, False)
+            t_provider, t_route, t_engine, t_schema = resolve(data.get('target') or {}, True)
+        except MaskedCopyRefused as error:
+            raise mt.TransferRefused(str(error)) from None
+        place = ('host', 'port', 'database', 'filesystem_root')
+        if s_engine == t_engine and (s_schema or '') == (t_schema or '') and all(s_route.get(k) == t_route.get(k) for k in place):
+            raise mt.TransferRefused('The two connections reach the same database. Choose another target.')
+        with ExitStack() as stack:
+            try:
+                source = stack.enter_context(open_side(s_provider, s_route, s_engine, s_schema, writing=False))
+                target = stack.enter_context(open_side(t_provider, t_route, t_engine, t_schema, writing=writing))
+                s_known = {i['table']: i for i in catalog(source, s_engine, s_schema)}
+                t_known = {i['table']: i for i in catalog(target, t_engine, t_schema)}
+            except MaskedCopyRefused as error:
+                raise mt.TransferRefused(str(error)) from None
+            except Exception:  # noqa: BLE001 - never what the driver said: it can name hosts, users and files
+                raise mt.TransferRefused('One of the databases could not be read. Check that both are connected and that the accounts may read their catalogs.') from None
+            missing = [t for t in tables if t not in s_known]
+            if missing:
+                raise mt.TransferRefused('The source has no table %s.' % missing[0])
+            plans = [mt.plan_table(t, s_known[t]['columns'], t_engine, t_known[t]['columns'] if t in t_known else None, {str(k): v for k, v in overrides.items()},
+                                   data.get('append') is True) for t in tables]
+            appended = [p['table'] for p in plans if p['mode'] == 'append']
+            if appended and writing:
+                try:
+                    require_transactional(target, t_engine, appended)
+                except MaskedCopyRefused as error:
+                    raise mt.TransferRefused(str(error)) from None
+            from .copier import _count
+            total = sum(_count(source, t) for t in tables)
+            yield s_engine, t_engine, source, target, plans, total
+            for side in (source, target):
+                try:
+                    side.end('rollback')
+                except Exception:  # noqa: BLE001
+                    pass
+    return opened()
 
 
 def init_app(app) -> None:
@@ -245,5 +301,54 @@ def init_app(app) -> None:
         return jsonify(success=1, data={'filename': name, 'mime': built['mime'], 'content': base64.b64encode(built['content']).decode('ascii'), 'rows': built['rows'],
             'truncated': built['truncated'], 'bytes': len(built['content']), 'engine': engine,
             'note': ('The rows of %s stop at the row limit; the tables hold more.' % ', '.join(built['truncated'])) if built['truncated'] else ''})
+
+    def transfer_view(plans, total, s_engine, t_engine):
+        lossy = [item for p in plans for item in p['lossy']]
+        needs = [k for p in plans for k in p['needs_type']]
+        return {'source_engine': s_engine, 'target_engine': t_engine, 'tables': plans, 'rows': total, 'lossy': lossy, 'needs_type': needs, 'not_carried': list(mt.NOT_CARRIED),
+                'atomic': t_engine in mt.TRANSACTIONAL_DDL,
+                'can_run': not needs and 0 < total <= TRANSFER_MAX_ROWS, 'limit': TRANSFER_MAX_ROWS}
+
+    @api.route(base + '/transfer/plan', methods=['POST'])
+    @pga_login_required
+    def transfer_plan():
+        """What a transfer would create and write, from what both databases say now. Nothing is written; the target is opened read-only."""
+        data = request.get_json(silent=True)
+        try:
+            with open_transfer(app, int(current_user.id), data if isinstance(data, dict) else {}, False) as (s_engine, t_engine, _s, _t, plans, total):
+                view = transfer_view(plans, total, s_engine, t_engine)
+        except mt.TransferRefused as error:
+            return fail(error)
+        return jsonify(success=1, data={**view, 'can_transfer': holds(TRANSFER)})
+
+    @api.route(base + '/transfer/run', methods=['POST'])
+    @pga_login_required
+    def transfer_run():
+        if not holds(TRANSFER):
+            return fail('You do not have the permission this needs (%s).' % TRANSFER, 403)
+        data = request.get_json(silent=True)
+        data = data if isinstance(data, dict) else {}
+        user, started = int(current_user.id), time.monotonic()
+        try:
+            label = str(data.get('label') or '')
+            if not label or str(data.get('typed') or '') != label:
+                raise mt.TransferRefused('Type the name of the target database exactly to confirm: %s.' % label)
+            with open_transfer(app, user, data, True) as (s_engine, t_engine, source, target, plans, total):
+                view = transfer_view(plans, total, s_engine, t_engine)
+                if view['needs_type']:
+                    raise mt.TransferRefused('Choose a type for %s before running.' % view['needs_type'][0])
+                if not total:
+                    raise mt.TransferRefused('The tables hold no rows.')
+                if total > TRANSFER_MAX_ROWS:
+                    raise mt.TransferRefused('The tables hold %d rows; a transfer is limited to %d.' % (total, TRANSFER_MAX_ROWS))
+                ran = mt.execute(source, target, t_engine, plans, int(data.get('batch') or mt.DEFAULT_BATCH))
+        except mt.TransferRefused as error:
+            return fail(error)
+        from pgadmin.cdeadmin.workspace import activity_hooks
+        activity_hooks.transfer_finished(user, ran['outcome'], duration_ms=int((time.monotonic() - started) * 1000))
+        note = {'ok': 'The tables were written in %s.' % ('one transaction' if view['atomic'] else 'steps'),
+                'failed': 'The transfer failed. ' + ('Nothing was kept.' if not ran['not_dropped'] else 'These tables were created and could not be removed: %s.' % ', '.join(ran['not_dropped'])),
+                'unknown': 'The outcome is unknown. Robin has not retried and will not, and has dropped nothing. Look at the target database before doing anything else.'}[ran['outcome']]
+        return jsonify(success=1, data={**ran, 'note': note, 'lossy': view['lossy'], 'not_carried': view['not_carried']})
 
     app.register_blueprint(api)

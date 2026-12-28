@@ -79,7 +79,6 @@ describe('MoveDataPanel export', () => {
     const download = jest.fn();
     render(<Panel client={c} connections={connections} download={download} />);
     fireEvent.click(screen.getByRole('tab', {name: 'Export'}));
-    expect(screen.getByRole('tab', {name: 'Transfer (not built)'})).toBeDisabled();
     choose('Database', 'Shop');
     fireEvent.click(screen.getByRole('button', {name: 'List the tables'}));
     fireEvent.click(await screen.findByLabelText('people (2 columns)'));
@@ -102,5 +101,48 @@ describe('MoveDataPanel export', () => {
     fireEvent.click(await screen.findByLabelText('people (2 columns)'));
     expect(screen.getByRole('button', {name: 'Export'})).toBeDisabled();
     expect(screen.getByText(/needs the permission/)).toBeInTheDocument();
+  });
+});
+
+describe('MoveDataPanel transfer', () => {
+  const connectionsTwo = [{id: 'c1', serverId: 1, label: 'Shop', engine: 'SQLite 3'}, {id: 'c2', serverId: 2, label: 'Warehouse', engine: 'PostgreSQL 18'}];
+  const tables = {tables: [{table: 'people', columns: [{name: 'id'}]}]};
+  const plan = (over = {}) => ({source_engine: 'sqlite', target_engine: 'postgresql', rows: 31, atomic: true, can_run: true, can_transfer: true, limit: 1000000, not_carried: ['indexes', 'default values'],
+    lossy: [{column: 'people.born', source_type: 'date', type: 'text', reason: 'SQLite has no date type.'}], needs_type: [],
+    tables: [{table: 'people', mode: 'create', lossy: [], needs_type: [], columns: [{name: 'id', source_type: 'integer', type: 'integer'}, {name: 'area', source_type: 'geometry', type: null}]}], ...over});
+  async function plan_it(c) {
+    render(<Panel client={c} connections={connectionsTwo} />);
+    fireEvent.click(screen.getByRole('tab', {name: 'Transfer'}));
+    choose('From database', 'Shop');
+    choose('To database', 'Warehouse');
+    fireEvent.click(screen.getByRole('button', {name: 'List the source tables'}));
+    fireEvent.click(await screen.findByLabelText('people (1 columns)'));
+    fireEvent.click(screen.getByRole('button', {name: 'Plan the transfer'}));
+    await screen.findByText(/31 row\(s\) from 1 table\(s\)/);
+  }
+  it('plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed', async () => {
+    const c = fake({tables: jest.fn().mockResolvedValue(tables), transferPlan: jest.fn().mockResolvedValue(plan()),
+      transferRun: jest.fn().mockResolvedValue({outcome: 'ok', note: 'The tables were written in one transaction.', tables: [{table: 'people', rows: 31}]})});
+    await plan_it(c);
+    expect(screen.getByText('people.born: date → text. SQLite has no date type.')).toBeInTheDocument();
+    expect(screen.getByText(/Not carried: indexes, default values/)).toBeInTheDocument();
+    expect(c.transferRun).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('people.area (geometry)'), {target: {value: 'text'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Plan again with these types'}));
+    await waitFor(() => expect(c.transferPlan).toHaveBeenLastCalledWith(expect.objectContaining({tables: ['people'], types: {'people.area': 'text'}, append: false})));
+    const go = screen.getByRole('button', {name: 'Transfer', hidden: false, description: ''});
+    expect(go).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Type the name of the target database to confirm'), {target: {value: 'Warehouse'}});
+    fireEvent.click(screen.getAllByRole('button', {name: 'Transfer'}).pop());
+    await waitFor(() => expect(c.transferRun).toHaveBeenCalledWith(expect.objectContaining({label: 'Warehouse', typed: 'Warehouse'})));
+    expect(await screen.findByText('Transferred')).toBeInTheDocument();
+  });
+  it('cannot run while a type must be chosen, and shows an unknown outcome as unknown', async () => {
+    const c = fake({tables: jest.fn().mockResolvedValue(tables), transferPlan: jest.fn().mockResolvedValue(plan({can_run: false, needs_type: ['people.area'], atomic: false}))});
+    await plan_it(c);
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a type for people.area.');
+    expect(screen.getByText(/drops the tables it created/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Type the name of the target database to confirm'), {target: {value: 'Warehouse'}});
+    expect(screen.getAllByRole('button', {name: 'Transfer'}).pop()).toBeDisabled();
   });
 });
