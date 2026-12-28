@@ -18,6 +18,7 @@ import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {Checkbox, Select} from '../../primitives/Choice';
+import PipelineSchedule from './PipelineSchedule';
 
 const SUPPORTED = /postgres|sqlite|duckdb|mysql|mariadb|firebird/i;
 const why = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
@@ -194,6 +195,7 @@ export default function PipelinesPanel({client, moveClient, connections = []}) {
               <Button intent="primary" disabled={busy || !typed} onClick={() => act(async () => { setResult(await client.run(id, {typed, confirm_replace: confirmReplace})); await refresh(id); })}>{gettext('Run the pipeline')}</Button>
             </>) : <div>{gettext('Running a pipeline needs a permission you do not hold.')}</div>}
         </Box>) : null}
+      {id && client.scheduleGet ? <PipelineSchedule client={client} id={id} mode={draft.mode} targetLabel={draft.target ? draft.target.label : ''} /> : null}
       {result ? <div role="status" aria-label={gettext('Run result')}>{`${STATE_LABEL[result.state]}: ${result.note} ${result.rows_read} ${gettext('read')}, ${result.rows_written === null ? gettext('unknown') : result.rows_written} ${gettext('written')}, ${result.rows_rejected} ${gettext('rejected')}.`}</div> : null}
       {runs.length ? (
         <section aria-label={gettext('Runs')}>

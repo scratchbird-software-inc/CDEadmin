@@ -352,6 +352,10 @@ class ReportSchedulerService:
             )
         )
 
+    def _permissions(self, row):
+        """What a worker holding this delegation may do: read-only by default (reports); a feature that writes overrides it for the delegations that need it."""
+        return SCHEDULER_PERMISSIONS
+
     def _envelope_scope(self, delegation, credential_id, secret_kind):
         return _aad(
             delegation, credential_id, secret_kind, schema=self.aad_schema
@@ -597,7 +601,7 @@ class ReportSchedulerService:
         route = self.endpoint_service._route_configuration(route_model)
         route['route_id'] = route_model.id
         context = self.endpoint_service._context(
-            endpoint, SCHEDULER_PERMISSIONS
+            endpoint, self._permissions(row)
         )
         self._bind_delegated_references(row, context, route)
         binding = self.endpoint_service.provider_registry.resolve(context)
@@ -850,7 +854,7 @@ class ReportSchedulerService:
             'runtime_identity_generation': row.endpoint_generation,
         }
         context = EndpointContext.from_identity(
-            identity, effective_permissions=SCHEDULER_PERMISSIONS
+            identity, effective_permissions=self._permissions(row)
         )
         route = {
             'route_id': row.route_id, 'server_id': server.id,

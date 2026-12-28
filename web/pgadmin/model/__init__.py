@@ -1860,6 +1860,153 @@ class BIAlertEvent(db.Model):
     alert = db.relationship('BIAlert', back_populates='events')
 
 
+
+class DDEtlSchedule(db.Model):
+    """The schedule of one Data Developer pipeline (the pipeline is in its own store)."""
+    __tablename__ = 'cde_dd_etl_schedule'
+    __table_args__ = (
+        db.UniqueConstraint(
+            'user_id', 'pipeline_id', name='uq_cde_dd_etl_schedule_pipeline'
+        ),
+        db.CheckConstraint(
+            "status IN ('active', 'paused')",
+            name='ck_cde_dd_etl_schedule_status'
+        ),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False
+    )
+    pipeline_id = db.Column(db.String(36), nullable=False)
+    pipeline_version = db.Column(db.Integer, nullable=False)
+    name = db.Column(db.String(256), nullable=False)
+    status = db.Column(db.String(16), nullable=False, default='active')
+    pause_reason = db.Column(db.String(48), nullable=True)
+    paused_at = db.Column(db.DateTime(), nullable=True)
+    schedule = db.Column(db.Text(), nullable=False)
+    schedule_anchor = db.Column(db.DateTime(), nullable=False)
+    servers = db.Column(db.Text(), nullable=False)
+    acknowledged = db.Column(db.Text(), nullable=False)
+    consecutive_failures = db.Column(db.Integer, nullable=False, default=0)
+    last_state = db.Column(db.String(16), nullable=True)
+    last_run_at = db.Column(db.DateTime(), nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+    delegations = db.relationship(
+        'DDEtlDelegation', back_populates='schedule', cascade=CASCADE_STR
+    )
+
+
+class DDEtlDelegation(db.Model):
+    """Revocable authority for unattended runs on one server of a pipeline.
+
+    Shaped like ``BIAlertDelegation`` so the report scheduler's repository and
+    service operate on it; only the primary delegation carries occurrences.
+    """
+    __tablename__ = 'cde_dd_etl_delegation'
+    __table_args__ = (
+        db.UniqueConstraint(
+            'schedule_id', 'endpoint_id', name='uq_cde_dd_etl_delegation'
+        ),
+        db.CheckConstraint(
+            "state IN ('active', 'revoked', 'expired')",
+            name='ck_cde_dd_etl_delegation_state'
+        ),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    schedule_id = db.Column(
+        db.String(36),
+        db.ForeignKey('cde_dd_etl_schedule.id', ondelete='CASCADE'),
+        nullable=False
+    )
+    user_id = db.Column(
+        db.Integer, db.ForeignKey(USER_ID, ondelete='CASCADE'), nullable=False
+    )
+    endpoint_id = db.Column(
+        db.String(36), db.ForeignKey(ENDPOINT_ID, ondelete='CASCADE'),
+        nullable=False
+    )
+    is_primary = db.Column(db.Boolean(), nullable=False, default=False)
+    writes = db.Column(db.Boolean(), nullable=False, default=False)
+    route_id = db.Column(db.String(128), nullable=False)
+    primary_secret_kind = db.Column(db.String(128), nullable=True)
+    endpoint_generation = db.Column(db.String(64), nullable=False)
+    state = db.Column(db.String(16), nullable=False)
+    credential_generation = db.Column(db.Integer, nullable=False, default=1)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+    expires_at = db.Column(db.DateTime(), nullable=False)
+    revoked_at = db.Column(db.DateTime(), nullable=True)
+    schedule = db.relationship('DDEtlSchedule', back_populates='delegations')
+    endpoint = db.relationship('EndpointProfile')
+    credentials = db.relationship(
+        'DDEtlCredential', back_populates='delegation', cascade=CASCADE_STR
+    )
+    occurrences = db.relationship(
+        'DDEtlOccurrence', back_populates='delegation', cascade=CASCADE_STR
+    )
+
+
+class DDEtlCredential(db.Model):
+    """One authenticated-encryption envelope scoped to a pipeline delegation."""
+    __tablename__ = 'cde_dd_etl_credential'
+    __table_args__ = (
+        db.UniqueConstraint(
+            'delegation_id', 'secret_kind', name='uq_cde_dd_etl_secret_kind'
+        ),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    delegation_id = db.Column(
+        db.String(36),
+        db.ForeignKey('cde_dd_etl_delegation.id', ondelete='CASCADE'),
+        nullable=False
+    )
+    secret_kind = db.Column(db.String(128), nullable=False)
+    key_id = db.Column(db.String(64), nullable=False)
+    encrypted_value = db.Column(db.Text(), nullable=False)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    delegation = db.relationship(
+        'DDEtlDelegation', back_populates='credentials'
+    )
+
+
+class DDEtlOccurrence(db.Model):
+    """Durable claim and outcome record for one scheduled pipeline instant."""
+    __tablename__ = 'cde_dd_etl_occurrence'
+    __table_args__ = (
+        db.UniqueConstraint(
+            'delegation_id', 'scheduled_for', name='uq_cde_dd_etl_instant'
+        ),
+        db.CheckConstraint(
+            "state IN ('scheduled', 'claimed', 'executing', 'delivering', "
+            "'delivered', 'failed', 'cancel_requested', 'cancelled', "
+            "'outcome_unknown')",
+            name='ck_cde_dd_etl_occurrence_state'
+        ),
+    )
+    id = db.Column(db.String(36), primary_key=True)
+    delegation_id = db.Column(
+        db.String(36),
+        db.ForeignKey('cde_dd_etl_delegation.id', ondelete='CASCADE'),
+        nullable=False
+    )
+    scheduled_for = db.Column(db.DateTime(), nullable=False)
+    state = db.Column(db.String(32), nullable=False)
+    claim_token_digest = db.Column(db.String(64), nullable=True)
+    claimed_by = db.Column(db.String(128), nullable=True)
+    lease_expires_at = db.Column(db.DateTime(), nullable=True)
+    phase = db.Column(db.String(32), nullable=False)
+    progress = db.Column(db.Text(), nullable=False)
+    run_id = db.Column(db.String(36), nullable=True)
+    error_type = db.Column(db.String(128), nullable=True)
+    created_at = db.Column(db.DateTime(), nullable=False)
+    updated_at = db.Column(db.DateTime(), nullable=False)
+    completed_at = db.Column(db.DateTime(), nullable=True)
+    delegation = db.relationship(
+        'DDEtlDelegation', back_populates='occurrences'
+    )
+
+
 class BINotification(db.Model):
     """In-app notification for one recipient (alert or subscription)."""
     __tablename__ = 'cde_bi_notification'

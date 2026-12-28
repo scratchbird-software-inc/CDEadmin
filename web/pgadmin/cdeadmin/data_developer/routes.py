@@ -16,26 +16,46 @@ credential; the connection is the registration's own, opened through its provide
 
 from __future__ import annotations
 
+import contextlib
+import threading
+
 import time
 
 
+def provider_classes() -> dict:
+    from ..providers.duckdb.provider import DuckDBPilotProvider
+    from ..providers.firebird.provider import FirebirdProvider
+    from ..providers.mysql_family.provider import MariaDBPilotProvider, MySQLPilotProvider
+    from ..providers.postgresql.provider import PostgreSQLProvider
+    from ..providers.sqlite.provider import SQLiteProvider
+    return dict(postgresql=PostgreSQLProvider, duckdb=DuckDBPilotProvider, sqlite=SQLiteProvider, mysql=MySQLPilotProvider, mariadb=MariaDBPilotProvider, firebird=FirebirdProvider)
+
+
+def engine_of(provider) -> str | None:
+    return next((name for name, cls in provider_classes().items() if isinstance(provider, cls)), None)
+
+
+_forced = threading.local()
+
+
+@contextlib.contextmanager
+def forced_resolver(resolve):
+    """Within this block every ``_resolver`` is ``resolve(side, writing)``: a scheduled run opens its databases from delegated authority, never from a logged-in session."""
+    before = getattr(_forced, 'resolve', None)
+    _forced.resolve = resolve
+    try:
+        yield
+    finally:
+        _forced.resolve = before
+
+
 def _resolver(app, user_id):
+    forced = getattr(_forced, 'resolve', None)
+    if forced is not None:
+        return forced
     from ..workspace.security_authority import _resolve_server_record
     from ..workspace.service import service_for_app
     from .host import MaskedCopyRefused
-
-    classes = {}
-
-    def provider_classes():
-        if not classes:
-            from ..providers.duckdb.provider import DuckDBPilotProvider
-            from ..providers.firebird.provider import FirebirdProvider
-            from ..providers.mysql_family.provider import MariaDBPilotProvider, MySQLPilotProvider
-            from ..providers.postgresql.provider import PostgreSQLProvider
-            from ..providers.sqlite.provider import SQLiteProvider
-            classes.update(postgresql=PostgreSQLProvider, duckdb=DuckDBPilotProvider, sqlite=SQLiteProvider, mysql=MySQLPilotProvider,
-                           mariadb=MariaDBPilotProvider, firebird=FirebirdProvider)
-        return classes
 
     def resolve(side, writing):
         try:
@@ -55,7 +75,7 @@ def _resolver(app, user_id):
         except Exception:  # noqa: BLE001 - say what to do, never what the driver said
             raise MaskedCopyRefused('This server is not available for a masked copy: it must be a provider endpoint (a PostgreSQL '
                                     'registration still served by the inherited tree is not).') from None
-        engine = next((name for name, cls in provider_classes().items() if isinstance(provider, cls)), None)
+        engine = engine_of(provider)
         if engine is None:
             raise MaskedCopyRefused('A masked copy is not available for this engine yet.')
         try:

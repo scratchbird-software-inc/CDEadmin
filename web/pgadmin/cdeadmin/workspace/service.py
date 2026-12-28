@@ -5980,6 +5980,8 @@ def init_app(
         service.bi_embed_service = init_bi_embeds(
             app, service.bi_service, endpoint_service,
             report_scheduler_service)
+    from pgadmin.cdeadmin.data_developer.etl_schedule_routes import init_app as init_etl_schedule
+    service.etl_schedule_service = init_etl_schedule(app, endpoint_service, report_scheduler_service)
     from .mysql_retention_schedule import init_app as init_mysql_retention_schedule
     init_mysql_retention_schedule(app, service)
     from .mysql_physical_retention_schedule import init_app as init_mysql_physical_schedule

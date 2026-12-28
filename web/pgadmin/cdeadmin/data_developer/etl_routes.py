@@ -132,6 +132,41 @@ def transform(app, user_id, definition: Mapping[str, Any], limit: int) -> dict[s
     return {'read': len(rows), 'output': done, 'fit': fit, 'target_engine': t_engine, 'source_engine': engine, 'sources': sources, 'partial': False}
 
 
+def run_definition(app, owner: int, store, pipeline_id: str, version: int, definition: Mapping[str, Any], trigger: str) -> dict[str, Any]:
+    """Run one saved pipeline: every refusal that can be known comes before the run is recorded, then the run is recorded and written. Used by a person's run and by a schedule."""
+    label = definition['target']['label']
+    started = time.monotonic()
+    got = transform(app, owner, definition, etl.MAX_ROWS)                  # every refusal that can be known comes before the run is recorded
+    fit = got['fit']
+    if fit['missing_required']:
+        raise etl.PipelineRefused('The target column %s cannot be empty and the pipeline does not fill it.' % fit['missing_required'][0])
+    lineage = {'sources': got['sources'], 'target': {'database': label, 'table': definition['target']['table']}, 'mode': definition['target']['mode']}
+    run_id = store.start_run(owner, pipeline_id, version, etl.idempotent(definition), lineage)
+    rejected = got['output']['rejected_count'] + fit['rejected_count']
+    state, written, detail = 'failed', None, {'rejected': (got['output']['rejected'] + fit['rejected'])[:etl.SHOWN]}
+    if trigger != 'manual':
+        detail['trigger'] = trigger
+    try:
+        if not fit['rows'] and definition['target']['mode'] == 'append':
+            state, written = 'done', 0
+        else:
+            result = write_target(app, owner, definition['target'], got['target_engine'], fit['columns'], fit['rows'], definition['target']['mode'])
+            state = {'ok': 'done', 'failed': 'failed', 'unknown': 'unknown'}[result['outcome']]
+            written, detail['error'] = result['written'], result['error']
+    except etl.PipelineRefused as error:
+        detail['error'] = {'message': str(error)}
+    except Exception as error:  # noqa: BLE001 - recorded by class only
+        state, detail['error'] = 'unknown', {'error_type': type(error).__name__}
+    store.finish_run(owner, run_id, state, got['read'], written, rejected, detail)
+    from pgadmin.cdeadmin.workspace import activity_hooks
+    activity_hooks.pipeline_finished(owner, {'done': 'ok', 'failed': 'failed', 'unknown': 'unknown'}[state], duration_ms=int((time.monotonic() - started) * 1000))
+    note = {'done': 'The rows were written in one transaction.' if written else 'There was nothing to write.',
+            'failed': 'The run failed. Nothing was written.',
+            'unknown': 'The outcome is unknown. Robin has not retried and will not, and will not start this pipeline again until you have looked at the target and settled the run.'}[state]
+    return {'run': run_id, 'state': state, 'rows_read': got['read'], 'rows_written': written, 'rows_rejected': rejected, 'idempotent': etl.idempotent(definition),
+            'lineage': lineage, 'detail': detail, 'note': note + ('' if etl.idempotent(definition) else ' This pipeline appends, so running it again adds the rows again.')}
+
+
 def init_app(app) -> None:
     from flask import Blueprint, jsonify, request
     from flask_security import current_user
@@ -244,34 +279,7 @@ def init_app(app) -> None:
                 raise etl.PipelineRefused('Type the name of the target database exactly to confirm: %s.' % label)
             if definition['target']['mode'] == 'replace' and data.get('confirm_replace') is not True:
                 raise etl.PipelineRefused('This pipeline replaces every row of %s. Confirm that to run it.' % definition['target']['table'])
-            started = time.monotonic()
-            got = transform(app, owner, definition, etl.MAX_ROWS)                  # every refusal that can be known comes before the run is recorded
-            fit = got['fit']
-            if fit['missing_required']:
-                raise etl.PipelineRefused('The target column %s cannot be empty and the pipeline does not fill it.' % fit['missing_required'][0])
-            lineage = {'sources': got['sources'], 'target': {'database': label, 'table': definition['target']['table']}, 'mode': definition['target']['mode']}
-            run_id = store.start_run(owner, pipeline_id, version, etl.idempotent(definition), lineage)
-            rejected = got['output']['rejected_count'] + fit['rejected_count']
-            state, written, detail = 'failed', None, {'rejected': (got['output']['rejected'] + fit['rejected'])[:etl.SHOWN]}
-            try:
-                if not fit['rows'] and definition['target']['mode'] == 'append':
-                    state, written = 'done', 0
-                else:
-                    result = write_target(app, owner, definition['target'], got['target_engine'], fit['columns'], fit['rows'], definition['target']['mode'])
-                    state = {'ok': 'done', 'failed': 'failed', 'unknown': 'unknown'}[result['outcome']]
-                    written, detail['error'] = result['written'], result['error']
-            except etl.PipelineRefused as error:
-                detail['error'] = {'message': str(error)}
-            except Exception as error:  # noqa: BLE001 - recorded by class only
-                state, detail['error'] = 'unknown', {'error_type': type(error).__name__}
-            store.finish_run(owner, run_id, state, got['read'], written, rejected, detail)
-            from pgadmin.cdeadmin.workspace import activity_hooks
-            activity_hooks.pipeline_finished(owner, {'done': 'ok', 'failed': 'failed', 'unknown': 'unknown'}[state], duration_ms=int((time.monotonic() - started) * 1000))
-            note = {'done': 'The rows were written in one transaction.' if written else 'There was nothing to write.',
-                    'failed': 'The run failed. Nothing was written.',
-                    'unknown': 'The outcome is unknown. Robin has not retried and will not, and will not start this pipeline again until you have looked at the target and settled the run.'}[state]
-            return {'run': run_id, 'state': state, 'rows_read': got['read'], 'rows_written': written, 'rows_rejected': rejected, 'idempotent': etl.idempotent(definition),
-                    'lineage': lineage, 'detail': detail, 'note': note + ('' if etl.idempotent(definition) else ' This pipeline appends, so running it again adds the rows again.')}
+            return run_definition(app, owner, store, pipeline_id, version, definition, 'manual')
         return guarded(work)
 
     app.register_blueprint(api)

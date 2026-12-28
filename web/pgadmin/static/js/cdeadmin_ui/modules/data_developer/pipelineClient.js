@@ -37,4 +37,10 @@ export class PipelineClient {
   runs(id) { return this._post('runs', {id}); }
 
   settle(run) { return this._post('settle', {run}); }
+
+  scheduleGet(id) { return this._post('schedule/get', {id}); }
+
+  scheduleAuthorize(id, body) { return this._post('schedule/authorize', {id, ...body}); }
+
+  scheduleAct(action, id) { return this._post(`schedule/${action}`, {id}); }
 }
