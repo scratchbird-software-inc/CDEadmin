@@ -147,7 +147,8 @@ class Engine:
                 continue
             host = self.states.get('host:%s' % check.host) if check.kind == 'service' else None
             decisions = notify.decide(self.config, replace(check, notify_on=self.on(check, 'notifications')), item['state'], item.get('events') or (), now, last.get(check.key),
-                                      host.state if host else None, bool(acks.get(check.key) and (acks[check.key]['sticky'] or acks[check.key]['state'] == item['state'].state)), status_views.in_downtime(None, downs, check.key, check.host, parents))
+                                      host.state if host else None, bool(acks.get(check.key) and (acks[check.key]['sticky'] or acks[check.key]['state'] == item['state'].state)), status_views.in_downtime(None, downs, check.key, check.host, parents),
+                                      number=self.store.notice_number(check.key) if check.key in self.config.escalations else 0)
             if decisions:
                 if self.delivery is not None:
                     self.delivery.deliver(check, item['state'], decisions)

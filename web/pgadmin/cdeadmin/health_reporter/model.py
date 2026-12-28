@@ -120,6 +120,16 @@ class Contact:
 
 
 @dataclass
+class Escalation:
+    contacts: tuple
+    first: int = 1
+    last: int = 0                      # 0: for as long as the problem lasts
+    interval: float | None = None      # seconds; None keeps the object's own
+    period: str = ''
+    options: str = ''
+
+
+@dataclass
 class Configuration:
     checks: dict = field(default_factory=dict)
     commands: dict = field(default_factory=dict)          # name -> (command line, where defined)
@@ -128,6 +138,7 @@ class Configuration:
     findings: list = field(default_factory=list)
     spread: float = 1800.0
     contacts: dict = field(default_factory=dict)
+    escalations: dict = field(default_factory=dict)      # check key -> [Escalation]
     contact_groups: dict = field(default_factory=dict)   # name -> contact names, nested groups opened out
 
 
@@ -293,8 +304,22 @@ def build(resolved: ResolveResult, options: dict | None = None) -> Configuration
                     for master, dependent in pairs:
                         config.dependencies.setdefault(dependent, []).append((master, frozenset(letters)))
 
-    if resolved.of_type('hostescalation') or resolved.of_type('serviceescalation'):
-        config.findings.append(Finding(WARNING, 'escalations-not-applied', 'Escalations are kept, but the engine does not apply them yet.'))
+    for kind in ('host', 'service'):
+        for obj in resolved.of_type('%sescalation' % kind):
+            a = obj.attrs
+            who = contacts_of(a)
+            if not who:
+                warn('escalation-without-contacts', 'The %s escalation at %s names no contact that exists, so it escalates to nobody.' % (kind, where(obj)), obj)
+                continue
+            interval = _number(a, ('notification_interval',), -1)
+            made = Escalation(who, max(1, int(_number(a, ('first_notification',), 1))), max(0, int(_number(a, ('last_notification',), 0))),
+                              None if interval < 0 else interval * unit, a.get('escalation_period', ''), _letters(a.get('escalation_options')))
+            for host in host_list(a):
+                if kind == 'host':
+                    config.escalations.setdefault('host:%s' % host, []).append(made)
+                else:
+                    for description in _names(a.get('service_description')):
+                        config.escalations.setdefault('service:%s/%s' % (host, description), []).append(made)
     return config
 
 

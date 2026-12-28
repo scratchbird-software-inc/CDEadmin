@@ -648,3 +648,13 @@ The Reports screen (Monitor Navigator) has Availability, Alert history, Alert su
 * **Event log:** everything the engine recorded (state changes, comments, switches, acknowledgements), newest first.
 * **Routes:** `GET /cdeadmin/health/reports/availability|alerts|events?start&end` (period at most a year), read with the sign-in only. Code: `reports.py`.
 * **Not built:** the Analytics data source over `health.fdb` and the displays on it, assumed initial and assumed program-downtime states (HR-D31 options), the trend and histogram, performance graphs over the rollups, saving or scheduling a report, and export. Notification history stays on the Notifications screen. Not seen in the running application.
+
+## Escalations applied and dependency and escalation forms built, 27 December 2026
+
+Escalations now change who is told and how often (HR-NAG-NOT-03, HR-NAG-CFG-12), and dependencies and escalations are edited with named fields (HR-NAG-CFG-11, 12), completing the Configure forms except for the dependency tree view.
+
+* **Rule (`notify.escalated`, written from the public description of Nagios Core; not compared with a running Nagios):** an escalation applies to the Nth notice about a problem when N is from `first_notification` to `last_notification` (0 for no end), its `escalation_period` is open and its `escalation_options` take the kind of change. When one or more apply, **the contacts are those of the escalations that apply, not the object's own**, and the reminder interval is the shortest the escalations name (`notification_interval`; the object's own if none names one). Outside every range the object's own contacts and interval apply again.
+* **Counting:** N counts the problem notices already decided for the object since it last recovered (`health_notification`), so a recovery restarts the count. Escalated notices go through the same suppression (acknowledgement, downtime, periods, options) as any other and are delivered to the tray the same way.
+* **Host and service escalations** are expanded to the objects they name (host lists, groups, service descriptions). An escalation that names no existing contact is reported in the configuration check ("escalates to nobody") and not applied. The old "escalations are kept but not applied" warning is gone.
+* **Forms:** host and service dependencies and escalations have named fields and pick-lists like the other kinds. Dependency criteria and escalation options are letters, with the letters explained beside the field.
+* **Not built:** the dependency view (HR-NAG-CFG-11 "shown in the dependency view"), a notification-count column on the Notifications screen, escalation for event handlers, and checking the overlap rules against a real Nagios. Not seen in the running application.

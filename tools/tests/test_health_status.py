@@ -542,3 +542,37 @@ def test_reports_work_out_availability_from_hard_changes_and_keep_downtime_apart
     log = client.get('/cdeadmin/health/reports/events?start=%d&end=%d&kinds=hard' % (start, end)).get_json()['data']
     assert log['total'] == 2 and log['items'][0]['at'] > log['items'][-1]['at']
     assert client.get('/cdeadmin/health/reports/availability?start=1&end=999999999').status_code == 400
+
+
+def test_escalations_change_who_is_told_and_how_often_as_the_notice_count_grows():
+    from pgadmin.cdeadmin.health_reporter import notify
+
+    text = NOTIFY_OBJECTS.replace('define host {', 'define host {\n  contacts ann\n  notification_interval 10', 1) + """
+define hostescalation {
+  host_name gw
+  contacts bob
+  first_notification 2
+  last_notification 3
+  notification_interval 2
+}
+define hostescalation {
+  host_name gw
+  contacts nobody_here
+  first_notification 9
+}
+"""
+    config = model.build(nagios_resolve.resolve(nagios_parse.parse_objects(text, 'x.cfg').definitions), {})
+    assert any(f.code == 'escalation-without-contacts' for f in config.findings)
+    check = config.checks['host:gw']
+    assert check.contacts == ('ann',) and len(config.escalations['host:gw']) == 1
+    now = 1_700_000_000.0
+    down = st.CheckState(state='DOWN', state_type='HARD', last_change=now - 5)
+
+    def told(number, at, last):
+        return {d['contact'] for d in notify.decide(config, check, down, [] if last else [st.Event('hard', 'x')], at, last, number=number) if d['outcome'] == 'decided'}
+    assert told(0, now, None) == {'ann'}                                                   # notice 1: the object's contacts
+    last = {'at': now, 'kind': 'problem'}
+    assert told(1, now + 130, last) == {'bob'}                                              # notice 2: escalated, interval 2 minutes (120 s) beats the object's 10
+    assert told(1, now + 100, last) == set()                                                # not yet due
+    assert told(3, now + 130, {'at': now, 'kind': 'reminder'}) == set()                     # notice 4: past the range, the object's own 10 minutes apply again
+    assert told(3, now + 700, {'at': now, 'kind': 'reminder'}) == {'ann'}                   # and its own contacts

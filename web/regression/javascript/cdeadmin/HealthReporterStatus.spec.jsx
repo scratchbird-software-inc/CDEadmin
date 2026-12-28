@@ -259,6 +259,17 @@ describe('Configure', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Save'}));
     await waitFor(() => expect(c.configSave).toHaveBeenCalledWith(3, expect.objectContaining({monday: '09:00-18:00', tuesday: '00:00-24:00', 'january 1': '00:00-24:00', '2026-12-25': '00:00-24:00'})));
   });
+  it('edits an escalation with named fields', async () => {
+    const c = config();
+    c.configObjects.mockResolvedValue({items: [{index: 5, type: 'hostescalation', label: '', address: '', uses: '', command: '', file: 'a.cfg', line: 20}]});
+    c.configObject.mockResolvedValue({index: 5, type: 'hostescalation', label: '', template: false, attrs: {host_name: 'gw', contacts: 'ann', first_notification: '2'}, effective: {}, sources: {}, templates: []});
+    healthSelection.set({cfgKind: 'hostescalation'});
+    render(<Surface client={c} />);
+    fireEvent.click(await screen.findByRole('button', {name: /^Open/}));
+    fireEvent.change(await screen.findByLabelText(/From notice number/), {target: {value: '3'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Save'}));
+    await waitFor(() => expect(c.configSave).toHaveBeenCalledWith(5, expect.objectContaining({first_notification: '3', contacts: 'ann'})));
+  });
   it('says changing needs the permission when the person cannot edit', async () => {
     render(<Surface client={config(false)} />);
     expect(await screen.findByText(/needs the permission to edit it/)).toBeInTheDocument();

@@ -57,16 +57,33 @@ def kind_of(events, state):
     return None
 
 
-def decide(config, check, state, events, now, last, host_state=None, acknowledged=False, downtime=False):
+def escalated(config, check, number, now, letter_wanted):
+    """``(contacts, interval)`` for the ``number``-th notice about a problem, applying escalations (HR-NAG-NOT-03).
+
+    An escalation applies when the number is in its range, its period is open and it takes this kind of change. When any applies, the contacts are those of the
+    escalations that apply (not the object's own), and the interval is the shortest the escalations name. Written from the public description of Nagios Core.
+    """
+    hits = [e for e in config.escalations.get(check.key, ())
+            if e.first <= number and (e.last == 0 or number <= e.last) and model.in_period(config.periods, e.period, now) and (letter_wanted is None or takes(e.options, letter_wanted))]
+    if not hits:
+        return check.contacts, check.notify_interval
+    who = tuple(dict.fromkeys(c for e in hits for c in e.contacts))
+    named = [e.interval for e in hits if e.interval is not None]
+    return who, (min(named) if named else check.notify_interval)
+
+
+def decide(config, check, state, events, now, last, host_state=None, acknowledged=False, downtime=False, number=0):
     """What to do about this result: a list of ``{'contact', 'kind', 'outcome', 'reason'}``.
 
+    ``number`` is how many notices about this problem were already decided (0 for the first); escalations count from it.
     ``last`` is the earlier notice for this object, ``{'at', 'kind'}`` or None. ``host_state`` is the state name of the object's host (for a service).
     """
     kind = kind_of(events, state)
     problem = state.state not in states.GOOD and state.state is not None and state.state_type == 'HARD'
-    if kind is None and problem and not state.flapping and last and last['kind'] in ('problem', 'reminder') and check.notify_interval > 0 \
-            and now - last['at'] >= check.notify_interval:
-        kind = 'reminder'
+    if kind is None and problem and not state.flapping and last and last['kind'] in ('problem', 'reminder'):
+        _who, interval = escalated(config, check, number + 1, now, letter(check, state.state, 'reminder'))
+        if interval > 0 and now - last['at'] >= interval:
+            kind = 'reminder'
     if kind is None:
         return []
     out = []
@@ -74,7 +91,10 @@ def decide(config, check, state, events, now, last, host_state=None, acknowledge
     def say(contact, outcome, reason=''):
         out.append({'contact': contact, 'kind': kind, 'outcome': outcome, 'reason': reason})
 
-    if not check.contacts:
+    contacts = check.contacts
+    if kind in ('problem', 'reminder'):
+        contacts, _interval = escalated(config, check, number + 1, now, letter(check, state.state, kind))
+    if not contacts:
         return [] if kind == 'reminder' else [{'contact': '', 'kind': kind, 'outcome': 'suppressed', 'reason': 'No contact is named for it.'}]
     quiet = None
     if not check.notify_on:
@@ -96,7 +116,7 @@ def decide(config, check, state, events, now, last, host_state=None, acknowledge
     wanted = letter(check, state.state, kind)
     if quiet is None and wanted is not None and not takes(check.notify_options, wanted):
         quiet = 'The object does not notify for this kind of change.'
-    for name in check.contacts:
+    for name in contacts:
         contact = config.contacts[name]
         options = contact.host_options if check.kind == 'host' else contact.service_options
         period = contact.host_period if check.kind == 'host' else contact.service_period

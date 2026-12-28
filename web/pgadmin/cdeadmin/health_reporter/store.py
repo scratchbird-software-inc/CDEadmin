@@ -347,6 +347,16 @@ class HealthStore:
             out[r['object_key']] = {'at': r['last_at'], 'kind': found[0]['kind'] if found else ''}
         return out
 
+    def notice_number(self, key):
+        """How many problem notices were decided for this object since it last recovered (escalations count from this)."""
+        rows = self._rows("SELECT kind, happened_at FROM health_notification WHERE object_key = ? AND outcome = 'decided' AND kind IN ('problem', 'reminder', 'recovery') ORDER BY happened_at DESC", (key,))
+        times = set()
+        for r in rows:
+            if r['kind'] == 'recovery':
+                break
+            times.add(r['happened_at'])
+        return len(times)
+
     def notifications(self, limit=200, key=None):
         sql = 'SELECT FIRST %d * FROM health_notification ' % int(limit) + ('WHERE object_key = ? ' if key else '') + 'ORDER BY happened_at DESC, id DESC'
         return [{'id': r['id'], 'key': r['object_key'], 'at': r['happened_at'], 'kind': r['kind'], 'state': r['state_name'], 'contact': r['contact'], 'outcome': r['outcome'],
