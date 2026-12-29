@@ -82,7 +82,8 @@ def gantt(items: list[Mapping], dependencies: list[Mapping], *, title='Plan') ->
     lines += ['view "plan" as "timeline.gantt@1"', '    with', '        id "plan"', '        title %s' % _q(title), '        selection', '            include']
     lines += _item_list(ids, '                ')
     lines += ['        projection', '            options', '                records'] + _item_list(ids, '                    ')
-    lines += ['                progress "progress"', '                grid', '                    columns', '                        item', '                            field "label"',
+    # DDN's critical_path option (2026-12-28, pull request 244): outlines the chain of tasks that decides the end date, from the dependencies in the file. It only shows.
+    lines += ['                progress "progress"'] + (['                critical_path true'] if deps else []) + ['                grid', '                    columns', '                        item', '                            field "label"',
               '                            title "Plan"', '                            kind "hierarchy"', '                            max_width 260',
               '                        item', '                            field "progress"', '                            title "Progress"', '                            kind "progress_ring"',
               '                    hierarchy', '                        parent "parent"']
@@ -124,6 +125,8 @@ def roadmap_lanes(items: list[Mapping], *, title='Roadmap') -> str:
             continue
         lane_id = 'pm::lane::%s' % kind
         ids.append(lane_id)
+        # DDN (2026-12-29) says a group takes its children's earliest start and latest end and that dates written on it are not read, but the verifier at 2f86a8739
+        # still reports DDN-TIMELINE-DATE for a record with no dates, so they are written (and ignored) until that is settled.
         lines += ['element %s as "record"' % _q(lane_id), '    with', '        id %s' % _q(lane_id), '        title %s' % _q(label), '        metadata', '            x_record',
                   '                id %s' % _q(lane_id), '                label %s' % _q(label), '                start %s' % _q(min(r['starts_on'] for r in rows)),
                   '                end %s' % _q(max(r['ends_on'] for r in rows)), '']

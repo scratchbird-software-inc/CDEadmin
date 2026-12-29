@@ -129,6 +129,7 @@ view "plan" as "timeline.gantt@1"
                     item
                         id "pm::item-005"
                 progress "progress"
+                critical_path true
                 grid
                     columns
                         item
