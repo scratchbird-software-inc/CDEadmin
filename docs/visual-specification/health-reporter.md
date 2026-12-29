@@ -7,10 +7,10 @@ Text form of the visual specification for **Health Reporter** (navigator: Monito
 
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
-| [Status](#health-reporter-status) | What is up, what is down and what needs a person. | 4 | 40 | 16 | 1 / 0 |
+| [Status](#health-reporter-status) | What is up, what is down and what needs a person. | 4 | 39 | 16 | 1 / 0 |
 | [Status map](#health-reporter-status-map) | Hosts laid out by their parents, drawn by the shared diagram libraries. | 3 | 21 | 15 | 0 / 0 |
 | [Configure](#health-reporter-configure) | Hosts, services, groups, contacts, time periods and the rest of the configuration. | 5 | 44 | 11 | 7 / 0 |
-| [Control](#health-reporter-control) | Downtime, acknowledgements, comments and switches. | 4 | 24 | 6 | 1 / 0 |
+| [Control](#health-reporter-control) | Downtime, acknowledgements, comments and switches. | 4 | 23 | 5 | 1 / 0 |
 | [Reports](#health-reporter-reports) | Availability, trends, alerts and performance reports, built on Analytics. | 4 | 30 | 13 | 0 / 0 |
 | [Engine](#health-reporter-engine) | The check engine itself. | 3 | 22 | 7 | 0 / 0 |
 | [Import and export](#health-reporter-import-and-export) | Bringing a Nagios configuration in and writing one back out. | 3 | 15 | 3 | 1 / 0 |
@@ -39,13 +39,13 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 **Handle**
 
 * Act: Acknowledge `HR-NAG-CTL-02`, Downtime `HR-NAG-CTL-01`, Check now `HR-NAG-CTL-04`, Comment `HR-NAG-CTL-03`
-* Attach (shared section *Attach*): Photo `HR-ATT-01`, Document `HR-ATT-02`, Link
+* Attach (shared section *Attach*): Photo `HR-ATT-01`, Attach file `HR-ATT-02`, Link
 * Escalate: Notify now **[NEW]**, Create incident **[NEW]**, Create work item **[NEW]**
 
 **Detail**
 
 * Item: Host detail `HR-NAG-VIEW-02`, Service detail, Performance graph `HR-NAG-REP-07`, Check output **[NEW]**
-* History (shared section *Versions and history*): State history `HR-NAG-CHK-08`, Notification history `HR-NAG-REP-05`, Comments, Downtime
+* History (shared section *Versions and history*): History `HR-NAG-CHK-08`, Comments, Downtime
 
 **Layout**
 
@@ -153,7 +153,7 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 * Contacts: Contact `HR-NAG-CFG-05`, Contact group `HR-NAG-CFG-06`, On-call link **[NEW]**
 * Times: Time period `HR-NAG-CFG-07`, Holidays **[NEW]**
 * Escalation: Escalation `HR-NAG-CFG-12`, Escalation changes who is told and how often `HR-NAG-NOT-03`, Notification rule `HR-NAG-NOT-02`
-* Attach (shared section *Attach*): Attach to host, service or group `HR-ATT-01`, Attachment list `HR-ATT-02`
+* Attach (shared section *Attach*): Attach file, service or group `HR-ATT-01`, Attachment list `HR-ATT-02`
 
 **Logic**
 
@@ -212,7 +212,7 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 **Downtime**
 
-* Schedule (shared section *Schedule*): Schedule `HR-NAG-CTL-01`, Rack or group, Cancel, Recurring **[NEW]**
+* Schedule (shared section *Schedule*): Schedule `HR-NAG-CTL-01`, Rack or group, Remove
 * Type: Fixed, Flexible, Propagate to children
 * View: Calendar **[NEW]**, List
 
@@ -230,9 +230,8 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 * External: External command `HR-NAG-CTL-05`, Command log **[NEW]**
 
-### Proposed additions awaiting an owner decision (6)
+### Proposed additions awaiting an owner decision (5)
 
-* Recurring (Downtime / Schedule)
 * Calendar (Downtime / View)
 * Remove acknowledgement (Problems / Handle)
 * Select all (Problems / Bulk)
@@ -270,8 +269,8 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 **Deliver**
 
-* Send (shared section *Send*): Schedule, Export, Preview
-* Output (shared section *Output*): Export PDF **[NEW]**, Export CSV **[NEW]**, Add to report **[NEW]**
+* Send (shared section *Send*): Schedule, Export, Send preview
+* Output (shared section *Export*): Export PDF **[NEW]**, Export CSV **[NEW]**, Add to report **[NEW]**
 
 **Analyse**
 
@@ -359,13 +358,13 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 **Import**
 
-* Import (shared section *Import*): Choose files `HR-NAG-IMP-01`, Re-read, Report
+* Import (shared section *Import*): Import file `HR-NAG-IMP-01`, Import wizard, Report
 * Check (shared section *Check*): Check config, Fix items
 * Options: Map macros `HR-NAG-IMP-02`, Merge or replace **[NEW]**
 
 **Export**
 
-* Export (shared section *Export*): Export `HR-NAG-IMP-03`, Preview, Not exported
+* Export (shared section *Export*): Export `HR-NAG-IMP-03`, Import wizard, Not exported
 * Format: Nagios Core files, Icinga files **[NEW]**, Zabbix import file **[NEW]**
 
 **Exchange**
@@ -480,7 +479,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | Requirement | Control (work area / tab / control) |
 | --- | --- |
 | `HR-ATT-01` | Status / Handle / Photo; Configure / People / service or group; Containment hierarchy / Attach / Photo |
-| `HR-ATT-02` | Status / Handle / Document; Configure / People / Attachment list; Containment hierarchy / Attach / Document; Containment hierarchy / Attach / Link |
+| `HR-ATT-02` | Status / Handle / Attach file; Configure / People / Attachment list; Containment hierarchy / Attach / Document; Containment hierarchy / Attach / Link |
 | `HR-ATT-03` | Containment hierarchy / Attach / Thumbnails |
 | `HR-ATT-07` | Containment hierarchy / Attach / Sensitive |
 | `HR-D8` | Engine / Engine / Retention |
@@ -502,7 +501,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `HR-NAG-CFG-13` | Configure / Logic / Macros |
 | `HR-NAG-CFG-14` | Engine / Engine / Settings |
 | `HR-NAG-CFG-15` | Configure / Exchange / Check config |
-| `HR-NAG-CHK-08` | Status / Detail / State history; Configure / Logic / Flap thresholds |
+| `HR-NAG-CHK-08` | Status / Detail / History; Configure / Logic / Flap thresholds |
 | `HR-NAG-CHK-10` | Engine / Security / NRPE |
 | `HR-NAG-CHK-11` | Engine / Performance / Latency |
 | `HR-NAG-CTL-01` | Status / Handle / Downtime; Control / Downtime / Schedule |
@@ -511,7 +510,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `HR-NAG-CTL-04` | Status / Handle / Check now; Control / Problems / Check now; Control / Switches / Notifications; Control / Switches / Per object switches |
 | `HR-NAG-CTL-05` | Control / Commands / External command |
 | `HR-NAG-EVT-01` | Configure / Logic / Event handlers |
-| `HR-NAG-IMP-01` | Configure / Exchange / Import; Import and export / Import / Choose files |
+| `HR-NAG-IMP-01` | Configure / Exchange / Import; Import and export / Import / Import file |
 | `HR-NAG-IMP-02` | Import and export / Import / Map macros |
 | `HR-NAG-IMP-03` | Configure / Exchange / Export; Import and export / Export / Export |
 | `HR-NAG-IMP-04` | Configure / Exchange / Import state; Import and export / Exchange / Export state |
@@ -522,7 +521,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `HR-NAG-REP-02` | Reports / Reports / Trends |
 | `HR-NAG-REP-03` | Reports / Reports / Histogram |
 | `HR-NAG-REP-04` | Reports / Reports / Alerts |
-| `HR-NAG-REP-05` | Status / Detail / Notification history; Reports / Reports / Notifications |
+| `HR-NAG-REP-05` | Reports / Reports / Notifications |
 | `HR-NAG-REP-06` | Reports / Reports / Event log |
 | `HR-NAG-REP-07` | Status / Detail / Performance graph; Reports / Reports / Performance |
 | `HR-NAG-VIEW-01` | Status / Status / Tactical overview |

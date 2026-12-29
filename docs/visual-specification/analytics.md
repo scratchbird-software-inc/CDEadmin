@@ -336,7 +336,7 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 **Share and export**
 
 * Share (shared section *Share*): Share, Subscribe **[NEW]**, Set alert **[NEW]**
-* Export (shared section *Export*): Export data, Export image, Export PDF **[NEW]**, Print
+* Export (shared section *Export*): Export, Export image, Export PDF **[NEW]**, Print
 * Present: Presentation, Kiosk, Tour **[NEW]**
 
 **Personal**

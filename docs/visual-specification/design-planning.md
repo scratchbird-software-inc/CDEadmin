@@ -9,14 +9,14 @@ Text form of the visual specification for **Design & Planning** (navigator: Desi
 | --- | --- | --- | --- | --- | --- |
 | [Model designer](#design-planning-model-designer) | Conceptual, logical, physical and deployment models of the data. | 6 | 53 | 19 | 3 / 0 |
 | [Compare and change plan](#design-planning-compare-and-change-plan) | Model, database and files side by side, then a reviewed plan. | 3 | 21 | 7 | 1 / 0 |
-| [Diagram](#design-planning-diagram) | Any diagram: flowcharts, C4, BPMN, UML, network, org charts, swimlanes, timelines and Gantt charts. | 7 | 91 | 74 | 2 / 0 |
+| [Diagram](#design-planning-diagram) | Any diagram: flowcharts, C4, BPMN, UML, network, org charts, swimlanes, timelines and Gantt charts. | 7 | 87 | 71 | 2 / 0 |
 | [Landscape](#design-planning-landscape) | Hosts, databases and links with live status; racks and cloud. | 4 | 33 | 12 | 1 / 0 |
 | [Whiteboard](#design-planning-whiteboard) | Free-form drafting before everything is known. | 4 | 25 | 13 | 0 / 0 |
-| [Mind map](#design-planning-mind-map) | Branches that link to work, assets, tables and tickets. | 4 | 33 | 19 | 1 / 0 |
-| [Document](#design-planning-document) | Documents, the data dictionary and published pages. Built 28 December 2026: the Markdown editor with live preview, formatting buttons, [[kind:name]] links with broken-link marks, publish as PDF, Word, ODT, HTML and Markdown, and search; Git, images and diagram links are not built. | 4 | 37 | 8 | 1 / 0 |
+| [Mind map](#design-planning-mind-map) | Branches that link to work, assets, tables and tickets. | 4 | 31 | 18 | 1 / 0 |
+| [Document](#design-planning-document) | Documents, the data dictionary and published pages. Built 28 December 2026: the Markdown editor with live preview, formatting buttons, [[kind:name]] links with broken-link marks, publish as PDF, Word, ODT, HTML and Markdown, and search; Git, images and diagram links are not built. | 4 | 36 | 8 | 1 / 0 |
 | [Data dictionary](#design-planning-data-dictionary) | Every table and column of a model with what it means, who owns it and how sensitive it is. | 4 | 22 | 1 | 0 / 0 |
-| [Screen mesh designer](#design-planning-screen-mesh-designer) | Wireframes of forms and screens, linked to data and to each other. | 5 | 43 | 43 | 2 / 0 |
-| [Cube designer](#design-planning-cube-designer) | Dimensions, measures and aggregations. | 4 | 21 | 17 | 1 / 1 |
+| [Screen mesh designer](#design-planning-screen-mesh-designer) | Wireframes of forms and screens, linked to data and to each other. | 5 | 42 | 42 | 2 / 0 |
+| [Cube designer](#design-planning-cube-designer) | Dimensions, measures and aggregations. | 4 | 20 | 16 | 1 / 1 |
 
 ## <a id="design-planning-model-designer"></a>Model designer
 
@@ -190,11 +190,11 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 **Export**
 
-* Export (shared section *Export*): Export SVG `DP-ERD-08`, Export PNG, Export PDF, Export Visio **[NEW]**, Export draw.io **[NEW]**
-* Import (shared section *Import*): Import draw.io **[NEW]**, Import Visio **[NEW]**, Import Lucidchart **[NEW]**, Import Mermaid **[NEW]**
+* Export (shared section *Export*): Export image `DP-ERD-08`, Export PDF, Export Visio **[NEW]**, Export draw.io **[NEW]**
+* Import (shared section *Import*): Import from another tool **[NEW]**
 * Report: Add to report **[NEW]**
 
-### Proposed additions awaiting an owner decision (74)
+### Proposed additions awaiting an owner decision (71)
 
 * Text (Diagram / Add)
 * Image (Diagram / Add)
@@ -265,10 +265,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Share link (Review / Present)
 * Export Visio (Export / Export)
 * Export draw.io (Export / Export)
-* Import draw.io (Export / Import)
-* Import Visio (Export / Import)
-* Import Lucidchart (Export / Import)
-* Import Mermaid (Export / Import)
+* Import from another tool (Export / Import)
 * Add to report (Export / Report)
 
 ### Dialogs opened from here
@@ -310,7 +307,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 **Save**
 
 * Save: Save point, Export, Git
-* Share (shared section *Share*): Print rack sheet **[NEW]**, Export PDF **[NEW]**, Dashboard tile `DP-LAND-06`
+* Share (shared section *Share*): Print **[NEW]**, Export PDF **[NEW]**, Dashboard tile `DP-LAND-06`
 
 ### Proposed additions awaiting an owner decision (12)
 
@@ -324,7 +321,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Remove from drawing (Drift / Resolve)
 * Drift report (Drift / Report)
 * Schedule (Drift / Report)
-* Print rack sheet (Save / Share)
+* Print (Save / Share)
 * Export PDF (Save / Share)
 
 ### Dialogs opened from here
@@ -416,10 +413,10 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 **Export**
 
-* Export (shared section *Export*): Outline `DP-MM-05`, SVG, PNG, PDF, Word **[NEW]**, PowerPoint **[NEW]**
-* Import (shared section *Import*): Import outline **[NEW]**, Import FreeMind **[NEW]**, Import XMind **[NEW]**
+* Export (shared section *Export*): Outline `DP-MM-05`, Export image, Export PDF, Export Word **[NEW]**, Export PowerPoint **[NEW]**
+* Import (shared section *Import*): Import file **[NEW]**, Import from another tool **[NEW]**
 
-### Proposed additions awaiting an owner decision (19)
+### Proposed additions awaiting an owner decision (18)
 
 * Sibling (Branch / Branch)
 * Icon (Branch / Notes)
@@ -435,11 +432,10 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Relationships (Layout / Style)
 * To outline (Work / Convert)
 * To Gantt (Work / Convert)
-* Word (Export / Export)
-* PowerPoint (Export / Export)
-* Import outline (Export / Import)
-* Import FreeMind (Export / Import)
-* Import XMind (Export / Import)
+* Export Word (Export / Export)
+* Export PowerPoint (Export / Export)
+* Import file (Export / Import)
+* Import from another tool (Export / Import)
 
 ### Dialogs opened from here
 
@@ -473,12 +469,12 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 **Dictionary**
 
 * Generate: Data dictionary `DP-DOC-01`, Refresh **[NEW]**, Import descriptions `DP-DOC-02`
-* History (shared section *Versions and history*): Description history `DP-DOC-06`, Owners `DP-D5`
+* History (shared section *Versions and history*): History `DP-DOC-06`, Owners `DP-D5`
 
 **Publish**
 
 * Publish: Publish `DP-DOC-05`, Preview, Git `NOT BUILT`, History
-* Output (shared section *Output*): Export PDF, Export Word, Export HTML, Export ODT, Export Markdown, Site **[NEW]**
+* Output (shared section *Export*): Export PDF, Export Word, Export HTML **[NEW]**, Export ODT, Export Markdown
 * Find (shared section *Find*): Search `DP-DOC-07`, Replace **[NEW]**
 
 ### Proposed additions awaiting an owner decision (8)
@@ -489,7 +485,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Page break (Format / Structure)
 * Comment (Link / Notes)
 * Refresh (Dictionary / Generate)
-* Site (Publish / Output)
+* Export HTML (Publish / Output)
 * Replace (Publish / Find)
 
 ### Dialogs opened from here
@@ -518,7 +514,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 **Describe**
 
 * Describe: Description `DP-DOC-02`, Owner `DP-D5`, Sensitivity `DP-D5`
-* History (shared section *Versions and history*): Description history `DP-DOC-06`
+* History (shared section *Versions and history*): History `DP-DOC-06`
 * Shared: Shared domain `DP-D15`, Suggest columns `DP-D15`
 
 **Database**
@@ -567,7 +563,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 **Image**
 
 * Screenshot: Upload screenshot **[NEW]**, Draw region **[NEW]**, Redact **[NEW]**
-* Import (shared section *Import*): Import SRF **[NEW]**, Import descriptor form **[NEW]**
+* Import (shared section *Import*): Import file **[NEW]**
 
 **Arrange**
 
@@ -578,9 +574,9 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 * Prototype: Click-through **[NEW]**, Share **[NEW]**
 * Notes: Comment **[NEW]**, Annotate **[NEW]**
-* Export (shared section *Export*): Export PNG **[NEW]**, Export PDF **[NEW]**, Export flow **[NEW]**
+* Export (shared section *Export*): Export image **[NEW]**, Export PDF **[NEW]**, Export **[NEW]**
 
-### Proposed additions awaiting an owner decision (43)
+### Proposed additions awaiting an owner decision (42)
 
 * Screen (Screen / Add)
 * Frame (Screen / Add)
@@ -609,8 +605,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Upload screenshot (Image / Screenshot)
 * Draw region (Image / Screenshot)
 * Redact (Image / Screenshot)
-* Import SRF (Image / Import)
-* Import descriptor form (Image / Import)
+* Import file (Image / Import)
 * Align (Arrange / Layout)
 * Distribute (Arrange / Layout)
 * Size (Arrange / Layout)
@@ -622,9 +617,9 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Share (Review / Prototype)
 * Comment (Review / Notes)
 * Annotate (Review / Notes)
-* Export PNG (Review / Export)
+* Export image (Review / Export)
 * Export PDF (Review / Export)
-* Export flow (Review / Export)
+* Export (Review / Export)
 
 ### Dialogs opened from here
 
@@ -658,14 +653,14 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 **Versions**
 
 * Versions (shared section *Versions and history*): Save point, History, Compare
-* Status (shared section *Status*): Draft, Accept **[NEW]**
+* Status (shared section *Status*): Mark draft, Approve **[NEW]**
 
 **Exchange**
 
-* Export (shared section *Export*): Export model **[NEW]**, Export SML **[NEW]**
+* Export (shared section *Export*): Export **[NEW]**
 * Use: Open in Analytics **[NEW]**, Query cube **[NEW]**
 
-### Proposed additions awaiting an owner decision (17)
+### Proposed additions awaiting an owner decision (16)
 
 * Dimension (Cube / Add)
 * Measure (Cube / Add)
@@ -679,9 +674,8 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 * Suggest (Aggregations / Plan)
 * Validate (Aggregations / Check)
 * Preview data (Aggregations / Check)
-* Accept (Versions / Status)
-* Export model (Exchange / Export)
-* Export SML (Exchange / Export)
+* Approve (Versions / Status)
+* Export (Exchange / Export)
 * Open in Analytics (Exchange / Use)
 * Query cube (Exchange / Use)
 
@@ -746,7 +740,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DP-DOC-02` | Document / Dictionary / Import descriptions; Data dictionary / Dictionary / Save the descriptions; Data dictionary / Describe / Description; Data dictionary / Database / Plan the comments; Data dictionary / Database / Send to review; Data dictionary / Database / Read database comments |
 | `DP-DOC-03` | Document / Link / Element note |
 | `DP-DOC-05` | Document / Publish / Publish; Data dictionary / Publish / Publish |
-| `DP-DOC-06` | Document / Dictionary / Description history; Data dictionary / Describe / Description history |
+| `DP-DOC-06` | Document / Dictionary / History; Data dictionary / Describe / History |
 | `DP-DOC-07` | Document / Publish / Search; Data dictionary / Publish / Search |
 | `DP-DOC-P1` | Document / Format / Link |
 | `DP-ERD-01` | Model designer / Model / Level |
@@ -756,7 +750,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DP-ERD-05` | Model designer / Versions / Naming standards; Model designer / Versions / Waive |
 | `DP-ERD-06` | Model designer / Versions / Save point |
 | `DP-ERD-07` | Model designer / Generate / Change plan |
-| `DP-ERD-08` | Model designer / Files / Export PNG; Model designer / Layout / Tidy; Diagram / Export / Export SVG |
+| `DP-ERD-08` | Model designer / Files / Export PNG; Model designer / Layout / Tidy; Diagram / Export / Export image |
 | `DP-ERD-09` | Model designer / Files / From database |
 | `DP-LAND-01` | Landscape / Landscape / From estate |
 | `DP-LAND-02` | Landscape / Landscape / Bind |

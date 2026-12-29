@@ -11,7 +11,7 @@ Text form of the visual specification for **Reporting** (navigator: Report Libra
 | [Report editor](#reporting-report-editor) | A generated report: edited by hand where needed, signed off, then sent. | 5 | 45 | 28 | 3 / 0 |
 | [Send](#reporting-send) | Choosing how and to whom, and reviewing before anything leaves. | 3 | 19 | 7 | 1 / 0 |
 | [Schedules](#reporting-schedules) | Reports made on a timetable or when an event happens. | 3 | 23 | 15 | 1 / 0 |
-| [Library](#reporting-library) | Finding templates and reports, and bringing in designs from other tools. | 3 | 23 | 12 | 1 / 0 |
+| [Library](#reporting-library) | Finding templates and reports, and bringing in designs from other tools. | 3 | 20 | 9 | 1 / 0 |
 
 ## <a id="reporting-template-designer"></a>Template designer
 
@@ -85,7 +85,7 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 **Run**
 
 * Preview: Preview `RP-TPL-12`, Page view **[NEW]**, Print layout **[NEW]**, Sample data, Real data
-* Output (shared section *Output*): Export PDF, Export Word, Export ODT, Export HTML, Export Markdown, Export Excel
+* Output (shared section *Export*): Export PDF, Export Word, Export ODT, Export HTML, Export Markdown, Export Excel
 * Quality: Check accessibility **[NEW]**, Check fonts **[NEW]**, Locale preview **[NEW]**
 
 ### Proposed additions awaiting an owner decision (101)
@@ -302,7 +302,7 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 **Send**
 
-* Send (shared section *Send*): Send, Send preview, Save to folder
+* Send (shared section *Send*): Review and send, Send preview, Save to folder
 * Check (shared section *Check*): Recipients, Sensitive, Formats
 * Message: Subject **[NEW]**, Message **[NEW]**, Templates **[NEW]**
 
@@ -345,7 +345,7 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 **Schedule**
 
-* Schedule (shared section *Schedule*): New schedule, Run now, Pause, Delete, Duplicate **[NEW]**
+* Schedule (shared section *Schedule*): Schedule, Run now, Pause, Remove, Duplicate **[NEW]**
 * Check (shared section *Check*): Test run, Next runs, History
 
 **Triggers**
@@ -403,28 +403,25 @@ Window: icon bar above; Report Library on the left; the work in the middle; a dr
 
 **Exchange**
 
-* Import (shared section *Import*): Import template `RP-TPL-13`, Import from Crystal Reports **[NEW]**, Import from SSRS **[NEW]**, Import from JasperReports **[NEW]**, Import from Word **[NEW]**
-* Export (shared section *Export*): Export template, Export as package **[NEW]**
+* Import (shared section *Import*): Import file `RP-TPL-13`, Import from another tool **[NEW]**
+* Export (shared section *Export*): Export, Export as package **[NEW]**
 * Share (shared section *Share*): Share **[NEW]**, Publish **[NEW]**
 
 **Find**
 
-* Find (shared section *Find*): Search, Filters, Sort, Recent **[NEW]**
+* Find (shared section *Find*): Search, Filters, Sort, Saved filters **[NEW]**
 
-### Proposed additions awaiting an owner decision (12)
+### Proposed additions awaiting an owner decision (9)
 
 * New from template (Library / Open)
 * Folders (Library / Organise)
 * Tags (Library / Organise)
 * Pin (Library / Organise)
-* Import from Crystal Reports (Exchange / Import)
-* Import from SSRS (Exchange / Import)
-* Import from JasperReports (Exchange / Import)
-* Import from Word (Exchange / Import)
+* Import from another tool (Exchange / Import)
 * Export as package (Exchange / Export)
 * Share (Exchange / Share)
 * Publish (Exchange / Share)
-* Recent (Find / Find)
+* Saved filters (Find / Find)
 
 ### Dialogs opened from here
 
@@ -483,4 +480,4 @@ Code read by four reviewers against the specification data, with a sample of fin
 | `RP-TPL-10` | Template designer / Logic / Sensitive flag |
 | `RP-TPL-11` | Template designer / Template / Versions; Template designer / Template / Approve |
 | `RP-TPL-12` | Template designer / Template / Preview; Template designer / Run / Preview |
-| `RP-TPL-13` | Template designer / Template / New; Library / Exchange / Import template |
+| `RP-TPL-13` | Template designer / Template / New; Library / Exchange / Import file |

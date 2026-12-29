@@ -7,7 +7,7 @@ Text form of the visual specification for **Data & Engine Manager** (navigator: 
 
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
-| [Connections](#data-engine-manager-connections) | Registering, opening and organising database connections. Full support for six engines. | 3 | 26 | 13 | 8 / 6 |
+| [Connections](#data-engine-manager-connections) | Registering, opening and organising database connections. Full support for six engines. | 3 | 25 | 12 | 8 / 6 |
 | [Object editor](#data-engine-manager-object-editor) | Editing tables, views, routines and other objects; every operation shows its exact SQL. | 4 | 32 | 12 | 4 / 33 |
 | [Data viewer](#data-engine-manager-data-viewer) | Browsing and editing table data and query results. | 5 | 53 | 15 | 6 / 5 |
 | [SQL editor](#data-engine-manager-sql-editor) | Writing, running and explaining SQL, with completion for each engine. | 5 | 45 | 17 | 4 / 8 |
@@ -15,7 +15,7 @@ Text form of the visual specification for **Data & Engine Manager** (navigator: 
 | [Backup and restore](#data-engine-manager-backup-and-restore) | Native backup and restore over each engine's own protocol. | 3 | 16 | 9 | 3 / 19 |
 | [Dashboard](#data-engine-manager-dashboard) | Live and recent health of a server or database. | 3 | 20 | 7 | 2 / 15 |
 | [Security](#data-engine-manager-security) | Principals, roles and grants, planned and reviewed before applying. | 3 | 16 | 4 | 2 / 5 |
-| [Import and export](#data-engine-manager-import-and-export) | Moving data and structure per engine. | 2 | 11 | 1 | 2 / 19 |
+| [Import and export](#data-engine-manager-import-and-export) | Moving data and structure per engine. | 2 | 7 | 1 | 2 / 19 |
 | [Inspector and search](#data-engine-manager-inspector-and-search) | Right-drawer inspector and object search. | 2 | 14 | 1 | 1 / 2 |
 | [Engine tools](#data-engine-manager-engine-tools) | Tools specific to one kind of object: BLOB editor, spatial viewer, key-value browser. | 4 | 23 | 14 | 0 / 0 |
 | [Version currency](#data-engine-manager-version-currency) | Which engine versions are in use against the vendor support dates. | 2 | 12 | 10 | 1 / 0 |
@@ -49,10 +49,10 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 **Exchange**
 
-* Share (shared section *Share*): Export connections **[NEW]**, Import connections **[NEW]**, Import from DBeaver **[NEW]**, Import from Navicat **[NEW]**
+* Share (shared section *Share*): Export connections **[NEW]**, Import file **[NEW]**, Import from another tool **[NEW]**
 * Recent: Recent `DM-CONN-08`, Clear **[NEW]**
 
-### Proposed additions awaiting an owner decision (13)
+### Proposed additions awaiting an owner decision (12)
 
 * Disconnect (Connections / Connect)
 * Colour (Connections / Tag)
@@ -63,9 +63,8 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 * Test route (Settings / Routes)
 * Secrets vault (Settings / Credentials)
 * Export connections (Exchange / Share)
-* Import connections (Exchange / Share)
-* Import from DBeaver (Exchange / Share)
-* Import from Navicat (Exchange / Share)
+* Import file (Exchange / Share)
+* Import from another tool (Exchange / Share)
 * Clear (Exchange / Recent)
 
 ### Dialogs opened from here
@@ -177,7 +176,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 * Export (shared section *Export*): Export CSV `DM-VIEW-06`, Export Excel, Export ODS, Export PDF, Export JSON, Export SQL
 * Copy: Copy as CSV, Copy as INSERT, Copy as UPDATE, Copy as JSON
-* Import (shared section *Import*): Import `DM-VIEW-06`, Import wizard **[NEW]**
+* Import (shared section *Import*): Import file `DM-VIEW-06`, Import wizard **[NEW]**
 
 **Analyse**
 
@@ -237,7 +236,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 * Format: Format SQL `DM-SQL-01`, Comment **[NEW]**, Uppercase **[NEW]**, Indent **[NEW]**
 * Assist: Completion `DM-SQL-07`, Check syntax, Parameters `DM-SQL-02`, Snippets `DM-SQL-04`
-* Find (shared section *Find*): Find **[NEW]**, Replace **[NEW]**, Go to line **[NEW]**
+* Find (shared section *Find*): Search **[NEW]**, Replace **[NEW]**, Go to line **[NEW]**
 
 **Results**
 
@@ -253,7 +252,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 **Tune**
 
 * Profile: Query profile **[NEW]**, Index advice **[NEW]**, Slow queries **[NEW]**
-* Share (shared section *Share*): Share query **[NEW]**, Format for report **[NEW]**
+* Share (shared section *Share*): Share **[NEW]**, Format for report **[NEW]**
 
 ### Proposed additions awaiting an owner decision (17)
 
@@ -261,7 +260,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 * Comment (Edit / Format)
 * Uppercase (Edit / Format)
 * Indent (Edit / Format)
-* Find (Edit / Find)
+* Search (Edit / Find)
 * Replace (Edit / Find)
 * Go to line (Edit / Find)
 * Compare results (Results / Compare)
@@ -272,7 +271,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 * Query profile (Tune / Profile)
 * Index advice (Tune / Profile)
 * Slow queries (Tune / Profile)
-* Share query (Tune / Share)
+* Share (Tune / Share)
 * Format for report (Tune / Share)
 
 ### Dialogs opened from here
@@ -302,12 +301,12 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 * Session: End session `DM-ADM-02`, Cancel query, Refresh
 * Show: Locks `DM-ADM-01`, Server status `DM-ADM-03`, Dashboard
-* Find (shared section *Find*): Filter sessions **[NEW]**, Blocking tree **[NEW]**
+* Find (shared section *Find*): Filters **[NEW]**, Blocking tree **[NEW]**
 
 **Maintain**
 
 * Maintain: Analyze `DM-OPS-04`, Vacuum, Check, Rebuild **[NEW]**
-* Schedule (shared section *Schedule*): Schedule maintenance **[NEW]**, History **[NEW]**
+* Schedule (shared section *Schedule*): Schedule **[NEW]**, History **[NEW]**
 
 **Configure**
 
@@ -320,10 +319,10 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 ### Proposed additions awaiting an owner decision (13)
 
-* Filter sessions (Server / Find)
+* Filters (Server / Find)
 * Blocking tree (Server / Find)
 * Rebuild (Maintain / Maintain)
-* Schedule maintenance (Maintain / Schedule)
+* Schedule (Maintain / Schedule)
 * History (Maintain / Schedule)
 * Server settings (Configure / Settings)
 * Compare settings (Configure / Settings)
@@ -417,7 +416,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 **Share**
 
-* Output (shared section *Output*): Export image **[NEW]**, Export CSV **[NEW]**, Add to report **[NEW]**
+* Output (shared section *Export*): Export image **[NEW]**, Export CSV **[NEW]**, Add to report **[NEW]**
 * Tile: User dashboard tile `DM-MON-07`
 
 ### Proposed additions awaiting an owner decision (7)
@@ -496,8 +495,8 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 **Transfer**
 
-* Import (shared section *Import*): Import wizard `DM-OPS-02`, Map columns, Preview
-* Export (shared section *Export*): Export wizard, Format, Destination
+* Import (shared section *Import*): Import wizard `DM-OPS-02`
+* Export (shared section *Export*): Export
 * Between: Transfer between targets `DM-OPS-02`, Through DDN
 
 **Test data**
@@ -795,6 +794,6 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DM-VIEW-02` | Data viewer / Data / Revert; Data viewer / Data / Staged changes |
 | `DM-VIEW-04` | Data viewer / Data / Auto-commit |
 | `DM-VIEW-05` | Data viewer / View / Grid |
-| `DM-VIEW-06` | Data viewer / Transfer / Export CSV; Data viewer / Transfer / Import |
+| `DM-VIEW-06` | Data viewer / Transfer / Export CSV; Data viewer / Transfer / Import file |
 | `DM-VIEW-07` | Data viewer / View / BLOB editor; Data viewer / View / Spatial view; Engine tools / Tool / Open tool; Engine tools / BLOB / Load from file; Engine tools / Spatial / Show on map |
 | `PM-SYS-03` | Security / Review / Access review |

@@ -13,7 +13,7 @@ Write the current content out as a file, an e-mail attachment, a print job or a 
 
 **Variants.** Format: PDF, Word, ODT, Excel, ODS, CSV, JSON, SQL, HTML, Markdown, SVG, PNG. Destination: File, E-mail, Printer, Folder.
 
-**Used in** (15): Project Manager / Plan / Share; Project Manager / Assets / Data; Project Manager / Import assets / Report; Reporting / Report editor / Export; Reporting / Library / Exchange; Health Reporter / Status map / Share; Health Reporter / Import and export / Export; Design & Planning / Diagram / Export; Design & Planning / Mind map / Export; Design & Planning / Screen mesh designer / Review; Design & Planning / Cube designer / Exchange; Data & Engine Manager / Data viewer / Transfer; Data & Engine Manager / Import and export / Transfer; Data & Engine Manager / Version currency / Report; Analytics / Dashboard viewer / Share and export.
+**Used in** (20): Project Manager / Plan / Share; Project Manager / Assets / Data; Project Manager / Import assets / Report; Project Manager / Incident report / Output; Reporting / Template designer / Run; Reporting / Report editor / Export; Reporting / Library / Exchange; Health Reporter / Status map / Share; Health Reporter / Reports / Deliver; Health Reporter / Import and export / Export; Design & Planning / Diagram / Export; Design & Planning / Mind map / Export; Design & Planning / Document / Publish; Design & Planning / Screen mesh designer / Review; Design & Planning / Cube designer / Exchange; Data & Engine Manager / Data viewer / Transfer; Data & Engine Manager / Dashboard / Share; Data & Engine Manager / Import and export / Transfer; Data & Engine Manager / Version currency / Report; Analytics / Dashboard viewer / Share and export.
 
 ## Import
 
@@ -134,13 +134,3 @@ Move an item through WIP, DRAFT, PENDING and APPROVED.
 **Variants.** Subject: Job, Template, Design, Report.
 
 **Used in** (7): Project Manager / Incident / Incident; Project Manager / Incident / Communicate; Reporting / Template designer / Template; Health Reporter / Configure / Exchange; Health Reporter / Import and export / Exchange; Design & Planning / Cube designer / Versions; Analytics / Job workspace / Job.
-
-## Output
-
-Produce a printable or file result of the current item.
-
-**Behaviour.** Same preview first, whichever destination.
-
-**Variants.** Destination: PDF, Printer, File, E-mail.
-
-**Used in** (5): Project Manager / Incident report / Output; Reporting / Template designer / Run; Health Reporter / Reports / Deliver; Design & Planning / Document / Publish; Data & Engine Manager / Dashboard / Share.

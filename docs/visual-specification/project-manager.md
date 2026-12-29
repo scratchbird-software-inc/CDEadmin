@@ -7,9 +7,9 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
-| [Work items](#project-manager-work-items) | The local work list, with links to tickets and database objects. | 6 | 71 | 26 | 4 / 0 |
+| [Work items](#project-manager-work-items) | The local work list, with links to tickets and database objects. | 6 | 70 | 26 | 4 / 0 |
 | [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
-| [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 58 | 13 | 5 / 0 |
+| [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 57 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
 | [Rotations and escalation](#project-manager-rotations-and-escalation) | Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet. | 1 | 6 | 0 | 0 / 0 |
 | [Schedules](#project-manager-schedules) | A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove. Built 28 December 2026. | 1 | 5 | 0 | 0 / 0 |
@@ -47,7 +47,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 **View**
 
 * Presentation: List, Calendar `PM-WI-03`, Board **[NEW]**, Timeline **[NEW]**, Gantt chart **[NEW]**, Linked board `PM-WI-03`
-* Find (shared section *Find*): Search, Saved filters, Save filter, Clear filters
+* Find (shared section *Find*): Search, Saved filters, Filters
 * Arrange (shared section *Arrange*): Group, Sort, Columns, Density **[NEW]**
 * Fields: Custom fields **[NEW]**, Status set `PM-WI-01`
 
@@ -55,7 +55,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 * Milestones: New milestone `PM-WI-04`, Edit, Delete
 * Items: Assign items, Remove from milestone, Progress
-* Schedule (shared section *Schedule*): Start and end dates **[NEW]**, Estimate **[NEW]**, Baseline **[NEW]**, Critical path **[NEW]**
+* Schedule (shared section *Schedule*): Schedule **[NEW]**, Estimate **[NEW]**, Baseline **[NEW]**, Critical path **[NEW]**
 
 **Time**
 
@@ -85,7 +85,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 * Gantt chart (View / Presentation)
 * Density (View / Arrange)
 * Custom fields (View / Fields)
-* Start and end dates (Plan / Schedule)
+* Schedule (Plan / Schedule)
 * Estimate (Plan / Schedule)
 * Baseline (Plan / Schedule)
 * Critical path (Plan / Schedule)
@@ -210,7 +210,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 **Data**
 
-* Import (shared section *Import*): Import `PM-AST-04`, Choose file
+* Import (shared section *Import*): Import file `PM-AST-04`
 * Export (shared section *Export*): Export CSV `PM-AST-05`, Export Excel `PM-AST-05`, Export PDF **[NEW]**
 * Connections: Fill from connections `PM-AST-07`, Show differences, Accept
 * Discover: Scan network **[NEW]**, Import from CMDB **[NEW]**
@@ -286,7 +286,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 **Report**
 
 * Not imported: Rows not imported `PM-AST-04`, Fix rows
-* Export (shared section *Export*): Export report, Print
+* Export (shared section *Export*): Export, Print
 
 ### Proposed additions awaiting an owner decision (7)
 
@@ -501,7 +501,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 **Output**
 
-* Output (shared section *Output*): Print, Export PDF, Export Word, Export ODT, Export file
+* Output (shared section *Export*): Print, Export PDF, Export Word, Export ODT, Export
 * Page: Header and footer **[NEW]**, Cover page **[NEW]**
 
 **Send**
@@ -724,7 +724,7 @@ Code read by four reviewers against the specification data, with a sample of fin
 | `PM-AST-01` | Assets / Asset / New type; Assets / Asset / Edit types |
 | `PM-AST-02` | Assets / Asset / New asset; Assets / Asset / Starter types |
 | `PM-AST-03` | Assets / Grid / Paste; Assets / Grid / Fill down; Assets / Grid / Freeze columns |
-| `PM-AST-04` | Assets / Data / Import; Import assets / Report / Rows not imported |
+| `PM-AST-04` | Assets / Data / Import file; Import assets / Report / Rows not imported |
 | `PM-AST-05` | Assets / Data / Export CSV; Assets / Data / Export Excel |
 | `PM-AST-06` | Assets / Asset / Link asset |
 | `PM-AST-07` | Assets / Data / Fill from connections |

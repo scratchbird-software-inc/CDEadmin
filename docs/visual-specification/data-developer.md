@@ -149,7 +149,7 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 **Promote**
 
 * Path: Promote `DD-DEP-07`, Re-plan per target, Environments `DD-D4`
-* Schedule (shared section *Schedule*): Schedule deploy **[NEW]**, Freeze period **[NEW]**
+* Schedule (shared section *Schedule*): Schedule **[NEW]**, Freeze period **[NEW]**
 
 **CI**
 
@@ -160,7 +160,7 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 * Request approval (Safeguards / Approval)
 * Approve (Safeguards / Approval)
 * Four eyes (Safeguards / Approval)
-* Schedule deploy (Promote / Schedule)
+* Schedule (Promote / Schedule)
 * Freeze period (Promote / Schedule)
 * Export for CI (CI / Pipeline)
 * Webhook (CI / Pipeline)
@@ -330,7 +330,7 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 
 * Pipeline: Run `DD-ETL`, Stop, Save **[NEW]**
 * Run: Settle unknown run `DD-ETL`, Run history `DD-ETL`, Lineage `DD-ETL`
-* Schedule (shared section *Schedule*): Schedule `DD-D7`, Authorise per server `DD-D7`, Pause, Resume, Run once now, Revoke, Remove `DD-D7`
+* Schedule (shared section *Schedule*): Schedule `DD-D7`, Authorise per server `DD-D7`, Pause, Resume, Run now, Revoke, Remove `DD-D7`
 * Nodes: Add node, Mapping, Preview
 * Runs: Run monitor, Lineage
 
@@ -398,7 +398,7 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 * Method: Compare snapshots `DD-CDC`, Follow the server's log `DD-CDC`, Set the log up `DD-CDC`, Stop following the log `DD-CDC`
 * Targets: Add target `DD-D24`, Mapping **[NEW]**, Settle unknown delivery `DD-D24`
 * Schema: Add column `DD-D24`, Ignore `DD-D24`, Stop `DD-D24`
-* Schedule (shared section *Schedule*): Schedule passes `DD-D7`, Authorise per server `DD-D7`, Pause, Resume, Run once now, Revoke, Remove
+* Schedule (shared section *Schedule*): Schedule `DD-D7`, Authorise per server `DD-D7`, Pause, Resume, Run now, Revoke, Remove
 
 **Health**
 
@@ -514,7 +514,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DD-CMP-05` | Compare / Plan / Export SQL |
 | `DD-D2` | Streaming / CDC / New capture; Streaming / Replication / New replica; Streaming / Replication / Lag |
 | `DD-D4` | Deploy / Promote / Environments; Environments / Environments / Set path |
-| `DD-D7` | Pipelines / Pipeline / Schedule; Pipelines / Pipeline / Authorise per server; Pipelines / Pipeline / Remove; Pipelines / Nodes / Database; Pipelines / Nodes / File; Streaming / CDC / Schedule passes and 3 more |
+| `DD-D7` | Pipelines / Pipeline / Schedule; Pipelines / Pipeline / Authorise per server; Pipelines / Pipeline / Remove; Pipelines / Nodes / Database; Pipelines / Nodes / File; Streaming / CDC / Schedule and 3 more |
 | `DD-D8` | Environments / Environments / Safeguards |
 | `DD-D9` | Streaming / Replication / Engine limits |
 | `DD-D17` | Streaming / Health / Alerts; Streaming / Health / Stopped flow; Streaming / Health / Unknown delivery |
