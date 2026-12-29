@@ -109,7 +109,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 **Compare**
 
-* Compare (shared section *Compare*): Compare, Model to database, Model to files, Versions
+* Compare (shared section *Compare*): Compare, Compare to database, Compare to files, Compare versions
 * Carry: Select all, Model to database, Database to model
 * Plan: Change plan, Check rows, Review, Save file
 
@@ -519,7 +519,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 **Database**
 
-* Compare (shared section *Compare*): Choose database, Compare `DP-DOC-01`, Differences `DP-DOC-01`
+* Compare (shared section *Compare*): Compare to database, Compare `DP-DOC-01`, Show changes `DP-DOC-01`
 * Comments: Plan the comments `DP-DOC-02`, Send to review `DP-DOC-02`, Read database comments `DP-DOC-02`
 
 **Publish**
@@ -736,7 +736,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DP-D5` | Model designer / Attributes / Description; Model designer / Attributes / Owner; Document / Dictionary / Owners; Data dictionary / Describe / Owner; Data dictionary / Describe / Sensitivity |
 | `DP-D6` | Model designer / Layout / Crow foot; Diagram / Diagram / Notation |
 | `DP-D15` | Data dictionary / Describe / Shared domain; Data dictionary / Describe / Suggest columns |
-| `DP-DOC-01` | Model designer / Generate / Data dictionary; Document / Link / Dictionary; Document / Dictionary / Data dictionary; Data dictionary / Dictionary / Choose model; Data dictionary / Database / Compare; Data dictionary / Database / Differences |
+| `DP-DOC-01` | Model designer / Generate / Data dictionary; Document / Link / Dictionary; Document / Dictionary / Data dictionary; Data dictionary / Dictionary / Choose model; Data dictionary / Database / Compare; Data dictionary / Database / Show changes |
 | `DP-DOC-02` | Document / Dictionary / Import descriptions; Data dictionary / Dictionary / Save the descriptions; Data dictionary / Describe / Description; Data dictionary / Database / Plan the comments; Data dictionary / Database / Send to review; Data dictionary / Database / Read database comments |
 | `DP-DOC-03` | Document / Link / Element note |
 | `DP-DOC-05` | Document / Publish / Publish; Data dictionary / Publish / Publish |

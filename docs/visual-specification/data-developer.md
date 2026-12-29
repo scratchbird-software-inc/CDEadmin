@@ -84,7 +84,7 @@ Window: icon bar above; Streams on the left; the work in the middle; a drawer on
 
 **Compare**
 
-* Compare (shared section *Compare*): Compare `DD-CMP-01`, Swap sides, To Git
+* Compare (shared section *Compare*): Compare `DD-CMP-01`, Swap sides, Compare to Git
 * Sides: Live to live, Live to files, Files to files
 * Options: Options `DD-CMP-02`, Filter kinds, Ignore rules **[NEW]**
 

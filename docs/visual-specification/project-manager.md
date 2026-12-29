@@ -8,7 +8,7 @@ Text form of the visual specification for **Project Manager** (navigator: Work N
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
 | [Work items](#project-manager-work-items) | The local work list, with links to tickets and database objects. | 6 | 70 | 26 | 4 / 0 |
-| [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 50 | 22 | 2 / 0 |
+| [Plan](#project-manager-plan) | Roadmap, calendar of windows and renewals, and the on-call rota. | 5 | 49 | 21 | 2 / 0 |
 | [Assets](#project-manager-assets) | The asset registry that replaces the spreadsheet. | 5 | 57 | 13 | 5 / 0 |
 | [Import assets](#project-manager-import-assets) | Bringing a spreadsheet in, with a column map and a report of rows not imported. | 4 | 29 | 7 | 1 / 0 |
 | [Rotations and escalation](#project-manager-rotations-and-escalation) | Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button. Built 28 December 2026; none of it is on the icon bar yet. | 1 | 6 | 0 | 0 / 0 |
@@ -133,7 +133,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 * Views: Roadmap `PM-WI-05`, Gantt chart **[NEW]**, Calendar `PM-SCH-01`, Milestones, Renewals, On call, Resource view **[NEW]**
 * Layers: Windows, Releases, Items, Renewals, Dependencies **[NEW]**
-* Compare (shared section *Compare*): Baseline **[NEW]**, Actual vs plan **[NEW]**
+* Compare (shared section *Compare*): Compare to baseline **[NEW]**
 
 **Range**
 
@@ -151,7 +151,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 * Export (shared section *Export*): Export image, Export calendar file, Export PDF **[NEW]**
 * Remind: Reminders `PM-AST-08`, Attention feed, Notify on call **[NEW]**
 
-### Proposed additions awaiting an owner decision (22)
+### Proposed additions awaiting an owner decision (21)
 
 * Holiday (Create / Plan)
 * Tier (Create / On call)
@@ -160,8 +160,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 * Gantt chart (Show / Views)
 * Resource view (Show / Views)
 * Dependencies (Show / Layers)
-* Baseline (Show / Compare)
-* Actual vs plan (Show / Compare)
+* Compare to baseline (Show / Compare)
 * Day (Range / Step)
 * Year (Range / Step)
 * Date (Range / Go to)
@@ -204,7 +203,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 **Grid**
 
 * Edit: Paste `PM-AST-03`, Fill down `PM-AST-03`, Bulk change `PM-AST-11`, Undo, Find and replace **[NEW]**
-* Arrange (shared section *Arrange*): Sort, Filter, Group, Freeze columns `PM-AST-03`, Columns, Row height **[NEW]**
+* Arrange (shared section *Arrange*): Sort, Filter, Group, Freeze columns `PM-AST-03`, Columns, Density **[NEW]**
 * Views: Saved views, Save view, Share view **[NEW]**
 * Format: Conditional colours **[NEW]**, Totals row **[NEW]**
 
@@ -232,7 +231,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 * Show map (Asset / Relationships)
 * Find and replace (Grid / Edit)
-* Row height (Grid / Arrange)
+* Density (Grid / Arrange)
 * Share view (Grid / Views)
 * Conditional colours (Grid / Format)
 * Totals row (Grid / Format)
@@ -606,7 +605,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 * Review: Start review `PM-SYS-03`, Keep, Query, Not decided, Refresh from engine
 * Sign-off: Sign off, Past reviews, Request removal
-* Compare (shared section *Compare*): Since last review **[NEW]**, Privileged accounts **[NEW]**
+* Compare (shared section *Compare*): Compare to baseline **[NEW]**, Privileged accounts **[NEW]**
 
 **Capacity**
 
@@ -624,7 +623,7 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 * Upgrade plan (Currency / Estate)
 * Set target (Backup proof / Policy)
 * Missed backup alert (Backup proof / Policy)
-* Since last review (Access review / Compare)
+* Compare to baseline (Access review / Compare)
 * Privileged accounts (Access review / Compare)
 * Growth rate (Capacity / Capacity)
 * Set threshold (Capacity / Thresholds)

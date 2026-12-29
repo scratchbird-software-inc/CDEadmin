@@ -172,7 +172,7 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 **Chart types**
 
-* Compare (shared section *Compare*): Bar **[NEW]**, Column **[NEW]**, Line **[NEW]**, Area **[NEW]**, Combo **[NEW]**
+* Comparison charts: Bar **[NEW]**, Column **[NEW]**, Line **[NEW]**, Area **[NEW]**, Combo **[NEW]**
 * Parts: Pie **[NEW]**, Donut **[NEW]**, Treemap **[NEW]**, Sunburst **[NEW]**, Funnel **[NEW]**
 * Relations: Scatter **[NEW]**, Bubble **[NEW]**, Heatmap **[NEW]**, Network **[NEW]**, Sankey **[NEW]**
 * Distribution: Histogram **[NEW]**, Box plot **[NEW]**, Violin **[NEW]**
@@ -199,11 +199,11 @@ Window: icon bar above; Analytics Navigator on the left; the work in the middle;
 
 ### Proposed additions awaiting an owner decision (41)
 
-* Bar (Chart types / Compare)
-* Column (Chart types / Compare)
-* Line (Chart types / Compare)
-* Area (Chart types / Compare)
-* Combo (Chart types / Compare)
+* Bar (Chart types / Comparison charts)
+* Column (Chart types / Comparison charts)
+* Line (Chart types / Comparison charts)
+* Area (Chart types / Comparison charts)
+* Combo (Chart types / Comparison charts)
 * Pie (Chart types / Parts)
 * Donut (Chart types / Parts)
 * Treemap (Chart types / Parts)

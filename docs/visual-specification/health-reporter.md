@@ -165,7 +165,7 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 * Files: Import `HR-NAG-IMP-01`, Export `HR-NAG-IMP-03`, Check config `HR-NAG-CFG-15`
 * State (shared section *Status*): Import state `HR-NAG-IMP-04`, Export state
-* Compare (shared section *Compare*): Compare configurations **[NEW]**, Version history **[NEW]**
+* Compare (shared section *Compare*): Compare **[NEW]**, Compare versions **[NEW]**
 
 **View**
 
@@ -182,8 +182,8 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 * Holidays (People / Times)
 * Plugin library (Logic / Checks)
 * Test a check (Logic / Checks)
-* Compare configurations (Exchange / Compare)
-* Version history (Exchange / Compare)
+* Compare (Exchange / Compare)
+* Compare versions (Exchange / Compare)
 * Where used (View / Show)
 
 ### Dialogs opened from here

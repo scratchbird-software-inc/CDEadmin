@@ -64,7 +64,7 @@ These control names reuse an icon that another action already has. They are list
 | Columns → tib.visible_columns | `Project Manager / Work items,Project Manager / Assets,Reporting / Template designer,Health Reporter / Status,Analytics / Library,Analytics / Query builder` |
 | Commands → tib.execute_script | `Health Reporter / Configure` |
 | Compare revisions → tib.checkpoint_diff | `Analytics / Dashboard designer` |
-| Compare to files → tib.cmp_run | `Data Developer / Source control,Design & Planning / Model designer` |
+| Compare to files → tib.cmp_run | `Data Developer / Source control,Design & Planning / Model designer,Design & Planning / Compare and change plan` |
 | Conceptual → tib.erd_level_conceptual | `Design & Planning / Model designer` |
 | Conditional formatting → tib.null_style | `Reporting / Template designer,Analytics / Display editor` |
 | Conflicts → tib.resolve_conflicts | `Data Developer / Streaming` |
@@ -87,7 +87,7 @@ These control names reuse an icon that another action already has. They are list
 | Device → tib.erd_deployment_node | `Design & Planning / Landscape` |
 | Diagram → tib.new_landscape | `Project Manager / Runbook,Design & Planning / Document,Data & Engine Manager / Object editor` |
 | Dictionary → tib.data_dictionary | `Design & Planning / Document,Analytics / Job workspace` |
-| Differences → tib.checkpoint_diff | `Data Developer / Deploy,Design & Planning / Data dictionary` |
+| Differences → tib.checkpoint_diff | `Data Developer / Deploy` |
 | Dimension → tib.dimension_usage | `Design & Planning / Cube designer` |
 | Discard → tib.discard_changes | `Data Developer / Source control` |
 | Disconnect → tib.conn_disconnect | `Data & Engine Manager / Connections` |

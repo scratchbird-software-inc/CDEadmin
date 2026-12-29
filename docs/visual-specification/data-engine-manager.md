@@ -8,7 +8,7 @@ Text form of the visual specification for **Data & Engine Manager** (navigator: 
 | Work area | Purpose | Tabs | Controls | [NEW] | Dialogs planned / existing |
 | --- | --- | --- | --- | --- | --- |
 | [Connections](#data-engine-manager-connections) | Registering, opening and organising database connections. Full support for six engines. | 3 | 25 | 12 | 8 / 6 |
-| [Object editor](#data-engine-manager-object-editor) | Editing tables, views, routines and other objects; every operation shows its exact SQL. | 4 | 32 | 12 | 4 / 33 |
+| [Object editor](#data-engine-manager-object-editor) | Editing tables, views, routines and other objects; every operation shows its exact SQL. | 4 | 31 | 11 | 4 / 33 |
 | [Data viewer](#data-engine-manager-data-viewer) | Browsing and editing table data and query results. | 5 | 53 | 15 | 6 / 5 |
 | [SQL editor](#data-engine-manager-sql-editor) | Writing, running and explaining SQL, with completion for each engine. | 5 | 45 | 17 | 4 / 8 |
 | [Server administration](#data-engine-manager-server-administration) | Sessions, locks, status and engine-specific administration. | 4 | 22 | 13 | 2 / 25 |
@@ -103,7 +103,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 **Design**
 
 * Columns (shared section *Columns*): Reorder **[NEW]**, Duplicate column **[NEW]**, Change type **[NEW]**
-* Compare (shared section *Compare*): Native diff `DM-EDIT-03`, Compare to another **[NEW]**
+* Compare (shared section *Compare*): Compare `DM-EDIT-03`
 * Bulk: Bulk plan `DM-EDIT-04`, Apply all `DM-EDIT-04`
 
 **Create**
@@ -116,14 +116,13 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 * Notes: Description **[NEW]**, Owner **[NEW]**, Tags **[NEW]**
 * Show: Dependencies `DM-MENU-03`, Dependents, Diagram `DM-MENU-04`, ERD of this table **[NEW]**
 
-### Proposed additions awaiting an owner decision (12)
+### Proposed additions awaiting an owner decision (11)
 
 * Add trigger (Edit / Edit)
 * Add partition (Edit / Edit)
 * Reorder (Design / Columns)
 * Duplicate column (Design / Columns)
 * Change type (Design / Columns)
-* Compare to another (Design / Compare)
 * Copy object (Create / Copy)
 * Clone to another database (Create / Copy)
 * Description (Document / Notes)
@@ -241,7 +240,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 **Results**
 
 * Results: Result sets `DM-SQL-03`, Fields, Messages, Filter, Export
-* Compare (shared section *Compare*): Compare results **[NEW]**, Pin results **[NEW]**
+* Compare (shared section *Compare*): Compare **[NEW]**, Pin results **[NEW]**
 
 **Library**
 
@@ -263,7 +262,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 * Search (Edit / Find)
 * Replace (Edit / Find)
 * Go to line (Edit / Find)
-* Compare results (Results / Compare)
+* Compare (Results / Compare)
 * Pin results (Results / Compare)
 * Add cell (Library / Notebook)
 * Run all (Library / Notebook)
@@ -761,7 +760,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 | `DM-CONN-08` | Connections / Connections / Favourite; Connections / Exchange / Recent |
 | `DM-D16` | Dashboard / Metrics / Dropped connection |
 | `DM-EDIT-01` | Object editor / Edit / Apply |
-| `DM-EDIT-03` | Object editor / Design / Native diff |
+| `DM-EDIT-03` | Object editor / Design / Compare |
 | `DM-EDIT-04` | Object editor / Design / Bulk plan; Object editor / Design / Apply all |
 | `DM-ENV-01` | Environments / Environments / Set path; Environments / Environments / Safeguards |
 | `DM-INSP-01` | Inspector and search / Inspect / Overview |

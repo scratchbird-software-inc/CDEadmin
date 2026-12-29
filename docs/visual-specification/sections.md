@@ -33,7 +33,7 @@ Put two versions, files or databases side by side and carry chosen differences.
 
 **Variants.** Sides: Live to live, Live to files, Files to files, Versions. Engine: Six engines.
 
-**Used in** (12): Project Manager / Plan / Show; Project Manager / Incident report / Review; Project Manager / Systems checks / Access review; Reporting / Report editor / Report; Health Reporter / Configure / Exchange; Data Developer / Compare / Compare; Design & Planning / Model designer / Generate; Design & Planning / Compare and change plan / Compare; Design & Planning / Data dictionary / Database; Data & Engine Manager / Object editor / Design; Data & Engine Manager / SQL editor / Results; Analytics / Display editor / Chart types.
+**Used in** (11): Project Manager / Plan / Show; Project Manager / Incident report / Review; Project Manager / Systems checks / Access review; Reporting / Report editor / Report; Health Reporter / Configure / Exchange; Data Developer / Compare / Compare; Design & Planning / Model designer / Generate; Design & Planning / Compare and change plan / Compare; Design & Planning / Data dictionary / Database; Data & Engine Manager / Object editor / Design; Data & Engine Manager / SQL editor / Results.
 
 ## Share
 
