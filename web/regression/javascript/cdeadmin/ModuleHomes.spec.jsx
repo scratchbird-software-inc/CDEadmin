@@ -2,7 +2,7 @@
  * Module Homes (docs/UI_PATTERNS.md section 3, docs/UI_HOME_DESIGNS.md): every module opens to real content in the standard bands, never an empty area; an empty band says what would
  * appear and offers an action; unknown is never zero; a new person sees Start something first.
  */
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import HomePage from 'sources/cdeadmin_ui/shell/home/HomePage';
 import AnalyticsHome, {analyticsHomeData} from 'sources/cdeadmin_ui/modules/bi_jobs/AnalyticsHome';

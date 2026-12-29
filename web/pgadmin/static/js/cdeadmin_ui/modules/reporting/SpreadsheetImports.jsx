@@ -12,13 +12,14 @@
 
 import {useRef, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Box, Stack} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {Select} from '../../primitives/Choice';
 import {TextField} from '../../primitives/Field';
 import {importsInUse} from './templateModel';
 
-const why = (error) => error?.response?.data?.errormsg || error?.message || 'The request failed.';
+const why = (error) => error?.response?.data?.errormsg || error?.message || gettext('The request failed.');
 
 function toBase64(buffer) {
   let text = '';
@@ -30,7 +31,7 @@ function toBase64(buffer) {
 const readBuffer = (chosen) => (typeof chosen.arrayBuffer === 'function' ? chosen.arrayBuffer() : new Promise((resolve, reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve(reader.result);
-  reader.onerror = () => reject(new Error('The file could not be read.'));
+  reader.onerror = () => reject(new Error(gettext('The file could not be read.')));
   reader.readAsArrayBuffer(chosen);
 }));
 
@@ -54,7 +55,7 @@ export default function SpreadsheetImports({client, template, editable, set}) {
 
   const add = () => {
     const key = name.toLowerCase().replace(/[^a-z0-9_]/g, '_');
-    if (!/^[a-z][a-z0-9_]{0,39}$/.test(key) || imports[key]) { setProblem('Name the data set with lower case letters, digits and underscores, not used before.'); return; }
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(key) || imports[key]) { setProblem(gettext('Name the data set with lower case letters, digits and underscores, not used before.')); return; }
     set({imports: {...imports, [key]: answer.imported}});
     setAnswer(null); setFile(null); setName('');
     if (picker.current) picker.current.value = '';
@@ -62,28 +63,28 @@ export default function SpreadsheetImports({client, template, editable, set}) {
 
   const shown = answer?.imported;
   return (
-    <Stack sx={{gap: 1}} role="group" aria-label="Imported spreadsheets">
-      <h4 style={{margin: 0}}>Imported spreadsheets</h4>
-      <p style={{margin: 0}}>A sheet of an Excel or OpenDocument spreadsheet, kept in the template as it was when you imported it. The file is not kept and is not read again; import it again to refresh the figures. The first row names the columns. A formula&apos;s stored value is used, never its calculation.</p>
+    <Stack sx={{gap: 1}} role="group" aria-label={gettext('Imported spreadsheets')}>
+      <h4 style={{margin: 0}}>{gettext('Imported spreadsheets')}</h4>
+      <p style={{margin: 0}}>{gettext('A sheet of an Excel or OpenDocument spreadsheet, kept in the template as it was when you imported it. The file is not kept and is not read again; import it again to refresh the figures. The first row names the columns. A formula\'s stored value is used, never its calculation.')}</p>
       {Object.entries(imports).map(([key, set1]) => (
-        <Box key={key} sx={{display: 'flex', gap: 1, alignItems: 'center'}} role="group" aria-label={`Imported spreadsheet ${key}`}>
+        <Box key={key} sx={{display: 'flex', gap: 1, alignItems: 'center'}} role="group" aria-label={`${gettext('Imported spreadsheet')} ${key}`}>
           <strong>{key}</strong>
-          <span>{set1.rows.length} rows, {set1.columns.length} columns, from {set1.file || 'a file'}{set1.sheet ? `, sheet ${set1.sheet}` : ''}{set1.imported_at ? `, imported ${set1.imported_at}` : ''}</span>
-          {used.has(key) ? <span style={{opacity: 0.7}}>used by a block</span> : null}
-          {editable ? <Button aria-label={`Remove imported spreadsheet ${key}`} disabled={used.has(key)} onClick={() => set({imports: Object.fromEntries(Object.entries(imports).filter(([k]) => k !== key))})}>Remove</Button> : null}
+          <span>{set1.rows.length} {gettext('rows')}, {set1.columns.length} {gettext('columns')}, {gettext('from')} {set1.file || gettext('a file')}{set1.sheet ? `, ${gettext('sheet')} ${set1.sheet}` : ''}{set1.imported_at ? `, ${gettext('imported')} ${set1.imported_at}` : ''}</span>
+          {used.has(key) ? <span style={{opacity: 0.7}}>{gettext('used by a block')}</span> : null}
+          {editable ? <Button aria-label={`${gettext('Remove imported spreadsheet')} ${key}`} disabled={used.has(key)} onClick={() => set({imports: Object.fromEntries(Object.entries(imports).filter(([k]) => k !== key))})}>{gettext('Remove')}</Button> : null}
         </Box>))}
       {editable && Object.keys(imports).length < 5 ? (
         <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
-          <input ref={picker} type="file" aria-label="Spreadsheet file" accept=".xlsx,.ods" disabled={busy} onChange={(event) => { const chosen = event.target.files?.[0]; if (chosen) read(chosen); }} />
+          <input ref={picker} type="file" aria-label={gettext('Spreadsheet file')} accept=".xlsx,.ods" disabled={busy} onChange={(event) => { const chosen = event.target.files?.[0]; if (chosen) read(chosen); }} />
           {answer && answer.sheets.length > 1 ? (
-            <Select label="Sheet" value={shown.sheet} options={answer.sheets.map((s) => ({value: s.name, label: `${s.name} (${s.rows} rows)${s.hidden ? ', hidden' : ''}`}))} onChange={(sheet) => read(file, sheet)} />) : null}
-          {answer ? <TextField label="Name of the data set" value={name} onChange={(event) => setName(event.target.value)} /> : null}
-          {answer ? <Button disabled={busy} onClick={add}>Add to template</Button> : null}
+            <Select label={gettext('Sheet')} value={shown.sheet} options={answer.sheets.map((s) => ({value: s.name, label: `${s.name} (${s.rows} ${gettext('rows')})${s.hidden ? `, ${gettext('hidden')}` : ''}`}))} onChange={(sheet) => read(file, sheet)} />) : null}
+          {answer ? <TextField label={gettext('Name of the data set')} value={name} onChange={(event) => setName(event.target.value)} /> : null}
+          {answer ? <Button disabled={busy} onClick={add}>{gettext('Add to template')}</Button> : null}
         </Box>) : null}
       {problem ? <div role="alert">{problem}</div> : null}
       {shown ? (
         <div data-testid="import-preview">
-          <p style={{margin: 0}}>{shown.rows.length} rows and {shown.columns.length} columns from sheet {shown.sheet}. First rows:</p>
+          <p style={{margin: 0}}>{shown.rows.length} {gettext('rows and')} {shown.columns.length} {gettext('columns from sheet')} {shown.sheet}. {gettext('First rows:')}</p>
           <table style={{borderCollapse: 'collapse'}}>
             <thead><tr>{shown.columns.map((c, i) => <th key={i} style={{border: '1px solid var(--sr-border-subtle)', padding: '2px 6px'}}>{c}</th>)}</tr></thead>
             <tbody>{shown.rows.slice(0, 5).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} style={{border: '1px solid var(--sr-border-subtle)', padding: '2px 6px'}}>{c}</td>)}</tr>)}</tbody>

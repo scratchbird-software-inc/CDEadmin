@@ -472,11 +472,9 @@ No planned dialog recorded for this area.
 
 Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
 
-### Defects found in the code (3)
+### Defects found in the code (0)
 
-* **Important.** Compare, To Git, Make plan, Import, Export and Transfer are registered with enabled:false and an empty handler, while source/compare/move panels exist and work; users can only reach them via Streams rows (`web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/dataDeveloperTib.js:30`; Read dataDeveloperTib.js 30-35 and DataDeveloperSurface.jsx handlers (only testData/maskedCopy navigate))
-* **Important.** Every STATUS_PAGES row is rendered with the planned mark, including Source control, Move data, Pipelines, Change capture and Replication which have working panels (`web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/DeveloperStreams.jsx:92`; Read DeveloperStreams.jsx line 92 (Row planned) and DataDeveloperSurface.jsx panel mounting)
-* observe writes history to a shared store with login only, no permission check (other write routes in the package check permissions); owner scoping depends on _discover, not opened (`web/pgadmin/cdeadmin/data_developer/repl_routes.py:77`; Read repl_routes.py; grep shows 0 permission references)
+None found.
 
 ### Built but not in the specification (4)
 

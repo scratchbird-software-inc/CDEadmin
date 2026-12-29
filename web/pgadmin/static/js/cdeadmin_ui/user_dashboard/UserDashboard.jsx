@@ -16,7 +16,8 @@
 // the last value marked stale rather than zero.
 
 import PropTypes from 'prop-types';
-import {Box, ButtonBase} from '@mui/material';
+import {Box} from '../primitives/Layout';
+import ButtonBase from './PlainButton';
 import gettext from 'sources/gettext';
 import {StatusMark} from '../status/StatusMark';
 import {tileTitle} from './tileContract';
@@ -60,7 +61,7 @@ Band.propTypes = {
 
 function Figure({value, label, state, note}) {
   return <Box sx={{
-    border: 1, borderColor: 'divider', borderRadius: 1.5, px: 1.5, py: 1,
+    border: '1px solid var(--sr-border-subtle)', borderRadius: 1.5, px: 1.5, py: 1,
     minWidth: 110, bgcolor: 'background.paper',
   }}>
     <Box sx={{fontSize: '1.7rem', fontWeight: 700, lineHeight: 1.1}}
@@ -130,7 +131,7 @@ function ConnectionsBand({view, large}) {
           {data.items.map((item) => (
             <Box component="li" key={item.id} sx={{
               display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5,
-              borderBottom: 1, borderColor: 'divider',
+              borderBottom: '1px solid var(--sr-border-subtle)',
             }}>
               <StatusMark state={item.severity === 'critical' ? 'failed' : 'warning'}
                 kind="host" />
@@ -174,7 +175,7 @@ function DatabaseHealthBand({view}) {
       </Box>
       {rows.length > 0 && <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0}} data-cdeadmin-qa-key="database-health">
         {rows.map((row) => <Box component="li" key={`${row.server_id}:${row.database || ''}`} sx={{
-          display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, borderBottom: 1, borderColor: 'divider'}}>
+          display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, borderBottom: '1px solid var(--sr-border-subtle)'}}>
           <StatusMark state={HEALTH_MARKS[row.status] || 'unknown'} />
           <Box component="span">{[row.name, row.database].filter(Boolean).join(' / ')}</Box>
           <Box component="span" sx={{color: 'text.secondary', fontSize: '0.8rem'}}>
@@ -199,7 +200,7 @@ function QuickStartsBand({view, onAction, enabled}) {
           data-cdeadmin-qa-key={`quick-start-${action.id}`}
           onClick={() => onAction?.('quick_start', action.id)}
           sx={{
-            border: 1, borderColor: 'divider', borderRadius: 1.5, px: 1.5, py: 1,
+            border: '1px solid var(--sr-border-subtle)', borderRadius: 1.5, px: 1.5, py: 1,
             textAlign: 'left', flexDirection: 'column', alignItems: 'flex-start',
             minWidth: 170, bgcolor: 'background.paper',
           }}>
@@ -270,9 +271,12 @@ MyWorkBand.propTypes = {
   enabled: PropTypes.bool,
 };
 
-const SEVERITY_STATE = {critical: 'failed', warning: 'warning', info: 'unknown'};
+const SEVERITY_STATE = {critical: 'failed', high: 'failed', medium: 'warning', low: 'unknown', warning: 'warning', info: 'unknown'};
+const SEVERITY_WORDS = {
+  critical: () => gettext('worst: critical'), high: () => gettext('worst: high'), medium: () => gettext('worst: medium'), low: () => gettext('worst: low'),
+};
 
-function AttentionBand({view, enabled, onAcknowledge, onOpen}) {
+function AttentionBand({view, enabled, onAcknowledge, onOpen, onMarkSeen}) {
   const data = view.data || {};
   const items = data.items || [];
   const summary = data.summary || {};
@@ -289,12 +293,15 @@ function AttentionBand({view, enabled, onAcknowledge, onOpen}) {
       </Box>
     ) : (
       <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0}} data-cdeadmin-qa-key="attention-feed">
+        {enabled && onMarkSeen && items.some((i) => !i.seen && !i.cleared_at) && <Box component="li" sx={{textAlign: 'right'}}>
+          <ButtonBase data-cdeadmin-qa-key="attention-mark-seen" onClick={() => onMarkSeen()}
+            sx={{fontSize: '0.8rem', textDecoration: 'underline'}}>{gettext('Mark all read')}</ButtonBase></Box>}
         {items.map((item) => {
           const cleared = Boolean(item.cleared_at);
           return <Box component="li" key={item.id} data-cdeadmin-qa-key="attention-item"
             data-cleared={cleared ? 'true' : 'false'} sx={{
               display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5,
-              borderBottom: 1, borderColor: 'divider', opacity: cleared || item.acknowledged ? 0.6 : 1,
+              borderBottom: '1px solid var(--sr-border-subtle)', opacity: cleared || item.acknowledged ? 0.6 : 1,
             }}>
             <StatusMark state={cleared ? 'ok' : (SEVERITY_STATE[item.severity] || 'unknown')} kind="host" />
             <Box component="span" sx={{fontWeight: item.seen ? 400 : 700}}>
@@ -324,7 +331,7 @@ function AttentionBand({view, enabled, onAcknowledge, onOpen}) {
 }
 AttentionBand.propTypes = {
   view: PropTypes.object.isRequired, enabled: PropTypes.bool,
-  onAcknowledge: PropTypes.func, onOpen: PropTypes.func,
+  onAcknowledge: PropTypes.func, onOpen: PropTypes.func, onMarkSeen: PropTypes.func,
 };
 
 // A tile whose source is not built yet says what it waits on; it is never drawn as zero.
@@ -334,6 +341,47 @@ function WaitingBand({view}) {
   </Band>;
 }
 WaitingBand.propTypes = {view: PropTypes.object.isRequired};
+
+// The Project Manager's incident record: how many are open and the worst severity (the title of an incident is never on this tile while locked).
+function IncidentsBand({view, onAction, enabled}) {
+  const data = view.data || {};
+  const items = data.items || [];
+  const follow = data.follow_ups || {};
+  return <Band title={tileTitle('incidents')} asOf={view.as_of} stale={view.state === 'stale'}>
+    {view.state === 'unavailable' ? <Unavailable view={view} /> : (
+      <Box data-cdeadmin-qa-key="incidents-tile">
+        <Box sx={{fontWeight: 600}}>{data.open
+          ? <>{data.open} {gettext('open')}{data.worst ? <> · {SEVERITY_WORDS[data.worst] ? SEVERITY_WORDS[data.worst]() : data.worst}</> : null}</>
+          : gettext('No open incidents')}</Box>
+        {(follow.overdue || follow.due_soon) ? <Box sx={{color: 'text.secondary', fontSize: '0.85rem'}}>
+          {follow.overdue ? `${follow.overdue} ${gettext('follow-ups overdue')}` : ''}{follow.overdue && follow.due_soon ? ' · ' : ''}{follow.due_soon ? `${follow.due_soon} ${gettext('due soon')}` : ''}
+        </Box> : null}
+        {!view.locked && items.length > 0 && <Box component="ul" sx={{listStyle: 'none', p: 0, m: 0, mt: 0.5}}>
+          {items.slice(0, 5).map((item) => <Box component="li" key={item.id} sx={{display: 'flex', gap: 1, py: 0.25}}>
+            <StatusMark state={SEVERITY_STATE[item.severity] || 'unknown'} kind="host" /><Box component="span">{item.title}</Box>
+          </Box>)}
+        </Box>}
+        {enabled && !view.locked && <ButtonBase data-cdeadmin-qa-key="incidents-open" onClick={() => onAction?.('open_module', 'project-manager')}
+          sx={{fontSize: '0.8rem', textDecoration: 'underline'}}>{gettext('Open the Project Manager')}</ButtonBase>}
+      </Box>)}
+  </Band>;
+}
+IncidentsBand.propTypes = {view: PropTypes.object.isRequired, onAction: PropTypes.func, enabled: PropTypes.bool};
+
+// Whether someone is on call: while locked only "covered" or "not covered", never who.
+function OnCallBand({view}) {
+  const data = view.data || {};
+  return <Band title={tileTitle('on_call')} asOf={view.as_of} stale={view.state === 'stale'}>
+    {view.state === 'unavailable' ? <Unavailable view={view} /> : view.locked ? (
+      <Box data-cdeadmin-qa-key="on-call-tile">{data.covered ? gettext('Someone is on call') : gettext('Nobody is on call')}</Box>
+    ) : (
+      <Box data-cdeadmin-qa-key="on-call-tile">
+        <Box sx={{fontWeight: 600}}>{data.person ? `${data.person}${data.until ? ` · ${gettext('until')} ${formatAsOf(data.until)}` : ''}` : gettext('Nobody is on call')}</Box>
+        {data.next && <Box sx={{color: 'text.secondary', fontSize: '0.85rem'}}>{gettext('Next')}: {data.next.person} · {formatAsOf(data.next.starts_at)}</Box>}
+      </Box>)}
+  </Band>;
+}
+OnCallBand.propTypes = {view: PropTypes.object.isRequired};
 
 // Decision 5: until an administrator registers a master the tile says so, and how.
 function OrganisationBand({view}) {
@@ -358,7 +406,7 @@ OrganisationBand.propTypes = {view: PropTypes.object.isRequired};
 // answer. `unreachable` says the host could not be asked at all.
 export default function UserDashboard({
   view = null, mode = 'open', unreachable = false, onAction, onUnlockRequest, onCustomise,
-  onAcknowledge,
+  onAcknowledge, onMarkSeen,
 }) {
   const locked = mode === 'locked';
   const resting = mode === 'resting';
@@ -371,11 +419,13 @@ export default function UserDashboard({
     case 'connections': return <ConnectionsBand key={tile.id} view={tile} large={locked || resting} />;
     case 'database_health': return <DatabaseHealthBand key={tile.id} view={tile} />;
     case 'attention': return <AttentionBand key={tile.id} view={tile} enabled={actionsEnabled}
-      onAcknowledge={onAcknowledge} onOpen={(item) => onAction?.('open_attention_item', item)} />;
+      onAcknowledge={onAcknowledge} onMarkSeen={onMarkSeen} onOpen={(item) => onAction?.('open_attention_item', item)} />;
     case 'quick_starts': return <QuickStartsBand key={tile.id} view={tile}
       onAction={onAction} enabled={actionsEnabled} />;
     case 'my_work': return <MyWorkBand key={tile.id} view={tile} onAction={onAction}
       enabled={actionsEnabled} />;
+    case 'incidents': return <IncidentsBand key={tile.id} view={tile} onAction={onAction} enabled={actionsEnabled} />;
+    case 'on_call': return <OnCallBand key={tile.id} view={tile} />;
     case 'organisation': return <OrganisationBand key={tile.id} view={tile} />;
     default: return <WaitingBand key={tile.id} view={tile} />;
     }
@@ -394,7 +444,7 @@ export default function UserDashboard({
       aria-label={gettext('Locked. Click anywhere to unlock.')}
       onClick={() => onUnlockRequest?.()}
       onKeyDown={() => onUnlockRequest?.()}
-      sx={{position: 'absolute', inset: 0, overflow: 'auto', px: 5, py: 3.5, cursor: 'pointer', bgcolor: 'background.default'}}
+      sx={{position: 'absolute', inset: 0, overflow: 'auto', px: 5, py: 3.5, cursor: 'pointer', bgcolor: 'var(--sr-surface-page, var(--sr-surface-card))'}}
     >
       {body}
       <Box sx={{textAlign: 'center', color: 'text.secondary', fontSize: '0.8rem', mt: 3}}>
@@ -404,7 +454,7 @@ export default function UserDashboard({
   }
   if (resting) {
     return <Box data-cdeadmin-qa-key="user-dashboard" data-mode="resting"
-      sx={{position: 'absolute', inset: 0, overflow: 'auto', px: 5, py: 3.5, bgcolor: 'background.default'}}>
+      sx={{position: 'absolute', inset: 0, overflow: 'auto', px: 5, py: 3.5, bgcolor: 'var(--sr-surface-page, var(--sr-surface-card))'}}>
       {body}
       <Box sx={{textAlign: 'center', color: 'text.secondary', fontSize: '0.8rem', mt: 3}}
         data-cdeadmin-qa-key="resting-hint">

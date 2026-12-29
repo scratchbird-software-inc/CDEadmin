@@ -25,7 +25,7 @@ export const JOB_TYPES = [
 export const CHART_TYPES = [
   {value: 'table', label: gettext('Table')}, {value: 'bar', label: gettext('Bar')}, {value: 'line', label: gettext('Line')},
   {value: 'area', label: gettext('Area')}, {value: 'pie', label: gettext('Pie')}, {value: 'scatter', label: gettext('Scatter')},
-  {value: 'kpi', label: gettext('KPI')}, {value: 'metric', label: gettext('Gauge')}, {value: 'funnel', label: gettext('Funnel')},
+  {value: 'funnel', label: gettext('Funnel')},
   {value: 'histogram', label: gettext('Histogram')}, {value: 'timeline', label: gettext('Timeline')}, {value: 'pivot', label: gettext('Pivot')},
   {value: 'donut', label: gettext('Donut')}, {value: 'gauge', label: gettext('Gauge')}, {value: 'progress', label: gettext('Progress')},
   {value: 'number', label: gettext('Number')}, {value: 'trend', label: gettext('Trend')}, {value: 'row', label: gettext('Row (horizontal bar)')},
@@ -33,6 +33,9 @@ export const CHART_TYPES = [
   {value: 'combo', label: gettext('Combo (bars and lines)')}, {value: 'waterfall', label: gettext('Waterfall')}, {value: 'pareto', label: gettext('Pareto')},
   {value: 'bubble', label: gettext('Bubble')},
 ];
+
+// kpi and metric are the same chart as number (docs/ANALYTICS_MODULE.md 14.1); a display saved or imported under either name is shown as number, so the picker lists it once.
+export const CHART_ALIASES = Object.freeze({kpi: 'number', metric: 'number'});
 
 export const JOB_STATUSES = ['WIP', 'DRAFT', 'PENDING', 'APPROVED'];
 export const MODES = [
@@ -324,7 +327,7 @@ export const AGGREGATE_FUNCTIONS = [
 ];
 
 export function stateFromDisplay(d, firstDatasource = '') {
-  return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: d?.chart_type || 'bar',
+  return {id: d?.id || '', name: d?.name || '', title: d?.title || '', chartType: CHART_ALIASES[d?.chart_type] || d?.chart_type || 'bar',
     datasource: d?.datasources?.[0] || firstDatasource, x: d?.mapping?.x || '', y: d?.mapping?.y || '', size: d?.mapping?.size || '', series: d?.mapping?.series || '',
     click: d?.click || 'cross_filter', ...optionsToState(d?.options), ...policyToState(d?.result_policy), groupBy: d?.aggregate?.group_by || '', seriesBy: d?.aggregate?.series_by || '', aggFunction: d?.aggregate?.function || '', aggValue: d?.aggregate?.value || ''};
 }

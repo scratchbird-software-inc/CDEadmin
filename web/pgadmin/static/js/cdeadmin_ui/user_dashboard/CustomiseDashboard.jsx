@@ -16,7 +16,8 @@
 
 import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Box, ButtonBase} from '@mui/material';
+import {Box} from '../primitives/Layout';
+import ButtonBase from './PlainButton';
 import gettext from 'sources/gettext';
 import {LOCKED_VIEWS, tileTitle} from './tileContract';
 import {
@@ -27,15 +28,19 @@ const LOCKED_LABELS = {
   full: () => gettext('Show everything'), status: () => gettext('Status only'),
   hidden: () => gettext('Hide'),
 };
-// The alert sources that exist today; more appear as modules start writing to the feed.
-const ALERT_SOURCES = [{id: 'connections', label: () => gettext('Connections')}];
+// The alert sources the modules write to the feed (alerts.py honours muted_sources for any source).
+const ALERT_SOURCES = [
+  {id: 'connections', label: () => gettext('Connections')}, {id: 'assets', label: () => gettext('Assets')},
+  {id: 'systems', label: () => gettext('Systems')}, {id: 'data_developer', label: () => gettext('Data Developer')},
+  {id: 'health_reporter', label: () => gettext('Health Reporter')},
+];
 
 const rowSx = {
   display: 'flex', alignItems: 'center', gap: 1.5, py: 0.75,
-  borderBottom: 1, borderColor: 'divider',
+  borderBottom: '1px solid var(--sr-border-subtle)',
 };
 const buttonSx = {
-  border: 1, borderColor: 'divider', borderRadius: 1, px: 1.25, py: 0.4,
+  border: '1px solid var(--sr-border-subtle)', borderRadius: 1, px: 1.25, py: 0.4,
   fontSize: '0.85rem', bgcolor: 'background.paper',
 };
 
@@ -87,7 +92,7 @@ export default function CustomiseDashboard({
 
   return <Box data-cdeadmin-qa-key="customise-dashboard-view" sx={{p: 3, maxWidth: 900}}>
     <Box role="status" data-cdeadmin-qa-key="customise-banner" sx={{
-      border: 1, borderColor: 'warning.main', borderRadius: 1, px: 1.5, py: 1, mb: 2,
+      border: '1px solid var(--sr-warning)', borderRadius: 1, px: 1.5, py: 1, mb: 2,
       fontSize: '0.9rem',
     }}>
       {gettext('You are editing your dashboard. Nothing changes until you save.')}

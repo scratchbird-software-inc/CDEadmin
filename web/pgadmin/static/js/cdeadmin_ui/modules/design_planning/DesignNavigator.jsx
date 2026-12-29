@@ -20,6 +20,7 @@ import {StatusMark} from '../../status/StatusMark';
 import {ERDModelsNavigator} from '../../integrations/ddn/ERDModelsNavigator';
 import {CubesNavigator} from '../../integrations/ddn/CubesNavigator';
 import {DiagramsNavigator} from '../../integrations/ddn/DiagramsNavigator';
+import {useProjectShell} from '../../shell/ProjectShell';
 import {designSelection, useDesignSelection} from './designSelection';
 
 const ORDER = [
@@ -44,6 +45,7 @@ Row.propTypes = {label: PropTypes.string.isRequired, selected: PropTypes.bool, o
 
 export default function DesignNavigator({client}) {
   const selection = useDesignSelection();
+  const shell = useProjectShell();
   const [open, setOpen] = useState(() => new Set(['models', 'cubes']));
   const toggle = (id) => setOpen((now) => { const next = new Set(now); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   const opened = (kind) => (projectId, design) => designSelection.openItem({kind, projectId, designId: design.id, name: name(design)});
@@ -72,6 +74,7 @@ export default function DesignNavigator({client}) {
               </Box>) : null}
           </div>);
       })}
+      <Row label={gettext('Screen meshes')} onClick={() => shell?.openApplication?.('screen-mesh-designer')} />
       <Row label={gettext('More notations')} planned selected={selection.tab === 'planned' && selection.planned === 'notations'} onClick={() => designSelection.openPlanned('notations')} />
       <Row label={gettext('Model and files')} planned selected={selection.tab === 'planned' && selection.planned === 'modelfiles'} onClick={() => designSelection.openPlanned('modelfiles')} />
     </Box>

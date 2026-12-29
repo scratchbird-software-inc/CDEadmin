@@ -1,6 +1,6 @@
 {
   "json_controls_in_provider_forms": 301,
-  "mui_imports_in_ui_code": 242,
+  "mui_imports_in_ui_code": 168,
   "engine_literal_branches_in_ui_code": 111,
   "engine_panels_in_dialogs": 112,
   "engine_branches_in_context_menu": 14,

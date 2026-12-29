@@ -18,7 +18,6 @@ import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
 
 export const DEVELOPER_APPLICATION = 'data-developer';
 export const DEVELOPER_HANDLERS = Object.freeze(['home', 'area', 'testData', 'maskedCopy', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer']);
-const PLANNED = gettext('Planned, not available yet. Choose it under Surfaces to see what it waits on.');
 
 export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
   const actions = [];
@@ -29,12 +28,12 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
     return id;
   };
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), {hint: gettext('Go to the Home of Data Developer')});
-  const compare = reg('compare.compare', 'tib.cmp_run', gettext('Compare'), () => {}, {enabled: false, hint: PLANNED});
-  const toGit = reg('compare.git', 'tib.git_sync', gettext('To Git'), () => {}, {enabled: false, hint: PLANNED});
-  const plan = reg('compare.plan', 'tib.make_plan', gettext('Make plan'), () => {}, {enabled: false, hint: PLANNED});
-  const importData = reg('move.import', 'tib.import_data', gettext('Import'), () => {}, {enabled: false, hint: PLANNED});
-  const exportData = reg('move.export', 'tib.export_data', gettext('Export'), () => {}, {enabled: false, hint: PLANNED});
-  const transfer = reg('move.transfer', 'tib.tab_transfer', gettext('Transfer'), () => {}, {enabled: false, hint: PLANNED});
+  const compare = reg('compare.compare', 'tib.cmp_run', gettext('Compare'), () => h.area('compare'), {hint: gettext('Open Compare: files against a database, or two databases')});
+  const toGit = reg('compare.git', 'tib.git_sync', gettext('To Git'), () => h.area('source'), {hint: gettext('Open Source control: keep the structure in Git')});
+  const plan = reg('compare.plan', 'tib.make_plan', gettext('Make plan'), () => h.area('compare'), {hint: gettext('Open Compare, where a change plan is made from the differences')});
+  const importData = reg('move.import', 'tib.import_data', gettext('Import'), () => h.area('move'), {hint: gettext('Open Move data to import a file into a table')});
+  const exportData = reg('move.export', 'tib.export_data', gettext('Export'), () => h.area('move'), {hint: gettext('Open Move data to export a table to a file')});
+  const transfer = reg('move.transfer', 'tib.tab_transfer', gettext('Transfer'), () => h.area('move'), {hint: gettext('Open Move data to copy a table to another database')});
   const testData = reg('data.testdata', 'tib.test_data', gettext('Test data'), () => h.testData(), {hint: gettext('Make rows that look real in a table, safely')});
   const maskedCopy = reg('data.copy', 'tib.masked_copy', gettext('Masked copy'), () => h.maskedCopy(), {hint: gettext('Copy tables to another database with sensitive columns masked')});
   const customise = reg('customise.page', 'tib.settings', gettext('Customise this Home'), () => h.customise(), {hint: gettext('Show, hide and reorder the bands of the Home; kept in this browser')});

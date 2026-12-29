@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Box} from '@mui/material';
+import {Box} from '../primitives/Layout';
 import references from './formReferences.json';
 
 export const QA_FORM_REFS_STORAGE_KEY = 'scratchrobin.qa.show_form_refs';

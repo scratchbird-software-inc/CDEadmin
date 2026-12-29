@@ -61,7 +61,7 @@ class AssetStates:
 
     # -- links ------------------------------------------------------------------------------------------------------
     def link(self, user_id, asset_id, connection_id) -> dict[str, Any]:
-        """Tie an asset to one of the person's connections. One connection per asset; re-linking replaces it and forgets the last check."""
+        """Tie an asset to one of the person's connections. One connection per asset; the person who linked it re-links to replace it (forgetting the last check); another person's link is never replaced."""
         connection_id = str(connection_id or '').strip()
         if not connection_id:
             raise WorkStoreError('Choose a connection.')
@@ -72,6 +72,9 @@ class AssetStates:
 
         def write(conn):
             self._asset(conn, asset_id)
+            held = conn.execute('SELECT owner_id FROM asset_connection WHERE asset_id = ?', (str(asset_id),)).fetchone()
+            if held is not None and int(held[0]) != int(user_id):                           # one link per asset: another person's is not replaced silently
+                raise WorkStoreError('That asset is already linked to another person\'s connection. They unlink it before you link yours.')
             conn.execute('DELETE FROM asset_connection WHERE asset_id = ?', (str(asset_id),))
             conn.execute('INSERT INTO asset_connection (asset_id, owner_id, connection_id, linked_at) VALUES (?, ?, ?, ?)', (str(asset_id), int(user_id), connection_id, now))
         self.store.run(write, write=True)

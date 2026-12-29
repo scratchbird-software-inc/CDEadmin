@@ -13,6 +13,7 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {CommandBinder} from './reportCommands';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
@@ -21,7 +22,7 @@ import {Select} from '../../primitives/Choice';
 import {reportError} from './reportClient';
 import {splitAddresses} from './reportModel';
 
-const PERIOD_WORDS = {last_week: 'Last week', last_month: 'Last month', yesterday: 'Yesterday', last_7_days: 'Last 7 days', last_30_days: 'Last 30 days'};
+const periodWords = () => ({last_week: gettext('Last week'), last_month: gettext('Last month'), yesterday: gettext('Yesterday'), last_7_days: gettext('Last 7 days'), last_30_days: gettext('Last 30 days')});
 
 export default function SchedulesTab({client, templates}) {
   const [data, setData] = useState(null);
@@ -68,7 +69,7 @@ export default function SchedulesTab({client, templates}) {
     setName('');
   });
 
-  if (!data) return <Box sx={{padding: 2}}>{message ? <div role="alert">{message}</div> : 'Loading…'}</Box>;
+  if (!data) return <Box sx={{padding: 2}}>{message ? <div role="alert">{message}</div> : gettext('Loading…')}</Box>;
   const picked = data?.items?.find((s) => s.id === chosen && s.owner_id === data.you);
   const scheduleCommands = picked ? {
     'schedule.run': () => guard(() => client.runSchedule(picked.id)),
@@ -79,84 +80,84 @@ export default function SchedulesTab({client, templates}) {
     <Box sx={{padding: 2}} data-testid="schedules-tab">
       <CommandBinder commands={{'schedule.create': name.trim() && templateId ? create : null, ...scheduleCommands}} />
       <Stack sx={{gap: 1.5}}>
-        <p style={{margin: 0}}>A schedule makes a draft on a timetable, as you, with what you can read then. It never sends by itself. {data.options.send_after_signoff.available ? '' : data.options.send_after_signoff.reason}</p>
+        <p style={{margin: 0}}>{gettext('A schedule makes a draft on a timetable, as you, with what you can read then. It never sends by itself.')} {data.options.send_after_signoff.available ? '' : data.options.send_after_signoff.reason}</p>
         {message ? <div role="alert">{message}</div> : null}
-        <Box component="section" aria-label="New schedule" sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
-          <TextField label="Schedule name" value={name} onChange={(event_) => setName(event_.target.value)} />
-          <Select label="Template" value={templateId} options={[{value: '', label: 'Choose a template'}, ...templates.map((t) => ({value: t.id, label: t.name}))]} onChange={setTemplateId} />
-          <Select label="Trigger" value={kind} options={[{value: 'schedule', label: 'On a schedule'}, {value: 'event', label: 'When an event happens'}]} onChange={setKind} />
+        <Box component="section" aria-label={gettext('New schedule')} sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
+          <TextField label={gettext('Schedule name')} value={name} onChange={(event_) => setName(event_.target.value)} />
+          <Select label={gettext('Template')} value={templateId} options={[{value: '', label: gettext('Choose a template')}, ...templates.map((t) => ({value: t.id, label: t.name}))]} onChange={setTemplateId} />
+          <Select label={gettext('Trigger')} value={kind} options={[{value: 'schedule', label: gettext('On a schedule')}, {value: 'event', label: gettext('When an event happens')}]} onChange={setKind} />
           {kind === 'schedule'
-            ? <TextField label="Cron (minute hour day month weekday)" value={cron} onChange={(event_) => setCron(event_.target.value)} />
+            ? <TextField label={gettext('Cron (minute hour day month weekday)')} value={cron} onChange={(event_) => setCron(event_.target.value)} />
             : <>
-              <Select label="Event" value={event} options={data.options.events.map((e) => ({value: e, label: e.replace('_', ' ')}))} onChange={setEvent} />
-              <TextField label="Only severities (optional)" value={severity} onChange={(event_) => setSeverity(event_.target.value)} />
+              <Select label={gettext('Event')} value={event} options={data.options.events.map((e) => ({value: e, label: e.replace('_', ' ')}))} onChange={setEvent} />
+              <TextField label={gettext('Only severities (optional)')} value={severity} onChange={(event_) => setSeverity(event_.target.value)} />
             </>}
-          <TextField label="Time zone" value={zone} onChange={(event_) => setZone(event_.target.value)} />
-          <Select label="Period" value={period} options={data.options.relative_periods.map((p) => ({value: p, label: PERIOD_WORDS[p] || p}))} onChange={setPeriod} />
+          <TextField label={gettext('Time zone')} value={zone} onChange={(event_) => setZone(event_.target.value)} />
+          <Select label={gettext('Period')} value={period} options={data.options.relative_periods.map((p) => ({value: p, label: periodWords()[p] || p}))} onChange={setPeriod} />
           {data.options.send_after_signoff.available ? (
-            <Select label="What it makes" value={mode} options={[{value: 'draft', label: 'A draft for review'}, {value: 'send', label: 'Send after sign-off (template must allow it)'}]} onChange={setMode} />) : null}
+            <Select label={gettext('What it makes')} value={mode} options={[{value: 'draft', label: gettext('A draft for review')}, {value: 'send', label: gettext('Send after sign-off (template must allow it)')}]} onChange={setMode} />) : null}
           {mode === 'send' ? (
             <>
-              <Select label="Send by" value={channel} options={[{value: 'email', label: 'E-mail'}, {value: 'folder', label: 'Folder'}]} onChange={setChannel} />
-              <TextField label="Formats" value={sendFormats} onChange={(event_) => setSendFormats(event_.target.value)} helperText="pdf, docx, odt, md, html, xlsx, csv" />
-              {channel === 'email' ? <TextField label="Send to" value={sendTo} onChange={(event_) => setSendTo(event_.target.value)} />
-                : <TextField label="Folder" value={sendFolder} onChange={(event_) => setSendFolder(event_.target.value)} />}
+              <Select label={gettext('Send by')} value={channel} options={[{value: 'email', label: gettext('E-mail')}, {value: 'folder', label: gettext('Folder')}]} onChange={setChannel} />
+              <TextField label={gettext('Formats')} value={sendFormats} onChange={(event_) => setSendFormats(event_.target.value)} helperText="pdf, docx, odt, md, html, xlsx, csv" />
+              {channel === 'email' ? <TextField label={gettext('Send to')} value={sendTo} onChange={(event_) => setSendTo(event_.target.value)} />
+                : <TextField label={gettext('Folder')} value={sendFolder} onChange={(event_) => setSendFolder(event_.target.value)} />}
             </>) : null}
-          <Button intent="primary" disabled={!name.trim() || !templateId} onClick={create}>Create schedule</Button>
+          <Button intent="primary" disabled={!name.trim() || !templateId} onClick={create}>{gettext('Create schedule')}</Button>
         </Box>
-        <div role="note">Event triggers wait for the incident record: nothing raises &quot;incident resolved&quot; yet, so an event trigger saved now does not run until it exists.</div>
-        {data.items.length === 0 ? <div>No schedules yet.</div> : (
-          <table aria-label="Schedules" style={{borderCollapse: 'collapse', width: '100%'}}>
-            <thead><tr>{['Name', 'Trigger', 'Next run', 'Last run', 'Result'].map((h) => <th key={h} scope="col" style={{textAlign: 'left'}}>{h}</th>)}<th scope="col" /></tr></thead>
+        <div role="note">{gettext('Event triggers wait for the incident record: nothing raises "incident resolved" yet, so an event trigger saved now does not run until it exists.')}</div>
+        {data.items.length === 0 ? <div>{gettext('No schedules yet.')}</div> : (
+          <table aria-label={gettext('Schedules')} style={{borderCollapse: 'collapse', width: '100%'}}>
+            <thead><tr>{[gettext('Name'), gettext('Trigger'), gettext('Next run'), gettext('Last run'), gettext('Result')].map((h) => <th key={h} scope="col" style={{textAlign: 'left'}}>{h}</th>)}<th scope="col" /></tr></thead>
             <tbody>
               {data.items.map((s) => (
                 <tr key={s.id} aria-selected={chosen === s.id} onClick={() => setChosen(s.id)} style={chosen === s.id ? {outline: '2px solid #1d4ed8'} : undefined}>
-                  <td>{s.name}{s.enabled ? '' : ' (off)'}</td>
-                  <td>{s.kind === 'schedule' ? `Cron ${s.definition.cron} (${s.definition.time_zone})` : `Event ${s.definition.event}`}</td>
+                  <td>{s.name}{s.enabled ? '' : ` (${gettext('off')})`}</td>
+                  <td>{s.kind === 'schedule' ? `${gettext('Cron')} ${s.definition.cron} (${s.definition.time_zone})` : `${gettext('Event')} ${s.definition.event}`}</td>
                   <td>{s.next_run_at || ''}</td><td>{s.last_run_at || ''}</td><td>{s.last_outcome || ''}</td>
                   <td>
                     {s.owner_id === data.you ? (
                       <>
-                        <Button aria-label={`Run ${s.name} now`} onClick={() => guard(() => client.runSchedule(s.id))}>Run now</Button>
-                        <Button aria-label={`${s.enabled ? 'Turn off' : 'Turn on'} ${s.name}`} onClick={() => guard(() => client.updateSchedule(s.id, s.revision, {enabled: !s.enabled}))}>{s.enabled ? 'Turn off' : 'Turn on'}</Button>
-                        <Button aria-label={`Delete ${s.name}`} onClick={() => guard(() => client.removeSchedule(s.id, s.revision))}>Delete</Button>
+                        <Button aria-label={`${gettext('Run')} ${s.name} ${gettext('now')}`} onClick={() => guard(() => client.runSchedule(s.id))}>{gettext('Run now')}</Button>
+                        <Button aria-label={`${s.enabled ? gettext('Turn off') : gettext('Turn on')} ${s.name}`} onClick={() => guard(() => client.updateSchedule(s.id, s.revision, {enabled: !s.enabled}))}>{s.enabled ? gettext('Turn off') : gettext('Turn on')}</Button>
+                        <Button aria-label={`${gettext('Delete')} ${s.name}`} onClick={() => guard(() => client.removeSchedule(s.id, s.revision))}>{gettext('Delete')}</Button>
                       </>) : null}
                   </td>
                 </tr>))}
             </tbody>
           </table>)}
         {data.stale.length ? (
-          <Box component="section" aria-label="Drafts nobody reviewed">
-            <strong>Drafts older than 90 days that nobody reviewed</strong>
-            <ul>{data.stale.map((d) => <li key={d.id}>{d.name}, made {d.created_at}</li>)}</ul>
-            <div>They are kept until you delete them from the Reports tab.</div>
+          <Box component="section" aria-label={gettext('Drafts nobody reviewed')}>
+            <strong>{gettext('Drafts older than 90 days that nobody reviewed')}</strong>
+            <ul>{data.stale.map((d) => <li key={d.id}>{d.name}, {gettext('made')} {d.created_at}</li>)}</ul>
+            <div>{gettext('They are kept until you delete them from the Reports tab.')}</div>
           </Box>) : null}
         {approved ? (
-          <Box component="section" aria-label="Approved recipients">
-            <strong>Approved recipients</strong>
-            <div>A report goes only to addresses and domains the mail profile allows or an administrator approved here.</div>
+          <Box component="section" aria-label={gettext('Approved recipients')}>
+            <strong>{gettext('Approved recipients')}</strong>
+            <div>{gettext('A report goes only to addresses and domains the mail profile allows or an administrator approved here.')}</div>
             <ul>
-              {approved.domains.map((d) => <li key={`d${d}`}>Domain {d} {approved.can_approve ? <Button aria-label={`Remove domain ${d}`} onClick={() => guard(() => client.unapproveRecipient('domain', d))}>Remove</Button> : null}</li>)}
-              {approved.addresses.map((a) => <li key={`a${a}`}>Address {a} {approved.can_approve ? <Button aria-label={`Remove address ${a}`} onClick={() => guard(() => client.unapproveRecipient('address', a))}>Remove</Button> : null}</li>)}
-              {approved.domains.length + approved.addresses.length === 0 ? <li>None approved here.</li> : null}
+              {approved.domains.map((d) => <li key={`d${d}`}>{gettext('Domain')} {d} {approved.can_approve ? <Button aria-label={`${gettext('Remove domain')} ${d}`} onClick={() => guard(() => client.unapproveRecipient('domain', d))}>{gettext('Remove')}</Button> : null}</li>)}
+              {approved.addresses.map((a) => <li key={`a${a}`}>{gettext('Address')} {a} {approved.can_approve ? <Button aria-label={`${gettext('Remove address')} ${a}`} onClick={() => guard(() => client.unapproveRecipient('address', a))}>{gettext('Remove')}</Button> : null}</li>)}
+              {approved.domains.length + approved.addresses.length === 0 ? <li>{gettext('None approved here.')}</li> : null}
             </ul>
             {approved.can_approve ? (
               <Box sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
-                <Select label="Approve a" value={newKind} options={[{value: 'domain', label: 'Domain'}, {value: 'address', label: 'Address'}]} onChange={setNewKind} />
-                <TextField label="Domain or address" value={newValue} onChange={(event_) => setNewValue(event_.target.value)} />
-                <Button disabled={!newValue.trim()} onClick={() => guard(async () => { await client.approveRecipient(newKind, newValue.trim()); setNewValue(''); })}>Approve</Button>
-              </Box>) : <div>Approving a recipient needs the permission to approve report recipients.</div>}
+                <Select label={gettext('Approve a')} value={newKind} options={[{value: 'domain', label: gettext('Domain')}, {value: 'address', label: gettext('Address')}]} onChange={setNewKind} />
+                <TextField label={gettext('Domain or address')} value={newValue} onChange={(event_) => setNewValue(event_.target.value)} />
+                <Button disabled={!newValue.trim()} onClick={() => guard(async () => { await client.approveRecipient(newKind, newValue.trim()); setNewValue(''); })}>{gettext('Approve')}</Button>
+              </Box>) : <div>{gettext('Approving a recipient needs the permission to approve report recipients.')}</div>}
           </Box>) : null}
-        <Box component="section" aria-label="Recipient groups">
-          <strong>Recipient groups</strong>
+        <Box component="section" aria-label={gettext('Recipient groups')}>
+          <strong>{gettext('Recipient groups')}</strong>
           {delivery && delivery.groups.length ? <ul>{delivery.groups.map((g) => (
-            <li key={g.name}>{g.name}: {g.addresses.join(', ')} <Button aria-label={`Delete group ${g.name}`} onClick={() => guard(() => client.removeGroup(g.name))}>Delete</Button></li>))}</ul> : <div>No groups yet.</div>}
+            <li key={g.name}>{g.name}: {g.addresses.join(', ')} <Button aria-label={`${gettext('Delete group')} ${g.name}`} onClick={() => guard(() => client.removeGroup(g.name))}>{gettext('Delete')}</Button></li>))}</ul> : <div>{gettext('No groups yet.')}</div>}
           <Box sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
-            <TextField label="Group name" value={groupName} onChange={(event_) => setGroupName(event_.target.value)} />
-            <TextField label="Addresses" value={groupAddresses} onChange={(event_) => setGroupAddresses(event_.target.value)} />
-            <Button disabled={!groupName.trim()} onClick={() => guard(async () => { await client.saveGroup(groupName.trim(), splitAddresses(groupAddresses)); setGroupName(''); setGroupAddresses(''); })}>Save group</Button>
+            <TextField label={gettext('Group name')} value={groupName} onChange={(event_) => setGroupName(event_.target.value)} />
+            <TextField label={gettext('Addresses')} value={groupAddresses} onChange={(event_) => setGroupAddresses(event_.target.value)} />
+            <Button disabled={!groupName.trim()} onClick={() => guard(async () => { await client.saveGroup(groupName.trim(), splitAddresses(groupAddresses)); setGroupName(''); setGroupAddresses(''); })}>{gettext('Save group')}</Button>
           </Box>
-          <div>Each address is still checked against the approved recipients when a report is reviewed for sending.</div>
+          <div>{gettext('Each address is still checked against the approved recipients when a report is reviewed for sending.')}</div>
         </Box>
       </Stack>
     </Box>

@@ -245,7 +245,8 @@ def init_app(app) -> None:
         if request.method == 'GET':
             return respond(lambda: service().get(uid(), job_id))
         if request.method == 'DELETE':
-            return respond(lambda: service().delete(uid(), job_id) or {'deleted': True})
+            # The same rule as the Library's permanent delete: the job is in the trash and the person types its exact name (?confirm= or the body).
+            return respond(lambda: library().delete_permanently(uid(), job_id, request.args.get('confirm') or body().get('confirm')) or {'deleted': True})
         b = body()
         return respond(lambda: service().update(uid(), job_id, {k: v for k, v in b.items() if k != 'expected_version'},
                                                 expected_version=b.get('expected_version')))

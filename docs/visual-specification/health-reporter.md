@@ -431,9 +431,8 @@ Window: icon bar above; Monitor Navigator on the left; the work in the middle; a
 
 Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
 
-### Defects found in the code (2)
+### Defects found in the code (1)
 
-* Monitor Navigator shows only the six Status rows with counts; Configure, Control, Reports, Engine, Containment, Import are reachable only from the Home Start group, unlike the spec where the navigator is the module tree (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthNavigator.jsx:31`; Read HealthNavigator.jsx rows array)
 * Specification says Reports are built on Analytics; the panel reads Health Reporter report routes directly. Whether this is acceptable is a spec decision (`web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx`; Read ReportsPanel.jsx clients and routes.py report endpoints)
 
 ### Built but not in the specification (4)

@@ -1,7 +1,15 @@
 import {useEffect, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Table, TableBody, TableCell, TableHead, TablePagination, TableRow, TextField} from '@mui/material';
+import {Banner} from '../feedback/Indicators';
+import {Box} from '../primitives/Layout';
+import {Button} from '../primitives/Button';
+import {Checkbox, Select} from '../primitives/Choice';
+import {TextField} from '../primitives/Field';
+import {Pagination} from '../navigation/AdvancedNavigation';
 import {DDNViewerSurface} from '../integrations/ddn';
+
+const CELL = {padding: '4px 8px', textAlign: 'left', borderBottom: '1px solid var(--sr-border-subtle)'};
+const CELL_HEAD = {...CELL, fontWeight: 'bold'};
 
 export default function SessionCatalog({post, ensureSession, databaseTargetId, disabled=false, engine='postgresql'}) {
   const [catalog, setCatalog] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -41,35 +49,34 @@ export default function SessionCatalog({post, ensureSession, databaseTargetId, d
     const link = document.createElement('a'); link.href = url; link.download = engine+'-session-catalog.ddn-workspace.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <Box component="details" sx={{my: 1}}><summary>Session catalog</summary>
-    <Alert severity="info">Inspect this editor session, including its temporary objects and pending catalog changes. The observation preserves pending work and cannot be applied as an independent database migration. Refresh after changing objects or privileges.</Alert>
+  return <Box component="details" sx={{mt: 1, mb: 1}}><summary>Session catalog</summary>
+    <Banner status="info">Inspect this editor session, including its temporary objects and pending catalog changes. The observation preserves pending work and cannot be applied as an independent database migration. Refresh after changing objects or privileges.</Banner>
     <Button disabled={disabled || busy} onClick={refresh}>Refresh session catalog</Button>
-    <FormControlLabel label="Include system objects in session catalog" control={<Checkbox checked={includeSystem}
-      disabled={disabled || busy} onChange={event => setIncludeSystem(event.target.checked)} />} />
-    {error && <Alert severity="error">{error}</Alert>}
+    <Checkbox label="Include system objects in session catalog" checked={includeSystem}
+      disabled={disabled || busy} onChange={checked => setIncludeSystem(checked)} />
+    {error && <Banner status="error">{error}</Banner>}
     {catalog && <>
-      {denied.length > 0 && <Alert severity="warning">Unavailable sections: {denied.map(item => item.section).join(', ')}</Alert>}
-      {catalog.export_warning && <Alert severity="warning">{catalog.export_warning}</Alert>}
+      {denied.length > 0 && <Banner status="warning">Unavailable sections: {denied.map(item => item.section).join(', ')}</Banner>}
+      {catalog.export_warning && <Banner status="warning">{catalog.export_warning}</Banner>}
       {catalog.warnings?.length>0 && <Box component="details"><summary>Native catalog coverage</summary><ul>
         {catalog.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul></Box>}
       <TextField label="Filter session objects" size="small" value={filter} onChange={event => {setFilter(event.target.value); setPage(0);}} />
-      <Table size="small" aria-label={(engine==='postgresql' ? 'PostgreSQL' : engine==='duckdb' ? 'DuckDB' : 'SQLite')+' session objects'}><TableHead><TableRow>
-        {['Object', 'Kind', 'Scope', 'Properties'].map(label => <TableCell key={label}>{label}</TableCell>)}
-      </TableRow></TableHead><TableBody>{objects.slice(page * 25, page * 25 + 25).map(item => <TableRow key={item.resource_id}>
-        <TableCell>{item.display_path.join(' / ')}</TableCell><TableCell>{item.resource_kind}</TableCell>
-        <TableCell>{{temporary:'Temporary',connection:'Connection',runtime:'Runtime','attached-database':'Attached database',database:'Database'}[item.native.session_scope_kind] || (item.native.session_local ? 'Temporary' : 'Database')}</TableCell><TableCell>
-          <Button onClick={() => setSelected(item.resource_id)} aria-label={`Inspect session object ${item.display_name}`}>Inspect</Button>
-        </TableCell></TableRow>)}
-      </TableBody></Table><TablePagination component="div" count={objects.length} page={page} rowsPerPage={25}
-        rowsPerPageOptions={[25]} onPageChange={(_event, value) => setPage(value)} showFirstButton showLastButton />
+      <Box component="table" aria-label={(engine==='postgresql' ? 'PostgreSQL' : engine==='duckdb' ? 'DuckDB' : 'SQLite')+' session objects'}
+        sx={{width: '100%', borderCollapse: 'collapse'}}><thead><tr>
+          {['Object', 'Kind', 'Scope', 'Properties'].map(label => <Box component="th" key={label} sx={CELL_HEAD}>{label}</Box>)}
+        </tr></thead><tbody>{objects.slice(page * 25, page * 25 + 25).map(item => <tr key={item.resource_id}>
+          <Box component="td" sx={CELL}>{item.display_path.join(' / ')}</Box><Box component="td" sx={CELL}>{item.resource_kind}</Box>
+          <Box component="td" sx={CELL}>{{temporary:'Temporary',connection:'Connection',runtime:'Runtime','attached-database':'Attached database',database:'Database'}[item.native.session_scope_kind] || (item.native.session_local ? 'Temporary' : 'Database')}</Box><Box component="td" sx={CELL}>
+            <Button onClick={() => setSelected(item.resource_id)} aria-label={`Inspect session object ${item.display_name}`}>Inspect</Button>
+          </Box></tr>)}
+        </tbody></Box><Pagination count={objects.length} page={page + 1} pageSize={25}
+        onChange={value => setPage(value - 1)} />
       {inspected && <Box component="pre" aria-label={(engine==='postgresql' ? 'PostgreSQL' : engine==='duckdb' ? 'DuckDB' : 'SQLite')+' session object properties'}
         sx={{overflow: 'auto', maxHeight: 320, whiteSpace: 'pre-wrap'}}>{JSON.stringify(inspected.native, null, 2)}</Box>}
       <Button disabled={disabled || busy || !catalog.document} onClick={download}>Download session DDN</Button>
       {catalog.document && <>
-        <TextField select size="small" label="Session catalog view" value={view} onChange={event => setView(event.target.value)}>
-          <MenuItem value="">Native inventory</MenuItem>
-          {catalog.document.views.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
-        </TextField>
+        <Select label="Session catalog view" value={view} onChange={value => setView(value)}
+          options={[{value: '', label: 'Native inventory'}, ...catalog.document.views.map(item => ({value: item.id, label: item.label}))]} />
         {view && <Box sx={{height: 320}}><DDNViewerSurface snapshot={{...catalog.document.snapshot, view,
           entry: catalog.document.views.find(item => item.id === view)?.entry || catalog.document.snapshot.entry}} /></Box>}
       </>}

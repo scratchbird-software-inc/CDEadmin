@@ -87,6 +87,11 @@ export default function UserDashboardHost({
 
   useAttentionBridge({view, bridge});
 
+  const markSeen = useCallback(async () => {
+    try { await api.current.markAttentionSeen(); } catch (error) { /* the next refresh shows the truth */ }
+    load();
+  }, [load]);
+
   const acknowledge = useCallback(async (id) => {
     try {
       await api.current.acknowledge(id);
@@ -121,7 +126,8 @@ export default function UserDashboardHost({
   return <UserDashboard view={view} mode={mode} unreachable={unreachable}
     onAction={onAction} onUnlockRequest={onUnlockRequest}
     onCustomise={layoutAnswer ? () => setCustomising(true) : undefined}
-    onAcknowledge={acknowledge} />;
+    onAcknowledge={acknowledge}
+    onMarkSeen={typeof api.current.markAttentionSeen === 'function' ? markSeen : undefined} />;
 }
 
 UserDashboardHost.propTypes = {

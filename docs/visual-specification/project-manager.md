@@ -684,14 +684,9 @@ Window: icon bar above; Work Navigator on the left; the work in the middle; a dr
 
 Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
 
-### Defects found in the code (6)
+### Defects found in the code (1)
 
-* The Add source form offers kind "file" but there is no way to supply rows (Plan/Apply buttons shown only for kind database, line 150-ish; client has no method for /people/sources/<id>/plan or /apply; server sync refuses non-database kinds, routes.py:131). (`web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx:170`; Read PeoplePanel.jsx, workClient.js, routes.py:128-148,822-848.)
-* link() deletes any existing asset_connection row for the asset regardless of owner (DELETE ... WHERE asset_id = ?), so a second user linking a shared asset silently removes the first user's link and check state. (`web/pgadmin/cdeadmin/work_store/asset_state.py:63`; Read asset_state.py:63-95; not run.)
 * Routes with no client method or control, so the features are unreachable: asset type create/update/delete, asset restore, work item delete, version-currency remind, assets reminders refresh, plan calendar, runbook markdown, trackers refresh. Client methods updateTeam, deleteTeam, updatePlanItem, startAssets are never called. (`web/pgadmin/cdeadmin/work_store/routes.py:314`; Listed every @api.route and every WorkClient method and cross-checked by grep of the module JSX files.)
-* The scheduler loop starts only when app.config CDEADMIN_WORK_SCHEDULER is set; the Schedules tab and docs present schedules as running, with no indication in the panel when the loop is off. (`web/pgadmin/cdeadmin/work_store/routes.py:229`; Read routes.py:229-230 and SchedulePanel.jsx; not run.)
-* access.py grants cover incident, work item, runbook link, on-call rota and handover log, but SharePanel is mounted only under incidents, so the other kinds cannot be shared from the UI. (`web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx:161`; grep of SharePanel usage in modules/project_manager.)
-* Two surfaces are named "Systems checks" (one built Refresh-only, one planned four-check bar) and "Planning" duplicates "Plan"; area keys in areas_extra.mjs use the name so they collide. (`/home/dcalford/SandBox/temp-workarea/icon-review/data/full_bars.mjs`; grep of surface names in full_bars.mjs and areas_extra.mjs:30.)
 
 ### Built but not in the specification (9)
 

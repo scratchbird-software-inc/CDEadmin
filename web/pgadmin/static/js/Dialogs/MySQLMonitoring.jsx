@@ -11,7 +11,7 @@ import {mysqlDashboardFiles, mysqlFleetFiles, mysqlFleetPublication} from '../cd
 import {duckdbDashboardFiles, duckdbFleetFiles, duckdbFleetPublication} from '../cdeadmin_ui/integrations/ddn/duckdbDashboard';
 import {sqliteDashboardFiles, sqliteFleetFiles, sqliteFleetPublication} from '../cdeadmin_ui/integrations/ddn/sqliteDashboard';
 import MySQLTrendView from './MySQLTrendView';
-import MySQLAlerts from './MySQLAlerts';
+import AlertRules from './AlertRules';
 import DuckDBTrendView from './DuckDBTrendView';
 import SQLiteTrendView from './SQLiteTrendView';
 export {mysqlDashboardFiles} from '../cdeadmin_ui/integrations/ddn/mysqlDashboard';
@@ -142,7 +142,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
           (!embedded && mode === 'dedicated' && (!credentials.username || !credentials.password))} onClick={() => change(false)}>Start collection</Button>
         <Button size="small" disabled={busy || !active} onClick={() => change(true)}>Stop collection</Button>
       </Box>
-      {snapshot?.alert_catalog && <MySQLAlerts endpoint={endpoint} catalog={snapshot?.alert_catalog} rules={policy.alert_rules || []}
+      {snapshot?.alert_catalog && <AlertRules endpoint={endpoint} catalog={snapshot?.alert_catalog} rules={policy.alert_rules || []}
         onChange={alert_rules => setPolicy(value => ({...value, alert_rules}))} active={active} busy={busy} alerts={snapshot?.alerts} />}
     </> : <>
       {!engineMode && <TextField select size="small" label="Display" value={display} onChange={event => setDisplay(event.target.value)}>

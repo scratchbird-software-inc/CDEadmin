@@ -401,9 +401,9 @@ describe('layout keys the dashboard relies on', () => {
     const dir = path.join(__dirname, '../../../pgadmin/static/js/cdeadmin_ui/user_dashboard');
     ['UserDashboard.jsx'].forEach((file) => {
       const source = fs.readFileSync(path.join(dir, file), 'utf8');
-      // It imports the MUI Box, so inset and zIndex work; guard the import itself.
-      expect(source).toContain('from \'@mui/material\'');
-      expect(source).not.toContain('from \'../primitives/Layout\'');
+      // The page draws with the design-system primitives (the Box passes plain CSS such as inset on); nothing comes from MUI (ui_unified_design rule 9).
+      expect(source).toContain('from \'../primitives/Layout\'');
+      expect(source).not.toContain('@mui/');
     });
   });
 });

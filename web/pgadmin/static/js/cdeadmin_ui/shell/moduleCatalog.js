@@ -31,9 +31,10 @@ export const MODULE_MEMBERS = Object.freeze({
   reporting: Object.freeze([]),
   'data-developer': Object.freeze([
     app('schema-compare'), mod('etl'), mod('cdc'), mod('replication'), mod('migration'), mod('data_contract'), mod('lineage'),
-    app('screen-mesh-designer'), mod('api'),
+    mod('api'),
   ]),
-  'design-planning': Object.freeze([app('erd-designer'), app('cube-designer')]),
+  // The screen mesh designer is a Design & Planning surface (docs/DESIGN_PLANNING.md); it moved here from Data Developer.
+  'design-planning': Object.freeze([app('erd-designer'), app('cube-designer'), app('screen-mesh-designer')]),
 });
 
 // The modules that open their own surface from a Home page (ModuleHome) rather than from a member application.

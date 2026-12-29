@@ -410,6 +410,7 @@ All dialogs: 124 planned (or planned changes to an existing one) and 160 found i
 | Test Data | Data & Engine Manager / Import and export | PostgreSQL | `static/js/Dialogs/PostgresqlTestData.jsx` | 22 | panel in Dialogs/ (rule 6) |
 | Metadata Search | Data & Engine Manager / Inspector and search |  | `static/js/Dialogs/MetadataSearch.jsx` | 87 | panel in Dialogs/ (rule 6); imports @mui x2 (rule 9) |
 | My SQLContent Search | Data & Engine Manager / Inspector and search | MySQL | `static/js/Dialogs/MySQLContentSearch.jsx` | 217 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
+| Alert Rules | Data & Engine Manager / Object editor |  | `static/js/Dialogs/AlertRules.jsx` | 84 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | Alter Design | Data & Engine Manager / Object editor | SQLite | `static/js/Dialogs/SQLiteAlterDesign.jsx` | 47 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | Catalog | Data & Engine Manager / Object editor | PostgreSQL | `static/js/Dialogs/PostgresqlCatalog.jsx` | 294 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | Catalog | Data & Engine Manager / Object editor | SQLite | `static/js/Dialogs/SQLiteCatalog.jsx` | 448 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
@@ -457,7 +458,6 @@ All dialogs: 124 planned (or planned changes to an existing one) and 160 found i
 | Extensions | Data & Engine Manager / Server administration | SQLite | `static/js/Dialogs/SQLiteExtensions.jsx` | 73 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | Limbo Observation | Data & Engine Manager / Server administration | Firebird | `static/js/Dialogs/FirebirdLimboObservation.jsx` | 61 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | Logical Stream | Data & Engine Manager / Server administration | PostgreSQL | `static/js/Dialogs/PostgresqlLogicalStream.jsx` | 116 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
-| My SQLAlerts | Data & Engine Manager / Server administration | MySQL | `static/js/Dialogs/MySQLAlerts.jsx` | 84 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | My SQLData Drift | Data & Engine Manager / Server administration | MySQL | `static/js/Dialogs/MySQLDataDrift.jsx` | 191 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | My SQLHost | Data & Engine Manager / Server administration | MySQL | `static/js/Dialogs/MySQLHost.jsx` | 266 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |
 | My SQLInstance Acceptance | Data & Engine Manager / Server administration | MySQL | `static/js/Dialogs/MySQLInstanceAcceptance.jsx` | 128 | panel in Dialogs/ (rule 6); imports @mui x1 (rule 9) |

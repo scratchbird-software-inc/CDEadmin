@@ -17,6 +17,7 @@ import {Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
+import SharePanel from './SharePanel';
 import {workErrorMessage} from './workClient';
 
 const TARGETS = ['alert_type', 'connection', 'asset'];
@@ -93,6 +94,7 @@ export default function RunbookDocsPanel({client}) {
           <Button disabled={busy || !link.target.trim()} onClick={doLink}>{gettext('Link runbook')}</Button>
         </Box>) : null}
       {note ? <div role="status">{note}</div> : null}
+      <SharePanel client={client} kind="runbook" label={gettext('Share my runbooks')} />
     </Box>
   );
 }

@@ -12,6 +12,7 @@
 
 import {useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
@@ -24,27 +25,27 @@ export default function SignOffPanel({client, report, busy, run}) {
   if (entries.length === 0 && report.status !== 'DRAFT' && report.status !== 'WIP') return null;
   const waiting = report.status === 'PENDING';
   return (
-    <Box component="section" aria-label="Sign-off" sx={{borderTop: '1px solid #9ca3af', paddingTop: 1}}>
+    <Box component="section" aria-label={gettext('Sign-off')} sx={{borderTop: '1px solid #9ca3af', paddingTop: 1}}>
       <Stack sx={{gap: 1}}>
-        <strong>Sign-off</strong>
-        {entries.length === 0 ? <div>No approver is named, so this report needs no sign-off.</div> : (
-          <ol aria-label="Approvers" style={{margin: 0}}>
+        <strong>{gettext('Sign-off')}</strong>
+        {entries.length === 0 ? <div>{gettext('No approver is named, so this report needs no sign-off.')}</div> : (
+          <ol aria-label={gettext('Approvers')} style={{margin: 0}}>
             {entries.map((e) => (
-              <li key={`${e.name}-${e.role}`}>{e.name}{e.role ? `, ${e.role}` : ''}: {e.state === 'approved' ? `approved ${e.at || ''}` : e.state === 'changes' ? `asked for changes${e.note ? `: ${e.note}` : ''}` : 'waiting'}</li>))}
+              <li key={`${e.name}-${e.role}`}>{e.name}{e.role ? `, ${e.role}` : ''}: {e.state === 'approved' ? `${gettext('approved')} ${e.at || ''}` : e.state === 'changes' ? `${gettext('asked for changes')}${e.note ? `: ${e.note}` : ''}` : gettext('waiting')}</li>))}
           </ol>)}
         {waiting ? (
           <Stack sx={{gap: 1}}>
-            <TextField label="Note (needed to ask for changes)" value={note} onChange={(event) => setNote(event.target.value)} />
+            <TextField label={gettext('Note (needed to ask for changes)')} value={note} onChange={(event) => setNote(event.target.value)} />
             <Box sx={{display: 'flex', gap: 1}}>
-              <Button intent="primary" disabled={busy} onClick={() => run(() => client.sign(report.id, report.revision, 'approve', note))}>Approve</Button>
-              <Button disabled={busy || !note.trim()} onClick={() => run(() => client.sign(report.id, report.revision, 'changes', note))}>Ask for changes</Button>
+              <Button intent="primary" disabled={busy} onClick={() => run(() => client.sign(report.id, report.revision, 'approve', note))}>{gettext('Approve')}</Button>
+              <Button disabled={busy || !note.trim()} onClick={() => run(() => client.sign(report.id, report.revision, 'changes', note))}>{gettext('Ask for changes')}</Button>
             </Box>
           </Stack>) : null}
         {report.status === 'WIP' || report.status === 'DRAFT' ? (
           <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
-            <TextField label="Add an approver" value={name} onChange={(event) => setName(event.target.value)} />
-            <TextField label="Role" value={role} onChange={(event) => setRole(event.target.value)} />
-            <Button disabled={busy || !name.trim()} onClick={async () => { if (await run(() => client.addApprover(report.id, report.revision, name.trim(), role.trim()))) { setName(''); setRole(''); } }}>Add approver</Button>
+            <TextField label={gettext('Add an approver')} value={name} onChange={(event) => setName(event.target.value)} />
+            <TextField label={gettext('Role')} value={role} onChange={(event) => setRole(event.target.value)} />
+            <Button disabled={busy || !name.trim()} onClick={async () => { if (await run(() => client.addApprover(report.id, report.revision, name.trim(), role.trim()))) { setName(''); setRole(''); } }}>{gettext('Add approver')}</Button>
           </Box>) : null}
       </Stack>
     </Box>

@@ -11,7 +11,7 @@ import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import gettext from 'sources/gettext';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
-import Alerts from './MySQLAlerts';
+import Alerts from './AlertRules';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
 import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
 import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';

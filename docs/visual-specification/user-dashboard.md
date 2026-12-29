@@ -105,13 +105,9 @@ Window: icon bar above; none (full width) on the left; the work in the middle; a
 
 Code read by four reviewers against the specification data, with a sample of findings re-checked by hand. Nothing was seen running in a browser. A control counts as built only when its handler calls a back-end route that exists.
 
-### Defects found in the code (5)
+### Defects found in the code (0)
 
-* **Important.** The host now sends real data for the incidents and on_call tiles (summary.py _work, tiles.py source Project Manager) but UserDashboard.draw has no case for them, so they fall to WaitingBand, which renders "not available" plus view.reason (undefined for state ok). The data is never shown. Their tile action open_project_manager is also not handled by ShellUserDashboard.onAction. (`web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboard.jsx:380`; Read draw() switch, WaitingBand/Unavailable, summary.py:108-153, tiles.py:131-146 and ShellUserDashboard.jsx:45-53; not run in a browser.)
-* **Important.** Attention Open for any item calls onAction(open_attention_item) and the shell opens data-navigator, ignoring item.action. Producers now post actions {open: asset}, {open: health}, data_developer actions (assets.py:619, system_checks.py:107, health_reporter/delivery.py:64), so Open on those items goes to the wrong module. (`web/pgadmin/static/js/cdeadmin_ui/user_dashboard/ShellUserDashboard.jsx:49`; Read ShellUserDashboard.onAction (item argument unused) and the feed.post calls.)
-* ALERT_SOURCES lists only connections, but the feed now carries sources assets, systems, data_developer and health_reporter, which therefore cannot be muted from Customise (alerts.py honours muted_sources for any source). (`web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx:36`; Read CustomiseDashboard.jsx and alerts.py:90.)
-* UserDashboard.jsx and CustomiseDashboard.jsx import Box and ButtonBase from @mui/material directly (unified-design rule 9, design-system primitives only). (`web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboard.jsx:19`; grep @mui in the module folders.)
-* GET /user_dashboard/attention and POST attention/seen have no client method or caller in the front end (only acknowledge is wired); spec Snooze has no route at all. (`web/pgadmin/cdeadmin/user_dashboard/routes.py:283`; grep in static/js for attention and seen.)
+None found.
 
 ### Built but not in the specification (7)
 

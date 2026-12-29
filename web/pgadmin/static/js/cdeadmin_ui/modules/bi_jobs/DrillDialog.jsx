@@ -32,7 +32,7 @@ export function DrillDialog({open, display, result, error = '', onClose}) {
           <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1, fontSize: '0.75rem'}} aria-label={gettext('Filters carried over')}>
             {applied.length === 0 && <span>{gettext('No filter is active: all rows.')}</span>}
             {applied.map(([column, values]) => (
-              <span key={column} style={{padding: '2px 8px', borderRadius: 12, background: 'var(--sr-selection, #dbeafe)'}}>{`${column} = ${values.join(', ')}`}</span>
+              <span key={column} style={{padding: '2px 8px', borderRadius: 12, background: 'var(--sr-surface-selected)'}}>{`${column} = ${values.join(', ')}`}</span>
             ))}
           </Box>
           {result.ignored.length > 0 && <Banner status="warning">{`${gettext('Not carried over (no such column here)')}: ${result.ignored.join(', ')}`}</Banner>}

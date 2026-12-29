@@ -644,7 +644,13 @@ Open details and required follow-up
 Implementation ledger and verification
 --------------------------------------
 
-Baseline for this ledger: commit ``74a6da838`` (2026-11-17).
+Baseline for this ledger: commit ``74a6da838`` (2026-11-17). The sections after
+it ("Working tree changes after the baseline" and the audit) were added later;
+this file last changed on 2026-12-18 (commit ``1f1629444``). The surface sources
+changed after that date (to 2026-12-27: key table, icons, drawer tab bar,
+Generate SQL for the MySQL family), and this ledger was not updated for those
+changes. Reconciled against the source on 2026-12-28 in the note after the list
+below.
 
 Implemented in that commit:
 
@@ -679,6 +685,40 @@ full precedence resolver, specialised editors/conversion workflow, custom start
 transaction and the two prepare workflows, or final TiB/menu/icon approval.
 Existing partial facilities must be audited against this document before being
 marked complete. Update this ledger with evidence as each requirement lands.
+
+Reconciliation of that list, 2026-12-28 (read from the source and the git log;
+no test was run for this note, and nothing here is human or Windows/macOS
+acceptance):
+
+* Independent dual-area content (DN-07, DN-09): **present, tested in Jest**.
+  ``SurfaceDisplayAreas.jsx`` is used by both surfaces; ``DataEditSurface.spec.jsx``
+  ("Second Display Area" menu item) and ``SqlEditorSurface.spec.jsx``
+  (choosing Messages, Data or Off for each area) cover it. Visual acceptance open.
+* Metadata/Information contract (DN-07): **present**. ``SurfaceInformation.jsx``
+  and ``SurfaceMetadata.jsx`` are rendered by ``DataEditSurface.jsx``; the SQL
+  Editor builds its Information SELECT through the host. Native-SQL limits stay as
+  recorded above.
+* Type-default persistence (DN-15): **present** (``FieldTypeDefaultsDialog.jsx``,
+  encrypted configuration database, ``ColumnDisplayPreferencesAndTemplates.spec.jsx``).
+  The full precedence resolver (DN-16) is **still not established**: the
+  specification asks for four levels (current explicit choice, saved layout
+  setting, field-type default, application default), but
+  ``resolveEffectiveColumnPrefs`` in ``dataEditSurfaceHelpers.js`` documents and
+  applies three, with no separate "current explicit field choice" level.
+* Specialised editors and conversion (DN-17, DN-18): **partly built**. Inline JSON
+  editing with validation and a saved Markdown mode exist in ``RecordForm.jsx``;
+  UUID conversion is built for the engines listed above. No JSON tree view and no
+  further specialised editors are in the source, and forward/reverse function
+  pairs beyond UUID are not.
+* Custom Start Transaction and the two prepare workflows (DN-21): **present** for
+  the engines listed in the ledger text above, exercised by host tests in
+  ``tools/tests/test_sql_surface_host.py`` (``start_transaction``,
+  ``prepare_statement``); end-to-end UI checks and the open wording decision for
+  transaction preparation remain.
+* Final TiB, menu and icon approval: **still open**. Controls have changed since
+  (2026-12-25 to 2026-12-27 key table and icon commits), and the visual
+  specification lists controls that are not on either bar (see
+  ``docs/DATA_ENGINE_MANAGER.md`` section 6.5, "Specification controls not built").
 
 Working tree changes after the baseline
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

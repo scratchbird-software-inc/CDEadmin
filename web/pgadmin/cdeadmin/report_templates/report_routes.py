@@ -116,7 +116,7 @@ def add_routes(app, api, helpers) -> None:
         try:
             from pgadmin.cdeadmin.bi_jobs.runner import owner_reader
             from pgadmin.cdeadmin.bi_jobs.service import BIJobService
-            from pgadmin.cdeadmin.bi_jobs.cache import CacheEngine
+            from pgadmin.cdeadmin.bi_jobs.cache_engine import CacheEngine
             from pgadmin.cdeadmin.bi_jobs.routes import store_for_app
             from pgadmin.model import db
 
@@ -243,6 +243,29 @@ def add_routes(app, api, helpers) -> None:
             return sender().approved.remove(request.args.get('kind'), request.args.get('value'))
         return guarded(work)
 
+    # -- who may see a report (RP-RPT: a report is its generator's, plus the people asked to sign it and Administrators) -----------------------------------------------
+    def may_see(item) -> bool:
+        if str(item.get('owner_id')) == str(user_id()) or is_admin():
+            return True
+        name = (username() or '').casefold()
+        if name and any(str(e.get('name', '')).casefold() == name for e in item.get('signoff') or []):
+            return True
+        return item.get('status') == 'PENDING' and can(current_user, SIGNOFF)        # a report awaiting sign-off can be read by those who may sign it
+
+    def seen(report_id):
+        """The report, or "does not exist": another person's report is not revealed."""
+        item = reports().get(report_id)
+        if not may_see(item):
+            raise ReportStoreNotFound('That report does not exist.')
+        return item
+
+    def owned(report_id):
+        """The report, for a change: only the person who generated it or an Administrator."""
+        item = seen(report_id)
+        if str(item.get('owner_id')) != str(user_id()) and not is_admin():
+            raise ReportStoreForbidden('Only the person who generated a report changes it.')
+        return item
+
     # -- reports ---------------------------------------------------------------------------------------------------------------------------------------------------------
     def view(item):
         return dict(item, you=user_id(), can_send=can(current_user, SEND), can_sign=can(current_user, SIGNOFF))
@@ -250,7 +273,7 @@ def add_routes(app, api, helpers) -> None:
     @api.route(base + '/items', methods=['GET'])
     @helpers['login']
     def list_reports():
-        return guarded(lambda: {'items': reports().list(template_id=request.args.get('template_id'), status=request.args.get('status')), 'you': user_id(),
+        return guarded(lambda: {'items': [i for i in reports().list(template_id=request.args.get('template_id'), status=request.args.get('status')) if may_see(i) or may_see(reports().get(i['id']))], 'you': user_id(),
                                 'can_send': can(current_user, SEND), 'can_sign': can(current_user, SIGNOFF), 'delivery': sender().options()})
 
     @api.route(base + '/items', methods=['POST'])
@@ -264,23 +287,24 @@ def add_routes(app, api, helpers) -> None:
     @api.route(base + '/items/<report_id>', methods=['GET'])
     @helpers['login']
     def get_report(report_id):
-        return guarded(lambda: view(reports().get(report_id)))
+        return guarded(lambda: view(seen(report_id)))
 
     @api.route(base + '/items/<report_id>', methods=['DELETE'])
     @helpers['login']
     def delete_report(report_id):
-        return guarded(lambda: reports().delete(user_id(), report_id, revision()))
+        return guarded(lambda: (owned(report_id), reports().delete(user_id(), report_id, revision()))[1])
 
     @api.route(base + '/items/<report_id>/events', methods=['GET'])
     @helpers['login']
     def report_events(report_id):
-        return guarded(lambda: {'items': reports().events(report_id)})
+        return guarded(lambda: (seen(report_id), {'items': reports().events(report_id)})[1])
 
     @api.route(base + '/items/<report_id>/regenerate', methods=['POST'])
     @helpers['login']
     def regenerate(report_id):
         def work():
             data = body()
+            owned(report_id)
             only = data.get('only')
             if only is not None and (not isinstance(only, list) or not all(isinstance(k, str) for k in only)):
                 raise ReportStoreError('"only" is a list of part keys.')
@@ -294,6 +318,7 @@ def add_routes(app, api, helpers) -> None:
         """One edit to the report: ``edit``/``revert``/``resolve`` a part by key, or ``add``/``edit_written``/``remove``/``move`` a written part."""
         def work():
             data = body()
+            owned(report_id)
             r, uid, rev, key = reports(), user_id(), revision(data), data.get('key')
             action = data.get('action')
             if action == 'edit':
@@ -318,22 +343,23 @@ def add_routes(app, api, helpers) -> None:
     @api.route(base + '/items/<report_id>/rename', methods=['POST'])
     @helpers['login']
     def rename_report(report_id):
-        return guarded(lambda: view(reports().rename(user_id(), report_id, revision(body()), body().get('name'))))
+        return guarded(lambda: (owned(report_id), view(reports().rename(user_id(), report_id, revision(body()), body().get('name'))))[1])
 
     @api.route(base + '/items/<report_id>/status', methods=['POST'])
     @helpers['login']
     def report_status(report_id):
-        return guarded(lambda: view(reports().set_status(user_id(), report_id, body().get('to'), revision(body()))))
+        return guarded(lambda: (owned(report_id), view(reports().set_status(user_id(), report_id, body().get('to'), revision(body()))))[1])
 
     @api.route(base + '/items/<report_id>/approvers', methods=['POST'])
     @helpers['login']
     def report_approver(report_id):
-        return guarded(lambda: view(reports().add_approver(user_id(), report_id, revision(body()), body().get('name'), body().get('role') or '')))
+        return guarded(lambda: (owned(report_id), view(reports().add_approver(user_id(), report_id, revision(body()), body().get('name'), body().get('role') or '')))[1])
 
     @api.route(base + '/items/<report_id>/sign', methods=['POST'])
     @helpers['login']
     def sign_report(report_id):
         def work():
+            seen(report_id)
             data = body()
             out = reports().sign(user_id(), report_id, revision(data), data.get('decision'), username=username(), can_sign=can(current_user, SIGNOFF), is_admin=is_admin(),
                                  note=data.get('note') or '', known_users=known_users())
@@ -350,6 +376,7 @@ def add_routes(app, api, helpers) -> None:
     @helpers['login']
     def download(report_id, fmt):
         try:
+            seen(report_id)
             if fmt not in _DOWNLOADS:
                 raise ReportStoreError('A download is one of: %s.' % ', '.join(_DOWNLOADS))
             sensitive = request.args.get('include_sensitive') == '1'
@@ -364,17 +391,17 @@ def add_routes(app, api, helpers) -> None:
     @api.route(base + '/items/<report_id>/send/preview', methods=['POST'])
     @helpers['login']
     def send_preview(report_id):
-        return guarded(lambda: sender().preview(report_id, body()))
+        return guarded(lambda: (seen(report_id), sender().preview(report_id, body()))[1])
 
     @api.route(base + '/items/<report_id>/send', methods=['POST'])
     @helpers['login']
     def send_report(report_id):
-        return guarded(lambda: sender().send(user_id(), report_id, body(), can_send=can(current_user, SEND), request_key=body().get('request_key')))
+        return guarded(lambda: (seen(report_id), sender().send(user_id(), report_id, body(), can_send=can(current_user, SEND), request_key=body().get('request_key')))[1])
 
     @api.route(base + '/items/<report_id>/sends', methods=['GET'])
     @helpers['login']
     def report_sends(report_id):
-        return guarded(lambda: {'items': sender().log(report_id)})
+        return guarded(lambda: (seen(report_id), {'items': sender().log(report_id)})[1])
 
     @api.route(base + '/sends/<send_id>/confirm', methods=['POST'])
     @helpers['login']

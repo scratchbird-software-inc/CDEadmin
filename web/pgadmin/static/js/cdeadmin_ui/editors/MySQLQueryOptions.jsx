@@ -1,20 +1,24 @@
 import PropTypes from 'prop-types';
-import {Alert, Box, Table, TableBody, TableCell, TableRow} from '@mui/material';
+import {Banner} from '../feedback/Indicators';
+import {Box} from '../primitives/Layout';
+
+const CELL = {padding: '4px 8px', textAlign: 'left', borderBottom: '1px solid var(--sr-border-subtle)'};
+const CELL_HEAD = {...CELL, fontWeight: 'normal'};
 
 export default function MySQLQueryOptions({transaction, engine='mysql'}) {
   const title = engine === 'mariadb' ? 'MariaDB' : 'MySQL';
   const native = transaction?.provider_payload;
   const observedBoolean = value => typeof value === 'boolean' ? (value ? 'On' : 'Off') : 'Not observed';
   return <Box aria-label={`${title} query options`}>
-    <Table size="small" aria-label={`${title} session observation`} sx={{maxWidth: 520}}>
-      <TableBody>
-        <TableRow><TableCell component="th" scope="row">Session state</TableCell><TableCell>{native?.state || 'Not observed'}</TableCell></TableRow>
-        <TableRow><TableCell component="th" scope="row">Autocommit (observed)</TableCell><TableCell>{observedBoolean(native?.autocommit)}</TableCell></TableRow>
-        <TableRow><TableCell component="th" scope="row">In transaction (observed)</TableCell><TableCell>{observedBoolean(native?.in_transaction)}</TableCell></TableRow>
-      </TableBody>
-    </Table>
+    <Box component="table" aria-label={`${title} session observation`} sx={{maxWidth: 520, width: '100%', borderCollapse: 'collapse'}}>
+      <tbody>
+        <tr><Box component="th" scope="row" sx={CELL_HEAD}>Session state</Box><Box component="td" sx={CELL}>{native?.state || 'Not observed'}</Box></tr>
+        <tr><Box component="th" scope="row" sx={CELL_HEAD}>Autocommit (observed)</Box><Box component="td" sx={CELL}>{observedBoolean(native?.autocommit)}</Box></tr>
+        <tr><Box component="th" scope="row" sx={CELL_HEAD}>In transaction (observed)</Box><Box component="td" sx={CELL}>{observedBoolean(native?.in_transaction)}</Box></tr>
+      </tbody>
+    </Box>
     <Box sx={{py: 0.5}}>Use the transaction-state toolbar button to refresh this observation. Values describe that observation, not a guarantee about later statements.</Box>
-    <Alert severity="info">{title} DDL can implicitly commit. Rollback does not undo changes to nontransactional tables. {engine === 'mariadb' ? 'ANALYZE FORMAT=JSON executes the statement; EXPLAIN FORMAT=JSON requests its plan.' : 'EXPLAIN ANALYZE executes the statement; JSON EXPLAIN requests its plan.'}</Alert>
+    <Banner status="info">{title} DDL can implicitly commit. Rollback does not undo changes to nontransactional tables. {engine === 'mariadb' ? 'ANALYZE FORMAT=JSON executes the statement; EXPLAIN FORMAT=JSON requests its plan.' : 'EXPLAIN ANALYZE executes the statement; JSON EXPLAIN requests its plan.'}</Banner>
     <Box sx={{py: 0.5}}>Parameters use {engine === 'mariadb' ? '? or %s' : '%s'} with an ordered JSON array, or %(name)s with a JSON object. Script parsing and delimiters use the {title} language binding.</Box>
   </Box>;
 }

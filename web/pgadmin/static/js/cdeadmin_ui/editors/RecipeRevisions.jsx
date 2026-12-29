@@ -1,6 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Alert, Box, Button, TextField} from '@mui/material';
+import {Banner} from '../feedback/Indicators';
+import {Box} from '../primitives/Layout';
+import {Button} from '../primitives/Button';
+import {TextField} from '../primitives/Field';
 
 export default function RecipeRevisions({post, engine, databaseTargetId, source, onChange, disabled=false}) {
   const serial = useRef(0);
@@ -35,7 +38,7 @@ export default function RecipeRevisions({post, engine, databaseTargetId, source,
     <Button disabled={disabled || busy || !name} onClick={() => persist(false)}>Load saved recipe</Button>
     <Button disabled={disabled || busy || !name} onClick={() => persist(true)}>Store recipe revision</Button>
     <Box>Current saved revision: {version}</Box>
-    {error && <Alert severity="error">{error}</Alert>}
+    {error && <Banner status="error">{error}</Banner>}
   </Box>;
 }
 RecipeRevisions.propTypes = {post: PropTypes.func.isRequired, engine: PropTypes.oneOf(['postgresql', 'duckdb', 'sqlite']).isRequired,

@@ -13,6 +13,7 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
 import {Select} from '../../primitives/Choice';
@@ -20,11 +21,11 @@ import {reportError} from './reportClient';
 import {reportSelection} from './reportSelection';
 
 const STATUS_WORDS = {
-  unchanged: 'Same as when you copied it', changed_by_standard: 'Changed in the standard (taken unless you keep yours)', changed_by_you: 'Changed by you only',
-  both_changed: 'Changed in both: choose', added: 'New in the standard', removed_by_standard: 'Removed from the standard: choose', removed_by_you: 'You removed it: choose',
+  unchanged: gettext('Same as when you copied it'), changed_by_standard: gettext('Changed in the standard (taken unless you keep yours)'), changed_by_you: gettext('Changed by you only'),
+  both_changed: gettext('Changed in both: choose'), added: gettext('New in the standard'), removed_by_standard: gettext('Removed from the standard: choose'), removed_by_you: gettext('You removed it: choose'),
 };
 const NEED = ['both_changed', 'removed_by_standard', 'removed_by_you'];
-const CHOICES = [{value: 'keep_mine', label: 'Keep mine'}, {value: 'take_new', label: 'Take the new one'}, {value: 'show_both', label: 'Show both'}];
+const CHOICES = [{value: 'keep_mine', label: gettext('Keep mine')}, {value: 'take_new', label: gettext('Take the new one')}, {value: 'show_both', label: gettext('Show both')}];
 
 export function StandardUpdate({client, templateId, can, onChanged}) {
   const [plan, setPlan] = useState(null);
@@ -45,24 +46,24 @@ export function StandardUpdate({client, templateId, can, onChanged}) {
     try { const current = await client.get(templateId); await client.applyUpdate(templateId, choices, current.revision); setOpen(false); onChanged(); } catch (e) { setMessage(reportError(e).message); }
   };
   return (
-    <Box role="region" aria-label="Standard template update" sx={{padding: 1, border: '1px solid #6b7280', margin: 1}}>
+    <Box role="region" aria-label={gettext('Standard template update')} sx={{padding: 1, border: '1px solid #6b7280', margin: 1}}>
       <Stack sx={{gap: 1}}>
-        <div>A newer standard version is available (version {plan.from_version} to {plan.to_version}). Nothing changes until you choose.</div>
-        {can ? <Button onClick={() => setOpen(!open)}>{open ? 'Hide the differences' : 'Compare block by block'}</Button> : null}
+        <div>{gettext('A newer standard version is available')} ({gettext('version')} {plan.from_version} {gettext('to')} {plan.to_version}). {gettext('Nothing changes until you choose.')}</div>
+        {can ? <Button onClick={() => setOpen(!open)}>{open ? gettext('Hide the differences') : gettext('Compare block by block')}</Button> : null}
         {open ? (
           <Stack sx={{gap: 1}}>
-            <ul aria-label="Differences" style={{margin: 0}}>
+            <ul aria-label={gettext('Differences')} style={{margin: 0}}>
               {rows.map((r) => (
                 <li key={r.id}>
                   <strong>{r.type} {r.id}</strong>: {STATUS_WORDS[r.status]}
                   {NEED.includes(r.status) || r.status === 'changed_by_standard' ? (
-                    <Select label={`Choice for ${r.id}`} value={choices[r.id] || ''} options={[{value: '', label: r.status === 'changed_by_standard' ? 'Take the new one' : 'Choose'}, ...CHOICES]}
+                    <Select label={`${gettext('Choice for')} ${r.id}`} value={choices[r.id] || ''} options={[{value: '', label: r.status === 'changed_by_standard' ? gettext('Take the new one') : gettext('Choose')}, ...CHOICES]}
                       onChange={(v) => setChoices((c) => ({...c, [r.id]: v}))} />) : null}
                 </li>))}
             </ul>
-            {missing.length ? <div role="status">Choose for {missing.length} block(s) before applying.</div> : null}
+            {missing.length ? <div role="status">{gettext('Choose for')} {missing.length} {gettext('block(s) before applying.')}</div> : null}
             {message ? <div role="alert">{message}</div> : null}
-            <Button intent="primary" disabled={missing.length > 0} onClick={apply}>Apply my choices</Button>
+            <Button intent="primary" disabled={missing.length > 0} onClick={apply}>{gettext('Apply my choices')}</Button>
           </Stack>) : null}
       </Stack>
     </Box>
@@ -81,25 +82,25 @@ export function TemplateGit({client, templateId, can, onChanged}) {
   if (items === null) return null;
   const save = async () => {
     setMessage(null); setNote(null);
-    try { const out = await client.gitSave(templateId); setNote(out.state === 'unchanged' ? 'Nothing has changed since the last commit.' : 'Saved to Git.'); await load(); } catch (e) { setMessage(reportError(e).message); }
+    try { const out = await client.gitSave(templateId); setNote(out.state === 'unchanged' ? gettext('Nothing has changed since the last commit.') : gettext('Saved to Git.')); await load(); } catch (e) { setMessage(reportError(e).message); }
   };
   const restore = async (commit) => {
     setMessage(null);
     try { const made = await client.gitLoad(templateId, commit, undefined); onChanged(); reportSelection.set({templateId: made.id}); } catch (e) { setMessage(reportError(e).message); }
   };
   return (
-    <Box role="region" aria-label="Templates in Git" sx={{padding: 1, margin: 1}}>
+    <Box role="region" aria-label={gettext('Templates in Git')} sx={{padding: 1, margin: 1}}>
       <Stack sx={{gap: 1}}>
-        <strong>Git</strong>
-        <div>Templates are kept in a local repository; nothing is pushed anywhere from here.</div>
-        {can ? <Button onClick={save}>Save this template to Git</Button> : null}
+        <strong>{gettext('Git')}</strong>
+        <div>{gettext('Templates are kept in a local repository; nothing is pushed anywhere from here.')}</div>
+        {can ? <Button onClick={save}>{gettext('Save this template to Git')}</Button> : null}
         {note ? <div role="status">{note}</div> : null}
         {message ? <div role="alert">{message}</div> : null}
-        {items.length === 0 ? <div>This template has no commits yet.</div> : (
-          <ul aria-label="Commits" style={{margin: 0}}>
+        {items.length === 0 ? <div>{gettext('This template has no commits yet.')}</div> : (
+          <ul aria-label={gettext('Commits')} style={{margin: 0}}>
             {items.map((h) => (
               <li key={h.commit}>{h.at}: {h.subject} ({h.author}){' '}
-                {can ? <Button aria-label={`Bring back ${h.commit.slice(0, 7)} as a new template`} onClick={() => restore(h.commit)}>Bring back as a new template</Button> : null}</li>))}
+                {can ? <Button aria-label={`${gettext('Bring back')} ${h.commit.slice(0, 7)} ${gettext('as a new template')}`} onClick={() => restore(h.commit)}>{gettext('Bring back as a new template')}</Button> : null}</li>))}
           </ul>)}
       </Stack>
     </Box>

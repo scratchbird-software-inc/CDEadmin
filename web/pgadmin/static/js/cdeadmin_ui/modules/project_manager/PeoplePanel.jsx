@@ -176,7 +176,7 @@ export default function PeoplePanel({client, onChanged}) {
           <p role="status" data-testid="people-plan">{plan.source.name}: {plan.counts.add} {gettext('to add')}, {plan.counts.update} {gettext('to update')}, {plan.counts.unchanged} {gettext('unchanged')}, {plan.counts.error} {gettext('with errors')}, {plan.counts.deactivate} {gettext('to make inactive')}{plan.applied ? ` · ${gettext('applied')}` : ''}</p>) : null}
         <Box sx={{display: 'flex', gap: 0.5, alignItems: 'flex-end', flexWrap: 'wrap'}} role="group" aria-label={gettext('Add a source')}>
           <TextField label={gettext('Source name')} value={source.name} onChange={(e) => setSource({...source, name: e.target.value})} />
-          <Select label={gettext('Source kind')} value={source.kind} options={[{value: 'database', label: gettext('database')}, {value: 'file', label: gettext('file')}]} onChange={(v) => setSource({...source, kind: v})} />
+          <Select label={gettext('Source kind')} value={source.kind} options={[{value: 'database', label: gettext('database')}]} onChange={(v) => setSource({...source, kind: v})} />
           <TextField label={gettext('Connection id')} value={source.connection_ref} onChange={(e) => setSource({...source, connection_ref: e.target.value})} />
           <TextField label={gettext('Table or view')} value={source.object_name} onChange={(e) => setSource({...source, object_name: e.target.value})} />
           {MAP_FIELDS.map(([key, label]) => <TextField key={key} label={`${gettext('Column')}: ${label}`} value={source.mapping[key] || ''} onChange={(e) => setSource({...source, mapping: {...source.mapping, [key]: e.target.value}})} />)}

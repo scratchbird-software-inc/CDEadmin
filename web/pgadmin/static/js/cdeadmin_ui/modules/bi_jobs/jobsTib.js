@@ -23,7 +23,7 @@ export const TIB_HANDLERS = Object.freeze([
   'attachProject', 'gitHistory', 'gitSettings', 'projectGit', 'chooseConnections', 'newDatasource', 'newJoin',
   'editDatasource', 'removeDatasource', 'showRows', 'refreshData', 'newDisplay', 'editDisplay', 'removeDisplay',
   'newDashboard', 'editDashboard', 'removeDashboard',
-  'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob', 'trashJob',
+  'newCollection', 'editCollection', 'moveJob', 'renameJob', 'editTags', 'togglePin', 'toggleBookmark', 'duplicateJob',
   'restoreJob', 'deletePermanently', 'emptyTrash', 'trashLimits', 'shareJob', 'showUsage', 'compareRevision',
   'manageDeliveries', 'newAlert', 'newSubscription', 'showNotifications', 'manageEmbeds', 'managePublications', 'draftWithAi',
   'showMonitor', 'showAllowance', 'showSettings',

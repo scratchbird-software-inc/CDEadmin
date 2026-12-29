@@ -4,7 +4,7 @@ import {Alert, Box, Button, MenuItem, TextField, Typography} from '@mui/material
 import getApiInstance from '../api_instance';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
-export default function MySQLAlerts({endpoint, catalog, rules, onChange, active, busy, alerts}) {
+export default function AlertRules({endpoint, catalog, rules, onChange, active, busy, alerts}) {
   const [error, setError] = useState(''), [pending, setPending] = useState(false);
   const [seconds, setSeconds] = useState(3600), [live, setLive] = useState(alerts);
   const serial = useRef(0);
@@ -79,5 +79,5 @@ export default function MySQLAlerts({endpoint, catalog, rules, onChange, active,
     </>}
   </Box>;
 }
-MySQLAlerts.propTypes = {endpoint: PropTypes.string.isRequired, catalog: PropTypes.object, rules: PropTypes.array.isRequired,
+AlertRules.propTypes = {endpoint: PropTypes.string.isRequired, catalog: PropTypes.object, rules: PropTypes.array.isRequired,
   onChange: PropTypes.func.isRequired, active: PropTypes.bool, busy: PropTypes.bool, alerts: PropTypes.object};

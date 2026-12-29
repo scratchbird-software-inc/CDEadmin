@@ -58,6 +58,18 @@ export class UserDashboardClient {
     return response?.data?.data || null;
   }
 
+  // The whole attention feed and its summary.
+  async attention() {
+    const response = await this.api.get(ATTENTION);
+    return response?.data?.data || null;
+  }
+
+  // Mark items read; no ids marks everything in the feed.
+  async markAttentionSeen(ids) {
+    const response = await this.api.post(`${ATTENTION}/seen`, ids ? {ids} : {});
+    return response?.data?.data || null;
+  }
+
   async acknowledge(id) {
     const response = await this.api.post(`${ATTENTION}/${encodeURIComponent(id)}/acknowledge`, {});
     return response?.data?.data || null;

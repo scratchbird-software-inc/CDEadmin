@@ -9,6 +9,7 @@
 
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {Select} from '../../primitives/Choice';
@@ -186,6 +187,8 @@ export function DDNViewerSurface(props) {
         };
       }
 
+      let hostFailure = null;
+
       // Fast Path 2: Saved design on host — stream view manifest + initial viewport tiles
       if (
         projectId &&
@@ -238,8 +241,8 @@ export function DDNViewerSurface(props) {
               svgText,
             };
           }
-        } catch {
-          // Fall through to workspace compilation or local fallback
+        } catch (failure) {
+          hostFailure = failure;                                  // remembered: if nothing else draws it, the person is told, not shown a different picture
         }
       }
 
@@ -280,12 +283,16 @@ export function DDNViewerSurface(props) {
               svgText,
             };
           }
-        } catch {
-          // Offline / unit-test environment without live Flask endpoint: use local compiler
+        } catch (failure) {
+          hostFailure = failure;
         }
       }
 
-      // Path 4: Deterministic offline local fallback (unit tests)
+      // Path 4: the local fallback draws only where there is no host to ask (unit tests). When the host was asked and failed, say so: a picture drawn in the
+      // browser by other rules would differ from the host's and look like the diagram.
+      if (hostFailure) {
+        throw new Error(`${gettext('The server could not draw this diagram.')} ${hostFailure?.response?.data?.errormsg || hostFailure?.message || ''}`.trim());
+      }
       const localEntries = discoverFileEntries(sourceFiles, activeEntry, null);
       const chosen = chooseEntryAndView(localEntries, activeEntry, targetView);
       const chosenText = sourceFiles ? sourceFiles[chosen.entry] || ddnText : ddnText;

@@ -62,7 +62,7 @@ def qualify(output, browser_binary=None, driver_binary=None):
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     paths = ['web/pgadmin/cdeadmin/workspace/mysql_alerts.py', 'web/pgadmin/cdeadmin/workspace/mysql_alert_delivery.py',
         'web/pgadmin/cdeadmin/workspace/mysql_monitoring_host.py', 'web/pgadmin/cdeadmin/workspace/monitoring.py',
-        'web/pgadmin/cdeadmin/providers/mysql_family/mysql_monitoring.py', 'web/pgadmin/static/js/Dialogs/MySQLAlerts.jsx',
+        'web/pgadmin/cdeadmin/providers/mysql_family/mysql_monitoring.py', 'web/pgadmin/static/js/Dialogs/AlertRules.jsx',
         'web/pgadmin/static/js/Dialogs/MySQLMonitoring.jsx',
         'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js',
         'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs',

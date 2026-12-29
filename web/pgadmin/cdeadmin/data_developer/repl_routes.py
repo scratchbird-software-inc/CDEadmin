@@ -47,10 +47,11 @@ def observe_side(app, owner, side, store, lag_seconds=None, scheduled=False):
         if not 0 < value <= 86400 * 7:
             from .host import MaskedCopyRefused
             raise MaskedCopyRefused('The lag limit is a number of seconds above 0 and up to a week.')
+    found = _discover(app, owner, side, 'replication')            # the server's own permission check (read access to a server that is yours to use) comes before anything is kept
+    if lag_seconds is not None:
         store.set_lag_seconds(owner, key, value)
     limit = store.lag_seconds(owner, key, rh.DEFAULT_LAG_SECONDS)
     own = store.lag_seconds(owner, schedule_key(side.get('sid')), None)                                  # the schedule's own limit, when it has one
-    found = _discover(app, owner, side, 'replication')
     summary = rh.summarise(found)
     events = rh.events_between(store.last(owner, key), summary, own if scheduled and own else limit)
     store.record(owner, key, str(side.get('label') or key)[:200], summary, events)

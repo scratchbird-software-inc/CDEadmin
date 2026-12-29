@@ -53,7 +53,8 @@ export class BIJobsClient {
   create(job) { return call(() => this.api.post(ROOT, job)); }
   get(jobId) { return call(() => this.api.get(`${ROOT}/${seg(jobId)}`)); }
   update(jobId, patch) { return call(() => this.api.put(`${ROOT}/${seg(jobId)}`, patch)); }
-  remove(jobId) { return call(() => this.api.delete(`${ROOT}/${seg(jobId)}`)); }
+  // Permanent delete: the job is in the trash and its exact name is given (the same rule as deletePermanently).
+  remove(jobId, confirm) { return call(() => this.api.delete(`${ROOT}/${seg(jobId)}`, {params: {confirm}})); }
 
   setConnections(jobId, connections, expectedVersion = null) {
     return call(() => this.api.put(`${ROOT}/${seg(jobId)}/connections`,

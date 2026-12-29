@@ -247,7 +247,6 @@ export function BIJobsSurface({client: supplied}) {
     togglePin: () => job && run(async () => { await client.setFlag(job.job_id, 'pinned', !listed?.pinned); await loadJobs(); }, {close: false}),
     toggleBookmark: () => job && run(async () => { await client.setFlag(job.job_id, 'bookmarked', !listed?.bookmarked); await loadJobs(); }, {close: false}),
     duplicateJob: () => job && run(async () => { const copy = await client.duplicateJob(job.job_id); await loadJobs(); setSelectedId(copy.job_id); }, {close: false}),
-    trashJob: () => job && setDialog({type: 'delete_job'}),
     restoreJob: () => job && run(async () => { await client.restoreJob(job.job_id); await loadJobs(); }, {close: false}),
     deletePermanently: () => job && setDialog({type: 'delete_permanently'}),
     emptyTrash: () => setDialog({type: 'empty_trash'}),
@@ -439,7 +438,7 @@ export function BIJobsSurface({client: supplied}) {
                   <thead><tr>{[gettext('Name'), gettext('Mode'), gettext('Connection'), gettext('Object'), gettext('State')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
                   <tbody>{job.datasources.map((d) => (
                     <tr key={d.name} onClick={() => { setSelectedDs(d.name); showRows(d.name); }} aria-selected={selectedDs === d.name}
-                      style={{cursor: 'pointer', background: selectedDs === d.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                      style={{cursor: 'pointer', background: selectedDs === d.name ? 'var(--sr-surface-selected)' : 'transparent'}}>
                       <td style={cell}><b>{d.name}</b></td><td style={cell}>{d.mode}</td>
                       <td style={cell}>{job.connections.find((c) => c.connection_ref === d.connection_ref)?.label || (d.mode === 'local' || d.mode === 'joined' ? '—' : d.connection_ref)}</td>
                       <td style={cell}>{d.object ? d.object.name : (d.derived ? `${gettext('join of')} ${d.derived.inputs.join(' + ')}` : gettext('local table'))}</td>
@@ -459,7 +458,7 @@ export function BIJobsSurface({client: supplied}) {
                   <thead><tr>{[gettext('Name'), gettext('Display as'), gettext('Datasource')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
                   <tbody>{job.displays.map((d) => (
                     <tr key={d.name} onClick={() => setSelectedDisplay(d.name)} aria-selected={selectedDisplay === d.name}
-                      style={{cursor: 'pointer', background: selectedDisplay === d.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                      style={{cursor: 'pointer', background: selectedDisplay === d.name ? 'var(--sr-surface-selected)' : 'transparent'}}>
                       <td style={cell}><b>{d.name}</b></td><td style={cell}>{d.chart_type}</td><td style={cell}>{(d.datasources || []).join(', ')}</td>
                     </tr>
                   ))}</tbody>
@@ -477,7 +476,7 @@ export function BIJobsSurface({client: supplied}) {
                   <thead><tr>{[gettext('Name'), gettext('Displays'), gettext('Filters')].map((h) => <th key={h} style={cell}>{h}</th>)}</tr></thead>
                   <tbody>{job.dashboards.map((b) => (
                     <tr key={b.name} onClick={() => { setSelectedDashboard(b.name); setTypedFilters({}); setInter(NO_INTERACTION); }} aria-selected={selectedDashboard === b.name}
-                      style={{cursor: 'pointer', background: selectedDashboard === b.name ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                      style={{cursor: 'pointer', background: selectedDashboard === b.name ? 'var(--sr-surface-selected)' : 'transparent'}}>
                       <td style={cell}><b>{b.name}</b></td><td style={cell}>{b.displays.join(', ')}</td><td style={cell}>{b.filters.map((f) => f.label).join(', ')}</td>
                     </tr>
                   ))}</tbody>

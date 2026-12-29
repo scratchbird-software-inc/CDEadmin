@@ -4,7 +4,7 @@ import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField} fro
 import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
-import Alerts from './MySQLAlerts';
+import Alerts from './AlertRules';
 import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
 import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';

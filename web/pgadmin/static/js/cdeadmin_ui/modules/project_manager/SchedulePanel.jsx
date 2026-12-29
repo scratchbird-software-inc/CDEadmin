@@ -48,6 +48,7 @@ export default function SchedulePanel({client}) {
       <h3 style={{margin: 0}}>{gettext('Schedules')}</h3>
       {problem ? <div role="alert">{problem}</div> : null}
       {ranNote ? <div role="status">{ranNote}</div> : null}
+      {data.running === false ? <div role="status" data-testid="scheduler-off">{gettext('The scheduler is not running on this server, so these schedules do not run by themselves. Use Run now, or ask the administrator to switch the scheduler on (CDEADMIN_WORK_SCHEDULER).')}</div> : null}
       <table style={{borderCollapse: 'collapse', width: '100%'}} aria-label={gettext('Schedules')}>
         <thead><tr><th>{gettext('Chore')}</th><th>{gettext('Every')}</th><th>{gettext('Next')}</th><th>{gettext('Last run')}</th><th /></tr></thead>
         <tbody>

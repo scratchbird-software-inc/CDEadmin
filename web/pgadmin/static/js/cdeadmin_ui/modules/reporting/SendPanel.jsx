@@ -13,6 +13,7 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {CommandBinder} from './reportCommands';
 import {Button} from '../../primitives/Button';
 import {Box, Stack} from '../../primitives/Layout';
@@ -21,7 +22,7 @@ import {Checkbox, Select} from '../../primitives/Choice';
 import {reportError} from './reportClient';
 import {SEND_OUTCOME_WORDS, splitAddresses} from './reportModel';
 
-const FORMAT_WORDS = {pdf: 'PDF', docx: 'Word (DOCX)', odt: 'OpenDocument (ODT)', md: 'Markdown', html: 'HTML (the mail body)', xlsx: 'Spreadsheet (XLSX)', csv: 'Tables (CSV in a zip)'};
+const formatWords = () => ({pdf: 'PDF', docx: gettext('Word (DOCX)'), odt: gettext('OpenDocument (ODT)'), md: gettext('Markdown'), html: gettext('HTML (the mail body)'), xlsx: gettext('Spreadsheet (XLSX)'), csv: gettext('Tables (CSV in a zip)')});
 const newKey = () => `send-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 export default function SendPanel({client, report}) {
@@ -69,62 +70,63 @@ export default function SendPanel({client, report}) {
   const confirm = (id, delivered) => guard(async () => { await client.confirmSend(id, delivered); await refresh(); });
   const toggleFormat = (f) => { setFormats((now) => (now.includes(f) ? now.filter((x) => x !== f) : [...now, f])); setReview(null); };
 
-  if (!options) return <Box component="section" aria-label="Send"><strong>Send</strong>{error ? <div role="alert">{error}</div> : null}</Box>;
-  const channelOptions = [{value: 'email', label: 'E-mail'}, {value: 'folder', label: 'Save to a folder'}];
+  if (!options) return <Box component="section" aria-label={gettext('Send')}><strong>{gettext('Send')}</strong>{error ? <div role="alert">{error}</div> : null}</Box>;
+  const channelOptions = [{value: 'email', label: gettext('E-mail')}, {value: 'folder', label: gettext('Save to a folder')}];
+  const FORMAT_WORDS = formatWords();
   const channelState = options[channel];
   return (
-    <Box component="section" aria-label="Send" sx={{borderTop: '1px solid #9ca3af', paddingTop: 1}}>
+    <Box component="section" aria-label={gettext('Send')} sx={{borderTop: '1px solid #9ca3af', paddingTop: 1}}>
       <CommandBinder commands={{'report.sendPreview': busy ? null : doReview, 'report.send': review && !busy ? doSend : null,
         'report.send.folder': () => { setChannel('folder'); setReview(null); },
         'report.send.recipients': () => { setChannel('email'); setReview(null); },
         'report.send.sensitive': () => { setIncludeSensitive((v) => !v); setReview(null); }}} />
       <Stack sx={{gap: 1}}>
-        <strong>Send</strong>
-        <div>A report is sent only when you choose to. {report.status === 'APPROVED' || report.status === 'DRAFT' ? '' : 'Mark it as a draft first (or approve it) to send it.'}</div>
-        <Select label="How" value={channel} options={channelOptions} onChange={(v) => { setChannel(v); setReview(null); }} />
+        <strong>{gettext('Send')}</strong>
+        <div>{gettext('A report is sent only when you choose to.')} {report.status === 'APPROVED' || report.status === 'DRAFT' ? '' : gettext('Mark it as a draft first (or approve it) to send it.')}</div>
+        <Select label={gettext('How')} value={channel} options={channelOptions} onChange={(v) => { setChannel(v); setReview(null); }} />
         {channelState && !channelState.enabled ? <div role="status">{channelState.reason}</div> : null}
         <fieldset style={{border: 0, padding: 0}}>
-          <legend>Formats</legend>
+          <legend>{gettext('Formats')}</legend>
           {Object.keys(FORMAT_WORDS).map((f) => <Checkbox key={f} label={FORMAT_WORDS[f]} checked={formats.includes(f)} onChange={() => toggleFormat(f)} />)}
         </fieldset>
         {channel === 'email' ? (
           <Stack sx={{gap: 1}}>
-            <TextField label="To" value={to} onChange={change(setTo)} helperText="Separate addresses with commas or spaces. Only approved addresses and domains are accepted." />
-            <TextField label="Cc" value={cc} onChange={change(setCc)} />
-            <TextField label="Bcc" value={bcc} onChange={change(setBcc)} />
-            <TextField label="Recipient groups" value={groups} onChange={change(setGroups)} helperText={options.groups.length ? `Saved groups: ${options.groups.map((g) => g.name).join(', ')}` : 'No groups are saved.'} />
-            <TextField label="Subject" value={subject} onChange={change(setSubject)} />
-            <TextField label="Message" value={message} onChange={change(setMessageText)} multiline />
-          </Stack>) : <TextField label="Folder (inside the report folder)" value={folder} onChange={change(setFolder)} />}
-        <Checkbox label="Include the sensitive parts" checked={includeSensitive} onChange={(event) => { setIncludeSensitive(event.target.checked); setReview(null); }} />
-        {includeSensitive ? <Checkbox label="I confirm the sensitive parts are included" checked={confirmSensitive} onChange={(event) => { setConfirmSensitive(event.target.checked); setReview(null); }} /> : null}
+            <TextField label={gettext('To')} value={to} onChange={change(setTo)} helperText={gettext('Separate addresses with commas or spaces. Only approved addresses and domains are accepted.')} />
+            <TextField label={gettext('Cc')} value={cc} onChange={change(setCc)} />
+            <TextField label={gettext('Bcc')} value={bcc} onChange={change(setBcc)} />
+            <TextField label={gettext('Recipient groups')} value={groups} onChange={change(setGroups)} helperText={options.groups.length ? `${gettext('Saved groups:')} ${options.groups.map((g) => g.name).join(', ')}` : gettext('No groups are saved.')} />
+            <TextField label={gettext('Subject')} value={subject} onChange={change(setSubject)} />
+            <TextField label={gettext('Message')} value={message} onChange={change(setMessageText)} multiline />
+          </Stack>) : <TextField label={gettext('Folder (inside the report folder)')} value={folder} onChange={change(setFolder)} />}
+        <Checkbox label={gettext('Include the sensitive parts')} checked={includeSensitive} onChange={(event) => { setIncludeSensitive(event.target.checked); setReview(null); }} />
+        {includeSensitive ? <Checkbox label={gettext('I confirm the sensitive parts are included')} checked={confirmSensitive} onChange={(event) => { setConfirmSensitive(event.target.checked); setReview(null); }} /> : null}
         <Box sx={{display: 'flex', gap: 1}}>
-          <Button disabled={busy || formats.length === 0} onClick={doReview}>Review what would be sent</Button>
+          <Button disabled={busy || formats.length === 0} onClick={doReview}>{gettext('Review what would be sent')}</Button>
         </Box>
         {error ? <div role="alert">{error}</div> : null}
         {review ? (
-          <Box role="group" aria-label="Send review" sx={{border: '1px solid #6b7280', padding: 1}}>
+          <Box role="group" aria-label={gettext('Send review')} sx={{border: '1px solid #6b7280', padding: 1}}>
             <Stack sx={{gap: 0.5}}>
-              <strong>{review.ok ? 'Ready to send' : 'Not ready to send'}</strong>
+              <strong>{review.ok ? gettext('Ready to send') : gettext('Not ready to send')}</strong>
               {review.problems.map((p) => <div key={p} role="alert">{p}</div>)}
-              <div>Subject: {review.subject}</div>
-              <ul aria-label="Files">{review.files.map((f) => <li key={f.filename}>{f.filename}, {f.bytes} bytes</li>)}</ul>
+              <div>{gettext('Subject:')} {review.subject}</div>
+              <ul aria-label={gettext('Files')}>{review.files.map((f) => <li key={f.filename}>{f.filename}, {f.bytes} {gettext('bytes')}</li>)}</ul>
               {['to', 'cc', 'bcc'].map((field) => review.recipients[field].length ? (
-                <div key={field}>{field.toUpperCase()}: {review.recipients[field].map((r) => (r.ok ? r.address : `${r.address} (blocked: ${r.reason})`)).join('; ')}</div>) : null)}
-              {review.sensitive.length ? <div>Sensitive parts: {review.sensitive.length} {includeSensitive ? 'included' : 'left out'}.</div> : null}
-              {review.gaps ? <div>{review.gaps} part(s) say the data is not available.</div> : null}
-              <Button intent="primary" disabled={busy || !review.ok} onClick={doSend}>Send now</Button>
+                <div key={field}>{field.toUpperCase()}: {review.recipients[field].map((r) => (r.ok ? r.address : `${r.address} (${gettext('blocked:')} ${r.reason})`)).join('; ')}</div>) : null)}
+              {review.sensitive.length ? <div>{gettext('Sensitive parts:')} {review.sensitive.length} {includeSensitive ? gettext('included') : gettext('left out')}.</div> : null}
+              {review.gaps ? <div>{review.gaps} {gettext('part(s) say the data is not available.')}</div> : null}
+              <Button intent="primary" disabled={busy || !review.ok} onClick={doSend}>{gettext('Send now')}</Button>
             </Stack>
           </Box>) : null}
-        <strong>Send log</strong>
-        {log.length === 0 ? <div>Nothing has been sent from this report.</div> : (
-          <ul aria-label="Send log">
+        <strong>{gettext('Send log')}</strong>
+        {log.length === 0 ? <div>{gettext('Nothing has been sent from this report.')}</div> : (
+          <ul aria-label={gettext('Send log')}>
             {log.map((entry) => (
               <li key={entry.id}>
-                {entry.sent_at}: {entry.channel}, version {entry.report_version}: {SEND_OUTCOME_WORDS[entry.outcome] || entry.outcome}
+                {entry.sent_at}: {entry.channel}, {gettext('version')} {entry.report_version}: {SEND_OUTCOME_WORDS[entry.outcome] || entry.outcome}
                 {entry.outcome === 'outcome_unknown' ? (
-                  <span>{' '}<Button aria-label="Confirm it was delivered" onClick={() => confirm(entry.id, true)}>It was delivered</Button>
-                    <Button aria-label="Confirm it was not delivered" onClick={() => confirm(entry.id, false)}>It was not delivered</Button></span>) : null}
+                  <span>{' '}<Button aria-label={gettext('Confirm it was delivered')} onClick={() => confirm(entry.id, true)}>{gettext('It was delivered')}</Button>
+                    <Button aria-label={gettext('Confirm it was not delivered')} onClick={() => confirm(entry.id, false)}>{gettext('It was not delivered')}</Button></span>) : null}
               </li>))}
           </ul>)}
       </Stack>

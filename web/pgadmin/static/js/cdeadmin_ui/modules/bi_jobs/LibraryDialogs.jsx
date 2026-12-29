@@ -107,7 +107,7 @@ export function TagsDialog({open, job, tags, canEdit, onAdd, onRemove, onRename,
         <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
           {mine.length === 0 && <span style={hint}>{gettext('No tags yet.')}</span>}
           {mine.map((t) => (
-            <Box key={t} sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.8125rem', background: 'var(--sr-selection, #dbeafe)'}}>
+            <Box key={t} sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.8125rem', background: 'var(--sr-surface-selected)'}}>
               <span>{t}</span>
               <button type="button" aria-label={`${gettext('Remove tag')} ${t}`} disabled={!canEdit || busy} onClick={() => onRemove(t)}
                 style={{border: 'none', background: 'transparent', cursor: canEdit ? 'pointer' : 'default'}}>×</button>

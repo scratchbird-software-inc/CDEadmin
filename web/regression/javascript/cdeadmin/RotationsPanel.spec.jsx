@@ -17,6 +17,7 @@ const Esc = withTheme(EscalationPanel);
 const rot = {id: 'r1', name: 'Primary', tier: 1, people: ['Ann', 'Bob'], shift_hours: 168, enabled: true};
 const client = (over = {}) => ({
   rotations: jest.fn().mockResolvedValue({items: [rot], tiers: [{tier: 1, person: 'Ann', source: 'rotation', until: '2027-01-04T09:00:00Z'}, {tier: 2, person: 'Cy', source: 'override', until: null}]}),
+  grants: jest.fn().mockResolvedValue([]), teams: jest.fn().mockResolvedValue({items: []}),
   escalationPolicies: jest.fn().mockResolvedValue([{id: 'p1', name: 'Standard', default: true, steps: [{tier: 1, after_minutes: 0}, {tier: 2, after_minutes: 30}]}]),
   rotationTimeline: jest.fn().mockResolvedValue({items: [{starts_at: 'A', ends_at: 'B', person: 'Ann', source: 'rotation'}, {starts_at: 'B', ends_at: 'C', person: 'Dee', source: 'override'}],
     overrides: [{id: 'o1', person: 'Dee', starts_at: 'B', ends_at: 'C', kind: 'override', reason: 'ill'}, {id: 'o2', person: 'Bob', starts_at: 'D', ends_at: 'E', kind: 'swap', reason: ''}]}),

@@ -1,7 +1,11 @@
 import {SQLDialect, MySQL, MariaSQL, PostgreSQL, SQLite, StandardSQL} from '@codemirror/lang-sql';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Alert, Box, Button, Checkbox, FormControlLabel, TextField} from '@mui/material';
+import {Banner} from '../feedback/Indicators';
+import {Box} from '../primitives/Layout';
+import {Button} from '../primitives/Button';
+import {Checkbox} from '../primitives/Choice';
+import {TextField} from '../primitives/Field';
 import FormReference from '../navigation/FormReference';
 import CodeEditor from './CodeEditor';
 import {formatFirebird} from './firebirdFormatting';
@@ -24,6 +28,7 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
   const [completion, setCompletion] = useState(null);
   const [prepared, setPrepared] = useState(null);
   const plainEditor = useRef(null);
+  const loadInput = useRef(null);
   const syntaxEditor = useRef(null);
   const firebird = language?.language_profile === 'firebird-sql';
   const sqlConfig = useMemo(() => firebirdSQLConfig(language?.editor?.keywords || '', clientSqlDialect, completion?.resources || resources, language?.editor?.reserved_words),
@@ -272,7 +277,7 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
       onClose={() => setPendingSource(null)}
       actions={<>
         <Button onClick={() => setPendingSource(null)}>Keep current text</Button>
-        <Button variant="contained" disabled={disabled || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)}
+        <Button intent="primary" disabled={disabled || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)}
           onClick={() => {browseSource.current = pendingSource; onChange(pendingSource); setPendingSource(null);}}>Replace</Button>
       </>}>
       <Box component="p" sx={{mt: 0}}>The editor already holds text. Replace it with this statement?</Box>
@@ -281,9 +286,9 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
     <Box component="details" sx={{flexShrink: 0, maxHeight: '45%', overflow: 'auto'}}><summary>Source tools</summary>
       {!firebird && ['mysql-sql', 'mariadb-sql', 'postgresql-sql', 'duckdb-sql', 'sqlite-sql'].includes(nativeProfile) &&
         <Button disabled={disabled || checking || running || Boolean(plan?.occurrence_id)} onClick={format}>Format native source</Button>}
-      <Button component="label" disabled={disabled || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)}>
-        Load source file<input hidden type="file" accept={jsonLanguage ? '.json,.txt,application/json,text/plain' : '.sql,.txt,text/plain,application/sql'}
-          aria-label="Load source file" disabled={disabled || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)} onChange={loadFile} />
+      <Button onClick={() => loadInput.current?.click()} disabled={disabled || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)}>
+        Load source file<input ref={loadInput} hidden type="file" accept={jsonLanguage ? '.json,.txt,application/json,text/plain' : '.sql,.txt,text/plain,application/sql'}
+          aria-label="Load source file" disabled={disabled || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)} onChange={loadFile} onClick={event => event.stopPropagation()} />
       </Button>
       <Button disabled={!source} onClick={() => {
         try {saveSourceFile(source, (nativeProfile.replace(/[^a-z0-9_-]/gi, '_') || 'query') + (jsonLanguage ? '.json' : '.sql')); setError('');}
@@ -297,10 +302,10 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
           onClick={() => prepareExecution(mode)}>{({'selection': 'Prepare selection', 'current': 'Prepare current statement', 'from-cursor': 'Prepare from cursor'})[mode]}</Button>)}
       </Box>}
       {(firebird || ['postgresql-sql', 'duckdb-sql'].includes(nativeProfile)) && prepared?.original === source && <Box sx={{my: 1}}>
-        <Alert severity="info">Review the prepared {prepared.scriptMode ? 'script, including inherited client settings and any transaction commands' : 'native statement'}.
+        <Banner status="info">Review the prepared {prepared.scriptMode ? 'script, including inherited client settings and any transaction commands' : 'native statement'}.
           {prepared.scriptMode ? ' Scripts require empty parameter bindings.' : ' Existing ordered parameters apply.'}
-        No SQL has been executed by preparing this source.</Alert>
-        <TextField multiline fullWidth minRows={3} maxRows={10} label="Prepared execution source"
+        No SQL has been executed by preparing this source.</Banner>
+        <TextField multiline fullWidth minRows={3} label="Prepared execution source"
           value={prepared.source} InputProps={{readOnly: true}} />
         <Button disabled={disabled || checking || running || !onExecute} onClick={() => {
           const value = prepared; setPrepared(null);
@@ -311,12 +316,12 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
       <Button disabled={disabled || checking || running || Boolean(plan?.occurrence_id)} onClick={() => inspect(false)}>Check source</Button>
       {firebird && <Button disabled={disabled || checking || running} onClick={() => inspect(false, source, true)}>Check Firebird script</Button>}
       {['mysql-sql', 'mariadb-sql', 'postgresql-sql', 'duckdb-sql', 'sqlite-sql', 'firebird-sql'].includes(nativeProfile) &&
-        <FormControlLabel control={<Checkbox checked={automaticChecking} onChange={event => setAutomaticChecking(event.target.checked)} />}
+        <Checkbox checked={automaticChecking} onChange={checked => setAutomaticChecking(checked)}
           label={probing ? 'Checking native grammar…' : 'Check while typing'} />}
       {language?.tooling?.script_framing && <FormReference formKey="script">
-        {!scriptParameters && <Alert severity="info">Clear query bindings to prepare or run a retained script.</Alert>}
+        {!scriptParameters && <Banner status="info">Clear query bindings to prepare or run a retained script.</Banner>}
         {plan?.plan_id && nativeProfile==='mysql-sql' && preparedAttributeSource!==mysqlAttributeSource &&
-          <Alert severity="info">Query attributes changed. Preview the script again before running it.</Alert>}
+          <Banner status="info">Query attributes changed. Preview the script again before running it.</Banner>}
         <Button disabled={disabled || checking || running || Boolean(plan?.occurrence_id)} onClick={() => inspect(true)}>Preview script</Button>
         <Button disabled={!plan?.plan_id || !['ready','waiting'].includes(plan.state) || preparedSource!==source || running || disabled || !scriptParameters ||
         nativeProfile==='mysql-sql' && preparedAttributeSource!==mysqlAttributeSource}
@@ -324,13 +329,13 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
         <Button disabled={!plan?.plan_id || ['stopped','complete'].includes(plan.state)} onClick={stop}>Stop after current statement</Button>
         {plan && <Box component="pre" aria-label="Script progress" sx={{whiteSpace:'pre-wrap'}}>{JSON.stringify({plan_id:plan.plan_id,state:plan.state,next_statement:plan.next_statement,statements:plan.statements?.map(s=>({ordinal:s.ordinal,source:s.source})),history:plan.history,stop_reason:plan.stop_reason},null,2)}</Box>}
       </FormReference>}
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && <Banner status="error">{error}</Banner>}
       {['postgresql-sql','duckdb-sql','sqlite-sql'].includes(nativeProfile) && <SessionCatalog post={post} ensureSession={ensureSession} databaseTargetId={databaseTargetId}
         engine={nativeProfile.split('-')[0]}
         disabled={disabled || checking || running || Boolean(plan?.occurrence_id) || Boolean(plan?.unresolved)} />}
       {validation && <Box role="status">
-        <Alert severity={validation.diagnostics?.length ? 'warning' : 'info'}>{validation.scope || validation.authority} SQL grammar: {validation.grammar_valid===true ? 'accepted by the reported parser' : validation.grammar_valid===false ? 'rejected' : 'not checked'}.</Alert>
-        {(validation.diagnostics || []).map((d,i)=><Alert key={i} severity={d.severity === 'warning' ? 'warning' : 'error'}>{d.line}:{d.column} — {d.message}</Alert>)}
+        <Banner status={validation.diagnostics?.length ? 'warning' : 'info'}>{validation.scope || validation.authority} SQL grammar: {validation.grammar_valid===true ? 'accepted by the reported parser' : validation.grammar_valid===false ? 'rejected' : 'not checked'}.</Banner>
+        {(validation.diagnostics || []).map((d,i)=><Banner key={i} status={d.severity === 'warning' ? 'warning' : 'error'}>{d.line}:{d.column} — {d.message}</Banner>)}
       </Box>}
     </Box>
     {syntax ? <>
@@ -342,11 +347,11 @@ export default function LanguageSourceEditor({language, source, onChange, post, 
       {['firebird-sql', 'mysql-sql', 'mariadb-sql', 'duckdb-sql', 'sqlite-sql'].includes(nativeProfile) &&
         <Button disabled={disabled || checking || running} onClick={loadCompletion}>Refresh metadata completion</Button>}
 
-      {completion?.resources && <Alert severity={completion.truncated ? 'warning' : 'info'}>{completion.coverage}.
+      {completion?.resources && <Banner status={completion.truncated ? 'warning' : 'info'}>{completion.coverage}.
         {completion.resources.length} of {completion.visible_resource_count} visible resources loaded.
-        {completion.truncated ? ' Completion is truncated.' : ''}</Alert>}
-      {completion && !completion.resources && completion.truncated && <Alert severity="warning">Native completion is truncated; narrow the source prefix.</Alert>}
-    </> : <TextField multiline fullWidth minRows={7} maxRows={14} value={source} inputRef={plainEditor}
+        {completion.truncated ? ' Completion is truncated.' : ''}</Banner>}
+      {completion && !completion.resources && completion.truncated && <Banner status="warning">Native completion is truncated; narrow the source prefix.</Banner>}
+    </> : <TextField multiline minRows={7} value={source} ref={plainEditor}
       disabled={disabled || running || Boolean(plan?.occurrence_id)}
       onChange={event => onChange(event.target.value)} inputProps={{'aria-label':'Query source'}}
       label="Query source"

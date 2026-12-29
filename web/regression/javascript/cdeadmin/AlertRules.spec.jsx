@@ -1,5 +1,5 @@
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import Alerts from 'sources/Dialogs/MySQLAlerts';
+import Alerts from 'sources/Dialogs/AlertRules';
 import MySQLMonitoring from 'sources/Dialogs/MySQLMonitoring';
 import getApiInstance from 'sources/api_instance';
 import {withTheme} from '../fake_theme';

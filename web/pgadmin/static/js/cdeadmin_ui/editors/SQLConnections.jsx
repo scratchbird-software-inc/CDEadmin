@@ -1,7 +1,10 @@
 import {postIntent as postQueryDatasourceIntent} from '../modules/bi_jobs/queryIntent';
 import {createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import PropTypes from 'prop-types';
-import {Box, MenuItem, TextField, Tabs, Tab} from '@mui/material';
+import {Box} from '../primitives/Layout';
+import {Select} from '../primitives/Choice';
+import {TextField} from '../primitives/Field';
+import {Tab} from '../navigation/TabsAndBreadcrumbs';
 import CodeEditor from './CodeEditor';
 import {Button} from '../primitives/Button';
 import {QueryToolFrame, QueryToolToolbar, QueryToolAction} from './QueryToolControls';
@@ -164,15 +167,14 @@ export function useSQLSourceRequest(id, databaseTargetId) {
  */
 export function SQLConnectionSelect() {
   const state = useSQLConnections();
-  return <TextField select size="small" label="Connection" value={state.selected} disabled={!state.entries.length}
-    InputProps={{sx: {minWidth: '16rem', maxWidth: '40rem'}}} onChange={event => {
-      const entry = entries.find(item => item.id === event.target.value);
+  return <Select label="Connection" value={state.selected} disabled={!state.entries.length}
+    sx={{minWidth: '16rem', maxWidth: '40rem'}} onChange={value => {
+      const entry = entries.find(item => item.id === value);
       if (entry?.open && !entry.content) entry.open();
-      else {selected = event.target.value; notifyAll();}
-    }}>
-    <MenuItem value="" disabled>Select a connected database</MenuItem>
-    {state.entries.map(item => <MenuItem key={item.id} value={item.id}>{item.engine ? `${item.engine} — ${item.label}` : item.label}</MenuItem>)}
-  </TextField>;
+      else {selected = value; notifyAll();}
+    }}
+    options={[{value: '', label: 'Select a connected database', disabled: true},
+      ...state.entries.map(item => ({value: item.id, label: item.engine ? `${item.engine} — ${item.label}` : item.label}))]} />;
 }
 
 /**
@@ -198,9 +200,8 @@ function DisconnectedQueryTool({hasConnections, sqlText, onSqlTextChange, onSave
       <QueryToolAction action="cancel" title="Cancel request" disabled />
       <QueryToolAction action="commit" title="Commit" disabled />
       <QueryToolAction action="rollback" title="Rollback" disabled />
-      <TextField size="small" label="Dialect" value="No connection selected" disabled sx={{ml: 1}}
-        InputProps={{sx: {width: 200}}} />
-      <TextField size="small" label="Max rows" value={500} type="number" disabled InputProps={{sx: {width: 80}}} />
+      <TextField size="small" label="Dialect" value="No connection selected" disabled style={{marginLeft: 8, width: 200}} />
+      <TextField size="small" label="Max rows" value={500} type="number" disabled style={{width: 80}} />
       <SQLConnectionSelect />
       <Button size="sm" variant="secondary" onClick={onSaveAsBiQuestion}>Save as BI Question…</Button>
     </QueryToolToolbar>
@@ -212,10 +213,10 @@ function DisconnectedQueryTool({hasConnections, sqlText, onSqlTextChange, onSave
       <CodeEditor label="SQL source" language="sql" value={sqlText} onChange={onSqlTextChange} />
     </Box>
     <Box sx={{flex: 1, minHeight: 120, overflow: 'auto'}}>
-      <Tabs value={panel} onChange={(_, value) => setPanel(value)} aria-label="SQL result panels">
-        <Tab value="data" label="Data Output" />
-        <Tab value="messages" label="Messages" />
-      </Tabs>
+      <Box role="tablist" aria-label="SQL result panels" sx={{display: 'flex'}}>
+        <Tab label="Data Output" active={panel === 'data'} onActivate={() => setPanel('data')} />
+        <Tab label="Messages" active={panel === 'messages'} onActivate={() => setPanel('messages')} />
+      </Box>
       <Box role="status" aria-label="Statement metrics" sx={{px: 1, py: 0.5}}>
         Buffered rows: 0 · Preparation: — · Execution: — · Plan used: —
       </Box>

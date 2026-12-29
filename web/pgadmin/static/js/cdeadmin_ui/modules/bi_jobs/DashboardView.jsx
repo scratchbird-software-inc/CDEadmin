@@ -30,7 +30,7 @@ import {applyMarkClick, crossFilterChips, filterChoices, filtersFor, removeCross
 export const ROW_PX = 28;
 /** Presentation sizes for a wall screen: the grid rows and the text grow by the factor (AN-DASH-09). */
 export const TV_PRESETS = [{value: '1', label: gettext('Normal size')}, {value: '1.5', label: gettext('TV 1080p')}, {value: '2', label: gettext('TV 4K')}];
-const chipStyle = {display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.75rem', background: 'var(--sr-selection, #dbeafe)'};
+const chipStyle = {display: 'inline-flex', alignItems: 'center', gap: 0.5, padding: '2px 8px', borderRadius: 12, fontSize: '0.75rem', background: 'var(--sr-surface-selected)'};
 
 function FilterControl({filter, value, options, onChange}) {
   const label = filter.pinned ? `${filter.label} (${gettext('pinned')})` : filter.label;

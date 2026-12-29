@@ -752,7 +752,7 @@ def init_app(app) -> None:
     @api.route(base + '/schedules', methods=['GET'])
     @pga_login_required
     def list_schedules():
-        return guarded(lambda: {'items': _schedules(app).list(user_id()), 'jobs': list(__import__('pgadmin.cdeadmin.work_store.scheduler', fromlist=['JOBS']).JOBS)})
+        return guarded(lambda: {'running': bool(app.config.get('CDEADMIN_WORK_SCHEDULER')), 'items': _schedules(app).list(user_id()), 'jobs': list(__import__('pgadmin.cdeadmin.work_store.scheduler', fromlist=['JOBS']).JOBS)})
 
     @api.route(base + '/schedules', methods=['POST'])
     @pga_login_required

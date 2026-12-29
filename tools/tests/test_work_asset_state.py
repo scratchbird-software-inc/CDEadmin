@@ -157,3 +157,14 @@ def test_the_routes_link_show_check_and_start(tmp_path, monkeypatch):
     assert c.get('/cdeadmin/work/assets/%s/state' % asset).get_json()['data']['last_check']['at'] == '2026-12-28T10:00:00Z'
     assert c.post('/cdeadmin/work/assets/%s/check' % asset).get_json()['data']['state'] == 'connected'
     assert c.delete('/cdeadmin/work/assets/%s/connection' % asset).status_code == 200 and c.get('/cdeadmin/work/asset-state').get_json()['data']['items'] == []
+
+
+def test_linking_an_asset_never_replaces_another_persons_link(world):
+    """Audit 2026-12-28 (pm-asset-link-overwrites-other-owner): a second person linking a shared asset used to delete the first person's link and its check."""
+    asset = world.assets[0]
+    world.states.link(7, asset, 'c-pg')
+    world.tools.rows['c-pg2'] = dict(world.tools.rows['c-pg'], connectionId='c-pg2')
+    with pytest.raises(WorkStoreError):
+        world.states.link(8, asset, 'c-pg2')
+    assert world.states.state(7, asset)['connection_id'] == 'c-pg'                  # the first person's link is untouched
+    world.states.link(7, asset, 'c-pg2')                                       # the owner of the link may replace it

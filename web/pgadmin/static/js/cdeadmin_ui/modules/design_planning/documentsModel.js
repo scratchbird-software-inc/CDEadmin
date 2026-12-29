@@ -7,6 +7,8 @@
 //
 //////////////////////////////////////////////////////////////
 
+import gettext from 'sources/gettext';
+
 // Plain functions of the Markdown documents panel (docs/DESIGN_PLANNING.md DP-DOC-04): the asset request, the formatting buttons, and the
 // path of a document. The host reads and resolves the text; nothing here parses Markdown.
 
@@ -25,15 +27,15 @@ export function documentRequest(name, text, version) {
 
 // Each button wraps the selection (or inserts a marker) and says where the caret goes.
 export const FORMATS = {
-  bold: {label: 'Bold', wrap: ['**', '**'], sample: 'bold'},
-  italic: {label: 'Italic', wrap: ['*', '*'], sample: 'italic'},
-  code: {label: 'Code', wrap: ['`', '`'], sample: 'code'},
-  heading: {label: 'Heading', prefix: '## ', sample: 'Heading'},
-  bullet: {label: 'Bullet list', prefix: '- ', sample: 'item'},
-  number: {label: 'Numbered list', prefix: '1. ', sample: 'item'},
-  quote: {label: 'Quote', prefix: '> ', sample: 'quote'},
-  link: {label: 'Web link', wrap: ['[', '](https://)'], sample: 'text'},
-  table: {label: 'Table', block: '| Name | Description |\n| --- | --- |\n|  |  |\n'},
+  bold: {label: gettext('Bold'), wrap: ['**', '**'], sample: 'bold'},
+  italic: {label: gettext('Italic'), wrap: ['*', '*'], sample: 'italic'},
+  code: {label: gettext('Code'), wrap: ['`', '`'], sample: 'code'},
+  heading: {label: gettext('Heading'), prefix: '## ', sample: 'Heading'},
+  bullet: {label: gettext('Bullet list'), prefix: '- ', sample: 'item'},
+  number: {label: gettext('Numbered list'), prefix: '1. ', sample: 'item'},
+  quote: {label: gettext('Quote'), prefix: '> ', sample: 'quote'},
+  link: {label: gettext('Web link'), wrap: ['[', '](https://)'], sample: 'text'},
+  table: {label: gettext('Table'), block: '| Name | Description |\n| --- | --- |\n|  |  |\n'},
 };
 
 export function applyFormat(text, start, end, id) {
@@ -55,4 +57,4 @@ export function insertLink(text, start, end, kind, name) {
 }
 
 export const LINK_KINDS = ['model', 'cube', 'screen', 'question', 'dashboard', 'document', 'dictionary'];
-export const PUBLISH_FORMATS = [['pdf', 'PDF'], ['docx', 'Word'], ['odt', 'ODT'], ['html', 'HTML'], ['markdown', 'Markdown']];
+export const PUBLISH_FORMATS = [['pdf', 'PDF'], ['docx', gettext('Word')], ['odt', 'ODT'], ['html', 'HTML'], ['markdown', gettext('Markdown')]];

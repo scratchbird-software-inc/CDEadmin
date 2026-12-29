@@ -18,6 +18,7 @@ import {Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {TextField, TextArea} from '../../primitives/Field';
 import {Select} from '../../primitives/Choice';
+import SharePanel from './SharePanel';
 import {workErrorMessage} from './workClient';
 import {CommandBinder} from './pmCommands';
 
@@ -134,6 +135,11 @@ export default function SupportPanel({client, onChanged, onOpenRunbook}) {
           <Button disabled={busy || !item.title.trim()} onClick={addItem}>{gettext('Add work item')}</Button>
         </Box>
       </section>
+      <Box sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
+        <SharePanel client={client} kind="handover" label={gettext('Share the handover log')} />
+        <SharePanel client={client} kind="work_item" label={gettext('Share my work items')} />
+        <SharePanel client={client} kind="rota" label={gettext('Share the on-call rota')} />
+      </Box>
     </Box>
   );
 }

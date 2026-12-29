@@ -177,9 +177,15 @@ describe('the icon bar and menus', () => {
     const byId = new Map(actions.map((a) => [a.id, a]));
     const ids = ribbonTabs.flatMap((t) => t.groups.flatMap((g) => g.controls.map((c) => (typeof c === 'string' ? c : c.actionId))));
     ids.forEach((id) => expect(byId.has(id)).toBe(true));
-    const planned = byId.get('dd.i1.compare.compare');
-    expect(planned.defaultHint).toMatch(/Planned, not available yet/);
-    expect(planned.status).not.toBe(byId.get('dd.i1.data.copy').status);
+    // the shortcuts open the work area that does the job; the per-area controls (areaBars.js) stay disabled with their reason until wired
+    const area = jest.fn();
+    const shortcuts = buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'home'}, handlers: {...handlers, area}}).actions;
+    const compareShortcut = shortcuts.find((a) => a.id === 'dd.i1.compare.compare');
+    compareShortcut.target.invoke();
+    expect(area).toHaveBeenCalledWith('compare');
+    const inArea = buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'status', status: 'compare'}, handlers}).actions.find((a) => a.id.startsWith('dd.i1.area.compare.Compare.'));
+    expect(inArea.defaultHint).toMatch(/Not wired to this bar yet/);
+    expect(inArea.status).not.toBe(byId.get('dd.i1.data.copy').status);
     byId.get('dd.i1.data.copy').target.invoke();
     byId.get('dd.i1.view.right').target.invoke();
     expect(calls).toEqual(['maskedCopy', 'toggleRightDrawer']);

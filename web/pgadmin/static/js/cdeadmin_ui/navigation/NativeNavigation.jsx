@@ -1,6 +1,9 @@
 import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
-import {Alert, Box, Button, Menu, MenuItem, Typography} from '@mui/material';
+import {Banner} from '../feedback/Indicators';
+import {Box} from '../primitives/Layout';
+import {Button} from '../primitives/Button';
+import ContextMenu from './ContextMenu';
 import FormReference, {formReference} from './FormReference';
 import MissingForm from './MissingForm';
 
@@ -32,7 +35,7 @@ export default function NativeNavigation({design, endpoint, catalog, resources, 
   const [missing, setMissing] = useState(null);
   const [menu, setMenu] = useState(null);
   const descriptors = useMemo(() => Object.fromEntries((catalog?.objects || []).map(o => [o.resource_kind, o])), [catalog]);
-  if (!design) return <Alert severity="info">No native navigation design is registered for this provider.</Alert>;
+  if (!design) return <Banner status="info">No native navigation design is registered for this provider.</Banner>;
   const context = (node, resource, owner) => ({engine_id: design.engine_id, profile_id: design.profile_id,
     endpoint_id: endpoint?.endpoint_id, resource_id: resource?.resource_id || null,
     owner_resource_id: owner?.resource_id || null, native_kind: node.kind,
@@ -56,7 +59,7 @@ export default function NativeNavigation({design, endpoint, catalog, resources, 
       const key = node.id + ':' + (actual?.resource_id || owner?.resource_id || 'template');
       const label = node.kind === 'endpoint' ? endpoint?.display_name || node.label : actual?.display_name || node.label;
       return <li key={key}>
-        <Button size="small" sx={{textTransform: 'none', textAlign: 'left'}}
+        <Button style={{textTransform: 'none', textAlign: 'left'}}
           data-navigation-template={node.id} data-form-reference={node.form_reference}
           onClick={() => open(node, actual, owner)}
           onContextMenu={event => {event.preventDefault();setMenu({node, resource: actual, owner, x: event.clientX, y: event.clientY});}}>
@@ -66,26 +69,31 @@ export default function NativeNavigation({design, endpoint, catalog, resources, 
       </li>;
     });
   };
-  const action = (callback) => {callback();setMenu(null);};
+  const action = (callback) => () => {callback();setMenu(null);};
+  const menuItems = !menu ? [] : [
+    {id: 'information-form', label: 'Information / form', iconKey: '', execute: action(() => open(menu.node, menu.resource, menu.owner))},
+    ...(menu.resource ? (descriptors[menu.resource.resource_kind]?.operations || []).filter(op => op.native_supported !== false && operationAllowed(menu.resource, op.operation_id) && op.operation_id !== 'inspect' && op.operation_id !== 'create').map(op =>
+      ({id: 'operation-' + op.operation_id, label: op.title, iconKey: '', enabled: op.execution_available === true,
+        execute: action(() => onOperation(menu.resource, op.operation_id))})) : []),
+    ...(menu.owner && menu.node.section ? [{id: 'open-owner', label: `Open owner → ${menu.node.section}`, iconKey: '',
+      execute: action(() => onOpen(menu.owner, menu.node.section, menu.node.label))}] : []),
+    ...(['schema', 'database', 'endpoint', 'folder'].includes(menu.node.kind) ? [{id: 'create-native-child', label: 'Create native child…', iconKey: '',
+      execute: action(() => setMissing({reference: formReference('scoped-creation'), title: 'Scoped creation', context: {...context(menu.node, menu.resource, menu.owner), required: 'Select an admitted native child form and bind its parent before creation.'}}))}] : []),
+    {id: 'extract-selected', label: 'Extract metadata — selected object…', iconKey: '',
+      execute: action(() => setMissing({reference: formReference('metadata-extraction'), title: 'Metadata extraction', context: {...context(menu.node, menu.resource, menu.owner), scope: 'selected-object', implementation: 'pending'}}))},
+    ...(menu.node.children.length > 0 ? [{id: 'extract-branch', label: 'Extract metadata — full branch…', iconKey: '',
+      execute: action(() => setMissing({reference: formReference('metadata-extraction'), title: 'Metadata extraction', context: {...context(menu.node, menu.resource, menu.owner), scope: 'branch', implementation: 'pending'}}))}] : []),
+  ];
   return <FormReference formKey="navigation">
-    <Typography variant="h6">Native navigation</Typography>
-    <Alert severity="info">Unbound entries open numbered form placeholders, never fabricated database objects. Conditional branches require provider observations. Refresh or load more resources to discover additional objects.</Alert>
+    <Box component="h6" sx={{fontSize: '1.25rem', fontWeight: 500, margin: 0}}>Native navigation</Box>
+    <Banner status="info">Unbound entries open numbered form placeholders, never fabricated database objects. Conditional branches require provider observations. Refresh or load more resources to discover additional objects.</Banner>
     <Button onClick={onRefresh}>Refresh native objects</Button>
     <Box sx={{display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(240px, 1fr)', gap: 2}}>
       <Box component="ul" sx={{listStyle: 'none', pl: 0, maxHeight: '65vh', overflow: 'auto'}}>{render(design.root)}</Box>
       {missing && <MissingForm {...missing} />}
     </Box>
-    <Menu open={Boolean(menu)} onClose={() => setMenu(null)} anchorReference="anchorPosition"
-      anchorPosition={menu ? {left: menu.x, top: menu.y} : undefined}>
-      <MenuItem onClick={() => action(() => open(menu.node, menu.resource, menu.owner))}>Information / form</MenuItem>
-      {menu?.resource && (descriptors[menu.resource.resource_kind]?.operations || []).filter(op => op.native_supported !== false && operationAllowed(menu.resource, op.operation_id) && op.operation_id !== 'inspect' && op.operation_id !== 'create').map(op =>
-        <MenuItem key={op.operation_id} disabled={op.execution_available !== true}
-          onClick={() => action(() => onOperation(menu.resource, op.operation_id))}>{op.title}</MenuItem>)}
-      {menu?.owner && menu.node.section && <MenuItem onClick={() => action(() => onOpen(menu.owner, menu.node.section, menu.node.label))}>Open owner → {menu.node.section}</MenuItem>}
-      {menu && ['schema', 'database', 'endpoint', 'folder'].includes(menu.node.kind) && <MenuItem onClick={() => action(() => setMissing({reference: formReference('scoped-creation'), title: 'Scoped creation', context: {...context(menu.node, menu.resource, menu.owner), required: 'Select an admitted native child form and bind its parent before creation.'}}))}>Create native child…</MenuItem>}
-      <MenuItem onClick={() => action(() => setMissing({reference: formReference('metadata-extraction'), title: 'Metadata extraction', context: {...context(menu.node, menu.resource, menu.owner), scope: 'selected-object', implementation: 'pending'}}))}>Extract metadata — selected object…</MenuItem>
-      {menu?.node.children.length > 0 && <MenuItem onClick={() => action(() => setMissing({reference: formReference('metadata-extraction'), title: 'Metadata extraction', context: {...context(menu.node, menu.resource, menu.owner), scope: 'branch', implementation: 'pending'}}))}>Extract metadata — full branch…</MenuItem>}
-    </Menu>
+    <ContextMenu position={menu ? {x: menu.x, y: menu.y} : null} onClose={() => setMenu(null)} label="Native navigation context menu"
+      menuItems={menuItems} />
   </FormReference>;
 }
 NativeNavigation.propTypes = {design: PropTypes.object, endpoint: PropTypes.object, catalog: PropTypes.object,

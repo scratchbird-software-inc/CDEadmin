@@ -16,6 +16,7 @@ import gettext from 'sources/gettext';
 import {Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {TextField} from '../../primitives/Field';
+import SharePanel from './SharePanel';
 import {workErrorMessage} from './workClient';
 
 const iso = (date) => date.toISOString().replace(/\.\d+Z$/, 'Z');
@@ -128,6 +129,7 @@ export default function RotationsPanel({client}) {
           <Button disabled={busy || !policy.name.trim() || !policy.steps.trim()} onClick={addPolicy}>{gettext('Add policy')}</Button>
         </Box>
       </section>
+      <SharePanel client={client} kind="rota" label={gettext('Share my rotations')} />
     </Box>
   );
 }

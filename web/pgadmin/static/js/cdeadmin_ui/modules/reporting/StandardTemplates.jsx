@@ -12,6 +12,7 @@
 
 import {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {reportError} from './reportClient';
@@ -35,15 +36,15 @@ export default function StandardTemplates({client, can, onChanged}) {
   };
   if (!items.length && !message) return null;
   return (
-    <Box component="section" aria-label="Standard templates" sx={{marginBottom: 2}}>
-      <strong>Standard templates</strong>
-      <div>These come with the application and cannot be changed. Copy one to make your own.</div>
+    <Box component="section" aria-label={gettext('Standard templates')} sx={{marginBottom: 2}}>
+      <strong>{gettext('Standard templates')}</strong>
+      <div>{gettext('These come with the application and cannot be changed. Copy one to make your own.')}</div>
       {message ? <div role="alert">{message}</div> : null}
       <ul style={{margin: '8px 0', padding: 0, listStyle: 'none'}}>
         {items.map((item) => (
           <li key={item.key} style={{display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '4px 0'}}>
-            <span><strong>{item.name}</strong>: {item.description} (standard version {item.version}, {item.classification})</span>
-            {can ? <Button aria-label={`Copy ${item.name}`} onClick={() => copy(item)}>Copy to my templates</Button> : null}
+            <span><strong>{item.name}</strong>: {item.description} ({gettext('standard version')} {item.version}, {item.classification})</span>
+            {can ? <Button aria-label={`${gettext('Copy')} ${item.name}`} onClick={() => copy(item)}>{gettext('Copy to my templates')}</Button> : null}
           </li>))}
       </ul>
     </Box>

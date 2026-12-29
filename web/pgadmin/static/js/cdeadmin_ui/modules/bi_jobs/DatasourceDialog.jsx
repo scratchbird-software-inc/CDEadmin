@@ -207,7 +207,7 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
               {shown.map((o) => (
                 <Box key={o.qualified} role="option" aria-selected={s.objectName === o.qualified} onClick={() => pick(o.qualified)}
                   sx={{px: 1, py: '3px', cursor: 'pointer', fontSize: '0.8125rem',
-                    background: s.objectName === o.qualified ? 'var(--sr-selection, #dbeafe)' : 'transparent'}}>
+                    background: s.objectName === o.qualified ? 'var(--sr-surface-selected)' : 'transparent'}}>
                   {o.qualified}
                 </Box>
               ))}

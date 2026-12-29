@@ -2412,6 +2412,10 @@ def _register_routes(app, project_asset_service) -> None:
     @csrf_exempt
     @pga_login_required
     def adhoc_ddn_scene():
+        # Intent: draw DDN text the caller holds (an unsaved workspace). It reads nothing from the store and writes nothing, so it needs no project access; it is
+        # exempt from the CSRF token because it changes nothing and its answer cannot be read cross-site. The size is capped, since compiling costs CPU.
+        if (request.content_length or 0) > 4 * 1024 * 1024:
+            return jsonify(success=0, errormsg='That DDN workspace is larger than 4 MiB.'), 413
         body = request.get_json(silent=True) or {}
         from .ddn_elements import workspace_to_ddn_text
         from .robin_scene_engine import (

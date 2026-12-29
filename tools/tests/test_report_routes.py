@@ -286,3 +286,30 @@ def test_the_incident_screens_report_button_makes_one_draft_from_the_standard_te
     assert [t['name'] for t in templates['data']['items']] == ['Incident report']                    # copied once, then reused
     status, report = call(api, 'get', '/items/%s' % first.get_json()['data']['report_id'])
     assert 'Disk replaced' in str(report['data']['parts'])
+
+
+def test_another_persons_report_is_not_listed_opened_changed_or_downloaded_but_an_approver_and_an_administrator_can_read_it(api):
+    """Audit 2026-12-28 (rp-reports-not-owner-scoped): a report belongs to the person who generated it, plus the people named to sign it and Administrators."""
+    tid, report = make_report(api)
+    rid = report['id']
+    api.who.has_role = lambda role: False                                   # an ordinary person from here on
+    api.who.id, api.who.username = 8, 'someone_else'
+    assert call(api, 'get', '/items')[1]['data']['items'] == []
+    for method, path, kw in (('get', '/items/%s' % rid, {}), ('get', '/items/%s/events' % rid, {}), ('get', '/items/%s/sends' % rid, {}),
+                             ('post', '/items/%s/send/preview' % rid, {'json': {}}), ('post', '/items/%s/rename' % rid, {'json': {'name': 'x', 'expected_revision': 1}}),
+                             ('post', '/items/%s/status' % rid, {'json': {'to': 'DRAFT', 'expected_revision': 1}}), ('post', '/items/%s/regenerate' % rid, {'json': {'expected_revision': 1}}),
+                             ('post', '/items/%s/parts' % rid, {'json': {'action': 'edit', 'key': 'k', 'expected_revision': 1}}), ('delete', '/items/%s' % rid, {})):
+        assert call(api, method, path, **kw)[0] == 404, (method, path)       # not revealed
+    assert api.client.get('/cdeadmin/reports/items/%s/download/md' % rid).status_code == 404
+    api.who.id, api.who.username = 7, 'dalton'                                # the owner
+    assert call(api, 'get', '/items/%s' % rid)[0] == 200 and len(call(api, 'get', '/items')[1]['data']['items']) == 1
+    api.who.has_role = lambda role: True                                      # an Administrator
+    api.who.id, api.who.username = 9, 'admin'
+    assert call(api, 'get', '/items/%s' % rid)[0] == 200
+
+
+def test_the_report_sources_import_the_analytics_cache_engine_that_exists():
+    """The Analytics display source imported ``bi_jobs.cache``, which does not exist, and the failure was swallowed (audit rp-analytics-source-import-wrong-module)."""
+    import importlib
+    assert importlib.import_module('pgadmin.cdeadmin.bi_jobs.cache_engine').CacheEngine
+    assert 'bi_jobs.cache import' not in (ROOT / 'web/pgadmin/cdeadmin/report_templates/report_routes.py').read_text(encoding='utf-8')
