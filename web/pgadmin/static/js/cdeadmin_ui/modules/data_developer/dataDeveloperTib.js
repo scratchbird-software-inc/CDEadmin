@@ -52,7 +52,7 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
     ]},
     ...surfaceTab,
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      {id: 'go', label: gettext('Go to'), controls: [{id: home, actionId: home, size: 'large'}]},
+      {id: 'go', label: gettext('Go to'), controls: [home, testData, maskedCopy].map((id) => ({id, actionId: id, size: 'large'}))},
       {id: 'drawers', label: gettext('Drawers'), controls: [{id: left, actionId: left, size: 'large'}, right]},
     ]},
   ];

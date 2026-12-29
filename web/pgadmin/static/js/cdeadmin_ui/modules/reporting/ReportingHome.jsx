@@ -72,7 +72,7 @@ export default function ReportingHome({client, canEdit, onChanged}) {
     std('availability_health', gettext('Availability and health'), gettext('by host, service or group')),
     {id: 'new-report', label: gettext('Make a report'), hint: gettext('from a template and the data you can read'), onClick: () => reportSelection.set({tab: 'reports'})},
   ];
-  return <HomePage attentionFirst moduleId="reporting" title={gettext('Reporting')} load={load} start={start}
+  return <HomePage actionsInBar attentionFirst moduleId="reporting" title={gettext('Reporting')} load={load} start={start}
     empty={{panelsTitle: gettext('Templates, schedules and delivery'), recent: gettext('No recent reports or templates. Copy a standard template to begin.'), attention: gettext('Nothing awaits your sign-off.')}}
     learn={[{id: 'gen', label: gettext('Generated, edited, written'), hint: gettext('Every part of a report says whether Robin generated it, you edited it or you wrote it.')},
       {id: 'send', label: gettext('Nothing sends by itself'), hint: gettext('Sending is reviewed and needs the send permission; outward delivery is off until an administrator enables it.')}]} />;

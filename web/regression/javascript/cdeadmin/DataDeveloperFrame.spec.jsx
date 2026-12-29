@@ -139,10 +139,7 @@ describe('the Home', () => {
     fireEvent.click(await screen.findByRole('button', {name: 'Masked copy: failed'}));
     expect(developerSelection.get().tab).toBe('copy');
     act(() => developerSelection.home());
-    fireEvent.click(screen.getByRole('button', {name: /Make test data/}));
-    expect(developerSelection.get().tab).toBe('testdata');
-    expect(screen.getByRole('button', {name: /Compare two databases/})).toBeDisabled();
-    expect(screen.getByRole('button', {name: /Plan and deploy a change/})).toBeDisabled();
+    expect(screen.queryByRole('button', {name: /Make test data/})).toBeNull();            // the shortcuts are in the icon bar
     const path = screen.getByRole('group', {name: 'Environments'});
     expect(path).toHaveTextContent('1. Development');
     expect(path).toHaveTextContent('3. Production');
@@ -201,16 +198,15 @@ describe('the surface', () => {
   it('opens on Home, has the working tabs, and shows a status page for what is not built', async () => {
     render(<Surface client={client()} />);
     expect(await screen.findByTestId('module-home-data-developer')).toBeInTheDocument();
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Test data', 'Masked copy']);
-    fireEvent.click(screen.getByRole('tab', {name: 'Test data'}));
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);                                    // navigation is in the tabbed icon bar
+    act(() => developerSelection.show('testdata'));
     expect(await screen.findByTestId('testdata-launcher')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', {name: 'Masked copy'}));
+    act(() => developerSelection.show('copy'));
     expect(await screen.findByTestId('copy-workspace')).toBeInTheDocument();
     act(() => developerSelection.showStatus('deploy'));
     const page = await screen.findByTestId('status-deploy');
     expect(within(page).getByRole('table', {name: 'Requirements'})).toHaveTextContent('DD-DEP-02');
     expect(page).toHaveTextContent('planned and not offered as working');
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Test data', 'Masked copy', 'Deploy']);
     fireEvent.click(within(page).getByRole('button', {name: 'Back to Home'}));
     expect(await screen.findByTestId('module-home-data-developer')).toBeInTheDocument();
   });

@@ -79,15 +79,8 @@ export default function DataDeveloperSurface({client, sourceClient, moveClient, 
       renderStatus: () => <span aria-label={gettext('Status')}>{`${gettext('Data Developer')} · ${selection.tab === 'home' ? gettext('Home') : selection.tab === 'testdata' ? gettext('Test data') : selection.tab === 'copy' ? gettext('Masked copy') : page?.label || ''}`}</span>});
   }, [instId, selection.tab, selection.status]);
 
-  const tabs = [['home', gettext('Home')], ['testdata', gettext('Test data')], ['copy', gettext('Masked copy')],
-    ...(selection.tab === 'status' && statusPage(selection.status) ? [['status', statusPage(selection.status).label]] : [])];
   return (
     <Box data-testid="data-developer-surface" sx={{display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0}}>
-      <Box role="tablist" aria-label={gettext('Data Developer')} sx={{display: 'flex', gap: '6px', padding: '6px 8px', borderBottom: '1px solid', borderColor: 'divider'}}>
-        {tabs.map(([id, label]) => (
-          <Button key={id} role="tab" aria-selected={selection.tab === id} intent={selection.tab === id ? 'primary' : 'neutral'}
-            onClick={() => (id === 'home' ? developerSelection.home() : id === 'status' ? developerSelection.set({tab: 'status'}) : developerSelection.show(id))}>{label}</Button>))}
-      </Box>
       <Box sx={{flex: 1, minHeight: 0, overflow: 'auto'}}>
         {selection.tab === 'home' ? <DataDeveloperHome client={copyClient} connections={entries} refreshKey={selection.changes} /> : null}
         {selection.tab === 'testdata' ? <TestDataLauncher client={copyClient} connections={entries} /> : null}

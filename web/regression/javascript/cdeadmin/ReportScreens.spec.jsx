@@ -314,10 +314,11 @@ describe('ReportingSurface tabs', () => {
       delivery: jest.fn().mockResolvedValue({groups: []})};
     render(<Surface client={client} />);
     await screen.findByTestId('reporting-surface');
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Home', 'Templates', 'Reports', 'Schedules']);
-    fireEvent.click(screen.getByRole('tab', {name: 'Reports'}));
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);                                    // navigation is in the tabbed icon bar
+    expect(reportSelection.get().tab).toBe('home');
+    act(() => reportSelection.set({tab: 'reports'}));
     expect(await screen.findByTestId('reports-tab')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', {name: 'Schedules'}));
+    act(() => reportSelection.set({tab: 'schedules'}));
     expect(await screen.findByTestId('schedules-tab')).toBeInTheDocument();
   });
 });

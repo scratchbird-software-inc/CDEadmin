@@ -33,7 +33,6 @@ import {ReportClient, reportError} from './reportClient';
 import {reportSelection, useReportSelection} from './reportSelection';
 import {STATUS_WORDS} from './templateModel';
 
-const TABS = [['home', 'Home'], ['templates', 'Templates'], ['reports', 'Reports'], ['schedules', 'Schedules']];
 
 function TemplateList({client, list, can, onChanged}) {
   const [name, setName] = useState('');
@@ -105,6 +104,7 @@ export default function ReportingSurface({appId = 'reporting', client}) {
     home: () => reportSelection.set({tab: 'home', templateId: null, reportId: null}), templates: () => reportSelection.set({tab: 'templates', templateId: null}),
     reports: () => reportSelection.set({tab: 'reports', reportId: null}), schedules: () => reportSelection.set({tab: 'schedules'}), refresh: () => reportSelection.changed(),
     customise: () => { reportSelection.set({tab: 'home'}); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: appId}})), 0); },
+    standard: async (key) => { try { const made = await reports.copyStandard(key, undefined); changed(); reportSelection.set({tab: 'templates', templateId: made.id}); } catch (e) { reportSelection.set({tab: 'templates'}); } },
     toggleLeftDrawer: () => shell?.toggleLeftDrawer?.(), toggleRightDrawer: () => shell?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
     run: (name) => reportCommands.run(name),
   };
@@ -123,10 +123,6 @@ export default function ReportingSurface({appId = 'reporting', client}) {
   return (
     <Box data-testid="reporting-surface">
       <CommandBinder commands={surfaceCommands} />
-      <Box role="tablist" aria-label="Reporting" sx={{display: 'flex', gap: 1, padding: 1}}>
-        {TABS.map(([id, label]) => (
-          <Button key={id} role="tab" aria-selected={tab === id} intent={tab === id ? 'primary' : 'neutral'} onClick={() => reportSelection.set({tab: id})}>{label}</Button>))}
-      </Box>
       {error ? <div role="alert" style={{padding: 8}}>{error}</div> : null}
       {tab === 'templates' && !selection.templateId ? (
         <>

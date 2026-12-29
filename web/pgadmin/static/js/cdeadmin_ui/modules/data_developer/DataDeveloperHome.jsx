@@ -65,7 +65,7 @@ export default function DataDeveloperHome({client, connections, refreshKey = 0})
     planned('move', gettext('Import or export data'), gettext('files and database to database')),
     ...members.filter((m) => !FRAMEWORKS.has(m.id)),
   ];
-  return <HomePage attentionFirst moduleId="data-developer" title={gettext('Data Developer')} load={load} start={start} refreshKey={refreshKey}
+  return <HomePage actionsInBar attentionFirst moduleId="data-developer" title={gettext('Data Developer')} load={load} start={start} refreshKey={refreshKey}
     empty={{attention: gettext('Nothing failed and no outcome is unknown. Items that need action appear here.'), recent: gettext('No finished work yet. Start with test data or a masked copy.'), panelsTitle: gettext('Environments, connections and what is planned')}}
     learn={[{id: 'copy', label: gettext('Masked copy'), hint: gettext('A copy never writes unmasked values; the plan is previewed before anything runs, and the same input always masks to the same output so joins still match.')},
       {id: 'unknown', label: gettext('An unknown outcome stays unknown'), hint: gettext('When Robin cannot confirm what a run did, it says so and never retries it by itself.')}]} />;

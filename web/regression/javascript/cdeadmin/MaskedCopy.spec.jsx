@@ -2,7 +2,7 @@
  * The masked copy screen (docs/DATA_DEVELOPER.md DD-TD-03 to DD-TD-05). The host decides every rule (tools/tests/test_masked_copy*.py);
  * these tests check what the person sees and what the screen asks the host for.
  */
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import MaskedCopyWorkspace from 'sources/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace';
 
@@ -132,9 +132,8 @@ describe('DataDeveloperSurface', () => {
     require('sources/cdeadmin_ui/modules/data_developer/developerSelection').developerSelection.reset();
     const Surface = withTheme(DataDeveloperSurface);
     render(<Surface client={{...makeClient(), streams: jest.fn().mockResolvedValue({needs_action: [], running: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}})}} />);
-    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(screen.getByRole('tab', {name: 'Masked copy'}));
-    expect(screen.getByRole('tab', {name: 'Masked copy'})).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);                                    // navigation is in the tabbed icon bar
+    act(() => require('sources/cdeadmin_ui/modules/data_developer/developerSelection').developerSelection.show('copy'));
     expect(await screen.findByText(/This is not anonymisation/)).toBeInTheDocument();
   });
 });

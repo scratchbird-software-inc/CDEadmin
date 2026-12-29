@@ -38,6 +38,13 @@ export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
   const templates = reg('go.templates', 'tib.layers', gettext('Templates'), () => h.templates(), gettext('Go to the templates'));
   const reports = reg('go.reports', 'tib.generate_report', gettext('Reports'), () => h.reports(), gettext('Go to the reports, and make one from a template'));
   const schedules = reg('go.schedules', 'tib.new_schedule', gettext('Schedules'), () => h.schedules(), gettext('Go to the schedules and event triggers'));
+  const mkStd = (key, icon, text, hint) => reg(`create.${key}`, icon, text, () => h.standard(key), hint);
+  const mkIncident = mkStd('incident', 'tib.generate_report', gettext('Incident report'), gettext('Copy the standard incident report template: a timeline filled from what Robin saw'));
+  const mkAccess = mkStd('access_review', 'tib.generate_report', gettext('Access review'), gettext('Copy the standard access review and evidence pack template'));
+  const mkAssets = mkStd('asset_register', 'tib.generate_report', gettext('Asset register'), gettext('Copy the standard asset register and expiries template'));
+  const mkEstate = mkStd('estate_summary', 'tib.generate_report', gettext('Estate summary'), gettext('Copy the standard one-page estate summary for management'));
+  const mkHealth = mkStd('availability_health', 'tib.generate_report', gettext('Availability and health'), gettext('Copy the standard availability and health template, by host, service or group'));
+  const mkReport = reg('create.report', 'tib.generate_report', gettext('Make a report'), () => h.reports(), gettext('Go to the reports and make one from a template and the data you can read'));
   const customise = reg('customise.page', 'tib.settings', gettext('Customise this Home'), () => h.customise(), gettext('Show, hide and reorder the bands of the Home; kept in this browser'));
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), gettext('Read the lists again'));
   const left = reg('view.left', 'tib.pane_primary', gettext('Library'), () => h.toggleLeftDrawer(), gettext('Show or hide the Report Library'));
@@ -112,6 +119,7 @@ export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
   const ribbonTabs = [
     {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
       groupLarge('start', gettext('Start'), [reports, templates, schedules]),
+      groupLarge('create', gettext('Create'), [mkIncident, mkAccess, mkAssets, mkEstate, mkHealth, mkReport]),
       group('customise', gettext('Customise'), [customise, refresh])]},
     ...[surfaceTab, sendTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [

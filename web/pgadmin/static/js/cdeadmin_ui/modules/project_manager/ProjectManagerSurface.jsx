@@ -53,7 +53,7 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
   };
   const where = {home: gettext('Home'), assets: gettext('Assets'), import: gettext('Import'), incidents: gettext('Incidents'), support: gettext('Support'), people: gettext('People'), plan: gettext('Plan'), systems: gettext('Systems'), schedule: gettext('Schedules')}[tab] || '';
   useModuleChrome({
-    prefix: 'project-manager', handlers, available, stateKey: tab, status: `${gettext('Project Manager')} · ${where}`,
+    prefix: 'project-manager', handlers, available, stateKey: tab, status: `${gettext('Project Manager')} · ${selection.projectName ? `${selection.projectName} · ` : ''}${where}`,
     build: ({pfx, available: set, handlers: proxy}) => {
       const {actions, ribbonTabs, ids} = buildPmTiB({pfx, state: {tab}, available: set, handlers: proxy});
       return {actions, ribbonTabs, menus: buildPmMenus(pfx, ids, set)};

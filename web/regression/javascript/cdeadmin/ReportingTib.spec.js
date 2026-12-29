@@ -20,7 +20,7 @@ const tabs = (b) => Object.fromEntries(b.ribbonTabs.map((t) => [t.label, t.group
 
 describe('Reporting icon bar', () => {
   it('has Home and View on the Home, with Start and Customise', () => {
-    expect(tabs(build({}))).toEqual({Home: ['Start (Reports, Templates, Schedules)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Templates, Reports)', 'Drawers (Library, Properties)']});
+    expect(tabs(build({}))).toEqual({Home: ['Start (Reports, Templates, Schedules)', 'Create (Incident report, Access review, Asset register, Estate summary, Availability and health, Make a report)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Templates, Reports)', 'Drawers (Library, Properties)']});
   });
   it('adds the Template tab with the specified groups when a template is open', () => {
     expect(tabs(build({tab: 'templates', templateId: 't1'})).Template).toEqual(['Blocks (Add block, Move up, Move down, Remove)', 'Template (Save, Versions, Copy, Export)', 'Check (Preview, Check, Status)']);

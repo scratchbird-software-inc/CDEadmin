@@ -298,8 +298,7 @@ describe('Report Navigator and Reporting surface', () => {
     expect(await screen.findByText(/Designing them needs the permission/)).toBeInTheDocument();
     expect(screen.getByText('No templates yet.')).toBeInTheDocument();
     expect(screen.queryByRole('button', {name: 'Create template'})).toBeNull();
-    expect(screen.getByRole('tab', {name: 'Templates'})).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'false');
+    expect(reportSelection.get().tab).toBe('templates');
   });
 
   it('opens to the Home tab, first, so the module never starts on an empty area', async () => {
@@ -308,8 +307,8 @@ describe('Report Navigator and Reporting surface', () => {
       delivery: jest.fn().mockResolvedValue({email: {enabled: false}, folder: {enabled: false}}), standard: jest.fn().mockResolvedValue({items: []})});
     render(<Surface client={client} />);
     expect(await screen.findByTestId('module-home-reporting')).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Home');
-    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);                                    // navigation is in the tabbed icon bar
+    expect(reportSelection.get().tab).toBe('home');
   });
 });
 

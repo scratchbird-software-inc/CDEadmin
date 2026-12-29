@@ -186,13 +186,28 @@ describe('WorkNavigator and the surface', () => {
 
   it('lists Assets with each type and its count, and choosing a type tells the work area', async () => {
     const client = {types: jest.fn().mockResolvedValue([TYPE, {id: 't2', name: 'Domain', asset_count: 0, fields: []}])};
-    render(<Navigator client={client} />);
+    render(<Navigator client={client} projectsClient={{listProjects: jest.fn().mockResolvedValue([])}} />);
     expect(await screen.findByRole('treeitem', {name: /Domain/})).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', {name: /Projects/})).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', {name: /Shared assets/})).toBeInTheDocument();
     expect(screen.getByRole('tree', {name: 'Work Navigator'})).toBeInTheDocument();
     act(() => { fireEvent.click(screen.getByRole('treeitem', {name: /Domain/})); });
     expect(workSelection.get()).toMatchObject({typeId: 't2', tab: 'assets'});
     act(() => { workSelection.changed(); });
     await waitFor(() => expect(client.types).toHaveBeenCalledTimes(2));                                   // counts follow changes
+  });
+
+  it('has a Projects root with Shared assets and one branch per project, each with its areas', async () => {
+    const client = {types: jest.fn().mockResolvedValue([TYPE])};
+    const projectsClient = {listProjects: jest.fn().mockResolvedValue([
+      {project_id: 'p1', name: 'Migration', parent_project_id: null}, {project_id: 'p2', name: 'Cutover', parent_project_id: 'p1'}])};
+    render(<Navigator client={client} projectsClient={projectsClient} />);
+    fireEvent.click(await screen.findByRole('treeitem', {name: /Migration/}));
+    act(() => { fireEvent.click(screen.getByRole('treeitem', {name: /Incidents/})); });
+    expect(workSelection.get()).toMatchObject({projectId: 'p1', projectName: 'Migration', tab: 'incidents'});
+    expect(screen.getByRole('treeitem', {name: /Cutover/})).toBeInTheDocument();             // a project inside a project is a branch of it
+    act(() => { fireEvent.click(screen.getByRole('treeitem', {name: /Shared assets/})); });
+    expect(workSelection.get()).toMatchObject({projectId: null, tab: 'assets'});
   });
 
   it('shows the Import tab for the type the navigator chose and hands the row chosen with Details to the right drawer', async () => {

@@ -89,9 +89,7 @@ describe('Reporting Home', () => {
     expect(reportSelection.get()).toEqual(expect.objectContaining({tab: 'reports', reportId: 'r1'}));
     expect(screen.getByRole('group', {name: 'Delivery'})).toHaveTextContent('E-mail: OFF');
     expect(screen.getByRole('group', {name: 'Scheduled'})).toHaveTextContent('Monday');
-    fireEvent.click(screen.getByRole('button', {name: /Incident report/}));
-    await waitFor(() => expect(client.copyStandard).toHaveBeenCalledWith('incident', undefined));
-    await waitFor(() => expect(reportSelection.get().templateId).toBe('t9'));
+    expect(screen.queryByRole('button', {name: /Incident report/})).toBeNull();           // the shortcuts are in the Create group of the icon bar
   });
 });
 
