@@ -95,13 +95,13 @@ describe('the Streams drawer', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Pipeline: outcome unknown'}));
     expect(developerSelection.get()).toMatchObject({tab: 'status', status: 'pipelines'});
   });
-  it('lists the surfaces with the unbuilt ones marked PLANNED and says so when nothing has finished', async () => {
+  it('lists the surfaces, marking each Planned or Partly built from its rows, and says so when nothing has finished', async () => {
     render(<Drawer client={client({streams: jest.fn().mockResolvedValue({needs_action: [], running: [], idle: [], counts: {needs_action: 0, running: 0, idle: 0}})})} />);
     expect(await screen.findByText(/Nothing failed and no outcome is unknown/)).toBeInTheDocument();
     expect(screen.getByText(/Nothing has finished yet/)).toBeInTheDocument();
     const tree = screen.getByRole('tree', {name: 'Surfaces'});
     expect(within(tree).getAllByRole('treeitem').map((n) => n.textContent.replace(/○/g, '').replace(/\s+/g, ' ').trim())).toEqual(
-      ['Home', 'Test data', 'Masked copy', ...STATUS_PAGES.map((p) => `${p.label}PLANNED`)]);
+      ['Home', 'Test data', 'Masked copy', ...STATUS_PAGES.map((p) => `${p.label}${p.rows.some((r) => r[2] !== 'not_built') ? 'Partly built' : 'PLANNED'}`)]);
     fireEvent.click(within(tree).getByRole('treeitem', {name: /Deploy/}));
     expect(developerSelection.get()).toMatchObject({tab: 'status', status: 'deploy'});
   });
@@ -166,6 +166,11 @@ describe('the icon bar and menus', () => {
   it('has Home and View, the open working surface between them, the groups of the design, and planned controls disabled with their reason', () => {
     const {handlers, calls} = handlerSet();
     expect(buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'home'}, handlers}).ribbonTabs.map((t) => t.label)).toEqual(['Home', 'View']);
+    // every surface in the list is its own work area with its own bar, and the View tab can go to each
+    const compare = buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'status', status: 'compare'}, handlers}).ribbonTabs;
+    expect(compare.map((t) => t.label)).toEqual(['Home', 'Compare', 'View']);
+    expect(compare[1].groups.map((g) => g.label)).toEqual(expect.arrayContaining(['Compare', 'Plan', 'Mapping']));
+    expect(compare[2].groups[0].controls).toHaveLength(3 + STATUS_PAGES.length);
     const {actions, ribbonTabs} = buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'copy'}, handlers});
     expect(ribbonTabs.map((t) => t.label)).toEqual(['Home', 'Masked copy', 'View']);
     expect(ribbonTabs[0].groups.map((g) => g.label)).toEqual(['Compare', 'Move data', 'Test data', 'Customise']);

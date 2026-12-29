@@ -63,7 +63,7 @@ export default function DataDeveloperSurface({client, sourceClient, moveClient, 
   shellRef.current = shell;
   const instId = useProjectInstanceScope()?.instanceId || '';
   const handlers = {
-    home: () => developerSelection.home(), testData: () => developerSelection.show('testdata'), maskedCopy: () => developerSelection.show('copy'), refresh: () => developerSelection.changed(),
+    home: () => developerSelection.home(), testData: () => developerSelection.show('testdata'), area: (id) => (id === 'testdata' || id === 'copy' ? developerSelection.show(id) : developerSelection.showStatus(id)), maskedCopy: () => developerSelection.show('copy'), refresh: () => developerSelection.changed(),
     customise: () => { developerSelection.home(); setTimeout(() => window.dispatchEvent(new CustomEvent(HOME_CUSTOMISE_EVENT, {detail: {moduleId: 'data-developer'}})), 0); },
     toggleLeftDrawer: () => shellRef.current?.toggleLeftDrawer?.(), toggleRightDrawer: () => shellRef.current?.actionsRegistry?.execute?.('shell.right_drawer.toggle'),
   };
@@ -73,7 +73,7 @@ export default function DataDeveloperSurface({client, sourceClient, moveClient, 
     const current = shellRef.current;
     if (!current?.updateInstance || !instId) return;
     const proxy = Object.fromEntries(Object.keys(handlersRef.current).map((name) => [name, (...args) => handlersRef.current[name](...args)]));
-    const {actions, ribbonTabs} = buildDataDeveloperTiB({pfx: `data-developer.${instId}`, state: {tab: selection.tab}, handlers: proxy});
+    const {actions, ribbonTabs} = buildDataDeveloperTiB({pfx: `data-developer.${instId}`, state: {tab: selection.tab, status: selection.status}, handlers: proxy});
     const page = selection.tab === 'status' ? statusPage(selection.status) : null;
     current.updateInstance(instId, {actions, ribbonTabs, menus: buildDataDeveloperMenus(`data-developer.${instId}`), ribbonMode: 'ms-grouped', useUnderTabs: true,
       renderStatus: () => <span aria-label={gettext('Status')}>{`${gettext('Data Developer')} · ${selection.tab === 'home' ? gettext('Home') : selection.tab === 'testdata' ? gettext('Test data') : selection.tab === 'copy' ? gettext('Masked copy') : page?.label || ''}`}</span>});

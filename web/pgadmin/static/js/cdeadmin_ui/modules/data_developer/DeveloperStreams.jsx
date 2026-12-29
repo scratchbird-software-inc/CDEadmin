@@ -35,16 +35,16 @@ function Heading({children, count}) {
 }
 Heading.propTypes = {children: PropTypes.node, count: PropTypes.number};
 
-function Row({label, selected, onClick, planned}) {
+function Row({label, selected, onClick, planned, partly}) {
   return (
     <Box component="button" type="button" role="treeitem" aria-selected={selected} onClick={onClick}
       sx={{display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '6px 10px', border: 0, textAlign: 'left',
         background: selected ? 'var(--sr-surface-selected)' : 'transparent', color: 'text.primary', font: 'inherit', fontSize: '0.8125rem', cursor: 'pointer'}}>
-      <span>{label}</span>{planned ? <StatusMark state="planned" /> : null}
+      <span>{label}</span>{partly ? <Box component="span" sx={{fontSize: '0.6875rem', color: 'var(--sr-text-muted)'}}>{gettext('Partly built')}</Box> : planned ? <StatusMark state="planned" /> : null}
     </Box>
   );
 }
-Row.propTypes = {label: PropTypes.string.isRequired, selected: PropTypes.bool, onClick: PropTypes.func.isRequired, planned: PropTypes.bool};
+Row.propTypes = {label: PropTypes.string.isRequired, selected: PropTypes.bool, onClick: PropTypes.func.isRequired, planned: PropTypes.bool, partly: PropTypes.bool};
 
 export default function DeveloperStreams({client}) {
   const selection = useDeveloperSelection();
@@ -89,7 +89,7 @@ export default function DeveloperStreams({client}) {
         <Row label={gettext('Home')} selected={selection.tab === 'home'} onClick={() => developerSelection.home()} />
         <Row label={gettext('Test data')} selected={selection.tab === 'testdata'} onClick={() => developerSelection.show('testdata')} />
         <Row label={gettext('Masked copy')} selected={selection.tab === 'copy'} onClick={() => developerSelection.show('copy')} />
-        {STATUS_PAGES.map((p) => <Row key={p.id} label={p.label} planned selected={selection.tab === 'status' && selection.status === p.id} onClick={() => developerSelection.showStatus(p.id)} />)}
+        {STATUS_PAGES.map((p) => <Row key={p.id} label={p.label} planned={!p.rows.some((r) => r[2] !== 'not_built')} partly={p.rows.some((r) => r[2] !== 'not_built')} selected={selection.tab === 'status' && selection.status === p.id} onClick={() => developerSelection.showStatus(p.id)} />)}
       </Box>
     </Box>
   );

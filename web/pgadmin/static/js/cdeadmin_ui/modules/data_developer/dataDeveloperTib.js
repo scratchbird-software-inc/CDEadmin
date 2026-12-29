@@ -12,10 +12,12 @@
 // design arrive with their surfaces; today the menus are Data and View. Every control names a registered action with a handler.
 
 import gettext from 'sources/gettext';
+import {AREA_BARS, iconFor, splitLabel} from './areaBars';
+import {STATUS_PAGES} from './statusPages';
 import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
 
 export const DEVELOPER_APPLICATION = 'data-developer';
-export const DEVELOPER_HANDLERS = Object.freeze(['home', 'testData', 'maskedCopy', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer']);
+export const DEVELOPER_HANDLERS = Object.freeze(['home', 'area', 'testData', 'maskedCopy', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer']);
 const PLANNED = gettext('Planned, not available yet. Choose it under Surfaces to see what it waits on.');
 
 export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
@@ -39,6 +41,16 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
   const refresh = reg('customise.refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), {hint: gettext('Read the streams again')});
   const left = reg('view.left', 'tib.pane_primary', gettext('Streams'), () => h.toggleLeftDrawer(), {hint: gettext('Show or hide the Streams board and the list of surfaces')});
   const right = reg('view.right', 'tib.pane_secondary', gettext('Limits'), () => h.toggleRightDrawer(), {hint: gettext('Show or hide the limits of the selected engine')});
+  // Every item of the Surfaces list is its own work area with its own bar (owner direction, 28 December 2026).
+  const area = s.tab === 'status' ? AREA_BARS[s.status] : null;
+  const areaTab = area ? [{id: `${pfx}.tab.area`, label: area.label, groups: area.groups.map(([name, controls]) => ({id: `area-${name}`, label: gettext(name), controls: controls.map((raw, i) => {
+    const {label, req} = splitLabel(raw);
+    const id = reg(`area.${s.status}.${name}.${label}`.replace(/\s+/g, '_'), iconFor(label), gettext(label), () => {}, {enabled: false, hint: `${req ? `${req}. ` : ''}${gettext('Not wired to this bar yet; the work area\'s own panel carries the working buttons.')}`});
+    return i === 0 ? {id, actionId: id, size: 'large'} : id;
+  })}))}] : [];
+  const goArea = (id, label, icon, name) => reg(`go.${name}`, icon, label, () => h.area(id), {hint: `${gettext('Open')} ${label}`});
+  const goTargets = [home, goArea('testdata', gettext('Test data'), 'tib.test_data', 'testdata'), goArea('copy', gettext('Masked copy'), 'tib.masked_copy', 'copy'),
+    ...STATUS_PAGES.map((p) => goArea(p.id, p.label, iconFor(p.label), p.id))];
   const surfaceTab = s.tab === 'testdata' || s.tab === 'copy' ? [{
     id: `${pfx}.tab.surface`, label: s.tab === 'copy' ? gettext('Masked copy') : gettext('Test data'),
     groups: [{id: 'create', label: gettext('Create'), controls: [{id: maskedCopy, actionId: maskedCopy, size: 'large'}, testData]}],
@@ -51,8 +63,9 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
       {id: 'customise', label: gettext('Customise'), controls: [{id: customise, actionId: customise, size: 'large'}, refresh]},
     ]},
     ...surfaceTab,
+    ...areaTab,
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      {id: 'go', label: gettext('Go to'), controls: [home, testData, maskedCopy].map((id) => ({id, actionId: id, size: 'large'}))},
+      {id: 'go', label: gettext('Go to'), controls: goTargets.map((id) => ({id, actionId: id, size: 'large'}))},
       {id: 'drawers', label: gettext('Drawers'), controls: [{id: left, actionId: left, size: 'large'}, right]},
     ]},
   ];
