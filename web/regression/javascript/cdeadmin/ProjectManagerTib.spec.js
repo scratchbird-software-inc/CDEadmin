@@ -23,7 +23,7 @@ const tabs = (b) => Object.fromEntries(b.ribbonTabs.map((t) => [t.label, t.group
 
 describe('Project Manager icon bar', () => {
   it('has Home and View on the Home', () => {
-    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support, People, Plan, Systems, Schedules)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support, People, Plan, Systems, Schedules)', 'Drawers (Navigator, Properties)']});
+    expect(tabs(build('home'))).toEqual({Home: ['Start (Assets, Import, Incidents, Support, People, Plan, Systems, Schedules)', 'Create (New asset, Import assets, Start an incident, New work item, Link a runbook, Write a handover)', 'Customise (Customise this Home, Refresh)'], View: ['Go to (Home, Assets, Import, Incidents, Support, People, Plan, Systems, Schedules)', 'Drawers (Navigator, Properties)']});
   });
   it('adds the Assets tab with the specified groups', () => {
     expect(tabs(build('assets')).Assets).toEqual(['Asset (New asset, Edit types, Delete)', 'Spreadsheet (Import, Export, Export Excel, Paste)', 'Edit (Bulk change, Fill down, History)',

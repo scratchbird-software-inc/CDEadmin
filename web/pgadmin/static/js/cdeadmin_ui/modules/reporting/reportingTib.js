@@ -32,7 +32,7 @@ const WAITS = {
 };
 
 export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
-  const {actions, reg, cmd, wait, group} = makeRibbonKit({pfx, application: REPORTING_APPLICATION, available, run: h.run});
+  const {actions, reg, cmd, wait, group, groupLarge} = makeRibbonKit({pfx, application: REPORTING_APPLICATION, available, run: h.run});
 
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), gettext('Go to the Home of Reporting'));
   const templates = reg('go.templates', 'tib.layers', gettext('Templates'), () => h.templates(), gettext('Go to the templates'));
@@ -111,11 +111,11 @@ export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
 
   const ribbonTabs = [
     {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
-      group('start', gettext('Start'), [reports, templates, schedules]),
+      groupLarge('start', gettext('Start'), [reports, templates, schedules]),
       group('customise', gettext('Customise'), [customise, refresh])]},
     ...[surfaceTab, sendTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      group('go', gettext('Go to'), [home, templates, reports]),
+      groupLarge('go', gettext('Go to'), [home, templates, reports]),
       group('drawers', gettext('Drawers'), [left, right])]},
   ];
   return {actions, ribbonTabs, ids: {home, templates, reports, schedules, customise, refresh, left, right, tplSave, tplCopy, tplExport, tplPreview, tplStatus, addBlock, generate, regenerate, addText,

@@ -209,7 +209,7 @@ describe('WorkNavigator and the surface', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Details of alpha'}));
     await waitFor(() => expect(workSelection.get().asset?.id).toBe('a1'));
     expect(screen.queryByRole('region', {name: 'Details of alpha'})).toBeNull();
-    fireEvent.click(screen.getByRole('tab', {name: 'Import'}));
+    act(() => workSelection.set({tab: 'import'}));
     expect(await screen.findByText('Import into Server')).toBeInTheDocument();
     expect(client.importBatches).toHaveBeenCalledWith('t1');
     expect(screen.queryByRole('table', {name: 'Server assets'})).toBeNull();

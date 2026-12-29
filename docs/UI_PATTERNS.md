@@ -70,6 +70,8 @@ Every drawer is named for its module. The tree conventions are the Data Navigato
 
 * Surface tabs: 3 to 4, each a set of groups of icon buttons with hover text.
 * The Home surface's TiB has a **Home** tab (a *Create or connect* group, a *Start* group, a *Customise* group) and a **View** tab.
+* **Large buttons only (owner, 28 December 2026):** the *Start* and *Go to* groups, and every shared section (Export, Import and the others in the visual specification), hold large buttons only; an area hides the buttons that do not apply to it.
+* **No buttons in the work area that belong in the bar (owner, 28 December 2026):** navigation between a module's screens, shortcuts to create things and Customise are controls of the tabbed icon bar. The Home page of a module passes `actionsInBar` so it holds content only (Project Manager first); the Home tab's *Create* group carries the shortcuts that were cards.
 * Descriptions of every surface's tabs, groups and controls are kept in the machine-readable form used for Analytics: a tab is `Name: group; group`, a group is `Name (control, control)`, tabs separated by ` // `.
 
 ## 7. Right drawer and status line

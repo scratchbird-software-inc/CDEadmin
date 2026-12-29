@@ -26,6 +26,8 @@ export function makeRibbonKit({pfx, application, available, run}) {
   const cmd = (suffix, icon, text, name, hint, why) => add(suffix, icon, text, () => run(name), have(name), have(name) ? hint : why || hint);
   const wait = (suffix, icon, text, why) => add(suffix, icon, text, () => {}, false, why);
   const group = (id, label, controls) => ({id, label, controls: controls.map((control, i) => (i === 0 ? {id: control, actionId: control, size: 'large'} : control))});
+  // Navigation sections (Start, Go to) and shared sections hold large buttons only (docs/UI_PATTERNS.md; owner, 2026-12-28).
+  const groupLarge = (id, label, controls) => ({id, label, controls: controls.map((control) => ({id: control, actionId: control, size: 'large'}))});
   const item = (id, label, iconKey, index) => ({id, actionId: id, label, iconKey, index});
-  return {actions, have, reg, cmd, wait, group, item};
+  return {actions, have, reg, cmd, wait, group, groupLarge, item};
 }

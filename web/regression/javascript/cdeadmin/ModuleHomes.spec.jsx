@@ -115,10 +115,10 @@ describe('Project Manager Home', () => {
     expect(screen.getByLabelText('5 Assets')).toBeInTheDocument();
     expect(screen.getByLabelText('Unknown Open incidents')).toBeInTheDocument();
     expect(screen.getByRole('group', {name: 'Asset registry'})).toHaveTextContent('Certificate');
-    expect(screen.getByRole('button', {name: /Start an incident/})).toBeEnabled();
-    expect(screen.getByRole('button', {name: /Write a handover/})).toBeEnabled();
-    fireEvent.click(screen.getByRole('button', {name: /Import assets/}));
-    expect(workSelection.get().tab).toBe('import');
+    // The shortcuts and Customise are in the tabbed icon bar (Create group), not in the work area.
+    expect(screen.queryByRole('button', {name: /Start an incident/})).toBeNull();
+    expect(screen.queryByRole('button', {name: /Import assets/})).toBeNull();
+    expect(screen.queryByRole('button', {name: /Customise/})).toBeNull();
   });
 });
 

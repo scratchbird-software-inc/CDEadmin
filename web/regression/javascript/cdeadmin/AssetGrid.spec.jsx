@@ -2,7 +2,7 @@
  * The asset registry grid (docs/PROJECT_MANAGER.md PM-AST-03). The server decides every rule (tools/tests/test_work_store_assets.py);
  * these tests check what the person sees and which calls the grid makes.
  */
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import AssetGrid from 'sources/cdeadmin_ui/modules/project_manager/AssetGrid';
 
@@ -157,10 +157,10 @@ describe('ProjectManagerSurface', () => {
     const Surface = withTheme(ProjectManagerSurface);
     render(<Surface client={makeClient(ROWS())} />);
     expect(await screen.findByTestId('module-home-project-manager')).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')[0]).toHaveTextContent('Home');
-    expect(screen.getByRole('tab', {name: 'Home'})).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(screen.getByRole('tab', {name: 'Assets'}));
+    // Navigation is in the tabbed icon bar (Start and Go to), not in the work area.
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(workSelection.get().tab).toBe('home');
+    act(() => workSelection.set({tab: 'assets'}));
     expect(await screen.findByRole('table', {name: 'Server assets'})).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: 'Assets'})).toHaveAttribute('aria-selected', 'true');
   });
 });

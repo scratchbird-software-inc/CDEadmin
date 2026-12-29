@@ -30,7 +30,7 @@ const WAITS = {
 };
 
 export function buildPmTiB({pfx, state: s, available, handlers: h}) {
-  const {actions, reg, cmd, wait, group} = makeRibbonKit({pfx, application: PM_APPLICATION, available, run: h.run});
+  const {actions, reg, cmd, wait, group, groupLarge} = makeRibbonKit({pfx, application: PM_APPLICATION, available, run: h.run});
 
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), gettext('Go to the Home of Project Manager'));
   const assets = reg('go.assets', 'tib.accessible_table', gettext('Assets'), () => h.assets(), gettext('Go to the asset registry'));
@@ -45,6 +45,13 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
   const systemsTab = reg('go.systems', 'tib.checklist', gettext('Systems'), () => h.systems(), gettext('Go to the systems checks: database version currency'));
   const scheduleTab = reg('go.schedule', 'tib.history', gettext('Schedules'), () => h.schedule(), gettext('Go to the schedules of the Project Manager\'s chores'));
   const peopleTab = reg('go.people', 'tib.user_new', gettext('People'), () => h.people(), gettext('Go to the people, teams and management tree'));
+  // Home: the shortcuts the Home page used to show as cards in the work area
+  const mkAsset = reg('create.asset', 'tib.record_insert', gettext('New asset'), () => h.assets(), gettext('Go to the asset registry to add a server, certificate, licence or anything else'));
+  const mkImport = reg('create.import', 'tib.import_data', gettext('Import assets'), () => h.importAssets(), gettext('Bring in assets from a spreadsheet (CSV, XLSX or ODS)'));
+  const mkIncident = reg('create.incident', 'tib.problems', gettext('Start an incident'), () => h.incidents(), gettext('Go to your incidents to start one with a timeline'));
+  const mkItem = reg('create.item', 'tib.link_tasks', gettext('New work item'), () => h.support(), gettext('Go to the work items, with links to objects'));
+  const mkRunbook = reg('create.runbook', 'tib.link_runbook', gettext('Link a runbook'), () => h.support(), gettext('Go to the runbooks, steps for an alert'));
+  const mkHandover = reg('create.handover', 'tib.handover_to', gettext('Write a handover'), () => h.support(), gettext('Go to the handover log for the next person on call'));
   const right = reg('view.right', 'tib.pane_secondary', gettext('Properties'), () => h.toggleRightDrawer(), gettext('Show or hide the chosen asset with its history and relationships'));
 
   // Assets tab
@@ -134,11 +141,12 @@ export function buildPmTiB({pfx, state: s, available, handlers: h}) {
 
   const ribbonTabs = [
     {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [
-      group('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab, peopleTab, planTab, systemsTab, scheduleTab]),
+      groupLarge('start', gettext('Start'), [assets, importTab, incidentsTab, supportTab, peopleTab, planTab, systemsTab, scheduleTab]),
+      groupLarge('create', gettext('Create'), [mkAsset, mkImport, mkIncident, mkItem, mkRunbook, mkHandover]),
       group('customise', gettext('Customise'), [customise, refresh])]},
     ...[surfaceTab].filter(Boolean),
     {id: `${pfx}.tab.view`, label: gettext('View'), groups: [
-      group('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab, peopleTab, planTab, systemsTab, scheduleTab]),
+      groupLarge('go', gettext('Go to'), [home, assets, importTab, incidentsTab, supportTab, peopleTab, planTab, systemsTab, scheduleTab]),
       group('drawers', gettext('Drawers'), [left, right])]},
   ];
   return {actions, ribbonTabs, ids: {home, assets, importTab, incidentsTab, supportTab, peopleTab, planTab, systemsTab, scheduleTab, addPersonBtn, startInc, reportInc, shiftBtn, handoverBtn, customise, refresh, left, right, newAsset, del, importBtn, exportBtn, exportXlsxBtn, bulk, choose, back, next}};

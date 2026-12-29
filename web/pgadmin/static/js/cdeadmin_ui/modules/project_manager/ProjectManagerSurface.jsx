@@ -15,7 +15,6 @@
 import {useCallback, useMemo, useState} from 'react';
 import gettext from 'sources/gettext';
 import PropTypes from 'prop-types';
-import {Button} from '../../primitives/Button';
 import {Box} from '../../primitives/Layout';
 import {useProjectShell} from '../../shell/ProjectShell';
 import {HOME_CUSTOMISE_EVENT} from '../../shell/home/HomePage';
@@ -36,8 +35,6 @@ import TrackerLinksPanel from './TrackerLinksPanel';
 import RotationsPanel from './RotationsPanel';
 import {WorkClient} from './workClient';
 import {useWorkSelection, workSelection} from './workSelection';
-
-const TABS = [['home', 'Home'], ['assets', 'Assets'], ['import', 'Import'], ['incidents', 'Incidents'], ['support', 'Support'], ['people', 'People'], ['plan', 'Plan'], ['systems', 'Systems'], ['schedule', 'Schedules']];
 
 export default function ProjectManagerSurface({appId = 'project-manager', client}) {
   const selection = useWorkSelection();
@@ -68,12 +65,6 @@ export default function ProjectManagerSurface({appId = 'project-manager', client
   const chooseType = useCallback((id) => { workSelection.set({typeId: id, asset: null}); }, []);
   return (
     <Box data-testid="project-manager-surface">
-      <Box role="tablist" aria-label="Project Manager" sx={{display: 'flex', gap: 1, padding: 1}}>
-        {TABS.map(([id, label]) => (
-          <Button key={id} role="tab" aria-selected={tab === id} intent={tab === id ? 'primary' : 'neutral'}
-            onClick={() => workSelection.set({tab: id})}>{label}</Button>
-        ))}
-      </Box>
       {tab === 'assets' ? (
         <>
           <AssetGrid client={work} typeId={selection.typeId} onTypeChange={chooseType} onChanged={changed}

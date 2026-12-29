@@ -202,7 +202,7 @@ function CustomiseDialog({open, layout, names, onChange, onReset, onClose}) {
 CustomiseDialog.propTypes = {open: PropTypes.bool.isRequired, layout: PropTypes.object.isRequired, names: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired, onReset: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired};
 
 // ``load()`` resolves to {glance, recent, attention, panels}; each is optional. ``start`` and ``learn`` are static. ``empty`` holds the module's words for an empty band.
-export default function HomePage({moduleId, title, load, start = [], learn = [], empty = {}, refreshKey = 0, attentionFirst = false}) {
+export default function HomePage({moduleId, title, load, start = [], learn = [], empty = {}, refreshKey = 0, attentionFirst = false, actionsInBar = false}) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(null);
   const [layout, setLayout] = useState(() => readLayout(moduleId));
@@ -227,7 +227,8 @@ export default function HomePage({moduleId, title, load, start = [], learn = [],
   const attention = data?.attention || [];
   const panels = data?.panels || [];
   const firstRun = data !== null && recent.length === 0 && !glance.some((g) => !g.unknown && Number(g.value) > 0);
-  const startBand = (
+  // actionsInBar: the module puts its shortcuts and Customise in the tabbed icon bar, so the work area holds content only.
+  const startBand = actionsInBar ? null : (
     <Band key="start" title={gettext('Start something')}>
       {start.length ? <Tiles items={start} /> : <Empty text={empty.start || gettext('Nothing to start here yet.')} />}
     </Band>);
@@ -264,7 +265,7 @@ export default function HomePage({moduleId, title, load, start = [], learn = [],
       <Stack sx={{gap: 0}}>
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 12px'}}>
           <h2 style={{margin: 0, fontSize: '0.9375rem', fontWeight: 700}}>{gettext('Home')}</h2>
-          <Button aria-label={gettext('Customise this Home')} onClick={() => setCustomising(true)}>{gettext('Customise')}</Button>
+          {actionsInBar ? null : <Button aria-label={gettext('Customise this Home')} onClick={() => setCustomising(true)}>{gettext('Customise')}</Button>}
         </div>
         <CustomiseDialog open={customising} layout={layout || {order: defaultOrder, hidden: []}} names={names} onChange={changeLayout} onReset={resetLayout} onClose={() => setCustomising(false)} />
         {failed ? <div role="alert" style={{marginBottom: 12}}>{failed}</div> : null}

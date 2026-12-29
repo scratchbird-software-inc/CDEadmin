@@ -64,7 +64,7 @@ export default function ProjectManagerHome({client, refreshKey = 0}) {
     {id: 'runbook', label: gettext('Link a runbook'), hint: gettext('steps for an alert'), onClick: () => workSelection.set({tab: 'support'})},
     {id: 'handover', label: gettext('Write a handover'), hint: gettext('for the next person on call'), onClick: () => workSelection.set({tab: 'support'})},
   ];
-  return <HomePage moduleId="project-manager" title={gettext('Project Manager')} load={load} start={start} refreshKey={refreshKey}
+  return <HomePage actionsInBar moduleId="project-manager" title={gettext('Project Manager')} load={load} start={start} refreshKey={refreshKey}
     empty={{attention: gettext('No asset has expired or is due soon.'), recent: gettext('No assets yet. Add one or import a spreadsheet.'), panelsTitle: gettext('Registry and what is planned')}}
     learn={[{id: 'dates', label: gettext('Dates that matter'), hint: gettext('Mark a date field as an expiry or renewal and the asset shows when it is due soon or expired.')}]} />;
 }

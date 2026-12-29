@@ -19,7 +19,7 @@ export const HEALTH_HANDLERS = Object.freeze(['home', 'view', 'refresh', 'toggle
 const WAIT_SELECT = gettext('Choose a host or service in a list first');
 
 export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
-  const {actions, reg, cmd, wait, group} = makeRibbonKit({pfx, application: HEALTH_APPLICATION, available, run: h.run});
+  const {actions, reg, cmd, wait, group, groupLarge} = makeRibbonKit({pfx, application: HEALTH_APPLICATION, available, run: h.run});
 
   const home = reg('home', 'tib.home', gettext('Home'), () => h.home(), gettext('Go to the Home of Health Reporter'));
   const refresh = reg('refresh', 'tib.refresh', gettext('Refresh'), () => h.refresh(), gettext('Read the states again'));
@@ -73,7 +73,7 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const openImport = go('import', 'tib.import', gettext('Import and export'), gettext('Bring a Nagios configuration in and write one back out'));
 
   const ribbonTabs = [
-    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [group('start', gettext('Start'), [problems, hosts, services, openNotifications, openConfigure, openSettings, openControl, openEngine, openReports, openContainment, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
+    {id: `${pfx}.tab.home`, label: gettext('Home'), groups: [groupLarge('start', gettext('Start'), [problems, hosts, services, openNotifications, openConfigure, openSettings, openControl, openEngine, openReports, openContainment, openImport]), group('refresh', gettext('Refresh'), [refresh])]},
     {id: `${pfx}.tab.status`, label: gettext('Status'), groups: [
       group('lists', gettext('Lists'), [problems, hosts, services, tactical]),
       group('views', gettext('Views'), [groups, outages, mapView]),
@@ -84,7 +84,7 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
       group('act', gettext('Act'), [acknowledge, downtime, checkNow, comment]),
       group('attach', gettext('Attach'), [photo, document])]},
     {id: `${pfx}.tab.detail`, label: gettext('Detail'), groups: [group('item', gettext('Item'), [hostDetail]), group('history', gettext('History'), [stateHistory])]},
-    {id: `${pfx}.tab.view`, label: gettext('View'), groups: [group('go', gettext('Go to'), [home, tactical, hosts]), group('drawers', gettext('Drawers'), [left])]},
+    {id: `${pfx}.tab.view`, label: gettext('View'), groups: [groupLarge('go', gettext('Go to'), [home, tactical, hosts]), group('drawers', gettext('Drawers'), [left])]},
   ];
   return {actions, ribbonTabs, ids: {openContainment, openReports, openEngine, openControl, openSettings, openNotifications, openConfigure, openImport, home, refresh, left, problems, hosts, services, tactical, groups, outages, unhandled, soft, hostDetail}, state: s};
 }
