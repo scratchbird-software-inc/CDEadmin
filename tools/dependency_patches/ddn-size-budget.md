@@ -42,3 +42,10 @@ the patches shrink enough to fit under 200 KiB.
 
 
 Update, 2026-12-26: DDN raised its own verifier gate from 200 to 201 KiB (DDN `59b177b77`). The patch now expects that line and still sets 208 KiB; the earlier measurements above were taken against the 200 KiB line.
+
+Update, 28 December 2026
+------------------------
+
+DDN raised its own verifier ceiling to 205 KiB (wave 11). With ScratchRobin's reviewed client patches added, the viewer then measured 346,310 gzip bytes
+against DDN's 338 KiB (346,112) ceiling, 198 bytes over, so the patch now also raises the viewer ceiling, to 344 KiB, in the isolated capture only. The
+verifier ceiling stays at 208 KiB (measured 208,651 of 212,992). Same direction as above; client code only.

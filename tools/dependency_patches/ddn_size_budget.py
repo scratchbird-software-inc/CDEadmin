@@ -15,14 +15,22 @@ gate on DDN's own builds, are never modified. See ddn-size-budget.md.
 """
 from pathlib import Path
 
-OLD = "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 201 * 1024],"
-NEW = "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 208 * 1024], // ScratchRobin consumer patch (size budget)"
+# (old line, new line): the verifier ceiling and, since DDN's 2026-12-28 wave, the viewer ceiling (DDN's viewer is 198 gzip bytes over its own 338 KiB
+# ceiling once ScratchRobin's reviewed client-side patches are added). Same owner direction, 2026-12-25: raise the limit for ScratchRobin's own DDN code.
+EDITS = [
+    ("['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 205 * 1024],",
+     "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 208 * 1024], // ScratchRobin consumer patch (size budget)"),
+    ("['ddn-viewer', 'viewer-entry', 'viewer', 2 * 1024 * 1024, 338 * 1024],",
+     "['ddn-viewer', 'viewer-entry', 'viewer', 2 * 1024 * 1024, 344 * 1024], // ScratchRobin consumer patch (size budget)"),
+]
 
 
 def apply(root):
     path = Path(root) / 'tooling/workspace/ddn-distribution.mjs'
     text = path.read_text(encoding='utf-8')
-    if text.count(OLD) != 1:
-        raise RuntimeError('DDN build script changed; review the size budget patch: '
-                           'the verifier ceiling line was not found exactly once')
-    path.write_text(text.replace(OLD, NEW), encoding='utf-8')
+    for old, new in EDITS:
+        if text.count(old) != 1:
+            raise RuntimeError('DDN build script changed; review the size budget patch: '
+                               'a ceiling line was not found exactly once')
+        text = text.replace(old, new)
+    path.write_text(text, encoding='utf-8')
