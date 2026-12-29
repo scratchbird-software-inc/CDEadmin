@@ -7,7 +7,7 @@ import path from 'path';
 import {setupDDNDOM, createTestWorkspace} from './ddnTestRuntime';
 
 const dir = path.join(__dirname, 'fixtures', 'plan_views');
-const VIEWS = {gantt: 'plan', roadmap: 'roadmap', calendar: 'calendar', resources: 'load'};
+const VIEWS = {gantt: 'plan', roadmap: 'roadmap', calendar: 'calendar', resources: 'load', roadmap_lanes: 'roadmap_lanes'};
 
 describe('the plan views in the DDN viewer', () => {
   beforeAll(setupDDNDOM);
@@ -21,6 +21,10 @@ describe('the plan views in the DDN viewer', () => {
       const svg = result.svg;
       if (name === 'gantt') { expect(svg).toContain('Define metrics'); expect(svg).toContain('Build charts'); expect(svg).toContain('Database upgrade'); }
       if (name === 'roadmap') { expect(svg).toContain('Kick-off'); expect(svg).toContain('1.0'); expect(svg).toContain('Database upgrade'); }
+      if (name === 'roadmap_lanes') {
+        expect(svg).toContain('Releases'); expect(svg).toContain('Milestones'); expect(svg).toContain('Kick-off'); expect(svg).toContain('Database upgrade');
+        if (process.env.PLAN_SVG_OUT) fs.writeFileSync(path.join(process.env.PLAN_SVG_OUT, 'roadmap_lanes.svg'), svg);
+      }
       if (name === 'resources') { expect(svg).toContain('Ann'); expect(svg).toContain('Build charts'); }
       expect(svg.length).toBeGreaterThan(1500);
     } finally {

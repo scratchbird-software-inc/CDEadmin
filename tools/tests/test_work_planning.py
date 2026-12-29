@@ -161,6 +161,17 @@ def test_the_four_views_are_valid_ddn_and_a_bad_file_is_caught(plan):
     assert good['roadmap'].count('x_record') == 3 and 'Define metrics' not in good['roadmap']        # only milestone, release and window
 
 
+def test_a_laned_roadmap_written_as_a_grouped_gantt_is_valid_ddn(plan):
+    """DDN's reply of 2026-12-28 (item 2.2) asks whether `timeline.gantt@1` serves as a roadmap with lanes before a lane field is added to `timeline.basic@1`."""
+    _sample(plan)
+    items = plan.list(7)
+    text = plan_ddn.roadmap_lanes(items)
+    out = _verify({'lanes': text})
+    assert [d['code'] for d in out['lanes'] if d.get('severity') == 'error'] == [], out['lanes']
+    assert 'timeline.gantt@1' in text and text.count('pm::lane::') >= 2 and 'parent "parent"' in text
+    assert 'Define metrics' not in text                                                           # tasks are not on the roadmap
+
+
 def test_a_person_without_capacity_is_drawn_so_and_overbooking_is_a_warning_not_a_refusal(plan):
     _sample(plan)
     items = plan.list(7)
@@ -227,7 +238,7 @@ def test_the_sample_views_the_viewer_render_test_reads_are_what_this_module_writ
     _sample(plan)
     items, deps = plan.list(7), plan.dependencies(7)
     written = {'gantt': plan_ddn.gantt(items, deps, title='A plan'), 'roadmap': plan_ddn.roadmap(items), 'calendar': plan_ddn.calendar(plan.calendar(7, '2026-10-01', '2026-10-31')),
-               'resources': plan_ddn.resources(items, {'Ann': 40})}
+               'resources': plan_ddn.resources(items, {'Ann': 40}), 'roadmap_lanes': plan_ddn.roadmap_lanes(items, title='A laned roadmap')}
     if os.environ.get('UPDATE_PLAN_FIXTURES'):
         FIXTURES.mkdir(parents=True, exist_ok=True)
         for name, text in written.items():

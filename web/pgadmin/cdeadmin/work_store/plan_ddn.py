@@ -107,6 +107,38 @@ def roadmap(items: list[Mapping], *, title='Roadmap') -> str:
     return '\n'.join(lines)
 
 
+LANES = (('release', 'Releases'), ('milestone', 'Milestones'), ('window', 'Windows'))
+
+
+def roadmap_lanes(items: list[Mapping], *, title='Roadmap') -> str:
+    """The roadmap written as ``timeline.gantt@1`` with one parent record per lane (DDN's reply of 2026-12-28, item 2.2): a lane is a group, its releases,
+    milestones and windows are its children, and a group draws as a summary bar over the dates of its children. A single-day milestone or release has no end,
+    which DDN draws as a diamond. This is a test of whether the Gantt serves as a laned roadmap; the shipped roadmap is still ``roadmap``."""
+    chosen = [i for i in items if i['kind'] in ('milestone', 'release', 'window')]
+    _check(chosen)
+    lines = ['version ddn-next-1', '']
+    ids = []
+    for kind, label in LANES:
+        rows = [i for i in chosen if i['kind'] == kind]
+        if not rows:
+            continue
+        lane_id = 'pm::lane::%s' % kind
+        ids.append(lane_id)
+        lines += ['element %s as "record"' % _q(lane_id), '    with', '        id %s' % _q(lane_id), '        title %s' % _q(label), '        metadata', '            x_record',
+                  '                id %s' % _q(lane_id), '                label %s' % _q(label), '                start %s' % _q(min(r['starts_on'] for r in rows)),
+                  '                end %s' % _q(max(r['ends_on'] for r in rows)), '']
+        for row in rows:
+            child = dict(row, parent_id=lane_id)
+            ids += _items(lines, [child], with_parent=True, milestone_as_open=True)
+    lines += ['view "roadmap_lanes" as "timeline.gantt@1"', '    with', '        id "roadmap_lanes"', '        title %s' % _q(title), '        selection', '            include']
+    lines += _item_list(ids, '                ')
+    lines += ['        projection', '            options', '                records'] + _item_list(ids, '                    ')
+    lines += ['                grid', '                    columns', '                        item', '                            field "label"', '                            title "Roadmap"',
+              '                            kind "hierarchy"', '                            max_width 260', '                    hierarchy', '                        parent "parent"',
+              '        background', '            color "#ffffff"', '']
+    return '\n'.join(lines)
+
+
 def calendar(entries: list[Mapping], *, title='Calendar') -> str:
     """How many dated things fall on each day (the entries of ``Planning.calendar``)."""
     per_day = Counter(e['day'] for e in entries)
