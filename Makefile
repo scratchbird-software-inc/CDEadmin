@@ -178,6 +178,16 @@ verify:
 	$(PYTHON) tools/cdeadmin_verify.py $(foreach tier,$(TIERS),--tier $(tier)) \
 		$(if $(ENGINES),--engines $(ENGINES),)
 
+# The whole status report: tests, browser review (when SR_APP_URL names a copy made for it), history, pages and website resources. STATUS_OUT is a folder outside the repository.
+status-report:
+	@test -n "$(STATUS_OUT)" || (echo "Name a folder outside the repository: make status-report STATUS_OUT=/some/folder" && exit 1)
+	$(PYTHON) tools/status_report/status_report.py update --out $(STATUS_OUT)/output/pilot --screens $(STATUS_OUT)/screens --work $(STATUS_OUT)/update
+
+# The status report's records against the code, and its diagrams against the notation's verifier (docs/STATUS_REPORT.md). Not in check-gates until the pilot is approved.
+status-report-check:
+	$(PYTHON) tools/status_report/status_report.py check
+	$(PYTHON) -m pytest -q -p no:cacheprovider tools/tests/test_status_report.py
+
 ui-descriptors-check:
 	$(PYTHON) tools/validate_ui_descriptors.py --counts --enforce-counts tools/ui_lint_maximums.json
 	$(PYTHON) -m pytest -q -p no:cacheprovider tools/tests/test_ui_descriptor_service.py tools/tests/test_ui_descriptor_tools.py tools/tests/test_ui_descriptor_security.py tools/tests/test_ui_descriptor_security_firebird_live.py tools/tests/test_ui_descriptor_postgresql_schema_ids.py tools/tests/test_ui_descriptor_roundtrip_sqlite.py tools/tests/test_ui_descriptor_roundtrip_duckdb.py tools/tests/test_ui_descriptor_operations_sqlite.py tools/tests/test_ui_descriptor_operations_duckdb.py tools/tests/test_ui_descriptor_roundtrip_firebird.py tools/tests/test_ui_descriptor_roundtrip_mariadb.py tools/tests/test_ui_descriptor_roundtrip_dolt.py tools/tests/test_ui_descriptor_roundtrip_tidb.py tools/tests/test_ui_descriptor_server_forms.py tools/tests/test_ui_descriptor_operations_firebird.py tools/tests/test_ui_descriptor_operations_mariadb.py tools/tests/test_ui_descriptor_operations_postgresql.py tools/tests/test_ui_descriptor_engine_filtering.py tools/tests/test_ui_descriptor_help_text.py tools/tests/test_refusal_reasons.py tools/tests/test_environment_needs_tracking.py tools/tests/test_sqlite_job_descriptors.py tools/tests/test_sqlite_editor_operations.py tools/tests/test_sqlite_capture_descriptors.py tools/tests/test_postgresql_native_tools.py tools/tests/test_postgresql_host_tools.py tools/tests/test_keyboard_shortcut_parity.py
@@ -520,7 +530,7 @@ msg-extract:
 msg-update:
 	cd web && pybabel update --no-fuzzy-matching -i pgadmin/messages.pot -d pgadmin/translations
 
-.PHONY: all appbundle install-node install-python install-python-testing \
+.PHONY: status-report all appbundle install-node install-python install-python-testing \
 	bundle bundle-dev linter help \
 	check check-gates check-audit check-auditjs check-auditjs-html \
 	check-auditpy check-pep8 check-python check-resql check-feature \

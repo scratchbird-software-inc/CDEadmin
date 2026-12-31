@@ -1,0 +1,555 @@
+{
+ "id": "colours-fonts-and-layout",
+ "module": "user_dashboard",
+ "order": 3,
+ "title": "Colours, fonts and layout",
+ "purpose": "How the program looks for one person: themes, fonts, sizes and accessibility.",
+ "placement": "Pages of the Settings window. A dialog has no tabbed icon bar.",
+ "reached": "Top bar, Settings (or Applications, Preferences): ScratchPreferencesDialog.jsx, mounted by ProjectShell",
+ "list_from": "the appearance pages of the Settings window and the written appearance settings (docs/en_US/appearance_settings.rst).",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with the main steps tried in a browser"
+ },
+ "controls": [],
+ "dialogs": [
+  {
+   "id": "ud-colours-fonts-and-layout-colour-themes",
+   "title": "Colour themes",
+   "parts": [
+    {
+     "id": "ud-colours-fonts-and-layout-colour-themes-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "gettext('Colour Themes')",
+       "hash": "d65e4dfcdb0d1c3b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-colour-themes-choose-a-built-in-theme",
+     "label": "Choose a built-in theme",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`scheme-apply-${scheme.id}`}",
+       "hash": "15ea008151325a16"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::supports curated & custom colour schemes and exposes them in Area 1 scheme toggle",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-colour-themes-make-a-theme-of-your-own",
+     "label": "Make a theme of your own",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"scheme-save-custom\"",
+       "hash": "2f54d75d9c4ddfb6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::supports curated & custom colour schemes and exposes them in Area 1 scheme toggle",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-colour-themes-change-or-delete-your-own-theme",
+     "label": "Change or delete your own theme",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`scheme-delete-${scheme.id}`}",
+       "hash": "9207aa67a2f900e2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-colour-themes-choose-which-themes-the-top-bar-offers",
+     "label": "Choose which themes the top bar offers",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "label={gettext('Show in Top Bar Toggle')}",
+       "hash": "7aeac11826f986af"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::supports curated & custom colour schemes and exposes them in Area 1 scheme toggle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-colours-fonts-and-layout-fonts-and-text-size",
+   "title": "Fonts and text size",
+   "parts": [
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "gettext('Fonts & Typography')",
+       "hash": "6fd019521d25e6af"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-interface-font",
+     "label": "Interface font",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "label={gettext('Interface (UI) Font Preset')}",
+       "hash": "863faa99211775ff"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::updates UI, Monospace & Diagram fonts, sizes and ligatures via CSS variables",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-code-and-grid-font",
+     "label": "Code and grid font",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "label={gettext('SQL / Code / Grid Monospace Preset')}",
+       "hash": "eb1817e22e9c5170"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::updates UI, Monospace & Diagram fonts, sizes and ligatures via CSS variables",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-diagram-font",
+     "label": "Diagram font",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The choice is saved. The diagrams drawn from notation files bring their own font and do not follow it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "label={gettext('Diagram & DDN Canvas Font Preset')}",
+       "hash": "038622d5969e7b02"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::updates UI, Monospace & Diagram fonts, sizes and ligatures via CSS variables"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-text-sizes",
+     "label": "Text sizes",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The base size follows the choice. Many labels have a fixed size and stay as they are.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "label={gettext('UI Font Size (px, 11–24)')}",
+       "hash": "a4bf93423a654585"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::updates UI, Monospace & Diagram fonts, sizes and ligatures via CSS variables",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-joined-code-characters",
+     "label": "Joined code characters",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"font-mono-ligatures\"",
+       "hash": "187df0151b7d2d25"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::updates UI, Monospace & Diagram fonts, sizes and ligatures via CSS variables"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-preview-of-the-choice",
+     "label": "Preview of the choice",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A preview on the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "{gettext('Live Typography Specimen')}",
+       "hash": "91d54cdbc75c28e6"
+      }
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-fonts-and-text-size-button-reset",
+     "label": "Reset button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"fonts-reset-defaults\"",
+       "hash": "d28ded9b9bc257eb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-colours-fonts-and-layout-window-layout",
+   "title": "Window layout",
+   "parts": [
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'layout', label: gettext('Layout & Drawers'), qaKey: 'app-tab-layout'}",
+       "hash": "00cbef581599d3cc"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-size-of-each-part-of-the-window",
+     "label": "Size of each part of the window",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "['area_1', gettext('Top menu size (%)')]",
+       "hash": "cb07236c365c7118"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_and_application_settings_with_drawer_reset"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-space-between-panels",
+     "label": "Space between panels",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "label={gettext('Panel Spacing Between Areas (px, 0–24)')}",
+       "hash": "976a203cf5bdf62a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_and_application_settings_with_drawer_reset"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-which-drawers-start-open-and-how-wide",
+     "label": "Which drawers start open and how wide",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "label={gettext('Open Left Side Drawer by default for new instances')}",
+       "hash": "1572bc18f4b7b21d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_and_application_settings_with_drawer_reset"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-tabbed-icon-bar-on-or-off",
+     "label": "Tabbed icon bar on or off",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "label={gettext('Show internal Tabbed-Icon-Bar (NotebookBar) when focused')}",
+       "hash": "0e94fb2286eb617c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_user_preferences_persistence_and_command_line_tabbed_icon_bar"
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-tree-lines-and-spacing",
+     "label": "Tree lines and spacing",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Kept in this browser only.",
+     "client_only": "The choice is kept in the browser.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "<SettingsGroup title={gettext('Branched Menu Tree Geometry')}>",
+       "hash": "4301b752a9ca0e0c"
+      }
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-form-reference-numbers",
+     "label": "Form reference numbers",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The choice is kept in the browser.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "label={gettext('Show Form Reference IDs (SR-F-*) on Screens & Dialogs')}",
+       "hash": "8ee663d14597bc15"
+      }
+     ]
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-window-layout-button-reset-drawer-sizes",
+     "label": "Reset drawer sizes button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "data-cdeadmin-qa-key=\"settings-reset-drawers\"",
+       "hash": "bfc96660098beeb6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def reset_application_drawers",
+       "hash": "f163ad8d9a0cf082"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_and_application_settings_with_drawer_reset"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-colours-fonts-and-layout-accessibility-and-presets",
+   "title": "Accessibility and presets",
+   "parts": [
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The written pages for this are no longer in the Settings window."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-open-it-from-the-menu-or-the-command-palette",
+     "label": "Open it from the menu or the command palette",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The command palette lists the command. Choosing it does nothing and says nothing."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-ready-made-profiles",
+     "label": "Ready-made profiles",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The profiles exist behind the screen. No page offers them."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-named-presets-of-your-own",
+     "label": "Named presets of your own",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists and is tested. No page offers it."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-share-presets-as-a-file",
+     "label": "Share presets as a file",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists. No page offers it."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-compact-or-roomy-spacing",
+     "label": "Compact or roomy spacing",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No page offers it."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-less-movement",
+     "label": "Less movement",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No page offers it. The emergency mode turns movement off."
+    },
+    {
+     "id": "ud-colours-fonts-and-layout-accessibility-and-presets-emergency-high-contrast-mode",
+     "label": "Emergency high-contrast mode",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Ctrl+Shift+0 switches it on and off.",
+     "client_only": "A display mode of the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Theme/index.jsx",
+       "text": "!event.metaKey && (event.key === '0' || event.code === 'Digit0')) {",
+       "hash": "1c7b14350d8e2571"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,838 @@
+{
+ "id": "document",
+ "module": "design_planning",
+ "order": 7,
+ "title": "Document",
+ "purpose": "Documents, the data dictionary and published pages.",
+ "placement": "The document screen has no bar of its own. Its buttons are in the page, and the Home bar buttons New document and Publish through Reporting only open this tab.",
+ "reached": "Design & Planning, tab Documents: DesignPlanningSurface.jsx, selection.tab === 'documents'. The dictionary is on the tab beside it.",
+ "mockup": "docs/en_US/design_assets/design_planning/17-document.png",
+ "depends_on": [
+  {
+   "on": "Data dictionary",
+   "kind": "area",
+   "why": "The dictionary, its history and owners are kept there."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "Its writers make the published files."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Documents are stored as project assets, and Git waits on the project repository."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-document-format-text-bold",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Bold",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "bold: {label: gettext('Bold')",
+     "hash": "2ea9cfaaca903d99"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_BOLD = re.compile(",
+     "hash": "50f20dd11e6ba597"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::wraps the selection, prefixes lines, inserts a table and a link, and builds the asset request",
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-text-italic",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Italic",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "italic: {label: gettext('Italic')",
+     "hash": "9ca6bd4a21260433"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_ITALIC = re.compile(",
+     "hash": "6615dcc760ba8aee"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-text-heading",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Heading",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The button makes one level of heading. Other levels are typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "heading: {label: gettext('Heading')",
+     "hash": "db89e64ba494d332"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_HEADING = re.compile(",
+     "hash": "ef0bc06491def12a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-text-list",
+   "tab": "Format",
+   "group": "Text",
+   "label": "List",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Bulleted and numbered lists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "bullet: {label: gettext('Bullet list')",
+     "hash": "f7193e2f25a63a62"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_ITEM = re.compile(",
+     "hash": "24f2234eef55c5a5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::wraps the selection, prefixes lines, inserts a table and a link, and builds the asset request",
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-text-quote",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Quote",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "quote: {label: gettext('Quote')",
+     "hash": "c97dc089f41f144c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_QUOTE = re.compile(",
+     "hash": "0298a8038a1a657b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-insert-table",
+   "tab": "Format",
+   "group": "Insert",
+   "label": "Table",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Inserts a two-column table to fill in as text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "table: {label: gettext('Table')",
+     "hash": "528477c5d1d38daf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_SEPARATOR = re.compile(",
+     "hash": "3222125cd0d9591d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::wraps the selection, prefixes lines, inserts a table and a link, and builds the asset request",
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-insert-image",
+   "tab": "Format",
+   "group": "Insert",
+   "label": "Image",
+   "requirement": "NOT BUILT",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Images are not supported. An image in the text is shown as its address."
+  },
+  {
+   "id": "dp-document-format-insert-link",
+   "tab": "Format",
+   "group": "Insert",
+   "label": "Link",
+   "requirement": "DP-DOC-P1",
+   "state": "working",
+   "complexity": "simple",
+   "note": "A web link. The address is typed into the text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "link: {label: gettext('Web link')",
+     "hash": "0564b425033ec336"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_LINK = re.compile(",
+     "hash": "3666eb8974fda96e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-insert-code-block",
+   "tab": "Format",
+   "group": "Insert",
+   "label": "Code block",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The button marks code inside a line. A block of code is typed by hand, and is then shown and published.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/documentsModel.js",
+     "text": "code: {label: gettext('Code')",
+     "hash": "478e84c0e7b93e65"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "_FENCE = re.compile(",
+     "hash": "89d0624179325377"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-format-insert-diagram",
+   "tab": "Format",
+   "group": "Insert",
+   "label": "Diagram",
+   "requirement": "NOT BUILT",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A document cannot hold a diagram."
+  },
+  {
+   "id": "dp-document-format-insert-chart",
+   "tab": "Format",
+   "group": "Insert",
+   "label": "Chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-format-structure-table-of-contents",
+   "tab": "Format",
+   "group": "Structure",
+   "label": "Table of contents",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-format-structure-footnote",
+   "tab": "Format",
+   "group": "Structure",
+   "label": "Footnote",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-format-structure-page-break",
+   "tab": "Format",
+   "group": "Structure",
+   "label": "Page break",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-link-link-link",
+   "tab": "Link",
+   "group": "Link",
+   "label": "Link",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The name is typed, not chosen from a list, and the link does not open anything in the preview.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "setText(insertLink(text, at,",
+     "hash": "4ccddbeef212f1c4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def resolve(",
+     "hash": "3cf78fa5320fc089"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches",
+    "tools/tests/test_markdown_documents.py::test_a_link_written_in_the_text_resolves_or_is_broken_and_says_why"
+   ]
+  },
+  {
+   "id": "dp-document-link-link-diagram",
+   "tab": "Link",
+   "group": "Link",
+   "label": "Diagram",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A link to a diagram is marked as broken: diagrams cannot be linked yet."
+  },
+  {
+   "id": "dp-document-link-link-dictionary",
+   "tab": "Link",
+   "group": "Link",
+   "label": "Dictionary",
+   "requirement": "DP-DOC-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The name is typed, not chosen from a list, and the link does not open anything in the preview.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "setText(insertLink(text, at,",
+     "hash": "4ccddbeef212f1c4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def resolve(",
+     "hash": "3cf78fa5320fc089"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches",
+    "tools/tests/test_markdown_documents.py::test_a_link_written_in_the_text_resolves_or_is_broken_and_says_why"
+   ]
+  },
+  {
+   "id": "dp-document-link-link-model",
+   "tab": "Link",
+   "group": "Link",
+   "label": "Model",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The name is typed, not chosen from a list, and the link does not open anything in the preview.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "setText(insertLink(text, at,",
+     "hash": "4ccddbeef212f1c4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def resolve(",
+     "hash": "3cf78fa5320fc089"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches",
+    "tools/tests/test_markdown_documents.py::test_a_link_written_in_the_text_resolves_or_is_broken_and_says_why"
+   ]
+  },
+  {
+   "id": "dp-document-link-notes-element-note",
+   "tab": "Link",
+   "group": "Notes",
+   "label": "Element note",
+   "requirement": "DP-DOC-03",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "dp-document-link-notes-comment",
+   "tab": "Link",
+   "group": "Notes",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-dictionary-generate-data-dictionary",
+   "tab": "Dictionary",
+   "group": "Generate",
+   "label": "Data dictionary",
+   "requirement": "DP-DOC-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "On the Data dictionary tab. It is made from a model and compared with a connected database, but does not read the comments already in the database.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "client.erdDictionary(projectId, modelId, {action: 'read'})",
+     "hash": "1b94e32fda67c6e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def read_dictionary(",
+     "hash": "4f1a0e2216b859ba"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element",
+    "tools/tests/test_data_dictionary.py::test_the_dictionary_is_generated_from_the_model_with_types_keys_and_references"
+   ]
+  },
+  {
+   "id": "dp-document-dictionary-generate-refresh",
+   "tab": "Dictionary",
+   "group": "Generate",
+   "label": "Refresh",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-dictionary-generate-import-descriptions",
+   "tab": "Dictionary",
+   "group": "Generate",
+   "label": "Import descriptions",
+   "requirement": "DP-DOC-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Comments already in a database are not read."
+  },
+  {
+   "id": "dp-document-dictionary-history-history",
+   "tab": "Dictionary",
+   "group": "History",
+   "label": "History",
+   "requirement": "DP-DOC-06",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Data dictionary tab, for one table or column at a time.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'history', element_id: row.element_id}",
+     "hash": "da8f534432c74f95"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def history(",
+     "hash": "4ed3c066506b2972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element",
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-document-dictionary-history-owners",
+   "tab": "Dictionary",
+   "group": "History",
+   "label": "Owners",
+   "requirement": "DP-D5",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Data dictionary tab. The owner is typed as text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "gettext('Owner of')",
+     "hash": "05cb4555860b1816"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-document-publish-publish-publish",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "Publish",
+   "requirement": "DP-DOC-05",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Downloads the saved document as one file. It cannot publish several documents or send them anywhere.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const done = await client.documentsPublish(",
+     "hash": "1a37afb41ae2a9ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def publish(",
+     "hash": "884194afd1aad972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+    "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+   ]
+  },
+  {
+   "id": "dp-document-publish-publish-preview",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "Preview",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown beside the text as it is written.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "client.documentsPreview(projectId, {text})",
+     "hash": "b4d02d9179fab846"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def preview(",
+     "hash": "a6dfb495391dad67"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::draws the host blocks, marks a broken link broken with its reason, and offers only documents",
+    "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup"
+   ]
+  },
+  {
+   "id": "dp-document-publish-publish-git",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "Git",
+   "requirement": "NOT BUILT",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Documents are not kept in Git."
+  },
+  {
+   "id": "dp-document-publish-publish-history",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "History",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Each save makes a new version, but no screen lists or opens the earlier ones."
+  },
+  {
+   "id": "dp-document-publish-output-export-pdf",
+   "tab": "Publish",
+   "group": "Output",
+   "label": "Export PDF",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const done = await client.documentsPublish(",
+     "hash": "1a37afb41ae2a9ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def publish(",
+     "hash": "884194afd1aad972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+    "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+   ]
+  },
+  {
+   "id": "dp-document-publish-output-export-word",
+   "tab": "Publish",
+   "group": "Output",
+   "label": "Export Word",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const done = await client.documentsPublish(",
+     "hash": "1a37afb41ae2a9ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def publish(",
+     "hash": "884194afd1aad972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+    "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+   ]
+  },
+  {
+   "id": "dp-document-publish-output-export-html",
+   "tab": "Publish",
+   "group": "Output",
+   "label": "Export HTML",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-document-publish-output-export-odt",
+   "tab": "Publish",
+   "group": "Output",
+   "label": "Export ODT",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const done = await client.documentsPublish(",
+     "hash": "1a37afb41ae2a9ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def publish(",
+     "hash": "884194afd1aad972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+    "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+   ]
+  },
+  {
+   "id": "dp-document-publish-output-export-markdown",
+   "tab": "Publish",
+   "group": "Output",
+   "label": "Export Markdown",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const done = await client.documentsPublish(",
+     "hash": "1a37afb41ae2a9ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def publish(",
+     "hash": "884194afd1aad972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+    "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+   ]
+  },
+  {
+   "id": "dp-document-publish-find-search",
+   "tab": "Publish",
+   "group": "Find",
+   "label": "Search",
+   "requirement": "DP-DOC-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Searches the documents and dictionary of the project. Results cannot be opened, and notes on diagrams are not searched.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const got = await client.documentsSearch(",
+     "hash": "3cff9aa48632520b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def search(",
+     "hash": "7f5273a6bb721bba"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches",
+    "tools/tests/test_markdown_documents.py::test_search_finds_documents_and_dictionary_descriptions_and_refuses_a_useless_query"
+   ]
+  },
+  {
+   "id": "dp-document-publish-find-replace",
+   "tab": "Publish",
+   "group": "Find",
+   "label": "Replace",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-document-publish",
+   "title": "Publish",
+   "parts": [
+    {
+     "id": "dp-document-publish-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no dialog. Buttons in the page publish straight away."
+    },
+    {
+     "id": "dp-document-publish-documents",
+     "label": "Documents",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only the one document that is open and saved.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+       "text": "{document_id: assetId, format: fmt}",
+       "hash": "1a37afb41ae2a9ee"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+       "text": "def publish(",
+       "hash": "884194afd1aad972"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file"
+     ]
+    },
+    {
+     "id": "dp-document-publish-format",
+     "label": "Format",
+     "state": "working",
+     "complexity": "simple",
+     "note": "A button for each of five formats.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+       "text": "{PUBLISH_FORMATS.map(([id, label])",
+       "hash": "c23955a4778e5c47"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+       "text": "PUBLISH_FORMATS = {'pdf'",
+       "hash": "5481f4d006796504"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+      "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+     ]
+    },
+    {
+     "id": "dp-document-publish-destination",
+     "label": "Destination",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The file is always downloaded."
+    },
+    {
+     "id": "dp-document-publish-preview",
+     "label": "Preview",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The text is previewed beside the editor. The pages of the file are not.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+       "text": "client.documentsPreview(projectId, {text})",
+       "hash": "b4d02d9179fab846"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+       "text": "def preview(",
+       "hash": "a6dfb495391dad67"
+      }
+     ]
+    },
+    {
+     "id": "dp-document-publish-button-publish-reuses-section-export",
+     "label": "Publish button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled with the name of the format.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+       "text": "const done = await client.documentsPublish(",
+       "hash": "1a37afb41ae2a9ee"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+       "text": "def publish(",
+       "hash": "884194afd1aad972"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file",
+      "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

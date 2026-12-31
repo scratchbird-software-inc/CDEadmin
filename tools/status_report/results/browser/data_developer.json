@@ -1,0 +1,107 @@
+{
+ "date": "2026-12-31",
+ "engine": "SQLite",
+ "flows": {
+  "import": {
+   "result": "worked",
+   "controls": [
+    "move-move-import",
+    "move-format-csv",
+    "mapping-mapping-auto-map",
+    "mapping-mapping-skipped-rows",
+    "preview-preview-what-will-change"
+   ]
+  },
+  "export": {
+   "result": "worked",
+   "controls": [
+    "move-move-export",
+    "move-format-csv"
+   ]
+  },
+  "transfer": {
+   "result": "worked",
+   "controls": [
+    "move-move-transfer"
+   ]
+  },
+  "masked_copy": {
+   "result": "worked",
+   "controls": [
+    "create-create-masked-copy",
+    "rules-rules-suggest",
+    "rules-rules-preview",
+    "report-report-verification"
+   ]
+  },
+  "pipeline": {
+   "result": "worked",
+   "controls": [
+    "pipeline-pipeline-run",
+    "pipeline-run-run-history",
+    "pipeline-run-lineage",
+    "pipeline-runs-lineage",
+    "pipeline-nodes-add-node",
+    "pipeline-nodes-preview",
+    "nodes-sources-database"
+   ]
+  },
+  "capture": {
+   "result": "worked",
+   "controls": [
+    "cdc-capture-new-capture",
+    "cdc-capture-capture-now",
+    "cdc-method-compare-snapshots",
+    "cdc-targets-add-target"
+   ]
+  },
+  "source_control": {
+   "result": "worked",
+   "controls": [
+    "source-commit-commit",
+    "source-branch-branch",
+    "source-branch-tag",
+    "source-structure-save-structure",
+    "source-structure-compare-to-files",
+    "history-log-history",
+    "compare-sides-live-to-files"
+   ]
+  },
+  "deploy": {
+   "result": "worked",
+   "controls": [
+    "deploy-deploy-deploy",
+    "deploy-deploy-re-plan",
+    "deploy-plan-change-plan",
+    "deploy-record-receipt",
+    "safeguards-checks-drift-check",
+    "migration-migration-generate"
+   ]
+  },
+  "migration": {
+   "result": "worked",
+   "controls": [
+    "migration-migration-run-pending",
+    "migration-record-applied-record",
+    "drift-drift-drift-check",
+    "plan-plan-export-migration"
+   ]
+  },
+  "schedule": {
+   "result": "failed",
+   "controls": [
+    "pipeline-schedule-schedule",
+    "pipeline-schedule-authorise-per-server"
+   ]
+  }
+ },
+ "photographs": [
+  "data-developer-move-data.png",
+  "data-developer-masked-copy.png",
+  "data-developer-pipelines.png",
+  "data-developer-change-capture.png",
+  "data-developer-source-control.png",
+  "data-developer-deploy.png",
+  "data-developer-migrations.png"
+ ]
+}

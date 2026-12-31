@@ -1,0 +1,206 @@
+{
+ "id": "environments",
+ "module": "data_engine_manager",
+ "order": 13,
+ "title": "Environments",
+ "purpose": "The development, staging and production path and its safeguards.",
+ "placement": "A page of its own with its buttons on the page. It has no tabbed icon bar.",
+ "reached": "BrowserComponent.jsx mounts EnvironmentsSurface for the application id \"environments\", opened from the module launcher.",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "An environment has to be set on a connection before the path means anything."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-environments-environments-path-set-path",
+   "tab": "Environments",
+   "group": "Path",
+   "label": "Set path",
+   "requirement": "DM-ENV-01",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EnvironmentsSurface.jsx",
+     "text": "run(() => api.save(path))",
+     "hash": "68e1432d8dc35b4f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "'/cdeadmin/environments'",
+     "hash": "1bf2f537a145c42b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/EnvironmentsSurface.spec.jsx::saves a reordered path as the list of names",
+    "tools/tests/test_environment_path.py::test_the_default_path_until_the_user_sets_one"
+   ]
+  },
+  {
+   "id": "dm-environments-environments-path-tag-connection",
+   "tab": "Environments",
+   "group": "Path",
+   "label": "Tag connection",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page shows which connections carry each environment, but nothing on any screen sets it. The host part exists.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-environments-environments-path-order",
+   "tab": "Environments",
+   "group": "Path",
+   "label": "Order",
+   "state": "working",
+   "complexity": "simple",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EnvironmentsSurface.jsx",
+     "text": "const move = (index, step) => setPath(",
+     "hash": "17ada1e29a5d72f3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "'/cdeadmin/environments'",
+     "hash": "1bf2f537a145c42b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/EnvironmentsSurface.spec.jsx::saves a reordered path as the list of names"
+   ]
+  },
+  {
+   "id": "dm-environments-environments-rules-safeguards",
+   "tab": "Environments",
+   "group": "Rules",
+   "label": "Safeguards",
+   "requirement": "DM-ENV-01",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No safeguard can be set, and nothing a person runs asks for more because a connection is tagged Production.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-environments-environments-rules-approvals",
+   "tab": "Environments",
+   "group": "Rules",
+   "label": "Approvals",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-environments-environments-rules-windows",
+   "tab": "Environments",
+   "group": "Rules",
+   "label": "Windows",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-environments-environments-check-compare-environments",
+   "tab": "Environments",
+   "group": "Check",
+   "label": "Compare environments",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-environments-environments-check-drift-summary",
+   "tab": "Environments",
+   "group": "Check",
+   "label": "Drift summary",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-environments-environment-safeguards",
+   "title": "Environment safeguards",
+   "parts": [
+    {
+     "id": "dm-environments-environment-safeguards-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no safeguards dialog."
+    },
+    {
+     "id": "dm-environments-environment-safeguards-environment",
+     "label": "Environment",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no safeguards dialog."
+    },
+    {
+     "id": "dm-environments-environment-safeguards-approvals-required",
+     "label": "Approvals required",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no safeguards dialog."
+    },
+    {
+     "id": "dm-environments-environment-safeguards-windows",
+     "label": "Windows",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no safeguards dialog."
+    },
+    {
+     "id": "dm-environments-environment-safeguards-typed-confirmation",
+     "label": "Typed confirmation",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no safeguards dialog."
+    },
+    {
+     "id": "dm-environments-environment-safeguards-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no safeguards dialog."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

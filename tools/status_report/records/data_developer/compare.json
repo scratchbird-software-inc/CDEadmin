@@ -1,0 +1,614 @@
+{
+ "id": "compare",
+ "module": "data_developer",
+ "order": 2,
+ "title": "Compare",
+ "purpose": "Comparing live databases and files, then planning the change.",
+ "placement": "This work area has no page of its own yet, only a page that says what exists. Comparing live databases opens the separate Schema Comparison window. Comparing with files, and everything about migrations, is under Source control.",
+ "bars": [
+  "compare"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/11-compare.png",
+ "depends_on": [
+  {
+   "on": "Source control",
+   "kind": "area",
+   "why": "Comparing with files."
+  }
+ ],
+ "controls": [
+  {
+   "id": "compare-compare-compare",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "Compare",
+   "requirement": "DD-CMP-01",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Opens in the separate Schema Comparison window. Checked on SQLite and DuckDB captures only: the test on live servers was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+     "text": "invoke('schema_compare.run')",
+     "hash": "2aaedb146960026b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "'/cdeadmin/data_developer/schema_compare/capture'",
+     "hash": "3e24371a561ed3d4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchemaCompareWorkspace.spec.jsx::renders setup in the shared surface and routes run through CommandRegistry authority",
+    "tools/tests/test_data_developer_schema_compare.py::test_two_databases_with_different_names_line_up_and_hold_only_schema_objects",
+    "tools/tests/test_data_developer_schema_compare_live.py::test_two_databases_compare_and_the_written_statements_make_them_equal"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "compare-compare-swap-sides",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "Swap sides",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The two sides cannot be exchanged with one control."
+  },
+  {
+   "id": "compare-compare-to-git",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "To Git",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A comparison of files can be written to the repository as a migration. A comparison of two live databases cannot.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.planFiles(repo",
+     "hash": "18991b048c9fb632"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/plan_files'",
+     "hash": "984853ce79adcf33"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::compares two chosen states, shows one object's difference and plans with a confirmed rename, writing it as a migration",
+    "tools/tests/test_compare_files.py::test_the_plan_between_two_states_confirms_a_rename_and_writes_a_numbered_script"
+   ]
+  },
+  {
+   "id": "compare-sides-live-to-live",
+   "tab": "Compare",
+   "group": "Sides",
+   "label": "Live to live",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Checked on SQLite and DuckDB captures only: the test on live servers was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+     "text": "gettext('Choose live resource')",
+     "hash": "7f14b05406b9f657"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "'/cdeadmin/data_developer/schema_compare/capture'",
+     "hash": "3e24371a561ed3d4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDeveloperSchemaCompareAdapter.spec.js::compares two connected databases, writes a multi-line statement for review and never applies it",
+    "tools/tests/test_data_developer_schema_compare.py::test_two_databases_with_different_names_line_up_and_hold_only_schema_objects",
+    "tools/tests/test_data_developer_schema_compare_live.py::test_two_databases_compare_and_the_written_statements_make_them_equal"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "compare-sides-live-to-files",
+   "tab": "Compare",
+   "group": "Sides",
+   "label": "Live to files",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The working button is under Source control.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "setFound(await client.compare(repo, sideOf(chosen)))",
+     "hash": "73a4c54769af05dc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/compare',",
+     "hash": "24b3824cbabf68d6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::compares the files with a database and shows what differs, then one object's difference",
+    "tools/tests/test_source_control.py::test_compare_files_with_a_database_finds_what_differs_and_writes_nothing"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "compare-sides-files-to-files",
+   "tab": "Compare",
+   "group": "Sides",
+   "label": "Files to files",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The working button is under Source control.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.compareFiles(repo, left, right)",
+     "hash": "6c5a1ce3b256268e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/compare_files'",
+     "hash": "c98ffd6642878ee7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::compares two chosen states, shows one object's difference and plans with a confirmed rename, writing it as a migration",
+    "tools/tests/test_compare_files.py::test_two_commits_compared_object_by_object"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "compare-options-options",
+   "tab": "Compare",
+   "group": "Options",
+   "label": "Options",
+   "requirement": "DD-CMP-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The options can be ticked and are saved, but the comparison never reads them, so they change nothing.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+     "text": "'ignoreWhitespace'",
+     "hash": "2dda54d921dca3e6"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+     "text": "'includeGrants'",
+     "hash": "4ac6bf6f4b4db5ab"
+    }
+   ]
+  },
+  {
+   "id": "compare-options-filter-kinds",
+   "tab": "Compare",
+   "group": "Options",
+   "label": "Filter kinds",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The kinds of object to compare cannot be chosen."
+  },
+  {
+   "id": "compare-options-ignore-rules",
+   "tab": "Compare",
+   "group": "Options",
+   "label": "Ignore rules",
+   "state": "proposed"
+  },
+  {
+   "id": "plan-plan-make-plan",
+   "tab": "Plan",
+   "group": "Plan",
+   "label": "Make plan",
+   "requirement": "DD-CMP-04",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Writes create and drop statements. A change to an existing object is left as a comment for a person. Checked on SQLite and DuckDB captures only: the test on live servers was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+     "text": "gettext('Generate plan')",
+     "hash": "e8ff3deb856a171b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "'/cdeadmin/data_developer/schema_compare/render'",
+     "hash": "b544f3029ab7e2e2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchemaCompareEngine.spec.js::requires an explicit exact target and renders every planned operation",
+    "tools/tests/test_data_developer_schema_compare.py::test_statements_are_written_for_review_and_run_on_the_target",
+    "tools/tests/test_data_developer_schema_compare_live.py::test_two_databases_compare_and_the_written_statements_make_them_equal"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "plan-plan-export-sql",
+   "tab": "Plan",
+   "group": "Plan",
+   "label": "Export SQL",
+   "requirement": "DD-CMP-05",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Checked on SQLite and DuckDB captures only: the test on live servers was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+     "text": "gettext('Export versioned plan')",
+     "hash": "1fc321cd3a012624"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "'/cdeadmin/data_developer/schema_compare/render'",
+     "hash": "b544f3029ab7e2e2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchemaCompareService.spec.js::revalidates partial selections and exports versioned provider-native output",
+    "tools/tests/test_data_developer_schema_compare.py::test_statements_are_written_for_review_and_run_on_the_target",
+    "tools/tests/test_data_developer_schema_compare_live.py::test_two_databases_compare_and_the_written_statements_make_them_equal"
+   ]
+  },
+  {
+   "id": "plan-plan-export-migration",
+   "tab": "Plan",
+   "group": "Plan",
+   "label": "Export migration",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "From files against a database. The working button is under Source control.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.migration(repo, sideOf(chosen), migName.trim(), true, true",
+     "hash": "20033db25112ec69"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migration'",
+     "hash": "471734cc02e97cac"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::previews the script, then writes and commits it under a name",
+    "tools/tests/test_source_control.py::test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "plan-mapping-review-renames",
+   "tab": "Plan",
+   "group": "Mapping",
+   "label": "Review renames",
+   "requirement": "DD-CMP-03",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "gettext('Mapping review')",
+     "hash": "b60486e7b0d06516"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+     "text": "def plan(",
+     "hash": "6d09c55d99091458"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::proposes a rename, previews again with it once confirmed, and sends it with the deploy",
+    "tools/tests/test_rename_detection.py::test_a_rename_is_proposed_not_applied_until_confirmed"
+   ]
+  },
+  {
+   "id": "plan-mapping-confirm-moves",
+   "tab": "Plan",
+   "group": "Mapping",
+   "label": "Confirm moves",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "An object moved to another schema is shown as one removed and one added. It is not proposed as a move."
+  },
+  {
+   "id": "plan-order-dependency-order",
+   "tab": "Plan",
+   "group": "Order",
+   "label": "Dependency order",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A plan made from files is ordered by kind of object. A plan between two live databases orders drops by dependency, and nothing else.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+     "text": "def plan(",
+     "hash": "6d09c55d99091458"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_source_control.py::test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run",
+    "web/regression/javascript/cdeadmin/SchemaCompareEngine.spec.js::orders destructive drops from dependents to dependencies and records risk"
+   ]
+  },
+  {
+   "id": "plan-order-edit-plan",
+   "tab": "Plan",
+   "group": "Order",
+   "label": "Edit plan",
+   "state": "proposed"
+  },
+  {
+   "id": "data-rows-compare-data",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Compare data",
+   "state": "proposed"
+  },
+  {
+   "id": "data-rows-sync-data",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Sync data",
+   "state": "proposed"
+  },
+  {
+   "id": "data-rows-row-differences",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Row differences",
+   "state": "proposed"
+  },
+  {
+   "id": "data-keys-choose-keys",
+   "tab": "Data",
+   "group": "Keys",
+   "label": "Choose keys",
+   "state": "proposed"
+  },
+  {
+   "id": "data-keys-tolerances",
+   "tab": "Data",
+   "group": "Keys",
+   "label": "Tolerances",
+   "state": "proposed"
+  },
+  {
+   "id": "report-report-difference-report",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Difference report",
+   "state": "proposed"
+  },
+  {
+   "id": "compare-report-export",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Export",
+   "state": "proposed"
+  },
+  {
+   "id": "report-report-share",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Share",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "mapping-review",
+   "title": "Mapping review",
+   "parts": [
+    {
+     "id": "mapping-review-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "mapping-review-proposed-renames-and-moves",
+     "label": "Proposed renames and moves",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Renames are proposed. Moves between schemas are not.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "gettext('Mapping review')",
+       "hash": "b60486e7b0d06516"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+       "text": "def plan(",
+       "hash": "6d09c55d99091458"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::proposes a rename, previews again with it once confirmed, and sends it with the deploy"
+     ]
+    },
+    {
+     "id": "mapping-review-confirm-each",
+     "label": "Confirm each",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "gettext('Mapping review')",
+       "hash": "b60486e7b0d06516"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+       "text": "def plan(",
+       "hash": "6d09c55d99091458"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::proposes a rename, previews again with it once confirmed, and sends it with the deploy",
+      "tools/tests/test_rename_detection.py::test_a_rename_is_proposed_not_applied_until_confirmed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comparison-options",
+   "title": "Comparison options",
+   "parts": [
+    {
+     "id": "comparison-options-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "comparison-options-whitespace",
+     "label": "Whitespace",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Can be ticked, but the comparison never reads it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+       "text": "'ignoreWhitespace'",
+       "hash": "2dda54d921dca3e6"
+      }
+     ]
+    },
+    {
+     "id": "comparison-options-comments",
+     "label": "Comments",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Can be ticked, but the comparison never reads it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+       "text": "'ignoreComments'",
+       "hash": "e3683746c247cd27"
+      }
+     ]
+    },
+    {
+     "id": "comparison-options-grants",
+     "label": "Grants",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Can be ticked, but the comparison never reads it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+       "text": "'includeGrants'",
+       "hash": "4ac6bf6f4b4db5ab"
+      }
+     ]
+    },
+    {
+     "id": "comparison-options-identifier-case",
+     "label": "Identifier case",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Can be ticked, but the comparison never reads it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+       "text": "'caseSensitiveIdentifiers'",
+       "hash": "53d4f0e6a13d75e9"
+      }
+     ]
+    },
+    {
+     "id": "comparison-options-system-objects",
+     "label": "System objects",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Can be ticked, but the comparison never reads it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/SchemaCompareWorkspace.jsx",
+       "text": "'includeSystemObjects'",
+       "hash": "0007ff1d9db65a49"
+      }
+     ]
+    },
+    {
+     "id": "comparison-options-reset",
+     "label": "Reset",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no way back to the usual settings in one step."
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-compare.png",
+   "date": "2026-12-31",
+   "caption": "Schema Comparison: the plan to make one SQLite database match another."
+  }
+ ]
+}

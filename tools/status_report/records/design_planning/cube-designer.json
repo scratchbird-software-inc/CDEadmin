@@ -1,0 +1,643 @@
+{
+ "id": "cube-designer",
+ "module": "design_planning",
+ "order": 10,
+ "title": "Cube designer",
+ "purpose": "Dimensions, measures and aggregations.",
+ "placement": "The designer has five bars. Role playing and filtered measures have no button; they are in the dimension and measure forms. Compare is inside the history dialog.",
+ "reached": "Design & Planning, a cube opened from the Design Navigator, or the application Cube Designer: BrowserComponent.jsx, CubeDesignerSurface.",
+ "other_buttons": {
+  "In Progress": "Moves the cube to the next status. Not in the specification.",
+  "In Review": "Moves the cube to the next status. Not in the specification.",
+  "Leave Accepted…": "Goes back to an earlier accepted version or starts a new draft. Not in the specification.",
+  "Sync Active": "Takes changes accepted by others into the draft. Not in the specification.",
+  "Git Sync…": "Not in the specification.",
+  "Export DDN": "Meant to give the notation file, but does nothing. See the faults.",
+  "Used By (Where Used)…": "Not in the specification.",
+  "Cube Properties…": "Not in the specification.",
+  "Calculated Measures…": "Adds measures made from other measures. Not in the specification of this area.",
+  "KPIs…": "Not in the specification of this area.",
+  "Many-to-many Bridges…": "Not in the specification of this area.",
+  "AI Draft Proposal…": "Not in the specification.",
+  "Star Schema": "Chooses the view.",
+  "Dimension Usage Matrix": "Shows the dimension usage as a drawing. It is edited with another button.",
+  "Recompute Layout": "Not in the specification.",
+  "Try a Query…": "Shows the statement for a cube query, and runs it only on a SQLite file. The specification has Query cube and Preview data only as proposals.",
+  "Combinatorial Rule Reducer…": "Works out which totals to store. The specification has Suggest only as a proposal.",
+  "Edit Aggregation Plans…": "Adds or changes one plan. The totals themselves are planned with another button.",
+  "Check Against Connection…": "Checks keys and joins, only on a SQLite file. The specification has Validate only as a proposal.",
+  "Locale Translations…": "Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/design_planning/19-cube-model.png",
+ "depends_on": [
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The star, matrix and grid are drawn by the notation viewer."
+  },
+  {
+   "on": "Analytics",
+   "kind": "module",
+   "why": "It uses the cube that was accepted."
+  }
+ ],
+ "bars": [
+  "design_planning:cube-designer:cube",
+  "design_planning:cube-designer:dimensions-measures",
+  "design_planning:cube-designer:views-try-query",
+  "design_planning:cube-designer:aggregations-check",
+  "design_planning:cube-designer:governance-export"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-cube-designer-cube-add-dimension",
+   "tab": "Cube",
+   "group": "Add",
+   "label": "Dimension",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A dimension can be added and changed, not removed. Changing one in this form drops every hierarchy but the first.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:cube-designer:dimensions-measures",
+    "Dimensional Model",
+    "+ Dimension / Hierarchies…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const submitDimension = async () => {",
+     "hash": "b72342984b9a00a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-cube-add-measure",
+   "tab": "Cube",
+   "group": "Add",
+   "label": "Measure",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A measure can be added and changed, not removed. Only calculated measures can be removed.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:cube-designer:dimensions-measures",
+    "Dimensional Model",
+    "+ Measure / Edit Measures…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const submitMeasure = async () => {",
+     "hash": "b60a5dd8fcabc44b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::edits parent-child hierarchies, semi-additive measures, interactive usage matrix, perspectives, translations, locale preview and SML / Ossie export",
+    "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-cube-add-hierarchy",
+   "tab": "Cube",
+   "group": "Add",
+   "label": "Hierarchy",
+   "state": "working",
+   "complexity": "moderate",
+   "accepted_from": "Owner decision CB-D3, 3 December 2026",
+   "button": [
+    "design_planning:cube-designer:dimensions-measures",
+    "Calculations, KPIs & Bridges",
+    "Hierarchies…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeAdvancedDialogs.jsx",
+     "text": "await run(saveHierarchy(model, draft)",
+     "hash": "2763119c1639bc2f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeAdvancedForms.spec.jsx::adds a level hierarchy and a parent-child hierarchy to a dimension that already has one",
+    "web/regression/javascript/cdeadmin/CubeAdvancedForms.spec.jsx::lists them in the dialog and moves a level with the controls",
+    "tools/tests/test_cube_designer.py::test_parent_child_recursive_hierarchy_execution_and_ddn"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-cube-add-perspective",
+   "tab": "Cube",
+   "group": "Add",
+   "label": "Perspective",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Dimensions and measures are typed as names. A saved perspective cannot be opened or removed, only replaced by one with the same name.",
+   "accepted_from": "Owner decision CB-D3, 3 December 2026",
+   "button": [
+    "design_planning:cube-designer:governance-export",
+    "Perspectives & Translations",
+    "Perspectives & Role Visibility…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const submitPerspective = async () => {",
+     "hash": "ba14a8351c454968"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::edits parent-child hierarchies, semi-additive measures, interactive usage matrix, perspectives, translations, locale preview and SML / Ossie export",
+    "tools/tests/test_cube_designer.py::test_perspectives_translations_and_interchange_exports"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-cube-usage-dimension-usage",
+   "tab": "Cube",
+   "group": "Usage",
+   "label": "Dimension usage",
+   "state": "working",
+   "complexity": "moderate",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:cube-designer:dimensions-measures",
+    "Bindings & Drafting",
+    "Interactive Usage Matrix…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const submitUsageMatrix = async () => {",
+     "hash": "e5e3e5a98ed7b9b8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::edits parent-child hierarchies, semi-additive measures, interactive usage matrix, perspectives, translations, locale preview and SML / Ossie export",
+    "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-cube-usage-role-playing",
+   "tab": "Cube",
+   "group": "Usage",
+   "label": "Role playing",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Set in the dimension form, where the base dimension is typed. Whether it is active is set there or in the usage matrix.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "newDim.role_of = dimDraft.roleOf.trim();",
+     "hash": "9c4bc01921aedc0d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/models.py",
+     "text": "role_of = identifier(dimension['role_of'], 'dimension.role_of')",
+     "hash": "5cb2f39af36da6ab"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-cube-usage-filtered-measure",
+   "tab": "Cube",
+   "group": "Usage",
+   "label": "Filtered measure",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Set in the measure form. A filter can use only a column of the table the measure is on, and its value is always kept as text.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "newMeasure.filters = filters;",
+     "hash": "ef555338d3dbcea6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/models.py",
+     "text": "measure['filters'] = _validate_filters(",
+     "hash": "b916d152fa9c57eb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cube_designer.py::test_live_sqlite_and_duckdb_filtered_measures_and_attributes"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-aggregations-plan-aggregation-grid",
+   "tab": "Aggregations",
+   "group": "Plan",
+   "label": "Aggregation grid",
+   "state": "working",
+   "complexity": "moderate",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:cube-designer:views-try-query",
+    "DDN Views",
+    "Aggregation Grid"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "onClick: () => setCubeView('cube_aggregation_grid'),",
+     "hash": "05fc40339c42c47b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "('cube_aggregation_grid', AGGREGATION_GRID_PROFILE, 'Aggregation Grid'),",
+     "hash": "d4ab4bf95fd085ef"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-aggregations-plan-materialize",
+   "tab": "Aggregations",
+   "group": "Plan",
+   "label": "Materialize",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Plans the stored totals and shows the statements. They cannot be sent to review or run from here.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:cube-designer:aggregations-check",
+    "Connection & Native DDL",
+    "Materialization DDL Plan…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const plan = await controller.previewCubeMaterializationPlan({",
+     "hash": "9a6f896f04adf928"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def preview_cube_materialization_plan(",
+     "hash": "c9d02e8ee6976e06"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "tools/tests/test_cube_designer.py::test_cube_http_routes"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-aggregations-plan-suggest",
+   "tab": "Aggregations",
+   "group": "Plan",
+   "label": "Suggest",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-cube-designer-aggregations-check-validate",
+   "tab": "Aggregations",
+   "group": "Check",
+   "label": "Validate",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-cube-designer-aggregations-check-preview-data",
+   "tab": "Aggregations",
+   "group": "Check",
+   "label": "Preview data",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-cube-designer-versions-versions-save-point",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Save point",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "design_planning:cube-designer:cube",
+    "Checkpoints",
+    "Save Draft"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const submitSaveCheckpoint = async () => {",
+     "hash": "8e144ad9dbf4a421"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-versions-versions-history",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "History",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "design_planning:cube-designer:cube",
+    "Checkpoints",
+    "Checkpoints & Diff…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DesignerChrome.jsx",
+     "text": "Promise.resolve(client.listVersions?.(projectId, designId))",
+     "hash": "29d22c0199c85565"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/service.py",
+     "text": "def list_versions(",
+     "hash": "bf30cdfe3d91511a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::exercises Combinatorial Rule Reducer (16 → 8 → 5), Check Against Connection, Try a Query, BYOK AI Draft Proposal, Checkpoints & Where Used",
+    "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-versions-versions-compare",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Compare",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On a tab of the history dialog.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DesignerChrome.jsx",
+     "text": "const res = await client.diffDesignVersions(",
+     "hash": "10b4c06ed58190b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/where_used.py",
+     "text": "def diff_design_versions(",
+     "hash": "cc64cb163b3b581a"
+    }
+   ]
+  },
+  {
+   "id": "dp-cube-designer-versions-status-mark-draft",
+   "tab": "Versions",
+   "group": "Status",
+   "label": "Mark draft",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Chosen in the save form, which makes a new save point. The status of a saved version is not set back to draft.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "status: saveDraft.status,",
+     "hash": "4edf272adc754269"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def save_cube_model(",
+     "hash": "4b219bccc01453ec"
+    }
+   ]
+  },
+  {
+   "id": "dp-cube-designer-versions-status-approve",
+   "tab": "Versions",
+   "group": "Status",
+   "label": "Approve",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Makes the cube the active one, with the permission to accept cubes. The statements for the database are shown but not sent to review.",
+   "accepted_from": "Owner direction, 8 November 2026",
+   "button": [
+    "design_planning:cube-designer:cube",
+    "Advance Status",
+    "Accept Cube"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const accepted = await controller.accept({",
+     "hash": "c9377b2f69e57bc5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+     "text": "def accept_cube(",
+     "hash": "cf9abd49381a18b8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "tools/tests/test_cube_designer.py::test_accept_applies_to_store_and_detects_active_drift_and_git",
+    "tools/tests/test_cube_designer_forms.py::test_the_accept_routes_preview_the_database_changes_block_an_unreviewed_accept_and_ask_for_the_permission"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-exchange-export-export",
+   "tab": "Exchange",
+   "group": "Export",
+   "label": "Export",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the cube in two exchange formats with a list of what is lost. It is copied from the screen; no file is written.",
+   "accepted_from": "Owner decision CB-D4, 3 December 2026",
+   "button": [
+    "design_planning:cube-designer:governance-export",
+    "Locale Preview & Interchange",
+    "Export SML / Ossie…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+     "text": "const res = await controller.exportCubeInterchange({",
+     "hash": "f76b943a52fd679c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/cube_interchange.py",
+     "text": "def export_cube_to_sml(",
+     "hash": "1be7b0754e5d820c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::edits parent-child hierarchies, semi-additive measures, interactive usage matrix, perspectives, translations, locale preview and SML / Ossie export",
+    "tools/tests/test_cube_designer.py::test_perspectives_translations_and_interchange_exports"
+   ]
+  },
+  {
+   "id": "dp-cube-designer-exchange-use-open-in-analytics",
+   "tab": "Exchange",
+   "group": "Use",
+   "label": "Open in Analytics",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-cube-designer-exchange-use-query-cube",
+   "tab": "Exchange",
+   "group": "Use",
+   "label": "Query cube",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-cube-designer-accept-cube-version",
+   "title": "Accept cube version",
+   "parts": [
+    {
+     "id": "dp-cube-designer-accept-cube-version-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a dialog needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+       "text": "title={gettext('Accept cube version & apply to semantic-model store')}",
+       "hash": "f480a1630af12bb8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted"
+     ]
+    },
+    {
+     "id": "dp-cube-designer-accept-cube-version-changes-against-active-version",
+     "label": "Changes against active version",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Only changes to the database are listed. Other changes to the cube are seen in the history dialog."
+    },
+    {
+     "id": "dp-cube-designer-accept-cube-version-database-changes-for-review",
+     "label": "Database changes for review",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Shows the changes and asks for a confirmation. Nothing sends them to review, although the dialog says so.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+       "text": "const preview = await controller.acceptPreview({targetEngine: engine});",
+       "hash": "b0583ea74cf3b393"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+       "text": "def accept_preview(",
+       "hash": "579d75fe59b69bc8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+      "tools/tests/test_cube_designer_forms.py::test_the_accept_routes_preview_the_database_changes_block_an_unreviewed_accept_and_ask_for_the_permission"
+     ]
+    },
+    {
+     "id": "dp-cube-designer-accept-cube-version-approver",
+     "label": "Approver",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The dialog does not name an approver or let one be chosen. The person who accepts is recorded."
+    },
+    {
+     "id": "dp-cube-designer-accept-cube-version-button-accept-reuses-section-status",
+     "label": "Accept button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Labelled Accept & apply.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/CubeDesignerSurface.jsx",
+       "text": "const accepted = await controller.accept({",
+       "hash": "c9377b2f69e57bc5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/cube_ddn.py",
+       "text": "def accept_cube(",
+       "hash": "cf9abd49381a18b8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+      "tools/tests/test_cube_designer.py::test_accept_applies_to_store_and_detects_active_drift_and_git",
+      "tools/tests/test_cube_designer_forms.py::test_the_accept_routes_preview_the_database_changes_block_an_unreviewed_accept_and_ask_for_the_permission"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

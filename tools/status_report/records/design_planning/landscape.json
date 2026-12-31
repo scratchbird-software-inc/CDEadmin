@@ -1,0 +1,451 @@
+{
+ "id": "landscape",
+ "module": "design_planning",
+ "order": 4,
+ "title": "Landscape",
+ "purpose": "Hosts, databases and links with live status; racks and cloud.",
+ "placement": "This work area is not built. The Design Navigator opens a page that says so, and New landscape on the Home bar is switched off. What exists is in the model designer, at the deployment level.",
+ "reached": "Design & Planning, mounted in BrowserComponent.jsx for appId 'design-planning': PlannedSurface.jsx for \"landscapes\" (a status page only); drift is in ERDDesignerSurface.jsx",
+ "mockup": "docs/en_US/design_assets/design_planning/13-landscape.png",
+ "depends_on": [
+  {
+   "on": "Model designer",
+   "kind": "area",
+   "why": "Deployment nodes and the drift window are there."
+  },
+  {
+   "on": "Health Reporter",
+   "kind": "module",
+   "why": "Live status is to come from it."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "It must be able to draw networks and racks."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-landscape-landscape-add-host",
+   "tab": "Landscape",
+   "group": "Add",
+   "label": "Host",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page. The model designer can add a deployment node with a host name."
+  },
+  {
+   "id": "dp-landscape-landscape-add-database",
+   "tab": "Landscape",
+   "group": "Add",
+   "label": "Database",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-landscape-add-link",
+   "tab": "Landscape",
+   "group": "Add",
+   "label": "Link",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-landscape-add-bind",
+   "tab": "Landscape",
+   "group": "Add",
+   "label": "Bind",
+   "requirement": "DP-LAND-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A drawn element cannot be bound to a connection, host or asset."
+  },
+  {
+   "id": "dp-landscape-landscape-overlay-status",
+   "tab": "Landscape",
+   "group": "Overlay",
+   "label": "Status",
+   "requirement": "DP-LAND-03",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No drawing shows live status."
+  },
+  {
+   "id": "dp-landscape-landscape-overlay-drift",
+   "tab": "Landscape",
+   "group": "Overlay",
+   "label": "Drift",
+   "requirement": "DP-LAND-04",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Only for the deployment nodes of a data model, and the live side is typed by hand. The result is a count, not an overlay on a drawing.",
+   "button": [
+    "design_planning:model:compare-deploy",
+    "Topology & Environments",
+    "System Drift…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const report = await controller.computeErdDrift({liveNodes});",
+     "hash": "3a28e7e16ce3288d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "def compute_system_diagram_drift(",
+     "hash": "839fbd49950208ea"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1"
+   ]
+  },
+  {
+   "id": "dp-landscape-landscape-overlay-as-of",
+   "tab": "Landscape",
+   "group": "Overlay",
+   "label": "As of",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No drawing says when it was last checked."
+  },
+  {
+   "id": "dp-landscape-landscape-generate-from-estate",
+   "tab": "Landscape",
+   "group": "Generate",
+   "label": "From estate",
+   "requirement": "DP-LAND-01",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A drawing cannot be made from the registered servers."
+  },
+  {
+   "id": "dp-landscape-landscape-generate-profile",
+   "tab": "Landscape",
+   "group": "Generate",
+   "label": "Profile",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-landscape-generate-layout",
+   "tab": "Landscape",
+   "group": "Generate",
+   "label": "Layout",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-deployment-places-rack",
+   "tab": "Deployment",
+   "group": "Places",
+   "label": "Rack",
+   "requirement": "DP-LAND-07",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Only on a deployment node of a data model, as text in one field shared with the cloud region.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "label={gettext('Cloud Region / Rack')}",
+     "hash": "27c8ffb29849d9a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "raw_d.get('location') or raw_d.get('cloud_region') or ''",
+     "hash": "590e8fe67006b1d2"
+    }
+   ]
+  },
+  {
+   "id": "dp-landscape-deployment-places-cloud-location",
+   "tab": "Deployment",
+   "group": "Places",
+   "label": "Cloud location",
+   "requirement": "DP-LAND-07",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Only on a deployment node of a data model, as text in one field shared with the rack.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "label={gettext('Cloud Region / Rack')}",
+     "hash": "27c8ffb29849d9a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "raw_d.get('location') or raw_d.get('cloud_region') or ''",
+     "hash": "590e8fe67006b1d2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-landscape-deployment-places-instance-type",
+   "tab": "Deployment",
+   "group": "Places",
+   "label": "Instance type",
+   "requirement": "DP-LAND-07",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The model can hold it, but no screen asks for it."
+  },
+  {
+   "id": "dp-landscape-deployment-places-site",
+   "tab": "Deployment",
+   "group": "Places",
+   "label": "Site",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-deployment-devices-device",
+   "tab": "Deployment",
+   "group": "Devices",
+   "label": "Device",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-deployment-devices-cable",
+   "tab": "Deployment",
+   "group": "Devices",
+   "label": "Cable",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-deployment-devices-power",
+   "tab": "Deployment",
+   "group": "Devices",
+   "label": "Power",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-deployment-devices-network-port",
+   "tab": "Deployment",
+   "group": "Devices",
+   "label": "Network port",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-deployment-rack-rack-view",
+   "tab": "Deployment",
+   "group": "Rack",
+   "label": "Rack view",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No screen shows a rack."
+  },
+  {
+   "id": "dp-landscape-deployment-rack-fill-level",
+   "tab": "Deployment",
+   "group": "Rack",
+   "label": "Fill level",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-deployment-rack-weight-and-power",
+   "tab": "Deployment",
+   "group": "Rack",
+   "label": "Weight and power",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-drift-resolve-ignore",
+   "tab": "Drift",
+   "group": "Resolve",
+   "label": "Ignore",
+   "requirement": "DP-LAND-P1",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A difference cannot be hidden."
+  },
+  {
+   "id": "dp-landscape-drift-resolve-keep",
+   "tab": "Drift",
+   "group": "Resolve",
+   "label": "Keep",
+   "requirement": "DP-LAND-P1",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A difference cannot be marked as planned."
+  },
+  {
+   "id": "dp-landscape-drift-resolve-add-to-drawing",
+   "tab": "Drift",
+   "group": "Resolve",
+   "label": "Add to drawing",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-drift-resolve-remove-from-drawing",
+   "tab": "Drift",
+   "group": "Resolve",
+   "label": "Remove from drawing",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-drift-report-drift-report",
+   "tab": "Drift",
+   "group": "Report",
+   "label": "Drift report",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-drift-report-schedule",
+   "tab": "Drift",
+   "group": "Report",
+   "label": "Schedule",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-save-save-save-point",
+   "tab": "Save",
+   "group": "Save",
+   "label": "Save point",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-save-save-export",
+   "tab": "Save",
+   "group": "Save",
+   "label": "Export",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-save-save-git",
+   "tab": "Save",
+   "group": "Save",
+   "label": "Git",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no landscape page."
+  },
+  {
+   "id": "dp-landscape-save-share-print",
+   "tab": "Save",
+   "group": "Share",
+   "label": "Print",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-save-share-export-pdf",
+   "tab": "Save",
+   "group": "Share",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-landscape-save-share-dashboard-tile",
+   "tab": "Save",
+   "group": "Share",
+   "label": "Dashboard tile",
+   "requirement": "DP-LAND-06",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The user dashboard has no landscape tile."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-landscape-drift-overlay-choice",
+   "title": "Drift overlay choice",
+   "parts": [
+    {
+     "id": "dp-landscape-drift-overlay-choice-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The model designer has a drift window. It offers no choice for a difference.",
+     "client_only": "Opening a window needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "title={gettext('System diagram drift and change review')}",
+       "hash": "4b1d7b66ca401cab"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+     ]
+    },
+    {
+     "id": "dp-landscape-drift-overlay-choice-difference",
+     "label": "Difference",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Differences are only counted. Nodes that are live but not drawn are not mentioned.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "const report = await controller.computeErdDrift({liveNodes});",
+       "hash": "3a28e7e16ce3288d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def compute_system_diagram_drift(",
+       "hash": "839fbd49950208ea"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1"
+     ]
+    },
+    {
+     "id": "dp-landscape-drift-overlay-choice-ignore",
+     "label": "Ignore",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "dp-landscape-drift-overlay-choice-keep",
+     "label": "Keep",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "dp-landscape-drift-overlay-choice-add-to-drawing",
+     "label": "Add to drawing",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "dp-landscape-drift-overlay-choice-button-apply",
+     "label": "Apply button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

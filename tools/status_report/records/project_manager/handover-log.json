@@ -1,0 +1,406 @@
+{
+ "id": "handover-log",
+ "module": "project_manager",
+ "order": 14,
+ "title": "Handover log",
+ "purpose": "The shift log for the incoming on-call person.",
+ "placement": "The log is part of the Support tab, together with the shifts, the linked runbooks and the work items. One button on the icon bar writes an entry.",
+ "reached": "Project Manager, tab Support: ProjectManagerSurface.jsx, tab === 'support', SupportPanel",
+ "other_buttons": {
+  "Add shift": "Plans a shift with a start and an end. It does not start one.",
+  "Link runbook": "Belongs to runbooks.",
+  "Add work item": "Belongs to work items.",
+  "Refresh": "Reads the tab again. Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/project_manager/19-handover.png",
+ "depends_on": [
+  {
+   "on": "Incident",
+   "kind": "area",
+   "why": "The open incidents shown to the incoming person come from there."
+  },
+  {
+   "on": "Rotations and escalation",
+   "kind": "area",
+   "why": "Who is on call, and who is next, comes from the shifts and the rotations."
+  }
+ ],
+ "bars": [
+  "project_manager:support"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-handover-log-log-entry-add-entry",
+   "tab": "Log",
+   "group": "Entry",
+   "label": "Add entry",
+   "requirement": "PM-SUP-02",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "project_manager:support",
+    "On call",
+    "Write handover"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "await client.writeHandover(log)",
+     "hash": "cf5f6adc968465c3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def write_handover():",
+     "hash": "5e410715f81ef450"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::adds a shift, writes a handover and links a runbook with what was typed; a refusal is shown",
+    "tools/tests/test_incident_support.py::test_the_on_call_rota_has_one_answer_for_now_and_the_handover_shows_what_the_incoming_person_needs"
+   ]
+  },
+  {
+   "id": "pm-handover-log-log-entry-acknowledge",
+   "tab": "Log",
+   "group": "Entry",
+   "label": "Acknowledge",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-handover-log-log-entry-edit",
+   "tab": "Log",
+   "group": "Entry",
+   "label": "Edit",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An entry cannot be changed or removed."
+  },
+  {
+   "id": "pm-handover-log-log-entry-link-ticket",
+   "tab": "Log",
+   "group": "Entry",
+   "label": "Link ticket",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An issue can be linked on the same tab, but not to an entry of the log."
+  },
+  {
+   "id": "pm-handover-log-log-shift-start-shift",
+   "tab": "Log",
+   "group": "Shift",
+   "label": "Start shift",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A shift is planned with a start and an end. Nobody starts one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "await client.addShift(shift)",
+     "hash": "2e231aa8667318f1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_shift():",
+     "hash": "3d97686fe7fefa9d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::adds a shift, writes a handover and links a runbook with what was typed; a refusal is shown",
+    "tools/tests/test_incident_support.py::test_the_on_call_rota_has_one_answer_for_now_and_the_handover_shows_what_the_incoming_person_needs"
+   ]
+  },
+  {
+   "id": "pm-handover-log-log-shift-end-shift",
+   "tab": "Log",
+   "group": "Shift",
+   "label": "End shift",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A planned shift ends at its own time. It can be removed, but not ended early."
+  },
+  {
+   "id": "pm-handover-log-log-shift-handover-to",
+   "tab": "Log",
+   "group": "Shift",
+   "label": "Handover to",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An entry has a text for the next person, but does not say who that is."
+  },
+  {
+   "id": "pm-handover-log-log-attach-photo",
+   "tab": "Log",
+   "group": "Attach",
+   "label": "Photo",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-handover-log-log-attach-voice-note",
+   "tab": "Log",
+   "group": "Attach",
+   "label": "Voice note",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-handover-log-incidents-open-open-incidents",
+   "tab": "Incidents",
+   "group": "Open",
+   "label": "Open incidents",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Always shown above the log.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "hand.open_incidents.map(",
+     "hash": "bf3ae9bcf8199dc0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/support.py",
+     "text": "'open_incidents': [{'id': i['id']",
+     "hash": "65ea002a39834dc6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::says who is on call and who is next, and shows the handover for the incoming person with the open incidents",
+    "tools/tests/test_incident_support.py::test_the_on_call_rota_has_one_answer_for_now_and_the_handover_shows_what_the_incoming_person_needs"
+   ]
+  },
+  {
+   "id": "pm-handover-log-incidents-open-follow-ups",
+   "tab": "Incidents",
+   "group": "Open",
+   "label": "Follow-ups",
+   "requirement": "PM-SUP-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Listed with the other open work items on the same tab, marked as follow-ups.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "gettext('follow-up')",
+     "hash": "8072f255eed6e24b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def list_work_items():",
+     "hash": "72a0591d5f58ace5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_incident_support.py::test_work_items_follow_ups_and_what_is_overdue"
+   ]
+  },
+  {
+   "id": "pm-handover-log-incidents-escalate-escalate",
+   "tab": "Incidents",
+   "group": "Escalate",
+   "label": "Escalate",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-handover-log-incidents-escalate-reassign",
+   "tab": "Incidents",
+   "group": "Escalate",
+   "label": "Reassign",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-handover-log-analyse-causes-recurring-causes",
+   "tab": "Analyse",
+   "group": "Causes",
+   "label": "Recurring causes",
+   "requirement": "PM-SUP-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A report can count incidents by cause over 30 or 90 days. It does not group them by database or asset, and nothing here opens it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "`incidents:causes:${days}`",
+     "hash": "a214f23f80c8ab2e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/sources.py",
+     "text": "if report == 'causes':",
+     "hash": "205a0328bea3159c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_pm_sources.py::test_the_incident_sources_list_count_causes_and_read_one_timeline"
+   ]
+  },
+  {
+   "id": "pm-handover-log-analyse-causes-raise-problem",
+   "tab": "Analyse",
+   "group": "Causes",
+   "label": "Raise problem",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-handover-log-analyse-times-response-times",
+   "tab": "Analyse",
+   "group": "Times",
+   "label": "Response times",
+   "requirement": "PM-SUP-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shown for one incident at a time, and in a report that lists incidents. There is no figure for a period except the mean time to resolve, by cause.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "minutes(chosen.durations.to_acknowledge)",
+     "hash": "ac21c28b1e253dd0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/incidents.py",
+     "text": "out['durations'] = {",
+     "hash": "eac846b1b5890929"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline",
+    "tools/tests/test_report_pm_sources.py::test_the_incident_sources_list_count_causes_and_read_one_timeline"
+   ]
+  },
+  {
+   "id": "pm-handover-log-analyse-times-compare-periods",
+   "tab": "Analyse",
+   "group": "Times",
+   "label": "Compare periods",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-handover-log-analyse-share-export",
+   "tab": "Analyse",
+   "group": "Share",
+   "label": "Export",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-handover-log-analyse-share-print",
+   "tab": "Analyse",
+   "group": "Share",
+   "label": "Print",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-handover-log-handover",
+   "title": "Handover",
+   "parts": [
+    {
+     "id": "pm-handover-log-handover-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-handover-log-handover-to",
+     "label": "To",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "An entry does not say who takes over."
+    },
+    {
+     "id": "pm-handover-log-handover-open-incidents",
+     "label": "Open incidents",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "hand.open_incidents.map(",
+       "hash": "bf3ae9bcf8199dc0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/support.py",
+       "text": "'open_incidents': [{'id': i['id']",
+       "hash": "65ea002a39834dc6"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::says who is on call and who is next, and shows the handover for the incoming person with the open incidents",
+      "tools/tests/test_incident_support.py::test_the_on_call_rota_has_one_answer_for_now_and_the_handover_shows_what_the_incoming_person_needs"
+     ]
+    },
+    {
+     "id": "pm-handover-log-handover-notes",
+     "label": "Notes",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Three texts: what happened, what is still open, and what the next person must know.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "label={gettext('What the next person must know')}",
+       "hash": "10c5afa6c77c5e48"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def write_handover():",
+       "hash": "5e410715f81ef450"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::adds a shift, writes a handover and links a runbook with what was typed; a refusal is shown",
+      "tools/tests/test_incident_support.py::test_the_on_call_rota_has_one_answer_for_now_and_the_handover_shows_what_the_incoming_person_needs"
+     ]
+    },
+    {
+     "id": "pm-handover-log-handover-button-hand-over",
+     "label": "Hand over button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Write handover.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "await client.writeHandover(log)",
+       "hash": "cf5f6adc968465c3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def write_handover():",
+       "hash": "5e410715f81ef450"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::adds a shift, writes a handover and links a runbook with what was typed; a refusal is shown",
+      "tools/tests/test_incident_support.py::test_the_on_call_rota_has_one_answer_for_now_and_the_handover_shows_what_the_incoming_person_needs"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,567 @@
+{
+ "id": "incident-report",
+ "module": "project_manager",
+ "order": 11,
+ "title": "Incident report",
+ "purpose": "The generated incident report, sent only when a person chooses.",
+ "placement": "The report is made from the Incidents tab, and everything after that is in the Reporting module, on the icon bars of that module. The Project Manager has no bar for it and no link that opens it.",
+ "reached": "Made in Project Manager, tab Incidents (IncidentsPanel), then opened in Reporting, tab Reports: ReportingSurface.jsx, ReportsTab, ReportEditor",
+ "mockup": "docs/en_US/design_assets/project_manager/15-incident-report.png",
+ "depends_on": [
+  {
+   "on": "Incident",
+   "kind": "area",
+   "why": "The timeline and the times come from the incident."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "Editing, sign-off, export and sending are done there."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-incident-report-draft-draft-regenerate",
+   "tab": "Draft",
+   "group": "Draft",
+   "label": "Regenerate",
+   "requirement": "PM-REP",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.regenerate(report.id, report.revision)",
+     "hash": "64aede3d963b1c99"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def regenerate(report_id):",
+     "hash": "afd5f4fe20eb6515"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::puts an edit back, refreshes one part, regenerates all, and removes or moves a written part",
+    "tools/tests/test_reports_store.py::test_regenerating_keeps_edits_reports_conflicts_and_a_conflict_blocks_sign_off_until_resolved"
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-draft-edit-text",
+   "tab": "Draft",
+   "group": "Draft",
+   "label": "Edit text",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.editPart(report.id, report.revision, action, fields)",
+     "hash": "c8edc6dddbba84db"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def edit_parts(report_id):",
+     "hash": "618b029aab46a8d5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::edits a paragraph in place with the revision read, and an answer to a prompt",
+    "tools/tests/test_reports_store.py::test_editing_keeps_generated_and_written_text_apart_and_a_stale_save_is_refused"
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-draft-choose-cause",
+   "tab": "Draft",
+   "group": "Draft",
+   "label": "Choose cause",
+   "requirement": "PM-SUP-03",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The cause is chosen from a list on the incident. In the report it is free text, so the two can differ.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "await client.setIncidentCause(chosen.id, value)",
+     "hash": "41cd22a77cd70020"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def set_incident_cause(incident_id):",
+     "hash": "a0a6078d43367a32"
+    }
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-draft-prompted-fields",
+   "tab": "Draft",
+   "group": "Draft",
+   "label": "Prompted fields",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "part.kind === 'prompt'",
+     "hash": "08adb2802059be04"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def edit_parts(report_id):",
+     "hash": "618b029aab46a8d5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::edits a paragraph in place with the revision read, and an answer to a prompt",
+    "tools/tests/test_report_generate.py::test_a_prompted_answer_always_survives_and_new_and_dropped_parts_are_counted"
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-sections-add-section",
+   "tab": "Draft",
+   "group": "Sections",
+   "label": "Add section",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A heading and paragraphs are added at the end of the report, then moved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.editPart(report.id, report.revision, 'add'",
+     "hash": "222d7d537cea4141"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def edit_parts(report_id):",
+     "hash": "618b029aab46a8d5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_generate.py::test_what_a_person_writes_is_marked_theirs_can_move_and_be_removed_but_generated_parts_cannot"
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-sections-move-up",
+   "tab": "Draft",
+   "group": "Sections",
+   "label": "Move up",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Only parts you wrote yourself can be moved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "act('move', {key: part.key, delta: -1})",
+     "hash": "897d7eaa53e85433"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+     "text": "def move_written(",
+     "hash": "009f2b726803ec52"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_generate.py::test_what_a_person_writes_is_marked_theirs_can_move_and_be_removed_but_generated_parts_cannot"
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-sections-move-down",
+   "tab": "Draft",
+   "group": "Sections",
+   "label": "Move down",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Only parts you wrote yourself can be moved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "act('move', {key: part.key, delta: 1})",
+     "hash": "fb15aa21f57c671d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+     "text": "def move_written(",
+     "hash": "009f2b726803ec52"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_generate.py::test_what_a_person_writes_is_marked_theirs_can_move_and_be_removed_but_generated_parts_cannot"
+   ]
+  },
+  {
+   "id": "pm-incident-report-draft-sections-hide-section",
+   "tab": "Draft",
+   "group": "Sections",
+   "label": "Hide section",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-draft-insert-timeline-chart",
+   "tab": "Draft",
+   "group": "Insert",
+   "label": "Timeline chart",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-draft-insert-impact-chart",
+   "tab": "Draft",
+   "group": "Insert",
+   "label": "Impact chart",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-draft-insert-image",
+   "tab": "Draft",
+   "group": "Insert",
+   "label": "Image",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-review-review-preview",
+   "tab": "Review",
+   "group": "Review",
+   "label": "Preview",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The report is shown as one long sheet. The pages of the printed document are not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "data-testid=\"report-sheet\"",
+     "hash": "374e1cb5248f3faf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def edit_parts(report_id):",
+     "hash": "618b029aab46a8d5"
+    }
+   ]
+  },
+  {
+   "id": "pm-incident-report-review-review-check",
+   "tab": "Review",
+   "group": "Review",
+   "label": "Check",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Unanswered fields and conflicts are counted at the top of the report. There is no check to run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "report.unfilled_prompts ?",
+     "hash": "05af5fbdd32fb12d"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "report.conflicts ?",
+     "hash": "edebe843e202d2a6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def sign_report(report_id):",
+     "hash": "a6700cbbed37ba2f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_reports_store.py::test_regenerating_keeps_edits_reports_conflicts_and_a_conflict_blocks_sign_off_until_resolved"
+   ]
+  },
+  {
+   "id": "pm-incident-report-review-review-sign-off",
+   "tab": "Review",
+   "group": "Review",
+   "label": "Sign-off",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "An approver can approve, or ask for changes. A request for changes is still listed as waiting, and its note is not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+     "text": "client.sign(report.id, report.revision, 'approve', note)",
+     "hash": "7df52f7fe1227195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def sign_report(report_id):",
+     "hash": "a6700cbbed37ba2f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows the approvers and signs when the report is pending",
+    "tools/tests/test_reports_store.py::test_sign_off_is_in_order_records_person_time_and_version_and_the_author_cannot_approve_their_own_report"
+   ]
+  },
+  {
+   "id": "pm-incident-report-review-compare-show-changes",
+   "tab": "Review",
+   "group": "Compare",
+   "label": "Show changes",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Parts you changed are marked. What changed is shown only where your edit conflicts with new generated text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "part.conflict.mine.text",
+     "hash": "e6dcf733bfc18f88"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def edit_parts(report_id):",
+     "hash": "618b029aab46a8d5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::puts a conflict to the person with three choices and nothing merges by itself"
+   ]
+  },
+  {
+   "id": "pm-incident-report-review-compare-compare-versions",
+   "tab": "Review",
+   "group": "Compare",
+   "label": "Compare versions",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-output-output-print",
+   "tab": "Output",
+   "group": "Output",
+   "label": "Print",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No print button. The report can be saved as PDF and printed from there."
+  },
+  {
+   "id": "pm-incident-report-output-output-export-pdf",
+   "tab": "Output",
+   "group": "Output",
+   "label": "Export PDF",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.downloadUrl(report.id, f)",
+     "hash": "874aca3812616873"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def download(report_id, fmt):",
+     "hash": "6a4356ae8c5bcfcd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format",
+    "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+   ]
+  },
+  {
+   "id": "pm-incident-report-output-output-export-word",
+   "tab": "Output",
+   "group": "Output",
+   "label": "Export Word",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.downloadUrl(report.id, f)",
+     "hash": "874aca3812616873"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def download(report_id, fmt):",
+     "hash": "6a4356ae8c5bcfcd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format",
+    "tools/tests/test_report_writers_paginated.py::test_docx_is_a_well_formed_package_with_styles_fields_tables_and_pictures"
+   ]
+  },
+  {
+   "id": "pm-incident-report-output-output-export-odt",
+   "tab": "Output",
+   "group": "Output",
+   "label": "Export ODT",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.downloadUrl(report.id, f)",
+     "hash": "874aca3812616873"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def download(report_id, fmt):",
+     "hash": "6a4356ae8c5bcfcd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format",
+    "tools/tests/test_report_writers_paginated.py::test_odt_is_a_well_formed_package_with_the_mimetype_first_and_stored_and_every_file_in_the_manifest"
+   ]
+  },
+  {
+   "id": "pm-incident-report-output-output-export",
+   "tab": "Output",
+   "group": "Output",
+   "label": "Export",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Markdown, HTML, spreadsheet and CSV.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.downloadUrl(report.id, f)",
+     "hash": "874aca3812616873"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def download(report_id, fmt):",
+     "hash": "6a4356ae8c5bcfcd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format"
+   ]
+  },
+  {
+   "id": "pm-incident-report-output-page-header-and-footer",
+   "tab": "Output",
+   "group": "Page",
+   "label": "Header and footer",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-output-page-cover-page",
+   "tab": "Output",
+   "group": "Page",
+   "label": "Cover page",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-send-send-review-and-send",
+   "tab": "Send",
+   "group": "Send",
+   "label": "Review and send",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Sending is off until an administrator switches it on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "client.sendPreview(report.id, request())",
+     "hash": "517860998aa1639a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "await client.send(report.id",
+     "hash": "6fa3fd6f02b1be7f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def send_preview(report_id):",
+     "hash": "b07c2827f26a30c2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def send_report(report_id):",
+     "hash": "77999b12eb263bd9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+    "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+   ]
+  },
+  {
+   "id": "pm-incident-report-send-send-delivery-settings",
+   "tab": "Send",
+   "group": "Send",
+   "label": "Delivery settings",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Approved recipients and recipient groups are kept on the Schedules tab of Reporting. The mail server and the folder can only be set in the configuration of the server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "client.approveRecipient(newKind, newValue.trim())",
+     "hash": "da300fc227ec4315"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def approve_recipient():",
+     "hash": "70f29b6177437dec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::manages approved recipients only with the permission and offers send-after-sign-off only when it is on"
+   ]
+  },
+  {
+   "id": "pm-incident-report-send-follow-ups-make-work-items",
+   "tab": "Send",
+   "group": "Follow-ups",
+   "label": "Make work items",
+   "requirement": "PM-SUP-04",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Actions written in the report do not become work items. They have to be added again on the incident."
+  },
+  {
+   "id": "pm-incident-report-send-follow-ups-link-to-work",
+   "tab": "Send",
+   "group": "Follow-ups",
+   "label": "Link to work",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

@@ -1,0 +1,200 @@
+{
+ "id": "converter",
+ "order": 4,
+ "title": "Converter",
+ "purpose": "Turns databases, scripts and other tools' files into notation, and back.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
+ },
+ "depends_on": [
+  {
+   "on": "Verifier",
+   "kind": "area",
+   "why": "What comes in has to be checked, without the notation project's tools."
+  }
+ ],
+ "parts": [
+  {
+   "id": "nt-con-1",
+   "requirement": "NT-CON-1",
+   "label": "From an SQL script",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def parse_sql_ddl_cleanroom(",
+     "hash": "75644b2c638c84f6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog"
+   ]
+  },
+  {
+   "id": "nt-con-2",
+   "requirement": "NT-CON-2",
+   "label": "From DBML",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def parse_dbml_cleanroom(",
+     "hash": "b5c21c9c8af9fd43"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog"
+   ]
+  },
+  {
+   "id": "nt-con-3",
+   "requirement": "NT-CON-3",
+   "label": "From a live database",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Tested with SQLite and with recorded answers from the other engines. It was not run against live servers for this report.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def _introspect_catalog_tables(",
+     "hash": "d22bcfb28687e400"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog",
+    "tools/tests/test_catalog_model_import.py::test_model_tables_are_what_the_erd_import_reads"
+   ]
+  },
+  {
+   "id": "nt-con-4",
+   "requirement": "NT-CON-4",
+   "label": "Between database engines",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "def convert_erd_design_engine(",
+     "hash": "e7ebd99279d20482"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1"
+   ]
+  },
+  {
+   "id": "nt-con-5",
+   "requirement": "NT-CON-5",
+   "label": "To an SQL change plan",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "def preview_erd_alter_plan(",
+     "hash": "c4f85b760ab68b6c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_live_sqlite_and_duckdb_erd_roundtrip_and_alter_preview",
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix"
+   ]
+  },
+  {
+   "id": "nt-con-6",
+   "requirement": "NT-CON-6",
+   "label": "Superset, both ways",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/superset_import.py",
+     "text": "def plan_import(",
+     "hash": "414cad4f3da4fcb7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_superset_import.py::test_dashboard_keeps_order_rows_and_filters_and_reports_losses",
+    "tools/tests/test_bi_superset_export.py::test_a_round_trip_through_the_importer_keeps_charts_grouping_and_dashboard"
+   ]
+  },
+  {
+   "id": "nt-con-7",
+   "requirement": "NT-CON-7",
+   "label": "Metabase, both ways",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/metabase_import.py",
+     "text": "def plan_import(",
+     "hash": "62293a60b3b7f86e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_metabase_import.py::test_dashboard_keeps_order_layout_and_equality_filters",
+    "tools/tests/test_bi_metabase_export.py::test_a_round_trip_through_the_importer_keeps_charts_grouping_and_dashboard"
+   ]
+  },
+  {
+   "id": "nt-con-8",
+   "requirement": "NT-CON-8",
+   "label": "Read catalogs and data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Stored catalogs and data are read back through the notation project's code, in a separate Node program on the host.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/firebird_data_ddn.py",
+     "text": "NODE_HEAP_OPTION",
+     "hash": "97c3e1f64b09aec9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_data_import.py",
+     "text": "NODE_HEAP_OPTION",
+     "hash": "35a70eda72f6fd38"
+    }
+   ]
+  },
+  {
+   "id": "nt-con-9",
+   "requirement": "NT-CON-9",
+   "label": "Combine two versions",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Changes from a database are combined with a person's edits by the notation project's code, in the same way.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/design_conversion.py",
+     "text": "'ddn/merge_design_runner.mjs'",
+     "hash": "b25e0ac32e1f2969"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_design_conversion.py::test_refresh_is_engine_independent_and_retains_authored_appearance"
+   ]
+  },
+  {
+   "id": "nt-con-10",
+   "requirement": "NT-CON-10",
+   "label": "One converter, one report",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Each conversion is separate code with its own way of saying what could not be carried over. There is no one place to choose a format."
+  }
+ ]
+}

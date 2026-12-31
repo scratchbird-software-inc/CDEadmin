@@ -1,0 +1,726 @@
+{
+ "id": "source-control",
+ "module": "data_developer",
+ "order": 1,
+ "title": "Source control",
+ "purpose": "The database structure as files, with Git.",
+ "placement": "The working controls are buttons inside the work area. The tabbed icon bar above it lists the same controls, switched off: they are not connected yet.",
+ "bars": [
+  "source"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/10-source-control.png",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Keeping the files in the repository of a project instead of a personal folder."
+  }
+ ],
+ "controls": [
+  {
+   "id": "source-commit-commit",
+   "tab": "Source",
+   "group": "Commit",
+   "label": "Commit",
+   "requirement": "DD-GIT-06",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.commit(repo",
+     "hash": "c5b7c38505ec5532"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/commit'",
+     "hash": "240acc774427dd6a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::commits with a message only when there is something to commit, and shows the differences",
+    "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "source-commit-stage-all",
+   "tab": "Source",
+   "group": "Commit",
+   "label": "Stage all",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Every commit takes all changed files of its folder. There is no staging step to see or control.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+     "text": "def commit(",
+     "hash": "4d6a6f9e4a2b628d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+   ]
+  },
+  {
+   "id": "source-commit-stage-chosen",
+   "tab": "Source",
+   "group": "Commit",
+   "label": "Stage chosen",
+   "state": "proposed"
+  },
+  {
+   "id": "source-commit-discard",
+   "tab": "Source",
+   "group": "Commit",
+   "label": "Discard",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing puts a changed file back to its last committed state."
+  },
+  {
+   "id": "source-commit-amend",
+   "tab": "Source",
+   "group": "Commit",
+   "label": "Amend",
+   "state": "proposed"
+  },
+  {
+   "id": "source-branch-branch",
+   "tab": "Source",
+   "group": "Branch",
+   "label": "Branch",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.createBranch(repo",
+     "hash": "48cc6d1491e32287"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/branch'",
+     "hash": "f79906e1e397ff4c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::creates a branch and a tag, and shows the host refusal in the page",
+    "tools/tests/test_compare_files.py::test_branches_tags_the_working_copy_and_refusals"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "source-branch-switch",
+   "tab": "Source",
+   "group": "Branch",
+   "label": "Switch",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.switchBranch(repo",
+     "hash": "94d82418f36b7096"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/switch'",
+     "hash": "00c5e68bbfe25bab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+     "text": "def switch_branch(",
+     "hash": "3b1a8a5abbce95e6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_source_control.py::test_write_replaces_only_the_structure_folder_and_git_keeps_history"
+   ]
+  },
+  {
+   "id": "source-branch-merge",
+   "tab": "Source",
+   "group": "Branch",
+   "label": "Merge",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Two histories are merged only as part of Pull. One local branch cannot be merged into another.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.finishMerge(repo)",
+     "hash": "251615e84a396215"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/finish_merge'",
+     "hash": "9117bf31c3e88fd9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows both versions of a conflict and settles it by keeping mine, taking theirs or editing, and commits only on finish",
+    "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+   ]
+  },
+  {
+   "id": "source-branch-tag",
+   "tab": "Source",
+   "group": "Branch",
+   "label": "Tag",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.tag(repo",
+     "hash": "aff25571cbb1e76e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/tag'",
+     "hash": "a7845152198e2748"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::creates a branch and a tag, and shows the host refusal in the page",
+    "tools/tests/test_compare_files.py::test_branches_tags_the_working_copy_and_refusals"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "source-branch-stash",
+   "tab": "Source",
+   "group": "Branch",
+   "label": "Stash",
+   "state": "proposed"
+  },
+  {
+   "id": "source-remote-push",
+   "tab": "Source",
+   "group": "Remote",
+   "label": "Push",
+   "requirement": "DD-GIT-07",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Tested with a folder as the remote. A remote over https has not been tried.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.push(repo)",
+     "hash": "055232f35af370e7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/push'",
+     "hash": "b45713f7197b6094"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::pushes and pulls only with the remote permission, and shows the result",
+    "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+   ]
+  },
+  {
+   "id": "source-remote-pull",
+   "tab": "Source",
+   "group": "Remote",
+   "label": "Pull",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Tested with a folder as the remote. A remote over https has not been tried.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.pull(repo)",
+     "hash": "4655dbef655d64d1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/pull'",
+     "hash": "0135c0e515685024"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::pushes and pulls only with the remote permission, and shows the result",
+    "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+   ]
+  },
+  {
+   "id": "source-remote-fetch",
+   "tab": "Source",
+   "group": "Remote",
+   "label": "Fetch",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Only Pull exists. The remote cannot be read without merging it."
+  },
+  {
+   "id": "source-remote-clone",
+   "tab": "Source",
+   "group": "Remote",
+   "label": "Clone",
+   "state": "proposed"
+  },
+  {
+   "id": "source-structure-save-structure",
+   "tab": "Source",
+   "group": "Structure",
+   "label": "Save structure",
+   "requirement": "DD-GIT-01",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.exportStructure(repo, sideOf(chosen), chosen.label || chosen.name, false",
+     "hash": "c56c85a14898ab4b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/export'",
+     "hash": "3622b0d5d3c0d889"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows the branch, the history and what could not be written after an export",
+    "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "source-structure-compare-to-files",
+   "tab": "Source",
+   "group": "Structure",
+   "label": "Compare to files",
+   "requirement": "DD-GIT-02",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "setFound(await client.compare(repo, sideOf(chosen)))",
+     "hash": "73a4c54769af05dc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/compare',",
+     "hash": "24b3824cbabf68d6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::compares the files with a database and shows what differs, then one object's difference",
+    "tools/tests/test_source_control.py::test_compare_files_with_a_database_finds_what_differs_and_writes_nothing"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "source-structure-seed-data",
+   "tab": "Source",
+   "group": "Structure",
+   "label": "Seed data",
+   "requirement": "DD-GIT-09",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SeedDataBlock.jsx",
+     "text": "client.seedApply(repository",
+     "hash": "987327b9252381c5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/seed_routes.py",
+     "text": "base + '/seed/apply'",
+     "hash": "12c3119c49954ea6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/seed_routes.py",
+     "text": "base + '/seed/export'",
+     "hash": "2f40e66dda0c8376"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SeedDataBlock.spec.jsx::writes the chosen tables with their key and commits",
+    "web/regression/javascript/cdeadmin/SeedDataBlock.spec.jsx::plans first and applies only with the name typed and a deletion confirmed",
+    "tools/tests/test_seed.py::test_a_hand_edited_file_is_planned_then_applied_by_key_in_one_transaction",
+    "tools/tests/test_seed.py::test_the_rows_are_written_sorted_committed_and_read_back_with_their_counts"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite",
+    "limit": "Written to files and planned; the changes were not applied to a database."
+   }
+  },
+  {
+   "id": "history-log-history",
+   "tab": "History",
+   "group": "Log",
+   "label": "History",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "gettext('Compare with now')",
+     "hash": "84c6672c60a8ab75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/history'",
+     "hash": "64d6e1ca16b6e6f8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows the branch, the history and what could not be written after an export",
+    "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "history-log-blame",
+   "tab": "History",
+   "group": "Log",
+   "label": "Blame",
+   "state": "proposed"
+  },
+  {
+   "id": "history-log-compare-commits",
+   "tab": "History",
+   "group": "Log",
+   "label": "Compare commits",
+   "state": "proposed"
+  },
+  {
+   "id": "history-fix-revert",
+   "tab": "History",
+   "group": "Fix",
+   "label": "Revert",
+   "state": "proposed"
+  },
+  {
+   "id": "history-fix-cherry-pick",
+   "tab": "History",
+   "group": "Fix",
+   "label": "Cherry-pick",
+   "state": "proposed"
+  },
+  {
+   "id": "history-fix-resolve-conflicts",
+   "tab": "History",
+   "group": "Fix",
+   "label": "Resolve conflicts",
+   "requirement": "DD-GIT-07",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.resolve(repo, c.path, 'mine')",
+     "hash": "5486473199fc6d78"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.resolve(repo, c.path, 'theirs')",
+     "hash": "77033058012fa303"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/resolve'",
+     "hash": "ce74d54b35534826"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows both versions of a conflict and settles it by keeping mine, taking theirs or editing, and commits only on finish",
+    "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+   ]
+  },
+  {
+   "id": "review-request-review-request",
+   "tab": "Review",
+   "group": "Request",
+   "label": "Review request",
+   "state": "proposed"
+  },
+  {
+   "id": "review-request-approve",
+   "tab": "Review",
+   "group": "Request",
+   "label": "Approve",
+   "state": "proposed"
+  },
+  {
+   "id": "review-check-lint-structure",
+   "tab": "Review",
+   "group": "Check",
+   "label": "Lint structure",
+   "state": "proposed"
+  },
+  {
+   "id": "review-check-dependency-graph",
+   "tab": "Review",
+   "group": "Check",
+   "label": "Dependency graph",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "commit",
+   "title": "Commit",
+   "parts": [
+    {
+     "id": "commit-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "commit-message",
+     "label": "Message",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.commit(repo",
+       "hash": "c5b7c38505ec5532"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/commit'",
+       "hash": "240acc774427dd6a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::commits with a message only when there is something to commit, and shows the differences",
+      "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+     ]
+    },
+    {
+     "id": "commit-files-staged",
+     "label": "Files staged",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Changed files are listed. They cannot be chosen one by one."
+    },
+    {
+     "id": "commit-branch",
+     "label": "Branch",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "gettext('Branch')",
+       "hash": "4dd2978c000cc506"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/status'",
+       "hash": "8dd3c9fd07860f03"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows the branch, the history and what could not be written after an export",
+      "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+     ]
+    },
+    {
+     "id": "commit-button",
+     "label": "Commit button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.commit(repo",
+       "hash": "c5b7c38505ec5532"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/commit'",
+       "hash": "240acc774427dd6a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::commits with a message only when there is something to commit, and shows the differences",
+      "tools/tests/test_source_control.py::test_routes_export_commit_and_keep_each_person_in_their_own_folder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "push-and-pull",
+   "title": "Push and pull",
+   "parts": [
+    {
+     "id": "push-and-pull-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "push-and-pull-remote",
+     "label": "Remote",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The screen control has no test of its own.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.setRemote(repo",
+       "hash": "61a4cb3e52edd0a5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/remote'",
+       "hash": "a784ee88ab0a07a6"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_source_control.py::test_remote_routes_need_their_own_permission"
+     ]
+    },
+    {
+     "id": "push-and-pull-credentials-from-the-encrypted-store",
+     "label": "Credentials from the encrypted store",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no field to choose stored credentials."
+    },
+    {
+     "id": "push-and-pull-conflicts",
+     "label": "Conflicts",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.resolve(repo, c.path, 'mine')",
+       "hash": "5486473199fc6d78"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.resolve(repo, c.path, 'theirs')",
+       "hash": "77033058012fa303"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/resolve'",
+       "hash": "ce74d54b35534826"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows both versions of a conflict and settles it by keeping mine, taking theirs or editing, and commits only on finish",
+      "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+     ]
+    },
+    {
+     "id": "push-and-pull-push-button",
+     "label": "Push button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Tested with a folder as the remote. A remote over https has not been tried.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.push(repo)",
+       "hash": "055232f35af370e7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/push'",
+       "hash": "b45713f7197b6094"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::pushes and pulls only with the remote permission, and shows the result",
+      "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-source-control.png",
+   "date": "2026-12-31",
+   "caption": "Source control after the structure of a database was written to files."
+  }
+ ]
+}

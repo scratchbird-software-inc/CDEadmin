@@ -1,0 +1,484 @@
+{
+ "id": "redis",
+ "order": 9,
+ "title": "Redis",
+ "purpose": "Redis is a key-value database that keeps its data in memory; the program talks to it with the official Python driver.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A full live run with Redis 8.10.1 is on record, dated 9 September 2026, with single servers, Sentinel and cluster.",
+ "not_applicable": {
+  "plan": "Redis runs single commands and has no query plan."
+ },
+ "parts": [
+  {
+   "id": "oe-redis-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def _connection_options(self, route, credentials):",
+     "hash": "ce708f6213866556"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-redis-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def _connect(self, request):",
+     "hash": "1970e36abc64e71e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_standalone_route_uses_resp3_and_binary_replies",
+    "tools/tests/test_cdeadmin_redis_provider.py::test_acl_secret_and_cluster_lifecycle_controls_are_forwarded"
+   ]
+  },
+  {
+   "id": "oe-redis-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/redis/forms/server.form.json",
+     "text": "\"backend_field_id\": \"cde_route_tls_mode\",",
+     "hash": "7c8614856a96f1ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def _connection_options(self, route, credentials):",
+     "hash": "ce708f6213866556"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "7e0f4811c08cd2a5"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The driver is a Python package that is installed with the program.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "redis==6.4.0",
+     "hash": "e49f3499f8f5a6cf"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Databases, users, clients and settings are listed, but only a first batch of the keys is shown, and there is no way to load more or to search the server for a key.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/navigator.py",
+     "text": "def resource_children(resources, state, visual_catalog=None):",
+     "hash": "dad683869101893c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "c7f8afc0109d020a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_resource_discovery_materializes_key_value_children"
+   ]
+  },
+  {
+   "id": "oe-redis-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Commands are sent and run, but the answer is not shown. After any error the editor must be closed and opened again. The command line window is refused because of a row limit.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/driver.py",
+     "text": "    def iterate(self, owner, command, parameters):",
+     "hash": "cf49c081da2c0ff5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_redis_driver_lifecycle.py::test_reply_pages_remain_lazy_and_ordinal"
+   ]
+  },
+  {
+   "id": "oe-redis-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor reports that the command completed but does not show the answer, because it draws only rows and columns. The host code that reads the answers exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "raw_cols = table.get('columns') or res_obj.get('columns') or []",
+     "hash": "e3bf89be72eba0f5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_redis_driver_lifecycle.py::test_resp_map_keys_and_unsafe_numbers_are_not_stringified_or_rounded"
+   ]
+  },
+  {
+   "id": "oe-redis-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/misc/properties/ProviderObjectProperties.jsx",
+     "text": "export default function ProviderObjectProperties({nodeData}) {",
+     "hash": "87668fdba5a1b663"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "2c1807c72e1657e1"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_resource_discovery_materializes_key_value_children"
+   ]
+  },
+  {
+   "id": "oe-redis-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The values of one key can be browsed page by page. Only the keys that are listed in the tree can be chosen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function KeyValueDataGrid({catalog, resources, post, setError,",
+     "hash": "2f77b60afe50fa55"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "f739551217a48d51"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_frontend_has_key_value_editor_and_renderer"
+   ]
+  },
+  {
+   "id": "oe-redis-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Values of a key can be added, changed and deleted one at a time as JSON text. Values cannot be changed in the cells of the grid.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function KeyValueDataGrid({catalog, resources, post, setError,",
+     "hash": "2f77b60afe50fa55"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "3b1ccd64693058a1"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_row_identity_is_route_bound_single_use_and_concurrent"
+   ]
+  },
+  {
+   "id": "oe-redis-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A group of commands can be started by typing MULTI, and the commit and rollback buttons then run or discard it. There is no button to start one, and the answers are not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/driver.py",
+     "text": "    def control_transaction(self, owner, action):",
+     "hash": "4b151e327833cc2a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_redis_driver_lifecycle.py::test_multi_exec_commands_use_the_same_reserved_connection"
+   ]
+  },
+  {
+   "id": "oe-redis-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping gives up the reading of the answer and makes the editor session unusable. The command is not stopped on the server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def cancel(self, token):",
+     "hash": "e06c6f1e82e16b37"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The editor uses the colours and word list of general SQL. There is no completion or check for Redis commands.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/language_tools.py",
+     "text": "def capabilities(language):",
+     "hash": "fccaee97ed324351"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No screen leads to import or export. Host code that uses the Redis command line tool exists.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def _apply_tool(self, payload, route):",
+     "hash": "26975f7e7465a244"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Keys of all the usual types, streams, consumer groups and expiry times can be changed, renamed and dropped with a preview, with values as JSON text. The New entry is offered only where a group is already in the tree, so the first object of some kinds cannot be created from the screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "abd687162e243e2c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_native_compile_covers_stream_vector_acl_and_transaction",
+    "tools/tests/test_cdeadmin_redis_provider.py::test_ttl_uses_expiry_form_and_bitmap_delete_is_native"
+   ]
+  },
+  {
+   "id": "oe-redis-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Users can be listed, created, changed and deleted. The rules are typed as JSON text. The form asks for the identity of a saved credential instead of a password, so a password cannot simply be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "abd687162e243e2c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_redis_provider.py::test_native_compile_covers_stream_vector_acl_and_transaction"
+   ]
+  },
+  {
+   "id": "oe-redis-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Connected clients, the slow log, delays and settings can be opened from the tree as plain values, and a client can be disconnected. There is no dashboard and nothing refreshes by itself.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "    def _operational_resources(self, client, generation):",
+     "hash": "5d91e8b298d17208"
+    }
+   ]
+  },
+  {
+   "id": "oe-redis-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "The server can be told to save its data to disk from the persistence entry in the tree. Copying that file to another place and restoring it have host code, but no screen leads to it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/redis/client.py",
+     "text": "                'save': (b'SAVE',), 'background-save': (b'BGSAVE',),",
+     "hash": "8f94b4b351bf924a"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,390 @@
+{
+ "id": "tikv",
+ "order": 12,
+ "title": "TiKV",
+ "purpose": "A distributed store of keys and values, reached through a separate helper program and the web interface of its placement service.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A run of the connection code against version 8.5.6 is recorded for 2 September 2026. It tested the provider alone, not through the screens.",
+ "not_applicable": {
+  "plan": "TiKV has no query language of its own, so there is no query plan to show.",
+  "accounts": "TiKV has no user accounts or roles to manage."
+ },
+ "parts": [
+  {
+   "id": "oe-tikv-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The form also asks for a database name, which TiKV does not have. Any name can be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def provider_route_options(profile, data, existing=None):",
+     "hash": "71107a835121ef2a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-tikv-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Connecting is written, but it needs a helper program that the person must build. TiKV itself has no sign-in. The program accepts only server version 8.5.6, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showEndpointVerification(",
+     "hash": "1aea0b5a6e1d6e70"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def open_session(self, request):",
+     "hash": "1eb7b9555a767126"
+    }
+   ]
+  },
+  {
+   "id": "oe-tikv-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Certificate files can be set for both connections. They cannot be used until the helper program is built, and no recorded run used them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/driver.py",
+     "text": "        secure = bool(route.get('tls_ca'))",
+     "hash": "845c966365376f26"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_tikv_driver_lifecycle.py::test_pd_https_cannot_silently_use_plaintext_native_transport"
+   ]
+  },
+  {
+   "id": "oe-tikv-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The version is read from the placement service. Only version 8.5.6 is accepted.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def runtime_identity(self, request, _handle=None):",
+     "hash": "d9da3a2802a99cc3"
+    }
+   ]
+  },
+  {
+   "id": "oe-tikv-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The helper program that talks to TiKV is not delivered with the program. It must be built separately with the Go tools.",
+   "evidence": []
+  },
+  {
+   "id": "oe-tikv-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stores, regions, keyspaces, schedulers, placement rules and settings are listed. The list stops at 2000 regions.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "664376a12ed11056"
+    }
+   ]
+  },
+  {
+   "id": "oe-tikv-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Reading, writing and scan commands can be sent, written as JSON, once the helper program is present. After any error the editor must be closed and reopened, and the reason for the error is not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/driver.py",
+     "text": "class TiKVDriver(RetainedNativeClient):",
+     "hash": "3dc43fcf48fc9681"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_tikv_driver_lifecycle.py::test_paged_raw_scan_continues_after_binary_key_without_duplication",
+    "tools/tests/test_tikv_driver_lifecycle.py::test_protocol_refusal_cannot_be_interpreted_as_success"
+   ]
+  },
+  {
+   "id": "oe-tikv-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor says that a command completed but does not show the keys and values that came back.",
+   "evidence": []
+  },
+  {
+   "id": "oe-tikv-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A sheet shows what the server reports for stores, regions, keyspaces and rules. It is a general sheet, not one made for each kind of object.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "664376a12ed11056"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_distributed_resource_properties_follow_native_object_kind"
+   ]
+  },
+  {
+   "id": "oe-tikv-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Keys and values are shown in a grid, 200 by default and at most 500, without a message that more exist. It needs the helper program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "8fcea72090fed4cb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_native_key_value_forms_and_identities_are_binary_safe"
+   ]
+  },
+  {
+   "id": "oe-tikv-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The grid shows the rows but refuses to save a change. Separate forms to add, change and delete one record exist in the menu of an object.",
+   "evidence": []
+  },
+  {
+   "id": "oe-tikv-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A transaction works only when it is started with a typed command. There is no button to start one, and Commit without it ends the session.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/driver.py",
+     "text": "    transaction_actions = ('begin', 'commit', 'rollback')",
+     "hash": "ef04c290f066de24"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_tikv_driver_lifecycle.py::test_unknown_close_kills_without_issuing_commit_or_rollback"
+   ]
+  },
+  {
+   "id": "oe-tikv-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping takes effect only between pages of a result, so a long single command keeps running. The editor must then be closed and opened again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "    cancelExecution: async () => {",
+     "hash": "903397446dc258e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def cancel(self, token):",
+     "hash": "e06c6f1e82e16b37"
+    }
+   ]
+  },
+  {
+   "id": "oe-tikv-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Commands are written as JSON, but the editor colours them as SQL and has no completion or error checks for them.",
+   "evidence": []
+  },
+  {
+   "id": "oe-tikv-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The rows shown in the grid can be saved to a file. There is no import and no export of a whole key range.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "def export_tabular_dataset(",
+     "hash": "eeb14dc2f1407ef0"
+    }
+   ]
+  },
+  {
+   "id": "oe-tikv-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Keyspaces, schedulers and placement rules can be managed, and stores and regions controlled. The first keyspace, scheduler or placement rule cannot be created, because its group is not shown until one exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "19d236d1e804af1e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_tikv_control_plane_is_typed_and_pd_compiled",
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_tikv_cluster_and_keyspace_controls_compile_exact_requests"
+   ]
+  },
+  {
+   "id": "oe-tikv-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The state of stores, regions and locks can be opened one object at a time. The general dashboard page has no live figures for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/tikv/client.py",
+     "text": "    def _status_metrics(self, route, address):",
+     "hash": "5d24deea43eec805"
+    }
+   ]
+  },
+  {
+   "id": "oe-tikv-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "The tree can show figures about backup work on the server, but the program cannot start a backup or a restore.",
+   "evidence": []
+  }
+ ]
+}

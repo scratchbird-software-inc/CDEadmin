@@ -1,0 +1,365 @@
+{
+ "id": "import-and-export",
+ "module": "health_reporter",
+ "order": 7,
+ "title": "Import and export",
+ "purpose": "Bringing a Nagios configuration in and writing one back out.",
+ "placement": "The Import and Export tabs appear on the bar while this page is open. The page repeats the main buttons.",
+ "reached": "Health Reporter, Import and export: ImportPanel.jsx, view 'import' of HealthReporterSurface.jsx",
+ "other_buttons": {
+  "Choose files": "Puts the cursor in the box where the path is typed. It does not open a file window.",
+  "Re-read": "Shows the preview again."
+ },
+ "mockup": "docs/en_US/design_assets/health_reporter/15-import-nagios.png",
+ "depends_on": [
+  {
+   "on": "Configure",
+   "kind": "area",
+   "why": "What is imported is changed there."
+  }
+ ],
+ "bars": [
+  "health_reporter:import",
+  "health_reporter:export"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-import-and-export-import-import-import-file",
+   "tab": "Import",
+   "group": "Import",
+   "label": "Import file",
+   "requirement": "HR-NAG-IMP-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Reads the main file and the object files it names, inside its own folder only. The report does not mention main options that have no effect here.",
+   "button": [
+    "health_reporter:import",
+    "Import",
+    "Import"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "await client.importConfiguration(chosen, apply)",
+     "hash": "91155b24c9476634"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def import_configuration():",
+     "hash": "bed18f21774509bf"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports",
+    "tools/tests/test_nagios_config.py::test_files_and_folders_named_by_the_main_file_are_read"
+   ]
+  },
+  {
+   "id": "hr-import-and-export-import-import-import-wizard",
+   "tab": "Import",
+   "group": "Import",
+   "label": "Import wizard",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "One page with a preview, not steps."
+  },
+  {
+   "id": "hr-import-and-export-import-import-report",
+   "tab": "Import",
+   "group": "Import",
+   "label": "Report",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists problems with their file and line. It does not list main options that are obsolete or have no effect.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "aria-label={gettext('What was not taken or needs a look')}",
+     "hash": "322db2677e348812"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/commands.py",
+     "text": "findings = loaded.findings + resolved.findings + config.findings",
+     "hash": "428f68e955e2d039"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports",
+    "tools/tests/test_nagios_config.py::test_plain_language_findings_with_file_and_line"
+   ]
+  },
+  {
+   "id": "hr-import-and-export-import-check-check-config",
+   "tab": "Import",
+   "group": "Check",
+   "label": "Check config",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Reads the files again and lists what is wrong. Nothing is kept.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "'health.import.preview': () => run(false)",
+     "hash": "16754e5cea1ae153"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/commands.py",
+     "text": "findings = loaded.findings + resolved.findings + config.findings",
+     "hash": "428f68e955e2d039"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+   ]
+  },
+  {
+   "id": "hr-import-and-export-import-check-fix-items",
+   "tab": "Import",
+   "group": "Check",
+   "label": "Fix items",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A problem in the report cannot be opened or corrected from here."
+  },
+  {
+   "id": "hr-import-and-export-import-options-map-macros",
+   "tab": "Import",
+   "group": "Options",
+   "label": "Map macros",
+   "requirement": "HR-NAG-IMP-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button is there but switched off. A file of secret values can only be given to the engine on the command line."
+  },
+  {
+   "id": "hr-import-and-export-import-options-merge-or-replace",
+   "tab": "Import",
+   "group": "Options",
+   "label": "Merge or replace",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-import-and-export-export-export-export",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export",
+   "requirement": "HR-NAG-IMP-03",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Not yet tried with a real Nagios Core.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "window.location.assign(client.exportUrl())",
+     "hash": "724b551be4725495"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/export.py",
+     "text": "def export_files(definitions, main",
+     "hash": "d281a4979882061e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_engine.py::test_import_export_round_trip",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+   ]
+  },
+  {
+   "id": "hr-import-and-export-export-export-import-wizard",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Import wizard",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-import-and-export-export-export-not-exported",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Not exported",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing lists what is left out of an export."
+  },
+  {
+   "id": "hr-import-and-export-export-format-nagios-core-files",
+   "tab": "Export",
+   "group": "Format",
+   "label": "Nagios Core files",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The only format.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "window.location.assign(client.exportUrl())",
+     "hash": "724b551be4725495"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/export.py",
+     "text": "files['nagios.cfg'] =",
+     "hash": "a4177a9d0dd30a59"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_engine.py::test_import_export_round_trip",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+   ]
+  },
+  {
+   "id": "hr-import-and-export-export-format-icinga-files",
+   "tab": "Export",
+   "group": "Format",
+   "label": "Icinga files",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-import-and-export-export-format-zabbix-import-file",
+   "tab": "Export",
+   "group": "Format",
+   "label": "Zabbix import file",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-import-and-export-exchange-state-export-state",
+   "tab": "Exchange",
+   "group": "State",
+   "label": "Export state",
+   "requirement": "HR-NAG-IMP-04",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button is there but switched off."
+  },
+  {
+   "id": "hr-import-and-export-exchange-state-import-state",
+   "tab": "Exchange",
+   "group": "State",
+   "label": "Import state",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "hr-import-and-export-import-nagios-configuration",
+   "title": "Import Nagios configuration",
+   "parts": [
+    {
+     "id": "hr-import-and-export-import-nagios-configuration-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A page, not a dialog."
+    },
+    {
+     "id": "hr-import-and-export-import-nagios-configuration-files",
+     "label": "Files",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The path of the main file, on the machine that runs the program, is typed. Files cannot be chosen or sent.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+       "text": "label={gettext('Main configuration file (nagios.cfg)')}",
+       "hash": "c3cc1f16baca06c4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/nagios_parse.py",
+       "text": "def load_configuration(main_path, read_text, list_folder):",
+       "hash": "51e83ad987bb5e0c"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+      "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+     ]
+    },
+    {
+     "id": "hr-import-and-export-import-nagios-configuration-macros",
+     "label": "Macros",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Secret values are not imported."
+    },
+    {
+     "id": "hr-import-and-export-import-nagios-configuration-merge-or-replace",
+     "label": "Merge or replace",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "An import always replaces everything. There is no choice."
+    },
+    {
+     "id": "hr-import-and-export-import-nagios-configuration-preflight-result",
+     "label": "Preflight result",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+       "text": "aria-label={gettext('What was not taken or needs a look')}",
+       "hash": "322db2677e348812"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/commands.py",
+       "text": "findings = loaded.findings + resolved.findings + config.findings",
+       "hash": "428f68e955e2d039"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+      "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+     ]
+    },
+    {
+     "id": "hr-import-and-export-import-nagios-configuration-button-import-reuses-section-import",
+     "label": "Import button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+       "text": "await client.importConfiguration(chosen, apply)",
+       "hash": "91155b24c9476634"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def import_configuration():",
+       "hash": "bed18f21774509bf"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+      "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

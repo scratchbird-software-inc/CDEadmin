@@ -1,0 +1,777 @@
+{
+ "id": "sign-in-and-accounts",
+ "module": "user_dashboard",
+ "order": 9,
+ "title": "Sign-in and accounts",
+ "purpose": "Signing in and out, locking the window, passwords, two-step sign-in and accounts.",
+ "placement": "Pages before the main window opens, and small dialogs of the main window. They have no tabbed icon bar, by design.",
+ "reached": "The sign-in page (LoginPage.jsx) or the start window of the desktop program (splash.html); the system icon at the left of the menu bar opens the Session dialog in ProjectShellDialogs.jsx",
+ "mockup": "docs/en_US/design_assets/user_dashboard/03-unlock-dialog.png",
+ "depends_on": [
+  {
+   "on": "Preferences and access",
+   "kind": "area",
+   "why": "People and groups are added and changed there."
+  }
+ ],
+ "list_from": "the written pages on signing in, two-step sign-in, the master password and user management (docs/en_US/login.rst, mfa.rst, master_password.rst, user_management.rst) and the sign-in pages of the program.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [],
+ "dialogs": [
+  {
+   "id": "ud-sign-in-and-accounts-sign-in",
+   "title": "Sign in",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "title={gettext('Welcome to ScratchRobin')}",
+       "hash": "128970077b750404"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/LoginPage.spec.js::renders user name, user password, and database key prompt"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-name-password-and-database-key",
+     "label": "Name, password and database key",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "name=\"database_key\"",
+       "hash": "b38d062251152e3e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/__init__.py",
+       "text": "database_key = str(request.form.get('database_key') or '')",
+       "hash": "3d4ec08752d3dd7d"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_user_configuration_database.py::test_flask_web_and_electron_splash_three_field_login_routes",
+      "web/regression/javascript/SecurityPages/LoginPage.spec.js::renders user name, user password, and database key prompt"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-set-up-the-first-account",
+     "label": "Set up the first account",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The first person to sign in chooses the name, the password and the database key.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "'First-run setup: choose your initial User name, User password, and Database key.'",
+       "hash": "a60d538f157a5fb4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/user_config_db/service.py",
+       "text": "if user_count == 0:",
+       "hash": "805b0f89fe5369bc"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_user_configuration_database.py::test_flask_web_and_electron_splash_three_field_login_routes"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-show-what-was-typed",
+     "label": "Show what was typed",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "setShowPassword(event.target.checked);",
+       "hash": "128e5e4887994780"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/LoginPage.spec.js::reveals and hides browser-autofilled credentials and database key without losing their values"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-choose-the-language",
+     "label": "Choose the language",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "onChange={(v) => onTextChange('language', v.target.value)}",
+       "hash": "9315a5c93e143b7b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/__init__.py",
+       "text": "language = data['language'] or language",
+       "hash": "6f67768b3e9b707b"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-button-sign-in",
+     "label": "Sign in button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "It works for the account made at the first sign-in. A person added later cannot sign in with a password.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "<SecurityButton name=\"internal_button\" value=\"Login\">",
+       "hash": "afebd87902b2a6a0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/__init__.py",
+       "text": "vault_user = ucfg.unlock_and_authenticate(",
+       "hash": "afa910fc0b9a64e0"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_user_configuration_database.py::test_flask_web_and_electron_splash_three_field_login_routes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-sign-in-on-the-desktop",
+   "title": "Sign in on the desktop",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-on-the-desktop-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "splashWindow = new BrowserWindow({",
+       "hash": "944488ac9b725d2e"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-on-the-desktop-name-password-and-database-key",
+     "label": "Name, password and database key",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/html/splash.html",
+       "text": "<label for=\"splash-database-key\">Database key</label>",
+       "hash": "b2188d2836cf7f72"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/__init__.py",
+       "text": "def desktop_unlock():",
+       "hash": "087938c0c0ec14b6"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_user_configuration_database.py::test_flask_web_and_electron_splash_three_field_login_routes"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-sign-in-on-the-desktop-button-quit",
+     "label": "Quit button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "ipcMain.on('desktop-vault:quit', () => {",
+       "hash": "144d483efaca9f43"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-outside-sign-in-services",
+   "title": "Outside sign-in services",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-outside-sign-in-services-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The buttons of the services are on the sign-in page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "name=\"oauth2_button\"",
+       "hash": "41ae8d5c3a99b9aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/LoginPage.spec.js::oauth2"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-outside-sign-in-services-a-web-identity-service-oauth-2",
+     "label": "A web identity service (OAuth 2)",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The button is on the page, but the page wants a name, a password and a database key first. Where it is the only way in, the program stays locked and signs the person out again."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-outside-sign-in-services-a-company-directory-ldap",
+     "label": "A company directory (LDAP)",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The part behind the screen exists, but sign-in asks the program's own accounts first and never gets to it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-outside-sign-in-services-kerberos",
+     "label": "Kerberos",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The part behind the screen exists, but sign-in asks the program's own accounts first and never gets to it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-outside-sign-in-services-the-sign-in-of-the-web-server",
+     "label": "The sign-in of the web server",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists, but sign-in asks the program's own accounts first and never gets to it."
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-two-step-check",
+   "title": "Two-step check",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-two-step-check-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaValidatePage.jsx",
+       "text": "<BasePage title={gettext('Authentication')} {...props}>",
+       "hash": "1db4158cf0e5ce03"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/utils.py",
+       "text": "def redirect_to_mfa_validate_url():",
+       "hash": "5d94ce8b5543ac3e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/MfaValidatePage.spec.js::authenticator selected"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-two-step-check-a-code-from-an-authenticator-app",
+     "label": "A code from an authenticator app",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaValidatePage.jsx",
+       "text": "<SecurityButton value='Validate'>{gettext('Validate')}</SecurityButton>",
+       "hash": "2f9a6ba2ba42b5b0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/authenticator.py",
+       "text": "def validate(self, **kwargs):",
+       "hash": "11b015d14aebe60c"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/MfaValidatePage.spec.js::authenticator selected"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-two-step-check-a-code-by-email",
+     "label": "A code by email",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "It needs a mail server.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaValidatePage.jsx",
+       "text": "<SecurityButton value='Validate'>{gettext('Validate')}</SecurityButton>",
+       "hash": "2f9a6ba2ba42b5b0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/email.py",
+       "text": "def send_email_code() -> Response:",
+       "hash": "c74230dfa3cc5ddc"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/MfaValidatePage.spec.js::email selected"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-two-step-check-send-the-code-again",
+     "label": "Send the code again",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaValidatePage.jsx",
+       "text": "onClick={sendCodeToEmail}>{gettext('Send again')}</a></span>",
+       "hash": "5cea311c76cd345c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/email.py",
+       "text": "def send_email_code() -> Response:",
+       "hash": "c74230dfa3cc5ddc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-two-step-setup",
+   "title": "Two-step setup",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-two-step-setup-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The page opens at sign-in when the administrator requires two steps. No menu of the main window opens it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaRegisterPage.jsx",
+       "text": "<BasePage title={gettext('Authentication Registration')} {...props}>",
+       "hash": "2b3c79921acbfa57"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/utils.py",
+       "text": "def redirect_to_mfa_registration():",
+       "hash": "401a1d3189367b05"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-two-step-setup-add-an-authenticator-app",
+     "label": "Add an authenticator app",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Possible only when the administrator requires two steps at sign-in.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaRegisterPage.jsx",
+       "text": "value={m.registered ? 'DELETE' : 'SETUP'}",
+       "hash": "cf2c7af51980953b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/authenticator.py",
+       "text": "def registration_view(self, form_data) -> Union[str, None]:",
+       "hash": "7839eadad8d8b15e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/MfaRegisterPage.spec.js::authenticator view register"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-two-step-setup-add-an-email-address",
+     "label": "Add an email address",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Possible only when the administrator requires two steps at sign-in.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/MfaRegisterPage.jsx",
+       "text": "value={m.registered ? 'DELETE' : 'SETUP'}",
+       "hash": "cf2c7af51980953b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/mfa/email.py",
+       "text": "def registration_view(self, _form_data):",
+       "hash": "ec098c8fe3c47248"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/MfaRegisterPage.spec.js::email view register"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-two-step-setup-remove-a-method",
+     "label": "Remove a method",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it."
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-forgotten-password",
+   "title": "Forgotten password",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-forgotten-password-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "{gettext('Forgotten your password?')}",
+       "hash": "4b3b48caa059ab8a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/SecurityPages/ForgotPasswordPage.spec.js::basic"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-forgotten-password-ask-for-a-reset-by-email",
+     "label": "Ask for a reset by email",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The message is sent when a mail server is set up. The next step does not work yet.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/ForgotPasswordPage.jsx",
+       "text": "{gettext('Recover Password')}</SecurityButton>",
+       "hash": "3a2a56799b0925bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/browser/__init__.py",
+       "text": "def forgot_password():",
+       "hash": "071bc462b62d5e68"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-forgotten-password-choose-a-new-password",
+     "label": "Choose a new password",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The form exists. It is not joined to the new sign-in yet."
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-change-password",
+   "title": "Change password",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-change-password-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-change-password-old-and-new-password",
+     "label": "Old and new password",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-change-password-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Nothing in the main window opens the form, and it is not joined to the new sign-in yet."
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-session",
+   "title": "Session",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-session-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "invoke: () => setSessionDialogOpen(true),",
+       "hash": "9297aa24797ed560"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks the entire application down to a single Unlock Dialog and resets persisted drawer widths in Application Settings"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-session-rest-on-the-dashboard",
+     "label": "Rest on the dashboard",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
+       "text": "data-cdeadmin-qa-key=\"session-rest-on-dashboard\"",
+       "hash": "2b6eb7a1ea9d4f87"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "const restOnDashboard = useCallback(() => {",
+       "hash": "92cde095303c3934"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-session-lock-the-window",
+     "label": "Lock the window",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "const lockSession = useCallback(async () => {",
+       "hash": "f82108d38552edce"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def session_lock_route():",
+       "hash": "28647768d47c8d35"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks the entire application down to a single Unlock Dialog and resets persisted drawer widths in Application Settings",
+      "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks to the locked dashboard when there is one: any press asks for the password, Cancel returns to it"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-session-sign-out",
+     "label": "Sign out",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "const handleLogout = useCallback(() => {",
+       "hash": "a8d5198b0a7223ab"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/__init__.py",
+       "text": "current_app.keyManager.reset()",
+       "hash": "22e3b0e07b1d9537"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-unlock",
+   "title": "Unlock",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-unlock-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
+       "text": "title={gettext('Unlock ScratchRobin')}",
+       "hash": "314b008f25107acd"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks the entire application down to a single Unlock Dialog and resets persisted drawer widths in Application Settings",
+      "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks to the locked dashboard when there is one: any press asks for the password, Cancel returns to it"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-unlock-unlock-with-the-password",
+     "label": "Unlock with the password",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "It can refuse the right password, because it is not joined to the new sign-in yet.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "const unlockSession = useCallback(",
+       "hash": "831a6adb2374c16c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def _verify_unlock_credentials(password: str) -> tuple[bool, str]:",
+       "hash": "531b23c700460578"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks the entire application down to a single Unlock Dialog and resets persisted drawer widths in Application Settings"
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-unlock-sign-out-instead",
+     "label": "Sign out instead",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
+       "text": "data-cdeadmin-qa-key=\"lock-screen-logout\"",
+       "hash": "f52c8a2dca7b5973"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-saved-passwords",
+   "title": "Saved passwords",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-saved-passwords-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists. With the database key typed at sign-in, the program never asks for a master password."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-saved-passwords-protect-saved-server-passwords",
+     "label": "Protect saved server passwords",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Done with the database key typed at sign-in. The desktop program uses the key store of the operating system where there is one.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
+       "text": "name=\"database_key\"",
+       "hash": "b38d062251152e3e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/authenticate/__init__.py",
+       "text": "current_app.keyManager.set(ucfg.derived_session_crypt_key())",
+       "hash": "1602b133242bbbf2"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-saved-passwords-set-a-master-password",
+     "label": "Set a master password",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists. The database key has taken its place, and the written help still describes a master password."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-saved-passwords-reset-it-and-forget-saved-passwords",
+     "label": "Reset it and forget saved passwords",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists, but nothing in the main window opens it."
+    }
+   ]
+  },
+  {
+   "id": "ud-sign-in-and-accounts-user-management",
+   "title": "User management",
+   "parts": [
+    {
+     "id": "ud-sign-in-and-accounts-user-management-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it. The Settings window has a shorter form of it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-user-management-choose-how-a-person-signs-in",
+     "label": "Choose how a person signs in",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-user-management-let-a-locked-person-in-again",
+     "label": "Let a locked person in again",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Done on the People page of the Settings window.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "checked={Boolean(draftUser.locked)}",
+       "hash": "2cfc5a5e2aa848b9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "db_user.locked = locked",
+       "hash": "421614b822921460"
+      }
+     ]
+    },
+    {
+     "id": "ud-sign-in-and-accounts-user-management-make-a-role-with-its-own-permissions",
+     "label": "Make a role with its own permissions",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it."
+    },
+    {
+     "id": "ud-sign-in-and-accounts-user-management-give-shared-servers-a-new-owner",
+     "label": "Give shared servers a new owner",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The screen and the part behind it exist, but nothing in the main window opens it."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

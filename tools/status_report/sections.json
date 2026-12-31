@@ -1,0 +1,4 @@
+{
+ "Export": ["Export", "Output"], "Import": ["Import"], "Compare": ["Compare"], "Share": ["Share"], "Schedule": ["Schedule"], "Find": ["Find"], "Versions and history": ["History", "Versions"],
+ "Attach": ["Attach"], "Send": ["Send"], "Arrange": ["Arrange"], "Columns": ["Columns"], "Check": ["Check", "Checks"], "Status": ["Status", "State"]
+}

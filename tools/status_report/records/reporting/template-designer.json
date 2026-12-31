@@ -1,0 +1,3133 @@
+{
+ "id": "template-designer",
+ "module": "reporting",
+ "order": 1,
+ "title": "Template designer",
+ "purpose": "A report designer: pages, bands, sections, data, charts, diagrams and formatting.",
+ "placement": "The bar holds commands for blocks, the template and checking. Blocks, parameters, page, sample data and preview are tabs in the page. New and Import are on the list of templates.",
+ "reached": "Reporting, tab Templates, open a template: ReportingSurface.jsx renders TemplateDesigner when a template is chosen; mounted in BrowserComponent.jsx for appId reporting",
+ "other_buttons": {
+  "Add block": "Opens the Blocks tab, where the kind of block is chosen. It is not the button of any one block.",
+  "Remove": "Removes the chosen block. Not in the specification.",
+  "Status": "Takes the first next status step that is allowed. It is not the button of any one step."
+ },
+ "mockup": "docs/en_US/design_assets/reporting/10-template-designer.png",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Assets, incidents and backup records are read as data."
+  },
+  {
+   "on": "Analytics",
+   "kind": "module",
+   "why": "A chart is an Analytics display."
+  },
+  {
+   "on": "Health Reporter",
+   "kind": "module",
+   "why": "Availability, alerts and trends are read as data."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "Charts are drawn on the host from notation."
+  }
+ ],
+ "bars": [
+  "reporting:template"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "rp-template-designer-template-template-new",
+   "tab": "Template",
+   "group": "Template",
+   "label": "New",
+   "requirement": "RP-TPL-13",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the list of templates, not on the bar.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportingSurface.jsx",
+     "text": "const made = await client.create(name.trim())",
+     "hash": "4f175e2e0e57b85c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def create_template():",
+     "hash": "206f2fb9368229ca"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer",
+    "tools/tests/test_report_template_store.py::test_a_new_template_is_wip_version_one_owned_by_the_caller_and_named_once"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-template-save",
+   "tab": "Template",
+   "group": "Template",
+   "label": "Save",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const saved = await client.save(templateId, draft, record.revision)",
+     "hash": "b5241f41311b250a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def update_template(template_id):",
+     "hash": "a77f781f968554d7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read",
+    "tools/tests/test_report_template_store.py::test_saving_changes_the_revision_and_a_stale_save_is_refused_with_the_current_one"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-template-save-as",
+   "tab": "Template",
+   "group": "Template",
+   "label": "Save as",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Duplicate makes a copy under another name, but from the last saved version. Unsaved changes are not in it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const copy = await client.duplicate(templateId, copyName)",
+     "hash": "6e3f5971c2511dd3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def duplicate_template(template_id):",
+     "hash": "187cd66916068c36"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::duplicates with a name the person chooses, exports as a file, and deletes only after a second click",
+    "tools/tests/test_report_template_store.py::test_a_copy_has_its_own_life_and_delete_is_refused_for_approved_and_pending_templates"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-template-versions",
+   "tab": "Template",
+   "group": "Template",
+   "label": "Versions",
+   "requirement": "RP-TPL-11",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Copies saved to Git can be listed and brought back as a new template. Approved versions are kept, but no screen lists or opens them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateExtras.jsx",
+     "text": "await client.gitHistory(templateId)",
+     "hash": "0f572decb9ce40a6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def template_git_history(template_id):",
+     "hash": "734ca1dfdb8c6fca"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::saves a template to Git, lists commits and brings one back as a new template",
+    "tools/tests/test_report_templates_git.py::test_a_template_is_committed_listed_and_read_back_as_a_new_work_in_progress_template"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-template-copy",
+   "tab": "Template",
+   "group": "Template",
+   "label": "Copy",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const copy = await client.duplicate(templateId, copyName)",
+     "hash": "6e3f5971c2511dd3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def duplicate_template(template_id):",
+     "hash": "187cd66916068c36"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::duplicates with a name the person chooses, exports as a file, and deletes only after a second click",
+    "tools/tests/test_report_template_store.py::test_a_copy_has_its_own_life_and_delete_is_refused_for_approved_and_pending_templates"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-template-export",
+   "tab": "Template",
+   "group": "Template",
+   "label": "Export",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "<a href={client.exportUrl(templateId)} download>",
+     "hash": "74564ed9f1fc3390"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def export_template(template_id):",
+     "hash": "0ee8d094421a48da"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::duplicates with a name the person chooses, exports as a file, and deletes only after a second click",
+    "tools/tests/test_report_template_store.py::test_a_template_is_exported_as_a_file_and_imported_checked_as_a_new_wip_template"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-template-import",
+   "tab": "Template",
+   "group": "Template",
+   "label": "Import",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the list of templates, not on the bar.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportingSurface.jsx",
+     "text": "const made = await client.importText(text);",
+     "hash": "f49458bed01d4f27"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def import_template():",
+     "hash": "a3a20ef56bdc1b4f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer",
+    "tools/tests/test_report_template_store.py::test_a_template_is_exported_as_a_file_and_imported_checked_as_a_new_wip_template"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-status-mark-wip",
+   "tab": "Template",
+   "group": "Status",
+   "label": "Mark WIP",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Labelled Back to work in progress.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "label: 'Back to work in progress', need: 'edit'",
+     "hash": "bf7b60f413a4d7a4"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const next = await client.setStatus(templateId, to, record.revision)",
+     "hash": "41b431254c8956e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def template_status(template_id):",
+     "hash": "f882ca5d193da367"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::shows only the steps a person may take, and approval only to an approver",
+    "tools/tests/test_report_template_store.py::test_status_moves_one_step_and_only_approval_needs_the_permission_and_a_second_person"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-status-mark-draft",
+   "tab": "Template",
+   "group": "Status",
+   "label": "Mark draft",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Labelled Mark as draft.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "label: 'Mark as draft', need: 'edit'",
+     "hash": "5a371de9395c20c4"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const next = await client.setStatus(templateId, to, record.revision)",
+     "hash": "41b431254c8956e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def template_status(template_id):",
+     "hash": "f882ca5d193da367"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::moves a template on only after it is saved, and shows approval only to an approver",
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::shows only the steps a person may take, and approval only to an approver",
+    "tools/tests/test_report_template_store.py::test_status_moves_one_step_and_only_approval_needs_the_permission_and_a_second_person"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-status-send-for-approval",
+   "tab": "Template",
+   "group": "Status",
+   "label": "Send for approval",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "label: 'Send for approval', need: 'edit'",
+     "hash": "bf7b60f413a4d7a4"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const next = await client.setStatus(templateId, to, record.revision)",
+     "hash": "41b431254c8956e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def template_status(template_id):",
+     "hash": "f882ca5d193da367"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::shows only the steps a person may take, and approval only to an approver",
+    "tools/tests/test_report_template_store.py::test_status_moves_one_step_and_only_approval_needs_the_permission_and_a_second_person"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-status-approve",
+   "tab": "Template",
+   "group": "Status",
+   "label": "Approve",
+   "requirement": "RP-TPL-11",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Needs its own permission and someone other than the last editor.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "label: 'Approve', need: 'approve'",
+     "hash": "5bd43d0eca76748e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const next = await client.setStatus(templateId, to, record.revision)",
+     "hash": "41b431254c8956e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def template_status(template_id):",
+     "hash": "f882ca5d193da367"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::does not edit a template that is awaiting approval, and an approver may approve it",
+    "tools/tests/test_report_template_store.py::test_status_moves_one_step_and_only_approval_needs_the_permission_and_a_second_person",
+    "tools/tests/test_report_template_store.py::test_approval_needs_its_own_permission_and_a_person_other_than_the_last_editor"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-check-check-template",
+   "tab": "Template",
+   "group": "Check",
+   "label": "Check template",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A template is checked when it is saved or previewed, and only the first problem is named. There is no separate check.",
+   "button": [
+    "reporting:template",
+    "Check",
+    "Check"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const saved = await client.save(templateId, draft, record.revision)",
+     "hash": "b5241f41311b250a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def update_template(template_id):",
+     "hash": "a77f781f968554d7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::shows the host's refusal with where the template is wrong, and keeps the edits",
+    "tools/tests/test_report_templates.py::test_a_template_that_is_wrong_is_refused_with_the_path_and_never_the_value"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-check-preview",
+   "tab": "Template",
+   "group": "Check",
+   "label": "Preview",
+   "requirement": "RP-TPL-12",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Shown as a web page, not as printed pages. Charts are not drawn, and real data covers Project Manager assets only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "setResult(await client.preview(template, {parameters: values, mode, includeSensitive: sensitive, version: record.version}))",
+     "hash": "19c65bd6783eb793"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def preview():",
+     "hash": "800ecf4cdf7ed465"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::previews the template as it is now, in a sandboxed frame, and says what it found",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-template-check-sample-data",
+   "tab": "Template",
+   "group": "Check",
+   "label": "Sample data",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Chosen on the Preview tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "options={[{value: 'sample', label: gettext('Sample data')}",
+     "hash": "da726a765ae89d47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+     "text": "if src['kind'] == 'sample':",
+     "hash": "1e8bed72f2f42320"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::previews the template as it is now, in a sandboxed frame, and says what it found",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-setup-page-size",
+   "tab": "Page",
+   "group": "Setup",
+   "label": "Page size",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-setup-orientation",
+   "tab": "Page",
+   "group": "Setup",
+   "label": "Orientation",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-setup-margins",
+   "tab": "Page",
+   "group": "Setup",
+   "label": "Margins",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-setup-columns",
+   "tab": "Page",
+   "group": "Setup",
+   "label": "Columns",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-setup-bleed-and-crop-marks",
+   "tab": "Page",
+   "group": "Setup",
+   "label": "Bleed and crop marks",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-header-and-footer-report-header",
+   "tab": "Page",
+   "group": "Header and footer",
+   "label": "Report header",
+   "requirement": "RP-TPL-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The title and facts are printed at the top automatically. Nothing designs a report header."
+  },
+  {
+   "id": "rp-template-designer-page-header-and-footer-report-footer",
+   "tab": "Page",
+   "group": "Header and footer",
+   "label": "Report footer",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-header-and-footer-page-header",
+   "tab": "Page",
+   "group": "Header and footer",
+   "label": "Page header",
+   "requirement": "RP-TPL-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Text and facts at the left, centre and right are printed in PDF, Word and ODT files. A parameter or the author prints as blank, and HTML and Markdown files have no such band.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "which === 'header' ? gettext('Header') : gettext('Footer')",
+     "hash": "0038cb54ea8eaed3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "for k, v in pieces(getattr(bands, which)[side], meta))",
+     "hash": "17cb5d59ca2446d3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css",
+    "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-header-and-footer-page-footer",
+   "tab": "Page",
+   "group": "Header and footer",
+   "label": "Page footer",
+   "requirement": "RP-TPL-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Text and facts at the left, centre and right are printed in PDF, Word and ODT files. A parameter or the author prints as blank, and HTML and Markdown files have no such band.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "which === 'header' ? gettext('Header') : gettext('Footer')",
+     "hash": "0038cb54ea8eaed3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "for k, v in pieces(getattr(bands, which)[side], meta))",
+     "hash": "17cb5d59ca2446d3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css",
+    "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-header-and-footer-first-page-different",
+   "tab": "Page",
+   "group": "Header and footer",
+   "label": "First page different",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this.",
+   "accepted_from": "Decision RP-D21 (docs/REPORTING.md)"
+  },
+  {
+   "id": "rp-template-designer-page-header-and-footer-odd-and-even-pages",
+   "tab": "Page",
+   "group": "Header and footer",
+   "label": "Odd and even pages",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-numbers-page-number",
+   "tab": "Page",
+   "group": "Numbers",
+   "label": "Page number",
+   "requirement": "RP-TPL-02",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "out.push({value: 'page', label: 'Page number'})",
+     "hash": "8655be4b06d0c17b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "str(self._pageNumber) if k == 'page'",
+     "hash": "17cb5d59ca2446d3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::offers parameters and report facts, the current group only inside a repeat, and page numbers only in a footer",
+    "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-numbers-page-n-of-m",
+   "tab": "Page",
+   "group": "Numbers",
+   "label": "Page n of m",
+   "state": "working",
+   "complexity": "simple",
+   "accepted_from": "Decision RP-D21 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "out.push({value: 'pages', label: 'Number of pages'})",
+     "hash": "8655be4b06d0c17b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "str(self._pageNumber) if k == 'page' else str(total)",
+     "hash": "17cb5d59ca2446d3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::offers parameters and report facts, the current group only inside a repeat, and page numbers only in a footer",
+    "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-numbers-date-and-time",
+   "tab": "Page",
+   "group": "Numbers",
+   "label": "Date and time",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The time the report was made and the time of its data can be placed as fields.",
+   "accepted_from": "Decision RP-D21 and requirement RP-TPL-02 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "meta.forEach((m) => out.push({value: `meta:${m}`",
+     "hash": "2dde9016aecfc03d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/_layout.py",
+     "text": "'generated_at': meta.generated_at, 'as_of': meta.as_of",
+     "hash": "18b14cff3f364ee4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::offers parameters and report facts, the current group only inside a repeat, and page numbers only in a footer"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-numbers-classification",
+   "tab": "Page",
+   "group": "Numbers",
+   "label": "Classification",
+   "requirement": "RP-TPL-02",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "label={gettext('Classification')}",
+     "hash": "86b5fc19ebcbdfb8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "if classification is not None and classification not in CLASSIFICATIONS:",
+     "hash": "d254a88f420cd277"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits parameters and the page, and keeps a sample data set in use from being removed",
+    "tools/tests/test_report_writers.py::test_classification_marks_the_top_and_the_foot"
+   ]
+  },
+  {
+   "id": "rp-template-designer-page-background-watermark",
+   "tab": "Page",
+   "group": "Background",
+   "label": "Watermark",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-background-page-border",
+   "tab": "Page",
+   "group": "Background",
+   "label": "Page border",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-page-background-letterhead",
+   "tab": "Page",
+   "group": "Background",
+   "label": "Letterhead",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-add-section",
+   "tab": "Sections",
+   "group": "Add",
+   "label": "Section",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-add-detail-section",
+   "tab": "Sections",
+   "group": "Add",
+   "label": "Detail section",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-add-group-header-and-footer",
+   "tab": "Sections",
+   "group": "Add",
+   "label": "Group header and footer",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-add-repeating-section",
+   "tab": "Sections",
+   "group": "Add",
+   "label": "Repeating section",
+   "requirement": "RP-TPL-09",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('One section for each value of')}",
+     "hash": "18b2e78403e68805"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+     "text": "elif kind == 'repeat':",
+     "hash": "474d96a833c2740f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_a_repeat_goes_one_level_deep_and_blocks_cannot_nest_without_limit",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-sections-add-sub-report",
+   "tab": "Sections",
+   "group": "Add",
+   "label": "Sub-report",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-special-first-section-once",
+   "tab": "Sections",
+   "group": "Special",
+   "label": "First section once",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-special-summary-section",
+   "tab": "Sections",
+   "group": "Special",
+   "label": "Summary section",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-special-cover-page",
+   "tab": "Sections",
+   "group": "Special",
+   "label": "Cover page",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-special-table-of-contents",
+   "tab": "Sections",
+   "group": "Special",
+   "label": "Table of contents",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-special-index",
+   "tab": "Sections",
+   "group": "Special",
+   "label": "Index",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-flow-page-break",
+   "tab": "Sections",
+   "group": "Flow",
+   "label": "Page break",
+   "state": "working",
+   "complexity": "simple",
+   "accepted_from": "Decision RP-D1 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "label={gettext('Add a block')}",
+     "hash": "1d626dfd643df74f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+     "text": "parts.append(_part(key, block['id'], 'page_break', {}",
+     "hash": "59c50fc171ab93a0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::picks a field instead of typing one, adds and moves blocks, and removes one"
+   ]
+  },
+  {
+   "id": "rp-template-designer-sections-flow-keep-together",
+   "tab": "Sections",
+   "group": "Flow",
+   "label": "Keep together",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-flow-new-page-after",
+   "tab": "Sections",
+   "group": "Flow",
+   "label": "New page after",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-flow-section-columns",
+   "tab": "Sections",
+   "group": "Flow",
+   "label": "Section columns",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-arrange-move-up",
+   "tab": "Sections",
+   "group": "Arrange",
+   "label": "Move up",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The order is changed in the page and kept by Save, which is judged on its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "'template.block.up': editable && where",
+     "hash": "d49a99868a176784"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::picks a field instead of typing one, adds and moves blocks, and removes one",
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::chooses a block by its title and the icon-bar commands move and remove it"
+   ]
+  },
+  {
+   "id": "rp-template-designer-sections-arrange-move-down",
+   "tab": "Sections",
+   "group": "Arrange",
+   "label": "Move down",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The order is changed in the page and kept by Save, which is judged on its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "'template.block.down': editable && where",
+     "hash": "6e7b43b68e684cf9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::moves, removes and updates blocks at any depth without changing the original, and ignores a move past an end"
+   ]
+  },
+  {
+   "id": "rp-template-designer-sections-arrange-hide-section",
+   "tab": "Sections",
+   "group": "Arrange",
+   "label": "Hide section",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-sections-arrange-suppress-if-empty",
+   "tab": "Sections",
+   "group": "Arrange",
+   "label": "Suppress if empty",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-text-heading",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Heading",
+   "requirement": "RP-TPL-01",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Heading text')}",
+     "hash": "d2ca2820782cd0a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "if kind == 'heading':",
+     "hash": "d435f0d68bb52a3b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-text-paragraph",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Paragraph",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The block is called Text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Text')}",
+     "hash": "e2939f4ef94adc29"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "elif kind == 'text':",
+     "hash": "bdf4f3f7961a1219"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::adds a table with its own sample data when the template has none, and a conditional holds blocks inside it"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-text-rich-text-with-fields",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Rich text with fields",
+   "requirement": "RP-TPL-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Text can hold chosen fields and bold. There is no italic, link or list.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SegmentsEditor.jsx",
+     "text": "bold: event.target.checked || undefined",
+     "hash": "c525d41dda9e2700"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "for style in ('bold', 'italic'):",
+     "hash": "64003c1a1f1d6232"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportingSignOffSegments.spec.jsx::shows text pieces and field pieces, and reports an edited text piece with the bold flag",
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::picks a field instead of typing one, adds and moves blocks, and removes one"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-text-field",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Field",
+   "requirement": "RP-TPL-04",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SegmentsEditor.jsx",
+     "text": "onChange={(field) => set(i, {...part, field})}",
+     "hash": "f05db71f349e5258"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "def field_ref(ref: Any, path: str",
+     "hash": "e4109d489fb0f885"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::picks a field instead of typing one, adds and moves blocks, and removes one",
+    "web/regression/javascript/cdeadmin/ReportingSignOffSegments.spec.jsx::adds a text piece, adds the first field choice (a parameter) and removes a piece",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-text-formula-field",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Formula field",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-text-prompted-field",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Prompted field",
+   "requirement": "RP-TPL-08",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Guidance')}",
+     "hash": "3a72867b5389a8d1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+     "text": "parts.append(_part(key, block['id'], 'prompt', {'label'",
+     "hash": "ee71ed3b66f1cb9d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts",
+    "tools/tests/test_report_generate.py::test_prompts_needed_to_send_and_sensitive_parts_are_listed"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-text-special-field",
+   "tab": "Insert",
+   "group": "Text",
+   "label": "Special field",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-data-table",
+   "tab": "Insert",
+   "group": "Data",
+   "label": "Table",
+   "requirement": "RP-TPL-06",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Columns, sorting and totals work. Grouping and number formats are limited and are judged on their own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "aria-label={gettext('Table columns')}",
+     "hash": "750451df84d92507"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+     "text": "def _table(block, ctx, columns, rows):",
+     "hash": "5009644c99470d94"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::adds a table with its own sample data when the template has none, and a conditional holds blocks inside it",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-data-cross-tab",
+   "tab": "Insert",
+   "group": "Data",
+   "label": "Cross-tab",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-data-list",
+   "tab": "Insert",
+   "group": "Data",
+   "label": "List",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-data-group-and-totals",
+   "tab": "Insert",
+   "group": "Data",
+   "label": "Group and totals",
+   "requirement": "RP-TPL-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Grouping only puts matching rows together. There are no group headings or subtotals, only one total row for the table.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Group by')}",
+     "hash": "8573482ed8b5222c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+     "text": "def _table(block, ctx, columns, rows):",
+     "hash": "5009644c99470d94"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-data-running-total",
+   "tab": "Insert",
+   "group": "Data",
+   "label": "Running total",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-charts-chart",
+   "tab": "Insert",
+   "group": "Charts",
+   "label": "Chart",
+   "requirement": "RP-TPL-07",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The Analytics job and display are typed by name, not chosen from a list. The preview does not draw the chart, and its width setting is not followed in the finished file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Analytics job')}",
+     "hash": "004b3f3dfa7fa258"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/sources.py",
+     "text": "def charts(self, block: Mapping",
+     "hash": "8e19e04babcc1f84"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_sources.py::test_a_chart_block_is_drawn_from_the_display_and_otherwise_says_why",
+    "tools/tests/test_report_charts.py::test_every_chart_type_of_the_map_is_drawn_or_says_why"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-charts-gantt-chart",
+   "tab": "Insert",
+   "group": "Charts",
+   "label": "Gantt chart",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-charts-gauge",
+   "tab": "Insert",
+   "group": "Charts",
+   "label": "Gauge",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-charts-sparkline",
+   "tab": "Insert",
+   "group": "Charts",
+   "label": "Sparkline",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-charts-kpi-tile",
+   "tab": "Insert",
+   "group": "Charts",
+   "label": "KPI tile",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-charts-map",
+   "tab": "Insert",
+   "group": "Charts",
+   "label": "Map",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-graphics-image",
+   "tab": "Insert",
+   "group": "Graphics",
+   "label": "Image",
+   "requirement": "RP-TPL-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "PNG or JPEG, up to 256 KB.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "aria-label={gettext('Choose a picture')}",
+     "hash": "e28e68b4d5b5f070"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "elif kind == 'image':",
+     "hash": "e9f96ab9e60847fc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_block_ids_are_kept_unique_and_images_are_checked"
+   ]
+  },
+  {
+   "id": "rp-template-designer-insert-graphics-logo",
+   "tab": "Insert",
+   "group": "Graphics",
+   "label": "Logo",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-graphics-line",
+   "tab": "Insert",
+   "group": "Graphics",
+   "label": "Line",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-graphics-box",
+   "tab": "Insert",
+   "group": "Graphics",
+   "label": "Box",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-graphics-barcode",
+   "tab": "Insert",
+   "group": "Graphics",
+   "label": "Barcode",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-graphics-qr-code",
+   "tab": "Insert",
+   "group": "Graphics",
+   "label": "QR code",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-diagrams-diagram-from-design-and-planning",
+   "tab": "Insert",
+   "group": "Diagrams",
+   "label": "Diagram from Design and Planning",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-diagrams-landscape",
+   "tab": "Insert",
+   "group": "Diagrams",
+   "label": "Landscape",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-diagrams-erd",
+   "tab": "Insert",
+   "group": "Diagrams",
+   "label": "ERD",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-diagrams-org-chart",
+   "tab": "Insert",
+   "group": "Diagrams",
+   "label": "Org chart",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-layout-frame",
+   "tab": "Insert",
+   "group": "Layout",
+   "label": "Frame",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-layout-columns-block",
+   "tab": "Insert",
+   "group": "Layout",
+   "label": "Columns block",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-layout-spacer",
+   "tab": "Insert",
+   "group": "Layout",
+   "label": "Spacer",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-insert-layout-divider",
+   "tab": "Insert",
+   "group": "Layout",
+   "label": "Divider",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-sources-data-sources",
+   "tab": "Data",
+   "group": "Sources",
+   "label": "Data sources",
+   "requirement": "RP-TPL-05",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Offers assets, incidents, backup records, Health Reporter results, recorded activity, connections and imported spreadsheets. Server accounts and Analytics displays are not in the list.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "out.push({value: 'connections', label: 'Registered connections'})",
+     "hash": "f46b0d03f249fafc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/sources.py",
+     "text": "def provider(self, source: Mapping)",
+     "hash": "61abda11509a675f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::lists sample data sets and asset types as sources and their columns",
+    "tools/tests/test_report_sources.py::test_every_source_kind_is_read_as_a_table_with_a_source_note_and_an_unavailable_one_is_a_gap_with_its_reason"
+   ]
+  },
+  {
+   "id": "rp-template-designer-data-sources-analytics-datasource",
+   "tab": "Data",
+   "group": "Sources",
+   "label": "Analytics datasource",
+   "requirement": "RP-TPL-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only a chart can use Analytics, through a display typed by name. A table cannot choose one, and a datasource cannot be read directly.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Analytics job')}",
+     "hash": "004b3f3dfa7fa258"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/sources.py",
+     "text": "def _read_display(self, source):",
+     "hash": "ba1e7a4a426577f3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_sources.py::test_an_analytics_table_block_uses_the_displays_own_result_policy_so_a_redacted_column_never_reaches_the_report"
+   ]
+  },
+  {
+   "id": "rp-template-designer-data-sources-project-manager-records",
+   "tab": "Data",
+   "group": "Sources",
+   "label": "Project Manager records",
+   "requirement": "RP-TPL-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Assets and incidents can be read. Work items cannot.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+     "text": "out.push({value: `assets:${t.name}`, label: `Assets: ${t.name}`})",
+     "hash": "0f3ef8eaebf1f2b5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def assets_provider(registry):",
+     "hash": "c9587eb3e8d83a5e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::lists sample data sets and asset types as sources and their columns",
+    "tools/tests/test_report_template_store.py::test_the_catalog_and_the_preview_use_real_asset_data_only_in_data_mode_and_write_nothing",
+    "tools/tests/test_report_pm_sources.py::test_the_incident_sources_list_count_causes_and_read_one_timeline"
+   ]
+  },
+  {
+   "id": "rp-template-designer-data-sources-health-reporter",
+   "tab": "Data",
+   "group": "Sources",
+   "label": "Health Reporter",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-sources-query",
+   "tab": "Data",
+   "group": "Sources",
+   "label": "Query",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-parameters-parameters",
+   "tab": "Data",
+   "group": "Parameters",
+   "label": "Parameters",
+   "requirement": "RP-TPL-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Asked for when a report is made, and usable in text, in conditions and to choose an incident. Tables do not follow them, so their period is fixed in the template.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "onClick={() => set({parameters: [...params, {key: `param${params.length + 1}`",
+     "hash": "624f0d2787997c19"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "def _parameters(value: Any, path: str)",
+     "hash": "6de206e26e8e548f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits parameters and the page, and keeps a sample data set in use from being removed",
+    "tools/tests/test_report_templates.py::test_parameters_are_checked_and_unknown_ones_refused_by_name"
+   ]
+  },
+  {
+   "id": "rp-template-designer-data-parameters-cascading-parameters",
+   "tab": "Data",
+   "group": "Parameters",
+   "label": "Cascading parameters",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-parameters-default-values",
+   "tab": "Data",
+   "group": "Parameters",
+   "label": "Default values",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-shape-join",
+   "tab": "Data",
+   "group": "Shape",
+   "label": "Join",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-shape-filter",
+   "tab": "Data",
+   "group": "Shape",
+   "label": "Filter",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-shape-sort",
+   "tab": "Data",
+   "group": "Shape",
+   "label": "Sort",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-shape-group",
+   "tab": "Data",
+   "group": "Shape",
+   "label": "Group",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-shape-distinct",
+   "tab": "Data",
+   "group": "Shape",
+   "label": "Distinct",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-calculate-formula",
+   "tab": "Data",
+   "group": "Calculate",
+   "label": "Formula",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-calculate-variable",
+   "tab": "Data",
+   "group": "Calculate",
+   "label": "Variable",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-calculate-calculated-column",
+   "tab": "Data",
+   "group": "Calculate",
+   "label": "Calculated column",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-data-calculate-expression-builder",
+   "tab": "Data",
+   "group": "Calculate",
+   "label": "Expression builder",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-show-show-if",
+   "tab": "Logic",
+   "group": "Show",
+   "label": "Show if",
+   "requirement": "RP-TPL-09",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('Show these blocks when')}",
+     "hash": "fd57fb3ecde89efb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+     "text": "def _holds(cond, ctx) -> bool:",
+     "hash": "33e1ff379c94d26b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::adds a table with its own sample data when the template has none, and a conditional holds blocks inside it",
+    "tools/tests/test_report_templates.py::test_a_condition_that_does_not_hold_hides_its_blocks_and_a_parameter_condition_reads_the_parameter"
+   ]
+  },
+  {
+   "id": "rp-template-designer-logic-show-repeat-for-each",
+   "tab": "Logic",
+   "group": "Show",
+   "label": "Repeat for each",
+   "requirement": "RP-TPL-09",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "label={gettext('One section for each value of')}",
+     "hash": "18b2e78403e68805"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+     "text": "elif kind == 'repeat':",
+     "hash": "474d96a833c2740f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_a_repeat_goes_one_level_deep_and_blocks_cannot_nest_without_limit",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-logic-show-suppress-if-blank",
+   "tab": "Logic",
+   "group": "Show",
+   "label": "Suppress if blank",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-show-switch-case",
+   "tab": "Logic",
+   "group": "Show",
+   "label": "Switch case",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-interactive-hyperlink",
+   "tab": "Logic",
+   "group": "Interactive",
+   "label": "Hyperlink",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-interactive-bookmark",
+   "tab": "Logic",
+   "group": "Interactive",
+   "label": "Bookmark",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-interactive-drill-through",
+   "tab": "Logic",
+   "group": "Interactive",
+   "label": "Drill-through",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-interactive-document-map",
+   "tab": "Logic",
+   "group": "Interactive",
+   "label": "Document map",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-interactive-toggle-section",
+   "tab": "Logic",
+   "group": "Interactive",
+   "label": "Toggle section",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-logic-sensitive-sensitive-flag",
+   "tab": "Logic",
+   "group": "Sensitive",
+   "label": "Sensitive flag",
+   "requirement": "RP-TPL-10",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+     "text": "aria-label={gettext('Sensitive')}",
+     "hash": "aa906958af222d58"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+     "text": "def sensitive_blocks(template: Mapping)",
+     "hash": "96f8d4658053683d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_sensitive_blocks_and_needed_prompts_are_listed_for_the_designer_and_the_send_preview",
+    "tools/tests/test_report_templates.py::test_sensitive_blocks_are_flagged_in_the_document_and_hidden_unless_included"
+   ]
+  },
+  {
+   "id": "rp-template-designer-logic-sensitive-redact",
+   "tab": "Logic",
+   "group": "Sensitive",
+   "label": "Redact",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-styles-fonts",
+   "tab": "Style",
+   "group": "Styles",
+   "label": "Fonts",
+   "requirement": "RP-TPL-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Font names are typed. Word and ODT files use them; PDF files always use one built-in font, and HTML files ignore them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "label={gettext('Sans-serif font')}",
+     "hash": "9b88f10c719f65e7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/docx.py",
+     "text": "sans, serif = look.first_family('sans'), look.first_family('serif')",
+     "hash": "9778e58743bf0ab6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css"
+   ]
+  },
+  {
+   "id": "rp-template-designer-style-styles-sizes",
+   "tab": "Style",
+   "group": "Styles",
+   "label": "Sizes",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "One body size for the whole template; headings follow from it. Used in PDF, Word and ODT files only, not in HTML files or the preview.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "label={gettext('Body size (pt)')}",
+     "hash": "f912e99e6a8d9019"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "body = ParagraphStyle('Body', fontName=_PDF_FONT_NAME, fontSize=look.body_size",
+     "hash": "e33772157c6fc167"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css"
+   ]
+  },
+  {
+   "id": "rp-template-designer-style-styles-colours",
+   "tab": "Style",
+   "group": "Styles",
+   "label": "Colours",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "One text colour, typed as a code. Used in PDF, Word and ODT files only, not in HTML files or the preview.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "label={gettext('Text colour')}",
+     "hash": "a2ac53c815252366"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "ink = colors.Color(*[v / 255 for v in hex_rgb(look.colour)])",
+     "hash": "e29c55336fb30279"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css"
+   ]
+  },
+  {
+   "id": "rp-template-designer-style-styles-spacing",
+   "tab": "Style",
+   "group": "Styles",
+   "label": "Spacing",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Three settings: compact, normal and relaxed. Used in PDF, Word and ODT files only, not in HTML files or the preview.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "label={gettext('Spacing')}",
+     "hash": "ec1efd79ba7610fd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+     "text": "gap = {'compact': 3, 'normal': 5, 'relaxed': 8}[look.spacing]",
+     "hash": "5bc548316a98aa1d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css"
+   ]
+  },
+  {
+   "id": "rp-template-designer-style-styles-themes",
+   "tab": "Style",
+   "group": "Styles",
+   "label": "Themes",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-styles-style-sets",
+   "tab": "Style",
+   "group": "Styles",
+   "label": "Style sets",
+   "requirement": "RP-TPL-03",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Each template has its own style. A style cannot be named, saved or shared between templates."
+  },
+  {
+   "id": "rp-template-designer-style-table-table-style",
+   "tab": "Style",
+   "group": "Table",
+   "label": "Table style",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-table-banding",
+   "tab": "Style",
+   "group": "Table",
+   "label": "Banding",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-table-borders",
+   "tab": "Style",
+   "group": "Table",
+   "label": "Borders",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-table-shading",
+   "tab": "Style",
+   "group": "Table",
+   "label": "Shading",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-format-number-format",
+   "tab": "Style",
+   "group": "Format",
+   "label": "Number format",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-format-date-format",
+   "tab": "Style",
+   "group": "Format",
+   "label": "Date format",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-format-alignment",
+   "tab": "Style",
+   "group": "Format",
+   "label": "Alignment",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-format-conditional-formatting",
+   "tab": "Style",
+   "group": "Format",
+   "label": "Conditional formatting",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-locale-language",
+   "tab": "Style",
+   "group": "Locale",
+   "label": "Language",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-locale-right-to-left",
+   "tab": "Style",
+   "group": "Locale",
+   "label": "Right to left",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-style-locale-number-locale",
+   "tab": "Style",
+   "group": "Locale",
+   "label": "Number locale",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-align-align-left",
+   "tab": "Arrange",
+   "group": "Align",
+   "label": "Align left",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-align-align-centre",
+   "tab": "Arrange",
+   "group": "Align",
+   "label": "Align centre",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-align-distribute",
+   "tab": "Arrange",
+   "group": "Align",
+   "label": "Distribute",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-align-same-size",
+   "tab": "Arrange",
+   "group": "Align",
+   "label": "Same size",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-order-bring-forward",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Bring forward",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-order-send-back",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Send back",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-order-group",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Group",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-order-lock",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Lock",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-guides-grid",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Grid",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-guides-snap",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Snap",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-guides-rulers",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Rulers",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-arrange-guides-guides",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Guides",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-run-preview-preview",
+   "tab": "Run",
+   "group": "Preview",
+   "label": "Preview",
+   "requirement": "RP-TPL-12",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Shown as a web page, not as printed pages. Charts are not drawn, and real data covers Project Manager assets only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "setResult(await client.preview(template, {parameters: values, mode, includeSensitive: sensitive, version: record.version}))",
+     "hash": "19c65bd6783eb793"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def preview():",
+     "hash": "800ecf4cdf7ed465"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::previews the template as it is now, in a sandboxed frame, and says what it found",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-run-preview-page-view",
+   "tab": "Run",
+   "group": "Preview",
+   "label": "Page view",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-run-preview-print-layout",
+   "tab": "Run",
+   "group": "Preview",
+   "label": "Print layout",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-run-preview-sample-data",
+   "tab": "Run",
+   "group": "Preview",
+   "label": "Sample data",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "options={[{value: 'sample', label: gettext('Sample data')}",
+     "hash": "da726a765ae89d47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+     "text": "if src['kind'] == 'sample':",
+     "hash": "1e8bed72f2f42320"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::previews the template as it is now, in a sandboxed frame, and says what it found",
+    "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+   ]
+  },
+  {
+   "id": "rp-template-designer-run-preview-real-data",
+   "tab": "Run",
+   "group": "Preview",
+   "label": "Real data",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only Project Manager assets are read. Other live sources are shown as not available, though the finished report can read them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "{value: 'data', label: gettext('Real dat",
+     "hash": "da726a765ae89d47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "assets_provider(registry())",
+     "hash": "b6f65f3a51f21188"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::previews the template as it is now, in a sandboxed frame, and says what it found",
+    "tools/tests/test_report_template_store.py::test_the_catalog_and_the_preview_use_real_asset_data_only_in_data_mode_and_write_nothing"
+   ]
+  },
+  {
+   "id": "rp-template-designer-run-output-export-pdf",
+   "tab": "Run",
+   "group": "Output",
+   "label": "Export PDF",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A template is not exported in this format. Make a report from it first, then export the report."
+  },
+  {
+   "id": "rp-template-designer-run-output-export-word",
+   "tab": "Run",
+   "group": "Output",
+   "label": "Export Word",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A template is not exported in this format. Make a report from it first, then export the report."
+  },
+  {
+   "id": "rp-template-designer-run-output-export-odt",
+   "tab": "Run",
+   "group": "Output",
+   "label": "Export ODT",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A template is not exported in this format. Make a report from it first, then export the report."
+  },
+  {
+   "id": "rp-template-designer-run-output-export-html",
+   "tab": "Run",
+   "group": "Output",
+   "label": "Export HTML",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A template is not exported in this format. Make a report from it first, then export the report."
+  },
+  {
+   "id": "rp-template-designer-run-output-export-markdown",
+   "tab": "Run",
+   "group": "Output",
+   "label": "Export Markdown",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A template is not exported in this format. Make a report from it first, then export the report."
+  },
+  {
+   "id": "rp-template-designer-run-output-export-excel",
+   "tab": "Run",
+   "group": "Output",
+   "label": "Export Excel",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A template is not exported in this format. Make a report from it first, then export the report."
+  },
+  {
+   "id": "rp-template-designer-run-quality-check-accessibility",
+   "tab": "Run",
+   "group": "Quality",
+   "label": "Check accessibility",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-run-quality-check-fonts",
+   "tab": "Run",
+   "group": "Quality",
+   "label": "Check fonts",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-template-designer-run-quality-locale-preview",
+   "tab": "Run",
+   "group": "Quality",
+   "label": "Locale preview",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "rp-template-designer-page-setup",
+   "title": "Page setup",
+   "parts": [
+    {
+     "id": "rp-template-designer-page-setup-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no page setup."
+    },
+    {
+     "id": "rp-template-designer-page-setup-dialog-page-size",
+     "label": "Page size",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Every report is A4 portrait with fixed margins. The size cannot be chosen."
+    },
+    {
+     "id": "rp-template-designer-page-setup-dialog-orientation",
+     "label": "Orientation",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Every report is A4 portrait with fixed margins. The orientation cannot be chosen."
+    },
+    {
+     "id": "rp-template-designer-page-setup-dialog-margins",
+     "label": "Margins",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Every report is A4 portrait with fixed margins. The margins cannot be set."
+    },
+    {
+     "id": "rp-template-designer-page-setup-dialog-columns",
+     "label": "Columns",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-page-setup-bleed-and-marks",
+     "label": "Bleed and marks",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-page-setup-button-reset",
+     "label": "Reset button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-page-setup-button-ok",
+     "label": "OK button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-header-and-footer",
+   "title": "Header and footer",
+   "parts": [
+    {
+     "id": "rp-template-designer-header-and-footer-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-report-header",
+     "label": "Report header",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The title and facts are printed at the top automatically. Nothing designs a report header."
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-page-header",
+     "label": "Page header",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Text and facts at the left, centre and right are printed in PDF, Word and ODT files. A parameter or the author prints as blank, and HTML and Markdown files have no such band.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "which === 'header' ? gettext('Header') : gettext('Footer')",
+       "hash": "0038cb54ea8eaed3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+       "text": "for k, v in pieces(getattr(bands, which)[side], meta))",
+       "hash": "17cb5d59ca2446d3"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css",
+      "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+     ]
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-page-footer",
+     "label": "Page footer",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Text and facts at the left, centre and right are printed in PDF, Word and ODT files. A parameter or the author prints as blank, and HTML and Markdown files have no such band.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "which === 'header' ? gettext('Header') : gettext('Footer')",
+       "hash": "0038cb54ea8eaed3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_engine/pdf.py",
+       "text": "for k, v in pieces(getattr(bands, which)[side], meta))",
+       "hash": "17cb5d59ca2446d3"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_styles_header_and_footer_are_picked_not_free_css",
+      "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+     ]
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-report-footer",
+     "label": "Report footer",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-first-page-different",
+     "label": "First page different",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-odd-and-even",
+     "label": "Odd and even",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-header-and-footer-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The template's Save button does this.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "const saved = await client.save(templateId, draft, record.revision)",
+       "hash": "b5241f41311b250a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def update_template(template_id):",
+       "hash": "a77f781f968554d7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read",
+      "tools/tests/test_report_template_store.py::test_saving_changes_the_revision_and_a_stale_save_is_refused_with_the_current_one"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-section-properties",
+   "title": "Section properties",
+   "parts": [
+    {
+     "id": "rp-template-designer-section-properties-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-section-properties-type-once-detail-group-repeating-summary-sub-report",
+     "label": "Type (once, detail, group, repeating, summary, sub-report)",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "A template has blocks, not sections. Only a repeating part and a part shown on a condition can be made.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('One section for each value of')}",
+       "hash": "18b2e78403e68805"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+       "text": "elif kind == 'repeat':",
+       "hash": "474d96a833c2740f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_repeat_goes_one_level_deep_and_blocks_cannot_nest_without_limit"
+     ]
+    },
+    {
+     "id": "rp-template-designer-section-properties-page-break-rules",
+     "label": "Page break rules",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A page break can be added as a block. There are no rules for when a new page starts."
+    },
+    {
+     "id": "rp-template-designer-section-properties-suppress-if-empty",
+     "label": "Suppress if empty",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "A part can be shown only when a source has rows. That is set as a condition around the part, not as a property of it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('Show these blocks when')}",
+       "hash": "fd57fb3ecde89efb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def _holds(cond, ctx) -> bool:",
+       "hash": "33e1ff379c94d26b"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_condition_that_does_not_hold_hides_its_blocks_and_a_parameter_condition_reads_the_parameter"
+     ]
+    },
+    {
+     "id": "rp-template-designer-section-properties-columns",
+     "label": "Columns",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-section-properties-button-ok",
+     "label": "OK button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There are no section properties to confirm."
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-data-sources",
+   "title": "Data sources",
+   "parts": [
+    {
+     "id": "rp-template-designer-data-sources-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-data-sources-source-analytics-project-manager-health-reporter-query",
+     "label": "Source (Analytics, Project Manager, Health Reporter, query)",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Project Manager assets and incidents and Health Reporter results can be chosen. Analytics and a query of your own cannot.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+       "text": "out.push({value: 'connections', label: 'Registered connections'})",
+       "hash": "f46b0d03f249fafc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/sources.py",
+       "text": "def provider(self, source: Mapping)",
+       "hash": "61abda11509a675f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::lists sample data sets and asset types as sources and their columns",
+      "tools/tests/test_report_sources.py::test_every_source_kind_is_read_as_a_table_with_a_source_note_and_an_unavailable_one_is_a_gap_with_its_reason"
+     ]
+    },
+    {
+     "id": "rp-template-designer-data-sources-connection-selector",
+     "label": "Connection (selector)",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A block cannot read from a connection chosen here."
+    },
+    {
+     "id": "rp-template-designer-data-sources-fields",
+     "label": "Fields",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Chosen as the columns of the table.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "aria-label={gettext('Table columns')}",
+       "hash": "750451df84d92507"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def _table(block, ctx, columns, rows):",
+       "hash": "5009644c99470d94"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-data-sources-joins",
+     "label": "Joins",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-data-sources-button-add",
+     "label": "Add button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A source is chosen inside each block. No list of sources is kept to add to."
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-parameters",
+   "title": "Parameters",
+   "parts": [
+    {
+     "id": "rp-template-designer-parameters-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-parameters-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Labelled Key.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "label={gettext('Key')}",
+       "hash": "5ce6904941add16c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+       "text": "def _parameters(value: Any, path: str)",
+       "hash": "6de206e26e8e548f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_parameters_are_checked_and_unknown_ones_refused_by_name"
+     ]
+    },
+    {
+     "id": "rp-template-designer-parameters-type",
+     "label": "Type",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "options={PARAM_TYPES.map((t) => ({value: t, label: t}))}",
+       "hash": "31a9038bf5ffad9f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+       "text": "def _parameters(value: Any, path: str)",
+       "hash": "6de206e26e8e548f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_parameters_are_checked_and_unknown_ones_refused_by_name"
+     ]
+    },
+    {
+     "id": "rp-template-designer-parameters-prompt",
+     "label": "Prompt",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The parameter's label is what the person is asked.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "<TextField label={gettext('Label')} value={p.label}",
+       "hash": "f15479b1dd3a2dae"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+       "text": "def _parameters(value: Any, path: str)",
+       "hash": "6de206e26e8e548f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits parameters and the page, and keeps a sample data set in use from being removed"
+     ]
+    },
+    {
+     "id": "rp-template-designer-parameters-default",
+     "label": "Default",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "<TextField label={gettext('Default')} value={p.default",
+       "hash": "7556b240738a3305"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+       "text": "def _parameters(value: Any, path: str)",
+       "hash": "6de206e26e8e548f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_template_that_is_wrong_is_refused_with_the_path_and_never_the_value"
+     ]
+    },
+    {
+     "id": "rp-template-designer-parameters-cascades-from",
+     "label": "Cascades from",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "One parameter cannot depend on another."
+    },
+    {
+     "id": "rp-template-designer-parameters-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The template's Save button does this.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "const saved = await client.save(templateId, draft, record.revision)",
+       "hash": "b5241f41311b250a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def update_template(template_id):",
+       "hash": "a77f781f968554d7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read",
+      "tools/tests/test_report_template_store.py::test_saving_changes_the_revision_and_a_stale_save_is_refused_with_the_current_one"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-expression-builder",
+   "title": "Expression builder",
+   "parts": [
+    {
+     "id": "rp-template-designer-expression-builder-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There are no formulas in a template."
+    },
+    {
+     "id": "rp-template-designer-expression-builder-expression",
+     "label": "Expression",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "There are no formulas in a template."
+    },
+    {
+     "id": "rp-template-designer-expression-builder-fields",
+     "label": "Fields",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There are no formulas in a template."
+    },
+    {
+     "id": "rp-template-designer-expression-builder-functions",
+     "label": "Functions",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There are no formulas in a template."
+    },
+    {
+     "id": "rp-template-designer-expression-builder-test-value",
+     "label": "Test value",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There are no formulas in a template."
+    },
+    {
+     "id": "rp-template-designer-expression-builder-button-ok",
+     "label": "OK button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There are no formulas in a template."
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-chart-or-diagram-block",
+   "title": "Chart or diagram block",
+   "parts": [
+    {
+     "id": "rp-template-designer-chart-or-diagram-block-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-chart-or-diagram-block-source-analytics-display-diagram",
+     "label": "Source (Analytics display, diagram)",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "An Analytics display only, typed by name. A diagram cannot be chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('Analytics job')}",
+       "hash": "004b3f3dfa7fa258"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/sources.py",
+       "text": "def charts(self, block: Mapping",
+       "hash": "8e19e04babcc1f84"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_sources.py::test_a_chart_block_is_drawn_from_the_display_and_otherwise_says_why"
+     ]
+    },
+    {
+     "id": "rp-template-designer-chart-or-diagram-block-size",
+     "label": "Size",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "A share of the page width can be typed, but the finished file does not follow it: a half-width chart comes out nearly full width.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('Width (% of the page)')}",
+       "hash": "2685a953afc38a92"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/charts.py",
+       "text": "width = max(MIN_WIDTH, int(BASE_WIDTH * min(max(width_pct, 20), 100) / 100))",
+       "hash": "8578aa309ad92347"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_charts.py::test_the_picture_is_as_wide_as_the_block_and_keeps_the_views_aspect_ratio"
+     ]
+    },
+    {
+     "id": "rp-template-designer-chart-or-diagram-block-caption",
+     "label": "Caption",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "<TextField label={gettext('Caption')} value={block.caption}",
+       "hash": "94ae23038500fe35"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+       "text": "return _part(key, block['id'], 'chart', {'png'",
+       "hash": "f0f1d30fb990bf14"
+      }
+     ]
+    },
+    {
+     "id": "rp-template-designer-chart-or-diagram-block-page-behaviour",
+     "label": "Page behaviour",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-template-designer-chart-or-diagram-block-button-insert",
+     "label": "Insert button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Labelled Add.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "aria-label={gettext('Add the block')} disabled={!adding}",
+       "hash": "bdf4fd114a47f0f4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+       "text": "elif kind == 'chart':",
+       "hash": "cc3538bea95cd6aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::builds a new block of every kind the host knows, each with its own id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-table-block",
+   "title": "Table block",
+   "parts": [
+    {
+     "id": "rp-template-designer-table-block-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-table-block-columns",
+     "label": "Columns",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "aria-label={gettext('Table columns')}",
+       "hash": "750451df84d92507"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def _table(block, ctx, columns, rows):",
+       "hash": "5009644c99470d94"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-table-block-sort",
+     "label": "Sort",
+     "state": "working",
+     "complexity": "simple",
+     "note": "By one column, smallest or largest first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('Sort by')}",
+       "hash": "eb918db8be4ca9e9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def _table(block, ctx, columns, rows):",
+       "hash": "5009644c99470d94"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-table-block-group",
+     "label": "Group",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only puts matching rows together. There are no group headings or subtotals.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('Group by')}",
+       "hash": "8573482ed8b5222c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def _table(block, ctx, columns, rows):",
+       "hash": "5009644c99470d94"
+      }
+     ]
+    },
+    {
+     "id": "rp-template-designer-table-block-totals",
+     "label": "Totals",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The total covers only the rows shown, not rows cut off by the row limit.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "aria-label={`${gettext('Total column')} ${i + 1}`}",
+       "hash": "6add37c03dfef75a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "total_row.append(_format(sum(values)",
+       "hash": "5bc2c23d0d8ef849"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-table-block-number-formats",
+     "label": "Number formats",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Number and percentage work. The number of decimals cannot be chosen, and the date format changes nothing.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "aria-label={`${gettext('Format of column')} ${i + 1}`}",
+       "hash": "825e44bac2d6c6f0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def _format(cell, fmt):",
+       "hash": "61374e98cbe8607b"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-table-block-button-ok-reuses-section-columns",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The template's Save button does this.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "const saved = await client.save(templateId, draft, record.revision)",
+       "hash": "b5241f41311b250a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def update_template(template_id):",
+       "hash": "a77f781f968554d7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read",
+      "tools/tests/test_report_template_store.py::test_saving_changes_the_revision_and_a_stale_save_is_refused_with_the_current_one"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-prompted-field",
+   "title": "Prompted field",
+   "parts": [
+    {
+     "id": "rp-template-designer-prompted-field-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-prompted-field-label",
+     "label": "Label",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "<TextField label={gettext('Label')} value={block.label}",
+       "hash": "67d5d50f31c3583d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+       "text": "parts.append(_part(key, block['id'], 'prompt', {'label'",
+       "hash": "ee71ed3b66f1cb9d"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-prompted-field-guidance",
+     "label": "Guidance",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "label={gettext('Guidance')}",
+       "hash": "3a72867b5389a8d1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/generate.py",
+       "text": "parts.append(_part(key, block['id'], 'prompt', {'label'",
+       "hash": "ee71ed3b66f1cb9d"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_a_sample_preview_fills_fields_sorts_totals_and_marks_prompts_gaps_and_charts"
+     ]
+    },
+    {
+     "id": "rp-template-designer-prompted-field-required",
+     "label": "Required",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Labelled needed before the report can be sent.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/BlockEditors.jsx",
+       "text": "aria-label={gettext('Needed to send')}",
+       "hash": "868cd9383f268967"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/model.py",
+       "text": "def needed_prompts(template: Mapping)",
+       "hash": "49ed25933f56345a"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_templates.py::test_sensitive_blocks_and_needed_prompts_are_listed_for_the_designer_and_the_send_preview",
+      "tools/tests/test_report_send.py::test_unfilled_needed_prompts_and_conflicts_block_a_send"
+     ]
+    },
+    {
+     "id": "rp-template-designer-prompted-field-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The template's Save button does this.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "const saved = await client.save(templateId, draft, record.revision)",
+       "hash": "b5241f41311b250a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def update_template(template_id):",
+       "hash": "a77f781f968554d7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read",
+      "tools/tests/test_report_template_store.py::test_saving_changes_the_revision_and_a_stale_save_is_refused_with_the_current_one"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-save-template",
+   "title": "Save template",
+   "parts": [
+    {
+     "id": "rp-template-designer-save-template-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Nothing warns about unsaved changes when a template is left."
+    },
+    {
+     "id": "rp-template-designer-save-template-template-name",
+     "label": "Template name",
+     "state": "working",
+     "complexity": "simple",
+     "note": "In the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "label={gettext('Template name')}",
+       "hash": "25460cb080a68d70"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def update_template(template_id):",
+       "hash": "a77f781f968554d7"
+      }
+     ]
+    },
+    {
+     "id": "rp-template-designer-save-template-button-don-t-save",
+     "label": "Don’t save button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Nothing asks before unsaved changes are lost."
+    },
+    {
+     "id": "rp-template-designer-save-template-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "In the page and on the bar.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "const saved = await client.save(templateId, draft, record.revision)",
+       "hash": "b5241f41311b250a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def update_template(template_id):",
+       "hash": "a77f781f968554d7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::edits a heading's text and saves the whole template with the revision it read",
+      "tools/tests/test_report_template_store.py::test_saving_changes_the_revision_and_a_stale_save_is_refused_with_the_current_one"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-template-designer-send-for-approval",
+   "title": "Send for approval",
+   "parts": [
+    {
+     "id": "rp-template-designer-send-for-approval-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-template-designer-send-for-approval-approver",
+     "label": "Approver",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No approver is chosen. Anyone with the permission, other than the last editor, may approve."
+    },
+    {
+     "id": "rp-template-designer-send-for-approval-note",
+     "label": "Note",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A note cannot be added."
+    },
+    {
+     "id": "rp-template-designer-send-for-approval-button-send-reuses-section-status",
+     "label": "Send button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Send for approval.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/templateModel.js",
+       "text": "label: 'Send for approval', need: 'edit'",
+       "hash": "bf7b60f413a4d7a4"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+       "text": "const next = await client.setStatus(templateId, to, record.revision)",
+       "hash": "41b431254c8956e2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def template_status(template_id):",
+       "hash": "f882ca5d193da367"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportTemplateModel.spec.js::shows only the steps a person may take, and approval only to an approver",
+      "tools/tests/test_report_template_store.py::test_status_moves_one_step_and_only_approval_needs_the_permission_and_a_second_person"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

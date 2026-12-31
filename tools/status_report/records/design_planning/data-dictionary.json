@@ -1,0 +1,494 @@
+{
+ "id": "data-dictionary",
+ "module": "design_planning",
+ "order": 8,
+ "title": "Data dictionary",
+ "purpose": "Every table and column of a model with what it means, who owns it and how sensitive it is.",
+ "placement": "A page with its own buttons, opened from Data dictionary on the Home bar or from its tab. No icon bar of its own. Search is on the Documents page.",
+ "reached": "Design & Planning, mounted in BrowserComponent.jsx for appId 'design-planning': DesignPlanningSurface.jsx, selection.tab === 'dictionary', mounts DataDictionary.jsx",
+ "mockup": "docs/en_US/design_assets/design_planning/18-dictionary.png",
+ "depends_on": [
+  {
+   "on": "Model designer",
+   "kind": "area",
+   "why": "The descriptions are kept in the model."
+  },
+  {
+   "on": "Document",
+   "kind": "area",
+   "why": "Search is there, and publishing is to be."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "It writes the published files."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-data-dictionary-dictionary-model-choose-model",
+   "tab": "Dictionary",
+   "group": "Model",
+   "label": "Choose model",
+   "requirement": "DP-DOC-01",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "client.listAllDesigns({kind: 'erd'})",
+     "hash": "e494b2fe74c9603f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def read_dictionary(store",
+     "hash": "4f1a0e2216b859ba"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_dictionary.py::test_the_dictionary_is_generated_from_the_model_with_types_keys_and_references"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-dictionary-model-refresh",
+   "tab": "Dictionary",
+   "group": "Model",
+   "label": "Refresh",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The page has no control to read the model again, and Refresh on the Home bar does not do it. Choosing another model and coming back does."
+  },
+  {
+   "id": "dp-data-dictionary-dictionary-model-save-the-descriptions",
+   "tab": "Dictionary",
+   "group": "Model",
+   "label": "Save the descriptions",
+   "requirement": "DP-DOC-02",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'save', entries: entriesToSave",
+     "hash": "4cb0babdd9cbf5a4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(store",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element",
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-dictionary-show-find",
+   "tab": "Dictionary",
+   "group": "Show",
+   "label": "Find",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The rows are already on the screen. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "<TextField label={gettext('Find')}",
+     "hash": "a3e8e9418f382cd5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database",
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::counts only real changes, filters, and passes the host only tables with their columns"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-dictionary-show-not-described",
+   "tab": "Dictionary",
+   "group": "Show",
+   "label": "Not described",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The rows are already on the screen. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/dictionaryModel.js",
+     "text": "if (only === 'undescribed' && row.description) return false;",
+     "hash": "550f5c2b1cf0ba51"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::counts only real changes, filters, and passes the host only tables with their columns"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-dictionary-show-without-an-owner",
+   "tab": "Dictionary",
+   "group": "Show",
+   "label": "Without an owner",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The rows are already on the screen. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/dictionaryModel.js",
+     "text": "if (only === 'unowned' && row.owner) return false;",
+     "hash": "5073cf4c025e6baf"
+    }
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-dictionary-show-with-a-sensitivity-label",
+   "tab": "Dictionary",
+   "group": "Show",
+   "label": "With a sensitivity label",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The rows are already on the screen. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/dictionaryModel.js",
+     "text": "if (only === 'labelled' && !row.sensitivity) return false;",
+     "hash": "abae0f6a29ad3690"
+    }
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-describe-describe-description",
+   "tab": "Describe",
+   "group": "Describe",
+   "label": "Description",
+   "requirement": "DP-DOC-02",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "edit(row, 'description', e.target.value)",
+     "hash": "e3b87d4cfc0dd2d8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(store",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element",
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-describe-describe-owner",
+   "tab": "Describe",
+   "group": "Describe",
+   "label": "Owner",
+   "requirement": "DP-D5",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Typed as text, not chosen from a list of people.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "edit(row, 'owner', e.target.value)",
+     "hash": "05cb4555860b1816"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(store",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-describe-describe-sensitivity",
+   "tab": "Describe",
+   "group": "Describe",
+   "label": "Sensitivity",
+   "requirement": "DP-D5",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "edit(row, 'sensitivity', v)",
+     "hash": "656113dd7e591008"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(store",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-describe-history-history",
+   "tab": "Describe",
+   "group": "History",
+   "label": "History",
+   "requirement": "DP-DOC-06",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Reads the last 50 saved versions. People are shown by number, not by name.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'history', element_id: row.element_id}",
+     "hash": "da8f534432c74f95"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def history(store",
+     "hash": "4ed3c066506b2972"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element",
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-describe-shared-shared-domain",
+   "tab": "Describe",
+   "group": "Shared",
+   "label": "Shared domain",
+   "requirement": "DP-D15",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A description cannot be shared by several columns."
+  },
+  {
+   "id": "dp-data-dictionary-describe-shared-suggest-columns",
+   "tab": "Describe",
+   "group": "Shared",
+   "label": "Suggest columns",
+   "requirement": "DP-D15",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "dp-data-dictionary-database-compare-compare-to-database",
+   "tab": "Database",
+   "group": "Compare",
+   "label": "Compare to database",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The database is chosen from the connected ones.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "gettext('Choose a connected database')",
+     "hash": "3faaccd77f1a5737"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def compare(rows",
+     "hash": "89f24cd1ee79d7e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-database-compare-compare",
+   "tab": "Database",
+   "group": "Compare",
+   "label": "Compare",
+   "requirement": "DP-DOC-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Compares tables, columns, types and nullability. Descriptions, keys and indexes are not compared.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'compare', catalog_tables: comparable(snapshot.tables)}",
+     "hash": "97238bd1850709e9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def compare(rows",
+     "hash": "89f24cd1ee79d7e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-database-compare-show-changes",
+   "tab": "Database",
+   "group": "Compare",
+   "label": "Show changes",
+   "requirement": "DP-DOC-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists the differences with both values. The database's own descriptions are not among them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "<ul aria-label={gettext('Differences')}>",
+     "hash": "00b8de2f92f4652b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def compare(rows",
+     "hash": "89f24cd1ee79d7e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-database-comments-plan-the-comments",
+   "tab": "Database",
+   "group": "Comments",
+   "label": "Plan the comments",
+   "requirement": "DP-DOC-02",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "SQLite has no comments, and column comments of MySQL and MariaDB are refused; both are said on the screen. The statements were run on DuckDB only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'plan', target_engine: engine",
+     "hash": "284af5bceb344fd2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def comment_plan(rows",
+     "hash": "fe4a8587e6fa507c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database",
+    "tools/tests/test_data_dictionary.py::test_comment_plans_are_per_engine_and_say_what_an_engine_cannot_take",
+    "tools/tests/test_data_dictionary.py::test_the_comment_statements_run_on_a_real_duckdb"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-database-comments-send-to-review",
+   "tab": "Database",
+   "group": "Comments",
+   "label": "Send to review",
+   "requirement": "DP-DOC-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The plan is queued for approval. Once approved, it cannot be carried out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'submit_review', target_engine: engine",
+     "hash": "90a6afa3b5fed7a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def submit_comment_plan(plan",
+     "hash": "e56c0c788bc2e6b1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database",
+    "tools/tests/test_data_dictionary.py::test_a_plan_is_queued_for_review_and_nothing_is_run"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-database-comments-read-database-comments",
+   "tab": "Database",
+   "group": "Comments",
+   "label": "Read database comments",
+   "requirement": "DP-DOC-02",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The database's own comments are not read."
+  },
+  {
+   "id": "dp-data-dictionary-publish-publish-publish",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "Publish",
+   "requirement": "DP-DOC-05",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Code on the host can write the dictionary as PDF, Word, ODT, HTML or Markdown, but no screen asks for it. Only documents can be published."
+  },
+  {
+   "id": "dp-data-dictionary-publish-publish-search",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "Search",
+   "requirement": "DP-DOC-07",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Documents page. It finds descriptions, owners and names in every model of a project; a result cannot be opened.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DocumentsPanel.jsx",
+     "text": "const got = await client.documentsSearch(projectId, {q: query});",
+     "hash": "3cff9aa48632520b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/documents.py",
+     "text": "def search(",
+     "hash": "7f5273a6bb721bba"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_markdown_documents.py::test_search_finds_documents_and_dictionary_descriptions_and_refuses_a_useless_query",
+    "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches"
+   ]
+  },
+  {
+   "id": "dp-data-dictionary-publish-publish-export",
+   "tab": "Publish",
+   "group": "Publish",
+   "label": "Export",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

@@ -1,0 +1,578 @@
+{
+ "id": "data-contracts",
+ "module": "data_developer",
+ "order": 11,
+ "title": "Data contracts",
+ "purpose": "Writes down what a set of data promises, who answers for it, and whether the live data keeps the promise.",
+ "placement": "Seven pages: explorer, editor, binding, quality and service levels, people, compliance, and version differences. It has no icon bar of its own: its buttons are on its pages. The general bar above it only lists the pages and links to Project Explorer.",
+ "reached": "Project Manager > Project Explorer > Platform Modules, launcher 'Data Contract Manager' (BrowserComponent.jsx, openPlatformModule), or by opening a saved project item of that kind (openAsset). The surface comes from modules/data_contract/module.js. The Applications menu and Home pages refuse it, because they check permissions the page is never told.",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "It is opened from Project Explorer there, and a saved contract is a project item."
+  }
+ ],
+ "list_from": "the module's own written screen specification and its command list; there is no agreed picture of this work area yet.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dd-data-contracts-contracts-find-list-by-domain-and-status",
+   "tab": "Contracts",
+   "group": "Find",
+   "label": "List by domain and status",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Only the contract that is open is shown. The side list names open contracts, not those in the project.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "<Badge label={`Domain ${session.content.domain || 'not set'}`} />",
+     "hash": "a06fe37b17660d78"
+    }
+   ]
+  },
+  {
+   "id": "dd-data-contracts-contracts-find-search-elements",
+   "tab": "Contracts",
+   "group": "Find",
+   "label": "Search elements",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Filters the contract that is open.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "<Toolbar label=\"Contract Explorer commands\"><SearchField label=\"Search contract elements\"",
+     "hash": "1006e2b8a584f45f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::renders all seven surfaces and filters/selects native logical types"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-contracts-keep-create-or-edit-contract",
+   "tab": "Contracts",
+   "group": "Keep",
+   "label": "Create or edit contract",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The name, business domain and description can be set. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "onClick={() => invoke('contract.create', {content: {",
+     "hash": "23e528cebf659b80"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::edits fundamentals, arbitrary logical schema objects, interfaces and definitions"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-contracts-keep-save-to-project",
+   "tab": "Contracts",
+   "group": "Keep",
+   "label": "Save to project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no save button. The parts that would send and store it exist.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "async save(id, {projectId, assetId, name, path, expectedVersion}) {",
+     "hash": "b5f1d9d0ad35398a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.save_asset(",
+     "hash": "4cf3e5e77bd376e5"
+    }
+   ]
+  },
+  {
+   "id": "dd-data-contracts-contracts-keep-open-from-project",
+   "tab": "Contracts",
+   "group": "Keep",
+   "label": "Open from project",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A saved contract opens with its content, but the program has no way to make or save one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/module.js",
+     "text": "service.create({id: sessionId, content: asset.content}); }",
+     "hash": "f84ed62dc77db3ce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.get_asset(",
+     "hash": "5c3974d449e44a32"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractModule.spec.jsx::restores exact project assets into every surface"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-contracts-exchange-import-odcs",
+   "tab": "Contracts",
+   "group": "Exchange",
+   "label": "Import ODCS",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A contract in the open standard can be pasted in as JSON. There is no file choice, the usual YAML form is refused, and the result is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "invoke('contract.import.odcs', {source});",
+     "hash": "63aed3b993bdb9d8"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ODCSAdapter.js",
+     "text": "export function importODCS(input) {",
+     "hash": "cf8fe0ab58acd208"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractService.spec.js::imports ODCS through a shared task, preserves its version, and never auto-activates"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-contracts-exchange-export-odcs",
+   "tab": "Contracts",
+   "group": "Exchange",
+   "label": "Export ODCS",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button makes the document and then drops it: no file is saved and nothing is shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "if(commandId === 'contract.export.odcs' && result) onExport(result); return result;",
+     "hash": "256558b3924fae59"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ODCSAdapter.js",
+     "text": "export function exportODCS(input, {apiVersion}={}) {",
+     "hash": "f5f8d744ae7a8cdf"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::imports and exports version-declared ODCS without using the canonical preview as source"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-schema-save-element",
+   "tab": "Content",
+   "group": "Schema",
+   "label": "Save element",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Tables and fields can be described, with rules typed as key and value. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "!element.name || !element.logicalType} onClick={saveElement}>Save element</Button>",
+     "hash": "c265f95fd0f40cc9"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::edits fundamentals, arbitrary logical schema objects, interfaces and definitions",
+    "web/regression/javascript/cdeadmin/ContractService.spec.js::creates, validates, edits and binds without losing logical object semantics"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-schema-remove-element",
+   "tab": "Content",
+   "group": "Schema",
+   "label": "Remove element",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Refused when a quality obligation or service level still points at the element. The change is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "item.id !== chosen.id && item.parentId !== chosen.id), bindings: session.content.bindings",
+     "hash": "10f390cd0b000d35"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-serving-serving-interfaces",
+   "tab": "Content",
+   "group": "Serving",
+   "label": "Serving interfaces",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The database or interface reference must be typed as JSON. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "!server.interface || (!server.resourceRef && !server.apiRef)} onClick={saveServer}>",
+     "hash": "ad50ecb7ce3b2e83"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::edits fundamentals, arbitrary logical schema objects, interfaces and definitions"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-serving-authoritative-definitions",
+   "tab": "Content",
+   "group": "Serving",
+   "label": "Authoritative definitions",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A link to the agreed definition of a term can be added. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "(!definition.uri && !definition.assetRef)} onClick={saveDefinition}>",
+     "hash": "c9365b0ba62327e9"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::edits fundamentals, arbitrary logical schema objects, interfaces and definitions"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-promises-quality-obligations",
+   "tab": "Content",
+   "group": "Promises",
+   "label": "Quality obligations",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An obligation can be added, changed and removed, but its rule must be typed as JSON and is never run. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "!quality.importedDefinition)} onClick={saveQuality}>Save quality obligation</Button>",
+     "hash": "b8403e33d615b223"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::authors independent quality obligations and service levels"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-promises-service-levels",
+   "tab": "Content",
+   "group": "Promises",
+   "label": "Service levels",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A service level can be added, changed and removed, but nothing measures it. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "onClick={saveSla}>Save service level</Button>",
+     "hash": "a9fa809bbc6af029"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::authors independent quality obligations and service levels"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-people-team-and-support",
+   "tab": "Content",
+   "group": "People",
+   "label": "Team and support",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "People and duties must be typed as JSON lists. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "options={[{value: 'team', label: 'Team / support'},",
+     "hash": "7b316f0ef8182020"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::keeps team/support and access roles as separately authored sections"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-content-people-access-roles",
+   "tab": "Content",
+   "group": "People",
+   "label": "Access roles",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Roles and what they may expect must be typed as JSON lists. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "{value: 'roles', label: 'Access roles'}]} onChange={setKind} />",
+     "hash": "7a6d514a5ed5ea0a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "replaceDefinition(id, input, action='edit', context={}) {",
+     "hash": "76e6e53464ff8476"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::keeps team/support and access roles as separately authored sections"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-binding-resource-bind-resource",
+   "tab": "Binding",
+   "group": "Resource",
+   "label": "Bind resource",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button opens a list that is always empty, because the program never fills it with databases or tables.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "Select provider resource</Button>",
+     "hash": "b3d714c2d84bb9b3"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/module.js",
+     "text": "resources: context.contractResources ?? []",
+     "hash": "d754356553164dac"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::binds and re-compares an exact provider resource without altering authored schema"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-binding-resource-compare-live-metadata",
+   "tab": "Binding",
+   "group": "Resource",
+   "label": "Compare live metadata",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No table can be linked and no database engine is connected to this screen. The part that would compare them exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "async _metadataCompare(id, context) {",
+     "hash": "f4a1f42bd2710ea9"
+    }
+   ]
+  },
+  {
+   "id": "dd-data-contracts-check-check-validate-structure",
+   "tab": "Check",
+   "group": "Check",
+   "label": "Validate structure",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "Checks the contract the page holds. No live data is involved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "onClick={() => service.validate(session.id)}>Validate authored structure</Button>",
+     "hash": "33578eab5e99409b"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractEngine.js",
+     "text": "export function validateContractStructure(",
+     "hash": "6bd018b3000b8844"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractEngine.spec.js::validates authored structure independently from live compliance"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-check-check-run-compliance",
+   "tab": "Check",
+   "group": "Check",
+   "label": "Run compliance",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "It needs a linked table and an engine that can be asked, and neither exists here. The part that would judge the answers exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "async _compliance(id, context) {",
+     "hash": "d954ffe662301cae"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::distinguishes valid authored structure from failed live compliance and drift"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-versions-life-cycle-set-status",
+   "tab": "Versions",
+   "group": "Life cycle",
+   "label": "Set status",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The status can be moved on, and moved back with a reason. It is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "reason: draft.reason})}>Apply lifecycle status</Button>",
+     "hash": "9b55350c87d4835b"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "setStatus(id, status, {reason='', currentUser={}}={}) {",
+     "hash": "7db1d1bf332e2e46"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractService.spec.js::requires valid structure and activation authority, and audits reverse transitions"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-versions-versions-create-version",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Create version",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A version is described as fixed, but later edits change it. Versions are lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "version: newVersion})}>Create immutable version</Button>",
+     "hash": "1c82022c651dd044"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractService.js",
+     "text": "createVersion(id, version, context={}) {",
+     "hash": "29562667c3d31336"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractService.spec.js::creates immutable named versions and compares exact source paths"
+   ]
+  },
+  {
+   "id": "dd-data-contracts-versions-versions-compare-versions",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Compare versions",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the differences between two versions, but only versions made since the page was opened.",
+   "client_only": "Compares two versions the page holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractWorkspace.jsx",
+     "text": "session.id, left, right)}>Compare versions</Button>",
+     "hash": "f29d4ecdcab56d96"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/ContractEngine.js",
+     "text": "export function compareContractVersions(",
+     "hash": "46ee29b7597e50ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContractEngine.spec.js::produces deterministic path-level version differences",
+    "web/regression/javascript/cdeadmin/ContractWorkspace.spec.jsx::creates immutable versions and compares chosen revisions"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

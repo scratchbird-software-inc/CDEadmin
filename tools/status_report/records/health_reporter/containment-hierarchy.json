@@ -1,0 +1,679 @@
+{
+ "id": "containment-hierarchy",
+ "module": "health_reporter",
+ "order": 8,
+ "title": "Containment hierarchy",
+ "purpose": "Organisation, site, rack and machine levels with rolled-up status, separate from host groups.",
+ "placement": "The Containment page has no tab of its own on the bar. The tree, the forms and the attachments of the chosen place are in the page. A place is chosen for a report on the Reports page.",
+ "reached": "Health Reporter, Containment: HierarchyPanel.jsx, view 'containment' of HealthReporterSurface.jsx; from Home, the Status menu and the Monitor Navigator",
+ "depends_on": [
+  {
+   "on": "Status",
+   "kind": "area",
+   "why": "The states that are rolled up come from there."
+  },
+  {
+   "on": "Reports",
+   "kind": "area",
+   "why": "A report is limited to a place there."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Holds the assets the hierarchy is to be filled from."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-containment-hierarchy-hierarchy-levels-add-level",
+   "tab": "Hierarchy",
+   "group": "Levels",
+   "label": "Add level",
+   "requirement": "HR-ORG-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Level names are typed in one line, separated by commas.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "await client.setLevels(",
+     "hash": "6856616869555636"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_levels():",
+     "hash": "8a116d4e70ee7abb"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::adds a place under the one selected and saves the level names",
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-levels-rename-level",
+   "tab": "Hierarchy",
+   "group": "Levels",
+   "label": "Rename level",
+   "state": "working",
+   "complexity": "simple",
+   "note": "By changing the same line.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "await client.setLevels(",
+     "hash": "6856616869555636"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_levels():",
+     "hash": "8a116d4e70ee7abb"
+    }
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-levels-reorder-levels",
+   "tab": "Hierarchy",
+   "group": "Levels",
+   "label": "Reorder levels",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Only the names change order. The places stay where they are.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "await client.setLevels(",
+     "hash": "6856616869555636"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_levels():",
+     "hash": "8a116d4e70ee7abb"
+    }
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-members-add-member",
+   "tab": "Hierarchy",
+   "group": "Members",
+   "label": "Add member",
+   "requirement": "HR-ORG-05",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Places are added by name, and hosts are chosen from a list. A place that has no problem is hidden until the filter is turned off.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "await client.addPlace(name.trim(), selected)",
+     "hash": "b49ecd2ea2866de8"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "client.placeHosts(chosen.id, [v])",
+     "hash": "edfff14cee2b91d0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_place_objects(ident):",
+     "hash": "6dd7c526070e0661"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::adds a place under the one selected and saves the level names",
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-members-move",
+   "tab": "Hierarchy",
+   "group": "Members",
+   "label": "Move",
+   "requirement": "HR-ORG-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A host can be moved to another place. A place cannot be moved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "client.placeHosts(chosen.id, [v])",
+     "hash": "edfff14cee2b91d0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_place_objects(ident):",
+     "hash": "6dd7c526070e0661"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-members-remove",
+   "tab": "Hierarchy",
+   "group": "Members",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A place can be removed when nothing is below it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "await client.deletePlace(chosen.id)",
+     "hash": "0a81edc887c10699"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "client.placeHosts('-', [h.key])",
+     "hash": "76751df72e2567ca"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.delete_place(ident)",
+     "hash": "9fc753dd330bba7f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-fill-fill-from-asset-registry",
+   "tab": "Hierarchy",
+   "group": "Fill",
+   "label": "Fill from asset registry",
+   "requirement": "HR-ORG-05",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The assets kept in Project Manager are not used here."
+  },
+  {
+   "id": "hr-containment-hierarchy-hierarchy-fill-review-differences",
+   "tab": "Hierarchy",
+   "group": "Fill",
+   "label": "Review differences",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-containment-hierarchy-status-roll-up-worst-status",
+   "tab": "Status",
+   "group": "Roll-up",
+   "label": "Worst status",
+   "requirement": "HR-ORG-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The worst state below each place is shown. An out-of-date result can count as good, and a host that keeps changing state is not counted as a warning.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "<Rollup r={node.rollup} />",
+     "hash": "c668c475135b5767"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/hierarchy.py",
+     "text": "total['worst'] = part['worst']",
+     "hash": "788ea53213fe14d0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens to the places with a problem, rolls the worst state up, and drills to the failing host",
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-status-roll-up-counts",
+   "tab": "Status",
+   "group": "Roll-up",
+   "label": "Counts",
+   "requirement": "HR-ORG-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows how many have a problem and how many are unknown. Results that are out of date are never counted.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "{r.worst}: {r.problems} {gettext('of')} {r.objects}",
+     "hash": "9403851e4b5dd6f1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/hierarchy.py",
+     "text": "total['objects'] += 1",
+     "hash": "37831b007083e5f2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens to the places with a problem, rolls the worst state up, and drills to the failing host",
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-status-roll-up-drill-in",
+   "tab": "Status",
+   "group": "Roll-up",
+   "label": "Drill in",
+   "requirement": "HR-ORG-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Opens the failing host. For a service, only the number of failing ones is shown, and the host opens instead.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "healthSelection.set({view: 'problems', key: h.key})}>{h.host}</Button>",
+     "hash": "2625ac5bf745b5b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/hierarchy.py",
+     "text": "'service_problems': sum(1 for s in by_host.get(row['key'], ()) if s['problem'])})",
+     "hash": "4230628a011d5409"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens to the places with a problem, rolls the worst state up, and drills to the failing host"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-status-filter-problems-only",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Problems only",
+   "requirement": "HR-ORG-03",
+   "state": "working",
+   "complexity": "simple",
+   "note": "On when the page opens.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "gettext('Only places with a problem or unknown state')",
+     "hash": "50626cf7e7633c13"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens to the places with a problem, rolls the worst state up, and drills to the failing host"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-status-filter-unhandled",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Unhandled",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-containment-hierarchy-status-filter-by-level",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "By level",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-containment-hierarchy-attach-photos-photo",
+   "tab": "Attach",
+   "group": "Photos",
+   "label": "Photo",
+   "requirement": "HR-ATT-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "For the place that is chosen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "ownerKind=\"hr.place\" ownerId={chosen.id}",
+     "hash": "310309a2a2ebeba3"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addFile(ownerKind, ownerId, file",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def add_file():",
+     "hash": "bbb2141d82754f8f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "attachments_api.register_owner('hr.place', place_exists)",
+     "hash": "704445cad7eca2fa"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a chosen file"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-attach-photos-document",
+   "tab": "Attach",
+   "group": "Photos",
+   "label": "Document",
+   "requirement": "HR-ATT-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A file is chosen from disk. It cannot be pasted or dragged in.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "ownerKind=\"hr.place\" ownerId={chosen.id}",
+     "hash": "310309a2a2ebeba3"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addFile(ownerKind, ownerId, file",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def add_file():",
+     "hash": "bbb2141d82754f8f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "attachments_api.register_owner('hr.place', place_exists)",
+     "hash": "704445cad7eca2fa"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a chosen file"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-attach-photos-link",
+   "tab": "Attach",
+   "group": "Photos",
+   "label": "Link",
+   "requirement": "HR-ATT-02",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "ownerKind=\"hr.place\" ownerId={chosen.id}",
+     "hash": "310309a2a2ebeba3"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addLink(ownerKind, ownerId, url.trim()",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def add_link():",
+     "hash": "c9da73898dba2f5f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "attachments_api.register_owner('hr.place', place_exists)",
+     "hash": "704445cad7eca2fa"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a link and shows the host refusal in the page"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-attach-photos-sensitive",
+   "tab": "Attach",
+   "group": "Photos",
+   "label": "Sensitive",
+   "requirement": "HR-ATT-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A photo can be marked at any time. A document or link can be marked only when it is attached.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "ownerKind=\"hr.place\" ownerId={chosen.id}",
+     "hash": "310309a2a2ebeba3"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "client.setSensitive(i.id, !i.sensitive)",
+     "hash": "4a069df5cc7db72a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "service().set_sensitive(attachment_id",
+     "hash": "c127001e799bcfb7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::removes only after a second click, and marks sensitive",
+    "tools/tests/test_health_status.py::test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-attach-show-thumbnails",
+   "tab": "Attach",
+   "group": "Show",
+   "label": "Thumbnails",
+   "requirement": "HR-ATT-03",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "ownerKind=\"hr.place\" ownerId={chosen.id}",
+     "hash": "310309a2a2ebeba3"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "<img src={client.fileUrl(i.id)} alt={i.title}",
+     "hash": "134385a94b6bd444"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def download(attachment_id):",
+     "hash": "19cf25421dbce298"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::shows photos as thumbnails, documents with their size and links as links that are not checked",
+    "tools/tests/test_health_status.py::test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-attach-show-rack-view",
+   "tab": "Attach",
+   "group": "Show",
+   "label": "Rack view",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-containment-hierarchy-use-scope-scope-a-report",
+   "tab": "Use",
+   "group": "Scope",
+   "label": "Scope a report",
+   "requirement": "HR-ORG-07",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Chosen on the Reports page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx",
+     "text": "label={gettext('Place')} value={place}",
+     "hash": "128306cf37f3ec64"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/hierarchy.py",
+     "text": "def keys_under(places, placements, ident, config):",
+     "hash": "c64463f7e58ff9b4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-containment-hierarchy-use-scope-scope-notifications",
+   "tab": "Use",
+   "group": "Scope",
+   "label": "Scope notifications",
+   "requirement": "HR-ORG-07",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Notices cannot be limited to a place."
+  },
+  {
+   "id": "hr-containment-hierarchy-use-diagrams-show-in-landscape",
+   "tab": "Use",
+   "group": "Diagrams",
+   "label": "Show in landscape",
+   "requirement": "HR-ORG-06",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The hierarchy is not used in any diagram."
+  },
+  {
+   "id": "hr-containment-hierarchy-use-diagrams-dashboard-tile",
+   "tab": "Use",
+   "group": "Diagrams",
+   "label": "Dashboard tile",
+   "requirement": "HR-ORG-06",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Machines tile on the user dashboard is empty and does not read Health Reporter."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "hr-containment-hierarchy-hierarchy-levels",
+   "title": "Hierarchy levels",
+   "parts": [
+    {
+     "id": "hr-containment-hierarchy-hierarchy-levels-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-containment-hierarchy-hierarchy-levels-level-names",
+     "label": "Level names",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+       "text": "gettext('Level names, top first (comma separated)')",
+       "hash": "77038f97428fa1f4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def hierarchy_levels():",
+       "hash": "8a116d4e70ee7abb"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::adds a place under the one selected and saves the level names",
+      "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+     ]
+    },
+    {
+     "id": "hr-containment-hierarchy-hierarchy-levels-order",
+     "label": "Order",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The order in which the names are typed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+       "text": "gettext('Level names, top first (comma separated)')",
+       "hash": "77038f97428fa1f4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/store.py",
+       "text": "for depth, name in enumerate(names):",
+       "hash": "5c238544dfa05403"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::adds a place under the one selected and saves the level names",
+      "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+     ]
+    },
+    {
+     "id": "hr-containment-hierarchy-hierarchy-levels-fill-from-asset-registry",
+     "label": "Fill from asset registry",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The assets kept in Project Manager are not used here."
+    },
+    {
+     "id": "hr-containment-hierarchy-hierarchy-levels-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+       "text": "await client.setLevels(",
+       "hash": "6856616869555636"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def hierarchy_levels():",
+       "hash": "8a116d4e70ee7abb"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::adds a place under the one selected and saves the level names",
+      "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

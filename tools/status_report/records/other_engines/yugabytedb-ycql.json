@@ -1,0 +1,470 @@
+{
+ "id": "yugabytedb-ycql",
+ "order": 8,
+ "title": "YugabyteDB YCQL",
+ "purpose": "YugabyteDB YCQL is the Cassandra-like interface of the distributed database YugabyteDB; the program talks to it with the Cassandra Python driver.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run with YugabyteDB 2025.2.2.2 through its YCQL interface is on record, dated 10 September 2026.",
+ "not_applicable": {
+  "transactions": "This interface has no transaction that stays open; a transaction is written as one block inside a single statement."
+ },
+ "parts": [
+  {
+   "id": "oe-yugabytedb-ycql-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def _route(cls, request):",
+     "hash": "659bb92a0e641dd4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_yugabytedb_server_form_serves_its_ycql_profile"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Signing in works, but the program accepts only server version 2025.2.2.2, and it must also reach a web address of the server to read that version.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/driver.py",
+     "text": "    def _connect(self, request):",
+     "hash": "3941096a10e1a6dc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_yugabytedb_ycql_server_form_opens_a_live_session"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/yugabytedb/forms/server.form.json",
+     "text": "\"backend_field_id\": \"cde_route_tls_mode\",",
+     "hash": "7c8614856a96f1ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def _ssl_context(route, key_password=None):",
+     "hash": "441e666107937e0e"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "113c224a1fe60926"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_route_pins_protocol_v4_and_identity_normalizes_build_suffix",
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_identity_rejects_wrong_release_or_negotiated_protocol"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The driver is a Python package that is installed with the program.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "cassandra-driver==3.30.1",
+     "hash": "43473053ba070608"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/navigator.py",
+     "text": "def resource_children(resources, state, visual_catalog=None):",
+     "hash": "dad683869101893c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "f785f3671c439f3a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_discovery_only_queries_and_returns_documented_ycql_surface"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The statement runs, but an error shows only its kind and not the message of the server. The command line window is refused because of a row limit.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/driver.py",
+     "text": "    def execute(self, handle, request):",
+     "hash": "32431f15d4e19f8b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ycql_driver_lifecycle.py::test_execute_returns_before_response_and_owns_session"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Results are shown in a grid with their types, but of a result of more than 256 rows only the last part may be shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/driver.py",
+     "text": "class YCQLExecution(Execution):",
+     "hash": "19e4683a69be635a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ycql_driver_lifecycle.py::test_native_exact_values_preserve_map_keys_and_collections"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/misc/properties/ProviderObjectProperties.jsx",
+     "text": "export default function ProviderObjectProperties({nodeData}) {",
+     "hash": "87668fdba5a1b663"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "f41e8560faeed349"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_discovery_only_queries_and_returns_documented_ycql_surface"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "148bc0b7e421dee5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "    def _fetch_into_host_buffer(",
+     "hash": "38836f783771a07a"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows can be added, changed and deleted in the grid, but each row is saved separately and an error is shown after saving, although the rows are changed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "            if sub_action == 'commit_batch':",
+     "hash": "4346e318c8ae0117"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping ends the wait and the reading of further rows. The statement itself is not stopped on the server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/driver.py",
+     "text": "class YCQLExecution(Execution):",
+     "hash": "19e4683a69be635a"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The editor uses the colours and words of the SQL interface of YugabyteDB, not of YCQL. A simple check of quotes and brackets exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/language_tools.py",
+     "text": "def capabilities(language):",
+     "hash": "fccaee97ed324351"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The plan button of the editor is refused for this engine. A plan can only be asked for by typing the statement.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "'Provider has not admitted single-statement plans')",
+     "hash": "6405f86c755c84cb"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows shown in the grid can be exported to a file, and rows can be pasted into the grid as text and saved as new rows. Saving them shows an error, and there is no import from a file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "'export_formatted'",
+     "hash": "493bcd4e81d6a73d"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Keyspaces, tables, columns, indexes and types can be created, changed and dropped with a preview. Column lists are typed as JSON text. The New entry is offered only where a group is already in the tree, so the first object of some kinds cannot be created from the screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "cac3911818aff73e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_table_and_index_plans_are_structured_ycql",
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_visual_catalog_has_ycql_forms_and_no_cassandra_only_actions"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Roles and permissions are listed. Existing roles can be changed after opening them, and permissions granted and revoked. Creating a role leads to a window made for the SQL interface of YugabyteDB, which cannot read this connection. The form asks for the identity of a saved credential instead of a password, so a password cannot simply be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "export async function openProviderObject(itemData, item) {",
+     "hash": "5db9ab973c39ae7e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "cac3911818aff73e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_yugabytedb_ycql_provider.py::test_ycql_specific_validation_and_permissions_fail_closed"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The tree shows the nodes and whether they are up, but no screen shows the load, running work or measurements of the server.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "f785f3671c439f3a"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-ycql-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "There is no screen for backups or snapshots of keyspaces.",
+   "evidence": []
+  }
+ ]
+}

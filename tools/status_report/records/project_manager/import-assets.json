@@ -1,0 +1,580 @@
+{
+ "id": "import-assets",
+ "module": "project_manager",
+ "order": 4,
+ "title": "Import assets",
+ "purpose": "Bringing a spreadsheet in, with a column map and a report of rows not imported.",
+ "placement": "One page, not steps. The bar chooses the file, starts again and imports; the other bar buttons are switched off. The column mapping, preview and earlier imports are in the page.",
+ "reached": "Project Manager, tab Import: AssetImport in ProjectManagerSurface.jsx, tab === 'import'",
+ "mockup": "docs/en_US/design_assets/project_manager/13-import.png",
+ "depends_on": [
+  {
+   "on": "Assets",
+   "kind": "area",
+   "why": "The rows become assets of the type chosen there."
+  }
+ ],
+ "bars": [
+  "project_manager:import"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-import-assets-import-source-choose-file",
+   "tab": "Import",
+   "group": "Source",
+   "label": "Choose file",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Reads CSV, XLSX and ODS files.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const choose = async (event) =>",
+     "hash": "d2aa0e4bf5ece6a7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_workbook():",
+     "hash": "6ec4ff1cdc7ea792"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_preview(type_id):",
+     "hash": "3eaec780677fd2c5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews a chosen file with the host's suggested mapping and writes nothing",
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::has the host read an XLSX or ODS, offers its sheets and imports the chosen one through the same preview",
+    "tools/tests/test_work_store_assets.py::test_a_workbook_is_read_into_sheets_and_csv_for_the_same_import_steps_and_a_bad_file_is_refused"
+   ]
+  },
+  {
+   "id": "pm-import-assets-import-source-choose-sheet",
+   "tab": "Import",
+   "group": "Source",
+   "label": "Choose sheet",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const chooseSheet = (sheet) =>",
+     "hash": "cc30aebb99b1039e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_workbook():",
+     "hash": "6ec4ff1cdc7ea792"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::has the host read an XLSX or ODS, offers its sheets and imports the chosen one through the same preview",
+    "tools/tests/test_work_store_assets.py::test_a_workbook_is_read_into_sheets_and_csv_for_the_same_import_steps_and_a_bad_file_is_refused"
+   ]
+  },
+  {
+   "id": "pm-import-assets-import-source-re-read",
+   "tab": "Import",
+   "group": "Source",
+   "label": "Re-read",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A changed file must be chosen again."
+  },
+  {
+   "id": "pm-import-assets-import-step-back",
+   "tab": "Import",
+   "group": "Step",
+   "label": "Back",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Drops the file and starts again. It does not go back one step.",
+   "client_only": "Only the page holds the file at this point; nothing has been written.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "'import.cancel': file ?",
+     "hash": "3d57f22350c904fb"
+    }
+   ]
+  },
+  {
+   "id": "pm-import-assets-import-step-next",
+   "tab": "Import",
+   "group": "Step",
+   "label": "Next",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The import is one page without steps. The button with this name imports the rows at once.",
+   "button": false
+  },
+  {
+   "id": "pm-import-assets-import-step-cancel",
+   "tab": "Import",
+   "group": "Step",
+   "label": "Cancel",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Only the page holds the file at this point; nothing has been written.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "<Button onClick={() => { setPlan(null); setFile(null); }}>Cancel</Button>",
+     "hash": "8d2d4b87d47d370e"
+    }
+   ]
+  },
+  {
+   "id": "pm-import-assets-import-result-preview",
+   "tab": "Import",
+   "group": "Result",
+   "label": "Preview",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the first 50 rows and the totals. The reason a later row fails is not seen until after the import.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "<table aria-label=\"Import preview\"",
+     "hash": "7c84d5b77f2c0238"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_preview(type_id):",
+     "hash": "3eaec780677fd2c5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews a chosen file with the host's suggested mapping and writes nothing",
+    "tools/tests/test_work_store_assets.py::test_a_preview_shows_every_rows_outcome_and_writes_nothing"
+   ]
+  },
+  {
+   "id": "pm-import-assets-import-result-import",
+   "tab": "Import",
+   "group": "Result",
+   "label": "Import",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "project_manager:import",
+    "Import",
+    "Next"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "await client.importApply(type.id,",
+     "hash": "62e499d2dd10be89"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_apply(type_id):",
+     "hash": "d8c668d8e23587cc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews again when a column is mapped differently or a key column is chosen, and sends both on apply with the digest it saw",
+    "tools/tests/test_work_store_assets.py::test_applying_refuses_if_it_is_not_what_was_previewed",
+    "tools/tests/test_work_store_assets.py::test_the_api_exports_a_download_and_imports_in_two_steps_with_an_undo"
+   ]
+  },
+  {
+   "id": "pm-import-assets-import-result-undo-import",
+   "tab": "Import",
+   "group": "Result",
+   "label": "Undo import",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Refused when an imported asset has changed since.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "await client.undoImport(batch.id)",
+     "hash": "41112f09aa008c50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def undo_import(batch_id):",
+     "hash": "b85145860e044357"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::lists earlier imports, undoes one that is still in force and shows the host's refusal",
+    "tools/tests/test_work_store_assets.py::test_applying_writes_one_batch_that_can_be_undone_while_nothing_it_touched_has_changed",
+    "tools/tests/test_work_store_assets.py::test_an_import_cannot_be_undone_after_a_later_change_and_leaves_everything_as_it_is"
+   ]
+  },
+  {
+   "id": "pm-import-assets-mapping-columns-auto-match",
+   "tab": "Mapping",
+   "group": "Columns",
+   "label": "Auto-match",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done when the file is read. The button is there but switched off.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const preview = (csv, nextMapping",
+     "hash": "39a775956736726d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/asset_csv.py",
+     "text": "def suggest_mapping(columns",
+     "hash": "a0e581450c3f223b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews a chosen file with the host's suggested mapping and writes nothing"
+   ]
+  },
+  {
+   "id": "pm-import-assets-mapping-columns-map-column",
+   "tab": "Mapping",
+   "group": "Columns",
+   "label": "Map column",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const remap = (column, target) =>",
+     "hash": "f68e8db527f0a125"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_preview(type_id):",
+     "hash": "3eaec780677fd2c5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews again when a column is mapped differently or a key column is chosen, and sends both on apply with the digest it saw"
+   ]
+  },
+  {
+   "id": "pm-import-assets-mapping-columns-new-field",
+   "tab": "Mapping",
+   "group": "Columns",
+   "label": "New field",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A column without a matching field cannot be given a new one."
+  },
+  {
+   "id": "pm-import-assets-mapping-columns-clear",
+   "tab": "Mapping",
+   "group": "Columns",
+   "label": "Clear",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Each column must be cleared by hand. The button is there but switched off."
+  },
+  {
+   "id": "pm-import-assets-mapping-saved-save-mapping",
+   "tab": "Mapping",
+   "group": "Saved",
+   "label": "Save mapping",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button is there but switched off."
+  },
+  {
+   "id": "pm-import-assets-mapping-saved-load-mapping",
+   "tab": "Mapping",
+   "group": "Saved",
+   "label": "Load mapping",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-import-assets-mapping-rows-key-column",
+   "tab": "Mapping",
+   "group": "Rows",
+   "label": "Key column",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const changeKey = (value) =>",
+     "hash": "9f21e016eaa034f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_preview(type_id):",
+     "hash": "3eaec780677fd2c5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews again when a column is mapped differently or a key column is chosen, and sends both on apply with the digest it saw",
+    "tools/tests/test_work_store_assets.py::test_with_no_key_column_every_row_is_added_and_with_an_id_key_rows_match_by_id"
+   ]
+  },
+  {
+   "id": "pm-import-assets-mapping-rows-date-format",
+   "tab": "Mapping",
+   "group": "Rows",
+   "label": "Date format",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Asked only when more than one format fits the file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const changeFormat = (value) =>",
+     "hash": "3a485281cb61a3e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/asset_csv.py",
+     "text": "def detect_date_formats(values",
+     "hash": "45c9e0cdad3f9a59"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::will not import until an ambiguous date format is chosen, and offers the formats in words",
+    "tools/tests/test_work_store_assets.py::test_an_ambiguous_date_format_must_be_confirmed_and_the_chosen_one_is_used"
+   ]
+  },
+  {
+   "id": "pm-import-assets-mapping-rows-add-or-update",
+   "tab": "Mapping",
+   "group": "Rows",
+   "label": "Add or update",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Decided by the key column: matching assets are updated and the rest are added.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "label: 'Do not match: add every row'",
+     "hash": "fa960774d6cb0e63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/asset_csv.py",
+     "text": "def plan_import(registry, conn",
+     "hash": "09cc36d8ca1350f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_with_no_key_column_every_row_is_added_and_with_an_id_key_rows_match_by_id",
+    "tools/tests/test_work_store_assets.py::test_a_preview_shows_every_rows_outcome_and_writes_nothing"
+   ]
+  },
+  {
+   "id": "pm-import-assets-mapping-rows-skip-duplicates",
+   "tab": "Mapping",
+   "group": "Rows",
+   "label": "Skip duplicates",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-clean-fix-trim-spaces",
+   "tab": "Clean",
+   "group": "Fix",
+   "label": "Trim spaces",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-clean-fix-change-case",
+   "tab": "Clean",
+   "group": "Fix",
+   "label": "Change case",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-clean-fix-split-column",
+   "tab": "Clean",
+   "group": "Fix",
+   "label": "Split column",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-clean-fix-merge-columns",
+   "tab": "Clean",
+   "group": "Fix",
+   "label": "Merge columns",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-clean-check-find-duplicates",
+   "tab": "Clean",
+   "group": "Check",
+   "label": "Find duplicates",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-clean-check-validate",
+   "tab": "Clean",
+   "group": "Check",
+   "label": "Validate",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-import-assets-report-not-imported-rows-not-imported",
+   "tab": "Report",
+   "group": "Not imported",
+   "label": "Rows not imported",
+   "requirement": "PM-AST-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Listed in the page after the import. The button is there but switched off.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "{result.not_imported.map((row) =>",
+     "hash": "006bb4b18997cb1a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_apply(type_id):",
+     "hash": "d8c668d8e23587cc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_a_preview_shows_every_rows_outcome_and_writes_nothing"
+   ]
+  },
+  {
+   "id": "pm-import-assets-report-not-imported-fix-rows",
+   "tab": "Report",
+   "group": "Not imported",
+   "label": "Fix rows",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The rows must be corrected in the file and imported again."
+  },
+  {
+   "id": "pm-import-assets-report-export-export",
+   "tab": "Report",
+   "group": "Export",
+   "label": "Export",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The rows are listed on the screen. They cannot be saved to a file; the button is there but switched off.",
+   "button": [
+    "project_manager:import",
+    "Report",
+    "Export report"
+   ]
+  },
+  {
+   "id": "pm-import-assets-report-export-print",
+   "tab": "Report",
+   "group": "Export",
+   "label": "Print",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-import-assets-rows-not-imported",
+   "title": "Rows not imported",
+   "parts": [
+    {
+     "id": "pm-import-assets-rows-not-imported-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A list in the page, not a dialog."
+    },
+    {
+     "id": "pm-import-assets-rows-not-imported-row",
+     "label": "Row",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The row number only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+       "text": "{result.not_imported.map((row) =>",
+       "hash": "006bb4b18997cb1a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def import_apply(type_id):",
+       "hash": "d8c668d8e23587cc"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_work_store_assets.py::test_a_preview_shows_every_rows_outcome_and_writes_nothing"
+     ]
+    },
+    {
+     "id": "pm-import-assets-rows-not-imported-reason",
+     "label": "Reason",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+       "text": "{result.not_imported.map((row) =>",
+       "hash": "006bb4b18997cb1a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def import_apply(type_id):",
+       "hash": "d8c668d8e23587cc"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_work_store_assets.py::test_a_preview_shows_every_rows_outcome_and_writes_nothing"
+     ]
+    },
+    {
+     "id": "pm-import-assets-rows-not-imported-fix",
+     "label": "Fix",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The rows must be corrected in the file and imported again."
+    },
+    {
+     "id": "pm-import-assets-rows-not-imported-button-export-report",
+     "label": "Export report button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The rows are listed on the screen. They cannot be saved to a file; the button is there but switched off."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

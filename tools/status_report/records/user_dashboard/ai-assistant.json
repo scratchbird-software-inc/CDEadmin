@@ -1,0 +1,442 @@
+{
+ "id": "ai-assistant",
+ "module": "user_dashboard",
+ "order": 6,
+ "title": "AI assistant",
+ "purpose": "Asking an AI model for help, and reviewing what it proposes before anything runs.",
+ "placement": "The AI screens draw their buttons inside the page, not on the tabbed icon bar. The menu entries for them are switched off for everyone; Project Explorer is the only way in. Ask AI has a button on the bar of the SQL Editor.",
+ "reached": "Applications, Project Manager, Project Explorer, then AI Assistant or AI Interface: ProjectExplorer.jsx platformModuleLaunchers to openPlatformModule. The menu entries are disabled actions",
+ "depends_on": [
+  {
+   "on": "AI administration",
+   "kind": "area",
+   "why": "A model, a connection and rules have to be set up first."
+  },
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "Ask AI is part of the SQL Editor."
+  }
+ ],
+ "list_from": "the written AI interface specification kept with the code (28 screens and 25 forms) and the design for AI in the SQL Editor (docs/AI_SQL_EDITOR_HANDOFF_DESIGN.md).",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with the main steps tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "ud-ai-assistant-work-session-new-session",
+   "tab": "Work",
+   "group": "Session",
+   "label": "New session",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-session-ask",
+   "tab": "Work",
+   "group": "Session",
+   "label": "Ask",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-session-stop",
+   "tab": "Work",
+   "group": "Session",
+   "label": "Stop",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-context-add-context",
+   "tab": "Work",
+   "group": "Context",
+   "label": "Add context",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The screen has no project to add it to."
+  },
+  {
+   "id": "ud-ai-assistant-work-context-remove-context",
+   "tab": "Work",
+   "group": "Context",
+   "label": "Remove context",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No context can be added yet."
+  },
+  {
+   "id": "ud-ai-assistant-work-context-set-what-the-model-may-see",
+   "tab": "Work",
+   "group": "Context",
+   "label": "Set what the model may see",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No context can be added yet."
+  },
+  {
+   "id": "ud-ai-assistant-work-plan-create-a-plan",
+   "tab": "Work",
+   "group": "Plan",
+   "label": "Create a plan",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-plan-check-the-plan",
+   "tab": "Work",
+   "group": "Plan",
+   "label": "Check the plan",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-plan-approve",
+   "tab": "Work",
+   "group": "Plan",
+   "label": "Approve",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-plan-reject",
+   "tab": "Work",
+   "group": "Plan",
+   "label": "Reject",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-plan-run-the-plan",
+   "tab": "Work",
+   "group": "Plan",
+   "label": "Run the plan",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-query-explain-the-query",
+   "tab": "Work",
+   "group": "Query",
+   "label": "Explain the query",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-query-run-a-reading-query",
+   "tab": "Work",
+   "group": "Query",
+   "label": "Run a reading query",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-query-run-a-changing-query",
+   "tab": "Work",
+   "group": "Query",
+   "label": "Run a changing query",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-query-ask-for-a-revision",
+   "tab": "Work",
+   "group": "Query",
+   "label": "Ask for a revision",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button has nothing behind it."
+  },
+  {
+   "id": "ud-ai-assistant-work-runs-start-a-bounded-run",
+   "tab": "Work",
+   "group": "Runs",
+   "label": "Start a bounded run",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The button in the form has nothing behind it."
+  },
+  {
+   "id": "ud-ai-assistant-work-runs-follow-runs",
+   "tab": "Work",
+   "group": "Runs",
+   "label": "Follow runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-work-runs-cancel-a-run",
+   "tab": "Work",
+   "group": "Runs",
+   "label": "Cancel a run",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-history-sessions-reopen-a-session",
+   "tab": "History",
+   "group": "Sessions",
+   "label": "Reopen a session",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-history-sessions-archive-a-session",
+   "tab": "History",
+   "group": "Sessions",
+   "label": "Archive a session",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-history-records-search-the-audit-log",
+   "tab": "History",
+   "group": "Records",
+   "label": "Search the audit log",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-assistant-history-records-export-the-audit-log",
+   "tab": "History",
+   "group": "Records",
+   "label": "Export the audit log",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button makes no file and says nothing."
+  },
+  {
+   "id": "ud-ai-assistant-history-records-usage-and-cost",
+   "tab": "History",
+   "group": "Records",
+   "label": "Usage and cost",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "ud-ai-assistant-ask-ai-in-the-sql-editor",
+   "title": "Ask AI in the SQL Editor",
+   "parts": [
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "AI is off until an administrator switches it on, and the panel says so.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "const askAiId = reg('ask_ai', 'tool.ai', gettext('Ask AI'), () =>",
+       "hash": "3c3d9afdf8909978"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ai_governance/routes.py",
+       "text": "@api.route('/cdeadmin/ai/personal', methods=['GET'])",
+       "hash": "02a3028803fb81d8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlAiPanel.spec.jsx::maps the host answers to the states the panel shows",
+      "tools/tests/test_ai_governance_personal.py::test_the_routes_set_the_assistant_up_and_the_ask_route_then_answers_from_it"
+     ]
+    },
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-choose-what-is-shared",
+     "label": "Choose what is shared",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The query, the last error and the plan can be ticked off one by one.",
+     "client_only": "What is not ticked is never sent.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlAiPanel.jsx",
+       "text": "{gettext('Share with the model:')}",
+       "hash": "9d554ac369911604"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlAiPanel.spec.jsx::lets the person untick what is shared",
+      "web/regression/javascript/cdeadmin/SqlAiPanel.spec.jsx::shares the selection instead of the whole editor when text is selected"
+     ]
+    },
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-ask-and-read-the-answer",
+     "label": "Ask and read the answer",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Not tried with a real model.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlAiPanel.jsx",
+       "text": "const answer = await client.ask({setup: target, prompt: question, shared: chosen, conversationId: conversation.current});",
+       "hash": "bd5d9e9a0cdf3777"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ai_governance/routes.py",
+       "text": "@api.route('/cdeadmin/ai/ask', methods=['POST'])",
+       "hash": "363e71fe481daf68"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlAiPanel.spec.jsx::asks the host with the stored project, never a policy or scope of its own",
+      "tools/tests/test_ai_governance_gateway.py::test_the_ask_route_loads_the_assistant_and_policies_itself_and_returns_the_admitted_answer"
+     ]
+    },
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-ask-a-further-question",
+     "label": "Ask a further question",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Not tried with a real model.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlAiPanel.jsx",
+       "text": "if (answer.conversationId) conversation.current = answer.conversationId;",
+       "hash": "3739c3adb8f61948"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ai_governance/routes.py",
+       "text": "@api.route('/cdeadmin/ai/ask', methods=['POST'])",
+       "hash": "363e71fe481daf68"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_ai_governance_gateway.py::test_a_conversation_is_kept_by_the_host_and_its_earlier_turns_are_shown_to_the_model"
+     ]
+    },
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-put-the-answer-in-the-editor",
+     "label": "Put the answer in the editor",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "It is inserted or replaces the query. Nothing is run.",
+     "client_only": "The answer is already on the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlAiPanel.jsx",
+       "text": "<Button size=\"small\" onClick={() => onInsert(part.text)}>{gettext('Insert at cursor')}</Button>",
+       "hash": "ce3f1c590439dcb8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlAiPanel.spec.jsx::offers insert and replace for a reply, runs nothing, and flags it for review"
+     ]
+    },
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-stop-an-answer",
+     "label": "Stop an answer",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Not tried with a real model.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlAiPanel.jsx",
+       "text": "const stop = async () => { await client.cancel(); };",
+       "hash": "0d1425b050cf66f3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ai_governance/routes.py",
+       "text": "@api.route('/cdeadmin/ai/ask/cancel', methods=['POST'])",
+       "hash": "c1aeacc4e39220a5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_ai_governance_gateway.py::test_a_question_can_be_cancelled_and_a_cancelled_turn_is_not_recorded_or_returned"
+     ]
+    },
+    {
+     "id": "ud-ai-assistant-ask-ai-in-the-sql-editor-choose-the-model",
+     "label": "Choose the model",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Offered once an administrator allows a provider.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlAiPanel.jsx",
+       "text": "const made = await client.setUp({provider, model",
+       "hash": "b988d66c170d0278"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ai_governance/routes.py",
+       "text": "@api.route('/cdeadmin/ai/personal', methods=['POST'])",
+       "hash": "fac820325e96bd08"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlAiPanel.spec.jsx::sets the assistant up from the available providers and then accepts questions",
+      "tools/tests/test_ai_governance_personal.py::test_the_routes_set_the_assistant_up_and_the_ask_route_then_answers_from_it"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-ai-assistant-confirm-a-high-risk-action",
+   "title": "Confirm a high-risk action",
+   "parts": [
+    {
+     "id": "ud-ai-assistant-confirm-a-high-risk-action-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is drawn, but no plan can reach it."
+    },
+    {
+     "id": "ud-ai-assistant-confirm-a-high-risk-action-what-will-be-changed-and-by-whom",
+     "label": "What will be changed and by whom",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+    },
+    {
+     "id": "ud-ai-assistant-confirm-a-high-risk-action-confirm-by-typing",
+     "label": "Confirm by typing",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+    },
+    {
+     "id": "ud-ai-assistant-confirm-a-high-risk-action-button-confirm",
+     "label": "Confirm button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

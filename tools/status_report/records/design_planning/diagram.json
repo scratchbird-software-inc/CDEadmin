@@ -1,0 +1,801 @@
+{
+ "id": "diagram",
+ "module": "design_planning",
+ "order": 3,
+ "title": "Diagram",
+ "purpose": "Any diagram: flowcharts, C4, BPMN, UML, network, org charts, swimlanes, timelines and Gantt charts.",
+ "placement": "A diagram opens in a separate editor, outside the Design & Planning page, and that editor has no icon bar. It has buttons to save, export and show the source text. New diagrams are made from the Tools menu.",
+ "reached": "Tools > New Diagram: DiagramsNavigator (activity.diagrams in integrations/ddn/module.js); a diagram opens through openAsset in BrowserComponent.jsx as surface diagram.ddn.designer (DDNDesignerSurface)",
+ "mockup": "docs/en_US/design_assets/design_planning/12-diagram.png",
+ "depends_on": [
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "It draws the diagram and is to supply the designer."
+  },
+  {
+   "on": "Health Reporter",
+   "kind": "module",
+   "why": "Live status is to come from it."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-diagram-diagram-add-shape",
+   "tab": "Diagram",
+   "group": "Add",
+   "label": "Shape",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no tool to add a shape. Tables can be added from the Data Navigator, and the source text can be edited by hand."
+  },
+  {
+   "id": "dp-diagram-diagram-add-connector",
+   "tab": "Diagram",
+   "group": "Add",
+   "label": "Connector",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no tool to draw a connector. Relations come with the tables added from a database."
+  },
+  {
+   "id": "dp-diagram-diagram-add-note",
+   "tab": "Diagram",
+   "group": "Add",
+   "label": "Note",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no tool to add a note."
+  },
+  {
+   "id": "dp-diagram-diagram-add-text",
+   "tab": "Diagram",
+   "group": "Add",
+   "label": "Text",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-add-image",
+   "tab": "Diagram",
+   "group": "Add",
+   "label": "Image",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-add-container",
+   "tab": "Diagram",
+   "group": "Add",
+   "label": "Container",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-notation",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Notation",
+   "requirement": "DP-D6",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Chosen once, when the diagram is made: crow's foot or a relations graph. Four others are listed but cannot be chosen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DiagramsNavigator.jsx",
+     "text": "options={DIAGRAM_NOTATIONS.map((item) => ({value: item.id, disabled: !item.available,",
+     "hash": "ddc5777d719fae38"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def save_asset(self, user_id, role_ids, project_key, asset_key, request):",
+     "hash": "a20ec2e8aa6f6986"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::starts crow's foot by default and lists the other ERD notations as unavailable",
+    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that DDN verifies for every available notation"
+   ]
+  },
+  {
+   "id": "dp-diagram-diagram-notation-flowchart",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Flowchart",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not offered as a notation for a new diagram."
+  },
+  {
+   "id": "dp-diagram-diagram-notation-c4",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "C4",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not offered as a notation for a new diagram."
+  },
+  {
+   "id": "dp-diagram-diagram-notation-bpmn",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "BPMN",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not offered as a notation for a new diagram."
+  },
+  {
+   "id": "dp-diagram-diagram-notation-uml-class",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "UML class",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-uml-sequence",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "UML sequence",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-uml-state",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "UML state",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-uml-activity",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "UML activity",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-use-case",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Use case",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-network",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Network",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-org-chart",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Org chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-swimlane",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Swimlane",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-gantt-chart",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Gantt chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-timeline",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Timeline",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-venn",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Venn",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-notation-tree",
+   "tab": "Diagram",
+   "group": "Notation",
+   "label": "Tree",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-libraries-shape-libraries",
+   "tab": "Diagram",
+   "group": "Libraries",
+   "label": "Shape libraries",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-libraries-search-shapes",
+   "tab": "Diagram",
+   "group": "Libraries",
+   "label": "Search shapes",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-diagram-libraries-custom-shapes",
+   "tab": "Diagram",
+   "group": "Libraries",
+   "label": "Custom shapes",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-fill-and-line-fill",
+   "tab": "Format",
+   "group": "Fill and line",
+   "label": "Fill",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-fill-and-line-line",
+   "tab": "Format",
+   "group": "Fill and line",
+   "label": "Line",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-fill-and-line-shadow",
+   "tab": "Format",
+   "group": "Fill and line",
+   "label": "Shadow",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-fill-and-line-opacity",
+   "tab": "Format",
+   "group": "Fill and line",
+   "label": "Opacity",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-fill-and-line-corner",
+   "tab": "Format",
+   "group": "Fill and line",
+   "label": "Corner",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-text-font",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Font",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-text-size",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Size",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-text-colour",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Colour",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-text-alignment",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Alignment",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-text-wrap",
+   "tab": "Format",
+   "group": "Text",
+   "label": "Wrap",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-style-copy-style",
+   "tab": "Format",
+   "group": "Style",
+   "label": "Copy style",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-style-paste-style",
+   "tab": "Format",
+   "group": "Style",
+   "label": "Paste style",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-style-themes",
+   "tab": "Format",
+   "group": "Style",
+   "label": "Themes",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-style-default-style",
+   "tab": "Format",
+   "group": "Style",
+   "label": "Default style",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-effects-gradient",
+   "tab": "Format",
+   "group": "Effects",
+   "label": "Gradient",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-format-effects-sketch-look",
+   "tab": "Format",
+   "group": "Effects",
+   "label": "Sketch look",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-route-straight",
+   "tab": "Connectors",
+   "group": "Route",
+   "label": "Straight",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-route-elbow",
+   "tab": "Connectors",
+   "group": "Route",
+   "label": "Elbow",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-route-curved",
+   "tab": "Connectors",
+   "group": "Route",
+   "label": "Curved",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-route-auto-route",
+   "tab": "Connectors",
+   "group": "Route",
+   "label": "Auto-route",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-ends-arrowheads",
+   "tab": "Connectors",
+   "group": "Ends",
+   "label": "Arrowheads",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-ends-line-style",
+   "tab": "Connectors",
+   "group": "Ends",
+   "label": "Line style",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-ends-label",
+   "tab": "Connectors",
+   "group": "Ends",
+   "label": "Label",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-ends-jump-lines",
+   "tab": "Connectors",
+   "group": "Ends",
+   "label": "Jump lines",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-ports-connection-points",
+   "tab": "Connectors",
+   "group": "Ports",
+   "label": "Connection points",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-connectors-ports-snap-to-shape",
+   "tab": "Connectors",
+   "group": "Ports",
+   "label": "Snap to shape",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-layout-tidy",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Tidy",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The drawing is laid out automatically. No control lays it out again."
+  },
+  {
+   "id": "dp-diagram-arrange-layout-align",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Align",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "dp-diagram-arrange-layout-pin",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Pin",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Dragging an item pins it. A pin cannot be removed except in the source text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNDesignerSurface.jsx",
+     "text": "const updatedText = applyPinnedPositionToDdn(curText, nodeId, x, y);",
+     "hash": "9d8982a2189e9ece"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "if pin and pin.get('pinned'):",
+     "hash": "1439fabbc39dcb42"
+    }
+   ]
+  },
+  {
+   "id": "dp-diagram-arrange-layout-distribute",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Distribute",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-layout-auto-layout",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Auto-layout",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-order-bring-forward",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Bring forward",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-order-send-back",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Send back",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-order-group",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Group",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-order-lock",
+   "tab": "Arrange",
+   "group": "Order",
+   "label": "Lock",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-guides-grid",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Grid",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-guides-snap",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Snap",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-guides-rulers",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Rulers",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-arrange-guides-layers",
+   "tab": "Arrange",
+   "group": "Guides",
+   "label": "Layers",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-bind-bind-to-data",
+   "tab": "Data",
+   "group": "Bind",
+   "label": "Bind to data",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-bind-data-driven-colour",
+   "tab": "Data",
+   "group": "Bind",
+   "label": "Data-driven colour",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-bind-live-status",
+   "tab": "Data",
+   "group": "Bind",
+   "label": "Live status",
+   "requirement": "DP-LAND-03",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No diagram shows the live state of what it draws."
+  },
+  {
+   "id": "dp-diagram-data-properties-custom-properties",
+   "tab": "Data",
+   "group": "Properties",
+   "label": "Custom properties",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-properties-tooltips",
+   "tab": "Data",
+   "group": "Properties",
+   "label": "Tooltips",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-properties-links",
+   "tab": "Data",
+   "group": "Properties",
+   "label": "Links",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-charts-embed-chart",
+   "tab": "Data",
+   "group": "Charts",
+   "label": "Embed chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-data-charts-embed-table",
+   "tab": "Data",
+   "group": "Charts",
+   "label": "Embed table",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-comments-comment",
+   "tab": "Review",
+   "group": "Comments",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-comments-resolve",
+   "tab": "Review",
+   "group": "Comments",
+   "label": "Resolve",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-comments-mention",
+   "tab": "Review",
+   "group": "Comments",
+   "label": "Mention",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-present-present-mode",
+   "tab": "Review",
+   "group": "Present",
+   "label": "Present mode",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-present-slides",
+   "tab": "Review",
+   "group": "Present",
+   "label": "Slides",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-present-share-link",
+   "tab": "Review",
+   "group": "Present",
+   "label": "Share link",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-review-version-save-point",
+   "tab": "Review",
+   "group": "Version",
+   "label": "Save point",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Save stores a new version of the diagram. It takes no note, and there is no status.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNDesignerSurface.jsx",
+     "text": "run('ddn.designer.save', () => controller.save(saveAsset))",
+     "hash": "fbf8f917a6c1db1a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def save_asset(self, user_id, role_ids, project_key, asset_key, request):",
+     "hash": "a20ec2e8aa6f6986"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent DDN source artifacts"
+   ]
+  },
+  {
+   "id": "dp-diagram-review-version-history",
+   "tab": "Review",
+   "group": "Version",
+   "label": "History",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Earlier versions are stored, but no screen lists them for a diagram."
+  },
+  {
+   "id": "dp-diagram-review-version-compare",
+   "tab": "Review",
+   "group": "Version",
+   "label": "Compare",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Two versions of a diagram cannot be compared."
+  },
+  {
+   "id": "dp-diagram-export-export-export-image",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export image",
+   "requirement": "DP-ERD-08",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Export SVG button writes no file. There is no other image format."
+  },
+  {
+   "id": "dp-diagram-export-export-export-pdf",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "dp-diagram-export-export-export-visio",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export Visio",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-export-export-export-draw-io",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export draw.io",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-export-import-import-from-another-tool",
+   "tab": "Export",
+   "group": "Import",
+   "label": "Import from another tool",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-diagram-export-report-add-to-report",
+   "tab": "Export",
+   "group": "Report",
+   "label": "Add to report",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-diagram-save-diagram",
+   "title": "Save diagram",
+   "parts": [
+    {
+     "id": "dp-diagram-save-diagram-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Closing a changed diagram is refused with a message. No window offers to save it."
+    },
+    {
+     "id": "dp-diagram-save-diagram-diagram-name",
+     "label": "Diagram name",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The name is given when the diagram is made, not when it is saved."
+    },
+    {
+     "id": "dp-diagram-save-diagram-button-don-t-save",
+     "label": "Don’t save button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Changes cannot be discarded when closing."
+    },
+    {
+     "id": "dp-diagram-save-diagram-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such window. The editor has its own Save button."
+    }
+   ]
+  },
+  {
+   "id": "dp-diagram-bind-to-data",
+   "title": "Bind to data",
+   "parts": [
+    {
+     "id": "dp-diagram-bind-to-data-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No data can be bound to a diagram."
+    },
+    {
+     "id": "dp-diagram-bind-to-data-connection-selector",
+     "label": "Connection (selector)",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No data can be bound to a diagram."
+    },
+    {
+     "id": "dp-diagram-bind-to-data-object",
+     "label": "Object",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No data can be bound to a diagram."
+    },
+    {
+     "id": "dp-diagram-bind-to-data-field-to-colour-by",
+     "label": "Field to colour by",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No data can be bound to a diagram."
+    },
+    {
+     "id": "dp-diagram-bind-to-data-button-bind",
+     "label": "Bind button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No data can be bound to a diagram."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

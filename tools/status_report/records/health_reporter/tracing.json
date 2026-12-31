@@ -1,0 +1,439 @@
+{
+ "id": "tracing",
+ "module": "health_reporter",
+ "order": 9,
+ "title": "Tracing",
+ "purpose": "Follows one request through applications and databases and shows where the time went.",
+ "placement": "Six pages in a list at the left: search, waterfall, span, map, query correlation and ingestion, with details at the right. It has no icon bar of its own: its buttons are on its pages. The general bar above it only lists the pages and links to Project Explorer. It is part of no Health Reporter screen.",
+ "reached": "Project Manager > Project Explorer > Platform Modules, launcher 'Distributed Tracing' (BrowserComponent.jsx, openPlatformModule), or by opening a saved project item of that kind (openAsset). The surface comes from modules/tracing/module.js. The Applications menu and Home pages refuse it, because they check permissions the page is never told.",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "It is opened from Project Explorer there, and saved sources are a project item."
+  }
+ ],
+ "list_from": "the module's own written screen specification and its command list; there is no agreed picture of this work area yet.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-tracing-search-find-search-traces",
+   "tab": "Search",
+   "group": "Find",
+   "label": "Search traces",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No trace can reach the program, so a search never finds one. The page and the search behind it exist.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "const run = () => Promise.resolve(invoke('trace.search', {filters: {",
+     "hash": "9808c1a13b05a5d7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingService.spec.js::searches bounded pages across internal and provider stores"
+   ]
+  },
+  {
+   "id": "hr-tracing-search-find-filter-by-time",
+   "tab": "Search",
+   "group": "Find",
+   "label": "Filter by time",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The page has no time filter, and there are no traces to filter."
+  },
+  {
+   "id": "hr-tracing-search-find-filter-by-service-or-resource",
+   "tab": "Search",
+   "group": "Find",
+   "label": "Filter by service or resource",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The page has fields for a service and a database, but no traces to filter.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "<TextField label=\"Service\" value={serviceName}",
+     "hash": "885e28aa77a170fc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingEngine.spec.js::paginates, filters and exposes the next bounded cursor"
+   ]
+  },
+  {
+   "id": "hr-tracing-search-find-filter-by-status",
+   "tab": "Search",
+   "group": "Find",
+   "label": "Filter by status",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The page has the choice, but no traces to filter.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "<Select label=\"Status\" value={status} onChange={setStatus}",
+     "hash": "4fd800f3e9cc52ca"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-search-trace-open-trace",
+   "tab": "Search",
+   "group": "Trace",
+   "label": "Open trace",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No trace can reach the program, so there is none to open. The button exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "Open trace {row.traceId}",
+     "hash": "61f539c906cf8993"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingWorkspace.spec.jsx::search routes through command authority and opens an exact trace"
+   ]
+  },
+  {
+   "id": "hr-tracing-search-trace-copy-trace-or-span-id",
+   "tab": "Search",
+   "group": "Trace",
+   "label": "Copy trace or span ID",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The button puts nothing on the clipboard, and there is no trace to use it on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "copyId(id, traceId, spanId=null) {",
+     "hash": "e5b3e55420677348"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-search-trace-export-opentelemetry",
+   "tab": "Search",
+   "group": "Trace",
+   "label": "Export OpenTelemetry",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button and no trace to export. The part that writes the file format exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingEngine.js",
+     "text": "export function exportOTLP(",
+     "hash": "300ac53fa9b6e292"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingEngine.spec.js::imports and exports OTLP while preserving identifiers and unknown attributes"
+   ]
+  },
+  {
+   "id": "hr-tracing-trace-waterfall-span-timeline",
+   "tab": "Trace",
+   "group": "Waterfall",
+   "label": "Span timeline",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No trace can reach the program, so the timeline is always empty. The drawing exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "<Box role=\"tree\" aria-label=\"Trace waterfall\">",
+     "hash": "3d7ca3ad9436b734"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingWorkspace.spec.jsx::waterfall provides hierarchical, critical-path and keyboard selection"
+   ]
+  },
+  {
+   "id": "hr-tracing-trace-waterfall-critical-path",
+   "tab": "Trace",
+   "group": "Waterfall",
+   "label": "Critical path",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No trace can reach the program, so there is no path to mark. The calculation exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingEngine.js",
+     "text": "export function criticalPath(traceInput) {",
+     "hash": "6b982c847cf93bfd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingEngine.spec.js::calculates duration and critical path only from declared parent links"
+   ]
+  },
+  {
+   "id": "hr-tracing-trace-span-span-details",
+   "tab": "Trace",
+   "group": "Span",
+   "label": "Span details",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No trace can reach the program, so there is no step to look at. The page exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "gridId=\"tracing/span-attributes\" aria-label=\"Span attributes\"",
+     "hash": "594e05bb2b877e14"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingWorkspace.spec.jsx::span inspector exposes unknown attributes, events, links and correlations"
+   ]
+  },
+  {
+   "id": "hr-tracing-links-map-service-and-resource-map",
+   "tab": "Links",
+   "group": "Map",
+   "label": "Service and resource map",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No trace can reach the program, so the map is always empty. The part that draws it exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingEngine.js",
+     "text": "export function aggregateServiceMap(",
+     "hash": "fc8135ee5db73b0a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingEngine.spec.js::labels service maps as observed time windows"
+   ]
+  },
+  {
+   "id": "hr-tracing-links-related-query-correlation",
+   "tab": "Links",
+   "group": "Related",
+   "label": "Query correlation",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The program does not record its own queries as traces, so nothing links a trace to a query. The page exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "gridId=\"tracing/query-correlation\" aria-label=\"Trace query correlations\"",
+     "hash": "82bdec87b0370d38"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-links-related-open-related-resource",
+   "tab": "Links",
+   "group": "Related",
+   "label": "Open related resource",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button only looks the link up and opens nothing, and there is no trace to use it on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "relatedReference(id, traceId, spanId, kind) {",
+     "hash": "49d2b146b0f62f76"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-links-related-open-related-query",
+   "tab": "Links",
+   "group": "Related",
+   "label": "Open related query",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Choosing a row only looks the link up and opens nothing, and there is no trace to use it on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "relatedReference(id, traceId, spanId, kind) {",
+     "hash": "49d2b146b0f62f76"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-sources-take-in-receive-traces",
+   "tab": "Sources",
+   "group": "Take in",
+   "label": "Receive traces",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Nothing receives a trace: there is no address to send one to, no file import and no database engine that supplies them. The part that would clean and keep one exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "async ingest(id, sourceId, recordInput, context={}) {",
+     "hash": "b14c425cb637e131"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingService.spec.js::supports internal traces without requiring provider instrumentation"
+   ]
+  },
+  {
+   "id": "hr-tracing-sources-take-in-configure-source",
+   "tab": "Sources",
+   "group": "Take in",
+   "label": "Configure source",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A source can be described as keys and values, but nothing ever reads from it. It is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "onClick={() => call('trace.source.configure', sourceText)}>Validate and save source</Button>",
+     "hash": "4f8894740b39044f"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "configureSource(id, sourceInput, context={}) {",
+     "hash": "03816af15bda807c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingService.spec.js::configures sources and policies as deterministic authored changes",
+    "web/regression/javascript/cdeadmin/TracingWorkspace.spec.jsx::ingestion and sampling route through separate permissioned commands"
+   ]
+  },
+  {
+   "id": "hr-tracing-sources-take-in-source-counters",
+   "tab": "Sources",
+   "group": "Take in",
+   "label": "Source counters",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The counters are shown and always stay at zero, because nothing is received.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "counts: `${counter.accepted ?? 0} / ${counter.dropped ?? 0} / ${counter.rejected ?? 0} / ${counter.redacted ?? 0}`};",
+     "hash": "ba6c46958675ee0d"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-sources-policy-sampling-and-sensitivity",
+   "tab": "Sources",
+   "group": "Policy",
+   "label": "Sampling and sensitivity",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A policy can be described as keys and values, but there are no traces for it to act on. It is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingWorkspace.jsx",
+     "text": "onClick={() => call('trace.sampling.update', policyText)}>Validate and save policy</Button>",
+     "hash": "ac94b1d43ae05894"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "updateSampling(id, policyInput, context={}) {",
+     "hash": "bb2c1e017ddd1487"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingService.spec.js::configures sources and policies as deterministic authored changes"
+   ]
+  },
+  {
+   "id": "hr-tracing-project-keep-save-to-project",
+   "tab": "Project",
+   "group": "Keep",
+   "label": "Save to project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no save button, and the code behind it calls a function that does not exist. The host can store such an item.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/TracingService.js",
+     "text": "async save(id, request, context={}) {",
+     "hash": "7f73858ef4b824ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.save_asset(",
+     "hash": "4cf3e5e77bd376e5"
+    }
+   ]
+  },
+  {
+   "id": "hr-tracing-project-keep-open-from-project",
+   "tab": "Project",
+   "group": "Keep",
+   "label": "Open from project",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Saved sources and policies open, but the program has no way to make or save such an item.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/module.js",
+     "text": "service.create({id: sessionId, content: asset.content}); }",
+     "hash": "f84ed62dc77db3ce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.get_asset(",
+     "hash": "5c3974d449e44a32"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TracingModule.spec.jsx::restores the exact authored asset into every detachable surface"
+   ]
+  },
+  {
+   "id": "hr-tracing-project-keep-saved-searches-and-views",
+   "tab": "Project",
+   "group": "Keep",
+   "label": "Saved searches and views",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "They have a place in the stored item, but nothing on the screen makes, lists or runs one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/contracts.js",
+     "text": "export function validateSavedSearch(input) {",
+     "hash": "1d2f52d60f7bb306"
+    }
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

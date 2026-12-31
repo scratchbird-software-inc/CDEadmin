@@ -1,0 +1,200 @@
+{
+ "id": "dashboard",
+ "module": "user_dashboard",
+ "order": 1,
+ "title": "Dashboard",
+ "purpose": "The first page: what needs attention, what is running, my work.",
+ "placement": "The first page has no tabbed icon bar, by design. Its few actions are links in the page itself.",
+ "reached": "BrowserComponent.jsx gives ShellUserDashboard.jsx to the shell as the user dashboard, which shows it as the first page; UserDashboardHost.jsx draws UserDashboard.jsx",
+ "mockup": "docs/en_US/design_assets/user_dashboard/01-open.png",
+ "depends_on": [
+  {
+   "on": "Data Developer",
+   "kind": "module",
+   "why": "Its schedules, capture flows, replication and pipeline runs send items to the page."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "ud-dashboard-dashboard-view-refresh",
+   "tab": "Dashboard",
+   "group": "View",
+   "label": "Refresh",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-dashboard-view-full-screen",
+   "tab": "Dashboard",
+   "group": "View",
+   "label": "Full screen",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-dashboard-view-compact",
+   "tab": "Dashboard",
+   "group": "View",
+   "label": "Compact",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-dashboard-attention-acknowledge",
+   "tab": "Dashboard",
+   "group": "Attention",
+   "label": "Acknowledge",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-dashboard-attention-snooze",
+   "tab": "Dashboard",
+   "group": "Attention",
+   "label": "Snooze",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-dashboard-attention-open",
+   "tab": "Dashboard",
+   "group": "Attention",
+   "label": "Open",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-dashboard-attention-from-data-developer-schedules-capture-flows-replication-pipeline-runs",
+   "tab": "Dashboard",
+   "group": "Attention",
+   "label": "From Data Developer: schedules, capture flows, replication, pipeline runs",
+   "requirement": "DD-D17",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/ShellUserDashboard.jsx",
+     "text": "if (where === 'data_developer') {",
+     "hash": "1b3e19d1ca9e3be0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_schedule(",
+     "hash": "eb5a66aa6b7e466e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_flow(",
+     "hash": "17ce2d26b93e2ca7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_replication(",
+     "hash": "80f4aa8e1f14c220"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_pipeline_run(",
+     "hash": "6217a877d9fe0855"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_a_schedule_paused_for_a_fault_is_raised_with_its_reason_and_cleared_when_it_runs_again",
+    "tools/tests/test_dd_attention.py::test_a_stopped_flow_an_unknown_delivery_and_a_log_falling_behind_are_raised_and_cleared",
+    "tools/tests/test_dd_attention.py::test_replication_lag_above_the_users_limit_a_down_link_and_idle_slots_are_raised_and_cleared",
+    "tools/tests/test_dd_attention.py::test_a_pipeline_run_that_fails_or_has_an_unknown_outcome_is_raised_and_a_good_or_settled_run_clears_it"
+   ]
+  },
+  {
+   "id": "ud-dashboard-dashboard-customise-customise",
+   "tab": "Dashboard",
+   "group": "Customise",
+   "label": "Customise",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "It opens as a view of the page. A designer tab was asked for.",
+   "accepted_from": "docs/USER_DASHBOARD.md, section 10, decision 8 (Customise is a designer tab, 3 December 2026)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboardHost.jsx",
+     "text": "return <CustomiseDashboard catalog=",
+     "hash": "297f8b4908b5f102"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/routes.py",
+     "text": "def get_layout_route():",
+     "hash": "c096917287af85b4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::offers Customise only when open and the host gave a layout to edit",
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::edits the layout through Customise, saves it through the host, and asks again"
+   ]
+  },
+  {
+   "id": "ud-dashboard-filter-show-only-mine",
+   "tab": "Filter",
+   "group": "Show",
+   "label": "Only mine",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-filter-show-by-module",
+   "tab": "Filter",
+   "group": "Show",
+   "label": "By module",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-dashboard-filter-show-by-severity",
+   "tab": "Filter",
+   "group": "Show",
+   "label": "By severity",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "ud-dashboard-snooze-attention-item",
+   "title": "Snooze attention item",
+   "parts": [
+    {
+     "id": "ud-dashboard-snooze-attention-item-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "An item cannot be put off until later. It can only be acknowledged."
+    },
+    {
+     "id": "ud-dashboard-snooze-attention-item-item",
+     "label": "Item",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "An item cannot be put off until later. It can only be acknowledged."
+    },
+    {
+     "id": "ud-dashboard-snooze-attention-item-until",
+     "label": "Until",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "An item cannot be put off until later. It can only be acknowledged."
+    },
+    {
+     "id": "ud-dashboard-snooze-attention-item-button-snooze",
+     "label": "Snooze button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "An item cannot be put off until later. It can only be acknowledged."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,577 @@
+{
+ "id": "import-and-export",
+ "module": "data_engine_manager",
+ "order": 9,
+ "title": "Import and export",
+ "purpose": "Moving data and structure per engine.",
+ "placement": "This area has no bar and no screen of its own. Import, export and transfer of tables are in the Data Developer, under Move data. Test data and each engine's own exports are opened from the menu of a database.",
+ "reached": "Data Developer, status page Move data: DataDeveloperSurface.jsx mounts MoveDataPanel. Database menu: ProviderWorkspaceContent.jsx mounts the test data screens and the catalogue export screens with NativeDataImport, MySQLDataImport or FirebirdDataImport. For PostgreSQL that menu belongs to the provider tree, which is off by default.",
+ "depends_on": [
+  {
+   "on": "Data Developer",
+   "kind": "module",
+   "why": "Importing files, exporting tables and copying between databases are built there."
+  },
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "The generated test data script is run there."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-import-and-export-transfer-import-import-wizard",
+   "tab": "Transfer",
+   "group": "Import",
+   "label": "Import wizard",
+   "requirement": "DM-OPS-02",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Done in the Data Developer, not here. A CSV, TSV, JSON, Excel or ODS file is matched to a table, previewed and written, up to 16 MB and 100,000 rows. This area itself imports only the program's own data archives.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "label, typed}))))}>{gettext('Write the rows'",
+     "hash": "7a95440567a91600"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "@api.route(base + '/import/run', methods=['POST'])",
+     "hash": "590b9c425cf5d2ce"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read",
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::sends a changed mapping with the next preview and shows an unknown outcome as unknown",
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::will not write while a row is rejected unless skipping is chosen, and needs the name typed",
+    "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed"
+   ]
+  },
+  {
+   "id": "dm-import-and-export-transfer-export-export",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done in the Data Developer, not here. Tables are written as CSV, TSV, JSON, Excel, ODS or SQL, up to 100,000 rows. This area itself has a different export screen for each engine.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const answer = await client.exportTables(",
+     "hash": "53f2b38d3ae814d6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "@api.route(base + '/export', methods=['POST'])",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::lists the tables, refuses several tables for a one-table format, and hands the file over with its note",
+    "tools/tests/test_move_import.py::test_export_route",
+    "tools/tests/test_move_import.py::test_each_format_holds_what_was_read"
+   ]
+  },
+  {
+   "id": "dm-import-and-export-transfer-between-transfer-between-targets",
+   "tab": "Transfer",
+   "group": "Between",
+   "label": "Transfer between targets",
+   "requirement": "DM-OPS-02",
+   "state": "working",
+   "complexity": "major",
+   "note": "Done in the Data Developer, not here. Copies tables and rows, also between different engines. Keys, indexes, defaults, views and routines are not copied, and the screen says so.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "setResult(await client.transferRun(request({label, typed})))",
+     "hash": "206e62988a5e984e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "@api.route(base + '/transfer/run', methods=['POST'])",
+     "hash": "c43f061b54a5dc31"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+    "tools/tests/test_move_transfer.py::test_a_transfer_creates_tables_and_copies_every_row_in_chunks",
+    "tools/tests/test_move_transfer.py::test_where_a_definition_cannot_be_rolled_back_the_tables_made_are_dropped"
+   ]
+  },
+  {
+   "id": "dm-import-and-export-transfer-between-through-ddn",
+   "tab": "Transfer",
+   "group": "Between",
+   "label": "Through DDN",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Data can be saved as a notation file and read into an existing table of the same engine. It is two separate steps by hand, up to 8 MB, and does not cross engines.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/NativeDataImport.jsx",
+     "text": "const result = await post({action: `${engine}_data_${action}`, request});",
+     "hash": "d03c537bb7b275f7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/native_data_import.py",
+     "text": "raise ValueError('Native source and destination column names or exact types differ')",
+     "hash": "d77b7504c7a636bc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/NativeDataImport.spec.jsx::previews the typed import with the destination, the partial-source warning and the host warnings, offering only tables as destinations",
+    "tools/tests/test_native_data_import.py::test_native_capture_import_exact_types_generated_values_and_durable_receipt",
+    "tools/tests/test_mysql_data_import.py::test_data_review_is_owner_bound_hides_values_and_repeated_unknown_never_replays"
+   ]
+  },
+  {
+   "id": "dm-import-and-export-test-data-generate-generate-test-data",
+   "tab": "Test data",
+   "group": "Generate",
+   "label": "Generate test data",
+   "requirement": "DM-OPS-03",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Firebird writes the generated rows. For the other engines the program makes an SQL script, which has to be saved, opened in the SQL editor and run by hand.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+     "text": "action: `${engine}_test_data`,",
+     "hash": "8b94e34414696bcc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'postgresql_test_data':",
+     "hash": "d49388e6a8fbe0ab"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlTestData.spec.jsx::binds generation to the selected database and does not dispatch SQL",
+    "web/regression/javascript/cdeadmin/MySQLTestData.spec.jsx::binds generation to the selected database and does not dispatch SQL",
+    "web/regression/javascript/cdeadmin/FirebirdTestData.spec.jsx::requires preview and confirmation, samples with rollback, then explicitly finalizes staged rows",
+    "tools/tests/test_postgresql_test_data.py::test_exact_literals_seed_and_generated_parent_order"
+   ]
+  },
+  {
+   "id": "dm-import-and-export-test-data-generate-recipe",
+   "tab": "Test data",
+   "group": "Generate",
+   "label": "Recipe",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Saved with revisions for each database.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+     "text": "action: `${engine}_recipe_${write ? 'save' : 'read'}`,",
+     "hash": "b4a58d5d6731f723"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.native_recipe_asset(server, engine, operation, data.get('request'))",
+     "hash": "66817182fb2268db"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdSurfacesAndTools.spec.jsx::FB-UI-14: loads and saves server-stored Firebird test-data recipes via firebird_recipe_read/save"
+   ]
+  },
+  {
+   "id": "dm-import-and-export-test-data-generate-masked-copy",
+   "tab": "Test data",
+   "group": "Generate",
+   "label": "Masked copy",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-import-and-export-import-wizard",
+   "title": "Import wizard",
+   "parts": [
+    {
+     "id": "dm-import-and-export-import-wizard-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A page in the Data Developer, not a dialog."
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-file",
+     "label": "File",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "accept=\".csv,.tsv,.json,.xlsx,.ods\" onChange={pick} />",
+       "hash": "8322f1c15fa07b5c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "@api.route(base + '/import/preview', methods=['POST'])",
+       "hash": "236e02bf4d1ab920"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_move_import.py::test_read_formats_and_refusals",
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-format",
+     "label": "Format",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "{file ? <Select label={gettext('Format')} value={format}",
+       "hash": "6c0078e836905c3d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "@api.route(base + '/import/preview', methods=['POST'])",
+       "hash": "236e02bf4d1ab920"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_move_import.py::test_read_formats_and_refusals"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-mapping",
+     "label": "Mapping",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "<h4 style={{margin: '4px 0'}}>{gettext('Column mapping')}</h4>",
+       "hash": "6a72b8f1de127e74"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "@api.route(base + '/import/preview', methods=['POST'])",
+       "hash": "236e02bf4d1ab920"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::sends a changed mapping with the next preview and shows an unknown outcome as unknown"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-preview",
+     "label": "Preview",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "<table aria-label={gettext('First rows to be written')}>",
+       "hash": "4db4bade11d4f2f1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "@api.route(base + '/import/preview', methods=['POST'])",
+       "hash": "236e02bf4d1ab920"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed",
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-options",
+     "label": "Options",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Empty cells as null, and skipping rejected rows. The separator and text encoding cannot be chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "<Checkbox label={gettext('Skip the rejected rows and write the rest')}",
+       "hash": "803fbc6931d0396f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "@api.route(base + '/import/run', methods=['POST'])",
+       "hash": "590b9c425cf5d2ce"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::will not write while a row is rejected unless skipping is chosen, and needs the name typed"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-button-next",
+     "label": "Next button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Everything is on one page, so there are no steps."
+    },
+    {
+     "id": "dm-import-and-export-import-wizard-button-import-reuses-section-import",
+     "label": "Import button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Labelled Write the rows.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "label, typed}))))}>{gettext('Write the rows'",
+       "hash": "7a95440567a91600"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "@api.route(base + '/import/run', methods=['POST'])",
+       "hash": "590b9c425cf5d2ce"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed",
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::will not write while a row is rejected unless skipping is chosen, and needs the name typed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-import-and-export-generate-test-data",
+   "title": "Generate test data",
+   "parts": [
+    {
+     "id": "dm-import-and-export-generate-test-data-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A page of its own, not a dialog."
+    },
+    {
+     "id": "dm-import-and-export-generate-test-data-tables",
+     "label": "Tables",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+       "text": "label=\"Native table\"",
+       "hash": "b26e48eac5162a01"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+       "text": "elif action == 'postgresql_test_data':",
+       "hash": "d49388e6a8fbe0ab"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PostgresqlTestData.spec.jsx::binds generation to the selected database and does not dispatch SQL"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-generate-test-data-rules",
+     "label": "Rules",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Three simple rules can be set in a table. The others are typed as text in the recipe, and Firebird has only the text.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+       "text": "label: 'Column Generator Rules',",
+       "hash": "fa0a477506994947"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+       "text": "elif action == 'postgresql_test_data':",
+       "hash": "d49388e6a8fbe0ab"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_postgresql_test_data.py::test_exact_literals_seed_and_generated_parent_order"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-generate-test-data-row-counts",
+     "label": "Row counts",
+     "state": "working",
+     "complexity": "simple",
+     "note": "At most 1,000 rows for each table.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+       "text": "label=\"Rows\"",
+       "hash": "0b0abc9f834d6131"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+       "text": "elif action == 'postgresql_test_data':",
+       "hash": "d49388e6a8fbe0ab"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PostgresqlTestData.spec.jsx::binds generation to the selected database and does not dispatch SQL"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-generate-test-data-seed",
+     "label": "Seed",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Changed only by editing the recipe text.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+       "text": "{format: `scratchrobin.${engine}.test-data@1`, scope: null, seed: 1, tables: []},",
+       "hash": "5facd1ed80b4864e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/postgresql_test_data.py",
+       "text": "value = int.from_bytes(hashlib.sha256(f'{recipe[\"seed\"]}:{counter}'.encode()).digest(), 'big')",
+       "hash": "aa6d3420d695cba6"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_postgresql_test_data.py::test_exact_literals_seed_and_generated_parent_order"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-generate-test-data-preview",
+     "label": "Preview",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/NativeTestDataRecipeView.jsx",
+       "text": "action: `${engine}_test_data`,",
+       "hash": "8b94e34414696bcc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+       "text": "elif action == 'postgresql_test_data':",
+       "hash": "d49388e6a8fbe0ab"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PostgresqlTestData.spec.jsx::binds generation to the selected database and does not dispatch SQL",
+      "web/regression/javascript/cdeadmin/FirebirdTestData.spec.jsx::requires preview and confirmation, samples with rollback, then explicitly finalizes staged rows"
+     ]
+    },
+    {
+     "id": "dm-import-and-export-generate-test-data-button-generate",
+     "label": "Generate button",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Writes rows for Firebird only. The other engines get a script to run by hand.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/FirebirdTestData.jsx",
+       "text": "onClick={run}>Stage generated rows</Button>",
+       "hash": "1aefe27da99ff651"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+       "text": "elif action == 'postgresql_test_data':",
+       "hash": "d49388e6a8fbe0ab"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/FirebirdTestData.spec.jsx::requires preview and confirmation, samples with rollback, then explicitly finalizes staged rows"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

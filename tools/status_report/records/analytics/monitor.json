@@ -1,0 +1,307 @@
+{
+ "id": "monitor",
+ "module": "analytics",
+ "order": 8,
+ "title": "Monitor",
+ "purpose": "Usage and health of Analytics itself.",
+ "placement": "A form over the Analytics page, not a page of its own. The Monitor tab of the bar opens it, and its four parts are Refresh state, Queue, Delivery failures and Allowance.",
+ "reached": "Analytics in the application launcher: BrowserComponent.jsx (appId analytics) mounts BIJobsSurface.jsx; the Monitor tab opens MonitorDialog.jsx",
+ "other_buttons": {
+  "Monitor": "Opens the form that holds every part. It is not the button of any one control.",
+  "Allowances": "Opens the same form on the trash and result allowances together.",
+  "Analytics Settings": "Shows the settings the administrator has made. Not in the specification."
+ },
+ "depends_on": [
+  {
+   "on": "Job workspace",
+   "kind": "area",
+   "why": "The refreshes and deliveries it watches are set up there, and Notifications is opened there."
+  }
+ ],
+ "bars": [
+  "analytics:monitor"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-monitor-monitor-refresh-refresh-state",
+   "tab": "Monitor",
+   "group": "Refresh",
+   "label": "Refresh state",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the last refresh, state and error of each cached datasource. One that waits for a server event is wrongly shown as refreshed by hand.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "client.monitor(span)",
+     "hash": "378be6a056147e31"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/monitor.py",
+     "text": "def overview(",
+     "hash": "e740a4bd8a06a5e8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::shows the summary and the refresh state with the worst first and a Retry only where it helps",
+    "tools/tests/test_bi_job_monitor.py::test_the_overview_counts_the_window_lists_refresh_state_and_says_what_is_stale"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-refresh-retry",
+   "tab": "Monitor",
+   "group": "Refresh",
+   "label": "Retry",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Offered inside the Monitor form for a refresh that failed, is stale or never ran.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "client.refresh(row.job_id, row.datasource)",
+     "hash": "e0b2f6c333eaab1c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def cache_refresh(job_id, name):",
+     "hash": "4636bf9ffcf4ed2b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::retries a refresh through the existing route and reloads, and shows the host's refusal"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-schedules-queue",
+   "tab": "Monitor",
+   "group": "Schedules",
+   "label": "Queue",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown inside the Monitor form.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "label={gettext('Queue')}",
+     "hash": "f966463ae99843c7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/monitor.py",
+     "text": "queue.append({'kind': 'refresh'",
+     "hash": "c4703b44963ea671"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::lists the queue and pauses or resumes a delivery, never a refresh",
+    "tools/tests/test_bi_job_monitor.py::test_the_queue_lists_what_runs_next_in_order_and_a_paused_delivery_says_why"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-schedules-pause",
+   "tab": "Monitor",
+   "group": "Schedules",
+   "label": "Pause",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A delivery can be paused. A scheduled refresh in the same list cannot.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "client.deliveryAction(row.delivery_id, paused ? 'resume' : 'pause')",
+     "hash": "bb0fe9a8663068dc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def delivery_pause(",
+     "hash": "e0da3385404ade84"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::lists the queue and pauses or resumes a delivery, never a refresh"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-schedules-resume",
+   "tab": "Monitor",
+   "group": "Schedules",
+   "label": "Resume",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A paused delivery can be resumed. A scheduled refresh cannot be paused or resumed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "client.deliveryAction(row.delivery_id, paused ? 'resume' : 'pause')",
+     "hash": "bb0fe9a8663068dc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def delivery_resume(",
+     "hash": "a4fb1da0dadff585"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::lists the queue and pauses or resumes a delivery, never a refresh"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-delivery-failures",
+   "tab": "Monitor",
+   "group": "Delivery",
+   "label": "Failures",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown inside the Monitor form.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "data.failures.map(",
+     "hash": "f84ed37cd7e0779e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/monitor.py",
+     "text": "failures.append({",
+     "hash": "19d8c1e4c2eab432"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::lists delivery failures with the channel and the reason, and the allowances with a percentage and an honest note",
+    "tools/tests/test_bi_job_monitor.py::test_delivery_failures_say_when_what_channel_and_why_and_only_within_the_window"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-delivery-notifications",
+   "tab": "Monitor",
+   "group": "Delivery",
+   "label": "Notifications",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The button is on the Job tab, not here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+     "text": "client.notifications().then(setData)",
+     "hash": "b1b2eef7c8f3fc30"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def delivery_notifications():",
+     "hash": "289116c8f3ff6f96"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::lists unread notifications and marks them read",
+    "tools/tests/test_bi_job_delivery.py::test_notifications_are_the_users_own_and_reading_clears_the_badge"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-allowance-trash",
+   "tab": "Monitor",
+   "group": "Allowance",
+   "label": "Trash",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Shown inside the Monitor form.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "<Meter label={gettext('Trash')}",
+     "hash": "90b30af15fe59440"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/monitor.py",
+     "text": "'allowance': {'trash':",
+     "hash": "62e36a412d90ba90"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsMonitor.spec.jsx::opens on the allowance when asked to",
+    "tools/tests/test_bi_job_monitor.py::test_the_allowance_is_the_users_own_trash_and_the_bytes_of_the_caches_they_own"
+   ]
+  },
+  {
+   "id": "an-monitor-monitor-allowance-results",
+   "tab": "Monitor",
+   "group": "Allowance",
+   "label": "Results",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The space used and the allowance are shown, but nothing is refused when the allowance is used up.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/MonitorDialog.jsx",
+     "text": "<Meter label={gettext('Result sets')}",
+     "hash": "46ef6f58558de33e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/monitor.py",
+     "text": "'allowance': {'trash':",
+     "hash": "62e36a412d90ba90"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_monitor.py::test_the_allowance_is_the_users_own_trash_and_the_bytes_of_the_caches_they_own"
+   ]
+  },
+  {
+   "id": "an-monitor-usage-use-popular-content",
+   "tab": "Usage",
+   "group": "Use",
+   "label": "Popular content",
+   "state": "proposed"
+  },
+  {
+   "id": "an-monitor-usage-use-unused-content",
+   "tab": "Usage",
+   "group": "Use",
+   "label": "Unused content",
+   "state": "proposed"
+  },
+  {
+   "id": "an-monitor-usage-use-slow-displays",
+   "tab": "Usage",
+   "group": "Use",
+   "label": "Slow displays",
+   "state": "proposed"
+  },
+  {
+   "id": "an-monitor-usage-cost-query-cost",
+   "tab": "Usage",
+   "group": "Cost",
+   "label": "Query cost",
+   "state": "proposed"
+  },
+  {
+   "id": "an-monitor-usage-cost-cache-hit-rate",
+   "tab": "Usage",
+   "group": "Cost",
+   "label": "Cache hit rate",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

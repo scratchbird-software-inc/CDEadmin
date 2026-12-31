@@ -1,0 +1,466 @@
+{
+ "id": "yugabytedb",
+ "order": 7,
+ "title": "YugabyteDB",
+ "purpose": "YugabyteDB is an SQL database spread over many machines. This page covers its SQL interface, which the program reaches through the PostgreSQL protocol.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run against YugabyteDB 2025.2.2.2 on 10 September 2026 is on record as passed.",
+ "not_applicable": {},
+ "parts": [
+  {
+   "id": "oe-yugabytedb-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "urlFor(mode === 'create')",
+     "hash": "b474c24bd7dbc76b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "db.session.add(server)",
+     "hash": "71581ccc88ec2298"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_parity_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The program accepts only server version 2025.2.2.2, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/server_groups/servers/static/js/server.js",
+     "text": "obj.generate_url(item, 'connect', data, true)",
+     "hash": "c7f68f03047f37bf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "def verify_endpoint(self, gid, sid):",
+     "hash": "5c3d0510ebb618f2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_endpoint_registration.py::test_provider_tree_connect_uses_endpoint_verification_path",
+    "tools/tests/test_ui_descriptor_server_forms.py::test_parity_server_form_opens_a_live_session"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/yugabytedb/forms/server.form.json",
+     "text": "\"field_id\": \"sslmode\",",
+     "hash": "6a3aa9bb2988075a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/distributed_sql.py",
+     "text": "def postgresql_route(route):",
+     "hash": "4b65e667456ad34a"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "def accepts_runtime_version",
+     "hash": "46ddcaa3206d7b86"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The client library is part of the installation. The person has nothing to choose on a screen.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "psycopg[c]==3.3.4",
+     "hash": "94205de35ff091fa"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/distributed_sql.py",
+     "text": "def postgresql_catalog(",
+     "hash": "70c903cace6a7a6d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_wire_catalog.py::test_constraints_are_tied_to_their_table_with_ordered_columns"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A query that takes more than a minute is reported as failed and its result is lost. When the server refuses a statement, the program shows only the kind of error, not the server's message. Values asked for as parameters do not reach the server correctly.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "() => handlersRef.current.runSql('statement'),",
+     "hash": "97c44fb304e7a3cd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "occurrence = workspace_service.execute(server, **exec_payload)",
+     "hash": "7de45892522c8100"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Rows are shown, but every column is labelled as text whatever its real type is.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "() => handlersRef.current.runSql('statement'),",
+     "hash": "97c44fb304e7a3cd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/execution.py",
+     "text": "def result_pages(connection, source, bound):",
+     "hash": "854b2c8ee6aefa1a"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the facts and columns read from the catalogue. The statement that created the object, and what depends on it, are not shown on this page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "<ObjectPropertiesInspector",
+     "hash": "baa7f06f95b0b8c7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "def collect_rich_properties(self, params: Mapping[str, Any]) -> dict[str, Any]:",
+     "hash": "bbe77836cc42389f"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Filters and sorting work on the rows already fetched, 1,000 unless the limit is raised.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "<DataEditSurface",
+     "hash": "50896c78422d351f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "def _fetch_into_host_buffer(",
+     "hash": "38836f783771a07a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_browse_data_builders.py::test_yugabytedb_foreign_table"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The table needs a primary key. Without one the rows can only be read.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "callHost('commit_batch'",
+     "hash": "12fdf9dd015e9f1a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'commit_batch':",
+     "hash": "4346e318c8ae0117"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Commit and roll back work. When automatic commit is on, a commit that fails is not reported. The isolation level cannot be chosen on a screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "await callHost('commit_batch');",
+     "hash": "80aa2edda3d82150"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/pgwire_driver.py",
+     "text": "def control_transaction(self, handle, action):",
+     "hash": "53c2cf1c1e3c91f1"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Works while the program is still waiting for the query, one minute at most.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const response = await callHost('cancel', {execution_id: executionId});",
+     "hash": "69697fcaff5c705d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/pgwire_driver.py",
+     "text": "self.connection.cancel_safe(timeout=5)",
+     "hash": "54beaaab011ba123"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Colours and completion of the language's own words work. Names of tables and columns are not completed, and statements are not checked for errors before they run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/sqlLanguageProfiles.js",
+     "text": "export function sqlLanguageConfig(profile, editor = {}, dialect, resources = []) {",
+     "hash": "e35e70c37df7f9c3"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The program refuses to show a plan for this engine. A person can type an EXPLAIN statement and read its rows.",
+   "evidence": []
+  },
+  {
+   "id": "oe-yugabytedb-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows already fetched can be saved to a file, and rows can be pasted into a table. The screens that import a file, export a whole table or copy between databases do not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "const [importDialogOpen, setImportDialogOpen] = useState(false);",
+     "hash": "61ce893a0e73956c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'export_formatted':",
+     "hash": "493bcd4e81d6a73d"
+    }
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "working",
+   "complexity": "major",
+   "note": "Covers databases, schemas, tables, indexes, views, sequences, types, routines, triggers, extensions and row policies. A few storage tasks need a separate YugabyteDB program that the person installs.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+     "text": "onClick={doApply}",
+     "hash": "232e0f8d79f4f19a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_yugabytedb.py::test_table_create_reopen_alter_drop",
+    "tools/tests/test_ui_descriptor_roundtrip_yugabytedb.py::test_index_create_reopen_alter_drop"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+     "text": "onClick={doApply}",
+     "hash": "232e0f8d79f4f19a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_yugabytedb.py::test_users_and_roles"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A dashboard shows live figures while it is open, and no history is kept. It asks for figures the way PostgreSQL reports them, so parts can stay empty here. Sessions are listed in the tree and can be ended there.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "<ObjectDashboardSurface",
+     "hash": "0fbeb6d9f1102f0d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "def _probe_postgres_tier1(",
+     "hash": "047a2d674eab6c5d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_yugabytedb.py::test_native_session_cancel_and_terminate"
+   ]
+  },
+  {
+   "id": "oe-yugabytedb-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Snapshots can be taken, scheduled and restored only with the separate YugabyteDB administration program, which the person has to install and point to.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "const result = await apply({plan: activePlan, draft});",
+     "hash": "c046491ed6ab2372"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_yugabytedb_control_values_fail_closed_and_restore_is_parsed",
+    "tools/tests/test_ui_descriptor_roundtrip_yugabytedb.py::test_control_plane_operations"
+   ]
+  }
+ ]
+}

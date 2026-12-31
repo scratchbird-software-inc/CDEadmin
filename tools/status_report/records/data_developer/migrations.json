@@ -1,0 +1,352 @@
+{
+ "id": "migrations",
+ "module": "data_developer",
+ "order": 4,
+ "title": "Migrations",
+ "purpose": "Ordered numbered scripts and the record of what ran.",
+ "placement": "This work area has no page of its own yet, only a page that says what exists. The working buttons are under Source control.",
+ "bars": [
+  "migrations"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/14-migrations.png",
+ "depends_on": [
+  {
+   "on": "Source control",
+   "kind": "area",
+   "why": "Scripts are kept in the repository."
+  },
+  {
+   "on": "Compare",
+   "kind": "area",
+   "why": "A script is generated from a difference."
+  }
+ ],
+ "controls": [
+  {
+   "id": "migration-migration-new",
+   "tab": "Migration",
+   "group": "Migration",
+   "label": "New",
+   "requirement": "DD-GIT-04",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Scripts are generated from a difference. An empty script cannot be started from the screen."
+  },
+  {
+   "id": "migration-migration-generate",
+   "tab": "Migration",
+   "group": "Migration",
+   "label": "Generate",
+   "requirement": "DD-GIT-03",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The working button is under Source control. A changed definition is written as a comment for a person to complete.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.migration(repo, sideOf(chosen), migName.trim(), true, true",
+     "hash": "20033db25112ec69"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migration'",
+     "hash": "471734cc02e97cac"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::previews the script, then writes and commits it under a name",
+    "tools/tests/test_source_control.py::test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "migration-migration-run-pending",
+   "tab": "Migration",
+   "group": "Migration",
+   "label": "Run pending",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The working button is under Source control. One script and one target at a time. The result lists each step as \"undefined\" where its name should be.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.migrationApply(repo",
+     "hash": "585e7c58eba03e77"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migrations/apply'",
+     "hash": "15e224a35fa3be80"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows each script's state and drift, sends the ticked destructive steps and shows the run",
+    "tools/tests/test_migration_record.py::test_run_record_refuse_and_drift_against_a_real_database"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "migration-record-applied-record",
+   "tab": "Migration",
+   "group": "Record",
+   "label": "Applied record",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The working button is under Source control.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "setRecord(await client.migrationStatus(repo, sideOf(chosen))))}",
+     "hash": "6852d8c59de62c01"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migrations/status'",
+     "hash": "7d211d861659e443"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows each script's state and drift, sends the ticked destructive steps and shows the run",
+    "tools/tests/test_migration_record.py::test_status_names_every_difference",
+    "tools/tests/test_migration_record.py::test_run_record_refuse_and_drift_against_a_real_database"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "migration-record-mirror-check",
+   "tab": "Migration",
+   "group": "Record",
+   "label": "Mirror check",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The working button is under Source control.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.migrationStatus(repo, sideOf(chosen), true)",
+     "hash": "6127e7ec070ba554"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migrations/status'",
+     "hash": "7d211d861659e443"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows each script's state and drift, sends the ticked destructive steps and shows the run",
+    "tools/tests/test_migration_record.py::test_run_record_refuse_and_drift_against_a_real_database"
+   ]
+  },
+  {
+   "id": "migration-record-baseline",
+   "tab": "Migration",
+   "group": "Record",
+   "label": "Baseline",
+   "state": "proposed"
+  },
+  {
+   "id": "migration-remote-push",
+   "tab": "Migration",
+   "group": "Remote",
+   "label": "Push",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Tested with a folder as the remote. A remote over https has not been tried.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.push(repo)",
+     "hash": "055232f35af370e7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/push'",
+     "hash": "b45713f7197b6094"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::pushes and pulls only with the remote permission, and shows the result",
+    "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+   ]
+  },
+  {
+   "id": "migration-remote-pull",
+   "tab": "Migration",
+   "group": "Remote",
+   "label": "Pull",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Tested with a folder as the remote. A remote over https has not been tried.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.pull(repo)",
+     "hash": "4655dbef655d64d1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/pull'",
+     "hash": "0135c0e515685024"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::pushes and pulls only with the remote permission, and shows the result",
+    "tools/tests/test_source_control.py::test_push_pull_and_a_conflict_settled_by_a_person"
+   ]
+  },
+  {
+   "id": "edit-script-edit-script",
+   "tab": "Edit",
+   "group": "Script",
+   "label": "Edit script",
+   "state": "proposed"
+  },
+  {
+   "id": "edit-script-add-rollback",
+   "tab": "Edit",
+   "group": "Script",
+   "label": "Add rollback",
+   "state": "proposed"
+  },
+  {
+   "id": "edit-script-reorder",
+   "tab": "Edit",
+   "group": "Script",
+   "label": "Reorder",
+   "state": "proposed"
+  },
+  {
+   "id": "edit-check-validate",
+   "tab": "Edit",
+   "group": "Check",
+   "label": "Validate",
+   "state": "proposed"
+  },
+  {
+   "id": "edit-check-dry-run",
+   "tab": "Edit",
+   "group": "Check",
+   "label": "Dry run",
+   "state": "proposed"
+  },
+  {
+   "id": "edit-check-lock-check",
+   "tab": "Edit",
+   "group": "Check",
+   "label": "Lock check",
+   "state": "proposed"
+  },
+  {
+   "id": "drift-drift-drift-check",
+   "tab": "Drift",
+   "group": "Drift",
+   "label": "Drift check",
+   "requirement": "DD-GIT-05",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The working button is under Source control. On a database where no script has been run yet, it reports that the database cannot be read, which is not the reason.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.migrationDrift(repo",
+     "hash": "25a6228f80a4dc99"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migrations/drift'",
+     "hash": "3d2d938a226741cc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows structure drift against the recorded migrations and what the files have moved on to",
+    "tools/tests/test_structure_drift.py::test_a_database_is_compared_with_the_structure_its_latest_script_was_written_for"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "drift-drift-show-drift",
+   "tab": "Drift",
+   "group": "Drift",
+   "label": "Show drift",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The working button is under Source control.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "gettext('Not from any migration')",
+     "hash": "6949877a544b8642"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migrations/drift'",
+     "hash": "3d2d938a226741cc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::shows structure drift against the recorded migrations and what the files have moved on to",
+    "tools/tests/test_structure_drift.py::test_a_database_is_compared_with_the_structure_its_latest_script_was_written_for"
+   ]
+  },
+  {
+   "id": "drift-drift-accept-drift",
+   "tab": "Drift",
+   "group": "Drift",
+   "label": "Accept drift",
+   "state": "proposed"
+  },
+  {
+   "id": "drift-drift-repair",
+   "tab": "Drift",
+   "group": "Drift",
+   "label": "Repair",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-migrations.png",
+   "date": "2026-12-31",
+   "caption": "A numbered script after it ran, and the structure check after it."
+  }
+ ]
+}

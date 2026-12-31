@@ -1,0 +1,688 @@
+{
+ "id": "command-line",
+ "module": "data_engine_manager",
+ "order": 15,
+ "title": "Command line",
+ "purpose": "Typing statements at a prompt, and the shells that belong to one engine.",
+ "placement": "The tab has a bar of its own with Execute, Clear, the console, Firebird ISQL and the PostgreSQL terminal. The approved list of this bar also has script, transaction, file and editing buttons, which are not there. The whole screen is hidden on a shared server until an administrator switches the PostgreSQL terminal on.",
+ "reached": "Applications menu, Data & Engine Manager, Command Line: BrowserComponent.jsx mounts CommandLineWorkArea. The shells of PostgreSQL, Firebird, SQLite and DuckDB also open from the menu of a database.",
+ "other_buttons": {
+  "Interactive CLI Console": "Goes back to the console."
+ },
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "Statements run on a connection that is already open."
+  }
+ ],
+ "list_from": "the accepted bar for this screen (Command Line / Native Shells), the program's own commands and the written description of the psql terminal (docs/en_US/psql_tool.rst).",
+ "bars": [
+  "data_engine_manager:command-line"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-command-line-terminal-connection-choose-the-connection",
+   "tab": "Terminal",
+   "group": "Connection",
+   "label": "Choose the connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "PostgreSQL is offered only when the new tree is switched on for its server, which is off by default.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "renderToolbarExtras: () => <SQLConnectionSelect />,",
+     "hash": "b799744ad1b59bfc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'open_session':",
+     "hash": "b1abe9b271681fa0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/Phase4WorkspacesAndModules.spec.jsx::renders Command Line workspace (SR-F-030089) and executes interactive statements against active connection"
+   ]
+  },
+  {
+   "id": "dm-command-line-terminal-run-execute-a-statement",
+   "tab": "Terminal",
+   "group": "Run",
+   "label": "Execute a statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Firebird only. Every other engine refuses the row limit the console sends. A statement slower than about three seconds is shown as finished with no rows, and only 50 rows are shown.",
+   "button": [
+    "data_engine_manager:command-line",
+    "Query Execution",
+    "Execute Statement"
+   ],
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "action: 'execute',",
+     "hash": "15ef37b7518b6c10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'execute':",
+     "hash": "49784fa59277055d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/Phase4WorkspacesAndModules.spec.jsx::renders Command Line workspace (SR-F-030089) and executes interactive statements against active connection"
+   ]
+  },
+  {
+   "id": "dm-command-line-terminal-run-execute-a-script",
+   "tab": "Terminal",
+   "group": "Run",
+   "label": "Execute a script",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The console sends what is typed as one statement.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-run-cancel",
+   "tab": "Terminal",
+   "group": "Run",
+   "label": "Cancel",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A running statement cannot be stopped from here.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-run-explain-plan",
+   "tab": "Terminal",
+   "group": "Run",
+   "label": "Explain plan",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button, and typing EXPLAIN does not work either.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-run-clear-the-console",
+   "tab": "Terminal",
+   "group": "Run",
+   "label": "Clear the console",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The text on the page is cleared.",
+   "button": [
+    "data_engine_manager:command-line",
+    "Query Execution",
+    "Clear Console"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "else if (action === 'clear') setTranscript([]);",
+     "hash": "f1ccf33407bfd58c"
+    }
+   ]
+  },
+  {
+   "id": "dm-command-line-terminal-transaction-commit",
+   "tab": "Terminal",
+   "group": "Transaction",
+   "label": "Commit",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "There is no button. In Firebird COMMIT can be typed. Changes are not saved until then, and the console does not say so.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "action: 'execute',",
+     "hash": "15ef37b7518b6c10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'execute':",
+     "hash": "49784fa59277055d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/query_client.py",
+     "text": "command = transaction_command(request.get('source'))",
+     "hash": "460c98156636ccd9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_firebird_transaction_sql.py::test_async_command_reports_receipt_without_replaying_sql"
+   ]
+  },
+  {
+   "id": "dm-command-line-terminal-transaction-rollback",
+   "tab": "Terminal",
+   "group": "Transaction",
+   "label": "Rollback",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "There is no button. In Firebird ROLLBACK can be typed.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "action: 'execute',",
+     "hash": "15ef37b7518b6c10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'execute':",
+     "hash": "49784fa59277055d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/query_client.py",
+     "text": "command = transaction_command(request.get('source'))",
+     "hash": "460c98156636ccd9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_firebird_transaction_sql.py::test_async_command_reports_receipt_without_replaying_sql"
+   ]
+  },
+  {
+   "id": "dm-command-line-terminal-transaction-commit-automatically",
+   "tab": "Terminal",
+   "group": "Transaction",
+   "label": "Commit automatically",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The console has no such choice.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-file-open-a-script",
+   "tab": "Terminal",
+   "group": "File",
+   "label": "Open a script",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A file cannot be opened here.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-file-save-the-output",
+   "tab": "Terminal",
+   "group": "File",
+   "label": "Save the output",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The text is lost when the tab is closed.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-file-earlier-statements",
+   "tab": "Terminal",
+   "group": "File",
+   "label": "Earlier statements",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Earlier statements stay in view until the tab is closed. They cannot be called back into the box.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-command-line-terminal-edit-copy-the-output",
+   "tab": "Terminal",
+   "group": "Edit",
+   "label": "Copy the output",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The text can be selected and copied by hand. There is no copy button.",
+   "client_only": "The browser copies the selected text.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "aria-label={gettext('CLI Transcript')}",
+     "hash": "0119413d1200fe70"
+    }
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-open-postgresql-terminal-from-the-database-menu",
+   "tab": "Native shells",
+   "group": "Open",
+   "label": "PostgreSQL terminal from the database menu",
+   "state": "working",
+   "complexity": "complex",
+   "note": "On a shared server an administrator has to switch it on.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "return pgAdmin.Tools.Psql.openPsqlTool({}, item);",
+     "hash": "2e7663d844bfebbc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/psql/__init__.py",
+     "text": "@sio.on('start_process', namespace='/pty')",
+     "hash": "69b3078b248a99d6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProviderContextMenu.spec.js::admits and dispatches the inherited PostgreSQL utilities declared for provider nodes",
+    "tools/tests/test_postgresql_native_psql.py::test_the_launcher_runs_a_real_terminal_session"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-open-postgresql-terminal-from-the-command-line",
+   "tab": "Native shells",
+   "group": "Open",
+   "label": "PostgreSQL terminal from the Command Line",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button is there and always answers that no object is selected.",
+   "button": [
+    "data_engine_manager:command-line",
+    "Connection & Session",
+    "PostgreSQL PSQL Tool"
+   ],
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-command-line-native-shells-open-postgresql-terminal-for-a-server-that-is-not-saved",
+   "tab": "Native shells",
+   "group": "Open",
+   "label": "PostgreSQL terminal for a server that is not saved",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page that asked for the server details is no longer shown anywhere.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-command-line-native-shells-open-firebird-isql",
+   "tab": "Native shells",
+   "group": "Open",
+   "label": "Firebird ISQL",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Only in the Linux desktop program, and it starts the ISQL program of Firebird, which must be installed. It cannot be started for an embedded database.",
+   "button": [
+    "data_engine_manager:command-line",
+    "Connection & Session",
+    "External Firebird ISQL"
+   ],
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdIsql.jsx",
+     "text": "const value = await bridge.launch({connection, password: credential});",
+     "hash": "41444e5e139f0512"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def firebird_isql_context(self, server, request):",
+     "hash": "a92d1df86ba4b912"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdIsql.spec.jsx::sends the independent credential only to the desktop bridge and clears the field",
+    "tools/tests/test_firebird_isql.py::test_exact_owner_scoped_connection_description_has_no_secrets"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-open-sqlite-shell-commands",
+   "tab": "Native shells",
+   "group": "Open",
+   "label": "SQLite shell commands",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Six commands that only read. Needs administrator rights and an installed SQLite program of exactly the same build.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "partly",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteShellWorkspace.jsx",
+     "text": "const res = await callSqlite({action: 'sqlite_ops_shell_inspect', request: req});",
+     "hash": "09ece47d4d28618c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/sqlite/shell_tool.py",
+     "text": "def run_dot_command(route: dict, request: dict",
+     "hash": "2dd7a6b209745281"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sqlite_batch2_native_operations.py::test_sq_aud_13_and_15_external_shell_dot_commands_and_sql_script_exchange"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-open-duckdb-commands-and-scripts",
+   "tab": "Native shells",
+   "group": "Open",
+   "label": "DuckDB commands and scripts",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The screen and the part behind it exist, but every run is refused because they do not agree on what is sent.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-command-line-native-shells-postgresql-terminal-run-statements-and-transactions",
+   "tab": "Native shells",
+   "group": "PostgreSQL terminal",
+   "label": "Run statements and transactions",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/psql/static/js/components/PsqlComponent.jsx",
+     "text": "socket.emit('socket_input', {'input': key, 'key_name': ev.domEvent.code});",
+     "hash": "034aa308857fae98"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/pg_native_psql.py",
+     "text": "def execute(self, statement, expanded=None):",
+     "hash": "4b450c9cd1924255"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_native_psql.py::test_queries_tags_variables_and_errors"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-postgresql-terminal-describe-tables-and-other-objects",
+   "tab": "Native shells",
+   "group": "PostgreSQL terminal",
+   "label": "Describe tables and other objects",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/psql/static/js/components/PsqlComponent.jsx",
+     "text": "socket.emit('socket_input', {'input': key, 'key_name': ev.domEvent.code});",
+     "hash": "034aa308857fae98"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/pg_native_psql.py",
+     "text": "def describe(self, oid, detail):",
+     "hash": "db142b877031c3dc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_native_psql.py::test_describe_and_catalog_commands"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-postgresql-terminal-choose-the-layout-of-results",
+   "tab": "Native shells",
+   "group": "PostgreSQL terminal",
+   "label": "Choose the layout of results",
+   "state": "working",
+   "complexity": "simple",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/psql/static/js/components/PsqlComponent.jsx",
+     "text": "socket.emit('socket_input', {'input': key, 'key_name': ev.domEvent.code});",
+     "hash": "034aa308857fae98"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/pg_native_psql.py",
+     "text": "def cmd_pset(self, rest):",
+     "hash": "eb6f32d585c010a7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_native_psql.py::test_expanded_unaligned_and_csv_layouts"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-postgresql-terminal-read-and-write-files",
+   "tab": "Native shells",
+   "group": "PostgreSQL terminal",
+   "label": "Read and write files",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The commands exist and are refused unless a setting outside the program is made. The desktop program does not make it.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/psql/static/js/components/PsqlComponent.jsx",
+     "text": "socket.emit('socket_input', {'input': key, 'key_name': ev.domEvent.code});",
+     "hash": "034aa308857fae98"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/pg_native_psql.py",
+     "text": "def _files_allowed(self, name):",
+     "hash": "a3ee3d07704f1116"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_native_psql.py::test_transactions_copy_and_files_are_gated"
+   ]
+  },
+  {
+   "id": "dm-command-line-native-shells-postgresql-terminal-copy-and-paste",
+   "tab": "Native shells",
+   "group": "PostgreSQL terminal",
+   "label": "Copy and paste",
+   "state": "working",
+   "complexity": "simple",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/psql/static/js/components/PsqlComponent.jsx",
+     "text": "copyToClipboard(selected_text);",
+     "hash": "e0e0f9eed3b5f640"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/psql/__init__.py",
+     "text": "@sio.on('socket_input', namespace='/pty')",
+     "hash": "b73ad1975b945905"
+    }
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

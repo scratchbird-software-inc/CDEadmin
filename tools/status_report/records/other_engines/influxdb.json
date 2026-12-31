@@ -1,0 +1,349 @@
+{
+ "id": "influxdb",
+ "order": 20,
+ "title": "InfluxDB",
+ "purpose": "A database for measurements over time; the program talks to it with SQL or InfluxQL over HTTP.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run against version 3.9.0 is on record, dated 9 September 2026, on a single server without encryption. It tested the engine code, not the screens.",
+ "not_applicable": {
+  "transactions": "InfluxDB has no transactions. Written points are kept at once."
+ },
+ "parts": [
+  {
+   "id": "oe-influxdb-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Registered with a form made for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def registration_profiles():",
+     "hash": "78459280cfab55f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-influxdb-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The program accepts only server version 3.9.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function providerEndpointSessionReady(serverData) {",
+     "hash": "bfc2f2ccea57155f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def discover_endpoint(self, request):",
+     "hash": "342a780dc6e43089"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_influxdb_identity_queries_resources_and_native_admin",
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_influxdb_wrong_version_and_inline_secret_fail_closed"
+   ]
+  },
+  {
+   "id": "oe-influxdb-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Encryption, certificate checks and client certificates can be set. The recorded run against a real server did not use encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "    def _ssl_context(route, secrets=None):",
+     "hash": "0f907d88a02d3381"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version is read when connecting and compared. Only version 3.9.0 is accepted; any other version is refused.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def accepts_runtime_version(self, observed):",
+     "hash": "46ddcaa3206d7b86"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The program talks to the server over HTTP with a library that is installed with it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "influxdb3-python==0.21.0",
+     "hash": "3d82259721fb93c4"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/influxdb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "7c19a292cc7b768e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_influxdb_identity_queries_resources_and_native_admin"
+   ]
+  },
+  {
+   "id": "oe-influxdb-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor opens and connects, but refuses every statement before it is sent.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No result can be reached from the editor. Results of this engine would also not be shown, because the editor does not read their form.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "export default function ObjectPropertiesInspector({",
+     "hash": "73ecd08f656a901d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/influxdb/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "55de4b717e74cdf6"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A table's points are shown newest first, a page at a time. They cannot be filtered or sorted, and closing a partly read table gives an error.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function AnalyticDataBrowser({modelFamily, resources, post, setError,",
+     "hash": "b24c0bb1d6d14562"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/influxdb/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "c0ee6d5781fd7986"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The grid is read only. New points can be written through a separate form from the tree menu.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor cannot start a statement that would need stopping. The code for it waits for the request to end and does not stop the server's work.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Colours and word completion follow general SQL. There are no InfluxDB words and no error checks.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Explain button is there, but the host refuses it for this engine.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Points shown in the grid cannot be saved to a file, and no command opens the import screen for this engine.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms open from the tree menu for databases, tables, retention, and the last value and distinct value caches. Triggers and plugins can be run but not created.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/influxdb/client.py",
+     "text": "    def _apply_admin(self, route, payload):",
+     "hash": "03455d6aa3208482"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_influxdb_time_series_forms_and_native_operations_are_typed"
+   ]
+  },
+  {
+   "id": "oe-influxdb-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Access tokens are listed and can be deleted. They cannot be created or given permissions.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/influxdb/client.py",
+     "text": "    def visual_admin_catalog(self, catalog):",
+     "hash": "c36a1bb7b2932fbb"
+    }
+   ]
+  },
+  {
+   "id": "oe-influxdb-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no screen that shows what the server is doing.",
+   "evidence": []
+  },
+  {
+   "id": "oe-influxdb-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "There is no screen to back up or restore this server.",
+   "evidence": []
+  }
+ ]
+}

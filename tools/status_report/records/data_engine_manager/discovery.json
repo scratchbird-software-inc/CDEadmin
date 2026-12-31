@@ -1,0 +1,1138 @@
+{
+ "id": "discovery",
+ "module": "data_engine_manager",
+ "order": 15,
+ "title": "Discovery",
+ "purpose": "Finding data by name or meaning, and keeping the business terms, products and trust marks that describe it.",
+ "placement": "The bar shows only buttons that switch between the views and open Project Explorer; the jobs are buttons inside the page. That this area belongs to the Data & Engine Manager is an assumption, because no module specification names it.",
+ "reached": "Project Explorer, branch Platform Modules, item for Discovery: BrowserComponent.jsx opens the shared Discovery screens. They open without any data.",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "The index is meant to be filled from connected databases."
+  },
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "Results are meant to open there."
+  },
+  {
+   "on": "Analytics",
+   "kind": "module",
+   "why": "Results are meant to open there."
+  }
+ ],
+ "list_from": "the written specification of the Discovery module, its screens, forms and command list.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-discovery-discover-search-search-data",
+   "tab": "Discover",
+   "group": "Search",
+   "label": "Search data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but its commands are refused for everyone and the index is empty.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-search-advanced-search",
+   "tab": "Discover",
+   "group": "Search",
+   "label": "Advanced search",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but its commands are refused for everyone and the index is empty.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-search-save-search",
+   "tab": "Discover",
+   "group": "Search",
+   "label": "Save search",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-search-give-search-feedback",
+   "tab": "Discover",
+   "group": "Search",
+   "label": "Give search feedback",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-search-explain-ranking",
+   "tab": "Discover",
+   "group": "Search",
+   "label": "Explain ranking",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No search can be run, so there is no ranking to explain.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-results-related-data",
+   "tab": "Discover",
+   "group": "Results",
+   "label": "Related data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but its commands are refused for everyone and the index is empty.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-results-safe-preview",
+   "tab": "Discover",
+   "group": "Results",
+   "label": "Safe preview",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-results-open-in-sql-editor",
+   "tab": "Discover",
+   "group": "Results",
+   "label": "Open in SQL Editor",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone, and it is not connected to the SQL Editor.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-results-open-in-analytics",
+   "tab": "Discover",
+   "group": "Results",
+   "label": "Open in Analytics",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone, and it is not connected to Analytics.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-discover-results-ask-ai",
+   "tab": "Discover",
+   "group": "Results",
+   "label": "Ask AI",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-detail-data-360-page",
+   "tab": "Knowledge",
+   "group": "Detail",
+   "label": "Data 360 page",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-detail-field-360-page",
+   "tab": "Knowledge",
+   "group": "Detail",
+   "label": "Field 360 page",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-detail-profile-statistics",
+   "tab": "Knowledge",
+   "group": "Detail",
+   "label": "Profile statistics",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-business-terms-create-or-edit-term",
+   "tab": "Knowledge",
+   "group": "Business terms",
+   "label": "Create or edit term",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-business-terms-map-term-to-data",
+   "tab": "Knowledge",
+   "group": "Business terms",
+   "label": "Map term to data",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-business-terms-manage-domains",
+   "tab": "Knowledge",
+   "group": "Business terms",
+   "label": "Manage domains",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but saving is not connected to anything.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-metrics-create-or-edit-metric",
+   "tab": "Knowledge",
+   "group": "Metrics",
+   "label": "Create or edit metric",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-metrics-certify-metric",
+   "tab": "Knowledge",
+   "group": "Metrics",
+   "label": "Certify metric",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-data-products-browse-marketplace",
+   "tab": "Knowledge",
+   "group": "Data products",
+   "label": "Browse marketplace",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-data-products-create-or-edit-product",
+   "tab": "Knowledge",
+   "group": "Data products",
+   "label": "Create or edit product",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-knowledge-data-products-change-product-members",
+   "tab": "Knowledge",
+   "group": "Data products",
+   "label": "Change product members",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-certification-request-certification",
+   "tab": "Trust",
+   "group": "Certification",
+   "label": "Request certification",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-certification-review-certification",
+   "tab": "Trust",
+   "group": "Certification",
+   "label": "Review certification",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-certification-revoke-certification",
+   "tab": "Trust",
+   "group": "Certification",
+   "label": "Revoke certification",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-access-review-access-requests",
+   "tab": "Trust",
+   "group": "Access",
+   "label": "Review access requests",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone. No request can be made either.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-access-provision-or-revoke-access",
+   "tab": "Trust",
+   "group": "Access",
+   "label": "Provision or revoke access",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-curation-curation-queue",
+   "tab": "Trust",
+   "group": "Curation",
+   "label": "Curation queue",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-curation-review-duplicates",
+   "tab": "Trust",
+   "group": "Curation",
+   "label": "Review duplicates",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-curation-review-suggested-metadata",
+   "tab": "Trust",
+   "group": "Curation",
+   "label": "Review suggested metadata",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-trust-curation-test-visibility",
+   "tab": "Trust",
+   "group": "Curation",
+   "label": "Test visibility",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-index-refresh-source",
+   "tab": "Administration",
+   "group": "Index",
+   "label": "Refresh source",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The command is refused for everyone, and no source of names is connected.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-index-reconcile-and-publish-index",
+   "tab": "Administration",
+   "group": "Index",
+   "label": "Reconcile and publish index",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The command is refused for everyone, and no source of names is connected.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-index-index-health",
+   "tab": "Administration",
+   "group": "Index",
+   "label": "Index health",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-ranking-test-ranking-change",
+   "tab": "Administration",
+   "group": "Ranking",
+   "label": "Test ranking change",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-ranking-publish-ranking-profile",
+   "tab": "Administration",
+   "group": "Ranking",
+   "label": "Publish ranking profile",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The form exists, but its command is refused for everyone.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-usage-search-analytics",
+   "tab": "Administration",
+   "group": "Usage",
+   "label": "Search analytics",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-usage-usage-and-popularity",
+   "tab": "Administration",
+   "group": "Usage",
+   "label": "Usage and popularity",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-usage-zero-result-searches",
+   "tab": "Administration",
+   "group": "Usage",
+   "label": "Zero-result searches",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but nothing supplies it with data.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-discovery-administration-usage-export-analytics",
+   "tab": "Administration",
+   "group": "Usage",
+   "label": "Export analytics",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The command is refused for everyone, and there is nothing to export.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-discovery-request-data-access",
+   "title": "Request data access",
+   "parts": [
+    {
+     "id": "dm-discovery-request-data-access-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-request-data-access-target",
+     "label": "Target",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-request-data-access-requested-access",
+     "label": "Requested access",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-request-data-access-business-reason",
+     "label": "Business reason",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-request-data-access-duration",
+     "label": "Duration",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-request-data-access-button-submit-request",
+     "label": "Submit request button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-collection",
+   "title": "Collection",
+   "parts": [
+    {
+     "id": "dm-discovery-collection-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-collection-name-and-scope",
+     "label": "Name and scope",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-collection-items",
+     "label": "Items",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-collection-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-owner-and-steward",
+   "title": "Owner and steward",
+   "parts": [
+    {
+     "id": "dm-discovery-owner-and-steward-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-owner-and-steward-owners",
+     "label": "Owners",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-owner-and-steward-stewards",
+     "label": "Stewards",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-owner-and-steward-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-index-source",
+   "title": "Index source",
+   "parts": [
+    {
+     "id": "dm-discovery-index-source-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-index-source-source-and-scope",
+     "label": "Source and scope",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-index-source-schedule",
+     "label": "Schedule",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-index-source-button-test",
+     "label": "Test button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    },
+    {
+     "id": "dm-discovery-index-source-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-external-catalog-source",
+   "title": "External catalog source",
+   "parts": [
+    {
+     "id": "dm-discovery-external-catalog-source-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-external-catalog-source-connection",
+     "label": "Connection",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-external-catalog-source-what-to-import",
+     "label": "What to import",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-external-catalog-source-mapping",
+     "label": "Mapping",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-external-catalog-source-button-test",
+     "label": "Test button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    },
+    {
+     "id": "dm-discovery-external-catalog-source-button-create-source",
+     "label": "Create source button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-index-backend",
+   "title": "Index backend",
+   "parts": [
+    {
+     "id": "dm-discovery-index-backend-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-index-backend-backend-and-connection",
+     "label": "Backend and connection",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-index-backend-search-features",
+     "label": "Search features",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-index-backend-button-test",
+     "label": "Test button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    },
+    {
+     "id": "dm-discovery-index-backend-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-semantic-index",
+   "title": "Semantic index",
+   "parts": [
+    {
+     "id": "dm-discovery-semantic-index-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-semantic-index-embedding-model",
+     "label": "Embedding model",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-semantic-index-content-to-include",
+     "label": "Content to include",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-semantic-index-maximum-classification",
+     "label": "Maximum classification",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-semantic-index-button-test",
+     "label": "Test button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    },
+    {
+     "id": "dm-discovery-semantic-index-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-ranking-profile",
+   "title": "Ranking profile",
+   "parts": [
+    {
+     "id": "dm-discovery-ranking-profile-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-ranking-profile-weights",
+     "label": "Weights",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-ranking-profile-boosts-and-penalties",
+     "label": "Boosts and penalties",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-ranking-profile-button-save-draft",
+     "label": "Save draft button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-synonyms",
+   "title": "Synonyms",
+   "parts": [
+    {
+     "id": "dm-discovery-synonyms-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-synonyms-synonym-sets",
+     "label": "Synonym sets",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-synonyms-language",
+     "label": "Language",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-synonyms-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-certification-criteria",
+   "title": "Certification criteria",
+   "parts": [
+    {
+     "id": "dm-discovery-certification-criteria-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-certification-criteria-required-checks",
+     "label": "Required checks",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-certification-criteria-default-period",
+     "label": "Default period",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-certification-criteria-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  },
+  {
+   "id": "dm-discovery-discovery-policies",
+   "title": "Discovery policies",
+   "parts": [
+    {
+     "id": "dm-discovery-discovery-policies-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form is a page of Discovery, and nothing entered in it can be kept."
+    },
+    {
+     "id": "dm-discovery-discovery-policies-preview-and-profiling",
+     "label": "Preview and profiling",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-discovery-policies-usage-and-popularity-privacy",
+     "label": "Usage and popularity privacy",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-discovery-policies-recommendations",
+     "label": "Recommendations",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form exists, but what is entered cannot be saved."
+    },
+    {
+     "id": "dm-discovery-discovery-policies-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The button does not complete its job."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

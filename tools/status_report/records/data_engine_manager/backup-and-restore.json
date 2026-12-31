@@ -1,0 +1,900 @@
+{
+ "id": "backup-and-restore",
+ "module": "data_engine_manager",
+ "order": 6,
+ "title": "Backup and restore",
+ "purpose": "Native backup and restore over each engine's own protocol.",
+ "placement": "Backups and restores open from the menu of a server or database in the tree. The record of them is on the page Versions and backups. Neither has a tabbed icon bar.",
+ "reached": "Data Navigator (BrowserComponent.jsx). The tree menu opens OperationDialog, or the PostgreSQL backup and restore dialogs. BrowserComponent.jsx mounts EstateSurface for the application id \"estate\".",
+ "mockup": "docs/en_US/design_assets/data_engine_manager/15-backup-dialog.png",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "A backup runs on a checked connection."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-backup-and-restore-backup-operation-back-up",
+   "tab": "Backup",
+   "group": "Operation",
+   "label": "Back up",
+   "requirement": "DM-OPS-01",
+   "state": "working",
+   "complexity": "complex",
+   "note": "PostgreSQL uses the Backup dialog of the older interface. DuckDB calls it Export database.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+     "hash": "790b198d293025bb"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/backup/static/js/backup.js",
+     "text": "this.showBackupDialog(gettext('Backup Server')",
+     "hash": "8aea7ec03619e960"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/backup/__init__.py",
+     "text": "native_cli_arguments('dump' if native else 'dumpall')",
+     "hash": "b6c60f779fe8284a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_logical.py",
+     "text": "native_dump.write_artifact(",
+     "hash": "5c433aef5142ac96"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/duckdb/administration.py",
+     "text": "EXPORT DATABASE is a logical native export",
+     "hash": "e755aac9813855c0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/query_client.py",
+     "text": "if operation_id == 'backup_logical':",
+     "hash": "fd2b4170fe5d7314"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/sqlite/backup.py",
+     "text": "source.backup(destination, pages=128, progress=progress, sleep=.01)",
+     "hash": "d826b1b179d9cb15"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_native_dump.py::test_native_dump_restored_by_native_restore",
+    "tools/tests/test_mysql_native_dump.py::test_round_trip_all_types",
+    "tools/tests/test_ui_descriptor_operations_mariadb.py::test_logical_backup_and_restore",
+    "tools/tests/test_ui_descriptor_operations_sqlite.py::test_backup_and_restore_operations",
+    "tools/tests/test_ui_descriptor_operations_duckdb.py::test_export_and_import_operations",
+    "tools/tests/test_ui_descriptor_operations_firebird.py::test_logical_backup_and_restore_round_trip"
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-backup-operation-restore",
+   "tab": "Backup",
+   "group": "Operation",
+   "label": "Restore",
+   "state": "working",
+   "complexity": "complex",
+   "note": "PostgreSQL uses the Restore dialog of the older interface. DuckDB calls it Import database.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+     "hash": "790b198d293025bb"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/restore/static/js/restore.js",
+     "text": "pgAdmin.Browser.Events.trigger('pgadmin:utility:show', treeItem,",
+     "hash": "2648c8a748ad681e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/restore/__init__.py",
+     "text": "native_cli_arguments('restore')",
+     "hash": "c631875f8b037e33"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_dump.py",
+     "text": "def restore_artifact(connection, path, database, *, engine, options=None):",
+     "hash": "eec957a4ea130112"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/sqlite/backup.py",
+     "text": "source.backup(destination, pages=128, progress=progress, sleep=.01)",
+     "hash": "d826b1b179d9cb15"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "source = f'IMPORT DATABASE {self._literal(directory)}'",
+     "hash": "4412ddee88d25982"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/query_client.py",
+     "text": "result['driver_observation']['local_restore_files'] = observations(inputs, reviewed)",
+     "hash": "f5222d6a2aa9865f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_postgresql_native_dump.py::test_native_dump_restored_by_native_restore",
+    "tools/tests/test_mysql_native_dump.py::test_round_trip_all_types",
+    "tools/tests/test_ui_descriptor_operations_mariadb.py::test_logical_backup_and_restore",
+    "tools/tests/test_ui_descriptor_operations_sqlite.py::test_backup_and_restore_operations",
+    "tools/tests/test_ui_descriptor_operations_duckdb.py::test_export_and_import_operations",
+    "tools/tests/test_ui_descriptor_operations_firebird.py::test_logical_backup_and_restore_round_trip"
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-backup-operation-test-restore",
+   "tab": "Backup",
+   "group": "Operation",
+   "label": "Test restore",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "SQLite, DuckDB and Firebird can restore a backup to a scratch copy and compare it. PostgreSQL, MySQL and MariaDB cannot.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-backup-and-restore-backup-history-receipts",
+   "tab": "Backup",
+   "group": "History",
+   "label": "Receipts",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The page shows only the last backup and the last restore test of each connection. There is no list of earlier ones. PostgreSQL backups appear only when typed in by hand.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "<Proof row={row.last_backup} />",
+     "hash": "9de2097d855be601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/records.py",
+     "text": "ORDER BY happened_at DESC, id DESC ROWS",
+     "hash": "602cad59895d3627"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-backup-history-refresh",
+   "tab": "Backup",
+   "group": "History",
+   "label": "Refresh",
+   "state": "working",
+   "complexity": "simple",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "<Button onClick={load}>{gettext('Refresh')}</Button>",
+     "hash": "08e59039a47a913c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "@api.route('/cdeadmin/estate', methods=['GET'])",
+     "hash": "d54c891ad44ec304"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::shows what is known and says what is not"
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-backup-plan-review-plan",
+   "tab": "Backup",
+   "group": "Plan",
+   "label": "Review plan",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-backup-plan-verify-backup",
+   "tab": "Backup",
+   "group": "Plan",
+   "label": "Verify backup",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-schedule-timetable-schedule-backup",
+   "tab": "Schedule",
+   "group": "Timetable",
+   "label": "Schedule backup",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-schedule-timetable-retention",
+   "tab": "Schedule",
+   "group": "Timetable",
+   "label": "Retention",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-schedule-timetable-encrypt",
+   "tab": "Schedule",
+   "group": "Timetable",
+   "label": "Encrypt",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-schedule-targets-folder",
+   "tab": "Schedule",
+   "group": "Targets",
+   "label": "Folder",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-schedule-targets-network-share",
+   "tab": "Schedule",
+   "group": "Targets",
+   "label": "Network share",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-schedule-targets-cloud-storage",
+   "tab": "Schedule",
+   "group": "Targets",
+   "label": "Cloud storage",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-backup-and-restore-record-proof-record-restore-drill",
+   "tab": "Record",
+   "group": "Proof",
+   "label": "Record restore drill",
+   "requirement": "DM-OPS-06",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "await client.record({",
+     "hash": "a50a5e34f6b80f47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/records.py",
+     "text": "def add(self, user_id, server_id, kind, result,",
+     "hash": "b18a9de48aae7c39"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::records an outside backup only once a connection is chosen",
+    "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-record-proof-backup-result",
+   "tab": "Record",
+   "group": "Proof",
+   "label": "Backup result",
+   "requirement": "DM-OPS-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The result of a backup made here is recorded by itself, except on PostgreSQL, where it has to be typed in.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "<Proof row={row.last_backup} />",
+     "hash": "9de2097d855be601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/records.py",
+     "text": "def add(self, user_id, server_id, kind, result,",
+     "hash": "b18a9de48aae7c39"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_estate.py::test_an_applied_backup_operation_is_recorded_from_its_declaration",
+    "tools/tests/test_estate.py::test_a_real_sqlite_backup_through_the_apply_path_is_recorded"
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-record-proof-send-to-project-manager",
+   "tab": "Record",
+   "group": "Proof",
+   "label": "Send to Project Manager",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-backup-and-restore-back-up",
+   "title": "Back up",
+   "parts": [
+    {
+     "id": "dm-backup-and-restore-back-up-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "return <Dialog open={open} title={targetName ?",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_logical.py",
+       "text": "native_dump.write_artifact(",
+       "hash": "5c433aef5142ac96"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-database",
+     "label": "Database",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "`${opTitle} — ${targetName}`",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_logical.py",
+       "text": "native_dump.write_artifact(",
+       "hash": "5c433aef5142ac96"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-type",
+     "label": "Type",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The type is chosen before the dialog opens. Only some engines have more than one, and DuckDB offers an export of the database.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/backup/static/js/backup.ui.js",
+       "text": "label: gettext('Format'),",
+       "hash": "5df785f8d94af329"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/backup/__init__.py",
+       "text": "native_cli_arguments('dump' if native else 'dumpall')",
+       "hash": "b6c60f779fe8284a"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-destination",
+     "label": "Destination",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/backup/static/js/backup.ui.js",
+       "text": "label: gettext('Filename'),",
+       "hash": "cc84d10a31c6f487"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/backup/__init__.py",
+       "text": "native_cli_arguments('dump' if native else 'dumpall')",
+       "hash": "b6c60f779fe8284a"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-encrypt",
+     "label": "Encrypt",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only Firebird backups can be encrypted, with a key plug-in on the server.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/firebird/provider.py",
+       "text": "elif operation_id == 'backup_logical':",
+       "hash": "82d2170a4ff527cb"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-retention",
+     "label": "Retention",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The dialog cannot say how long to keep a backup."
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-review-plan",
+     "label": "Review plan",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Shown before the backup on every engine except PostgreSQL.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "title={gettext('Planned Statement Impact')}",
+       "hash": "5687bd6ddf128442"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def plan_visual_admin(self, server, request):",
+       "hash": "06eeaab330195722"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::plans, shows the native preview and runs with a receipt"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-back-up-button-run",
+     "label": "Run button",
+     "state": "working",
+     "complexity": "complex",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/backup/__init__.py",
+       "text": "native_cli_arguments('dump' if native else 'dumpall')",
+       "hash": "b6c60f779fe8284a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_logical.py",
+       "text": "native_dump.write_artifact(",
+       "hash": "5c433aef5142ac96"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/duckdb/administration.py",
+       "text": "EXPORT DATABASE is a logical native export",
+       "hash": "e755aac9813855c0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/firebird/query_client.py",
+       "text": "if operation_id == 'backup_logical':",
+       "hash": "fd2b4170fe5d7314"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/sqlite/backup.py",
+       "text": "source.backup(destination, pages=128, progress=progress, sleep=.01)",
+       "hash": "d826b1b179d9cb15"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_postgresql_native_dump.py::test_native_dump_restored_by_native_restore",
+      "tools/tests/test_mysql_native_dump.py::test_round_trip_all_types",
+      "tools/tests/test_ui_descriptor_operations_mariadb.py::test_logical_backup_and_restore",
+      "tools/tests/test_ui_descriptor_operations_sqlite.py::test_backup_and_restore_operations",
+      "tools/tests/test_ui_descriptor_operations_duckdb.py::test_export_and_import_operations",
+      "tools/tests/test_ui_descriptor_operations_firebird.py::test_logical_backup_and_restore_round_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-restore",
+   "title": "Restore",
+   "parts": [
+    {
+     "id": "dm-backup-and-restore-restore-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "return <Dialog open={open} title={targetName ?",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_dump.py",
+       "text": "def restore_artifact(connection, path, database, *, engine, options=None):",
+       "hash": "eec957a4ea130112"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-restore-backup",
+     "label": "Backup",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/restore/static/js/restore.ui.js",
+       "text": "label: gettext('Filename'),",
+       "hash": "cc84d10a31c6f487"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/restore/__init__.py",
+       "text": "native_cli_arguments('restore')",
+       "hash": "c631875f8b037e33"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-restore-target",
+     "label": "Target",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "`${opTitle} — ${targetName}`",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_dump.py",
+       "text": "def restore_artifact(connection, path, database, *, engine, options=None):",
+       "hash": "eec957a4ea130112"
+      }
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-restore-options",
+     "label": "Options",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/restore/static/js/restore.ui.js",
+       "text": "label: gettext('Only data'),",
+       "hash": "f7536a805e32888e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/restore/__init__.py",
+       "text": "native_cli_arguments('restore')",
+       "hash": "c631875f8b037e33"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_postgresql_native_dump.py::test_restore_options"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-restore-review-plan",
+     "label": "Review plan",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Shown before the restore on every engine except PostgreSQL.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "title={gettext('Planned Statement Impact')}",
+       "hash": "5687bd6ddf128442"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def plan_visual_admin(self, server, request):",
+       "hash": "06eeaab330195722"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::plans, shows the native preview and runs with a receipt"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-restore-consequence",
+     "label": "Consequence",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "MySQL, MariaDB, SQLite and Firebird ask for the name of the database first. PostgreSQL and DuckDB do not, and PostgreSQL shows nothing about what will be overwritten.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "label={gettext('Type %s to confirm'",
+       "hash": "84fafcdf3644c2fe"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_dump.py",
+       "text": "def restore_artifact(connection, path, database, *, engine, options=None):",
+       "hash": "eec957a4ea130112"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::requires the typed object name for destructive operations"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-restore-button-restore",
+     "label": "Restore button",
+     "state": "working",
+     "complexity": "complex",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/restore/__init__.py",
+       "text": "native_cli_arguments('restore')",
+       "hash": "c631875f8b037e33"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_family/native_dump.py",
+       "text": "def restore_artifact(connection, path, database, *, engine, options=None):",
+       "hash": "eec957a4ea130112"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/sqlite/backup.py",
+       "text": "source.backup(destination, pages=128, progress=progress, sleep=.01)",
+       "hash": "d826b1b179d9cb15"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "source = f'IMPORT DATABASE {self._literal(directory)}'",
+       "hash": "4412ddee88d25982"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/firebird/query_client.py",
+       "text": "result['driver_observation']['local_restore_files'] = observations(inputs, reviewed)",
+       "hash": "f5222d6a2aa9865f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_postgresql_native_dump.py::test_native_dump_restored_by_native_restore",
+      "tools/tests/test_mysql_native_dump.py::test_round_trip_all_types",
+      "tools/tests/test_ui_descriptor_operations_mariadb.py::test_logical_backup_and_restore",
+      "tools/tests/test_ui_descriptor_operations_sqlite.py::test_backup_and_restore_operations",
+      "tools/tests/test_ui_descriptor_operations_duckdb.py::test_export_and_import_operations",
+      "tools/tests/test_ui_descriptor_operations_firebird.py::test_logical_backup_and_restore_round_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-backup-and-restore-record-restore-drill",
+   "title": "Record restore drill",
+   "parts": [
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-database",
+     "label": "Database",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "label={gettext('Database')}",
+       "hash": "9f451cab1ddae31c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/records.py",
+       "text": "def add(self, user_id, server_id, kind, result,",
+       "hash": "b18a9de48aae7c39"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::records an outside backup only once a connection is chosen"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-date",
+     "label": "Date",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "gettext('Date (YYYY-MM-DD, empty for today)')",
+       "hash": "452f3e5bcf824dbb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/records.py",
+       "text": "def add(self, user_id, server_id, kind, result,",
+       "hash": "b18a9de48aae7c39"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::records an outside backup only once a connection is chosen"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-by",
+     "label": "By",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form does not ask who did the restore test, and does not show it."
+    },
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-result",
+     "label": "Result",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "label={gettext('Result')}",
+       "hash": "eedc89c0e8bf23cf"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/records.py",
+       "text": "def add(self, user_id, server_id, kind, result,",
+       "hash": "b18a9de48aae7c39"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::records an outside backup only once a connection is chosen"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-notes",
+     "label": "Notes",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "label={gettext('Note')}",
+       "hash": "3f62dda556ec1092"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/records.py",
+       "text": "def add(self, user_id, server_id, kind, result,",
+       "hash": "b18a9de48aae7c39"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::records an outside backup only once a connection is chosen"
+     ]
+    },
+    {
+     "id": "dm-backup-and-restore-record-restore-drill-button-record",
+     "label": "Record button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "onClick={save}>{gettext('Add record')}</Button>",
+       "hash": "4dcdea0730ccee53"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/records.py",
+       "text": "def add(self, user_id, server_id, kind, result,",
+       "hash": "b18a9de48aae7c39"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::records an outside backup only once a connection is chosen"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

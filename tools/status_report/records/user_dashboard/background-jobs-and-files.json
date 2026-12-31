@@ -1,0 +1,889 @@
+{
+ "id": "background-jobs-and-files",
+ "module": "user_dashboard",
+ "order": 10,
+ "title": "Background jobs and files",
+ "purpose": "Long jobs that run beside the work, files kept on the server, server lists, cloud databases and the desktop program.",
+ "placement": "Panels and dialogs that open from other places, and the frame of the desktop program. There is no work area of its own and no tabbed icon bar.",
+ "reached": "The notice of a job (BgProcessNotify.jsx) opens the list; a form that needs a file opens the file window; the top entry of the navigator offers a cloud database; the desktop program is runtime/src/js/cdeadmin.js",
+ "list_from": "the written pages on processes, the storage manager, import and export of servers, cloud deployment and the desktop program (docs/en_US), and the program's own commands.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "ud-background-jobs-and-files-desktop-program-window-start-the-program-with-its-own-server",
+   "tab": "Desktop program",
+   "group": "Window",
+   "label": "Start the program with its own server",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "runtime/src/js/cdeadmin.js",
+     "text": "function startDesktopMode() {",
+     "hash": "cc400635cd3a0944"
+    },
+    {
+     "side": "host",
+     "file": "runtime/src/js/cdeadmin.js",
+     "text": "cdeadminServerProcess = spawn(pythonPath, ['-s', cdeadminFile]);",
+     "hash": "4e26a7f2a5f2ed62"
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-desktop-program-window-keep-the-size-and-place-of-the-window",
+   "tab": "Desktop program",
+   "group": "Window",
+   "label": "Keep the size and place of the window",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "runtime/src/js/cdeadmin.js",
+     "text": "configStore.set('bounds', cdeadminMainScreen.getBounds());",
+     "hash": "ab0a17699135a85b"
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-desktop-program-window-bring-the-running-program-forward",
+   "tab": "Desktop program",
+   "group": "Window",
+   "label": "Bring the running program forward",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "runtime/src/js/cdeadmin.js",
+     "text": "const gotTheLock = app.requestSingleInstanceLock();",
+     "hash": "2dd474a3ca2a0865"
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-desktop-program-window-reload-the-window",
+   "tab": "Desktop program",
+   "group": "Window",
+   "label": "Reload the window",
+   "state": "working",
+   "complexity": "simple",
+   "note": "On Linux and Windows the menu that holds it is hidden at first.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "runtime/src/js/menu.js",
+     "text": "{ label: 'Reload', click: callbacks['reloadApp'] },",
+     "hash": "6531026e0d28f52e"
+    }
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "ud-background-jobs-and-files-job-notice",
+   "title": "Job notice",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-job-notice-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/BgProcessNotify.jsx",
+       "text": "title={gettext('Process started')}",
+       "hash": "1a5630f87beb94c2"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/BgProcessNotify.spec.js::processStarted"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-job-notice-say-when-a-job-starts-and-ends",
+     "label": "Say when a job starts and ends",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only the jobs that came with the older PostgreSQL tools report here. Work started by the other engines does not.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/BgProcessNotify.jsx",
+       "text": "let title = gettext('Process completed');",
+       "hash": "c9fbf0d9e6571dc4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/bgprocess/__init__.py",
+       "text": "def index():",
+       "hash": "a6eef6e15689e71b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/BgProcessNotify.spec.js::processCompleted success"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-processes",
+   "title": "Processes",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-processes-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "It opens from the notice of a job.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/BgProcessNotify.jsx",
+       "text": "}}>View Processes</DefaultButton>",
+       "hash": "21c3ec2224f3dd2c"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/Proceses.spec.js::init"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-processes-see-running-and-finished-jobs",
+     "label": "See running and finished jobs",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/Processes.jsx",
+       "text": "header: gettext('Time Taken (sec)'),",
+       "hash": "278c791adbe9d1a0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/bgprocess/__init__.py",
+       "text": "def index():",
+       "hash": "a6eef6e15689e71b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/Proceses.spec.js::init"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-processes-open-the-list-at-any-time",
+     "label": "Open the list at any time",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Only the notice of a job opens the list. Once the notice has gone, nothing does."
+    },
+    {
+     "id": "ud-background-jobs-and-files-processes-remove-finished-jobs",
+     "label": "Remove finished jobs",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/Processes.jsx",
+       "text": "pgAdmin.Browser.BgProcessManager.acknowledge(selectedRowIDs);",
+       "hash": "9df08bca326cde95"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/bgprocess/__init__.py",
+       "text": "def acknowledge(pid):",
+       "hash": "35c2c8883748c25b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/BgProcessManager.spec.js::acknowledge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-job-details",
+   "title": "Job details",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-job-details-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/Processes.jsx",
+       "text": "const panelTitle = gettext('Process Watcher - %s', p.type_desc);",
+       "hash": "03dbfe053246b013"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-job-details-follow-the-output",
+     "label": "Follow the output",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/ProcessDetails.jsx",
+       "text": "{gettext('Loading process logs...')}</span>}",
+       "hash": "218fb461e5c5fef7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/bgprocess/__init__.py",
+       "text": "def status(pid, out=-1, err=-1):",
+       "hash": "6c6370839e2f47fc"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/ProcessDetails.spec.js::running and success"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-job-details-stop-a-job",
+     "label": "Stop a job",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/Processes.jsx",
+       "text": "pgAdmin.Browser.BgProcessManager.stopProcess(row.original.id);",
+       "hash": "b47b63ee4ce962ee"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/bgprocess/__init__.py",
+       "text": "def stop_process(pid):",
+       "hash": "9be5e41520ae355c"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/processes/BgProcessManager.spec.js::stopProcess"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-job-details-open-the-folder-of-the-file-it-made",
+     "label": "Open the folder of the file it made",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Offered when the program runs as a server.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/ProcessDetails.jsx",
+       "text": "pgAdmin.Tools.FileManager.openStorageManager(data.current_storage_dir);",
+       "hash": "61dbf0714f4e5834"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-storage-manager",
+   "title": "Storage manager",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "It opens from the details of a finished job.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/FileManagerModule.jsx",
+       "text": "title = gettext('Storage Manager');",
+       "hash": "c8736220722b75c6"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::init"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-open-it-at-any-time",
+     "label": "Open it at any time",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The older screen and the part behind it exist, but nothing in the main window opens it."
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-find-a-file-or-folder",
+     "label": "Find a file or folder",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "placeholder={gettext('Search')}",
+       "hash": "2055967c61de9bfb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def getfolder(self, path=None, file_type=\"\", show_hidden=False):",
+       "hash": "21202eb5891ea1cf"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::init"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-upload",
+     "label": "Upload",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "async uploadItem(fileObj, ss, onUploadProgress) {",
+       "hash": "211e6a265fce8163"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def add(self, req=None):",
+       "hash": "3b2a9e1b03d47112"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/Uploader.spec.js::uploading"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-download",
+     "label": "Download",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "async downloadFile(row, ss) {",
+       "hash": "f59ff80b91947159"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def download(self, path=None):",
+       "hash": "3dfbd3c08d1d5141"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::downloadFile"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-make-a-folder",
+     "label": "Make a folder",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "async addFolder(row, ss) {",
+       "hash": "cfd7e6bf7785394d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def addfolder(self, path, name):",
+       "hash": "74e1f29de346a91c"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::addFolder"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-rename",
+     "label": "Rename",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "async renameItem(row, ss) {",
+       "hash": "f068c74c7f00f2fe"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def rename(self, old=None, new=None):",
+       "hash": "968f41adf8fbfb66"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::rename"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-delete",
+     "label": "Delete",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "async deleteItem(row, ss, fileName) {",
+       "hash": "78606cac25cee97a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def delete(self, path=None):",
+       "hash": "350977cb3aaca47f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::deleteItem"
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-storage-manager-use-shared-storage",
+     "label": "Use shared storage",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/components/FileManager.jsx",
+       "text": "name=\"menu-shared-storage\" ref={sharedSRef} onClick={toggleMenu}",
+       "hash": "ee54de6c7d4fd30f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "self.shared_dir = get_storage_directory(shared_storage=ss)",
+       "hash": "d397e350f8bd3ac9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/file_manager/FileManager.spec.js::Change Shared Storage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-choose-a-file",
+   "title": "Choose a file",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-choose-a-file-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/components/FormComponents.jsx",
+       "text": "showFileManager(params, (fileName, dir)=>{",
+       "hash": "58b589843f15f82c"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-choose-a-file-pick-a-file-for-a-form",
+     "label": "Pick a file for a form",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/FileManagerModule.jsx",
+       "text": "title = gettext('Select File');",
+       "hash": "0170b3cf3d6edfbb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def init_filemanager():",
+       "hash": "5a9d6c993eae4ca0"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-choose-a-file-name-a-file-to-save",
+     "label": "Name a file to save",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/file_manager/static/js/FileManagerModule.jsx",
+       "text": "title = gettext('Save File');",
+       "hash": "51e17ade4bee60d9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/file_manager/__init__.py",
+       "text": "def init_filemanager():",
+       "hash": "5a9d6c993eae4ca0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-import-or-export-servers",
+   "title": "Import or export servers",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-import-or-export-servers-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Only from the older Tools menu, which the desktop program keeps hidden. In a browser nothing opens it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/import_export_servers/static/js/import_export_servers.js",
+       "text": "label: gettext('Import/Export Servers...'),",
+       "hash": "a2b365ade6a4097b"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-import-or-export-servers-export-chosen-servers-to-a-file",
+     "label": "Export chosen servers to a file",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only from the older Tools menu, which the desktop program keeps hidden. In a browser nothing opens it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/import_export_servers/static/js/ImportExportServers.jsx",
+       "text": "gettext('The selected servers were exported successfully.')",
+       "hash": "15fb651e87f9d095"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/import_export_servers/__init__.py",
+       "text": "def save():",
+       "hash": "3a3428c4293e59be"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-import-or-export-servers-import-chosen-servers-from-a-file",
+     "label": "Import chosen servers from a file",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only from the older Tools menu, which the desktop program keeps hidden. In a browser nothing opens it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/import_export_servers/static/js/ImportExportServers.jsx",
+       "text": "let msg = gettext('The selected servers were imported successfully.');",
+       "hash": "650373b93382cb0f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/import_export_servers/__init__.py",
+       "text": "def load_servers():",
+       "hash": "9aa84e67fd51682b"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-import-or-export-servers-replace-the-servers-that-are-there",
+     "label": "Replace the servers that are there",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Only from the older Tools menu, which the desktop program keeps hidden. In a browser nothing opens it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/import_export_servers/static/js/import_export_selection.ui.js",
+       "text": "label: gettext('Remove all the existing servers?'),",
+       "hash": "2fdd9cf03e8a73c5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/import_export_servers/__init__.py",
+       "text": "if 'replace_servers' in data and data['replace_servers']:",
+       "hash": "3be0a56814100fe1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-deploy-a-cloud-database",
+   "title": "Deploy a cloud database",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-deploy-a-cloud-database-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "It is in the menu of the top entry of the navigator.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/cloud/static/js/cloud.js",
+       "text": "node: 'server_group',",
+       "hash": "dca09f3403e39c8a"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-deploy-a-cloud-database-on-amazon-rds",
+     "label": "On Amazon RDS",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "The steps are written, for PostgreSQL only. Nobody has tried them here with a real account, and no test covers them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/cloud/static/js/CloudWizard.jsx",
+       "text": "title={gettext('Deploy Cloud Instance')}",
+       "hash": "b97a04e3249b454d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/cloud/rds/__init__.py",
+       "text": "def deploy_on_rds(data):",
+       "hash": "89cb3b7020680e24"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-deploy-a-cloud-database-on-azure",
+     "label": "On Azure",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "The steps are written, for PostgreSQL only. Nobody has tried them here with a real account, and no test covers them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/cloud/static/js/CloudWizard.jsx",
+       "text": "title={gettext('Deploy Cloud Instance')}",
+       "hash": "b97a04e3249b454d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/cloud/azure/__init__.py",
+       "text": "def deploy_on_azure(data):",
+       "hash": "429c65eeeca3fa10"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-deploy-a-cloud-database-on-google-cloud",
+     "label": "On Google Cloud",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "The steps are written, for PostgreSQL only. Nobody has tried them here with a real account, and no test covers them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/cloud/static/js/CloudWizard.jsx",
+       "text": "title={gettext('Deploy Cloud Instance')}",
+       "hash": "b97a04e3249b454d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/cloud/google/__init__.py",
+       "text": "def deploy_on_google(data):",
+       "hash": "30bb0b4d14fbdd5b"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-deploy-a-cloud-database-follow-it-and-add-the-new-server",
+     "label": "Follow it and add the new server",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The job can be followed only from the notice that appears when it starts.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/misc/bgprocess/static/js/BgProcessManager.js",
+       "text": "updateCloudDetails(jobId) {",
+       "hash": "992740b4e31b5660"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/misc/bgprocess/__init__.py",
+       "text": "def update_cloud_details(pid):",
+       "hash": "122c10b013996538"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-desktop-settings",
+   "title": "Desktop settings",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-desktop-settings-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "On Linux and Windows the menu that holds it is hidden at first. The page shown when the server cannot be reached has a button for it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "function openConfigure() {",
+       "hash": "63dab7a780cf992f"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-desktop-settings-port-and-waiting-time",
+     "label": "Port and waiting time",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/html/configure.html",
+       "text": "'connectionTimeout': parseInt(document.getElementById('timeOut').value),",
+       "hash": "c519934ed646c4d9"
+      },
+      {
+       "side": "screen",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "let connectionTimeout = configStore.get('connectionTimeout', 180) * 1000;",
+       "hash": "70ce2f97ab11c3a4"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-desktop-settings-open-the-documentation-in-the-browser",
+     "label": "Open the documentation in the browser",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "let openDocsInBrowser = configStore.get('openDocsInBrowser', true);",
+       "hash": "8f9d5fd1527fba21"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-desktop-settings-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The program has to be started again for the change to count.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/html/configure.html",
+       "text": "await window.electronUI.setConfigData({",
+       "hash": "d0cf3e4a5176af04"
+      },
+      {
+       "side": "host",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "ipcMain.handle('setStoreData', (_e, newValues) => {",
+       "hash": "e347ebbcd509c0f6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-program-log",
+   "title": "Program log",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-program-log-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "On Linux and Windows the menu that holds it is hidden at first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/js/menu.js",
+       "text": "{ label: 'View Logs...', click: callbacks['view_logs'] },",
+       "hash": "902db0c7fa95f871"
+      }
+     ]
+    },
+    {
+     "id": "ud-background-jobs-and-files-program-log-read-the-log-of-the-desktop-program",
+     "label": "Read the log of the desktop program",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "runtime/src/html/view_log.html",
+       "text": "<button id=\"btnReload\" class=\"btn btn-primary\">Reload</button>",
+       "hash": "e9587619fe22ddd1"
+      },
+      {
+       "side": "host",
+       "file": "runtime/src/js/cdeadmin.js",
+       "text": "ipcMain.handle('readServerLog', () => misc.readServerLog());",
+       "hash": "3c0812f742a30066"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-background-jobs-and-files-program-update",
+   "title": "Program update",
+   "parts": [
+    {
+     "id": "ud-background-jobs-and-files-program-update-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The check is switched off, so nothing is offered."
+    },
+    {
+     "id": "ud-background-jobs-and-files-program-update-look-for-a-new-version",
+     "label": "Look for a new version",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The part behind the screen exists. It is switched off and has no address to ask."
+    },
+    {
+     "id": "ud-background-jobs-and-files-program-update-download-and-install-it",
+     "label": "Download and install it",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "Written for macOS only, and switched off. There is nothing for it to download yet."
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "depends_on": [
+  {
+   "on": "Window, search and help",
+   "why": "The frame that jobs and files are opened from",
+   "kind": "area"
+  }
+ ]
+}

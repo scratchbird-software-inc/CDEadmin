@@ -1,0 +1,476 @@
+{
+ "id": "cassandra",
+ "order": 10,
+ "title": "Apache Cassandra",
+ "purpose": "Apache Cassandra is a wide-column database spread over many servers; the program talks to it in its own language, CQL, with the official Python driver.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A full live run with Cassandra 5.0.8 is on record, dated 10 September 2026.",
+ "not_applicable": {
+  "transactions": "Cassandra has no transactions that a person starts and then commits or rolls back.",
+  "plan": "Cassandra has no statement that shows the plan of a query."
+ },
+ "parts": [
+  {
+   "id": "oe-cassandra-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "class CassandraClient:",
+     "hash": "26b4ba0a4f4958da"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-cassandra-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Signing in with a password or a certificate is offered. The program accepts only server version 5.0.8, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def _connect(self, request):",
+     "hash": "91556fcadf217d0a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_password_auth_requires_both_user_and_typed_reference"
+   ]
+  },
+  {
+   "id": "oe-cassandra-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/cassandra/forms/server.form.json",
+     "text": "\"backend_field_id\": \"cde_route_tls_mode\",",
+     "hash": "7c8614856a96f1ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def _ssl_context(route, key_password=None):",
+     "hash": "441e666107937e0e"
+    }
+   ]
+  },
+  {
+   "id": "oe-cassandra-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cassandra/driver.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "de674a6429652ff0"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_route_secret_and_runtime_identity_are_native"
+   ]
+  },
+  {
+   "id": "oe-cassandra-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The driver is a Python package that is installed with the program.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "cassandra-driver==3.30.1",
+     "hash": "43473053ba070608"
+    }
+   ]
+  },
+  {
+   "id": "oe-cassandra-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/navigator.py",
+     "text": "def resource_children(resources, state, visual_catalog=None):",
+     "hash": "dad683869101893c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "d6844c3d299389a9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_discovery_augments_tables_and_uses_unique_resource_ids"
+   ]
+  },
+  {
+   "id": "oe-cassandra-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The statement runs, but an error shows only its kind and not the message of the server. The command line window is refused because of a row limit.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cassandra/driver.py",
+     "text": "    def execute(self, handle, request):",
+     "hash": "2f5c12fd5ce1847e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cassandra_driver_lifecycle.py::test_execute_returns_before_response_and_owns_session"
+   ]
+  },
+  {
+   "id": "oe-cassandra-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Results are shown in a grid with their types, but of a result of more than 256 rows only the last part may be shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/driver.py",
+     "text": "class YCQLExecution(Execution):",
+     "hash": "19e4683a69be635a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cassandra_driver_lifecycle.py::test_native_exact_values_preserve_map_keys_and_collections"
+   ]
+  },
+  {
+   "id": "oe-cassandra-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/misc/properties/ProviderObjectProperties.jsx",
+     "text": "export default function ProviderObjectProperties({nodeData}) {",
+     "hash": "87668fdba5a1b663"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "d09b8a804e2b2c13"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_discovery_augments_tables_and_uses_unique_resource_ids"
+   ]
+  },
+  {
+   "id": "oe-cassandra-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The rows are read, but the grid looks for them under another name and stays empty. The host code that reads the pages exists. A plain SELECT in the editor does show the rows.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function AnalyticDataBrowser({modelFamily, resources, post, setError,",
+     "hash": "b24c0bb1d6d14562"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "148bc0b7e421dee5"
+    }
+   ]
+  },
+  {
+   "id": "oe-cassandra-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The data grid has no editing. Rows can be changed in the result of a plain SELECT of a whole table in the editor, or through forms with JSON text, but the editor reports an error after saving.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "    def _try_resolve_live_editable_rows(",
+     "hash": "47e8e90dd6081c92"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_row_identity_survives_preview_then_is_single_use_on_apply"
+   ]
+  },
+  {
+   "id": "oe-cassandra-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping ends the wait and the reading of further rows. The statement itself is not stopped on the server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/yugabytedb_ycql/driver.py",
+     "text": "class YCQLExecution(Execution):",
+     "hash": "19e4683a69be635a"
+    }
+   ]
+  },
+  {
+   "id": "oe-cassandra-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The editor uses the colours and words of general SQL, not of CQL. A simple check of quotes and brackets exists. Table and column names from the server are not checked against CQL rules.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/language_tools.py",
+     "text": "def capabilities(language):",
+     "hash": "fccaee97ed324351"
+    }
+   ]
+  },
+  {
+   "id": "oe-cassandra-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The rows shown in the editor can be exported to a file. There is no import.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "            if sub_action == 'export_formatted':",
+     "hash": "0278aaed61fa6603"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cassandra_driver_lifecycle.py::test_export_uses_ordinal_keys_with_duplicate_labels"
+   ]
+  },
+  {
+   "id": "oe-cassandra-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Keyspaces, tables, columns, indexes, views, types and functions can be created, changed and dropped with a preview. Column lists and options are typed as JSON text. The New entry is offered only where a group is already in the tree, so the first object of some kinds cannot be created from the screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "d602069e6df1cd72"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_structured_schema_and_security_plans_never_accept_raw_cql"
+   ]
+  },
+  {
+   "id": "oe-cassandra-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Roles and permissions are listed. Existing roles can be changed after opening them, and permissions granted and revoked. Creating a role leads to a window that does not support this engine. The form asks for the identity of a saved credential instead of a password, so a password cannot simply be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "export async function openProviderObject(itemData, item) {",
+     "hash": "5db9ab973c39ae7e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/security_authority.py",
+     "text": "raise SecurityAuthorityError(f'Unsupported engine: {engine_id}')",
+     "hash": "e72449ff8e127415"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "d602069e6df1cd72"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_structured_schema_and_security_plans_never_accept_raw_cql"
+   ]
+  },
+  {
+   "id": "oe-cassandra-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The tree shows the nodes and whether they are up, but no screen shows the load, running work or measurements of the server.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "d6844c3d299389a9"
+    }
+   ]
+  },
+  {
+   "id": "oe-cassandra-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Snapshots, repair, compaction and a restore can be started from the tree, but they need the Cassandra tools, which must be installed separately, and the settings are typed as JSON text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/cql_native.py",
+     "text": "    def _tool_command(self, kind, action, arguments, route):",
+     "hash": "02d1ffc4eed1decd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_nodetool_uses_private_jmx_password_file",
+    "tools/tests/test_cdeadmin_cassandra_provider.py::test_sstableloader_uses_leased_environment_auth_provider"
+   ]
+  }
+ ]
+}

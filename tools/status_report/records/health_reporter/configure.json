@@ -1,0 +1,1777 @@
+{
+ "id": "configure",
+ "module": "health_reporter",
+ "order": 3,
+ "title": "Configure",
+ "purpose": "Hosts, services, groups, contacts, time periods and the rest of the configuration.",
+ "placement": "One Objects tab with buttons to add five kinds, to edit and to check. The other kinds are chosen above the list in the page. Import, export, containment and thresholds are on other pages of Health Reporter.",
+ "reached": "Health Reporter, Configure: ConfigurePanel.jsx, view 'configure' of HealthReporterSurface.jsx; from Home, the Status menu and the Monitor Navigator",
+ "mockup": "docs/en_US/design_assets/health_reporter/13-configure-host.png",
+ "depends_on": [
+  {
+   "on": "Engine",
+   "kind": "area",
+   "why": "Reads the configuration when it starts, so a change needs a restart of the engine."
+  },
+  {
+   "on": "Import and export",
+   "kind": "area",
+   "why": "Import and export are done there."
+  },
+  {
+   "on": "Containment hierarchy",
+   "kind": "area",
+   "why": "Levels and places are changed there."
+  }
+ ],
+ "bars": [
+  "health_reporter:configure"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-configure-objects-add-host",
+   "tab": "Objects",
+   "group": "Add",
+   "label": "Host",
+   "requirement": "HR-NAG-CFG-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The form has the main fields. Custom variables and flapping are typed as plain settings, and the parents are not shown as a tree.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configAdd(type, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_add():",
+     "hash": "8089196b282c156a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "T('host_name', gettext('Host name'), {required: true})",
+     "hash": "cfd5eb0a7860cd67"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-configure-objects-add-service",
+   "tab": "Objects",
+   "group": "Add",
+   "label": "Service",
+   "requirement": "HR-NAG-CFG-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The arguments of the check are one line of text, not a named field for each.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configAdd(type, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_add():",
+     "hash": "8089196b282c156a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "T('service_description', gettext('Description'), {required: true})",
+     "hash": "d0ae167996982335"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-objects-add-host-group",
+   "tab": "Objects",
+   "group": "Add",
+   "label": "Host group",
+   "requirement": "HR-NAG-CFG-02",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configAdd(type, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_add():",
+     "hash": "8089196b282c156a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "MANY('members', gettext('Members'), 'host')",
+     "hash": "b7c41be22ad034ac"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-objects-add-service-group",
+   "tab": "Objects",
+   "group": "Add",
+   "label": "Service group",
+   "requirement": "HR-NAG-CFG-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The members are typed as text, and the Groups view does not read them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configAdd(type, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_add():",
+     "hash": "8089196b282c156a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "gettext('Members (host,service,host,service)')",
+     "hash": "be27abc4045a257b"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-objects-add-template",
+   "tab": "Objects",
+   "group": "Add",
+   "label": "Template",
+   "requirement": "HR-NAG-CFG-09",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only host templates can be added or listed. Templates for services and contacts are used, but cannot be seen or changed here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configAdd(type, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_add():",
+     "hash": "8089196b282c156a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "(kind === 'template' ? 'host' : kind)",
+     "hash": "f79744911a5e756e"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-objects-edit-edit",
+   "tab": "Objects",
+   "group": "Edit",
+   "label": "Edit",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Editing works from the row in the list. The button on the bar can only be used once the form is open, and then changes nothing.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::saves a changed value and shows a refusal from the host",
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-configure-objects-edit-duplicate",
+   "tab": "Objects",
+   "group": "Edit",
+   "label": "Duplicate",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works for objects that have a name. A copy of an escalation or a dependency is given a wrong setting instead.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configDuplicate(index, copy.trim())",
+     "hash": "2a091cc9fd7ff36e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_duplicate(index):",
+     "hash": "670da38001969642"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-configure-objects-edit-delete",
+   "tab": "Objects",
+   "group": "Edit",
+   "label": "Delete",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the form of the object. It is refused when something else still needs the object.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configDelete(index)",
+     "hash": "c5f64f25d56b9f7a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.delete_definition(positions[index])",
+     "hash": "caf5df0bf73e2793"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-configure-objects-edit-disable",
+   "tab": "Objects",
+   "group": "Edit",
+   "label": "Disable",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-objects-edit-bulk-edit",
+   "tab": "Objects",
+   "group": "Edit",
+   "label": "Bulk edit",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-objects-discover-scan-network",
+   "tab": "Objects",
+   "group": "Discover",
+   "label": "Scan network",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-objects-discover-add-from-assets",
+   "tab": "Objects",
+   "group": "Discover",
+   "label": "Add from assets",
+   "requirement": "HR-ORG-05",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Hosts cannot be made from the assets kept in Project Manager."
+  },
+  {
+   "id": "hr-configure-objects-discover-wizard",
+   "tab": "Objects",
+   "group": "Discover",
+   "label": "Wizard",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-people-contacts-contact",
+   "tab": "People",
+   "group": "Contacts",
+   "label": "Contact",
+   "requirement": "HR-NAG-CFG-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An existing one can be changed, copied or deleted. There is no way to add a new one from the start. It has no channels of its own, such as e-mail or a command.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "T('contact_name', gettext('Name'), {required: true})",
+     "hash": "20de6cfe6ea9dee9"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-people-contacts-contact-group",
+   "tab": "People",
+   "group": "Contacts",
+   "label": "Contact group",
+   "requirement": "HR-NAG-CFG-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An existing one can be changed, copied or deleted. There is no way to add a new one from the start.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "T('contactgroup_name', gettext('Name'), {required: true})",
+     "hash": "9420948d15def121"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-people-contacts-on-call-link",
+   "tab": "People",
+   "group": "Contacts",
+   "label": "On-call link",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-people-times-time-period",
+   "tab": "People",
+   "group": "Times",
+   "label": "Time period",
+   "requirement": "HR-NAG-CFG-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An existing one can be changed, copied or deleted. There is no way to add a new one from the start. Dates that repeat, such as the first Monday of a month, are kept but not applied, and a time zone cannot be set.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/TimePeriodFields.jsx",
+     "text": "gettext('Weekly ranges')",
+     "hash": "790b6cc305c52a39"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits a time period as weekly ranges and dates, keeping a rule the engine cannot apply as a row"
+   ]
+  },
+  {
+   "id": "hr-configure-people-times-holidays",
+   "tab": "People",
+   "group": "Times",
+   "label": "Holidays",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-people-escalation-escalation",
+   "tab": "People",
+   "group": "Escalation",
+   "label": "Escalation",
+   "requirement": "HR-NAG-CFG-12",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An existing one can be changed or deleted. There is no way to add a new one, and copying one gives it a wrong setting.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "hostescalation: [MANY('host_name'",
+     "hash": "ea4d51aefce2d1b7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits an escalation with named fields"
+   ]
+  },
+  {
+   "id": "hr-configure-people-escalation-escalation-changes-who-is-told-and-how-often",
+   "tab": "People",
+   "group": "Escalation",
+   "label": "Escalation changes who is told and how often",
+   "requirement": "HR-NAG-NOT-03",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The next contacts and the interval are followed. People told only through an escalation are not told when the problem is over. Notices reach only the tray of this program, not e-mail.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/NotificationsPanel.jsx",
+     "text": "n.outcome === 'decided'",
+     "hash": "914275596f426fad"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/notify.py",
+     "text": "def escalated(config, check, number, now, letter_wanted):",
+     "hash": "d796b17b0de74778"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_escalations_change_who_is_told_and_how_often_as_the_notice_count_grows"
+   ]
+  },
+  {
+   "id": "hr-configure-people-escalation-notification-rule",
+   "tab": "People",
+   "group": "Escalation",
+   "label": "Notification rule",
+   "requirement": "HR-NAG-NOT-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Notices reach only the tray of a linked user; e-mail and commands are not sent. A problem that is held back at first, by the delay or a closed period, is not announced later while its state stays the same.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "gettext('First notice after (minutes)')",
+     "hash": "36a5b3d46d46bdbe"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/notify.py",
+     "text": "def decide(config, check, state, events, now, last",
+     "hash": "5bced07fc8013699"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_notification_decisions_follow_options_state_and_suppression"
+   ]
+  },
+  {
+   "id": "hr-configure-people-attach-attach-file-service-or-group",
+   "tab": "People",
+   "group": "Attach",
+   "label": "Attach file, service or group",
+   "requirement": "HR-ATT-01",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing can be attached here. A host or service can have attachments in its detail under Status; a group cannot."
+  },
+  {
+   "id": "hr-configure-people-attach-attachment-list",
+   "tab": "People",
+   "group": "Attach",
+   "label": "Attachment list",
+   "requirement": "HR-ATT-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not in this work area. Attachments are listed in the detail under Status."
+  },
+  {
+   "id": "hr-configure-logic-commands-commands",
+   "tab": "Logic",
+   "group": "Commands",
+   "label": "Commands",
+   "requirement": "HR-NAG-CFG-08",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An existing one can be changed, copied or deleted. There is no way to add a new one from the start. There is no help with the names that can be filled in.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "T('command_name', gettext('Name'), {required: true})",
+     "hash": "dd2673fbf82b651a"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-logic-commands-macros",
+   "tab": "Logic",
+   "group": "Commands",
+   "label": "Macros",
+   "requirement": "HR-NAG-CFG-13",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The engine fills in a set of standard names, but no screen lists them, and secret values cannot be kept here."
+  },
+  {
+   "id": "hr-configure-logic-commands-custom-variables",
+   "tab": "Logic",
+   "group": "Commands",
+   "label": "Custom variables",
+   "requirement": "HR-NAG-CFG-10",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Typed as a plain setting whose name starts with an underscore. There is no field of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "setExtra([...extra, ['', '']])",
+     "hash": "3ac92ad4625efe16"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/model.py",
+     "text": "def _custom(attrs):",
+     "hash": "eda0b5f5f6b1a5aa"
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-logic-rules-dependencies",
+   "tab": "Logic",
+   "group": "Rules",
+   "label": "Dependencies",
+   "requirement": "HR-NAG-CFG-11",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An existing one can be changed or deleted. There is no way to add a new one, and copying one gives it a wrong setting. The rules for holding back notices and the period of a dependency are not applied, and there is no view of dependencies.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "await client.configSave(index, attrs())",
+     "hash": "65b06e0f6f2d5876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_change(index):",
+     "hash": "e8e8a9448f56f7aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+     "text": "hostdependency: [MANY('host_name'",
+     "hash": "74115676d530126b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_engine.py::test_dependency_holds_back_and_keeps_the_last_state"
+   ]
+  },
+  {
+   "id": "hr-configure-logic-rules-event-handlers",
+   "tab": "Logic",
+   "group": "Rules",
+   "label": "Event handlers",
+   "requirement": "HR-NAG-EVT-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "There is no form for it: the setting is typed by hand on a host or service. A handler is given the wrong arguments.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "setExtra([...extra, ['', '']])",
+     "hash": "3ac92ad4625efe16"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "def _handlers(self, records, now):",
+     "hash": "6a8430251601115a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_passive_results_flexible_downtime_event_handlers_and_scoped_reports"
+   ]
+  },
+  {
+   "id": "hr-configure-logic-rules-flap-thresholds",
+   "tab": "Logic",
+   "group": "Rules",
+   "label": "Flap thresholds",
+   "requirement": "HR-NAG-CHK-08",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Set on the Engine settings page. For one host or service they are typed as a plain setting.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/SettingsPanel.jsx",
+     "text": "client.setOption(item.name, value)",
+     "hash": "f7f48bcad60b976e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/state.py",
+     "text": "elif not flapping and percent >= high_flap:",
+     "hash": "87ce13bdff20489c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_engine.py::test_flapping_starts_and_stops",
+    "tools/tests/test_health_status.py::test_engine_settings_show_every_option_and_change_only_those_the_engine_reads"
+   ]
+  },
+  {
+   "id": "hr-configure-logic-checks-plugin-library",
+   "tab": "Logic",
+   "group": "Checks",
+   "label": "Plugin library",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-logic-checks-test-a-check",
+   "tab": "Logic",
+   "group": "Checks",
+   "label": "Test a check",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-exchange-files-import",
+   "tab": "Exchange",
+   "group": "Files",
+   "label": "Import",
+   "requirement": "HR-NAG-IMP-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "On the Import and export page. The report does not mention main options that have no effect here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "await client.importConfiguration(chosen, apply)",
+     "hash": "91155b24c9476634"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def import_configuration():",
+     "hash": "bed18f21774509bf"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::previews a file, shows what was not taken, and imports only after a preview",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+   ]
+  },
+  {
+   "id": "hr-configure-exchange-files-export",
+   "tab": "Exchange",
+   "group": "Files",
+   "label": "Export",
+   "requirement": "HR-NAG-IMP-03",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Import and export page. Not yet tried with a real Nagios Core.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ImportPanel.jsx",
+     "text": "window.location.assign(client.exportUrl())",
+     "hash": "724b551be4725495"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/export.py",
+     "text": "def export_files(definitions, main",
+     "hash": "d281a4979882061e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_engine.py::test_import_export_round_trip",
+    "tools/tests/test_health_status.py::test_import_needs_the_permission_previews_without_keeping_and_exports"
+   ]
+  },
+  {
+   "id": "hr-configure-exchange-files-check-config",
+   "tab": "Exchange",
+   "group": "Files",
+   "label": "Check config",
+   "requirement": "HR-NAG-CFG-15",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "'health.cfg.check': () => reload()",
+     "hash": "8cb3a9810abd6554"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_summary():",
+     "hash": "958a64a41b37517b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::lists objects and the check, and shows an inherited value with its source",
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-configure-exchange-state-import-state",
+   "tab": "Exchange",
+   "group": "State",
+   "label": "Import state",
+   "requirement": "HR-NAG-IMP-04",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-configure-exchange-state-export-state",
+   "tab": "Exchange",
+   "group": "State",
+   "label": "Export state",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-configure-exchange-compare-compare",
+   "tab": "Exchange",
+   "group": "Compare",
+   "label": "Compare",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-exchange-compare-compare-versions",
+   "tab": "Exchange",
+   "group": "Compare",
+   "label": "Compare versions",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-view-show-configuration-viewer",
+   "tab": "View",
+   "group": "Show",
+   "label": "Configuration viewer",
+   "requirement": "HR-NAG-VIEW-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists the objects and shows inherited values with their source, but only for settings that have a field. Templates other than host templates are not listed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "aria-label={gettext('Objects')}",
+     "hash": "8f590b443ae4d42f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/config_views.py",
+     "text": "def describe(definitions, resolved, index):",
+     "hash": "3efcd4e7dad66257"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::lists objects and the check, and shows an inherited value with its source",
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-configure-view-show-hierarchy",
+   "tab": "View",
+   "group": "Show",
+   "label": "Hierarchy",
+   "requirement": "HR-ORG-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Containment page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "client.hierarchy().then(",
+     "hash": "0810cab46a5b3d4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/hierarchy.py",
+     "text": "def tree(levels, places, placements, hosts, services):",
+     "hash": "be76da4aa637f622"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens to the places with a problem, rolls the worst state up, and drills to the failing host",
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-configure-view-show-where-used",
+   "tab": "View",
+   "group": "Show",
+   "label": "Where used",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-configure-view-containment-add-level",
+   "tab": "View",
+   "group": "Containment",
+   "label": "Add level",
+   "requirement": "HR-ORG-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Containment page, as a list of names typed with commas.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "await client.setLevels(",
+     "hash": "6856616869555636"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_levels():",
+     "hash": "8a116d4e70ee7abb"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::adds a place under the one selected and saves the level names",
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  },
+  {
+   "id": "hr-configure-view-containment-move",
+   "tab": "View",
+   "group": "Containment",
+   "label": "Move",
+   "requirement": "HR-ORG-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "On the Containment page a host can be moved to another place. A place cannot be moved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HierarchyPanel.jsx",
+     "text": "client.placeHosts(chosen.id, [v])",
+     "hash": "edfff14cee2b91d0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def hierarchy_place_objects(ident):",
+     "hash": "6dd7c526070e0661"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_hierarchy_rolls_status_up_without_touching_groups_and_scopes_reports"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "hr-configure-host",
+   "title": "Host",
+   "parts": [
+    {
+     "id": "hr-configure-host-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-configure-host-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('host_name', gettext('Host name'), {required: true})",
+       "hash": "cfd5eb0a7860cd67"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::saves a changed value and shows a refusal from the host"
+     ]
+    },
+    {
+     "id": "hr-configure-host-address",
+     "label": "Address",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('address', gettext('Address'))",
+       "hash": "cfd5eb0a7860cd67"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-host-parents",
+     "label": "Parents",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "MANY('parents', gettext('Parents'), 'host')",
+       "hash": "cfd5eb0a7860cd67"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-host-check-command",
+     "label": "Check command",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The arguments are one line of text.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "label: gettext('Check command'), type: 'call'",
+       "hash": "180e39d6e465d704"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::offers the defined commands and time periods as choices and keeps attributes it has no field for"
+     ]
+    },
+    {
+     "id": "hr-configure-host-intervals",
+     "label": "Intervals",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "N('check_interval', gettext('Check every (minutes)'))",
+       "hash": "9bbe9b591199d8a5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-host-contacts",
+     "label": "Contacts",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "MANY('contacts', gettext('Contacts'), 'contact'), MANY('contact_groups'",
+       "hash": "d6e005f7565ae7cb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-host-template",
+     "label": "Template",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "MANY('hostgroups', gettext('Host groups'), 'hostgroup'), MANY('use'",
+       "hash": "1387dc35c310dcd9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-host-button-test-a-check",
+     "label": "Test a check button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A check cannot be tried from the form."
+    },
+    {
+     "id": "hr-configure-host-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The change takes effect when the engine is next started.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configAdd(type, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_add():",
+       "hash": "8089196b282c156a"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configSave(index, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::saves a changed value and shows a refusal from the host",
+      "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-service",
+   "title": "Service",
+   "parts": [
+    {
+     "id": "hr-configure-service-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-configure-service-host",
+     "label": "Host",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "service: [MANY('host_name', gettext('Hosts'), 'host')",
+       "hash": "d0ae167996982335"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-service-description",
+     "label": "Description",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('service_description', gettext('Description'), {required: true})",
+       "hash": "d0ae167996982335"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-service-check-command-and-arguments",
+     "label": "Check command and arguments",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The arguments are one line of text, not a named field for each.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "label: gettext('Check command'), type: 'call'",
+       "hash": "180e39d6e465d704"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-service-intervals",
+     "label": "Intervals",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "N('check_interval', gettext('Check every (minutes)'))",
+       "hash": "9bbe9b591199d8a5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-service-contacts",
+     "label": "Contacts",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "MANY('contacts', gettext('Contacts'), 'contact'), MANY('contact_groups'",
+       "hash": "d6e005f7565ae7cb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-service-button-test-a-check",
+     "label": "Test a check button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A check cannot be tried from the form."
+    },
+    {
+     "id": "hr-configure-service-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The change takes effect when the engine is next started.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configAdd(type, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_add():",
+       "hash": "8089196b282c156a"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configSave(index, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-contact",
+   "title": "Contact",
+   "parts": [
+    {
+     "id": "hr-configure-contact-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-configure-contact-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('contact_name', gettext('Name'), {required: true})",
+       "hash": "20de6cfe6ea9dee9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-contact-addresses",
+     "label": "Addresses",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "One e-mail address, which nothing uses yet. Other addresses are typed as plain settings.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('email', gettext('E-mail'))",
+       "hash": "20de6cfe6ea9dee9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-contact-notification-periods-and-options",
+     "label": "Notification periods and options",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The kinds of notice are typed as letters.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "ONE('host_notification_period'",
+       "hash": "d5b0c23b13a37e3b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/notify.py",
+       "text": "elif not model.in_period(config.periods, period, now):",
+       "hash": "62ad7d857da64c67"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_health_status.py::test_notification_decisions_follow_options_state_and_suppression"
+     ]
+    },
+    {
+     "id": "hr-configure-contact-button-save",
+     "label": "Save button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Saves changes to an existing one. A new one cannot be started.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configSave(index, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::saves a changed value and shows a refusal from the host"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-time-period",
+   "title": "Time period",
+   "parts": [
+    {
+     "id": "hr-configure-time-period-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-configure-time-period-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('timeperiod_name', gettext('Name'), {required: true})",
+       "hash": "36ddbdc389e4a475"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-time-period-weekly-ranges",
+     "label": "Weekly ranges",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/TimePeriodFields.jsx",
+       "text": "gettext('Weekly ranges')",
+       "hash": "790b6cc305c52a39"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/config_views.py",
+       "text": "def period_problem(kind, attrs):",
+       "hash": "f2858c01e929aed4"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits a time period as weekly ranges and dates, keeping a rule the engine cannot apply as a row",
+      "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+     ]
+    },
+    {
+     "id": "hr-configure-time-period-exceptions",
+     "label": "Exceptions",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Single dates work. Dates that repeat are kept as text and not applied.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/TimePeriodFields.jsx",
+       "text": "gettext('Dates that differ')",
+       "hash": "4b86558b9ec5b30b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/model.py",
+       "text": "ranges = period.days.get(moment.date().isoformat())",
+       "hash": "f5f5015e9f3120be"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits a time period as weekly ranges and dates, keeping a rule the engine cannot apply as a row"
+     ]
+    },
+    {
+     "id": "hr-configure-time-period-exclusions",
+     "label": "Exclusions",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "MANY('exclude', gettext('Excludes'), 'timeperiod')",
+       "hash": "36ddbdc389e4a475"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/model.py",
+       "text": "for other in period.exclude)",
+       "hash": "ed47645d0612bfd0"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_health_engine.py::test_model_expands_groups_inheritance_and_periods"
+     ]
+    },
+    {
+     "id": "hr-configure-time-period-button-save",
+     "label": "Save button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Saves changes to an existing one. A new one cannot be started.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configSave(index, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits a time period as weekly ranges and dates, keeping a rule the engine cannot apply as a row"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-command",
+   "title": "Command",
+   "parts": [
+    {
+     "id": "hr-configure-command-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-configure-command-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('command_name', gettext('Name'), {required: true})",
+       "hash": "dd2673fbf82b651a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-command-command-line",
+     "label": "Command line",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "T('command_line', gettext('Command line'), {wide: true})",
+       "hash": "dd2673fbf82b651a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-command-macros-in-use",
+     "label": "Macros in use",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The names used in the command line are not listed."
+    },
+    {
+     "id": "hr-configure-command-button-save",
+     "label": "Save button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Saves changes to an existing one. A new one cannot be started.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configSave(index, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::saves a changed value and shows a refusal from the host"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-escalation",
+   "title": "Escalation",
+   "parts": [
+    {
+     "id": "hr-configure-escalation-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-configure-escalation-applies-to",
+     "label": "Applies to",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Service names are typed as text.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "hostescalation: [MANY('host_name'",
+       "hash": "ea4d51aefce2d1b7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-escalation-from-notification",
+     "label": "From notification",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "N('first_notification', gettext('From notice number')), N('last_notification'",
+       "hash": "03cbb4d901d15cef"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits an escalation with named fields"
+     ]
+    },
+    {
+     "id": "hr-configure-escalation-to-notification",
+     "label": "To notification",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "N('last_notification', gettext('To notice number (0 for no end)'))",
+       "hash": "990237f1525d05cf"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-escalation-contacts",
+     "label": "Contacts",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "MANY('hostgroup_name', gettext('Host groups'), 'hostgroup'), MANY('contacts'",
+       "hash": "ea4d51aefce2d1b7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-escalation-interval",
+     "label": "Interval",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/configFields.js",
+       "text": "ONE('escalation_period', gettext('Escalation period'), 'timeperiod'), T('escalation_options', gettext('For (letters: d, u, r)'))",
+       "hash": "c4183c49bead3c77"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ]
+    },
+    {
+     "id": "hr-configure-escalation-button-save",
+     "label": "Save button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Saves changes to an existing one. A new one cannot be started.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+       "text": "await client.configSave(index, attrs())",
+       "hash": "65b06e0f6f2d5876"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "def config_change(index):",
+       "hash": "e8e8a9448f56f7aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::edits an escalation with named fields"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr-configure-enable-command-execution",
+   "title": "Enable command execution",
+   "parts": [
+    {
+     "id": "hr-configure-enable-command-execution-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. Running commands is turned on in the program's configuration file."
+    },
+    {
+     "id": "hr-configure-enable-command-execution-who-may-run-commands",
+     "label": "Who may run commands",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "hr-configure-enable-command-execution-plugin-folders",
+     "label": "Plugin folders",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Set in the program's configuration file, not on a screen."
+    },
+    {
+     "id": "hr-configure-enable-command-execution-what-this-exposes",
+     "label": "What this exposes",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen explains it."
+    },
+    {
+     "id": "hr-configure-enable-command-execution-button-enable",
+     "label": "Enable button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Turned on in the program's configuration file, not on a screen."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

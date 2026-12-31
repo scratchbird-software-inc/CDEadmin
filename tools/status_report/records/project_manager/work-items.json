@@ -1,0 +1,1184 @@
+{
+ "id": "work-items",
+ "module": "project_manager",
+ "order": 1,
+ "title": "Work items",
+ "purpose": "The local work list, with links to tickets and database objects.",
+ "placement": "There is no Work screen. Open work items are a small list on the Support tab, linked issues are a separate list on the same tab, and milestones are on the Plan tab.",
+ "reached": "Project Manager, tab Support: SupportPanel and TrackerLinksPanel in ProjectManagerSurface.jsx, tab === 'support'",
+ "other_buttons": {
+  "Add shift": "On-call work, in the rotations area.",
+  "Write handover": "The handover log.",
+  "Link runbook": "Runbooks.",
+  "Refresh": "Reads the Support tab again. Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/project_manager/10-work.png",
+ "depends_on": [
+  {
+   "on": "Plan",
+   "kind": "area",
+   "why": "Milestones and the calendar are there."
+  },
+  {
+   "on": "People and teams",
+   "kind": "area",
+   "why": "The workload is counted there."
+  },
+  {
+   "on": "Schedules",
+   "kind": "area",
+   "why": "Linked issues are read again by a chore there."
+  }
+ ],
+ "bars": [
+  "project_manager:support"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-work-items-work-item-new-item",
+   "tab": "Work",
+   "group": "Item",
+   "label": "New item",
+   "requirement": "PM-WI-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Takes a name, an owner and a due date only. A description, a type, labels and a link cannot be given.",
+   "button": [
+    "project_manager:support",
+    "Runbooks and work",
+    "Add work item"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "await client.createWorkItem(item)",
+     "hash": "baf5593d9c0634bb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def create_work_item():",
+     "hash": "4b403aece2de69f7"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-work-item-edit",
+   "tab": "Work",
+   "group": "Item",
+   "label": "Edit",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server can change an item, but no screen offers it. Only the done tick can be changed."
+  },
+  {
+   "id": "pm-work-items-work-item-duplicate",
+   "tab": "Work",
+   "group": "Item",
+   "label": "Duplicate",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-work-item-delete",
+   "tab": "Work",
+   "group": "Item",
+   "label": "Delete",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server can delete an item, but no screen offers it."
+  },
+  {
+   "id": "pm-work-items-work-item-set-status",
+   "tab": "Work",
+   "group": "Item",
+   "label": "Set status",
+   "requirement": "PM-WI-01",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "An open item can only be ticked as done. In progress is not offered, and a done item cannot be reopened.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "await client.updateWorkItem(row.id, {version: row.version, status:",
+     "hash": "60b4dabfe6fb2058"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def update_work_item(item_id):",
+     "hash": "dd4e8cc6fbdff9a4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::opens and unlinks a runbook, removes a shift and marks a work item done with the version it read",
+    "tools/tests/test_incident_support.py::test_work_items_follow_ups_and_what_is_overdue"
+   ]
+  },
+  {
+   "id": "pm-work-items-work-item-set-owner",
+   "tab": "Work",
+   "group": "Item",
+   "label": "Set owner",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Typed as a name when the item is made. It cannot be changed afterwards or chosen from the directory of people.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "label={gettext('Who')}",
+     "hash": "c2e9ef689dd1afce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def create_work_item():",
+     "hash": "4b403aece2de69f7"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-work-item-set-due-date",
+   "tab": "Work",
+   "group": "Item",
+   "label": "Set due date",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Typed when the item is made. It cannot be changed afterwards.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "label={gettext('Due (YYYY-MM-DD)')}",
+     "hash": "4c51a2b4529ee41a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def create_work_item():",
+     "hash": "4b403aece2de69f7"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-work-labels-labels",
+   "tab": "Work",
+   "group": "Labels",
+   "label": "Labels",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The server keeps labels, but no screen shows or sets them."
+  },
+  {
+   "id": "pm-work-items-work-labels-type",
+   "tab": "Work",
+   "group": "Labels",
+   "label": "Type",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The server keeps a type, but no screen shows or sets it."
+  },
+  {
+   "id": "pm-work-items-work-labels-priority",
+   "tab": "Work",
+   "group": "Labels",
+   "label": "Priority",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-work-links-add-link",
+   "tab": "Work",
+   "group": "Links",
+   "label": "Add link",
+   "requirement": "PM-WI-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server keeps one link for an item, but no screen adds one. Only follow-ups made from an incident are linked, automatically."
+  },
+  {
+   "id": "pm-work-items-work-links-link-ticket",
+   "tab": "Work",
+   "group": "Links",
+   "label": "Link ticket",
+   "requirement": "PM-LINK",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An issue is linked by its web address on the Support tab. To tie it to a work item, its kind and identifier must be typed, and no screen shows the identifier.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "await client.addTrackerLink(form)",
+     "hash": "d3a7b5c01885a53b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_tracker_link():",
+     "hash": "a3e9e31843c51912"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::links an address, refreshes and unlinks, and shows a refusal as written",
+    "tools/tests/test_work_trackers.py::test_linking_reads_once_keeps_the_snapshot_and_says_when_it_is_stale",
+    "tools/tests/test_work_trackers.py::test_the_routes_and_the_job"
+   ]
+  },
+  {
+   "id": "pm-work-items-work-links-open-target",
+   "tab": "Work",
+   "group": "Links",
+   "label": "Open target",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A work item does not open what it is linked to."
+  },
+  {
+   "id": "pm-work-items-work-links-open-in-tracker",
+   "tab": "Work",
+   "group": "Links",
+   "label": "Open in tracker",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Offered in the list of linked issues, not on the work item.",
+   "client_only": "The link is a web address the page already holds; the browser opens it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "<a href={l.url} target=\"_blank\"",
+     "hash": "5acea7e45d9f8943"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::shows the snapshot with its time, marks a stale one, and says why an unread issue is unread"
+   ]
+  },
+  {
+   "id": "pm-work-items-work-links-remove-link",
+   "tab": "Work",
+   "group": "Links",
+   "label": "Remove link",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Works for linked issues only. A link to an incident or another record cannot be removed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "client.removeTrackerLink(l.id)",
+     "hash": "0879e724581bf844"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def unlink_tracker(link_id):",
+     "hash": "bec729a121583423"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::links an address, refreshes and unlinks, and shows a refusal as written",
+    "tools/tests/test_work_trackers.py::test_the_routes_and_the_job"
+   ]
+  },
+  {
+   "id": "pm-work-items-work-depends-add-dependency",
+   "tab": "Work",
+   "group": "Depends",
+   "label": "Add dependency",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-work-depends-blocked-by",
+   "tab": "Work",
+   "group": "Depends",
+   "label": "Blocked by",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-work-depends-remove-dependency",
+   "tab": "Work",
+   "group": "Depends",
+   "label": "Remove dependency",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-work-attach-attach-file",
+   "tab": "Work",
+   "group": "Attach",
+   "label": "Attach file",
+   "requirement": "PM-AST-10",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server accepts files for a work item, but no screen offers it."
+  },
+  {
+   "id": "pm-work-items-work-attach-photo",
+   "tab": "Work",
+   "group": "Attach",
+   "label": "Photo",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server accepts photos for a work item, but no screen offers it."
+  },
+  {
+   "id": "pm-work-items-work-attach-comment",
+   "tab": "Work",
+   "group": "Attach",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-view-presentation-list",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "List",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists open items on the Support tab. Finished items cannot be seen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "client.workItems('open')",
+     "hash": "9221f85b627b8a54"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def list_work_items():",
+     "hash": "72a0591d5f58ace5"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-view-presentation-calendar",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Calendar",
+   "requirement": "PM-WI-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The calendar on the Plan tab counts the open items due each day. It does not name them or open them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "['calendar', gettext('Calendar')]",
+     "hash": "ef4311d1b0eec4d2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def plan_ddn():",
+     "hash": "a3fec3746972969f"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-view-presentation-board",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Board",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-view-presentation-timeline",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Timeline",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-view-presentation-gantt-chart",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Gantt chart",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-view-presentation-linked-board",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Linked board",
+   "requirement": "PM-WI-03",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Linked issues are shown as a table, not on a board."
+  },
+  {
+   "id": "pm-work-items-view-find-search",
+   "tab": "View",
+   "group": "Find",
+   "label": "Search",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-view-find-saved-filters",
+   "tab": "View",
+   "group": "Find",
+   "label": "Saved filters",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-view-find-filters",
+   "tab": "View",
+   "group": "Find",
+   "label": "Filters",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The list shows open items and has no filters."
+  },
+  {
+   "id": "pm-work-items-view-arrange-group",
+   "tab": "View",
+   "group": "Arrange",
+   "label": "Group",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-view-arrange-sort",
+   "tab": "View",
+   "group": "Arrange",
+   "label": "Sort",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The order is fixed by due date."
+  },
+  {
+   "id": "pm-work-items-view-arrange-columns",
+   "tab": "View",
+   "group": "Arrange",
+   "label": "Columns",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The columns are fixed."
+  },
+  {
+   "id": "pm-work-items-view-arrange-density",
+   "tab": "View",
+   "group": "Arrange",
+   "label": "Density",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-view-fields-custom-fields",
+   "tab": "View",
+   "group": "Fields",
+   "label": "Custom fields",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-view-fields-status-set",
+   "tab": "View",
+   "group": "Fields",
+   "label": "Status set",
+   "requirement": "PM-WI-01",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The statuses are fixed in the program."
+  },
+  {
+   "id": "pm-work-items-plan-milestones-new-milestone",
+   "tab": "Plan",
+   "group": "Milestones",
+   "label": "New milestone",
+   "requirement": "PM-WI-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Added on the Plan tab with the general form.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "await client.addPlanItem(request)",
+     "hash": "6878e918c4fea0c8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_plan_item():",
+     "hash": "b1c6d6479ac003e3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+    "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+   ]
+  },
+  {
+   "id": "pm-work-items-plan-milestones-edit",
+   "tab": "Plan",
+   "group": "Milestones",
+   "label": "Edit",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server can change a milestone, but no screen offers it."
+  },
+  {
+   "id": "pm-work-items-plan-milestones-delete",
+   "tab": "Plan",
+   "group": "Milestones",
+   "label": "Delete",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done on the Plan tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "client.deletePlanItem(i.id, i.version)",
+     "hash": "9724424692ba8578"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def delete_plan_item(item_id):",
+     "hash": "c6a27edb84dc02f8"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-plan-items-assign-items",
+   "tab": "Plan",
+   "group": "Items",
+   "label": "Assign items",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A milestone cannot hold work items."
+  },
+  {
+   "id": "pm-work-items-plan-items-remove-from-milestone",
+   "tab": "Plan",
+   "group": "Items",
+   "label": "Remove from milestone",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A milestone cannot hold work items."
+  },
+  {
+   "id": "pm-work-items-plan-items-progress",
+   "tab": "Plan",
+   "group": "Items",
+   "label": "Progress",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A milestone cannot hold work items, so no progress is worked out from them."
+  },
+  {
+   "id": "pm-work-items-plan-schedule-schedule",
+   "tab": "Plan",
+   "group": "Schedule",
+   "label": "Schedule",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-plan-schedule-estimate",
+   "tab": "Plan",
+   "group": "Schedule",
+   "label": "Estimate",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-plan-schedule-baseline",
+   "tab": "Plan",
+   "group": "Schedule",
+   "label": "Baseline",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-plan-schedule-critical-path",
+   "tab": "Plan",
+   "group": "Schedule",
+   "label": "Critical path",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-time-track-start-timer",
+   "tab": "Time",
+   "group": "Track",
+   "label": "Start timer",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-time-track-log-time",
+   "tab": "Time",
+   "group": "Track",
+   "label": "Log time",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-time-track-timesheet",
+   "tab": "Time",
+   "group": "Track",
+   "label": "Timesheet",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-time-reports-burndown",
+   "tab": "Time",
+   "group": "Reports",
+   "label": "Burndown",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-time-reports-burnup",
+   "tab": "Time",
+   "group": "Reports",
+   "label": "Burnup",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-time-reports-workload",
+   "tab": "Time",
+   "group": "Reports",
+   "label": "Workload",
+   "requirement": "PM-WI-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The People tab counts open and overdue items for each person, matched by the name typed on the item. The due dates are not listed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "load_.open_items",
+     "hash": "b3c99de66ecd1065"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def people_resources():",
+     "hash": "966245bae3d1a2f8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::lists people with their hours and open work, the management tree and the teams",
+    "tools/tests/test_work_people.py::test_resources_show_hours_and_the_open_work_given_to_a_person_by_name"
+   ]
+  },
+  {
+   "id": "pm-work-items-time-reports-velocity",
+   "tab": "Time",
+   "group": "Reports",
+   "label": "Velocity",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-bulk-edit-bulk-edit",
+   "tab": "Bulk",
+   "group": "Edit",
+   "label": "Bulk edit",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-bulk-edit-move",
+   "tab": "Bulk",
+   "group": "Edit",
+   "label": "Move",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-bulk-edit-archive",
+   "tab": "Bulk",
+   "group": "Edit",
+   "label": "Archive",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-bulk-exchange-import-csv",
+   "tab": "Bulk",
+   "group": "Exchange",
+   "label": "Import CSV",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-bulk-exchange-import-from-tracker",
+   "tab": "Bulk",
+   "group": "Exchange",
+   "label": "Import from tracker",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-bulk-exchange-export-csv",
+   "tab": "Bulk",
+   "group": "Exchange",
+   "label": "Export CSV",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-bulk-exchange-export-ms-project-file",
+   "tab": "Bulk",
+   "group": "Exchange",
+   "label": "Export MS Project file",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-work-items-trackers-connect-connect-tracker",
+   "tab": "Trackers",
+   "group": "Connect",
+   "label": "Connect tracker",
+   "requirement": "PM-LINK",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A tracker cannot be connected. Only issues that can be read without signing in are read, each by its address."
+  },
+  {
+   "id": "pm-work-items-trackers-connect-test",
+   "tab": "Trackers",
+   "group": "Connect",
+   "label": "Test",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no tracker connection to test."
+  },
+  {
+   "id": "pm-work-items-trackers-connect-remove",
+   "tab": "Trackers",
+   "group": "Connect",
+   "label": "Remove",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no tracker connection to remove."
+  },
+  {
+   "id": "pm-work-items-trackers-read-projects",
+   "tab": "Trackers",
+   "group": "Read",
+   "label": "Projects",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-trackers-read-boards",
+   "tab": "Trackers",
+   "group": "Read",
+   "label": "Boards",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-trackers-read-search-issues",
+   "tab": "Trackers",
+   "group": "Read",
+   "label": "Search issues",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-work-items-trackers-read-refresh-tickets",
+   "tab": "Trackers",
+   "group": "Read",
+   "label": "Refresh tickets",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "One issue at a time in the list, or all of them with a chore on the Schedules tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "client.refreshTrackerLink(l.id)",
+     "hash": "93da53fc52c3ad77"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def refresh_tracker_link(link_id):",
+     "hash": "3eba9421c00cd280"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::links an address, refreshes and unlinks, and shows a refusal as written",
+    "tools/tests/test_work_trackers.py::test_the_routes_and_the_job"
+   ]
+  },
+  {
+   "id": "pm-work-items-trackers-read-refresh-interval",
+   "tab": "Trackers",
+   "group": "Read",
+   "label": "Refresh interval",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Set as a chore on the Schedules tab. It runs by itself only when the server's scheduler is switched on, and it is off by default. The age at which an issue is marked stale is fixed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "tracker_refresh: gettext('Read linked issues again')",
+     "hash": "7fdd5dab298e3d41"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def tracker_refresh(uid, _target):",
+     "hash": "2875532926e0df60"
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-trackers-snapshot-stale-marker",
+   "tab": "Trackers",
+   "group": "Snapshot",
+   "label": "Stale marker",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "l.stale ? ",
+     "hash": "477bd2e2636308f7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/trackers.py",
+     "text": "def _stale(self, snapshot_at: str)",
+     "hash": "dbfd08a2fa1a173f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::shows the snapshot with its time, marks a stale one, and says why an unread issue is unread",
+    "tools/tests/test_work_trackers.py::test_linking_reads_once_keeps_the_snapshot_and_says_when_it_is_stale"
+   ]
+  },
+  {
+   "id": "pm-work-items-trackers-snapshot-open-in-tracker",
+   "tab": "Trackers",
+   "group": "Snapshot",
+   "label": "Open in tracker",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The link is a web address the page already holds; the browser opens it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "<a href={l.url} target=\"_blank\"",
+     "hash": "5acea7e45d9f8943"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::shows the snapshot with its time, marks a stale one, and says why an unread issue is unread"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-work-items-new-work-item",
+   "title": "New work item",
+   "parts": [
+    {
+     "id": "pm-work-items-new-work-item-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-work-items-new-work-item-title",
+     "label": "Title",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "label={gettext('Work item')}",
+       "hash": "31940d46220c41a6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def create_work_item():",
+       "hash": "4b403aece2de69f7"
+      }
+     ]
+    },
+    {
+     "id": "pm-work-items-new-work-item-type",
+     "label": "Type",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Every item made here is a task."
+    },
+    {
+     "id": "pm-work-items-new-work-item-priority",
+     "label": "Priority",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "pm-work-items-new-work-item-owner",
+     "label": "Owner",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as a name, not chosen from the directory.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "label={gettext('Who')}",
+       "hash": "c2e9ef689dd1afce"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def create_work_item():",
+       "hash": "4b403aece2de69f7"
+      }
+     ]
+    },
+    {
+     "id": "pm-work-items-new-work-item-due-date",
+     "label": "Due date",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as text; there is no date picker.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "label={gettext('Due (YYYY-MM-DD)')}",
+       "hash": "4c51a2b4529ee41a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def create_work_item():",
+       "hash": "4b403aece2de69f7"
+      }
+     ]
+    },
+    {
+     "id": "pm-work-items-new-work-item-labels",
+     "label": "Labels",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form does not ask for labels."
+    },
+    {
+     "id": "pm-work-items-new-work-item-button-create",
+     "label": "Create button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Add work item.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+       "text": "await client.createWorkItem(item)",
+       "hash": "baf5593d9c0634bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def create_work_item():",
+       "hash": "4b403aece2de69f7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-link-ticket",
+   "title": "Link ticket",
+   "parts": [
+    {
+     "id": "pm-work-items-link-ticket-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-work-items-link-ticket-tracker",
+     "label": "Tracker",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Recognised from the address, not chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+       "text": "<td>{l.tracker_label}</td>",
+       "hash": "5acea7e45d9f8943"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/trackers.py",
+       "text": "def recognise(url: str",
+       "hash": "df4de46174a682ff"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_work_trackers.py::test_each_tracker_is_recognised_from_the_address_and_asked_in_its_own_way",
+      "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::shows the snapshot with its time, marks a stale one, and says why an unread issue is unread"
+     ]
+    },
+    {
+     "id": "pm-work-items-link-ticket-ticket-search",
+     "label": "Ticket search",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Issues cannot be searched. The address is pasted."
+    },
+    {
+     "id": "pm-work-items-link-ticket-preview",
+     "label": "Preview",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The issue is read only after it is linked."
+    },
+    {
+     "id": "pm-work-items-link-ticket-button-link",
+     "label": "Link button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Links the issue, but no screen shows the work item identifier that has to be typed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+       "text": "await client.addTrackerLink(form)",
+       "hash": "d3a7b5c01885a53b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_tracker_link():",
+       "hash": "a3e9e31843c51912"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::links an address, refreshes and unlinks, and shows a refusal as written",
+      "tools/tests/test_work_trackers.py::test_linking_reads_once_keeps_the_snapshot_and_says_when_it_is_stale"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-connect-tracker",
+   "title": "Connect tracker",
+   "parts": [
+    {
+     "id": "pm-work-items-connect-tracker-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. Trackers are read without a connection."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-tracker-kind",
+     "label": "Tracker kind",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. Trackers are read without a connection."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-address",
+     "label": "Address",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. Trackers are read without a connection."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-credentials",
+     "label": "Credentials",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No credentials are kept, so private issues cannot be read."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-projects",
+     "label": "Projects",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no such dialog. Nothing in the program does this."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-refresh-interval",
+     "label": "Refresh interval",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. Trackers are read without a connection."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-button-test",
+     "label": "Test button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no such dialog. Nothing in the program does this."
+    },
+    {
+     "id": "pm-work-items-connect-tracker-button-connect",
+     "label": "Connect button",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "There is no such dialog. Nothing in the program does this."
+    }
+   ]
+  },
+  {
+   "id": "pm-work-items-delete-work-item",
+   "title": "Delete work item",
+   "parts": [
+    {
+     "id": "pm-work-items-delete-work-item-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen deletes a work item."
+    },
+    {
+     "id": "pm-work-items-delete-work-item-item",
+     "label": "Item",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen deletes a work item."
+    },
+    {
+     "id": "pm-work-items-delete-work-item-linked-tickets",
+     "label": "Linked tickets",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen deletes a work item."
+    },
+    {
+     "id": "pm-work-items-delete-work-item-consequence",
+     "label": "Consequence",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen deletes a work item."
+    },
+    {
+     "id": "pm-work-items-delete-work-item-button-delete",
+     "label": "Delete button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The server can delete an item, but no screen offers it."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

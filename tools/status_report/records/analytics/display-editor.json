@@ -1,0 +1,1188 @@
+{
+ "id": "display-editor",
+ "module": "analytics",
+ "order": 3,
+ "title": "Display editor",
+ "purpose": "One chart, table or KPI: data, query, format and policy.",
+ "placement": "The display editor is a dialog with no tabbed icon bar of its own. New display and Edit display on the Display tab of Analytics open it. The query controls are in the query builder, which opens from a datasource.",
+ "reached": "Application analytics: BrowserComponent.jsx mounts BIJobsSurface.jsx, whose Display tab (New display, Edit display) opens DisplayDialog.jsx; DisplayView.jsx draws the saved display",
+ "depends_on": [
+  {
+   "on": "Query builder",
+   "kind": "area",
+   "why": "Stages, windows, expressions and SQL preview are there."
+  },
+  {
+   "on": "Job workspace",
+   "kind": "area",
+   "why": "A display is saved in a job and draws one of its datasources."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "Displays are drawn by the notation viewer."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-display-editor-display-data-datasource",
+   "tab": "Display",
+   "group": "Data",
+   "label": "Datasource",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Datasource')}",
+     "hash": "3d3938e5b1242a67"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "raise BIJobError(f'unknown datasource {sources[0]}'",
+     "hash": "8932f4c18130b456"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_display.py::test_a_display_binds_one_datasource_to_a_chart_type"
+   ]
+  },
+  {
+   "id": "an-display-editor-display-data-mapping",
+   "tab": "Display",
+   "group": "Data",
+   "label": "Mapping",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Columns and a summary can be chosen, but the summary counts only the first rows read: 200 from a live source, 2,000 from a cached one. Nothing says so, and larger data gives wrong totals.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('X (category or time)')}",
+     "hash": "62ad95fc26296bd9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _layout(display: Mapping",
+     "hash": "0ddb941559e29c82"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_display.py::test_mapping_picks_the_columns_and_refuses_an_unknown_one",
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the API form of a display from the dialog state and back"
+   ]
+  },
+  {
+   "id": "an-display-editor-display-chart-type",
+   "tab": "Display",
+   "group": "Chart",
+   "label": "Type",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "23 types can be chosen. Network graph, nearest neighbours, maps, flow, small multiples and forecast are missing. A display draws at most 24 rows and does not say so.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Display as')}",
+     "hash": "1fd71fa3be05a2e5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "if chart not in CHART_PROFILE_MAP:",
+     "hash": "a85ea5ea3d76f6c9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::offers the chart types the server draws",
+    "tools/tests/test_bi_job_display.py::test_every_chart_type_the_display_offers_is_written_as_ddn_the_shared_libraries_accept"
+   ]
+  },
+  {
+   "id": "an-display-editor-display-chart-options",
+   "tab": "Display",
+   "group": "Chart",
+   "label": "Options",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Sort')}",
+     "hash": "63b2e6347449e783"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_options(raw: Any)",
+     "hash": "f5ec8271173d7852"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the typed options from what the user set, as numbers where they are numbers",
+    "tools/tests/test_bi_job_display.py::test_options_are_typed_and_only_what_differs_from_the_defaults_is_kept"
+   ]
+  },
+  {
+   "id": "an-display-editor-display-chart-conditional-formatting",
+   "tab": "Display",
+   "group": "Chart",
+   "label": "Conditional formatting",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "For tables and pivots only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "gettext('Conditional formatting')",
+     "hash": "7aabb9239a9b7785"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def cell_fills(",
+     "hash": "f429fb953eaa8475"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::sends numbers as numbers and leaves out a rule that is not complete yet",
+    "tools/tests/test_bi_job_display.py::test_the_first_rule_that_holds_decides_each_cell_and_numbers_compare_as_numbers"
+   ]
+  },
+  {
+   "id": "an-display-editor-display-mode-edit",
+   "tab": "Display",
+   "group": "Mode",
+   "label": "Edit",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no choice between editing and exploring. The editor only edits."
+  },
+  {
+   "id": "an-display-editor-display-mode-explore",
+   "tab": "Display",
+   "group": "Mode",
+   "label": "Explore",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "A display cannot be explored without editing it."
+  },
+  {
+   "id": "an-display-editor-chart-types-comparison-charts-bar",
+   "tab": "Chart types",
+   "group": "Comparison charts",
+   "label": "Bar",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-comparison-charts-column",
+   "tab": "Chart types",
+   "group": "Comparison charts",
+   "label": "Column",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-comparison-charts-line",
+   "tab": "Chart types",
+   "group": "Comparison charts",
+   "label": "Line",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-comparison-charts-area",
+   "tab": "Chart types",
+   "group": "Comparison charts",
+   "label": "Area",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-comparison-charts-combo",
+   "tab": "Chart types",
+   "group": "Comparison charts",
+   "label": "Combo",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-parts-pie",
+   "tab": "Chart types",
+   "group": "Parts",
+   "label": "Pie",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-parts-donut",
+   "tab": "Chart types",
+   "group": "Parts",
+   "label": "Donut",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-parts-treemap",
+   "tab": "Chart types",
+   "group": "Parts",
+   "label": "Treemap",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-parts-sunburst",
+   "tab": "Chart types",
+   "group": "Parts",
+   "label": "Sunburst",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-parts-funnel",
+   "tab": "Chart types",
+   "group": "Parts",
+   "label": "Funnel",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-relations-scatter",
+   "tab": "Chart types",
+   "group": "Relations",
+   "label": "Scatter",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-relations-bubble",
+   "tab": "Chart types",
+   "group": "Relations",
+   "label": "Bubble",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-relations-heatmap",
+   "tab": "Chart types",
+   "group": "Relations",
+   "label": "Heatmap",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-relations-network",
+   "tab": "Chart types",
+   "group": "Relations",
+   "label": "Network",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-relations-sankey",
+   "tab": "Chart types",
+   "group": "Relations",
+   "label": "Sankey",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-distribution-histogram",
+   "tab": "Chart types",
+   "group": "Distribution",
+   "label": "Histogram",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-distribution-box-plot",
+   "tab": "Chart types",
+   "group": "Distribution",
+   "label": "Box plot",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-distribution-violin",
+   "tab": "Chart types",
+   "group": "Distribution",
+   "label": "Violin",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-time-gantt-chart",
+   "tab": "Chart types",
+   "group": "Time",
+   "label": "Gantt chart",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-time-timeline",
+   "tab": "Chart types",
+   "group": "Time",
+   "label": "Timeline",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-time-calendar-heatmap",
+   "tab": "Chart types",
+   "group": "Time",
+   "label": "Calendar heatmap",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-specials-gauge",
+   "tab": "Chart types",
+   "group": "Specials",
+   "label": "Gauge",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-specials-waterfall",
+   "tab": "Chart types",
+   "group": "Specials",
+   "label": "Waterfall",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-specials-radar",
+   "tab": "Chart types",
+   "group": "Specials",
+   "label": "Radar",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-specials-map",
+   "tab": "Chart types",
+   "group": "Specials",
+   "label": "Map",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-specials-word-cloud",
+   "tab": "Chart types",
+   "group": "Specials",
+   "label": "Word cloud",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-chart-types-specials-kpi",
+   "tab": "Chart types",
+   "group": "Specials",
+   "label": "KPI",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-query-builder-stages",
+   "tab": "Query",
+   "group": "Builder",
+   "label": "Stages",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the query builder, which opens from a datasource. The display editor has no query part.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add common table expression</GatedButton>",
+     "hash": "a6a2bbdb15a5f0a8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def cte(self, value, visible, recursive):",
+     "hash": "45c19fd5d75a3213"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::models window functions (OVER), recursive CTE CYCLE clauses, and partial CTE stage slices",
+    "web/regression/javascript/cdeadmin/AnalyticsQueryDatasource.spec.jsx::builds a query that runs on the connection and saves its model, not SQL text"
+   ]
+  },
+  {
+   "id": "an-display-editor-query-builder-windows",
+   "tab": "Query",
+   "group": "Builder",
+   "label": "Windows",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the query builder, which opens from a datasource. The display editor has no query part.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/QueryExprEditors.jsx",
+     "text": "label={`${label} window function`} value={fn}",
+     "hash": "6d88bada184768ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def x_window(self, body):",
+     "hash": "3a20ba309b469d5e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::builds a window with a frame, a named window, QUALIFY and a nested OR filter in the form",
+    "tools/tests/test_sql_builder.py::test_window_functions_execute_on_sqlite_and_duckdb"
+   ]
+  },
+  {
+   "id": "an-display-editor-query-builder-expressions",
+   "tab": "Query",
+   "group": "Builder",
+   "label": "Expressions",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the query builder, which opens from a datasource. The display editor has no query part.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add expression</Button>",
+     "hash": "3dbe1a22718508b3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def expression(self, value,",
+     "hash": "dde7ae17847773bd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-display-editor-query-sql-sql-text",
+   "tab": "Query",
+   "group": "SQL",
+   "label": "SQL text",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "SQL can be pasted into the query builder and turned into its form. A query cannot be written and kept as text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "onClick={importSql}>Read into form</Button>",
+     "hash": "405eeb1b8f2ac9ed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "return parse(request_body.get('sql'))",
+     "hash": "a40ab531abd4c9a3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::loads a saved model, applies an edited one, and reads pasted SQL into the form"
+   ]
+  },
+  {
+   "id": "an-display-editor-query-sql-preview-sql",
+   "tab": "Query",
+   "group": "SQL",
+   "label": "Preview SQL",
+   "state": "working",
+   "complexity": "simple",
+   "note": "In the query builder, which opens from a datasource.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "onClick={showPreview}>Preview SQL</Button>",
+     "hash": "4434e551c350facd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "return {'source': lq.readable_source(model, lq.relations_of(model))",
+     "hash": "5ee3e9869188fe79"
+    }
+   ]
+  },
+  {
+   "id": "an-display-editor-query-sql-open-in-sql-editor",
+   "tab": "Query",
+   "group": "SQL",
+   "label": "Open in SQL Editor",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A query cannot be sent from here to the SQL Editor."
+  },
+  {
+   "id": "an-display-editor-query-check-run",
+   "tab": "Query",
+   "group": "Check",
+   "label": "Run",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A saved display is drawn from its data when it is chosen. It cannot be tried before it is saved, or run again on request.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayView.jsx",
+     "text": "client.displayDdn(jobId, display.name, filters)",
+     "hash": "777892afa561d303"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def display_ddn_route(job_id, name):",
+     "hash": "d195844ca4aabbb7"
+    }
+   ]
+  },
+  {
+   "id": "an-display-editor-query-check-explain",
+   "tab": "Query",
+   "group": "Check",
+   "label": "Explain",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "In the query builder, which opens from a datasource. Not for Firebird, and not for a query over cached data.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "{info?.explain && <Button",
+     "hash": "5eebf8e56a1aef21"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "if op == 'explain':",
+     "hash": "92717d345d04b47a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::offers Explain only where the engine has a plan statement, and shows the plan rows"
+   ]
+  },
+  {
+   "id": "an-display-editor-query-check-lineage",
+   "tab": "Query",
+   "group": "Check",
+   "label": "Lineage",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The query builder can draw the stages of one query. Nothing shows where the data of a display comes from.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen} post={builderPost}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "const renderDdnFlow = async () => {",
+     "hash": "86fb0af4b84915b8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/query_builder_ddn.py",
+     "text": "def build_query_builder_ddn(",
+     "hash": "a72092a0c2580419"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::renders DDN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE"
+   ]
+  },
+  {
+   "id": "an-display-editor-query-check-parameters",
+   "tab": "Query",
+   "group": "Check",
+   "label": "Parameters",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Neither a display nor its job has parameters that can be set."
+  },
+  {
+   "id": "an-display-editor-format-and-layout-format-number-format",
+   "tab": "Format and layout",
+   "group": "Format",
+   "label": "Number format",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Decimals')}",
+     "hash": "bd6bd08e42046d32"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_options(raw: Any)",
+     "hash": "f5ec8271173d7852"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the typed options from what the user set, as numbers where they are numbers",
+    "tools/tests/test_bi_job_display.py::test_options_are_typed_and_only_what_differs_from_the_defaults_is_kept"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-format-axis-titles",
+   "tab": "Format and layout",
+   "group": "Format",
+   "label": "Axis titles",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Title under the chart')}",
+     "hash": "2763ef1969eb06ad"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_options(raw: Any)",
+     "hash": "f5ec8271173d7852"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips and leaves empty titles out",
+    "tools/tests/test_bi_job_display.py::test_axis_titles_are_short_single_lines_and_reach_the_card_settings"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-format-scale",
+   "tab": "Format and layout",
+   "group": "Format",
+   "label": "Scale",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Lowest value shown')}",
+     "hash": "87c38ee2709f5d2a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_options(raw: Any)",
+     "hash": "f5ec8271173d7852"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips a scale and a goal, keeping zero",
+    "tools/tests/test_bi_job_display.py::test_scale_and_goal_are_typed"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-format-goal",
+   "tab": "Format and layout",
+   "group": "Format",
+   "label": "Goal",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Goal line at')}",
+     "hash": "bbd637d82b1dc1c1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_options(raw: Any)",
+     "hash": "f5ec8271173d7852"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips a scale and a goal, keeping zero",
+    "tools/tests/test_bi_job_display.py::test_scale_and_goal_are_typed"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-format-series",
+   "tab": "Format and layout",
+   "group": "Format",
+   "label": "Series",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "For bar, line and area charts that summarise the data. The summary counts only the first rows read, so larger data gives wrong values.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Split into series by')}",
+     "hash": "99f815d1f84ac47e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _series_of(",
+     "hash": "38b8c149a0d32256"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::sends the series column only with a grouping, and keeps non-default stack and legend only",
+    "tools/tests/test_bi_job_display.py::test_the_split_is_reduced_per_category_and_series_and_stack_options_are_typed"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-format-legend",
+   "tab": "Format and layout",
+   "group": "Format",
+   "label": "Legend",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The legend can only be switched off for a bar chart that is split into series.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "label={gettext('Show the legend')}",
+     "hash": "302a05cd5f00fe9c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_options(raw: Any)",
+     "hash": "f5ec8271173d7852"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::sends the series column only with a grouping, and keeps non-default stack and legend only"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-marks-labels",
+   "tab": "Format and layout",
+   "group": "Marks",
+   "label": "Labels",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-marks-colours",
+   "tab": "Format and layout",
+   "group": "Marks",
+   "label": "Colours",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-marks-shapes",
+   "tab": "Format and layout",
+   "group": "Marks",
+   "label": "Shapes",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-marks-tooltips",
+   "tab": "Format and layout",
+   "group": "Marks",
+   "label": "Tooltips",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-analytics-trend-line",
+   "tab": "Format and layout",
+   "group": "Analytics",
+   "label": "Trend line",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-analytics-forecast",
+   "tab": "Format and layout",
+   "group": "Analytics",
+   "label": "Forecast",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-analytics-reference-line",
+   "tab": "Format and layout",
+   "group": "Analytics",
+   "label": "Reference line",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-analytics-annotation",
+   "tab": "Format and layout",
+   "group": "Analytics",
+   "label": "Annotation",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-analytics-outliers",
+   "tab": "Format and layout",
+   "group": "Analytics",
+   "label": "Outliers",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-format-and-layout-result-policy-redact-columns",
+   "tab": "Format and layout",
+   "group": "Result policy",
+   "label": "Redact columns",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The columns are left out of the display and its exports. Not counted as done until its check is finished.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "gettext('Columns nobody may see or export')",
+     "hash": "7db999bf3cb1b8ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def apply_result_policy(",
+     "hash": "d3a7f5122ad242a5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDisplayPolicy.spec.jsx::sends only what differs from the defaults and reads a saved policy back",
+    "tools/tests/test_bi_job_display.py::test_redaction_removes_the_columns_before_anything_else_and_an_export_never_runs_a_cell_as_a_formula"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-result-policy-export",
+   "tab": "Format and layout",
+   "group": "Result policy",
+   "label": "Export",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "gettext('Allow readers to export the result')",
+     "hash": "d45e798b16bc8fff"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "raise NotPermitted('export is off for this display, or not in this format')",
+     "hash": "e9b3e522c58479bb"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDisplayPolicy.spec.jsx::shows the export formats only once exports are allowed and saves the policy",
+    "tools/tests/test_bi_job_display.py::test_a_result_policy_is_typed_keeps_only_what_differs_from_the_defaults_and_exports_are_off_unless_allowed"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-result-policy-cache-time",
+   "tab": "Format and layout",
+   "group": "Result policy",
+   "label": "Cache time",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+     "text": "gettext('Reuse a result for (seconds)')",
+     "hash": "9391c603130ed29c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": ".get('cache_ttl', DEFAULT_TTL)",
+     "hash": "71ae2e63a2ebbbbc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDisplayPolicy.spec.jsx::sends only what differs from the defaults and reads a saved policy back",
+    "tools/tests/test_bi_result_cache.py::test_a_result_is_reused_until_its_time_is_up_and_then_computed_again"
+   ]
+  },
+  {
+   "id": "an-display-editor-format-and-layout-result-policy-page-size",
+   "tab": "Format and layout",
+   "group": "Result policy",
+   "label": "Page size",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The setting is there and is saved, but nothing uses it. Row lists always show up to 200 rows and have no pages."
+  },
+  {
+   "id": "an-display-editor-access-access-who-can-see",
+   "tab": "Access",
+   "group": "Access",
+   "label": "Who can see",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-access-access-row-filter",
+   "tab": "Access",
+   "group": "Access",
+   "label": "Row filter",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-access-accessibility-alt-text",
+   "tab": "Access",
+   "group": "Accessibility",
+   "label": "Alt text",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-access-accessibility-colour-blind-palette",
+   "tab": "Access",
+   "group": "Accessibility",
+   "label": "Colour-blind palette",
+   "state": "proposed"
+  },
+  {
+   "id": "an-display-editor-access-accessibility-data-table-view",
+   "tab": "Access",
+   "group": "Accessibility",
+   "label": "Data table view",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "In the view of a display, not in its editor. For a summarised chart it lists the rows behind it, not the values drawn.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, AN-Q-10 and section 9.2 (Accessible table)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayView.jsx",
+     "text": "gettext('Show as a data table')",
+     "hash": "fdfec82c891e1140"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def display_detail(job_id, name):",
+     "hash": "8ea845bd6b032dd1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDisplayPolicy.spec.jsx::offers an accessible data table of the same rows under the same filters"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "an-display-editor-display-options",
+   "title": "Display options",
+   "parts": [
+    {
+     "id": "an-display-editor-display-options-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The display editor is itself this dialog.",
+     "client_only": "Opening a dialog needs no host code.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "<DisplayDialog open={dialog?.type === 'display'}",
+       "hash": "3b56b72172e2baf8"
+      }
+     ]
+    },
+    {
+     "id": "an-display-editor-display-options-type",
+     "label": "Type",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "23 types can be chosen. Network graph, nearest neighbours, maps, flow, small multiples and forecast are missing. A display draws at most 24 rows and does not say so.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+       "text": "label={gettext('Display as')}",
+       "hash": "1fd71fa3be05a2e5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "if chart not in CHART_PROFILE_MAP:",
+       "hash": "a85ea5ea3d76f6c9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::offers the chart types the server draws",
+      "tools/tests/test_bi_job_display.py::test_every_chart_type_the_display_offers_is_written_as_ddn_the_shared_libraries_accept"
+     ]
+    },
+    {
+     "id": "an-display-editor-display-options-series",
+     "label": "Series",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "For bar, line and area charts that summarise the data. The summary counts only the first rows read, so larger data gives wrong values.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+       "text": "label={gettext('Split into series by')}",
+       "hash": "99f815d1f84ac47e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def _series_of(",
+       "hash": "38b8c149a0d32256"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::sends the series column only with a grouping, and keeps non-default stack and legend only",
+      "tools/tests/test_bi_job_display.py::test_the_split_is_reduced_per_category_and_series_and_stack_options_are_typed"
+     ]
+    },
+    {
+     "id": "an-display-editor-display-options-axis",
+     "label": "Axis",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+       "text": "label={gettext('Title under the chart')}",
+       "hash": "2763ef1969eb06ad"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def normalize_options(raw: Any)",
+       "hash": "f5ec8271173d7852"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips and leaves empty titles out",
+      "tools/tests/test_bi_job_display.py::test_axis_titles_are_short_single_lines_and_reach_the_card_settings",
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips a scale and a goal, keeping zero",
+      "tools/tests/test_bi_job_display.py::test_scale_and_goal_are_typed"
+     ]
+    },
+    {
+     "id": "an-display-editor-display-options-format",
+     "label": "Format",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+       "text": "label={gettext('Decimals')}",
+       "hash": "bd6bd08e42046d32"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def normalize_options(raw: Any)",
+       "hash": "f5ec8271173d7852"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the typed options from what the user set, as numbers where they are numbers",
+      "tools/tests/test_bi_job_display.py::test_options_are_typed_and_only_what_differs_from_the_defaults_is_kept"
+     ]
+    },
+    {
+     "id": "an-display-editor-display-options-conditional-formatting",
+     "label": "Conditional formatting",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "For tables and pivots only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+       "text": "gettext('Conditional formatting')",
+       "hash": "7aabb9239a9b7785"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def cell_fills(",
+       "hash": "f429fb953eaa8475"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::sends numbers as numbers and leaves out a rule that is not complete yet",
+      "tools/tests/test_bi_job_display.py::test_the_first_rule_that_holds_decides_each_cell_and_numbers_compare_as_numbers"
+     ]
+    },
+    {
+     "id": "an-display-editor-display-options-button-reset",
+     "label": "Reset button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no Reset. Undo steps back one change at a time."
+    },
+    {
+     "id": "an-display-editor-display-options-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Save display.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayDialog.jsx",
+       "text": "gettext('Save display')",
+       "hash": "67316d87b4eb69d2"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "updated(await client.saveDisplay(job.job_id, d, job.version))",
+       "hash": "1ea010ddd6106478"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "@route('/<job_id>/displays', methods=['PUT'])",
+       "hash": "930645755e9bf5a3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the API form of a display from the dialog state and back",
+      "tools/tests/test_bi_job_service.py::test_displays_are_validated_and_replaced_by_name"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

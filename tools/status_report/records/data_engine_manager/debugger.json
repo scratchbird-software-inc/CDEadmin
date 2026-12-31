@@ -1,0 +1,714 @@
+{
+ "id": "debugger",
+ "module": "data_engine_manager",
+ "order": 14,
+ "title": "Debugger",
+ "purpose": "Running a stored function or procedure one step at a time, to see what it does.",
+ "placement": "The program puts these buttons on the tabbed icon bar of the debugger tab, under Run, Breakpoints, Panels and View. No approved bar for this screen has been written down, so the buttons are not checked against one. PostgreSQL only.",
+ "reached": "Right-click a function, procedure or trigger of a PostgreSQL database: Debug or Set breakpoint. DebuggerModule.js opens DebuggerComponent.jsx in a tab.",
+ "other_buttons": {
+  "Reset layout": "Puts the panels back where they were.",
+  "Help": "Opens the written description."
+ },
+ "depends_on": [
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "Another session has to call a function that waits for its caller."
+  }
+ ],
+ "list_from": "the written description of the debugger (docs/en_US/debugger.rst).",
+ "bars": [
+  "data_engine_manager:debugger"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-debugger-debugger-start-debug-a-function-or-procedure",
+   "tab": "Debugger",
+   "group": "Start",
+   "label": "Debug a function or procedure",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The server needs the PostgreSQL debugger extension. The person must own the function or be a superuser.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/DebuggerModule.js",
+     "text": "callback: 'getFunctionInformation',",
+     "hash": "217d4b64069ef24f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/start_listener/<int:trans_id>', methods=['POST'],",
+     "hash": "197da316f0db08a5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProviderContextMenu.spec.js::admits and dispatches the inherited PostgreSQL utilities declared for provider nodes",
+    "web/regression/javascript/cdeadmin/DebuggerArgsProviderNode.spec.js::hands the dialog the inherited function node, not the provider item"
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-start-wait-for-another-session-to-call-it",
+   "tab": "Debugger",
+   "group": "Start",
+   "label": "Wait for another session to call it",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Superusers only. Also for triggers and trigger functions.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/DebuggerModule.js",
+     "text": "callback: 'checkFuncDebuggable',",
+     "hash": "e5fb117fb7b85fcb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/start_listener/<int:trans_id>', methods=['POST'],",
+     "hash": "197da316f0db08a5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProviderContextMenu.spec.js::admits and dispatches the inherited PostgreSQL utilities declared for provider nodes"
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-run-continue-or-start-again",
+   "tab": "Debugger",
+   "group": "Run",
+   "label": "Continue or start again",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "data_engine_manager:debugger",
+    "Run",
+    "Continue/Start"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "url: getExecuteQueryUrl(params.transId, 'continue'),",
+     "hash": "146d60b4645912e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "if query_type in ('continue', 'step_into', 'step_over'):",
+     "hash": "13725c036c5d69a8"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-run-step-into",
+   "tab": "Debugger",
+   "group": "Run",
+   "label": "Step into",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:debugger",
+    "Run",
+    "Step into"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "url: getExecuteQueryUrl(params.transId, 'step_into'),",
+     "hash": "38d86762c0067a9f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "if query_type in ('continue', 'step_into', 'step_over'):",
+     "hash": "13725c036c5d69a8"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-run-step-over",
+   "tab": "Debugger",
+   "group": "Run",
+   "label": "Step over",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:debugger",
+    "Run",
+    "Step over"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "url: getExecuteQueryUrl(params.transId, 'step_over'),",
+     "hash": "d2cd5fd114f280fa"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "if query_type in ('continue', 'step_into', 'step_over'):",
+     "hash": "13725c036c5d69a8"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-run-stop",
+   "tab": "Debugger",
+   "group": "Run",
+   "label": "Stop",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:debugger",
+    "Run",
+    "Stop"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "url: getExecuteQueryUrl(params.transId, 'abort_target'),",
+     "hash": "c9f6097abcb50218"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "if query_type == 'abort_target':",
+     "hash": "2099391235ac5261"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-breakpoints-set-or-remove-a-breakpoint",
+   "tab": "Debugger",
+   "group": "Breakpoints",
+   "label": "Set or remove a breakpoint",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "With the button, or by a click beside the line.",
+   "button": [
+    "data_engine_manager:debugger",
+    "Breakpoints",
+    "Toggle breakpoint"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerEditor.jsx",
+     "text": "let baseUrl = url_for('debugger.set_breakpoint', {",
+     "hash": "b143440227ed7a1b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/set_breakpoint/<int:trans_id>/<int:line_no>/<int:set_type>'",
+     "hash": "379b538840d099f9"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-breakpoints-clear-all-breakpoints",
+   "tab": "Debugger",
+   "group": "Breakpoints",
+   "label": "Clear all breakpoints",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:debugger",
+    "Breakpoints",
+    "Clear all breakpoints"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "DEBUGGER_EVENTS.TRIGGER_CLEAR_ALL_BREAKPOINTS, triggerClearBreakpoint);",
+     "hash": "8704f82e10f25a89"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/clear_all_breakpoint/<int:trans_id>', methods=['POST']",
+     "hash": "ca27acf2cc372f82"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-values-see-and-change-the-parameters",
+   "tab": "Debugger",
+   "group": "Values",
+   "label": "See and change the parameters",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:debugger",
+    "Panels",
+    "Parameters"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "DEBUGGER_EVENTS.SET_PARAMETERS_VALUE_CHANGE, onChangesLocalVarParameters);",
+     "hash": "7426ca76d98c7ba0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/deposit_value/<int:trans_id>', methods=['POST']",
+     "hash": "426efb5e8ec46727"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-values-see-and-change-the-local-variables",
+   "tab": "Debugger",
+   "group": "Values",
+   "label": "See and change the local variables",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:debugger",
+    "Panels",
+    "Local Variables"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "DEBUGGER_EVENTS.SET_LOCAL_VARIABLE_VALUE_CHANGE, onChangesLocalVarParameters);",
+     "hash": "227b96530911f14c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/deposit_value/<int:trans_id>', methods=['POST']",
+     "hash": "426efb5e8ec46727"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-results-messages",
+   "tab": "Debugger",
+   "group": "Results",
+   "label": "Messages",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:debugger",
+    "Panels",
+    "Messages"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "eventBus.current.fireEvent(DEBUGGER_EVENTS.SET_MESSAGES, msg, true);",
+     "hash": "d6a066956c30cc65"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/poll_end_execution_result/<int:trans_id>/',",
+     "hash": "da1321b45412d44c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/debugger/debugger_tool_bar_spec.js::publishes the lower panels to the icon bar and shows the one chosen"
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-results-result",
+   "tab": "Debugger",
+   "group": "Results",
+   "label": "Result",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:debugger",
+    "Panels",
+    "Result"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "eventBus.current.fireEvent(DEBUGGER_EVENTS.SET_RESULTS, res.data.data.col_info, res.data.data.result);",
+     "hash": "f810e41fa9fee7b4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/poll_end_execution_result/<int:trans_id>/',",
+     "hash": "da1321b45412d44c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/debugger/debugger_results_spec.js::shows the parameters the function was called with beside its result"
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-results-call-stack",
+   "tab": "Debugger",
+   "group": "Results",
+   "label": "Call stack",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Choosing a line shows the code of that caller.",
+   "button": [
+    "data_engine_manager:debugger",
+    "Panels",
+    "Stack"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerComponent.jsx",
+     "text": "let baseUrl = url_for('debugger.select_frame', {",
+     "hash": "e4aa03e76a170ec9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/tools/debugger/__init__.py",
+     "text": "'/select_frame/<int:trans_id>/<int:frame_id>', methods=['GET']",
+     "hash": "fde5f9f6b769e076"
+    }
+   ]
+  },
+  {
+   "id": "dm-debugger-debugger-keys-run-the-debugger-from-the-keyboard",
+   "tab": "Debugger",
+   "group": "Keys",
+   "label": "Run the debugger from the keyboard",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A key runs the same command as the button, in the page.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/tools/debugger/static/js/components/ToolBar.jsx",
+     "text": "return registerToolKeys('debugger', {",
+     "hash": "6b841c35589623bc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ToolKeyboard.spec.jsx::runs the registered tool command for a table key pressed in the tool window"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-debugger-debug-with-parameters",
+   "title": "Debug with parameters",
+   "parts": [
+    {
+     "id": "dm-debugger-debug-with-parameters-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Shown only when the function takes parameters.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/DebuggerModule.js",
+       "text": "self.funcArgs.show(debug_info[0], 0, is_edb_proc, trans_id);",
+       "hash": "e12a561d6cbd4b11"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/init/<node_type>/<int:sid>/<int:did>/<int:scid>/<int:fid>',",
+       "hash": "8506300e7fa0e2d2"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DebuggerArgsProviderNode.spec.js::hands the dialog the inherited function node, not the provider item"
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-name-and-type-of-each-parameter",
+     "label": "Name and type of each parameter",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgs.ui.js",
+       "text": "label: gettext('Type'),",
+       "hash": "659417a94b294fc8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/init/<node_type>/<int:sid>/<int:did>/<int:scid>/<int:fid>',",
+       "hash": "8506300e7fa0e2d2"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-value",
+     "label": "Value",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgs.ui.js",
+       "text": "label: gettext('Value'),",
+       "hash": "b476dbe21fa72995"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/set_arguments/<int:sid>/<int:did>/<int:scid>/<int:func_id>',",
+       "hash": "3f5aac33be7bcc69"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-set-to-null",
+     "label": "Set to NULL",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgs.ui.js",
+       "text": "label: gettext('Null?'),",
+       "hash": "e21dfaaa238c59fb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/set_arguments/<int:sid>/<int:did>/<int:scid>/<int:func_id>',",
+       "hash": "3f5aac33be7bcc69"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-value-is-an-expression",
+     "label": "Value is an expression",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgs.ui.js",
+       "text": "label: gettext('Expression?'),",
+       "hash": "c2ede603c844774f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/set_arguments/<int:sid>/<int:did>/<int:scid>/<int:func_id>',",
+       "hash": "3f5aac33be7bcc69"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-use-the-default-value",
+     "label": "Use the default value",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgs.ui.js",
+       "text": "label: gettext('Use Default?'),",
+       "hash": "fae82b2786353553"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/set_arguments/<int:sid>/<int:did>/<int:scid>/<int:func_id>',",
+       "hash": "3f5aac33be7bcc69"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-values-of-the-last-run-are-filled-in",
+     "label": "Values of the last run are filled in",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgumentComponent.jsx",
+       "text": "funcObj = setFuncObj(funcArgsData, argMode, argType, argName, defValList);",
+       "hash": "4e065a30893010fc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/get_arguments/<int:sid>/<int:did>/<int:scid>/<int:func_id>',",
+       "hash": "34e9b5e5f740369f"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-button-clear-all",
+     "label": "Clear all button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgumentComponent.jsx",
+       "text": "{gettext('Clear All')}",
+       "hash": "ea102b46d4fd1dda"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/clear_arguments/<int:sid>/<int:did>/<int:scid>/<int:func_id>',",
+       "hash": "676a2a19b7f2bfad"
+      }
+     ]
+    },
+    {
+     "id": "dm-debugger-debug-with-parameters-button-debug",
+     "label": "Debug button",
+     "state": "working",
+     "complexity": "complex",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/tools/debugger/static/js/components/DebuggerArgumentComponent.jsx",
+       "text": "onClick={() => { startDebugging(); }}>",
+       "hash": "d600f7957b5996f3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/tools/debugger/__init__.py",
+       "text": "'/start_listener/<int:trans_id>', methods=['POST'],",
+       "hash": "197da316f0db08a5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

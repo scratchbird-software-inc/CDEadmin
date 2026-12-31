@@ -1,0 +1,575 @@
+{
+ "id": "inspector-and-search",
+ "module": "data_engine_manager",
+ "order": 10,
+ "title": "Inspector and search",
+ "purpose": "Right-drawer inspector and object search.",
+ "placement": "The sections are on the Properties tab of the bar. Search is in the menus and beside the tree, and the tag filter is above the tree.",
+ "reached": "Data Navigator, page Properties: BrowserComponent.jsx mounts ObjectPropertiesInspector. Search: ProviderWorkspaceContent.jsx mounts MetadataSearch. The tree: ObjectExplorerToolbar.jsx and ObjectExplorerFilter.jsx. A PostgreSQL server uses the provider tree only when that is switched on for it. It is off by default, and the inherited property panels are shown.",
+ "other_buttons": {
+  "Refresh Properties": "Not in the design.",
+  "All Sections": "Shows every section again. Counted under Section filter.",
+  "Copy DDL": "Not in the design.",
+  "Customize Properties": "Not in the design."
+ },
+ "depends_on": [
+  {
+   "on": "Security",
+   "kind": "area",
+   "why": "The permissions section is the screen for rights on an object."
+  }
+ ],
+ "bars": [
+  "data_engine_manager:properties"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-inspector-and-search-inspect-sections-overview",
+   "tab": "Inspect",
+   "group": "Sections",
+   "label": "Overview",
+   "requirement": "DM-INSP-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Properties page in the middle of the screen, not in the right drawer.",
+   "button": [
+    "data_engine_manager:properties",
+    "Inspector Sections",
+    "Overview"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "{showOverview && visibleAttrs.length > 0 && (",
+     "hash": "2c967a89f78d2c62"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "def collect_rich_properties(self, params: Mapping[str, Any]) -> dict[str, Any]:",
+     "hash": "bbe77836cc42389f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectPropertiesInspector.spec.jsx::reads the properties of the bound node and shows the comment, the attributes without the empty ones, the structure, the DDL and the dependencies"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-sections-structure",
+   "tab": "Inspect",
+   "group": "Sections",
+   "label": "Structure",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "PostgreSQL shows columns only, without indexes, constraints or triggers.",
+   "button": [
+    "data_engine_manager:properties",
+    "Inspector Sections",
+    "Structure"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "{showStructure &&",
+     "hash": "9109d7a7dc748fee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "def collect_rich_properties(self, params: Mapping[str, Any]) -> dict[str, Any]:",
+     "hash": "bbe77836cc42389f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectPropertiesInspector.spec.jsx::reads the properties of the bound node and shows the comment, the attributes without the empty ones, the structure, the DDL and the dependencies"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-sections-permissions",
+   "tab": "Inspect",
+   "group": "Sections",
+   "label": "Permissions",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:properties",
+    "Inspector Sections",
+    "Permissions"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/providerList.js",
+     "text": "const result = await post({action: 'resource_page', request});",
+     "hash": "5a92f543b98e9fbf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'resource_page':",
+     "hash": "ddb8ab41d635d64e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::lists the object's grants with column, grant option and grantor"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-sections-ddl",
+   "tab": "Inspect",
+   "group": "Sections",
+   "label": "DDL",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "PostgreSQL shows none here and Firebird none for a table. A create script from the menu, or the older PostgreSQL SQL panel, shows it.",
+   "button": [
+    "data_engine_manager:properties",
+    "Inspector Sections",
+    "DDL / SQL"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "{showDdl && richProps.ddl?.available && (",
+     "hash": "94f1c1e1a65a263f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "r = run_sql(f'SHOW CREATE TABLE {qtbl}', max_rows=2)",
+     "hash": "4278f7706076ab99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectPropertiesInspector.spec.jsx::shows only the DDL for the ddl filter"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-sections-dependencies",
+   "tab": "Inspect",
+   "group": "Sections",
+   "label": "Dependencies",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Firebird shows them. SQLite and DuckDB show foreign keys only, PostgreSQL has them in an older panel, and MySQL and MariaDB show nothing.",
+   "button": [
+    "data_engine_manager:properties",
+    "Inspector Sections",
+    "Dependencies"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "{showDeps &&",
+     "hash": "9a45df84d96953cc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "if isinstance(nat.get('dependencies'), list):",
+     "hash": "484baf86cb3dc111"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectPropertiesInspector.spec.jsx::reads the properties of the bound node and shows the comment, the attributes without the empty ones, the structure, the DDL and the dependencies"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-sections-history",
+   "tab": "Inspect",
+   "group": "Sections",
+   "label": "History",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Nothing shows what was changed on an object, or when.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-filter-section-filter",
+   "tab": "Inspect",
+   "group": "Filter",
+   "label": "Section filter",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Shows or hides sections of a page the program already has.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "() => dispatchDashboardState({propertiesSectionFilter: 'structure'}),",
+     "hash": "46ecc88c06a9d74b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectPropertiesInspector.spec.jsx::falls back to the native panel alone when the host cannot be read, and hides sections the filter excludes",
+    "web/regression/javascript/cdeadmin/ObjectPropertiesInspector.spec.jsx::shows only the DDL for the ddl filter"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-inspect-filter-find-in-inspector",
+   "tab": "Inspect",
+   "group": "Filter",
+   "label": "Find in inspector",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-inspector-and-search-search-search-search-objects",
+   "tab": "Search",
+   "group": "Search",
+   "label": "Search objects",
+   "requirement": "DM-TREE-04",
+   "state": "working",
+   "complexity": "complex",
+   "note": "For PostgreSQL this is the inherited Search Objects screen, not this one.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+     "text": "result = await post({action: 'metadata_search', request: {target_id: target.target_id, query, kind, fields}});",
+     "hash": "e716fef0452297a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+     "text": "def search(snapshot, query, fields, kind='', limit=500, engine=None):",
+     "hash": "9c52efafd18bafcd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MetadataSearch.spec.jsx::keeps partial successes and opens the exact database/object identity",
+    "tools/tests/test_metadata_search.py::test_search_reads_any_engine_namespace_and_comments"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-search-search-by-kind",
+   "tab": "Search",
+   "group": "Search",
+   "label": "By kind",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The kind has to be typed exactly. PostgreSQL has a list to choose from, in the inherited Search Objects screen.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+     "text": "<TextField label=\"Exact object kind (optional)\" value={kind}",
+     "hash": "88f820d1715659fe"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+     "text": "if kind and resource.get('resource_kind') != kind:",
+     "hash": "d184c9256903c439"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_metadata_search.py::test_literal_fields_visibility_and_unicode"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-search-search-by-name",
+   "tab": "Search",
+   "group": "Search",
+   "label": "By name",
+   "state": "working",
+   "complexity": "simple",
+   "note": "For PostgreSQL this is the inherited Search Objects screen, not this one.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+     "text": "<TextField label=\"Metadata search text\" value={query}",
+     "hash": "4d855e4fe76e7da0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+     "text": "candidates.append(('name', resource.get('display_name', '')))",
+     "hash": "6f5ec6e73535cd1e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_metadata_search.py::test_literal_fields_visibility_and_unicode",
+    "tools/tests/test_metadata_search.py::test_search_reads_any_engine_namespace_and_comments"
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-search-tree-tag-filter",
+   "tab": "Search",
+   "group": "Tree",
+   "label": "Tag filter",
+   "requirement": "DM-TREE-03",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Hides servers by their tags. It does not filter the objects inside a server.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/tree/ObjectExplorer/ObjectExplorerFilter.jsx",
+     "text": "await api.put(url_for('settings.object_explorer_filter'), currFilter);",
+     "hash": "d7a7b5592250c3af"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/settings/__init__.py",
+     "text": "store_setting('Object Explorer/Filter', json.dumps(data))",
+     "hash": "e14acabaf2563710"
+    }
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-search-tree-refresh-branch",
+   "tab": "Search",
+   "group": "Tree",
+   "label": "Refresh branch",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the menu of the branch.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "await post({action: 'resource_refresh', request: {generation: page.generation,",
+     "hash": "747de7da524f7fa8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'resource_refresh':",
+     "hash": "c006b6900de3c655"
+    }
+   ]
+  },
+  {
+   "id": "dm-inspector-and-search-search-tree-load-more",
+   "tab": "Search",
+   "group": "Tree",
+   "label": "Load more",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The tree loads a whole branch at once. Only an older object list, which the program does not show in this place, loads in parts.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-inspector-and-search-search-objects",
+   "title": "Search objects",
+   "parts": [
+    {
+     "id": "dm-inspector-and-search-search-objects-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A page of its own, not a dialog."
+    },
+    {
+     "id": "dm-inspector-and-search-search-objects-text",
+     "label": "Text",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+       "text": "<TextField label=\"Metadata search text\" value={query}",
+       "hash": "4d855e4fe76e7da0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+       "text": "def search(snapshot, query, fields, kind='', limit=500, engine=None):",
+       "hash": "9c52efafd18bafcd"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MetadataSearch.spec.jsx::keeps partial successes and opens the exact database/object identity",
+      "tools/tests/test_metadata_search.py::test_literal_fields_visibility_and_unicode"
+     ]
+    },
+    {
+     "id": "dm-inspector-and-search-search-objects-kind",
+     "label": "Kind",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Typed exactly, not chosen from a list.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+       "text": "<TextField label=\"Exact object kind (optional)\" value={kind}",
+       "hash": "88f820d1715659fe"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+       "text": "if kind and resource.get('resource_kind') != kind:",
+       "hash": "d184c9256903c439"
+      }
+     ]
+    },
+    {
+     "id": "dm-inspector-and-search-search-objects-connection",
+     "label": "Connection",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Databases on one server only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+       "text": "onChange={() => setSelected(toggle(selected, target.target_id))} />} />)}</Box>",
+       "hash": "e194ba5059f2610a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+       "text": "target, query, fields = request.get('target_id'), request.get('query'), request.get('fields')",
+       "hash": "63a8380de1125530"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MetadataSearch.spec.jsx::keeps partial successes and opens the exact database/object identity"
+     ]
+    },
+    {
+     "id": "dm-inspector-and-search-search-objects-results-list",
+     "label": "Results list",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Shows the first 500 matches in each database.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/MetadataSearch.jsx",
+       "text": "aria-label=\"Metadata search matches\"",
+       "hash": "19f23052e763ece8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metadata_search.py",
+       "text": "def search(snapshot, query, fields, kind='', limit=500, engine=None):",
+       "hash": "9c52efafd18bafcd"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MetadataSearch.spec.jsx::keeps partial successes and opens the exact database/object identity",
+      "web/regression/javascript/cdeadmin/MetadataSearch.spec.jsx::displays native catalog coverage gaps and warnings alongside matches"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

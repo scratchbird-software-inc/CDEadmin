@@ -1,0 +1,841 @@
+{
+ "id": "query-builder",
+ "module": "analytics",
+ "order": 6,
+ "title": "Query builder",
+ "purpose": "Structured query with CTEs and window functions, or SQL text.",
+ "placement": "The query builder is a dialog with no tabbed icon bar of its own. It opens from a datasource in Analytics and from the SQL Editor. The AI draft dialog opens from the Display tab and drafts a display.",
+ "reached": "Application analytics: BIJobsSurface.jsx, New datasource or Edit datasource, a datasource that is a query: DatasourceDialog.jsx opens SqlBuilderDialog.jsx. The SQL Editor (ProviderWorkspaceContent.jsx) opens the same dialog",
+ "depends_on": [
+  {
+   "on": "Job workspace",
+   "kind": "area",
+   "why": "A query is saved as a datasource of a job."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The diagram of a query is drawn by the notation viewer."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-query-builder-build-tables-add-table",
+   "tab": "Build",
+   "group": "Tables",
+   "label": "Add table",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "SourcePicker label={`${label} FROM`}",
+     "hash": "93c592ad307676d4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def source(self, value, alias, visible_ctes, indent=0):",
+     "hash": "3adc50e9d7509927"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-tables-join",
+   "tab": "Build",
+   "group": "Tables",
+   "label": "Join",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add join</GatedButton>",
+     "hash": "5ad1e1c8f0a9c72a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def join(self, value, visible_ctes, pad):",
+     "hash": "c04daef9f4aacd71"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::disables join types the connection lacks",
+    "tools/tests/test_sql_builder.py::test_written_statements_return_the_expected_rows"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-tables-union",
+   "tab": "Build",
+   "group": "Tables",
+   "label": "Union",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "UNION, INTERSECT and EXCEPT. Switched off, with the reason, where the engine lacks it.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, SQ-07 (set operations)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add SELECT (UNION, INTERSECT, EXCEPT)</GatedButton>",
+     "hash": "bf7b8e3528158b50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def compound(self, value, visible_ctes, indent=0):",
+     "hash": "08ce69176422bac0"
+    }
+   ]
+  },
+  {
+   "id": "an-query-builder-build-columns-columns",
+   "tab": "Build",
+   "group": "Columns",
+   "label": "Columns",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add column</Button>",
+     "hash": "b058ee17cdec5650"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def column(self, value):",
+     "hash": "464d8903bb0b6635"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-columns-expression",
+   "tab": "Build",
+   "group": "Columns",
+   "label": "Expression",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add expression</Button>",
+     "hash": "3dbe1a22718508b3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def expression(self, value,",
+     "hash": "dde7ae17847773bd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-columns-aggregate",
+   "tab": "Build",
+   "group": "Columns",
+   "label": "Aggregate",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/QueryExprEditors.jsx",
+     "text": "label={`${label} aggregate`}",
+     "hash": "68b7fee9a4922a96"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def x_aggregate(self, body):",
+     "hash": "9516ed4b59d69ded"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-columns-alias",
+   "tab": "Build",
+   "group": "Columns",
+   "label": "Alias",
+   "state": "proposed"
+  },
+  {
+   "id": "an-query-builder-build-filter-where",
+   "tab": "Build",
+   "group": "Filter",
+   "label": "Where",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "<ConditionList title=\"WHERE\"",
+     "hash": "366db2cbdbb65486"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def condition(self, value, depth=0, windows=False):",
+     "hash": "4f6f8a6ccf37762f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-filter-having",
+   "tab": "Build",
+   "group": "Filter",
+   "label": "Having",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "<ConditionList title=\"HAVING\"",
+     "hash": "38472579d80a2bc2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def condition(self, value, depth=0, windows=False):",
+     "hash": "4f6f8a6ccf37762f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-build-filter-parameters",
+   "tab": "Build",
+   "group": "Filter",
+   "label": "Parameters",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A parameter can be put in a query, but no screen gives it a value, so the query cannot be run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/QueryExprEditors.jsx",
+     "text": "label={`${label} parameter name`}",
+     "hash": "1e08a919baaff39d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def x_param(self, body, label, aggregates, windows):",
+     "hash": "987f0f43a0652c34"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_analytics_sqlmodel.py::test_parameters_are_placeholders_and_never_in_the_text"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-cte-add-cte",
+   "tab": "Advanced",
+   "group": "CTE",
+   "label": "Add CTE",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add common table expression</GatedButton>",
+     "hash": "a6a2bbdb15a5f0a8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def cte(self, value, visible, recursive):",
+     "hash": "45c19fd5d75a3213"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::models window functions (OVER), recursive CTE CYCLE clauses, and partial CTE stage slices"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-cte-recursive-cte",
+   "tab": "Advanced",
+   "group": "CTE",
+   "label": "Recursive CTE",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Switched off, with the reason, where the engine lacks it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "gated(options, 'cte.recursive', 'RECURSIVE')",
+     "hash": "08af3cdfd70f83ad"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def check_recursion(self, query, name):",
+     "hash": "4a754e2996760cc4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::models window functions (OVER), recursive CTE CYCLE clauses, and partial CTE stage slices",
+    "tools/tests/test_sql_builder.py::test_recursive_cte_cycle_gating_and_writing"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-windows-window-function",
+   "tab": "Advanced",
+   "group": "Windows",
+   "label": "Window function",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/QueryExprEditors.jsx",
+     "text": "label={`${label} window function`} value={fn}",
+     "hash": "6d88bada184768ee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def x_window(self, body):",
+     "hash": "3a20ba309b469d5e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::builds a window with a frame, a named window, QUALIFY and a nested OR filter in the form",
+    "tools/tests/test_sql_builder.py::test_window_functions_execute_on_sqlite_and_duckdb"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-windows-frame",
+   "tab": "Advanced",
+   "group": "Windows",
+   "label": "Frame",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Switched off, with the reason, where the engine lacks it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/QueryExprEditors.jsx",
+     "text": "label={`${label} frame unit`}",
+     "hash": "e81d91e5f108777c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def frame(self, value, ordered):",
+     "hash": "28c72e03685f174e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::builds a window with a frame, a named window, QUALIFY and a nested OR filter in the form",
+    "tools/tests/test_analytics_sqlmodel.py::test_named_windows_extend_and_the_frame_is_written"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-windows-named-window",
+   "tab": "Advanced",
+   "group": "Windows",
+   "label": "Named window",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Switched off, with the reason, where the engine lacks it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Add named window</GatedButton>",
+     "hash": "f9258b5ac513bebe"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def window_clause(self, value):",
+     "hash": "59f8f87f9f418c6f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::builds a window with a frame, a named window, QUALIFY and a nested OR filter in the form",
+    "tools/tests/test_analytics_sqlmodel.py::test_named_windows_extend_and_the_frame_is_written"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-windows-lag-and-lead",
+   "tab": "Advanced",
+   "group": "Windows",
+   "label": "Lag and lead",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/QueryExprEditors.jsx",
+     "text": "{(fn === 'lag' || fn === 'lead') && <TextField",
+     "hash": "d7cd67232e045e5f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def x_window(self, body):",
+     "hash": "3a20ba309b469d5e"
+    }
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-group-group-by",
+   "tab": "Advanced",
+   "group": "Group",
+   "label": "Group by",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "<GroupEditor label={label} group={select.group}",
+     "hash": "ecc3296233148b4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def grouping(self, value, pad):",
+     "hash": "2cd985a389556117"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-group-rollup",
+   "tab": "Advanced",
+   "group": "Group",
+   "label": "Rollup",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Switched off, with the reason, where the engine lacks it.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, SQ-05 (select shape)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "<GroupEditor label={label} group={select.group}",
+     "hash": "ecc3296233148b4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def grouping(self, value, pad):",
+     "hash": "2cd985a389556117"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::disables groupings the connection lacks",
+    "tools/tests/test_sql_builder.py::test_duckdb_grouping_options"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-group-cube",
+   "tab": "Advanced",
+   "group": "Group",
+   "label": "Cube",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Switched off, with the reason, where the engine lacks it.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, SQ-05 (select shape)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "<GroupEditor label={label} group={select.group}",
+     "hash": "ecc3296233148b4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def grouping(self, value, pad):",
+     "hash": "2cd985a389556117"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::disables groupings the connection lacks",
+    "tools/tests/test_sql_builder.py::test_duckdb_grouping_options"
+   ]
+  },
+  {
+   "id": "an-query-builder-advanced-group-grouping-sets",
+   "tab": "Advanced",
+   "group": "Group",
+   "label": "Grouping sets",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Switched off, with the reason, where the engine lacks it.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, SQ-05 (select shape)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "{group.kind === 'grouping_sets' && <>",
+     "hash": "6b671a1bd434dc7f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_builder.py",
+     "text": "def grouping(self, value, pad):",
+     "hash": "2cd985a389556117"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::disables groupings the connection lacks",
+    "tools/tests/test_sql_builder.py::test_duckdb_grouping_options"
+   ]
+  },
+  {
+   "id": "an-query-builder-check-run-run",
+   "tab": "Check",
+   "group": "Run",
+   "label": "Run",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Labelled Preview query rows. It shows the first 50 rows.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "Preview query rows",
+     "hash": "4bd30d1e89d3d361"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "if op == 'preview_stage':",
+     "hash": "2a85c7ad96b42638"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "if op == 'preview_stage':",
+     "hash": "d3f5b53d001fff82"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::renders DDN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE",
+    "tools/tests/test_sql_builder.py::test_ddn_query_dataflow_admitted_and_stage_preview_executes"
+   ]
+  },
+  {
+   "id": "an-query-builder-check-run-explain",
+   "tab": "Check",
+   "group": "Run",
+   "label": "Explain",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Not for Firebird, and not for a query over cached data.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "{info?.explain && <Button",
+     "hash": "5eebf8e56a1aef21"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "if op == 'explain':",
+     "hash": "92717d345d04b47a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::offers Explain only where the engine has a plan statement, and shows the plan rows",
+    "tools/tests/test_query_builder_cases.py::test_explain_runs_on_every_engine_that_declares_it_and_only_there"
+   ]
+  },
+  {
+   "id": "an-query-builder-check-run-preview-sql",
+   "tab": "Check",
+   "group": "Run",
+   "label": "Preview SQL",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "onClick={showPreview}>Preview SQL</Button>",
+     "hash": "4434e551c350facd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "if op == 'source':",
+     "hash": "b4d1eb44944d613e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_builder.py::test_written_statements_return_the_expected_rows"
+   ]
+  },
+  {
+   "id": "an-query-builder-check-run-fan-out-warning",
+   "tab": "Check",
+   "group": "Run",
+   "label": "Fan-out warning",
+   "requirement": "AN-SQ",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shown only after the query is drawn as a diagram. The builder has no place to say how two tables relate, so it cannot tell a safe join from a risky one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "{(ddnFlow?.fanout_warnings || []).map(",
+     "hash": "627924899e90cf30"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/query_builder_ddn.py",
+     "text": "def analyze_builder_fanout(",
+     "hash": "acbdb52ebde513a7"
+    }
+   ]
+  },
+  {
+   "id": "an-query-builder-check-convert-to-sql-text",
+   "tab": "Check",
+   "group": "Convert",
+   "label": "To SQL text",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The SQL can be read, and in the SQL Editor it is put in the editor. A saved query cannot be turned into text to edit.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "onClick={showPreview}>Preview SQL</Button>",
+     "hash": "4434e551c350facd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "if op == 'source':",
+     "hash": "b4d1eb44944d613e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::inserts the statement the server wrote and runs nothing"
+   ]
+  },
+  {
+   "id": "an-query-builder-check-convert-from-sql-text",
+   "tab": "Check",
+   "group": "Convert",
+   "label": "From SQL text",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "onClick={importSql}>Read into form</Button>",
+     "hash": "405eeb1b8f2ac9ed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "from ..sdk.sql_parser import parse",
+     "hash": "be746fe4d911311b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::loads a saved model, applies an edited one, and reads pasted SQL into the form",
+    "tools/tests/test_sql_parser.py::test_corpus_sql_reads_back_to_the_same_sql"
+   ]
+  },
+  {
+   "id": "an-query-builder-check-convert-fidelity-report",
+   "tab": "Check",
+   "group": "Convert",
+   "label": "Fidelity report",
+   "requirement": "AN-SQ",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/SqlBuilderDialog.jsx",
+     "text": "The SQL was read with some loss.",
+     "hash": "00cfbd189f136ab6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/sql_parser.py",
+     "text": "return {'fidelity': 'lossy' if losses else 'exact',",
+     "hash": "a4eb48a9b8cee863"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_parser.py::test_what_it_cannot_read_is_reported_not_guessed",
+    "tools/tests/test_sql_parser.py::test_dropped_comments_make_it_lossy_and_say_so"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "an-query-builder-ai-draft",
+   "title": "AI draft",
+   "parts": [
+    {
+     "id": "an-query-builder-ai-draft-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Opens from the Display tab, not from the query builder. An administrator must switch AI on first.",
+     "client_only": "Opening a dialog needs no host code.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "<AiDraftDialog open={dialog?.type === 'ai'}",
+       "hash": "c3cf566c0b85e1f6"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsAiDraft.spec.jsx::drafts with the key sent separately from the request, shows the existing matches and the draft, and opens it for review without saving"
+     ]
+    },
+    {
+     "id": "an-query-builder-ai-draft-request",
+     "label": "Request",
+     "state": "working",
+     "complexity": "simple",
+     "note": "It asks for a display, not a query.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/AiDraftDialog.jsx",
+       "text": "gettext('What do you want to see?')",
+       "hash": "f0b7b062a01bedee"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/ai/drafting.py",
+       "text": "def draft(self, user_id: int",
+       "hash": "efafda6793bb1cdd"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsAiDraft.spec.jsx::drafts with the key sent separately from the request, shows the existing matches and the draft, and opens it for review without saving"
+     ]
+    },
+    {
+     "id": "an-query-builder-ai-draft-existing-questions-found",
+     "label": "Existing questions found",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Lists displays of the same job only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/AiDraftDialog.jsx",
+       "text": "gettext('Existing displays that look like your request')",
+       "hash": "b6ca70a2df9f9c75"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/ai/drafting.py",
+       "text": "def _matches(job: Mapping, prompt: str)",
+       "hash": "a9d5a18777abb097"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsAiDraft.spec.jsx::drafts with the key sent separately from the request, shows the existing matches and the draft, and opens it for review without saving"
+     ]
+    },
+    {
+     "id": "an-query-builder-ai-draft-draft-for-review",
+     "label": "Draft for review",
+     "state": "working",
+     "complexity": "complex",
+     "note": "It drafts a display, not a query. It has not been tried with a live AI model.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/AiDraftDialog.jsx",
+       "text": "draftLines(result.draft)",
+       "hash": "db75e65ebda1a8db"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/ai/drafting.py",
+       "text": "def _check(self, spec: Mapping, job: Mapping)",
+       "hash": "4cd2958f2b086489"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsAiDraft.spec.jsx::drafts with the key sent separately from the request, shows the existing matches and the draft, and opens it for review without saving",
+      "tools/tests/test_bi_job_ai_draft.py::test_the_models_answer_is_checked_against_the_real_columns_and_a_bad_one_is_a_problem_not_a_display"
+     ]
+    },
+    {
+     "id": "an-query-builder-ai-draft-button-use-draft",
+     "label": "Use draft button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Labelled Review in the display editor. Nothing is saved until the person saves it there.",
+     "client_only": "It passes the draft to the display editor in the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/AiDraftDialog.jsx",
+       "text": "gettext('Review in the display editor')",
+       "hash": "18973da967700998"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsAiDraft.spec.jsx::drafts with the key sent separately from the request, shows the existing matches and the draft, and opens it for review without saving"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

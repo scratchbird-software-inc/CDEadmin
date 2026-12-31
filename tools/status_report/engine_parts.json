@@ -1,0 +1,27 @@
+{
+ "about": "The jobs every database engine outside the first six is judged on, so that they can be compared. An engine that has no such thing says so in not_applicable of its record.",
+ "groups": [
+  {"id": "basic", "title": "Basic connection", "parts": [
+   {"key": "register", "label": "Register a server", "complexity": "moderate"},
+   {"key": "connect", "label": "Connect and sign in", "complexity": "moderate"},
+   {"key": "tls", "label": "Encrypted connection", "complexity": "moderate"},
+   {"key": "version", "label": "Check the server's version", "complexity": "simple"},
+   {"key": "client", "label": "Client library comes with the program", "complexity": "moderate"},
+   {"key": "tree", "label": "Show what is on the server in the tree", "complexity": "moderate"},
+   {"key": "run", "label": "Run a statement or command", "complexity": "moderate"},
+   {"key": "result", "label": "Show the result with its own types", "complexity": "moderate"}]},
+  {"id": "everyday", "title": "Everyday work", "parts": [
+   {"key": "properties", "label": "Show the properties of an object", "complexity": "moderate"},
+   {"key": "browse", "label": "Browse data in a grid", "complexity": "moderate"},
+   {"key": "edit", "label": "Change data in the grid", "complexity": "complex"},
+   {"key": "transactions", "label": "Commit and roll back", "complexity": "moderate"},
+   {"key": "cancel", "label": "Stop a running statement", "complexity": "moderate"},
+   {"key": "editor", "label": "Colours, completion and error checks in the editor", "complexity": "complex"},
+   {"key": "plan", "label": "Show how a query runs", "complexity": "moderate"},
+   {"key": "transfer", "label": "Import and export data", "complexity": "complex"}]},
+  {"id": "administration", "title": "Administration", "parts": [
+   {"key": "objects", "label": "Create, change and drop objects", "complexity": "major"},
+   {"key": "accounts", "label": "Users, roles and permissions", "complexity": "complex"},
+   {"key": "monitoring", "label": "Show what the server is doing", "complexity": "complex"},
+   {"key": "backup", "label": "Back up and restore", "complexity": "major"}]}]
+}

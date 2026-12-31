@@ -1,0 +1,1742 @@
+{
+ "id": "sql-editor",
+ "module": "data_engine_manager",
+ "order": 4,
+ "title": "SQL editor",
+ "purpose": "Writing, running and explaining SQL, with completion for each engine.",
+ "placement": "The editor has three bars: query, format and layout, and export and files. Completion, the syntax check and measured plans have no button; they are in the editor itself, in session dialogs and in menus.",
+ "reached": "Data Navigator, Open SQL Editor: ProviderWorkspaceContent.jsx mounts SqlEditorSurface. A PostgreSQL server opens it only when the new tree is switched on for that server, which is off by default; otherwise the older Query Tool opens.",
+ "other_buttons": {
+  "Surface View": "Chooses which part of the work area is shown. Not in the specification.",
+  "SQL": "Chooses which part of the work area is shown. Not in the specification.",
+  "SQL + Data": "Chooses which part of the work area is shown. Not in the specification.",
+  "Data": "Chooses which part of the work area is shown. Not in the specification.",
+  "Information": "Chooses which part of the work area is shown. Not in the specification.",
+  "Metadata": "Chooses which part of the work area is shown. Not in the specification.",
+  "Prepare Statement": "Shows what a prepared statement returns and expects. Not in the specification.",
+  "Term: %s": "Sets the text that ends a statement. Not in the specification.",
+  "Semicolon (;)": "Sets the text that ends a statement. Not in the specification.",
+  "Caret (^) — PSQL": "Sets the text that ends a statement. Not in the specification.",
+  "Double Bang (!!)": "Sets the text that ends a statement. Not in the specification.",
+  "Tilde (~)": "Sets the text that ends a statement. Not in the specification.",
+  "Wrap in SET TERM ^ ; … ^": "Sets the text that ends a statement. Not in the specification.",
+  "Roll Back on Error": "Ends the transaction when a statement fails. Not in the specification.",
+  "First Record (|<)": "Moves between rows. Not in the specification.",
+  "Previous Page (<<)": "Moves between rows. Not in the specification.",
+  "Previous Row (<)": "Moves between rows. Not in the specification.",
+  "Next Row (>)": "Moves between rows. Not in the specification.",
+  "Next Page (>>)": "Moves between rows. Not in the specification.",
+  "Last Record (>|)": "Moves between rows. Not in the specification.",
+  "Bookmark Record (!)": "Marks a row or moves to a marked row. Not in the specification.",
+  "Previous Bookmark (!<)": "Marks a row or moves to a marked row. Not in the specification.",
+  "Next Bookmark (!>)": "Marks a row or moves to a marked row. Not in the specification.",
+  "Graph": "Draws the result as a chart. The specification proposes this but it is not accepted.",
+  "Show Geometry": "Draws shapes found in the result. Not in the specification for the editor.",
+  "Insert Row": "Changes rows of a result that can be edited. The data viewer has the specified control.",
+  "Duplicate Row": "Changes rows of a result that can be edited. The data viewer has the specified control.",
+  "Delete Row": "Changes rows of a result that can be edited. The data viewer has the specified control.",
+  "Macros": "Saved SQL run by a key. Not in the specification.",
+  "Scratch Pad": "A place for notes and text. Not in the specification.",
+  "Notifications": "Shows messages the server sends to listeners. Not in the specification.",
+  "Ask AI": "Not in the specification.",
+  "Save…": "One dialog for saving a query, a snippet or a file. It is the button of no single one.",
+  "Data Display": "Opens the list of display layouts. Not in the specification for the editor.",
+  "Standard Grid": "Chooses how result rows are drawn. Not in the specification for the editor.",
+  "Mini-Forms": "Chooses how result rows are drawn. Not in the specification for the editor.",
+  "Hybrid": "Chooses how result rows are drawn. Not in the specification for the editor.",
+  "Single Form": "Chooses how result rows are drawn. Not in the specification for the editor.",
+  "Hybrid-When-Editing": "Chooses how result rows are drawn. Not in the specification for the editor.",
+  "Apply Layout Template…": "Chooses how result rows are drawn. Not in the specification for the editor.",
+  "Boolean": "Chooses how true and false are shown. Not in the specification.",
+  "T / F": "Chooses how true and false are shown. Not in the specification.",
+  "True / False": "Chooses how true and false are shown. Not in the specification.",
+  "1 / 0": "Chooses how true and false are shown. Not in the specification.",
+  "Yes / No": "Chooses how true and false are shown. Not in the specification.",
+  "Builder Inspector": "Opens the details of the visual builder. Not in the specification.",
+  "Fetch Limits…": "Sets how many rows are fetched. The specification has it for the data viewer.",
+  "Connection Details…": "Shows the connection in use. Not in the specification.",
+  "Save as Snippet…": "Opens the save dialog with the snippet choice set. The dialog is specified, the button is not.",
+  "New query datasource…": "Hands the query to Analytics. Not in the specification.",
+  "Excel / ODS…": "Opens the export dialog with the format set. The specification has one export control.",
+  "PDF Report…": "Opens the export dialog with the format set. The specification has one export control."
+ },
+ "depends_on": [
+  {
+   "on": "Analytics",
+   "kind": "module",
+   "why": "The visual builder and Analytics share one query model."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Notebooks are saved in a project."
+  }
+ ],
+ "bars": [
+  "data_engine_manager:sql:query",
+  "data_engine_manager:sql:format-layout",
+  "data_engine_manager:sql:export-files"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-sql-editor-run-run-run-statement",
+   "tab": "Run",
+   "group": "Run",
+   "label": "Run statement",
+   "requirement": "DM-SQL-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A query that takes more than a minute is reported as failed while it may still be running, and its result is lost.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Execute",
+    "Execute Statement"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "() => handlersRef.current.runSql('statement'),",
+     "hash": "97c44fb304e7a3cd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "occurrence = workspace_service.execute(server, **exec_payload)",
+     "hash": "7de45892522c8100"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_sql_surface_host_end_to_end_lifecycle_and_live_editing"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-run-run-script",
+   "tab": "Run",
+   "group": "Run",
+   "label": "Run script",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A query that takes more than a minute is reported as failed while it may still be running, and its result is lost. A script stops at the first error.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Execute",
+    "Execute Script"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "() => handlersRef.current.runSql('script'),",
+     "hash": "35480ee3271f6f4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "segments = split_sql_statements(",
+     "hash": "b83fbc2d2e6dcba8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_terminator_and_firebird_set_term_splitting",
+    "tools/tests/test_sql_surface_host.py::test_mysql_script_distributes_positional_bindings_by_statement"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-run-cancel",
+   "tab": "Run",
+   "group": "Run",
+   "label": "Cancel",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Works while the program is still waiting for the query, which is one minute at most.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const response = await callHost('cancel', {execution_id: executionId});",
+     "hash": "69697fcaff5c705d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "return execution.request_cancel(workspace_service, server, owner.database_target_id)",
+     "hash": "343f30aaace42363"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_sql_editor_cancel_targets_active_run_and_stops_script",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::cancels only the running SQL execution and waits for its final result"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-run-run-selection",
+   "tab": "Run",
+   "group": "Run",
+   "label": "Run selection",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-run-plan-explain",
+   "tab": "Run",
+   "group": "Plan",
+   "label": "Explain",
+   "requirement": "DM-SQL-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works for PostgreSQL and Firebird. MySQL and MariaDB refuse it. In SQLite and DuckDB the button is refused, and the separate plan dialog runs the statement itself instead of explaining it.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Execute",
+    "Explain Plan"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "() => handlersRef.current.runSql('explain'),",
+     "hash": "8e9f9511ab6a6712"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "exec_payload['plan_mode'] = True",
+     "hash": "db957b50883d46f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_postgresql_explain_plan_sends_an_explicit_explain_the_provider_accepts"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-plan-explain-analyze",
+   "tab": "Run",
+   "group": "Plan",
+   "label": "Explain analyze",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works for PostgreSQL, MySQL and MariaDB. Firebird has its own profiler instead. The DuckDB dialog runs the statement without measuring it.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlMySQLDiagnostics.jsx",
+     "text": "{gettext('Execute EXPLAIN ANALYZE')}",
+     "hash": "d43e6b520d39a56c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "effective_sql = f'EXPLAIN ANALYZE {effective_sql}'",
+     "hash": "8e1f3ab519209c9e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_postgresql_explain_options_build_the_native_option_list",
+    "web/regression/javascript/cdeadmin/MySQLSurfacesAndUtilities.spec.jsx::MYSQL-UI-05: renders interactive MySQL EXPLAIN FORMAT=TREE / ANALYZE operator graph and requires EXPLAIN ANALYZE consent",
+    "web/regression/javascript/cdeadmin/FirebirdSurfacesAndTools.spec.jsx::FB-UI-08: requires explicit consent before RDB$PROFILER execution"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-plan-plan-view",
+   "tab": "Run",
+   "group": "Plan",
+   "label": "Plan view",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "PostgreSQL shows a graph. MySQL and MariaDB show one only after the statement has been run and measured. Firebird shows text. SQLite and DuckDB show no plan.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Workspace & Panels",
+    "Metrics & Plan"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/sqlSurfaceExtensions.jsx",
+     "text": "if (format === 'json-graph') return <SqlPlanGraph graph={graph} />;",
+     "hash": "1c22ba28f24e7b03"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "exec_payload['plan_mode'] = True",
+     "hash": "db957b50883d46f9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLSurfacesAndUtilities.spec.jsx::MYSQL-UI-05: renders interactive MySQL EXPLAIN FORMAT=TREE / ANALYZE operator graph and requires EXPLAIN ANALYZE consent",
+    "web/regression/javascript/cdeadmin/FirebirdSurfacesAndTools.spec.jsx::FB-UI-08: renders native RDB$PROFILER report and MON$ attachment statistics in Metrics & Plan"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-transaction-isolation",
+   "tab": "Run",
+   "group": "Transaction",
+   "label": "Isolation",
+   "requirement": "DM-SQL-02",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Chosen when a transaction is started. SQLite offers its own transaction modes.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Transaction",
+    "Start Transaction…"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const response = await callHost('start_transaction', {",
+     "hash": "420f6cc1d6dc05ce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "self._start_transaction(workspace_service, server, surface, request)",
+     "hash": "e0e84c5eb63e0a8b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_sql_surface_starts_native_transaction_and_refuses_a_second_start",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::uses SQLite transaction modes in the native Start Transaction dialog"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-transaction-auto-commit",
+   "tab": "Run",
+   "group": "Transaction",
+   "label": "Auto-commit",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Outside PostgreSQL, a commit that fails after a statement is not reported.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Transaction",
+    "Auto-Commit"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "applyHostState(await callHost('set_options', {autocommit: nextVal}));",
+     "hash": "a081b8581c5553ff"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "surface.autocommit = enabled",
+     "hash": "5fd84ef6c8a3d761"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_postgresql_auto_commit_tracks_native_policy_and_preserves_active_work"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-transaction-commit",
+   "tab": "Run",
+   "group": "Transaction",
+   "label": "Commit",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const resp = await callHost('commit_batch');",
+     "hash": "6f5c771553936b4f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action == 'commit_batch':",
+     "hash": "fe2d58bf9815c5b8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_sql_surface_host_end_to_end_lifecycle_and_live_editing",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Firebird uncommitted activity blocks close with Yes (Commit) / No (Rollback) / Cancel dialog"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-transaction-rollback",
+   "tab": "Run",
+   "group": "Transaction",
+   "label": "Rollback",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const resp = await callHost('rollback_batch');",
+     "hash": "517d0e2e51ef8db0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action == 'rollback_batch':",
+     "hash": "119ae93d3cdf0dd1"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_sql_surface_host_end_to_end_lifecycle_and_live_editing",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Firebird uncommitted activity blocks close with Yes (Commit) / No (Rollback) / Cancel dialog"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-run-transaction-prepared-transactions",
+   "tab": "Run",
+   "group": "Transaction",
+   "label": "Prepared transactions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "PostgreSQL can prepare a transaction and later finish it. MySQL, MariaDB and Firebird can prepare one but show no list of those left to finish here.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Transaction",
+    "Prepare Transaction…"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "applyHostState(await callHost('prepare_transaction'));",
+     "hash": "d90d1c31ce2a4ebc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('prepare_transaction', 'start_xa_transaction'):",
+     "hash": "c7d06852b8eb7682"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_firebird_surface_native_prepare_and_start_use_distinct_receipts"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-edit-format-format-sql",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Format SQL",
+   "requirement": "DM-SQL-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The result is checked before it replaces the text. A script that changes its own statement delimiter is refused.",
+   "button": [
+    "data_engine_manager:sql:format-layout",
+    "SQL & Values",
+    "Format SQL"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const checked = await callHost('validate_format', {...request, sql_source: formatted, script});",
+     "hash": "6434d2e0d9499928"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('format_context', 'validate_format'):",
+     "hash": "b76b90c4b82fbaa2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_sql_editor_format_uses_retained_non_executing_language_tools",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::reports inconclusive native formatting validation and preserves the source"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-edit-format-comment",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-edit-format-uppercase",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Uppercase",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-edit-format-indent",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Indent",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-edit-assist-completion",
+   "tab": "Edit",
+   "group": "Assist",
+   "label": "Completion",
+   "requirement": "DM-SQL-07",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "PostgreSQL, MySQL, MariaDB and SQLite complete keywords only. Firebird and DuckDB also complete the names of loaded objects.",
+   "client_only": "Completion runs in the editor from the word lists the program loads. It asks the host for nothing.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/editors/sqlLanguageProfiles.js",
+     "text": "...native.spec, keywords: editor.keywords.toLowerCase(),",
+     "hash": "1a67a0a01b872e71"
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-edit-assist-check-syntax",
+   "tab": "Edit",
+   "group": "Assist",
+   "label": "Check syntax",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "PostgreSQL, SQLite and DuckDB have a check inside a session dialog, and it does not mark the place in the text. MySQL, MariaDB and Firebird have none.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "missing"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlPostgresDiagnostics.jsx",
+     "text": "const res = await callHost('validate_source', {",
+     "hash": "218c6f837a247f13"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('validate_source', 'refresh_session_metadata'):",
+     "hash": "4245a639280e6c9a"
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-edit-assist-parameters",
+   "tab": "Edit",
+   "group": "Assist",
+   "label": "Parameters",
+   "requirement": "DM-SQL-02",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Values can be text, whole numbers, decimals, true or false, or JSON. There is no date type.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Execute",
+    "Parameters…"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const check = await callHost('check_parameters', {",
+     "hash": "5ddbdb4a0ed6959d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action == 'check_parameters':",
+     "hash": "4dce4fd9dbe645cd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_parameter_extraction_and_binding",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-edit-assist-snippets",
+   "tab": "Edit",
+   "group": "Assist",
+   "label": "Snippets",
+   "requirement": "DM-SQL-04",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Snippets & Saved",
+    "Snippets"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "gettext('Snippets'), () =>",
+     "hash": "847082d138438941"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('snippets_save', 'save_snippet'):",
+     "hash": "ecd9897ba3a7e8d4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_tag_snippets_and_quick_queries_stores",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-edit-find-search",
+   "tab": "Edit",
+   "group": "Find",
+   "label": "Search",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-edit-find-replace",
+   "tab": "Edit",
+   "group": "Find",
+   "label": "Replace",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-edit-find-go-to-line",
+   "tab": "Edit",
+   "group": "Find",
+   "label": "Go to line",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-results-results-result-sets",
+   "tab": "Results",
+   "group": "Results",
+   "label": "Result sets",
+   "requirement": "DM-SQL-03",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Workspace & Panels",
+    "Result %s/%s"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const resp = await callHost('select_result', {result_index: idx});",
+     "hash": "5098faa69040f57b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('set_options', 'select_result'):",
+     "hash": "3362e90ffd01000e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_effective_query_bindings_follow_the_selected_result"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-results-results-fields",
+   "tab": "Results",
+   "group": "Results",
+   "label": "Fields",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Workspace & Panels",
+    "Fields"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "ariaLabel={gettext('Result Field Metadata')}",
+     "hash": "2a7f581c87780189"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "def _build_field_catalog_from_columns(",
+     "hash": "7a5e07e514e3ee75"
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-results-results-messages",
+   "tab": "Results",
+   "group": "Results",
+   "label": "Messages",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Shows the program's own log of each run.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Workspace & Panels",
+    "Messages"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "{(hostData?.messages || []).length === 0 && !surfaceError ? (",
+     "hash": "dd75d77fdbfe701a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "def _log(",
+     "hash": "2bd9aa200bf58244"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_rows_affected_reach_the_summary_messages_and_history_without_being_taken_for_rows_returned"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-results-results-filter",
+   "tab": "Results",
+   "group": "Results",
+   "label": "Filter",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Filters only the rows already fetched, with one condition for each column. It is in the column menu, not on the bar.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "<strong>{gettext('Result Filter Builder')}</strong>",
+     "hash": "dd8475e5616e938f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "active_rs.filters = list(request['filters'])",
+     "hash": "bffdbbaa57feac9a"
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-results-results-export",
+   "tab": "Results",
+   "group": "Results",
+   "label": "Export",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Exports the rows already fetched.",
+   "button": [
+    "data_engine_manager:sql:export-files",
+    "Result Export",
+    "Export Data…"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "onExportHost={(req) => callHost('export_formatted', req)}",
+     "hash": "da658a98184f29a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action == 'export_formatted':",
+     "hash": "0278aaed61fa6603"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_format_exports_csv_tsv_xlsx_ods_pdf_and_surface1_sharing",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::SurfaceExportDialog dynamically switches format-specific settings for CSV/TSV, XLSX/ODS, and PDF"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-results-compare-compare",
+   "tab": "Results",
+   "group": "Compare",
+   "label": "Compare",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-results-compare-pin-results",
+   "tab": "Results",
+   "group": "Compare",
+   "label": "Pin results",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-library-library-history",
+   "tab": "Library",
+   "group": "Library",
+   "label": "History",
+   "requirement": "DM-SQL-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Off until the person turns it on.",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Snippets & Saved",
+    "History"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const res = await callHost('clear_history', {client_sql_dialect: clientSqlDialect});",
+     "hash": "e0a529fe8d90fc32"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('list_history', 'delete_history', 'clear_history', 'configure_history'):",
+     "hash": "2c2ab49507131877"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_the_editor_history_is_the_scoped_store_with_outcome_policy_and_removal",
+    "web/regression/javascript/cdeadmin/SqlHistoryPanel.spec.jsx::lists entries by day with outcome, time taken and rows, and filters them"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-library-quick-queries",
+   "tab": "Library",
+   "group": "Library",
+   "label": "Quick queries",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Snippets & Saved",
+    "Quick Queries…"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const res = await callHost('load_quick_query', {query_id: queryId});",
+     "hash": "698e642db6c0970e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('quick_queries_save', 'save_quick_query'):",
+     "hash": "ca7fdaccf9bb49cc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_tag_snippets_and_quick_queries_stores"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-library-snippets",
+   "tab": "Library",
+   "group": "Library",
+   "label": "Snippets",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Snippets & Saved",
+    "Snippets"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "{id: 'snippets', label: gettext('Snippets')},",
+     "hash": "0d3bf2bb185d72bc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('snippets_save', 'save_snippet'):",
+     "hash": "ecd9897ba3a7e8d4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_tag_snippets_and_quick_queries_stores",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-library-open-file",
+   "tab": "Library",
+   "group": "Library",
+   "label": "Open file",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The browser reads the file; nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:sql:export-files",
+    "SQL & Snippets",
+    "Open .sql File…"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "accept=\".sql,.txt,application/sql,text/plain\"",
+     "hash": "22f6f23b306c4940"
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-library-save-file",
+   "tab": "Library",
+   "group": "Library",
+   "label": "Save file",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Always downloads a new file. It does not write back to the file that was opened.",
+   "client_only": "The browser writes the file; nothing is sent to the host.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const blob = new Blob([chosenSql], {type: 'application/sql;charset=utf-8'});",
+     "hash": "c987da64e1118478"
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-notebook-sql-notebook",
+   "tab": "Library",
+   "group": "Notebook",
+   "label": "SQL notebook",
+   "requirement": "DM-SQL-06",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A notebook of notes and SQL can be written and saved in a project. Its SQL cannot be run, because the screen with the Run button is not shown in the program.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "{gettext('Save notebook revision')}",
+     "hash": "e537e41f738b35c4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_notebooks.py::test_every_core_engine_can_scope_a_notebook"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-notebook-add-cell",
+   "tab": "Library",
+   "group": "Notebook",
+   "label": "Add cell",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-library-notebook-run-all",
+   "tab": "Library",
+   "group": "Notebook",
+   "label": "Run all",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-library-builder-visual-builder",
+   "tab": "Library",
+   "group": "Builder",
+   "label": "Visual builder",
+   "requirement": "DM-SQL-05",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "data_engine_manager:sql:query",
+    "Workspace & Panels",
+    "Visual Builder"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "const res = await callHost('visual_builder_scene', {model: nextModel});",
+     "hash": "8882c18e5461ceec"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+     "hash": "f7499b8253286db5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_visual_query_ddn_scene_and_sql_sync",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Visual Builder renders SVG diagram cards on RobinTiledCanvas when dragging Tables, Views & Selectable Stored Procedures",
+    "tools/tests/test_sql_surface_host.py::test_visual_builder_recursive_cte_and_window_analytics_compile_and_execute_live_sqlite",
+    "tools/tests/test_sql_surface_host.py::test_visual_builder_selectable_stored_procedures_views_and_fk_auto_joins"
+   ]
+  },
+  {
+   "id": "dm-sql-editor-library-builder-join-builder",
+   "tab": "Library",
+   "group": "Builder",
+   "label": "Join builder",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-tune-profile-query-profile",
+   "tab": "Tune",
+   "group": "Profile",
+   "label": "Query profile",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-tune-profile-index-advice",
+   "tab": "Tune",
+   "group": "Profile",
+   "label": "Index advice",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-tune-profile-slow-queries",
+   "tab": "Tune",
+   "group": "Profile",
+   "label": "Slow queries",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-tune-share-share",
+   "tab": "Tune",
+   "group": "Share",
+   "label": "Share",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-sql-editor-tune-share-format-for-report",
+   "tab": "Tune",
+   "group": "Share",
+   "label": "Format for report",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-sql-editor-visual-sql-builder",
+   "title": "Visual SQL builder",
+   "parts": [
+    {
+     "id": "dm-sql-editor-visual-sql-builder-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A view inside the editor, not a dialog."
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-tables",
+     "label": "Tables",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "ariaLabel={gettext('DDN Visual Query Builder Canvas')}",
+       "hash": "751a7c51876a6269"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Visual Builder renders SVG diagram cards on RobinTiledCanvas when dragging Tables, Views & Selectable Stored Procedures",
+      "tools/tests/test_sql_surface_host.py::test_visual_builder_selectable_stored_procedures_views_and_fk_auto_joins"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-joins",
+     "label": "Joins",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "+ {gettext('Add Join Relation')}",
+       "hash": "53bce2b6421c7464"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_visual_builder_selectable_stored_procedures_views_and_fk_auto_joins",
+      "tools/tests/test_sql_surface_host.py::test_visual_query_ddn_scene_and_sql_sync"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-columns",
+     "label": "Columns",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "+ {gettext('Column')}",
+       "hash": "9702a13875ed3a7e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_visual_query_ddn_scene_and_sql_sync"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-filters",
+     "label": "Filters",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The condition is typed as SQL text, not built from fields.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "label={gettext('WHERE Condition')}",
+       "hash": "f86c7b293c14b821"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_visual_query_ddn_scene_and_sql_sync"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-ctes",
+     "label": "CTEs",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "onAddCte={() => {",
+       "hash": "a9c800da01646d71"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_visual_builder_recursive_cte_and_window_analytics_compile_and_execute_live_sqlite"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-window-functions",
+     "label": "Window functions",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "+ {gettext('Window (OVER)')}",
+       "hash": "710cdaaa655ec312"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_visual_builder_recursive_cte_and_window_analytics_compile_and_execute_live_sqlite"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-button-open-as-text",
+     "label": "Open as text button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The text is kept in step with the drawing and seen by choosing the SQL view.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "const res = await callHost('visual_builder_scene', {model: nextModel});",
+       "hash": "8882c18e5461ceec"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('sync_visual_to_sql', 'visual_builder_scene'):",
+       "hash": "f7499b8253286db5"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_visual_query_ddn_scene_and_sql_sync"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-visual-sql-builder-button-use-query-reuses-section-check",
+     "label": "Use query button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such button. The editor text already follows the drawing."
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-query-parameters",
+   "title": "Query parameters",
+   "parts": [
+    {
+     "id": "dm-sql-editor-query-parameters-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "title={gettext('Bind Query Parameters')}",
+       "hash": "e692e77fb1ebeddd"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action == 'check_parameters':",
+       "hash": "4dce4fd9dbe645cd"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-query-parameters-parameter-name",
+     "label": "Parameter name",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Taken from the SQL, not typed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "const check = await callHost('check_parameters', {",
+       "hash": "5ddbdb4a0ed6959d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action == 'check_parameters':",
+       "hash": "4dce4fd9dbe645cd"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_parameter_extraction_and_binding",
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-query-parameters-type",
+     "label": "Type",
+     "state": "working",
+     "complexity": "simple",
+     "note": "No date type.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "<option value=\"boolean\">{gettext('Boolean')}</option>",
+       "hash": "81a9181c7a46ccf8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action == 'check_parameters':",
+       "hash": "4dce4fd9dbe645cd"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_parameter_extraction_and_binding"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-query-parameters-value",
+     "label": "Value",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "const check = await callHost('check_parameters', {",
+       "hash": "5ddbdb4a0ed6959d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action == 'check_parameters':",
+       "hash": "4dce4fd9dbe645cd"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_parameter_extraction_and_binding",
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-query-parameters-button-run",
+     "label": "Run button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "{pendingExecRef.current ? gettext('Bind & Execute') : gettext('Save Parameters')}",
+       "hash": "e0636fcf5f0fa813"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "occurrence = workspace_service.execute(server, **exec_payload)",
+       "hash": "7de45892522c8100"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::prompts Modal Parameter Dialog on parameterized SQL, renders Surface 1 Data modes & multi-tag snippets",
+      "tools/tests/test_sql_surface_host.py::test_parameter_extraction_and_binding"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-save-to-snippets",
+   "title": "Save to snippets",
+   "parts": [
+    {
+     "id": "dm-sql-editor-save-to-snippets-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "One dialog for every kind of save.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "title={gettext('Save SQL / Quick Query / Tagged Snippet')}",
+       "hash": "1ce7b0dca36cd283"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('snippets_save', 'save_snippet'):",
+       "hash": "ecd9897ba3a7e8d4"
+      }
+     ]
+    },
+    {
+     "id": "dm-sql-editor-save-to-snippets-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "label={gettext('Name / Title')}",
+       "hash": "018ad11605a6e2b8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('snippets_save', 'save_snippet'):",
+       "hash": "ecd9897ba3a7e8d4"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_multi_tag_snippets_and_quick_queries_stores"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-save-to-snippets-tags",
+     "label": "Tags",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "label={gettext('Tags (comma-separated)')}",
+       "hash": "93ef486f8f76ecef"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('snippets_save', 'save_snippet'):",
+       "hash": "ecd9897ba3a7e8d4"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_multi_tag_snippets_and_quick_queries_stores"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-save-to-snippets-scope-me-shared",
+     "label": "Scope (me, shared)",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A snippet is always saved for the person who made it."
+    },
+    {
+     "id": "dm-sql-editor-save-to-snippets-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+       "text": "const res = await callHost('save_snippet', {",
+       "hash": "b9bacd586c604239"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "if sub_action in ('snippets_save', 'save_snippet'):",
+       "hash": "ecd9897ba3a7e8d4"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_sql_surface_host.py::test_multi_tag_snippets_and_quick_queries_stores"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-sql-editor-explain-plan",
+   "title": "Explain plan",
+   "parts": [
+    {
+     "id": "dm-sql-editor-explain-plan-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A view inside the editor, not a dialog."
+    },
+    {
+     "id": "dm-sql-editor-explain-plan-plan-tree",
+     "label": "Plan tree",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "A graph for PostgreSQL, MySQL and MariaDB only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/sqlSurfaceExtensions.jsx",
+       "text": "if (format === 'json-graph') return <SqlPlanGraph graph={graph} />;",
+       "hash": "1c22ba28f24e7b03"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "exec_payload['plan_mode'] = True",
+       "hash": "db957b50883d46f9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MySQLSurfacesAndUtilities.spec.jsx::MYSQL-UI-05: renders interactive MySQL EXPLAIN FORMAT=TREE / ANALYZE operator graph and requires EXPLAIN ANALYZE consent"
+     ]
+    },
+    {
+     "id": "dm-sql-editor-explain-plan-cost",
+     "label": "Cost",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Shown on the graph for PostgreSQL, MySQL and MariaDB only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlPlanGraph.jsx",
+       "text": ".filter((fact) => /cost|rows|time|loops|access_type|table_name|key$|native ",
+       "hash": "9565241967c128c6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "exec_payload['plan_mode'] = True",
+       "hash": "db957b50883d46f9"
+      }
+     ]
+    },
+    {
+     "id": "dm-sql-editor-explain-plan-row-estimates",
+     "label": "Row estimates",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Shown on the graph for PostgreSQL, MySQL and MariaDB only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlPlanGraph.jsx",
+       "text": ".filter((fact) => /cost|rows|time|loops|access_type|table_name|key$|native ",
+       "hash": "9565241967c128c6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+       "text": "exec_payload['plan_mode'] = True",
+       "hash": "db957b50883d46f9"
+      }
+     ]
+    },
+    {
+     "id": "dm-sql-editor-explain-plan-button-copy",
+     "label": "Copy button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The plan cannot be copied with a button."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

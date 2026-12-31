@@ -1,0 +1,11 @@
+{
+ "navigators": [
+  {"module": "data_engine_manager", "title": "Data Navigator", "opens": "Data Navigator", "design": "docs/en_US/design_assets/data_engine_manager/10-table-editor.html", "about": "Connections, grouped by engine, then databases, schemas and objects. This navigator owns the connections that the other modules use.", "now": "Two engines are registered in this copy."},
+  {"module": "analytics", "title": "Analytics Navigator", "opens": "Analytics", "inside": "Job Navigator", "design": "docs/en_US/design_assets/analytics/15-job-library.html", "about": "Jobs by type, then a job with its connections, data sources and displays.", "now": "It is a column of the page, not the drawer that the other modules use."},
+  {"module": "project_manager", "title": "Work Navigator", "opens": "Project Manager", "design": "docs/en_US/design_assets/project_manager/12-assets.html", "about": "Projects with their work, assets, incidents, runbooks, milestones and releases.", "now": "It shows the shared asset types. This copy has no projects."},
+  {"module": "health_reporter", "title": "Monitor Navigator", "opens": "Health Reporter", "design": "docs/en_US/design_assets/health_reporter/10-status.html", "about": "Groups, racks and hosts, with their services and state.", "now": "It is a list of pages, eight of them twice. The tree of groups, racks and hosts is not there."},
+  {"module": "reporting", "title": "Report Library", "opens": "Reporting", "design": "docs/en_US/design_assets/reporting/00-home.html", "about": "Filters with counts, and the reports that match.", "now": "This copy has no reports."},
+  {"module": "data_developer", "title": "Streams", "opens": "Data Developer", "design": "docs/en_US/design_assets/data_developer/10-source-control.html", "about": "Work that needs action, is running or is idle, by stream.", "now": "It lists every past run, not one line for each stream."},
+  {"module": "design_planning", "title": "Design Navigator", "opens": "Design & Planning", "design": "docs/en_US/design_assets/design_planning/10-erd-designer.html", "about": "Models, diagrams, landscapes, whiteboards, mind maps, documents and cubes.", "now": "Buttons and messages are mixed in with the list. This copy has no designs."}
+ ]
+}

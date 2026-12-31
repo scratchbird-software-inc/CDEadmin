@@ -1,0 +1,729 @@
+{
+ "id": "systems-checks",
+ "module": "project_manager",
+ "order": 13,
+ "title": "Systems checks",
+ "purpose": "Version currency, backup proof, access review and capacity.",
+ "placement": "The Systems tab holds only version currency. Backup records are on the Versions and Backups page of the Data Navigator, and the access review is a report in Reporting. Three buttons for these checks on the Assets bar are switched off.",
+ "reached": "Project Manager, tab Systems: ProjectManagerSurface.jsx, tab === 'systems', SystemsPanel. Backup records: Data Navigator in the Applications menu, Versions and Backups (moduleCatalog.js member 'estate', opened by ProjectShell; EstateSurface in BrowserComponent.jsx). Access review: Reporting, standard templates",
+ "other_buttons": {
+  "Refresh": "Reads the version list again. Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/project_manager/17-backup-proof.png",
+ "depends_on": [
+  {
+   "on": "Schedules",
+   "kind": "area",
+   "why": "Reminders of unsupported versions run from a schedule."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "The access review and its sign-off are a report."
+  },
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "Backup records and the reading of accounts belong to it."
+  }
+ ],
+ "bars": [
+  "project_manager:systems"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-systems-checks-currency-version-currency-set-support-dates",
+   "tab": "Currency",
+   "group": "Version currency",
+   "label": "Set support dates",
+   "requirement": "PM-SYS-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A date is entered on the asset, in Assets, not here. The dates for PostgreSQL are built in and cannot be changed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "await client.update(row.id, key === 'name' ? {name: text, expectedVersion: row.version}",
+     "hash": "32f77e928b01af59"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def update_asset(asset_id):",
+     "hash": "083247f8c9a8cef5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/system_checks.py",
+     "text": "entered = _date(values.get('support_ends'))",
+     "hash": "ac0ae1096b424f47"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_system_checks.py::test_other_engines_use_only_a_date_the_person_entered_and_otherwise_are_not_tracked"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-currency-version-currency-report",
+   "tab": "Currency",
+   "group": "Version currency",
+   "label": "Report",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "This tab lists the databases in the asset register. The Versions and Backups page of the Data Navigator lists every connection, with built-in dates for more engines.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SystemsPanel.jsx",
+     "text": "await client.versionCurrency()",
+     "hash": "b10434984f4ac5ac"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def version_currency():",
+     "hash": "fabfae8d511f46b6"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "supportText(row.support)",
+     "hash": "1eb033edd148c604"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "'support': support_of(engine, version, today)",
+     "hash": "c592254abdfdc23e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SystemsPanel.spec.jsx::lists each database with its state, date, days and where the date came from, and the counts",
+    "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::shows what is known and says what is not",
+    "tools/tests/test_work_system_checks.py::test_the_report_lists_every_database_worst_first_and_reminders_follow_it"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-currency-version-currency-remind",
+   "tab": "Currency",
+   "group": "Version currency",
+   "label": "Remind",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Set up on the Schedules tab, and runs by itself only when the administrator has switched the scheduler on. It covers databases in the asset register, and outside PostgreSQL only those with a date entered.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "version_reminders: gettext('Remind of unsupported database versions')",
+     "hash": "7fdd5dab298e3d41"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/system_checks.py",
+     "text": "def post_reminders(self, feed, user_id)",
+     "hash": "92773a0ffed888ca"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_system_checks.py::test_the_report_lists_every_database_worst_first_and_reminders_follow_it",
+    "tools/tests/test_work_system_checks.py::test_the_routes_and_the_scheduler_job"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-currency-estate-by-engine",
+   "tab": "Currency",
+   "group": "Estate",
+   "label": "By engine",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-currency-estate-by-environment",
+   "tab": "Currency",
+   "group": "Estate",
+   "label": "By environment",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-currency-estate-upgrade-plan",
+   "tab": "Currency",
+   "group": "Estate",
+   "label": "Upgrade plan",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-record-record-backup",
+   "tab": "Backup proof",
+   "group": "Record",
+   "label": "Record backup",
+   "requirement": "PM-SYS-02",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Versions and Backups page of the Data Navigator, not here. Backups made with this program are recorded by themselves.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "await client.record({sid: Number(entry.sid)",
+     "hash": "a50a5e34f6b80f47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "def backup_records():",
+     "hash": "87c4255a18647486"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-record-restore-test",
+   "tab": "Backup proof",
+   "group": "Record",
+   "label": "Restore test",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Recorded on the Versions and Backups page of the Data Navigator. Who did the test is not recorded, except in a free note.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "await client.record({sid: Number(entry.sid)",
+     "hash": "a50a5e34f6b80f47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "def backup_records():",
+     "hash": "87c4255a18647486"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-record-backup-result",
+   "tab": "Backup proof",
+   "group": "Record",
+   "label": "Backup result",
+   "state": "working",
+   "complexity": "simple",
+   "note": "On the Versions and Backups page of the Data Navigator: passed, failed or unknown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "label={gettext('Result')} value={entry.result}",
+     "hash": "eedc89c0e8bf23cf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "def backup_records():",
+     "hash": "87c4255a18647486"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest",
+    "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::shows what is known and says what is not"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-nights-last-seven-nights",
+   "tab": "Backup proof",
+   "group": "Nights",
+   "label": "Last seven nights",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Only the newest backup and the newest restore test of each connection are shown."
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-nights-unknown",
+   "tab": "Backup proof",
+   "group": "Nights",
+   "label": "Unknown",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The Versions and Backups page of the Data Navigator says None recorded for a connection with no record. It does so for each connection, so a database without a backup is hidden when another one on the same connection has one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "gettext('None recorded')",
+     "hash": "83d9a05fe442d1e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "'last_backup': proof.get('backup')",
+     "hash": "380bb3178cd25563"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::shows what is known and says what is not"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-policy-set-target",
+   "tab": "Backup proof",
+   "group": "Policy",
+   "label": "Set target",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-backup-proof-policy-missed-backup-alert",
+   "tab": "Backup proof",
+   "group": "Policy",
+   "label": "Missed backup alert",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-access-review-review-start-review",
+   "tab": "Access review",
+   "group": "Review",
+   "label": "Start review",
+   "requirement": "PM-SYS-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Reporting has a standard access review with a list of accounts. The standard access review in Reporting always reads the server with the internal number 1, whichever server is asked for.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportsTab.jsx",
+     "text": "client.generate(templateId, values)",
+     "hash": "ab4ce808db27dae7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/standard.py",
+     "text": "_table('accounts', {'kind': 'principals', 'sid': 1}",
+     "hash": "15ec512f1a1557c8"
+    }
+   ]
+  },
+  {
+   "id": "pm-systems-checks-access-review-review-keep",
+   "tab": "Access review",
+   "group": "Review",
+   "label": "Keep",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No decision can be recorded for one account."
+  },
+  {
+   "id": "pm-systems-checks-access-review-review-query",
+   "tab": "Access review",
+   "group": "Review",
+   "label": "Query",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No decision can be recorded for one account."
+  },
+  {
+   "id": "pm-systems-checks-access-review-review-not-decided",
+   "tab": "Access review",
+   "group": "Review",
+   "label": "Not decided",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No decision can be recorded for one account."
+  },
+  {
+   "id": "pm-systems-checks-access-review-review-refresh-from-engine",
+   "tab": "Access review",
+   "group": "Review",
+   "label": "Refresh from engine",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Regenerating the report in Reporting reads the accounts again. The standard access review in Reporting always reads the server with the internal number 1, whichever server is asked for.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.regenerate(report.id, report.revision)",
+     "hash": "64aede3d963b1c99"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/standard.py",
+     "text": "_table('accounts', {'kind': 'principals', 'sid': 1}",
+     "hash": "15ec512f1a1557c8"
+    }
+   ]
+  },
+  {
+   "id": "pm-systems-checks-access-review-sign-off-sign-off",
+   "tab": "Access review",
+   "group": "Sign-off",
+   "label": "Sign off",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The report as a whole can be signed in Reporting. It does not ask for a decision on each account.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+     "text": "client.sign(report.id, report.revision, 'approve', note)",
+     "hash": "7df52f7fe1227195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def sign_report(report_id):",
+     "hash": "a6700cbbed37ba2f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows the approvers and signs when the report is pending"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-access-review-sign-off-past-reviews",
+   "tab": "Access review",
+   "group": "Sign-off",
+   "label": "Past reviews",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Earlier reviews are in the list of all reports in Reporting. There is no list of reviews alone.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportsTab.jsx",
+     "text": "setItems((await client.reports()).items)",
+     "hash": "47299299ece3f4c9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def list_reports():",
+     "hash": "a5416beccb60e211"
+    }
+   ]
+  },
+  {
+   "id": "pm-systems-checks-access-review-sign-off-request-removal",
+   "tab": "Access review",
+   "group": "Sign-off",
+   "label": "Request removal",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-systems-checks-access-review-compare-compare-to-baseline",
+   "tab": "Access review",
+   "group": "Compare",
+   "label": "Compare to baseline",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-access-review-compare-privileged-accounts",
+   "tab": "Access review",
+   "group": "Compare",
+   "label": "Privileged accounts",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-capacity-capacity-size-trend",
+   "tab": "Capacity",
+   "group": "Capacity",
+   "label": "Size trend",
+   "requirement": "PM-SYS-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The dashboard of a database in the Data Navigator can draw its size over time, one database at a time. There is no view of all databases, and nothing on this tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectDashboardSurface.jsx",
+     "text": "seriesList={grp.items}",
+     "hash": "4e143ed31ed6ede5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "'label': 'Database Size', 'group': 'storage', 'kind': 'gauge'",
+     "hash": "f615e4d65c28aef1"
+    }
+   ]
+  },
+  {
+   "id": "pm-systems-checks-capacity-capacity-projection",
+   "tab": "Capacity",
+   "group": "Capacity",
+   "label": "Projection",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-systems-checks-capacity-capacity-growth-rate",
+   "tab": "Capacity",
+   "group": "Capacity",
+   "label": "Growth rate",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-capacity-thresholds-set-threshold",
+   "tab": "Capacity",
+   "group": "Thresholds",
+   "label": "Set threshold",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-capacity-thresholds-forecast-alert",
+   "tab": "Capacity",
+   "group": "Thresholds",
+   "label": "Forecast alert",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-systems-checks-report-report-export",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Export",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Backup proof and the access review can be saved from Reporting in several formats. The version currency list cannot be saved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "client.downloadUrl(report.id, f)",
+     "hash": "874aca3812616873"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def download(report_id, fmt):",
+     "hash": "6a4356ae8c5bcfcd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format"
+   ]
+  },
+  {
+   "id": "pm-systems-checks-report-report-print",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Print",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-systems-checks-report-report-schedule",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Schedule",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-systems-checks-access-review-sign-off",
+   "title": "Access review sign-off",
+   "parts": [
+    {
+     "id": "pm-systems-checks-access-review-sign-off-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The report is signed in the page, not in a dialog."
+    },
+    {
+     "id": "pm-systems-checks-access-review-sign-off-accounts-keep-query-not-decided",
+     "label": "Accounts: keep, query, not decided",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No decision can be recorded for one account."
+    },
+    {
+     "id": "pm-systems-checks-access-review-sign-off-note",
+     "label": "Note",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "A note can be typed when the report is signed in Reporting, but it is not shown afterwards.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+       "text": "client.sign(report.id, report.revision, 'approve', note)",
+       "hash": "7df52f7fe1227195"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def sign_report(report_id):",
+       "hash": "a6700cbbed37ba2f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportingSignOffSegments.spec.jsx::lists the approvers with their decision and signs with the report revision and the note"
+     ]
+    },
+    {
+     "id": "pm-systems-checks-access-review-sign-off-button-sign-off",
+     "label": "Sign off button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Signs the report as a whole in Reporting, without a decision on each account.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+       "text": "client.sign(report.id, report.revision, 'approve', note)",
+       "hash": "7df52f7fe1227195"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def sign_report(report_id):",
+       "hash": "a6700cbbed37ba2f"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-systems-checks-record-backup",
+   "title": "Record backup",
+   "parts": [
+    {
+     "id": "pm-systems-checks-record-backup-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-systems-checks-record-backup-database",
+     "label": "Database",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The connection is chosen and the name of the database is typed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "label={gettext('Database')} value={entry.database}",
+       "hash": "9f451cab1ddae31c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/routes.py",
+       "text": "def backup_records():",
+       "hash": "87c4255a18647486"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+     ]
+    },
+    {
+     "id": "pm-systems-checks-record-backup-date",
+     "label": "Date",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as text; there is no date picker.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "gettext('Date (YYYY-MM-DD, empty for today)')",
+       "hash": "452f3e5bcf824dbb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/routes.py",
+       "text": "def backup_records():",
+       "hash": "87c4255a18647486"
+      }
+     ]
+    },
+    {
+     "id": "pm-systems-checks-record-backup-result",
+     "label": "Result",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "label={gettext('Result')} value={entry.result}",
+       "hash": "eedc89c0e8bf23cf"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/routes.py",
+       "text": "def backup_records():",
+       "hash": "87c4255a18647486"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+     ]
+    },
+    {
+     "id": "pm-systems-checks-record-backup-restore-test",
+     "label": "Restore test",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Chosen as what was done.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "{value: 'restore_test', label: gettext('Restore test')}",
+       "hash": "5f6c1240c9835a4e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/routes.py",
+       "text": "def backup_records():",
+       "hash": "87c4255a18647486"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+     ]
+    },
+    {
+     "id": "pm-systems-checks-record-backup-button-record",
+     "label": "Record button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Add record.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+       "text": "await client.record({sid: Number(entry.sid)",
+       "hash": "a50a5e34f6b80f47"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/estate/routes.py",
+       "text": "def backup_records():",
+       "hash": "87c4255a18647486"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_estate.py::test_records_are_kept_per_user_and_the_estate_shows_the_newest"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

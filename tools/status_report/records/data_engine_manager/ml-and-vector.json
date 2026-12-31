@@ -1,0 +1,338 @@
+{
+ "id": "ml-and-vector",
+ "module": "data_engine_manager",
+ "order": 16,
+ "title": "ML and vector",
+ "purpose": "Vector data, vector search, embeddings and the models that produce them.",
+ "placement": "The bar shows only buttons that switch between the views and open Project Explorer; the jobs are buttons inside the page. That this area belongs to the Data & Engine Manager is an assumption, because no module specification names it.",
+ "reached": "Project Explorer, branch Platform Modules, item for ML and vector: BrowserComponent.jsx opens MLVectorWorkspace. It starts empty, and nothing in it can add the first item.",
+ "depends_on": [
+  {
+   "on": "Object editor",
+   "kind": "area",
+   "why": "Vector indexes in a database are made there."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Designs and models are meant to be saved in a project."
+  }
+ ],
+ "list_from": "the written specification of the ML and Vector screens and their command list.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-ml-and-vector-vector-explore-browse-collections-and-vector-fields",
+   "tab": "Vector",
+   "group": "Explore",
+   "label": "Browse collections and vector fields",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but it lists only what is in an opened project file, not what is in a database.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-index-create-index-plan",
+   "tab": "Vector",
+   "group": "Index",
+   "label": "Create index plan",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button to make one. For MariaDB, a vector index can be made in the object editor.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-index-validate-index-plan",
+   "tab": "Vector",
+   "group": "Index",
+   "label": "Validate index plan",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No engine or model service is connected to this screen, so it cannot run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-index-build-index",
+   "tab": "Vector",
+   "group": "Index",
+   "label": "Build index",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no build button. For MariaDB, a vector index can be made in the object editor.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-search-run-vector-search",
+   "tab": "Vector",
+   "group": "Search",
+   "label": "Run vector search",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No engine or model service is connected to this screen, so it cannot run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-search-filter-and-limit-results",
+   "tab": "Vector",
+   "group": "Search",
+   "label": "Filter and limit results",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No search can be run, so there is nothing to filter.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-search-explain-search",
+   "tab": "Vector",
+   "group": "Search",
+   "label": "Explain search",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No engine or model service is connected to this screen, so it cannot run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-embedding-create-embedding-pipeline",
+   "tab": "Vector",
+   "group": "Embedding",
+   "label": "Create embedding pipeline",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no button to make one.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-vector-embedding-run-embedding",
+   "tab": "Vector",
+   "group": "Embedding",
+   "label": "Run embedding",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No engine or model service is connected to this screen, so it cannot run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-registry-register-model",
+   "tab": "Models",
+   "group": "Registry",
+   "label": "Register model",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button to add a model.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-registry-import-model",
+   "tab": "Models",
+   "group": "Registry",
+   "label": "Import model",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no button to import a model.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-registry-tag-version",
+   "tab": "Models",
+   "group": "Registry",
+   "label": "Tag version",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The button exists, but there is no way to add a model to tag.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-registry-set-alias",
+   "tab": "Models",
+   "group": "Registry",
+   "label": "Set alias",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button exists, but there is no way to add a model to name.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-registry-show-lineage",
+   "tab": "Models",
+   "group": "Registry",
+   "label": "Show lineage",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No model can be added, so there is no lineage to show.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-evaluation-run-evaluation",
+   "tab": "Models",
+   "group": "Evaluation",
+   "label": "Run evaluation",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No engine or model service is connected to this screen, so it cannot run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-evaluation-compare-benchmarks",
+   "tab": "Models",
+   "group": "Evaluation",
+   "label": "Compare benchmarks",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No evaluation can be run, so there are no results to compare.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-deployment-endpoints-and-status",
+   "tab": "Models",
+   "group": "Deployment",
+   "label": "Endpoints and status",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but it cannot read the status of an endpoint.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-ml-and-vector-models-project-save-to-project",
+   "tab": "Models",
+   "group": "Project",
+   "label": "Save to project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no save button, and the part behind the screen would fail.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

@@ -1,0 +1,754 @@
+{
+ "id": "menus-icon-bars-and-actions",
+ "module": "user_dashboard",
+ "order": 4,
+ "title": "Menus, icon bars and actions",
+ "purpose": "Changing the menus, the tabbed icon bars, the icons and the keys.",
+ "placement": "Pages of the Settings window. A dialog has no tabbed icon bar.",
+ "reached": "Top bar, Settings, Menus & Toolbars and Keyboard Shortcuts: ActionMenuToolbarEditor.jsx and KeyboardShortcutsEditor.jsx",
+ "list_from": "the Menus and Toolbars and Keyboard Shortcuts pages of the Settings window and the written interface designer (docs/en_US/interface_designer.rst).",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with the main steps tried in a browser"
+ },
+ "controls": [],
+ "dialogs": [
+  {
+   "id": "ud-menus-icon-bars-and-actions-main-menus",
+   "title": "Main menus",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-main-menus-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'global-menus', label: gettext('Global Menus'), qaKey: 'actions-tab-global-menus'}",
+       "hash": "609a5e6655d92f28"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-main-menus-rename-move-or-hide-a-menu",
+     "label": "Rename, move or hide a menu",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label={gettext('Menu Label')}",
+       "hash": "2e8e847c8baaf5d5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::edits Global Top Menus and Application Tabbed-Notebook-Iconbars (3b / 3b1) live",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-main-menus-add-a-menu-of-your-own",
+     "label": "Add a menu of your own",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"global-menu-add-custom\"",
+       "hash": "332a4dc96abe2aca"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-main-menus-place-and-remove-actions",
+     "label": "Place and remove actions",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"global-menu-place-action\"",
+       "hash": "f5e857de461cb8dc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::edits Global Top Menus and Application Tabbed-Notebook-Iconbars (3b / 3b1) live",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-menus-icon-bars-and-actions-application-menus",
+   "title": "Application menus",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-application-menus-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'app-menus', label: gettext('Application Menus'), qaKey: 'actions-tab-app-menus'}",
+       "hash": "0cbd4940cba968e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-application-menus-title-and-position",
+     "label": "Title and position",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Offered only for the applications on a fixed list, which leaves out several modules.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label={gettext('Dynamic Menu Title')}",
+       "hash": "60c197db55cbf8e5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-application-menus-place-and-remove-actions",
+     "label": "Place and remove actions",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Offered only for the applications on a fixed list, which leaves out several modules.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"app-menu-place-action\"",
+       "hash": "6a1515184fc5b2a6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-menus-icon-bars-and-actions-icon-bars",
+   "title": "Icon bars",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-icon-bars-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'iconbars', label: gettext('Tabbed Iconbars'), qaKey: 'actions-tab-iconbars'}",
+       "hash": "fd7e5a413eab6e74"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-icon-bars-quick-access-strip",
+     "label": "Quick-access strip",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"quick-access-add-icon\"",
+       "hash": "5c7a8ed0dc0f7f9b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::edits Global Top Menus and Application Tabbed-Notebook-Iconbars (3b / 3b1) live",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-icon-bars-names-and-icons-of-the-shared-sections",
+     "label": "Names and icons of the shared sections",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "It works, but the list of sections shows \"(undefined)\" after every name.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"tib-standard-sections-editor\"",
+       "hash": "8c1532e95547b783"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-icon-bars-buttons-on-the-bar-of-a-module",
+     "label": "Buttons on the bar of a module",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The editor starts from a short built-in list, not from the real bar. In a browser, adding one button to the Data Navigator removed its whole bar."
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-icon-bars-tabs-and-groups-on-the-bar-of-a-module",
+     "label": "Tabs and groups on the bar of a module",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The same fault: the real bar is not what is being edited."
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-icon-bars-button-reset-to-the-standard-bar",
+     "label": "Reset to the standard bar button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"iconbar-reset-app\"",
+       "hash": "e884195aa5da084c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-menus-icon-bars-and-actions-look-of-the-icon-bars",
+   "title": "Look of the icon bars",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-look-of-the-icon-bars-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'tib-appearance', label: gettext('TiB Appearance'), qaKey: 'actions-tab-tib-appearance'}",
+       "hash": "847e03d06187a259"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-look-of-the-icon-bars-sizes-and-spacing",
+     "label": "Sizes and spacing",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label={gettext('Hero Button Size (px)')}",
+       "hash": "f16eb9df248e5b51"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-look-of-the-icon-bars-which-parts-are-shown",
+     "label": "Which parts are shown",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label={gettext('Sub-Tab Bar Visibility')}",
+       "hash": "f52f631fff2ebd24"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/UnifiedTiBAndSettings.spec.jsx::hides the sub-tab bar when a workspace has 1 sub-tab and shows it when > 1 sub-tabs, and updates all workspaces from one Settings change",
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-look-of-the-icon-bars-colours-of-the-bars",
+     "label": "Colours of the bars",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label: gettext('Custom TiB Card & Three-Tone Icon Palette')",
+       "hash": "7bd56be50bda20d4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-look-of-the-icon-bars-button-reset",
+     "label": "Reset button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"tib-reset-defaults\"",
+       "hash": "5caddf52a706ffec"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-menus-icon-bars-and-actions-actions-and-icons",
+   "title": "Actions and icons",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'icons', label: gettext('Actions'), qaKey: 'actions-tab-icons'}",
+       "hash": "eabff57aa6d058ac"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-find-an-action",
+     "label": "Find an action",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The page lists every action at once, about 1,500 rows, and takes several seconds to open.",
+     "client_only": "A search in the list on the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "placeholder={gettext('Search by action ID, text, hint, section, or worksurface…')}",
+       "hash": "f5c1500c959c3374"
+      }
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-change-its-words-and-hint",
+     "label": "Change its words and hint",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The new words appear on icon bars. The built-in menus keep the old ones.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label={gettext('Button Text')}",
+       "hash": "f86140c3be22f84e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/UnifiedTiBAndSettings.spec.jsx::edits an action’s text, icon, hint, status, and callable code target from one Settings location and updates live execution",
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-change-its-icon",
+     "label": "Change its icon",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`action-details-${act.id}`}",
+       "hash": "3d9b149c952b135b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/UnifiedTiBAndSettings.spec.jsx::edits an action’s text, icon, hint, status, and callable code target from one Settings location and updates live execution",
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-switch-it-off-or-hide-it",
+     "label": "Switch it off or hide it",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "{value: 'invisible', label: gettext('Invisible')}",
+       "hash": "31659ea4770421e9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/UnifiedTiBAndSettings.spec.jsx::edits an action’s text, icon, hint, status, and callable code target from one Settings location and updates live execution",
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-change-what-it-runs",
+     "label": "Change what it runs",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "label={gettext('Code Target Kind')}",
+       "hash": "d6688c7a300d4c1f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/UnifiedTiBAndSettings.spec.jsx::edits an action’s text, icon, hint, status, and callable code target from one Settings location and updates live execution",
+      "tools/tests/test_shell_authority.py::test_global_tib_config_sections_and_action_definitions_persistence"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-actions-and-icons-put-one-action-back",
+     "label": "Put one action back",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ActionMenuToolbarEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`action-reset-${act.id}`}",
+       "hash": "d40cf916b7f33c3b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts",
+   "title": "Keyboard shortcuts",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "title: gettext('Keyboard Shortcuts')",
+       "hash": "b6fc3e917962d864"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-change-a-key",
+     "label": "Change a key",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor.jsx",
+       "text": "{waiting ? gettext('Press the new key…')",
+       "hash": "e60c59335e89a934"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "cleaned_keys = clean_keybindings(patch['keybindings'])",
+       "hash": "ff88d64b9b10bc43"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/KeyboardShortcutsEditor.spec.jsx::changes a key by pressing the new one, saves it and tells open dispatchers",
+      "tools/tests/test_shell_authority.py::test_a_users_own_keys_are_kept_per_user_and_cleaned"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-remove-a-key",
+     "label": "Remove a key",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor.jsx",
+       "text": "{gettext('Remove key')}</Button>",
+       "hash": "17f223b3d8bf5d65"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "cleaned_keys = clean_keybindings(patch['keybindings'])",
+       "hash": "ff88d64b9b10bc43"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/KeyboardShortcutsEditor.spec.jsx::removes a key without a replacement, shows it as removed, and restores it with Reset",
+      "tools/tests/test_shell_authority.py::test_a_users_own_keys_are_kept_per_user_and_cleaned"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-give-a-key-to-any-command",
+     "label": "Give a key to any command",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor.jsx",
+       "text": "<div style={{fontWeight: 600}}>{gettext('Your own keys')}</div>",
+       "hash": "f0686bee0e41e247"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "cleaned_keys = clean_keybindings(patch['keybindings'])",
+       "hash": "ff88d64b9b10bc43"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/KeyboardShortcutsEditor.spec.jsx::adds a key for a registered command, saves it and refuses a key already in use",
+      "tools/tests/test_shell_authority.py::test_a_users_own_keys_are_kept_per_user_and_cleaned"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-refuse-a-key-already-in-use",
+     "label": "Refuse a key already in use",
+     "state": "working",
+     "complexity": "moderate",
+     "client_only": "The check is made while the key is chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor.jsx",
+       "text": "const clash = keyConflicts(table, overridesRef.current, capturing, text, probe);",
+       "hash": "a07800a0f4b37a00"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/KeyboardShortcutsEditor.spec.jsx::refuses a key another command already uses and names that command"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-keep-the-keys-with-the-account",
+     "label": "Keep the keys with the account",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor.jsx",
+       "text": "{syncFailed && <Banner intent=\"warning\">",
+       "hash": "07dc4b7e7126e153"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "cleaned_keys = clean_keybindings(patch['keybindings'])",
+       "hash": "ff88d64b9b10bc43"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/KeyboardShortcutsEditor.spec.jsx::shows the keys that arrive from the server after it opened, and warns when the server refuses a save",
+      "tools/tests/test_shell_authority.py::test_a_users_own_keys_are_kept_per_user_and_cleaned"
+     ]
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-keyboard-shortcuts-button-reset-all",
+     "label": "Reset all button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/KeyboardShortcutsEditor.jsx",
+       "text": "setMessage({intent: 'success', text: gettext('All keys are back to their defaults.')});",
+       "hash": "c2199846980dfd94"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "cleaned_keys = clean_keybindings(patch['keybindings'])",
+       "hash": "ff88d64b9b10bc43"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/KeyboardShortcutsEditor.spec.jsx::cancels with Escape and resets one key or all of them",
+      "tools/tests/test_shell_authority.py::test_a_users_own_keys_are_kept_per_user_and_cleaned"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-menus-icon-bars-and-actions-interface-profiles",
+   "title": "Interface profiles",
+   "parts": [
+    {
+     "id": "ud-menus-icon-bars-and-actions-interface-profiles-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The Settings window has no such page. The palette command for it does nothing."
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-interface-profiles-save-the-whole-arrangement-as-a-profile",
+     "label": "Save the whole arrangement as a profile",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The document format exists. No page offers it."
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-interface-profiles-export-a-profile",
+     "label": "Export a profile",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No page offers it."
+    },
+    {
+     "id": "ud-menus-icon-bars-and-actions-interface-profiles-import-a-profile",
+     "label": "Import a profile",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No page offers it."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

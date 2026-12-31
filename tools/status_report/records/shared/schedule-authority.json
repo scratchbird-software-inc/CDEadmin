@@ -1,0 +1,188 @@
+{
+ "id": "schedule-authority",
+ "title": "Schedule authority",
+ "purpose": "Gives Studio the right to run something unattended, for a limited number of days, on named servers.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; not opened in a browser"
+ },
+ "parts": [
+  {
+   "id": "schedule-authority-window",
+   "label": "Opens as a dialog",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Its parts are built into the pages that use it. There is no separate dialog."
+  },
+  {
+   "id": "schedule-authority-cron-expression",
+   "label": "Cron expression",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  },
+  {
+   "id": "schedule-authority-time-zone",
+   "label": "Time zone",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  },
+  {
+   "id": "schedule-authority-days-of-authority",
+   "label": "Days of authority",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  },
+  {
+   "id": "schedule-authority-one-authority-for-each-server",
+   "label": "One authority for each server",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  },
+  {
+   "id": "schedule-authority-target-name-typed",
+   "label": "Target name typed",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  },
+  {
+   "id": "schedule-authority-effect-acknowledged",
+   "label": "Effect acknowledged",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  },
+  {
+   "id": "schedule-authority-authorise-and-schedule-button",
+   "label": "Authorise and schedule button",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ]
+  }
+ ],
+ "reviews": []
+}

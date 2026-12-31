@@ -1,0 +1,457 @@
+{
+ "id": "xtdb",
+ "order": 3,
+ "title": "XTDB",
+ "purpose": "A database that records when each fact was true and when it was stored; the program talks to it with SQL over the PostgreSQL protocol.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run against version 2.1.0 is on record, dated 9 September 2026, on a single server without encryption. It tested the engine code, not the screens.",
+ "not_applicable": {},
+ "parts": [
+  {
+   "id": "oe-xtdb-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Registered with a form made for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def registration_profiles():",
+     "hash": "78459280cfab55f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_parity_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-xtdb-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The program accepts only server version 2.1.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function providerEndpointSessionReady(serverData) {",
+     "hash": "bfc2f2ccea57155f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def discover_endpoint(self, request):",
+     "hash": "342a780dc6e43089"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_exact_native_identity_and_string_dumper",
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_postgresql_compatibility_version_is_not_identity"
+   ]
+  },
+  {
+   "id": "oe-xtdb-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Encryption, certificate checks and client certificates can be set. The recorded run against a real server did not use encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def _connection_arguments(route):",
+     "hash": "8b8f590cc8aabeed"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version is read when connecting and compared. Only version 2.1.0 is accepted; any other version is refused.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def accepts_runtime_version(self, observed):",
+     "hash": "46ddcaa3206d7b86"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The PostgreSQL client library, which XTDB also accepts, is installed with the program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "psycopg[c]==3.3.4",
+     "hash": "94205de35ff091fa"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "3cb39e7289ba1a0c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_resources_and_security_are_native_and_redacted"
+   ]
+  },
+  {
+   "id": "oe-xtdb-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "SQL statements run. When one fails, the server's own message is not shown. The separate command line work area does not work with this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/driver.py",
+     "text": "    def execute(self, handle, request):",
+     "hash": "53edc445ceb9f0f4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_uncertain_mutation_is_not_retried"
+   ]
+  },
+  {
+   "id": "oe-xtdb-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Rows are shown only when the statement reads a whole table with SELECT * FROM table. Any other query reports that it completed and shows no rows.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/driver.py",
+     "text": "    def json_value(self, value):",
+     "hash": "1a229f2ab876f2f4"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "export default function ObjectPropertiesInspector({",
+     "hash": "73ecd08f656a901d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "8cd9b3b0a017be5f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_xtdb.py::test_metric_tables_inspect_their_own_rows"
+   ]
+  },
+  {
+   "id": "oe-xtdb-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The data window opens and reads the table, but shows no rows. Reading the table from the editor with SELECT * works.",
+   "evidence": []
+  },
+  {
+   "id": "oe-xtdb-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A table read with SELECT * in the editor can be changed there, and there are forms to add, change and delete a document. The data window itself cannot be used.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "f88ab328de768dcb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_editable_page_uses_route_bound_single_use_identity",
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_row_identity_cannot_cross_routes"
+   ]
+  },
+  {
+   "id": "oe-xtdb-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Each statement is saved as soon as it runs, even when automatic commit is switched off in the editor. A transaction must be started by typing BEGIN.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/driver.py",
+     "text": "    def control_transaction(self, handle, action):",
+     "hash": "31b2938f109a3687"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_transaction_controls_preserve_server_owned_observation",
+    "tools/tests/test_xtdb_driver_lifecycle.py::test_native_rollback_tag_is_not_relabelled_commit"
+   ]
+  },
+  {
+   "id": "oe-xtdb-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping a statement cuts the connection, and the editor must then be opened again. Whether the statement took effect is not known.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/temporal_wire.py",
+     "text": "    def cancel(self):",
+     "hash": "2f5f3bca7fb90c38"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Colours and word completion follow PostgreSQL. There are no XTDB words, such as those for time, and no error checks.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Explain button is there, but the host refuses it for this engine.",
+   "evidence": []
+  },
+  {
+   "id": "oe-xtdb-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A table read with SELECT * in the editor can be saved to a file. There is no way to import a file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+     "text": "export default function SurfaceExportDialog({",
+     "hash": "7919ad1f1eefecce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "class SqlSurfaceHostService:",
+     "hash": "7a889837b40c0637"
+    }
+   ]
+  },
+  {
+   "id": "oe-xtdb-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "A table can be created from its first document and its history erased, and databases can be attached and detached. Other work uses general forms.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ProviderObjectEditorHost.jsx",
+     "text": "export default function ProviderObjectEditorHost({api, endpointUrl, engine, version, versionSupport, resourceId, resourceKind,",
+     "hash": "9aa601a80be32cc3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def _compile_admin(self, payload, route):",
+     "hash": "fe39b3ed8b7c3b61"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_xtdb.py::test_table_create_from_document_reopen_erase",
+    "tools/tests/test_ui_descriptor_roundtrip_xtdb.py::test_database_attach_list_detach"
+   ]
+  },
+  {
+   "id": "oe-xtdb-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A user can be created and given a new password through a form on the tree. Some other menu commands for users open a window that does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ProviderObjectEditorHost.jsx",
+     "text": "export default function ProviderObjectEditorHost({api, endpointUrl, engine, version, versionSupport, resourceId, resourceKind,",
+     "hash": "9aa601a80be32cc3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def _compile_admin(self, payload, route):",
+     "hash": "fe39b3ed8b7c3b61"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_xtdb.py::test_user_create_or_change_password",
+    "tools/tests/test_cdeadmin_xtdb_provider.py::test_database_and_user_plans_never_expose_password"
+   ]
+  },
+  {
+   "id": "oe-xtdb-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The server's health, metrics and transaction log can be opened one by one from the tree. There is no overview of current activity.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/xtdb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "3cb39e7289ba1a0c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_xtdb.py::test_metric_tables_inspect_their_own_rows"
+   ]
+  },
+  {
+   "id": "oe-xtdb-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "There is no screen to back up or restore this server.",
+   "evidence": []
+  }
+ ]
+}

@@ -1,0 +1,1207 @@
+{
+ "id": "object-editor",
+ "module": "data_engine_manager",
+ "order": 2,
+ "title": "Object editor",
+ "purpose": "Editing tables, views, routines and other objects; every operation shows its exact SQL.",
+ "placement": "The editor opens as a tab from the tree. Its sections are on the icon bar, and Apply, Reset and Preview SQL are at the foot of the form. Creating, browsing and diagrams are in the menu of an object. PostgreSQL connections open in the older tree unless a person switches the connection to the common tree.",
+ "reached": "Data Navigator (BrowserComponent.jsx). The tree menu or the Edit / Alter button opens ProviderObjectEditorHost in an inline tab through openInlineOrWorkspaceTab.",
+ "mockup": "docs/en_US/design_assets/data_engine_manager/10-table-editor.png",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "Objects are read and changed on a checked connection."
+  },
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "Browse data and Generate SQL open it."
+  },
+  {
+   "on": "Design & Planning",
+   "kind": "module",
+   "why": "Diagram and Where used open its designer."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-object-editor-edit-changes-apply",
+   "tab": "Edit",
+   "group": "Changes",
+   "label": "Apply",
+   "requirement": "DM-EDIT-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "On MariaDB, SQLite, DuckDB and Firebird, a table form accepts changes to existing columns and then refuses to apply them. Adding, dropping and renaming columns work.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+     "text": "onClick={doApply}",
+     "hash": "232e0f8d79f4f19a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "for item in changes.get('add_columns', []):",
+     "hash": "d31554fc5409d895"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::loads the bundle, inspects the resource, previews the provider plan and applies it",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_table_form_create_reopen_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_table_form_create_prefill_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_sqlite.py::test_table_create_and_alter_through_the_form",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_table_sequence_type_and_view_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_table_form_create_prefill_and_alter"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-changes-revert",
+   "tab": "Edit",
+   "group": "Changes",
+   "label": "Revert",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "It puts the form back to the values that were read. Nothing has been sent yet.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+     "text": "setDraft(baseline);",
+     "hash": "1f2bb658baa7bf39"
+    }
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-changes-review-sql",
+   "tab": "Edit",
+   "group": "Changes",
+   "label": "Review SQL",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+     "text": "{gettext('Preview SQL')}</Button>}",
+     "hash": "445fa52f04a9453a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::loads the bundle, inspects the resource, previews the provider plan and applies it"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-edit-add-column",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Add column",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/RecordGrid.jsx",
+     "text": "{addLabel || gettext('Add %s', singular(label))}",
+     "hash": "60698b0d6d372235"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "for item in changes.get('add_columns', []):",
+     "hash": "d31554fc5409d895"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/columns.py",
+     "text": "clause = (f'ALTER TABLE {table} ADD COLUMN {column} '",
+     "hash": "582dc3cdefa42a82"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_column_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_table_form_create_reopen_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_table_form_create_prefill_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_sqlite.py::test_table_create_and_alter_through_the_form",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_table_sequence_type_and_view_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_table_form_create_prefill_and_alter"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-edit-add-constraint",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Add constraint",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "On SQLite and DuckDB a constraint can only be given while the table is being created.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/constraints.py",
+     "text": "statement = f'ALTER TABLE {table} ADD'",
+     "hash": "00527fd4c2bbeb24"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mysql_family/descriptor_contracts.py",
+     "text": "if kind == 'constraint' and operation == 'create':",
+     "hash": "0987fe03c6fa5b68"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "'this editor cannot yet change existing '",
+     "hash": "7411c4c95796b157"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_constraint_lifecycle_round_trips_for_the_five_kinds"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-edit-add-index",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Add index",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/sqlite/indexes.py",
+     "text": "def create(adapter, request):",
+     "hash": "a2441685a913ec23"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/duckdb/indexes.py",
+     "text": "def compile_create(adapter, request):",
+     "hash": "832ec7d5ec82a76c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_index_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_index_form_every_create_field_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_view_index_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_sqlite.py::test_view_index_and_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_index_and_macro_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_view_index_and_trigger_forms"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-edit-add-trigger",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Add trigger",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-edit-edit-add-partition",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Add partition",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-edit-open-browse-data",
+   "tab": "Edit",
+   "group": "Open",
+   "label": "Browse data",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Opens the SQL editor with the statement written, not run.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "{iconKey: 'action.browse_data'}",
+     "hash": "8e428a5922bc3573"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "'Browse data', 'open_workspace', icon='action.view',",
+     "hash": "a6c5bd03f36c8844"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BrowseData.spec.jsx::fills an empty editor with the provider text and does not run it",
+    "tools/tests/test_ui_descriptor_tools.py::test_browse_data_follows_each_connector_manifest"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-open-where-used",
+   "tab": "Edit",
+   "group": "Open",
+   "label": "Where used",
+   "requirement": "DM-MENU-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Offered for tables only, and it lists the designs that use the table, not the objects in the database that do.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "where_used: {appId: 'erd-designer', shortcut: true},",
+     "hash": "8a1012b8359375f0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/routes.py",
+     "text": "def cross_design_where_used_route(project_id: str):",
+     "hash": "17c9d6c818f2d102"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_where_used_and_diff.py::test_cross_design_where_used_spans_erd_cube_bi_and_screen_mesh"
+   ]
+  },
+  {
+   "id": "dm-object-editor-edit-open-generate-sql",
+   "tab": "Edit",
+   "group": "Open",
+   "label": "Generate SQL",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "resolvedContext.script",
+     "hash": "4b9f32a8bac5d56d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def _generate_sql_context_actions(",
+     "hash": "edca3c34f11d8666"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_universal_object_sql_generation_and_context_menu"
+   ]
+  },
+  {
+   "id": "dm-object-editor-design-columns-reorder",
+   "tab": "Design",
+   "group": "Columns",
+   "label": "Reorder",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-design-columns-duplicate-column",
+   "tab": "Design",
+   "group": "Columns",
+   "label": "Duplicate column",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-design-columns-change-type",
+   "tab": "Design",
+   "group": "Columns",
+   "label": "Change type",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-design-compare-compare",
+   "tab": "Design",
+   "group": "Compare",
+   "label": "Compare",
+   "requirement": "DM-EDIT-03",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The editor cannot compare an object with another one. Whole schemas are compared in Data Developer.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-object-editor-design-bulk-bulk-plan",
+   "tab": "Design",
+   "group": "Bulk",
+   "label": "Bulk plan",
+   "requirement": "DM-EDIT-04",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Code to plan many changes at once exists, but no menu or button opens it.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-object-editor-design-bulk-apply-all",
+   "tab": "Design",
+   "group": "Bulk",
+   "label": "Apply all",
+   "requirement": "DM-EDIT-04",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Code to apply many changes at once exists, but no menu or button opens it.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-object-editor-create-create-new-table",
+   "tab": "Create",
+   "group": "Create",
+   "label": "New table",
+   "requirement": "DM-MENU-02",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "CREATE TABLE {qualified} ({\", \".join(definitions)})",
+     "hash": "f30f9dccb12dcc69"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_table_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_table_form_create_reopen_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_table_form_create_prefill_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_sqlite.py::test_table_create_and_alter_through_the_form",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_table_sequence_type_and_view_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_table_form_create_prefill_and_alter"
+   ]
+  },
+  {
+   "id": "dm-object-editor-create-create-new-view",
+   "tab": "Create",
+   "group": "Create",
+   "label": "New view",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "if kind == 'materialized-view' else 'CREATE VIEW'",
+     "hash": "60b26d7b5b1879bd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_view_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_view_form_every_field_round_trips_and_alter_keeps_the_rest",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_view_index_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_sqlite.py::test_view_index_and_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_view_index_and_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_table_sequence_type_and_view_forms"
+   ]
+  },
+  {
+   "id": "dm-object-editor-create-create-new-routine",
+   "tab": "Create",
+   "group": "Create",
+   "label": "New routine",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/routines.py",
+     "text": "def _create(kind, draft):",
+     "hash": "9908d1b953aa3178"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mysql_family/mysql_routines.py",
+     "text": "def compile_create(kind, draft, mode=None):",
+     "hash": "cf7a74c60226c51d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_routine_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_routine_forms_every_field_reopen_and_alter_characteristics",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_sequence_and_routine_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_index_and_macro_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_routine_and_role_forms"
+   ]
+  },
+  {
+   "id": "dm-object-editor-create-create-new-sequence",
+   "tab": "Create",
+   "group": "Create",
+   "label": "New sequence",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/sequences.py",
+     "text": "def _create(draft):",
+     "hash": "0eaa9b4ea22b78cb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/duckdb/administration.py",
+     "text": "def _compile_duckdb_sequence_create(self, request):",
+     "hash": "83bcfd47a0cf1e91"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_sequence_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_sequence_and_routine_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_table_sequence_type_and_view_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_sequence_and_domain_forms"
+   ]
+  },
+  {
+   "id": "dm-object-editor-create-create-new-index",
+   "tab": "Create",
+   "group": "Create",
+   "label": "New index",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => openFamilyCreate(itemData, item, creatable[0])});",
+     "hash": "a308ea5e9ef0c31c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/sqlite/indexes.py",
+     "text": "def create(adapter, request):",
+     "hash": "a2441685a913ec23"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/duckdb/indexes.py",
+     "text": "def compile_create(adapter, request):",
+     "hash": "832ec7d5ec82a76c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_index_lifecycle_round_trips",
+    "tools/tests/test_ui_descriptor_roundtrip_mysql.py::test_index_form_every_create_field_and_alter",
+    "tools/tests/test_ui_descriptor_roundtrip_mariadb.py::test_view_index_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_sqlite.py::test_view_index_and_trigger_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_duckdb.py::test_index_and_macro_forms",
+    "tools/tests/test_ui_descriptor_roundtrip_firebird.py::test_view_index_and_trigger_forms"
+   ]
+  },
+  {
+   "id": "dm-object-editor-create-copy-copy-object",
+   "tab": "Create",
+   "group": "Copy",
+   "label": "Copy object",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-create-copy-clone-to-another-database",
+   "tab": "Create",
+   "group": "Copy",
+   "label": "Clone to another database",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-document-notes-description",
+   "tab": "Document",
+   "group": "Notes",
+   "label": "Description",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-document-notes-owner",
+   "tab": "Document",
+   "group": "Notes",
+   "label": "Owner",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-document-notes-tags",
+   "tab": "Document",
+   "group": "Notes",
+   "label": "Tags",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-object-editor-document-show-dependencies",
+   "tab": "Document",
+   "group": "Show",
+   "label": "Dependencies",
+   "requirement": "DM-MENU-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Complete on PostgreSQL and Firebird. SQLite and DuckDB show only the table a foreign key points to. MySQL and MariaDB show nothing.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-object-editor-document-show-dependents",
+   "tab": "Document",
+   "group": "Show",
+   "label": "Dependents",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shown on PostgreSQL and Firebird. The other engines show nothing.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-object-editor-document-show-diagram",
+   "tab": "Document",
+   "group": "Show",
+   "label": "Diagram",
+   "requirement": "DM-MENU-04",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "case 'add_to_diagram':",
+     "hash": "45b4787a2cf77e96"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/catalog_diagrams.py",
+     "text": "'mysql-native': 'mysql', 'mariadb-native': 'mariadb',",
+     "hash": "b4eec107489c3fa3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ToDiagram.spec.jsx::adds one table, then its database, in nested regions that DDN verifies"
+   ]
+  },
+  {
+   "id": "dm-object-editor-document-show-erd-of-this-table",
+   "tab": "Document",
+   "group": "Show",
+   "label": "ERD of this table",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-object-editor-review-changes-sql-tab",
+   "title": "Review changes (SQL tab)",
+   "parts": [
+    {
+     "id": "dm-object-editor-review-changes-sql-tab-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The SQL is shown in a tab of the editor, not a dialog."
+    },
+    {
+     "id": "dm-object-editor-review-changes-sql-tab-exact-sql-plan",
+     "label": "Exact SQL plan",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+       "text": "setActiveTab('SQL'); refreshPlan();",
+       "hash": "445fa52f04a9453a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::loads the bundle, inspects the resource, previews the provider plan and applies it"
+     ]
+    },
+    {
+     "id": "dm-object-editor-review-changes-sql-tab-warnings",
+     "label": "Warnings",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+       "text": "{(plan.warnings || []).length > 0 && <Banner status=\"info\">",
+       "hash": "24f90f3cb2c28476"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ]
+    },
+    {
+     "id": "dm-object-editor-review-changes-sql-tab-destructive-items",
+     "label": "Destructive items",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Changes that destroy something are not listed apart. They are only in the SQL and the warnings."
+    },
+    {
+     "id": "dm-object-editor-review-changes-sql-tab-button-copy",
+     "label": "Copy button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no copy button. The text can be selected and copied."
+    },
+    {
+     "id": "dm-object-editor-review-changes-sql-tab-button-apply",
+     "label": "Apply button",
+     "state": "working",
+     "complexity": "complex",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+       "text": "onClick={doApply}",
+       "hash": "232e0f8d79f4f19a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::loads the bundle, inspects the resource, previews the provider plan and applies it"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-object-editor-drop-object",
+   "title": "Drop object",
+   "parts": [
+    {
+     "id": "dm-object-editor-drop-object-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+       "text": "title: gettext('Drop %s', labelTitle),",
+       "hash": "acd37e981bd6b25b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/DropConfirmation.spec.jsx::a typed-name drop with no provider fields still offers the name box and runs after it matches"
+     ]
+    },
+    {
+     "id": "dm-object-editor-drop-object-target-identity",
+     "label": "Target identity",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Shows the kind and name of the object, not the server or database it is in.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "`${opTitle} — ${targetName}`",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ]
+    },
+    {
+     "id": "dm-object-editor-drop-object-environment",
+     "label": "Environment",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not show the environment of the connection."
+    },
+    {
+     "id": "dm-object-editor-drop-object-consequence",
+     "label": "Consequence",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Shows the statement and marks it as destructive. It does not say in words what will be lost.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "risk: operation.confirmation === 'typed_name' ? 'destructive' : 'safe',",
+       "hash": "18f5b90f08c12b83"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ]
+    },
+    {
+     "id": "dm-object-editor-drop-object-dependencies",
+     "label": "Dependencies",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The dialog does not list what depends on the object."
+    },
+    {
+     "id": "dm-object-editor-drop-object-typed-confirmation-production",
+     "label": "Typed confirmation (production)",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Asked for every drop, whatever the environment.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "label={gettext('Type %s to confirm'",
+       "hash": "84fafcdf3644c2fe"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::requires the typed object name for destructive operations"
+     ]
+    },
+    {
+     "id": "dm-object-editor-drop-object-button-drop",
+     "label": "Drop button",
+     "state": "working",
+     "complexity": "complex",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/DropConfirmation.spec.jsx::a typed-name drop with no provider fields still offers the name box and runs after it matches"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-object-editor-operation-plan-and-receipt",
+   "title": "Operation plan and receipt",
+   "parts": [
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "return <Dialog open={open} title={targetName ?",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::plans, shows the native preview and runs with a receipt"
+     ]
+    },
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-plan",
+     "label": "Plan",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "title={gettext('Planned Statement Impact')}",
+       "hash": "5687bd6ddf128442"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::plans, shows the native preview and runs with a receipt"
+     ]
+    },
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-execution-host",
+     "label": "Execution host",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The list has one entry, this program's own computer.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "label={gettext('Execution host')}",
+       "hash": "8bddeb0d0810553b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ]
+    },
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-confirm",
+     "label": "Confirm",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "label={gettext('Type %s to confirm'",
+       "hash": "84fafcdf3644c2fe"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::requires the typed object name for destructive operations"
+     ]
+    },
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-receipt",
+     "label": "Receipt",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "gettext('Completed.')",
+       "hash": "5365d1504d6840cb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::plans, shows the native preview and runs with a receipt"
+     ]
+    },
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-output",
+     "label": "Output",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "label={gettext('Operation output')}",
+       "hash": "562510b1195c5e3e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ]
+    },
+    {
+     "id": "dm-object-editor-operation-plan-and-receipt-button-run",
+     "label": "Run button",
+     "state": "working",
+     "complexity": "complex",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/families/ProviderObjectEditorHost.spec.jsx::plans, shows the native preview and runs with a receipt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-object-editor-clone-object-to-another-database",
+   "title": "Clone object to another database",
+   "parts": [
+    {
+     "id": "dm-object-editor-clone-object-to-another-database-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog."
+    },
+    {
+     "id": "dm-object-editor-clone-object-to-another-database-target-connection-selector",
+     "label": "Target connection (selector)",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog."
+    },
+    {
+     "id": "dm-object-editor-clone-object-to-another-database-new-name",
+     "label": "New name",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog."
+    },
+    {
+     "id": "dm-object-editor-clone-object-to-another-database-include-data",
+     "label": "Include data",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no such dialog."
+    },
+    {
+     "id": "dm-object-editor-clone-object-to-another-database-button-clone",
+     "label": "Clone button",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "There is no such dialog."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

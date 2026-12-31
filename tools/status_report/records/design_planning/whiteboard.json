@@ -1,0 +1,368 @@
+{
+ "id": "whiteboard",
+ "module": "design_planning",
+ "order": 5,
+ "title": "Whiteboard",
+ "purpose": "Free-form drafting before everything is known.",
+ "placement": "There is no whiteboard and no bar for one. Boxes, links and notes are on the Author & Whiteboard bar of the data model designer.",
+ "reached": "Design Navigator, Whiteboards: DesignNavigator.jsx opens PlannedSurface, a page that says it is not built. The parts that exist are in ERDDesignerSurface.jsx.",
+ "mockup": "docs/en_US/design_assets/design_planning/15-whiteboard.png",
+ "depends_on": [
+  {
+   "on": "Model designer",
+   "kind": "area",
+   "why": "Boxes, links, notes and promotion exist only there."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The drawing, pen and sticky notes need to be held by the notation."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-whiteboard-draw-draw-box",
+   "tab": "Draw",
+   "group": "Draw",
+   "label": "Box",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only on the conceptual level of a data model. There is no whiteboard of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "operation: 'upsert_conceptual',",
+     "hash": "3f08f76c29dd0d29"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "elif op == 'upsert_conceptual':",
+     "hash": "dab398dfa156c9a2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-whiteboard-draw-draw-link",
+   "tab": "Draw",
+   "group": "Draw",
+   "label": "Link",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only on the conceptual level of a data model. There is no whiteboard of its own. The two boxes are chosen in a form, not drawn.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "operation: 'connect_conceptual',",
+     "hash": "7a48ceff8e084d76"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def mutate_erd_elements(",
+     "hash": "7b7cd9588a84cfab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-whiteboard-draw-draw-note",
+   "tab": "Draw",
+   "group": "Draw",
+   "label": "Note",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only on the conceptual level of a data model. There is no whiteboard of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "operation: 'upsert_conceptual_note',",
+     "hash": "9296a58c60c0a94d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def mutate_erd_elements(",
+     "hash": "7b7cd9588a84cfab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-whiteboard-draw-draw-pen",
+   "tab": "Draw",
+   "group": "Draw",
+   "label": "Pen",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no freehand drawing."
+  },
+  {
+   "id": "dp-whiteboard-draw-draw-image",
+   "tab": "Draw",
+   "group": "Draw",
+   "label": "Image",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No image can be placed on a drawing."
+  },
+  {
+   "id": "dp-whiteboard-draw-sticky-sticky-note",
+   "tab": "Draw",
+   "group": "Sticky",
+   "label": "Sticky note",
+   "requirement": "DP-WB-P1",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There are no sticky notes. A data model has plain notes."
+  },
+  {
+   "id": "dp-whiteboard-draw-sticky-colour",
+   "tab": "Draw",
+   "group": "Sticky",
+   "label": "Colour",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-draw-sticky-vote",
+   "tab": "Draw",
+   "group": "Sticky",
+   "label": "Vote",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-draw-shapes-shapes",
+   "tab": "Draw",
+   "group": "Shapes",
+   "label": "Shapes",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-draw-shapes-arrows",
+   "tab": "Draw",
+   "group": "Shapes",
+   "label": "Arrows",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-draw-shapes-frames",
+   "tab": "Draw",
+   "group": "Shapes",
+   "label": "Frames",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-draw-shapes-text",
+   "tab": "Draw",
+   "group": "Shapes",
+   "label": "Text",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-promote-promote-promote",
+   "tab": "Promote",
+   "group": "Promote",
+   "label": "Promote",
+   "requirement": "DP-ERD-03",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Turns the boxes of a data model into tables. There is no whiteboard of its own to promote from.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const res = await controller.promoteErdWhiteboard({",
+     "hash": "cd79601f34c24d6a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def promote_whiteboard_to_design(",
+     "hash": "4d74f10274b63094"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::supports Property Inspector CRUD, Whiteboard Sketch & Promotion, Naming Standards auto-fix, conflict-free Engine Conversion, OperationBus review and Environment Matrix",
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-whiteboard-promote-promote-to-model",
+   "tab": "Promote",
+   "group": "Promote",
+   "label": "To model",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The tables are made in the same data model. Boxes cannot be sent to another model.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const res = await controller.promoteErdWhiteboard({",
+     "hash": "cd79601f34c24d6a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def promote_whiteboard_to_design(",
+     "hash": "4d74f10274b63094"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::supports Property Inspector CRUD, Whiteboard Sketch & Promotion, Naming Standards auto-fix, conflict-free Engine Conversion, OperationBus review and Environment Matrix",
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-whiteboard-promote-promote-name-boxes",
+   "tab": "Promote",
+   "group": "Promote",
+   "label": "Name boxes",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "A box in a data model is renamed in the properties panel. Boxes on a whiteboard of their own do not exist.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const payload = serializeElementDraftPayload(inspectorLevel, elementDraft);",
+     "hash": "dcba2941c1612ae2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "elif op == 'upsert_conceptual':",
+     "hash": "dab398dfa156c9a2"
+    }
+   ]
+  },
+  {
+   "id": "dp-whiteboard-promote-group-cluster",
+   "tab": "Promote",
+   "group": "Group",
+   "label": "Cluster",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-promote-group-align",
+   "tab": "Promote",
+   "group": "Group",
+   "label": "Align",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-collaborate-notes-comment",
+   "tab": "Collaborate",
+   "group": "Notes",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-collaborate-notes-timer",
+   "tab": "Collaborate",
+   "group": "Notes",
+   "label": "Timer",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-collaborate-notes-present",
+   "tab": "Collaborate",
+   "group": "Notes",
+   "label": "Present",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-collaborate-share-share",
+   "tab": "Collaborate",
+   "group": "Share",
+   "label": "Share",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-collaborate-share-export-image",
+   "tab": "Collaborate",
+   "group": "Share",
+   "label": "Export image",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-whiteboard-save-save-save-point",
+   "tab": "Save",
+   "group": "Save",
+   "label": "Save point",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works for a data model that holds the boxes. There is no whiteboard of its own to save.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "await controller.save({",
+     "hash": "dbb8f2d2d629dd54"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/service.py",
+     "text": "def save_version(",
+     "hash": "ff77a80637bec369"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch"
+   ]
+  },
+  {
+   "id": "dp-whiteboard-save-save-export",
+   "tab": "Save",
+   "group": "Save",
+   "label": "Export",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no whiteboard to export. The export buttons of a data model write no file."
+  },
+  {
+   "id": "dp-whiteboard-save-save-history",
+   "tab": "Save",
+   "group": "Save",
+   "label": "History",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works for a data model that holds the boxes. There is no whiteboard of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DesignerChrome.jsx",
+     "text": "Promise.resolve(client.listVersions?.(projectId, designId))",
+     "hash": "29d22c0199c85565"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/service.py",
+     "text": "def list_versions(",
+     "hash": "bf30cdfe3d91511a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

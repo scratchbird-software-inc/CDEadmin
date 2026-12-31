@@ -1,0 +1,324 @@
+{
+ "id": "engine",
+ "module": "health_reporter",
+ "order": 6,
+ "title": "Engine",
+ "purpose": "The check engine itself.",
+ "placement": "The Engine page has no tab of its own on the bar. Process, queue, comments and downtime are chosen in the page. Settings have a page of their own, and the event log is on the Reports page. The check engine is real and does schedule and run checks, but it is a separate command that no part of the program starts, and running checks is off by default.",
+ "reached": "Health Reporter, Engine: EnginePanel.jsx, view 'engine' of HealthReporterSurface.jsx; settings are SettingsPanel.jsx, view 'settings'. The engine itself (engine.py, runner.py) runs only from the command flask cde-health-run in commands.py",
+ "mockup": "docs/en_US/design_assets/health_reporter/19-engine.png",
+ "depends_on": [
+  {
+   "on": "Configure",
+   "kind": "area",
+   "why": "What to check comes from there."
+  },
+  {
+   "on": "Reports",
+   "kind": "area",
+   "why": "Holds the event log."
+  },
+  {
+   "on": "Control",
+   "kind": "area",
+   "why": "Holds the switches."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-engine-engine-engine-status",
+   "tab": "Engine",
+   "group": "Engine",
+   "label": "Status",
+   "requirement": "HR-NAG-VIEW-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The page shows totals, comments and downtime. Running is only a guess from the time of the last result. The engine is started from the command line, not from here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/EnginePanel.jsx",
+     "text": "data.running ? gettext('Running')",
+     "hash": "a622f94d3fc673d2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "def engine_info(config, saved, store, now, switches=None):",
+     "hash": "3a5f21bc281e9c79"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::says the engine is not seen running, lists the queue, comments and downtime, and cancels a downtime",
+    "tools/tests/test_health_status.py::test_engine_view_reports_running_queue_comments_and_downtime"
+   ]
+  },
+  {
+   "id": "hr-engine-engine-engine-queue",
+   "tab": "Engine",
+   "group": "Engine",
+   "label": "Queue",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works out when each check should be due. It is not the engine's real queue.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/EnginePanel.jsx",
+     "text": "data.queue.map((q) =>",
+     "hash": "5924dcbb4ea6c7b0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "queue.append({",
+     "hash": "f1be2d966094480f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::says the engine is not seen running, lists the queue, comments and downtime, and cancels a downtime",
+    "tools/tests/test_health_status.py::test_engine_view_reports_running_queue_comments_and_downtime"
+   ]
+  },
+  {
+   "id": "hr-engine-engine-engine-event-log",
+   "tab": "Engine",
+   "group": "Engine",
+   "label": "Event log",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "On the Reports page. In a very busy period the newest entries are the ones left out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx",
+     "text": "client.eventReport(start, end, null, place)",
+     "hash": "61e6db40c400337e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def report_events():",
+     "hash": "713b76acaf0ac587"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows availability with unknown time as unknown, then the alert history, summary and event log",
+    "tools/tests/test_health_status.py::test_reports_work_out_availability_from_hard_changes_and_keep_downtime_apart"
+   ]
+  },
+  {
+   "id": "hr-engine-engine-run-check-config",
+   "tab": "Engine",
+   "group": "Run",
+   "label": "Check config",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Configure page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ConfigurePanel.jsx",
+     "text": "'health.cfg.check': () => reload()",
+     "hash": "8cb3a9810abd6554"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_summary():",
+     "hash": "958a64a41b37517b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::lists objects and the check, and shows an inherited value with its source",
+    "tools/tests/test_health_status.py::test_configure_views_and_changes_that_cannot_break_the_configuration"
+   ]
+  },
+  {
+   "id": "hr-engine-engine-run-pause",
+   "tab": "Engine",
+   "group": "Run",
+   "label": "Pause",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no pause. Checks can be switched off for everything on the Control panel, which also marks every host and service as unknown or unreachable."
+  },
+  {
+   "id": "hr-engine-engine-run-resume",
+   "tab": "Engine",
+   "group": "Run",
+   "label": "Resume",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no pause to end. Checks switched off for everything are switched back on the Control panel."
+  },
+  {
+   "id": "hr-engine-engine-run-restart",
+   "tab": "Engine",
+   "group": "Run",
+   "label": "Restart",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-engine-engine-settings-settings",
+   "tab": "Engine",
+   "group": "Settings",
+   "label": "Settings",
+   "requirement": "HR-NAG-CFG-14",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "All 140 options are listed with what becomes of them. Nine can be changed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/SettingsPanel.jsx",
+     "text": "client.setOption(item.name, value)",
+     "hash": "f7f48bcad60b976e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def config_option():",
+     "hash": "874c3fab4999d894"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::lets only an option the engine reads be changed, and says why the others are not",
+    "tools/tests/test_health_status.py::test_engine_settings_show_every_option_and_change_only_those_the_engine_reads"
+   ]
+  },
+  {
+   "id": "hr-engine-engine-settings-retention",
+   "tab": "Engine",
+   "group": "Settings",
+   "label": "Retention",
+   "requirement": "HR-D8",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Old results are removed after a set number of days while the engine runs. The number is in the program's configuration file and no screen shows it."
+  },
+  {
+   "id": "hr-engine-performance-load-latency",
+   "tab": "Performance",
+   "group": "Load",
+   "label": "Latency",
+   "requirement": "HR-NAG-CHK-11",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-engine-performance-load-checks-per-second",
+   "tab": "Performance",
+   "group": "Load",
+   "label": "Checks per second",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-engine-performance-load-plugin-time",
+   "tab": "Performance",
+   "group": "Load",
+   "label": "Plugin time",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-engine-performance-capacity-scale-test",
+   "tab": "Performance",
+   "group": "Capacity",
+   "label": "Scale test",
+   "requirement": "HR-D15",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no test of the target of 500 hosts and 5,000 services here, and the seven-day run has not been made."
+  },
+  {
+   "id": "hr-engine-performance-capacity-resource-use",
+   "tab": "Performance",
+   "group": "Capacity",
+   "label": "Resource use",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-engine-security-plugins-plugin-folders",
+   "tab": "Security",
+   "group": "Plugins",
+   "label": "Plugin folders",
+   "requirement": "HR-D9",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Set in the program's configuration file. No screen shows or changes it."
+  },
+  {
+   "id": "hr-engine-security-plugins-enable-command-execution",
+   "tab": "Security",
+   "group": "Plugins",
+   "label": "Enable command execution",
+   "requirement": "HR-D9",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Off unless it is turned on in the program's configuration file. No screen shows or changes it."
+  },
+  {
+   "id": "hr-engine-security-plugins-allowed-users",
+   "tab": "Security",
+   "group": "Plugins",
+   "label": "Allowed users",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-engine-security-passive-passive-listener",
+   "tab": "Security",
+   "group": "Passive",
+   "label": "Passive listener",
+   "requirement": "HR-D14",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Other systems cannot send results in. A person can enter one by hand under Status."
+  },
+  {
+   "id": "hr-engine-security-passive-tokens",
+   "tab": "Security",
+   "group": "Passive",
+   "label": "Tokens",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no listener for other systems, so there are no sender tokens.",
+   "accepted_from": "docs/HEALTH_REPORTER.md, decisions HR-D14 and HR-D26: a token for each sender"
+  },
+  {
+   "id": "hr-engine-security-remote-nrpe",
+   "tab": "Security",
+   "group": "Remote",
+   "label": "NRPE",
+   "requirement": "HR-NAG-CHK-10",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-engine-security-remote-agents",
+   "tab": "Security",
+   "group": "Remote",
+   "label": "Agents",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-engine-security-remote-distributed-engines",
+   "tab": "Security",
+   "group": "Remote",
+   "label": "Distributed engines",
+   "requirement": "HR-NAG-IMP-05",
+   "state": "missing",
+   "complexity": "major",
+   "note": "Planned for a later version."
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

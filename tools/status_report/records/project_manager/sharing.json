@@ -1,0 +1,86 @@
+{
+ "id": "sharing",
+ "module": "project_manager",
+ "order": 8,
+ "title": "Sharing",
+ "purpose": "A Shared with block under an incident (and later under other records): who it is shared with and at what level, a form to share with a team, a user or everyone, and Stop on each share.",
+ "placement": "No button on a bar. It is a Shared with block under an incident. The same block is on the Support tab for the handover log, work items, rotations and runbooks.",
+ "reached": "Project Manager, tab Incidents, an open incident: SharePanel in IncidentsPanel.jsx; also in SupportPanel.jsx, RotationsPanel.jsx and RunbookDocsPanel.jsx",
+ "depends_on": [
+  {
+   "on": "Incident",
+   "kind": "area",
+   "why": "The incident is what is shared."
+  },
+  {
+   "on": "People and teams",
+   "kind": "area",
+   "why": "A share can be given to a team."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-sharing-incidents-sharing-share",
+   "tab": "Incidents",
+   "group": "Sharing",
+   "label": "Share",
+   "requirement": "PM-D6",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A team is chosen from a list, but a user must be given by number, not by name.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SharePanel.jsx",
+     "text": "await client.share({kind, id, ...who})",
+     "hash": "365ab8d04ccc0301"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def access_share():",
+     "hash": "91a66f2baae0af03"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SharePanel.spec.jsx::shares with everyone without naming anyone, and shows the host's refusal as written",
+    "tools/tests/test_work_access.py::test_the_share_routes_find_the_owner_share_list_and_revoke",
+    "tools/tests/test_work_access.py::test_sharing_with_a_user_gives_view_edit_or_manage_and_each_level_gates_what_the_person_may_do"
+   ]
+  },
+  {
+   "id": "pm-sharing-incidents-sharing-stop-sharing",
+   "tab": "Incidents",
+   "group": "Sharing",
+   "label": "Stop sharing",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SharePanel.jsx",
+     "text": "client.revokeShare(g.id)",
+     "hash": "414ee99c95fb4902"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def access_revoke(grant_id):",
+     "hash": "bfc91fa3a2073202"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SharePanel.spec.jsx::stops a share",
+    "tools/tests/test_work_access.py::test_the_share_routes_find_the_owner_share_list_and_revoke"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

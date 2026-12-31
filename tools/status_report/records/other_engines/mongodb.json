@@ -1,0 +1,517 @@
+{
+ "id": "mongodb",
+ "order": 15,
+ "title": "MongoDB",
+ "purpose": "MongoDB is a document database; the program talks to it with the official Python driver.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A full live run with MongoDB 8.2.6 is on record, dated 9 September 2026.",
+ "not_applicable": {},
+ "parts": [
+  {
+   "id": "oe-mongodb-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def _connector_arguments(self, route):",
+     "hash": "61fe70df1e9caccb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-mongodb-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Several ways to sign in are offered. The program accepts only server version 8.2.6, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def _connect_with_credentials(",
+     "hash": "1d12002ed2d626d7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_secret_is_leased_only_for_connector_and_failures_redact_it",
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_aws_and_oidc_use_typed_leased_credentials"
+   ]
+  },
+  {
+   "id": "oe-mongodb-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/mongodb/forms/server.form.json",
+     "text": "\"backend_field_id\": \"cde_route_tls\",",
+     "hash": "ced7d1a1e2bc8217"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def _connector_arguments(self, route):",
+     "hash": "61fe70df1e9caccb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_topology_consistency_pool_tls_and_compression_are_forwarded"
+   ]
+  },
+  {
+   "id": "oe-mongodb-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "cae886694d7a61b3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_exact_runtime_and_structured_route_are_driver_owned"
+   ]
+  },
+  {
+   "id": "oe-mongodb-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The driver is a Python package that is installed with the program.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "pymongo==4.17.0",
+     "hash": "6e0e98e3409a7a8c"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/navigator.py",
+     "text": "def resource_children(resources, state, visual_catalog=None):",
+     "hash": "dad683869101893c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "6eb01476918485f8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_resource_discovery_includes_document_native_objects"
+   ]
+  },
+  {
+   "id": "oe-mongodb-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor sends its parameters in a form this engine does not accept, so every command is refused. The host code that runs commands exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/studio.py",
+     "text": "'This provider language requires a JSON parameter ' +",
+     "hash": "a8f88b4996a8e958"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/driver.py",
+     "text": "    def iterate(self, handle, command, parameters):",
+     "hash": "d015b9dd71096568"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_json_query_results_preserve_extended_json_and_are_bounded"
+   ]
+  },
+  {
+   "id": "oe-mongodb-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor shows only rows and columns, and MongoDB answers with documents. The host code that reads documents exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "raw_cols = table.get('columns') or res_obj.get('columns') or []",
+     "hash": "e3bf89be72eba0f5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_json_query_results_preserve_extended_json_and_are_bounded"
+   ]
+  },
+  {
+   "id": "oe-mongodb-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/misc/properties/ProviderObjectProperties.jsx",
+     "text": "export default function ProviderObjectProperties({nodeData}) {",
+     "hash": "87668fdba5a1b663"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "29170adc5b15edf4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_resource_discovery_includes_document_native_objects"
+   ]
+  },
+  {
+   "id": "oe-mongodb-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Documents of a collection can be browsed page by page with a filter, a sort order and a choice of fields, written as JSON. Views are not offered in this grid.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function DocumentDataGrid({catalog, resources, post, setError,",
+     "hash": "1fc204b4aa7bc182"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "4f7ca73d5dcc6980"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_document_pages_use_opaque_continuations_and_schema_sampling"
+   ]
+  },
+  {
+   "id": "oe-mongodb-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Documents can be added, changed and deleted one at a time by editing the whole document as JSON text. Values cannot be changed in the cells of the grid.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function DocumentDataGrid({catalog, resources, post, setError,",
+     "hash": "1fc204b4aa7bc182"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "deaabf2e945969b9"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no way to start a transaction from the screen, and changes in the grid are saved at once. The host code to begin, commit and roll back exists.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def control_transaction(self, session, action):",
+     "hash": "175a98322735252f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_session_and_transaction_defaults_are_driver_owned"
+   ]
+  },
+  {
+   "id": "oe-mongodb-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No command can be run from the editor, so there is nothing to stop there. A running operation on the server can be ended from the current operations entry in the tree.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "        elif kind == 'current-operation' and action == 'kill':",
+     "hash": "d42f31b996e4c8ac"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The editor uses the colours and word list of general SQL. There is no completion for MongoDB commands or collection names.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/language_tools.py",
+     "text": "def capabilities(language):",
+     "hash": "fccaee97ed324351"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor offers a plan only for other engines, and no other screen shows one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "'Provider has not admitted single-statement plans')",
+     "hash": "6405f86c755c84cb"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Collections can be exported to and imported from JSON files in a work folder on the machine that runs the program. The settings are typed as JSON text, and CSV needs the MongoDB tools, which are not installed with the program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "        if kind == 'export' and action in {'extended_json', 'json_lines'}:",
+     "hash": "647d553c1ada58db"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Collections, views, indexes and validation rules can be created, changed and dropped with a preview. Many settings must be typed as JSON text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "6be2c2c34f2b1f3b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_index_creation_visual_options_validate_and_roundtrip_plan",
+    "tools/tests/test_cdeadmin_mongodb_provider.py::test_view_alter_visual_form_and_plan"
+   ]
+  },
+  {
+   "id": "oe-mongodb-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Users and roles are listed and can be changed, granted rights and dropped after opening them, with JSON text. Creating a user or role leads to a window that does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "export async function openProviderObject(itemData, item) {",
+     "hash": "5db9ab973c39ae7e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/security_authority.py",
+     "text": "raise SecurityAuthorityError(f'Unsupported engine: {engine_id}')",
+     "hash": "e72449ff8e127415"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def _append_security_resources(self, resources, client, database_names,",
+     "hash": "07265fe21b1c21ea"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Current operations, the server log, database statistics and the profiler can be opened from the tree as plain lists of values. There is no dashboard and nothing refreshes by itself.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "        elif kind == 'current-operation' and action == 'kill':",
+     "hash": "d42f31b996e4c8ac"
+    }
+   ]
+  },
+  {
+   "id": "oe-mongodb-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Backup and restore can be started from the tree, but they need the MongoDB tools, which must be installed separately, and a work folder set on the connection. The settings are typed as JSON text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mongodb/client.py",
+     "text": "    def _apply_tool(self, client, kind, draft, route):",
+     "hash": "86e1ef77318e3674"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2873 @@
+{
+ "about": "The faults found by the audit, as data. The words are in docs/ALPHA400_FINDINGS.md under the same number. Recorded, not repaired, by the audit. Security faults are never listed here. fixed_in is the short commit name, or null while the repair is not committed.",
+ "first": 135,
+ "findings": [
+  {
+   "number": 135,
+   "title": "Data Developer crashed",
+   "kind": "crash",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 136,
+   "title": "Open databases are missing from the tools",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": []
+  },
+  {
+   "number": 137,
+   "title": "No pipeline or capture schedule could be made",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "pipeline-schedule-schedule",
+    "pipeline-schedule-authorise-per-server",
+    "cdc-schedule-schedule-passes",
+    "cdc-schedule-authorise-per-server"
+   ]
+  },
+  {
+   "number": 138,
+   "title": "Scheduling needs a key from the installation",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "pipeline-schedule-schedule",
+    "cdc-schedule-schedule-passes",
+    "schedule-observe-schedule-observations",
+    "schedule-observe-authorise-read-only"
+   ]
+  },
+  {
+   "number": 139,
+   "title": "A migration run lists its steps as \"undefined undefined undefined: applied\"",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "migration-migration-run-pending"
+   ]
+  },
+  {
+   "number": 140,
+   "title": "Wrong reason and a server error from \"Check the structure against the recorded migrations\"",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "drift-drift-drift-check"
+   ]
+  },
+  {
+   "number": 141,
+   "title": "The name to type changes",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "move-move-import",
+    "move-move-transfer",
+    "pipeline-pipeline-run",
+    "cdc-capture-capture-now",
+    "deploy-deploy-deploy"
+   ]
+  },
+  {
+   "number": 142,
+   "title": "The test data tool shows raw JSON",
+   "kind": "against the design",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "create-create-generate",
+    "create-create-recipe"
+   ]
+  },
+  {
+   "number": 143,
+   "title": "Working areas are labelled as not working",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": []
+  },
+  {
+   "number": 144,
+   "title": "A failed transfer gives no reason",
+   "kind": "unclear",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "move-move-transfer"
+   ]
+  },
+  {
+   "number": 145,
+   "title": "A transferred table no longer matches its source",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "move-move-transfer",
+    "deploy-deploy-deploy"
+   ]
+  },
+  {
+   "number": 146,
+   "title": "Masked copy needs the target table to exist",
+   "kind": "unclear",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "create-create-masked-copy"
+   ]
+  },
+  {
+   "number": 147,
+   "title": "Deploy receipts are in .git/robin-deploys",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "deploy-record-receipt"
+   ]
+  },
+  {
+   "number": 148,
+   "title": "Schema Comparison names its two sides by internal identifier",
+   "kind": "unclear",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "compare-compare-compare"
+   ]
+  },
+  {
+   "number": 149,
+   "title": "Two lists do not refresh",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "history-log-history"
+   ]
+  },
+  {
+   "number": 150,
+   "title": "The Data Navigator crashed once",
+   "kind": "crash",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "Data & Engine Manager",
+   "controls": []
+  },
+  {
+   "number": 151,
+   "title": "The Data Navigator tree collapses",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "Data & Engine Manager",
+   "controls": []
+  },
+  {
+   "number": 152,
+   "title": "First start has only ScratchBird switched on",
+   "kind": "against the design",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "Data & Engine Manager",
+   "controls": []
+  },
+  {
+   "number": 153,
+   "title": "Studio did not stop on a normal stop signal",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "ScratchBird Studio",
+   "controls": []
+  },
+  {
+   "number": 154,
+   "title": "The options of a schema comparison do nothing",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "compare-options-options",
+    "comparison-options-whitespace",
+    "comparison-options-comments",
+    "comparison-options-grants",
+    "comparison-options-identifier-case",
+    "comparison-options-system-objects"
+   ]
+  },
+  {
+   "number": 155,
+   "title": "Deep statistics report complete when nothing was computed",
+   "kind": "misleading",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-dashboard-dashboard-open-statistics"
+   ]
+  },
+  {
+   "number": 156,
+   "title": "Sorting and filtering act on the fetched rows while the screen says the server did it",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-find-filter-filter-builder",
+    "dm-data-viewer-find-filter-multi-sort",
+    "dm-data-viewer-find-filter-quick-filter"
+   ]
+  },
+  {
+   "number": 157,
+   "title": "Copied and exported UPDATE statements can match the wrong rows when a table has no key",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-transfer-copy-copy-as-update",
+    "dm-data-viewer-transfer-export-export-sql"
+   ]
+  },
+  {
+   "number": 158,
+   "title": "The SQL export quotes names in a way MySQL and MariaDB refuse",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-transfer-export-export-sql",
+    "dm-data-viewer-transfer-copy-copy-as-insert"
+   ]
+  },
+  {
+   "number": 159,
+   "title": "The Redo command does nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-data-edit-redo"
+   ]
+  },
+  {
+   "number": 160,
+   "title": "The row button does not take back a waiting deletion",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-data-rows-revert"
+   ]
+  },
+  {
+   "number": 161,
+   "title": "A new row that is waiting for commit cannot be edited again",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-data-rows-insert"
+   ]
+  },
+  {
+   "number": 162,
+   "title": "When pasted rows fail partway, the rows already added are not shown",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-viewer-data-edit-paste-batch",
+    "dm-data-viewer-transfer-import-import-file"
+   ]
+  },
+  {
+   "number": 163,
+   "title": "Metrics and plan shows a made-up execution plan",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": []
+  },
+  {
+   "number": 164,
+   "title": "The Environments page says that connections tagged Production ask for confirmation, and they do not",
+   "kind": "misleading",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-environments-environments-rules-safeguards"
+   ]
+  },
+  {
+   "number": 165,
+   "title": "The Environments page sends people to a field that does not exist",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-environments-environments-path-tag-connection",
+    "dm-connections-connections-tag-environment"
+   ]
+  },
+  {
+   "number": 166,
+   "title": "The properties of objects with the same name are mixed together",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-inspector-and-search-inspect-sections-overview",
+    "dm-inspector-and-search-inspect-sections-structure",
+    "dm-inspector-and-search-inspect-sections-ddl",
+    "dm-inspector-and-search-inspect-sections-dependencies"
+   ]
+  },
+  {
+   "number": 167,
+   "title": "Table forms accept changes that the program then refuses",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-object-editor-edit-changes-apply",
+    "dm-object-editor-edit-edit-add-constraint"
+   ]
+  },
+  {
+   "number": 168,
+   "title": "The access review report cannot read the accounts of any engine it is meant for",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-security-review-access-access-review"
+   ]
+  },
+  {
+   "number": 169,
+   "title": "PostgreSQL and MariaDB database tools that need a checked connection are always switched off, with no reason shown",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-server-administration-server-session-end-session",
+    "dm-server-administration-server-session-cancel-query",
+    "dm-server-administration-server-show-locks"
+   ]
+  },
+  {
+   "number": 170,
+   "title": "The server tools declared for PostgreSQL are never offered",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-server-administration-server-session-end-session",
+    "dm-server-administration-server-show-locks",
+    "dm-connections-connections-tag-favourite"
+   ]
+  },
+  {
+   "number": 171,
+   "title": "The plan dialog for SQLite and DuckDB runs the statement instead of explaining it",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-sql-editor-run-plan-explain",
+    "dm-sql-editor-run-plan-explain-analyze"
+   ]
+  },
+  {
+   "number": 172,
+   "title": "A query longer than one minute is reported as failed and then forgotten",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-sql-editor-run-run-run-statement",
+    "dm-sql-editor-run-run-run-script",
+    "dm-sql-editor-run-run-cancel"
+   ]
+  },
+  {
+   "number": 173,
+   "title": "A failed automatic commit is not reported",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-sql-editor-run-transaction-auto-commit"
+   ]
+  },
+  {
+   "number": 174,
+   "title": "Explain Plan can be clicked for engines that always refuse it",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-sql-editor-run-plan-explain"
+   ]
+  },
+  {
+   "number": 175,
+   "title": "The DuckDB session dialog has a command the host does not know",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": []
+  },
+  {
+   "number": 176,
+   "title": "The notebook help sends people to a screen that does not offer it",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-sql-editor-library-notebook-sql-notebook"
+   ]
+  },
+  {
+   "number": 177,
+   "title": "Deleting an asset says it can be restored, but no screen restores one",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-assets-asset-asset-restore-deleted",
+    "pm-assets-asset-asset-delete"
+   ]
+  },
+  {
+   "number": 178,
+   "title": "The Edit types button names a place that cannot edit types",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-assets-asset-types-edit-types"
+   ]
+  },
+  {
+   "number": 179,
+   "title": "Changing the asset type in the Work Navigator keeps the old sort, search and ticks",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-assets-grid-arrange-sort"
+   ]
+  },
+  {
+   "number": 180,
+   "title": "The scheduled connection check fails when more than 50 assets are linked",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-database-state-assets-connection-start-several"
+   ]
+  },
+  {
+   "number": 181,
+   "title": "Next on the Import bar writes the import at once",
+   "kind": "misleading",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-import-assets-import-step-next",
+    "pm-import-assets-import-result-import"
+   ]
+  },
+  {
+   "number": 182,
+   "title": "The same file cannot be chosen again after Cancel or Back",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-import-assets-import-source-choose-file",
+    "pm-import-assets-import-source-re-read"
+   ]
+  },
+  {
+   "number": 183,
+   "title": "The preview says every row not shown will be imported",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-import-assets-import-result-preview"
+   ]
+  },
+  {
+   "number": 184,
+   "title": "The heading of an incident report shows a long identifier instead of the title",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-incident-report-draft-draft-regenerate"
+   ]
+  },
+  {
+   "number": 185,
+   "title": "Opening a linked runbook does not show the runbook",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-incident-report-report-runbook"
+   ]
+  },
+  {
+   "number": 186,
+   "title": "Add source offers a file, but only a database can be chosen",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-people-and-teams-people-sources-add-source"
+   ]
+  },
+  {
+   "number": 187,
+   "title": "The calendar view leaves out renewal and expiry dates",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-plan-show-views-calendar"
+   ]
+  },
+  {
+   "number": 188,
+   "title": "The list of who is on now does not mark a first-tier override or swap",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-rotations-and-escalation-support-rotations-add-override",
+    "pm-rotations-and-escalation-support-rotations-swap"
+   ]
+  },
+  {
+   "number": 189,
+   "title": "A second new runbook cannot be started without leaving the tab",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-runbook-runbook-runbook-new-runbook"
+   ]
+  },
+  {
+   "number": 190,
+   "title": "A runbook linked to a connection is never offered on an incident",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-runbook-link-link-to-connection"
+   ]
+  },
+  {
+   "number": 191,
+   "title": "The standard access review always reads the same server",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-systems-checks-access-review-review-start-review",
+    "pm-systems-checks-access-review-review-refresh-from-engine"
+   ]
+  },
+  {
+   "number": 192,
+   "title": "Automatic refresh of a dashboard can show old results",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-dashboard-viewer-dashboard-view-auto-refresh"
+   ]
+  },
+  {
+   "number": 193,
+   "title": "Export and the data table of a summarised display give the rows behind it, not the values shown",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-dashboard-viewer-share-and-export-export-export",
+    "an-display-editor-access-accessibility-data-table-view"
+   ]
+  },
+  {
+   "number": 194,
+   "title": "Totals and filters of a display cover only the first rows of its data, with no warning",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-display-editor-display-data-mapping",
+    "an-display-editor-format-and-layout-format-series",
+    "an-dashboard-viewer-dashboard-filters-apply",
+    "an-dashboard-viewer-dashboard-filters-cross-filters",
+    "an-dashboard-viewer-dashboard-drill-show-rows"
+   ]
+  },
+  {
+   "number": 195,
+   "title": "A display draws at most 24 rows and does not say that it left rows out",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-display-editor-display-chart-type"
+   ]
+  },
+  {
+   "number": 196,
+   "title": "The page size of a display is saved and never used",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-display-editor-format-and-layout-result-policy-page-size"
+   ]
+  },
+  {
+   "number": 197,
+   "title": "A comment on a change of job status is lost unless the job is approved",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-job-workspace-job-state-send-back",
+    "an-job-workspace-job-status-note"
+   ]
+  },
+  {
+   "number": 198,
+   "title": "A new revision of a job loses its collection, tags and sharing",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-job-workspace-job-state-new-revision"
+   ]
+  },
+  {
+   "number": 199,
+   "title": "The datasource form points to an editor for local rows that does not exist",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-job-workspace-data-datasources-new-datasource",
+    "an-job-workspace-new-datasource-live-cached-or-local"
+   ]
+  },
+  {
+   "number": 200,
+   "title": "Import a dashboard on the Analytics start page cannot be completed",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-library-library-exchange-import"
+   ]
+  },
+  {
+   "number": 201,
+   "title": "Monitor shows a refresh started by a server event as manual",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-monitor-monitor-refresh-refresh-state"
+   ]
+  },
+  {
+   "number": 202,
+   "title": "Retry in Monitor says the refresh was started even when it failed",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-monitor-monitor-refresh-retry"
+   ]
+  },
+  {
+   "number": 203,
+   "title": "A query with a parameter is accepted and then cannot be run",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": [
+    "an-query-builder-build-filter-parameters"
+   ]
+  },
+  {
+   "number": 204,
+   "title": "The query builder is in English only",
+   "kind": "against the design",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "analytics",
+   "controls": []
+  },
+  {
+   "number": 205,
+   "title": "A plan sent to review may not match the plan shown",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-compare-and-change-plan-compare-plan-review"
+   ]
+  },
+  {
+   "number": 206,
+   "title": "Export DDN in the cube designer does nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-cube-designer-exchange-export-export"
+   ]
+  },
+  {
+   "number": 207,
+   "title": "Changing a dimension drops its other hierarchies and its join",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-cube-designer-cube-add-dimension",
+    "dp-cube-designer-cube-add-hierarchy"
+   ]
+  },
+  {
+   "number": 208,
+   "title": "The accept dialog says statements go to review, but they are not sent",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-cube-designer-aggregations-plan-materialize",
+    "dp-cube-designer-accept-cube-version-database-changes-for-review"
+   ]
+  },
+  {
+   "number": 209,
+   "title": "Saving a measure moves its filters to its own table and turns their values into text",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-cube-designer-cube-usage-filtered-measure",
+    "dp-cube-designer-cube-add-measure"
+   ]
+  },
+  {
+   "number": 210,
+   "title": "A button promises to publish a data dictionary, and no screen does it",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-data-dictionary-publish-publish-publish"
+   ]
+  },
+  {
+   "number": 211,
+   "title": "Exporting a diagram writes no file",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-diagram-export-export-export-image"
+   ]
+  },
+  {
+   "number": 212,
+   "title": "Pinning a second item repeats an identifier in the source text",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-diagram-arrange-layout-pin"
+   ]
+  },
+  {
+   "number": 213,
+   "title": "A topology change says it is queued for review, but nothing is stored",
+   "kind": "misleading",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-landscape-drift-overlay-choice-window"
+   ]
+  },
+  {
+   "number": 214,
+   "title": "Exporting a model writes no file",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-files-files-export",
+    "dp-model-designer-files-exchange-export-png",
+    "dp-whiteboard-save-save-export"
+   ]
+  },
+  {
+   "number": 215,
+   "title": "Undo does not undo the saved change",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-versions-versions-undo"
+   ]
+  },
+  {
+   "number": 216,
+   "title": "A note added to a model is never shown",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-model-add-note"
+   ]
+  },
+  {
+   "number": 217,
+   "title": "A plan against the live database compares with nothing",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-generate-generate-change-plan"
+   ]
+  },
+  {
+   "number": 218,
+   "title": "Generated SQL leaves out keys and uses one form for all engines",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-files-files-generate-sql",
+    "dp-model-designer-generate-generate-generate-sql",
+    "dp-model-designer-generate-generate-change-plan"
+   ]
+  },
+  {
+   "number": 219,
+   "title": "The Align button lays the drawing out again",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-layout-arrange-align"
+   ]
+  },
+  {
+   "number": 220,
+   "title": "An environment can be recorded as verified without a check",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": []
+  },
+  {
+   "number": 221,
+   "title": "The bar of an open design may be replaced",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-model-designer-layout-arrange-align"
+   ]
+  },
+  {
+   "number": 222,
+   "title": "Uploading or redacting a screenshot discards unsaved changes to the mesh",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-screen-mesh-designer-image-screenshot-upload-screenshot",
+    "dp-screen-mesh-designer-image-screenshot-redact"
+   ]
+  },
+  {
+   "number": 223,
+   "title": "Applying regions rewrites the data links of every region on the screen",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-screen-mesh-designer-image-screenshot-draw-region",
+    "dp-screen-mesh-designer-screen-add-region"
+   ]
+  },
+  {
+   "number": 224,
+   "title": "A delay or an external address can be chosen for navigation but not given a value",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": [
+    "dp-screen-mesh-designer-link-flow-trigger"
+   ]
+  },
+  {
+   "number": 225,
+   "title": "Cut in the screen mesh designer copies and does not remove",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "design_planning",
+   "controls": []
+  },
+  {
+   "number": 226,
+   "title": "After an approver asks for changes, the author sees “waiting” and not the note",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-report-editor-review-review-sign-off",
+    "rp-report-editor-sign-off-note",
+    "pm-incident-report-review-review-sign-off"
+   ]
+  },
+  {
+   "number": 227,
+   "title": "Refresh does nothing for a part inside a repeated section",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-report-editor-report-report-regenerate"
+   ]
+  },
+  {
+   "number": 228,
+   "title": "Editing an approved report overwrites the approved version",
+   "kind": "against the design",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-report-editor-report-report-versions"
+   ]
+  },
+  {
+   "number": 229,
+   "title": "A Markdown export leaves out the pictures it links to",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-report-editor-export-export-export-markdown",
+    "rp-send-send-check-formats"
+   ]
+  },
+  {
+   "number": 230,
+   "title": "A report with data of more than one time is labelled as edited",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-report-editor-report-data-data-as-of"
+   ]
+  },
+  {
+   "number": 231,
+   "title": "Show both, used twice on one part, gives two parts the same key",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-report-editor-report-report-regenerate"
+   ]
+  },
+  {
+   "number": 232,
+   "title": "A timed run fails for templates that read connections, server accounts or backup records",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-schedules-schedule-schedule-schedule"
+   ]
+  },
+  {
+   "number": 233,
+   "title": "A schedule can be saved for a template it can never fill",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-schedules-schedule-schedule-schedule",
+    "rp-schedules-new-schedule-parameters"
+   ]
+  },
+  {
+   "number": 234,
+   "title": "An event trigger fails for a template without an incident parameter",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-schedules-triggers-event-on-incident-resolved"
+   ]
+  },
+  {
+   "number": 235,
+   "title": "The page says nothing raises the incident event yet",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-schedules-triggers-event-on-incident-resolved"
+   ]
+  },
+  {
+   "number": 236,
+   "title": "The page says old drafts can be deleted from the Reports tab",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-library-library-trash-delete"
+   ]
+  },
+  {
+   "number": 237,
+   "title": "Sending after sign-off needs a template mark that no screen can set",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-schedules-new-schedule-destination"
+   ]
+  },
+  {
+   "number": 238,
+   "title": "Fields offered for a header or footer print as blank",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-template-designer-page-header-and-footer-page-header",
+    "rp-template-designer-page-header-and-footer-page-footer"
+   ]
+  },
+  {
+   "number": 239,
+   "title": "The width of a chart is not followed in the finished file",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-template-designer-insert-charts-chart",
+    "rp-template-designer-chart-or-diagram-block-size"
+   ]
+  },
+  {
+   "number": 240,
+   "title": "A table total leaves out rows beyond the row limit",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-template-designer-table-block-totals",
+    "rp-template-designer-insert-data-group-and-totals"
+   ]
+  },
+  {
+   "number": 241,
+   "title": "The date format of a table column does nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-template-designer-style-format-number-format",
+    "rp-template-designer-table-block-number-formats"
+   ]
+  },
+  {
+   "number": 242,
+   "title": "The Page tab says page numbers are for formats not built yet",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "reporting",
+   "controls": [
+    "rp-template-designer-page-numbers-page-number"
+   ]
+  },
+  {
+   "number": 243,
+   "title": "Templates other than host templates cannot be seen",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-objects-add-template",
+    "hr-configure-view-show-configuration-viewer"
+   ]
+  },
+  {
+   "number": 244,
+   "title": "Copying an escalation or a dependency writes a wrong setting",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-objects-edit-duplicate",
+    "hr-configure-people-escalation-escalation",
+    "hr-configure-logic-rules-dependencies"
+   ]
+  },
+  {
+   "number": 245,
+   "title": "A problem held back at first is never announced",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-people-escalation-notification-rule"
+   ]
+  },
+  {
+   "number": 246,
+   "title": "People told through an escalation are not told of the recovery",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-people-escalation-escalation-changes-who-is-told-and-how-often"
+   ]
+  },
+  {
+   "number": 247,
+   "title": "An event handler gets the arguments of the check command",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-logic-rules-event-handlers"
+   ]
+  },
+  {
+   "number": 248,
+   "title": "A host without a check command is reported as down",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-objects-add-host",
+    "hr-configure-host-check-command"
+   ]
+  },
+  {
+   "number": 249,
+   "title": "The Edit button does nothing when pressed",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-configure-objects-edit-edit"
+   ]
+  },
+  {
+   "number": 250,
+   "title": "A new or healthy place disappears from the tree",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-containment-hierarchy-hierarchy-members-add-member",
+    "hr-containment-hierarchy-status-filter-problems-only"
+   ]
+  },
+  {
+   "number": 251,
+   "title": "The Machines tile says that Health Reporter is not built",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-containment-hierarchy-use-diagrams-dashboard-tile"
+   ]
+  },
+  {
+   "number": 252,
+   "title": "A result sent in for an object with active checks off is lost at once",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-control-switches-global-passive-checks"
+   ]
+  },
+  {
+   "number": 253,
+   "title": "Check now is ignored when checks are off or outside the check period",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-control-problems-handle-check-now",
+    "hr-control-switches-per-object-force-check",
+    "hr-status-handle-act-check-now"
+   ]
+  },
+  {
+   "number": 254,
+   "title": "Downtime that is over is listed as Scheduled",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-control-downtime-view-list"
+   ]
+  },
+  {
+   "number": 255,
+   "title": "A running engine can show as not running",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-engine-engine-engine-status"
+   ]
+  },
+  {
+   "number": 256,
+   "title": "An import that finds nothing says Imported",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-import-and-export-import-import-import-file"
+   ]
+  },
+  {
+   "number": 257,
+   "title": "Something that has never failed shows an unknown availability",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-reports-reports-reports-availability"
+   ]
+  },
+  {
+   "number": 258,
+   "title": "Long reports drop the newest entries",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-reports-reports-reports-alerts",
+    "hr-reports-reports-reports-event-log",
+    "hr-engine-engine-engine-event-log"
+   ]
+  },
+  {
+   "number": 259,
+   "title": "Old results keep showing as good when checking has stopped",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-status-lists-problems",
+    "hr-status-status-lists-hosts",
+    "hr-status-status-lists-services",
+    "hr-status-status-lists-tactical-overview",
+    "hr-containment-hierarchy-status-roll-up-worst-status",
+    "hr-containment-hierarchy-status-roll-up-counts"
+   ]
+  },
+  {
+   "number": 260,
+   "title": "An acknowledgement outlives the problem it was made for",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-handle-act-acknowledge",
+    "hr-control-problems-handle-acknowledge"
+   ]
+  },
+  {
+   "number": 261,
+   "title": "Acknowledging always starts an incident",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-handle-act-acknowledge",
+    "hr-status-acknowledge-problem-button-acknowledge",
+    "hr-control-problems-handle-acknowledge"
+   ]
+  },
+  {
+   "number": 262,
+   "title": "Group views ignore members written on a service group, and services of several hosts",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-status-views-groups",
+    "hr-configure-objects-add-service-group"
+   ]
+  },
+  {
+   "number": 263,
+   "title": "Outages leaves out hosts further behind the one that is down",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-status-views-outages"
+   ]
+  },
+  {
+   "number": 264,
+   "title": "Host detail and State history do nothing when pressed",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-detail-item-host-detail",
+    "hr-status-detail-history-history"
+   ]
+  },
+  {
+   "number": 265,
+   "title": "Photo and Document do not reopen the form a second time",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-handle-attach-photo",
+    "hr-status-handle-attach-attach-file"
+   ]
+  },
+  {
+   "number": 266,
+   "title": "The hint on Unhandled says that nothing can be handled yet",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-status-status-filter-unhandled"
+   ]
+  },
+  {
+   "number": 267,
+   "title": "The Monitor Navigator lists eight pages twice",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": []
+  },
+  {
+   "number": 268,
+   "title": "Editing the icon bar of a module removes its whole bar",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-menus-icon-bars-and-actions-icon-bars-buttons-on-the-bar-of-a-module",
+    "ud-menus-icon-bars-and-actions-icon-bars-tabs-and-groups-on-the-bar-of-a-module"
+   ]
+  },
+  {
+   "number": 269,
+   "title": "Every action that needs a permission is switched off for everyone",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "platform",
+   "controls": [
+    "ud-preferences-and-access-groups-permissions-of-a-group"
+   ]
+  },
+  {
+   "number": 270,
+   "title": "The AI Interface is not connected to the host yet",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-ai-administration-profiles-models-add-a-model",
+    "ud-ai-administration-profiles-agents-change-an-agent-profile",
+    "ud-ai-administration-connections-databases-add-an-ai-connection"
+   ]
+  },
+  {
+   "number": 271,
+   "title": "The AI switch and the model address in Settings are not used",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-ai-administration-ai-settings-switch-ai-on-or-off",
+    "ud-ai-administration-ai-settings-model-address"
+   ]
+  },
+  {
+   "number": 272,
+   "title": "The eight view buttons of the AI Interface have one icon",
+   "kind": "against the design",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-ai-administration-ai-settings-window"
+   ]
+  },
+  {
+   "number": 273,
+   "title": "Three settings commands in the palette do nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-colours-fonts-and-layout-accessibility-and-presets-open-it-from-the-menu-or-the-command-palette",
+    "ud-colours-fonts-and-layout-accessibility-and-presets-ready-made-profiles",
+    "ud-colours-fonts-and-layout-accessibility-and-presets-named-presets-of-your-own"
+   ]
+  },
+  {
+   "number": 274,
+   "title": "Cancel in Settings does not undo menus and icon bars",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-preferences-and-access-settings-window-cancel-leaves-everything-as-it-was"
+   ]
+  },
+  {
+   "number": 275,
+   "title": "Nine settings are saved and nothing reads them",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-preferences-and-access-queries-commit-automatically-in-new-editors",
+    "ud-preferences-and-access-queries-separator-for-copying-and-csv",
+    "ud-preferences-and-access-queries-ask-before-a-destructive-change",
+    "ud-preferences-and-access-queries-starting-text-of-a-new-sql-script",
+    "ud-preferences-and-access-designers-notation-version",
+    "ud-preferences-and-access-designers-require-a-git-review-before-a-design-is-accepted",
+    "ud-preferences-and-access-database-engines-folders-of-client-programs"
+   ]
+  },
+  {
+   "number": 276,
+   "title": "The words given to an action do not reach the built-in menus",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-menus-icon-bars-and-actions-actions-and-icons-change-its-words-and-hint"
+   ]
+  },
+  {
+   "number": 277,
+   "title": "The permissions of a group of your own do not reach its members",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-preferences-and-access-groups-permissions-of-a-group",
+    "ud-preferences-and-access-people-groups-of-a-person"
+   ]
+  },
+  {
+   "number": 278,
+   "title": "The Actions page of Settings lists every action at once",
+   "kind": "unclear",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-menus-icon-bars-and-actions-actions-and-icons-find-an-action"
+   ]
+  },
+  {
+   "number": 279,
+   "title": "The names of the shared sections are followed by \"(undefined)\" in Settings",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-menus-icon-bars-and-actions-icon-bars-names-and-icons-of-the-shared-sections"
+   ]
+  },
+  {
+   "number": 280,
+   "title": "The time before the dashboard shows as idle is not kept by the host",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": []
+  },
+  {
+   "number": 281,
+   "title": "The text size setting does not change every text",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-colours-fonts-and-layout-fonts-and-text-size-text-sizes"
+   ]
+  },
+  {
+   "number": 282,
+   "title": "Closing the tab of five modules loses unsaved work without a warning",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "platform",
+   "controls": [
+    "dd-api-designer-definition-keep-create-definition",
+    "dd-api-designer-design-operations-add-operation",
+    "dd-data-contracts-contracts-keep-create-or-edit-contract",
+    "dd-lineage-evidence-edge-curate-edge",
+    "dd-lineage-evidence-exchange-import-openlineage",
+    "dd-lineage-history-snapshots-create-snapshot",
+    "dm-data-quality-rules-rules-add-rule",
+    "dm-data-quality-rules-rules-edit-rule",
+    "hr-tracing-sources-take-in-configure-source"
+   ]
+  },
+  {
+   "number": 283,
+   "title": "Saving to a project cannot work in three modules",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "platform",
+   "controls": [
+    "dd-api-designer-definition-keep-save-to-project",
+    "dm-ml-and-vector-models-project-save-to-project",
+    "hr-tracing-project-keep-save-to-project"
+   ]
+  },
+  {
+   "number": 284,
+   "title": "API designer: importing drops structures that are written in place",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-api-designer-definition-exchange-import-openapi",
+    "dd-api-designer-definition-read-source-view",
+    "dd-api-designer-definition-exchange-export-openapi"
+   ]
+  },
+  {
+   "number": 285,
+   "title": "API designer: a mock test always passes",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-api-designer-test-and-release-test-run-mock-test"
+   ]
+  },
+  {
+   "number": 286,
+   "title": "API designer: an invalid definition is reported without the reasons",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-api-designer-definition-check-validate-definition"
+   ]
+  },
+  {
+   "number": 287,
+   "title": "Data contracts: a version called fixed is changed by later edits",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-data-contracts-versions-versions-create-version",
+    "dd-data-contracts-versions-versions-compare-versions"
+   ]
+  },
+  {
+   "number": 288,
+   "title": "Data contracts: an element with an obligation cannot be removed",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-data-contracts-content-schema-remove-element"
+   ]
+  },
+  {
+   "number": 289,
+   "title": "Lineage: after a trace the full picture cannot be shown again",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-lineage-explore-trace-trace-upstream",
+    "dd-lineage-explore-trace-trace-downstream",
+    "dd-lineage-evidence-exchange-import-openlineage"
+   ]
+  },
+  {
+   "number": 290,
+   "title": "Lineage: the ingestion page says nothing was imported after an import",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-lineage-evidence-sources-source-status",
+    "dd-lineage-evidence-exchange-import-openlineage"
+   ]
+  },
+  {
+   "number": 291,
+   "title": "Lineage: impact and snapshot results show internal numbers",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": [
+    "dd-lineage-impact-analysis-analyze-selected-node",
+    "dd-lineage-history-snapshots-compare-snapshots"
+   ]
+  },
+  {
+   "number": 292,
+   "title": "Command Line: the console cannot run a statement on any engine but Firebird",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-terminal-run-execute-a-statement",
+    "dm-command-line-terminal-run-explain-plan",
+    "dm-command-line-terminal-transaction-commit",
+    "dm-command-line-terminal-transaction-rollback"
+   ]
+  },
+  {
+   "number": 293,
+   "title": "Command Line: a statement that takes more than about three seconds is shown as finished with no rows",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-terminal-run-execute-a-statement"
+   ]
+  },
+  {
+   "number": 294,
+   "title": "Command Line: the console shows 50 rows and does not say that there are more",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-terminal-run-execute-a-statement"
+   ]
+  },
+  {
+   "number": 295,
+   "title": "Closing the Command Line does not close its database session",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-terminal-connection-choose-the-connection"
+   ]
+  },
+  {
+   "number": 296,
+   "title": "The PostgreSQL terminal button of the Command Line never opens the terminal",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-native-shells-open-postgresql-terminal-from-the-command-line"
+   ]
+  },
+  {
+   "number": 297,
+   "title": "A shared server without the PostgreSQL terminal loses the whole Command Line",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-terminal-run-execute-a-statement"
+   ]
+  },
+  {
+   "number": 298,
+   "title": "Every run of the DuckDB commands screen is refused",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-native-shells-open-duckdb-commands-and-scripts"
+   ]
+  },
+  {
+   "number": 299,
+   "title": "ISQL cannot be started for an embedded Firebird database",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-command-line-native-shells-open-firebird-isql"
+   ]
+  },
+  {
+   "number": 300,
+   "title": "Data quality: the view buttons on the bar open a different, empty rule set",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-data-quality-rules-rules-add-rule"
+   ]
+  },
+  {
+   "number": 301,
+   "title": "Some errors of the debugger are not shown",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-debugger-debugger-start-debug-a-function-or-procedure",
+    "dm-debugger-debug-with-parameters-button-clear-all"
+   ]
+  },
+  {
+   "number": 302,
+   "title": "Discovery asks for permissions that no role can hold",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-discovery-discover-search-search-data",
+    "dm-discovery-discover-search-save-search"
+   ]
+  },
+  {
+   "number": 303,
+   "title": "The host programs of PostgreSQL are listed in the server menu and always refused",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-engine-panels-postgresql-runtime-and-host-host-utilities"
+   ]
+  },
+  {
+   "number": 304,
+   "title": "Refreshing a PostgreSQL server in the newer tree removes physical backup, WAL capture and replication slots from its menu",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-engine-panels-postgresql-backup-and-recovery-physical-backup-and-verification",
+    "dm-engine-panels-postgresql-backup-and-recovery-wal-archive-capture",
+    "dm-engine-panels-postgresql-replication-replication-slots",
+    "dm-engine-panels-postgresql-replication-temporary-slots",
+    "dm-engine-panels-postgresql-replication-logical-change-capture",
+    "dm-engine-panels-postgresql-diagnostics-server-catalog"
+   ]
+  },
+  {
+   "number": 305,
+   "title": "Database copies and schema changes made on two DuckDB screens are lost",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-engine-panels-duckdb-storage-session-schema-changes",
+    "dm-engine-panels-duckdb-data-tools-copy-a-database",
+    "dm-engine-panels-duckdb-runtime-and-host-secrets"
+   ]
+  },
+  {
+   "number": 306,
+   "title": "Six SQLite screens can no longer be opened",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-engine-panels-sqlite-data-tools-change-capture-and-changesets",
+    "dm-engine-panels-sqlite-data-tools-row-change-observation",
+    "dm-engine-panels-sqlite-data-tools-native-arrays",
+    "dm-engine-panels-sqlite-data-tools-session-full-text-search",
+    "dm-engine-panels-sqlite-runtime-and-host-load-extensions",
+    "dm-engine-panels-sqlite-storage-session-schema-changes"
+   ]
+  },
+  {
+   "number": 307,
+   "title": "The Firebird stream reader in the SQL editor cannot read a large value",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-engine-panels-firebird-data-tools-reader-for-large-results"
+   ]
+  },
+  {
+   "number": 308,
+   "title": "The SQLite dump screen says it uses the SQLite command-line program, but it does not",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-engine-panels-sqlite-backup-and-recovery-sql-script-dump-and-import"
+   ]
+  },
+  {
+   "number": 309,
+   "title": "Tracing: the next page of a search drops the filters",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-tracing-search-find-search-traces"
+   ]
+  },
+  {
+   "number": 310,
+   "title": "Tracing: copying a span ID copies nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-tracing-search-trace-copy-trace-or-span-id"
+   ]
+  },
+  {
+   "number": 311,
+   "title": "Tracing: opening a related query or resource opens nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "health_reporter",
+   "controls": [
+    "hr-tracing-links-related-open-related-resource",
+    "hr-tracing-links-related-open-related-query"
+   ]
+  },
+  {
+   "number": 312,
+   "title": "Import and Export of a design file do nothing",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-project-explorer-assets-and-git-exchange-import-a-design-file",
+    "pm-project-explorer-assets-and-git-exchange-export-a-design-file"
+   ]
+  },
+  {
+   "number": 313,
+   "title": "Documents written in Design & Planning cannot be opened from the tree",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-project-explorer-assets-and-git-assets-open-an-asset",
+    "pm-project-explorer-assets-and-git-kept-in-the-project-documents"
+   ]
+  },
+  {
+   "number": 314,
+   "title": "Opening a database object from a project loses the object",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-project-explorer-assets-and-git-assets-open-a-database-object-of-the-project"
+   ]
+  },
+  {
+   "number": 315,
+   "title": "The owner of a project is shown under a fixed name",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-project-explorer-projects-access-see-who-has-access"
+   ]
+  },
+  {
+   "number": 316,
+   "title": "Messages in a project channel all carry the same author",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-project-explorer-assets-and-git-kept-in-the-project-channels"
+   ]
+  },
+  {
+   "number": 317,
+   "title": "A Gantt entry without a progress figure is shown as half done",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "project_manager",
+   "controls": [
+    "pm-project-explorer-assets-and-git-kept-in-the-project-calendar-and-gantt-chart"
+   ]
+  },
+  {
+   "number": 318,
+   "title": "The reference windows lose the names of their entries",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-window-search-and-help-sql-reference-names-of-the-statements",
+    "ud-window-search-and-help-glossary-of-terms-the-terms",
+    "ud-window-search-and-help-database-engine-reference-what-each-engine-supports"
+   ]
+  },
+  {
+   "number": 319,
+   "title": "The window asks the menu registry for a list it cannot give",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "user_dashboard",
+   "controls": [
+    "ud-window-search-and-help-find-command-palette-find-and-run-a-command"
+   ]
+  },
+  {
+   "number": 320,
+   "title": "The editor refuses every statement for five engines",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-mongodb-run",
+    "oe-mongodb-result",
+    "oe-neo4j-run",
+    "oe-neo4j-result",
+    "oe-clickhouse-run",
+    "oe-influxdb-run",
+    "oe-milvus-run"
+   ]
+  },
+  {
+   "number": 321,
+   "title": "Results that are not plain tables are not shown in the editor",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-result",
+    "oe-apache-ignite-run",
+    "oe-foundationdb-result",
+    "oe-foundationdb-run",
+    "oe-opensearch-result",
+    "oe-opensearch-run",
+    "oe-tikv-result",
+    "oe-tikv-run",
+    "oe-mongodb-result",
+    "oe-neo4j-result",
+    "oe-redis-result",
+    "oe-influxdb-result",
+    "oe-milvus-result",
+    "oe-xtdb-result"
+   ]
+  },
+  {
+   "number": 322,
+   "title": "Long results lose all but the last part",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cassandra-result",
+    "oe-yugabytedb-ycql-result",
+    "oe-immudb-result"
+   ]
+  },
+  {
+   "number": 323,
+   "title": "One failed statement ends the editor's session",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-run",
+    "oe-apache-ignite-cancel",
+    "oe-foundationdb-run",
+    "oe-foundationdb-cancel",
+    "oe-opensearch-run",
+    "oe-opensearch-cancel",
+    "oe-opensearch-sql-ppl-run",
+    "oe-opensearch-sql-ppl-cancel",
+    "oe-tikv-run",
+    "oe-tikv-cancel",
+    "oe-clickhouse-run",
+    "oe-influxdb-run",
+    "oe-milvus-run",
+    "oe-redis-run"
+   ]
+  },
+  {
+   "number": 324,
+   "title": "The server's error message is not shown",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cockroachdb-run",
+    "oe-dolt-run",
+    "oe-tidb-run",
+    "oe-vitess-run",
+    "oe-yugabytedb-run",
+    "oe-immudb-run",
+    "oe-xtdb-run"
+   ]
+  },
+  {
+   "number": 325,
+   "title": "Only one exact server version is accepted",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-connect",
+    "oe-cassandra-connect",
+    "oe-clickhouse-connect",
+    "oe-cockroachdb-connect",
+    "oe-dolt-connect",
+    "oe-foundationdb-connect",
+    "oe-immudb-connect",
+    "oe-influxdb-connect",
+    "oe-milvus-connect",
+    "oe-mongodb-connect",
+    "oe-neo4j-connect",
+    "oe-opensearch-connect",
+    "oe-opensearch-sql-ppl-connect",
+    "oe-tidb-connect",
+    "oe-tikv-connect",
+    "oe-vitess-connect",
+    "oe-xtdb-connect",
+    "oe-yugabytedb-connect",
+    "oe-yugabytedb-ycql-connect"
+   ]
+  },
+  {
+   "number": 326,
+   "title": "The window for users and roles does not support the engine it is opened for",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-accounts",
+    "oe-cassandra-accounts",
+    "oe-clickhouse-accounts",
+    "oe-immudb-accounts",
+    "oe-milvus-accounts",
+    "oe-xtdb-accounts",
+    "oe-mongodb-accounts",
+    "oe-neo4j-accounts",
+    "oe-opensearch-accounts",
+    "oe-yugabytedb-ycql-accounts"
+   ]
+  },
+  {
+   "number": 327,
+   "title": "The data grid stays empty for Cassandra, ClickHouse and XTDB",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cassandra-browse",
+    "oe-clickhouse-browse",
+    "oe-xtdb-browse"
+   ]
+  },
+  {
+   "number": 328,
+   "title": "Saving changed rows reports an error although the rows are saved",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cassandra-edit",
+    "oe-yugabytedb-ycql-edit",
+    "oe-clickhouse-edit"
+   ]
+  },
+  {
+   "number": 329,
+   "title": "Commit ends the session when no transaction was started",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-transactions",
+    "oe-foundationdb-transactions",
+    "oe-tikv-transactions",
+    "oe-redis-run",
+    "oe-redis-transactions"
+   ]
+  },
+  {
+   "number": 330,
+   "title": "Column types are lost in results",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cockroachdb-result",
+    "oe-yugabytedb-result",
+    "oe-opensearch-sql-ppl-result"
+   ]
+  },
+  {
+   "number": 331,
+   "title": "Scripts are split in the wrong place",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-dolt-run",
+    "oe-tidb-run",
+    "oe-vitess-run"
+   ]
+  },
+  {
+   "number": 332,
+   "title": "The form asks for a maintenance database this engine does not have",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-register",
+    "oe-foundationdb-register",
+    "oe-opensearch-register",
+    "oe-opensearch-sql-ppl-register",
+    "oe-tikv-register"
+   ]
+  },
+  {
+   "number": 333,
+   "title": "The data grid refuses every edit and does not say when rows are cut off",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-edit",
+    "oe-apache-ignite-browse",
+    "oe-foundationdb-edit",
+    "oe-foundationdb-browse",
+    "oe-tikv-edit",
+    "oe-tikv-browse"
+   ]
+  },
+  {
+   "number": 334,
+   "title": "The first object of a kind cannot be created from the tree",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-objects",
+    "oe-foundationdb-objects",
+    "oe-opensearch-objects",
+    "oe-opensearch-sql-ppl-objects",
+    "oe-tikv-objects"
+   ]
+  },
+  {
+   "number": 335,
+   "title": "Apache Ignite: browse data on a view is offered but refused",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-apache-ignite-browse"
+   ]
+  },
+  {
+   "number": 336,
+   "title": "ClickHouse: a table of 500 rows or more cannot be read from the editor",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-clickhouse-run",
+    "oe-clickhouse-result"
+   ]
+  },
+  {
+   "number": 337,
+   "title": "ClickHouse: the next page repeats the first page",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-clickhouse-browse"
+   ]
+  },
+  {
+   "number": 338,
+   "title": "Parameter values do not reach the server",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cockroachdb-run",
+    "oe-dolt-run",
+    "oe-tidb-run",
+    "oe-vitess-run",
+    "oe-yugabytedb-run"
+   ]
+  },
+  {
+   "number": 339,
+   "title": "A failed automatic commit is not reported",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cockroachdb-transactions",
+    "oe-cockroachdb-run",
+    "oe-dolt-transactions",
+    "oe-dolt-run",
+    "oe-tidb-transactions",
+    "oe-tidb-run",
+    "oe-vitess-transactions",
+    "oe-vitess-run",
+    "oe-yugabytedb-transactions",
+    "oe-yugabytedb-run"
+   ]
+  },
+  {
+   "number": 340,
+   "title": "Server figures that cannot be read look like real ones",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-cockroachdb-monitoring",
+    "oe-dolt-monitoring",
+    "oe-tidb-monitoring",
+    "oe-vitess-monitoring",
+    "oe-yugabytedb-monitoring"
+   ]
+  },
+  {
+   "number": 341,
+   "title": "Written SQL uses the wrong quote marks",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-dolt-transfer",
+    "oe-tidb-transfer",
+    "oe-vitess-transfer"
+   ]
+  },
+  {
+   "number": 342,
+   "title": "FoundationDB: the cluster file is marked optional but is required",
+   "kind": "misleading",
+   "severity": "low",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-foundationdb-register",
+    "oe-foundationdb-connect"
+   ]
+  },
+  {
+   "number": 343,
+   "title": "FoundationDB: browse data on a subspace is offered but refused",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-foundationdb-browse"
+   ]
+  },
+  {
+   "number": 344,
+   "title": "immudb: keys and documents cannot be opened in the grid",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-immudb-browse"
+   ]
+  },
+  {
+   "number": 345,
+   "title": "InfluxDB: SELECT * FROM table looks empty",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-influxdb-run",
+    "oe-influxdb-result"
+   ]
+  },
+  {
+   "number": 346,
+   "title": "Closing a partly read result fails",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-influxdb-browse",
+    "oe-milvus-browse"
+   ]
+  },
+  {
+   "number": 347,
+   "title": "MongoDB: browse data on a view opens a collection",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-mongodb-browse"
+   ]
+  },
+  {
+   "number": 348,
+   "title": "Neo4j: browse data on a label shows the whole graph",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-neo4j-browse"
+   ]
+  },
+  {
+   "number": 349,
+   "title": "OpenSearch: browse data on an alias or data stream opens an index",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-opensearch-browse"
+   ]
+  },
+  {
+   "number": 350,
+   "title": "OpenSearch SQL and PPL: browse data always fails",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-opensearch-sql-ppl-browse"
+   ]
+  },
+  {
+   "number": 351,
+   "title": "Redis: backup, import and export are never listed",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-redis-backup",
+    "oe-redis-transfer"
+   ]
+  },
+  {
+   "number": 352,
+   "title": "XTDB: switching automatic commit off has no effect",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-xtdb-transactions"
+   ]
+  },
+  {
+   "number": 353,
+   "title": "YugabyteDB YCQL: the menu offers SQL scripts that this interface does not have",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "other_engines",
+   "controls": [
+    "oe-yugabytedb-ycql-objects"
+   ]
+  },
+  {
+   "number": 354,
+   "title": "The packages do not bring the MySQL, MariaDB and DuckDB client libraries",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-connections-connections-connect-connect",
+    "oe-dolt-client",
+    "oe-tidb-client",
+    "oe-vitess-client"
+   ]
+  }
+ ]
+}

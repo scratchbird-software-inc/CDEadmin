@@ -1,0 +1,226 @@
+{
+ "id": "viewer",
+ "order": 1,
+ "title": "Viewer",
+ "purpose": "Draws a diagram, chart or dashboard on the host and sends the browser the areas it is showing.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
+ },
+ "depends_on": [],
+ "parts": [
+  {
+   "id": "nt-view-1",
+   "requirement": "NT-VIEW-1",
+   "label": "Layout on the host",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "def compile_robin_scene(",
+     "hash": "18d396901c5f278d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling",
+    "tools/tests/test_robin_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine"
+   ]
+  },
+  {
+   "id": "nt-view-2",
+   "requirement": "NT-VIEW-2",
+   "label": "Every diagram type",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Compared on 31 December 2026 with the notation's 2,895 reference drawings: 1,623 match. They cover 125 diagram types, of which 71 match in full, 17 in part and 37 not at all.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ddn_render/scene.py",
+     "text": "def build_scene(",
+     "hash": "c5a7af6e2369f7f7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_robin_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
+   ]
+  },
+  {
+   "id": "nt-view-3",
+   "requirement": "NT-VIEW-3",
+   "label": "Same drawing rules",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Tables, entities and other card diagrams are placed and routed by an older part of Studio that has not been compared with the notation's reference drawings. The newer drawing code is compared, but the viewer does not use it for these.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "def _host_drawn(",
+     "hash": "3fae72dedfffb531"
+    }
+   ]
+  },
+  {
+   "id": "nt-view-4",
+   "requirement": "NT-VIEW-4",
+   "label": "Tiles for tables",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "def _slice_scene_into_tiles(",
+     "hash": "37faeed86c09a1d0"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/RobinTiledCanvas.jsx",
+     "text": "onRequestTiles(",
+     "hash": "0b3e9afe52016102"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling",
+    "web/regression/javascript/cdeadmin/DDNSharedDesignLibrary.spec.js::loads server-computed layout and tiles, pins nodes, saves and accepts"
+   ]
+  },
+  {
+   "id": "nt-view-5",
+   "requirement": "NT-VIEW-5",
+   "label": "Tiles for charts",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A chart or process diagram is sent to the browser as one whole drawing, however large it is.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "def _compile_host_drawing(",
+     "hash": "eae91fb0f13bee47"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_robin_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
+   ]
+  },
+  {
+   "id": "nt-view-6",
+   "requirement": "NT-VIEW-6",
+   "label": "Very large diagrams",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Measured on 31 December 2026 with 12 columns in each table: 100 tables took 0.6 seconds, 500 took 8.6 and 1,000 took 34.7. The time grows much faster than the diagram.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "def _route_orthogonal_edges(",
+     "hash": "b5b2898fcc19ee64"
+    }
+   ]
+  },
+  {
+   "id": "nt-view-7",
+   "requirement": "NT-VIEW-7",
+   "label": "Low browser memory",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The browser fetches tiles as they are needed, and never lets go of the ones it no longer shows.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "setLoadedTiles((prev)",
+     "hash": "c3e6a100e57769a0"
+    }
+   ]
+  },
+  {
+   "id": "nt-view-8",
+   "requirement": "NT-VIEW-8",
+   "label": "Pan, zoom and fit",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "No automatic test covers it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/RobinTiledCanvas.jsx",
+     "text": "const handleWheel",
+     "hash": "9c5c53a6658f8647"
+    }
+   ],
+   "client_only": "It moves a drawing the browser already holds."
+  },
+  {
+   "id": "nt-view-9",
+   "requirement": "NT-VIEW-9",
+   "label": "Choose a view",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "const chooseView",
+     "hash": "457fc54f0cad488e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::retains view selection across provider refreshes without an editor"
+   ],
+   "client_only": "The browser holds every view of the open file."
+  },
+  {
+   "id": "nt-view-10",
+   "requirement": "NT-VIEW-10",
+   "label": "Export as SVG",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Table diagrams export. A chart or process diagram exports as an empty box with a title, because the drawing is left out.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "def render_scene_to_svg(",
+     "hash": "47af14cb79bedc78"
+    }
+   ]
+  },
+  {
+   "id": "nt-view-11",
+   "requirement": "NT-VIEW-11",
+   "label": "Used by every screen",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The MySQL, PostgreSQL and Firebird monitoring screens and the MySQL spatial screen still load the notation project's viewer in the browser.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLMonitoring.jsx",
+     "text": "await loadDDNLibraries(",
+     "hash": "748973c4a055d725"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLSpatial.jsx",
+     "text": "loadDDNGeoLibraries()",
+     "hash": "2ef19bf2254a8311"
+    }
+   ]
+  },
+  {
+   "id": "nt-view-12",
+   "requirement": "NT-VIEW-12",
+   "label": "Memory setting",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no setting for how much memory diagrams may use, on the host or in the browser."
+  }
+ ]
+}

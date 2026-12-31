@@ -1,0 +1,874 @@
+{
+ "id": "dashboard-designer",
+ "module": "analytics",
+ "order": 4,
+ "title": "Dashboard designer",
+ "purpose": "Laying out displays, filters and interaction.",
+ "placement": "The designer is a dialog with no tabbed icon bar of its own. New dashboard and Edit dashboard on the Display tab of Analytics open it. Presentation is in the dashboard view, and checks and approval are on the Job tab.",
+ "reached": "Application analytics: BrowserComponent.jsx mounts BIJobsSurface.jsx, whose Display tab (New dashboard, Edit dashboard) opens DashboardDialog.jsx",
+ "depends_on": [
+  {
+   "on": "Display editor",
+   "kind": "area",
+   "why": "Display cards show displays made there."
+  },
+  {
+   "on": "Job workspace",
+   "kind": "area",
+   "why": "Checks, approval, where used and compare work on the whole job."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-dashboard-designer-design-cards-add-display",
+   "tab": "Design",
+   "group": "Cards",
+   "label": "Add display",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Add display card')",
+     "hash": "8eace6c66eecfdf3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _card(raw: Any",
+     "hash": "1d68d83ccaa4f15c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-design-cards-add-text",
+   "tab": "Design",
+   "group": "Cards",
+   "label": "Add text",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Add text card')",
+     "hash": "2b6ce028decb1640"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _card(raw: Any",
+     "hash": "1d68d83ccaa4f15c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links",
+    "tools/tests/test_bi_job_display.py::test_text_cards_are_markdown_without_html_and_metric_panels_are_static_snapshots"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-design-cards-add-metric-panel",
+   "tab": "Design",
+   "group": "Cards",
+   "label": "Add metric panel",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The value is typed in and stays as it is. It is not read from data.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Add metric panel')",
+     "hash": "8806e7b73b358e10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _card(raw: Any",
+     "hash": "1d68d83ccaa4f15c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links",
+    "tools/tests/test_bi_job_display.py::test_text_cards_are_markdown_without_html_and_metric_panels_are_static_snapshots"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-design-cards-add-action",
+   "tab": "Design",
+   "group": "Cards",
+   "label": "Add action",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A card is a display, text or a metric panel. No card starts an action."
+  },
+  {
+   "id": "an-dashboard-designer-design-cards-add-image",
+   "tab": "Design",
+   "group": "Cards",
+   "label": "Add image",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-design-cards-add-web-page",
+   "tab": "Design",
+   "group": "Cards",
+   "label": "Add web page",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-design-layout-grid",
+   "tab": "Design",
+   "group": "Layout",
+   "label": "Grid",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "onPointerDown={(e) => startDrag(e, c, 'move')}",
+     "hash": "709116128716578b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def place_cards(",
+     "hash": "25740d8fe0f9e82e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::drags a card by whole grid cells and its corner to resize, refuses a drop onto another card, and the buttons stay the way without a pointer",
+    "web/regression/javascript/cdeadmin/DashboardLayout.spec.js::moves and resizes inside the grid and refuses a change that leaves it or covers another card",
+    "tools/tests/test_bi_job_display.py::test_cards_stay_inside_the_grid_do_not_overlap_and_unplaced_cards_find_a_free_place"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-design-layout-tabs",
+   "tab": "Design",
+   "group": "Layout",
+   "label": "Tabs",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Add tab')",
+     "hash": "44a90ecedfe053b2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _tab(raw: Any",
+     "hash": "f3ee6e2cec0b5b6e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DashboardLayout.spec.js::keeps 1 to 16 tabs, gives each an id from its title and moves the cards of a removed tab to the first tab",
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-design-layout-presets",
+   "tab": "Design",
+   "group": "Layout",
+   "label": "Presets",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There are no ready-made layouts to choose from."
+  },
+  {
+   "id": "an-dashboard-designer-design-layout-responsive",
+   "tab": "Design",
+   "group": "Layout",
+   "label": "Responsive",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-design-layout-mobile-layout",
+   "tab": "Design",
+   "group": "Layout",
+   "label": "Mobile layout",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-design-history-undo",
+   "tab": "Design",
+   "group": "History",
+   "label": "Undo",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The change is to an unsaved dashboard, which is held in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "onClick={() => setH(undo)}",
+     "hash": "df252d2646fe0688"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::moves a card with the buttons, says why a move that would cover another card is refused, and undoes and redoes",
+    "web/regression/javascript/cdeadmin/DashboardLayout.spec.js::undoes and redoes, and a change after an undo drops what was undone"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-design-history-redo",
+   "tab": "Design",
+   "group": "History",
+   "label": "Redo",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The change is to an unsaved dashboard, which is held in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "onClick={() => setH(redo)}",
+     "hash": "6d35ad4dbd21916d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::moves a card with the buttons, says why a move that would cover another card is refused, and undoes and redoes",
+    "web/regression/javascript/cdeadmin/DashboardLayout.spec.js::undoes and redoes, and a change after an undo drops what was undone"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-filters-add-filter",
+   "tab": "Filters and interaction",
+   "group": "Filters",
+   "label": "Add filter",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Add filter')",
+     "hash": "6f493813f548a267"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _filter(raw: Any",
+     "hash": "aa0f79073134e3be"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links",
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::opens a saved filter with its type, control, default, pin and targets as they were",
+    "tools/tests/test_bi_job_display.py::test_a_filter_keeps_its_type_widget_default_pin_and_targets_through_a_save"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-filters-pin",
+   "tab": "Filters and interaction",
+   "group": "Filters",
+   "label": "Pin",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Pinned by the author')",
+     "hash": "b40636b81481ae40"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "if raw.get('pinned'):",
+     "hash": "8ff37617d28752ef"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::opens a saved filter with its type, control, default, pin and targets as they were",
+    "tools/tests/test_bi_job_display.py::test_a_filter_keeps_its_type_widget_default_pin_and_targets_through_a_save"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-filters-mapping",
+   "tab": "Filters and interaction",
+   "group": "Filters",
+   "label": "Mapping",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A filter can be limited to chosen displays. It cannot be mapped to a column with another name or to a query parameter.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Applies to')",
+     "hash": "777229c5df9b2d48"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "targets = [str(t) for t in (raw.get('targets') or [])]",
+     "hash": "dd343ba47657d044"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::opens a saved filter with its type, control, default, pin and targets as they were",
+    "tools/tests/test_bi_job_display.py::test_a_filter_keeps_its_type_widget_default_pin_and_targets_through_a_save"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-filters-date-range",
+   "tab": "Filters and interaction",
+   "group": "Filters",
+   "label": "Date range",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-filters-cascading",
+   "tab": "Filters and interaction",
+   "group": "Filters",
+   "label": "Cascading",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-interaction-click-behaviour",
+   "tab": "Filters and interaction",
+   "group": "Interaction",
+   "label": "Click behaviour",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "label={gettext('Clicking a mark')}",
+     "hash": "59e73f8d423914ed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "out['click'] = click",
+     "hash": "0be7654c345b90aa"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_display.py::test_a_display_chooses_what_a_click_on_its_marks_does"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-interaction-auto-apply",
+   "tab": "Filters and interaction",
+   "group": "Interaction",
+   "label": "Auto-apply",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Filters always apply as soon as they change. This cannot be switched off.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "onChange={(v) => setTypedFilters((cur) => ({...cur, [f.column]: v}))}",
+     "hash": "3640f02042a6d62a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def apply_filters(",
+     "hash": "dee2c9e240f42b39"
+    }
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-interaction-drill-context",
+   "tab": "Filters and interaction",
+   "group": "Interaction",
+   "label": "Drill context",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Show rows always carries every active filter. The designer has no setting for it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "const openDrill = ({display: shown, category}) => {",
+     "hash": "1d5a76631d74aae2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def detail_rows(",
+     "hash": "8a273af48938fd47"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::carries the dashboard choices and every cross filter, including the card own selection",
+    "tools/tests/test_bi_job_display.py::test_drill_through_returns_the_ungrouped_rows_under_every_active_filter"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-interaction-drill-down",
+   "tab": "Filters and interaction",
+   "group": "Interaction",
+   "label": "Drill down",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-interaction-highlight",
+   "tab": "Filters and interaction",
+   "group": "Interaction",
+   "label": "Highlight",
+   "state": "working",
+   "complexity": "simple",
+   "note": "A choice under Clicking a mark, for each card.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, AN-DASH-05 (per-card override: cross_filter, highlight, none)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "{value: 'highlight', label: gettext('Only highlights')}",
+     "hash": "b24e70fae17426d8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "out['click'] = click",
+     "hash": "0be7654c345b90aa"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_display.py::test_a_display_chooses_what_a_click_on_its_marks_does"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-navigate-link-to-dashboard",
+   "tab": "Filters and interaction",
+   "group": "Navigate",
+   "label": "Link to dashboard",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-filters-and-interaction-navigate-bookmarks",
+   "tab": "Filters and interaction",
+   "group": "Navigate",
+   "label": "Bookmarks",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-format-tab",
+   "tab": "Layout and format",
+   "group": "Format",
+   "label": "Tab",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "label={gettext('Tab title')}",
+     "hash": "ae6a960785f7fef1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _tab(raw: Any",
+     "hash": "f3ee6e2cec0b5b6e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-format-title",
+   "tab": "Layout and format",
+   "group": "Format",
+   "label": "Title",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "label={gettext('Title')} value={s.title}",
+     "hash": "0ca1e87e4f011294"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def normalize_dashboard(",
+     "hash": "e727f4dccae3952e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-format-markdown",
+   "tab": "Layout and format",
+   "group": "Format",
+   "label": "Markdown",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+     "text": "gettext('Text (markdown, no HTML)')",
+     "hash": "57342d58ad729927"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def _card(raw: Any",
+     "hash": "1d68d83ccaa4f15c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_display.py::test_text_cards_are_markdown_without_html_and_metric_panels_are_static_snapshots",
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::shows text as safe markdown and a metric panel as the snapshot it is"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-presentation-presentation",
+   "tab": "Layout and format",
+   "group": "Presentation",
+   "label": "Presentation",
+   "state": "working",
+   "complexity": "simple",
+   "note": "In the dashboard view, not the designer.",
+   "client_only": "It only hides controls on the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "onClick={() => setPresent(!present)}",
+     "hash": "2891eec06447af5e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::reads the displays again at the automatic refresh interval, and hides the controls in presentation mode"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-presentation-tv-preset",
+   "tab": "Layout and format",
+   "group": "Presentation",
+   "label": "TV preset",
+   "state": "working",
+   "complexity": "simple",
+   "note": "In the dashboard view, while presenting. The choice is not saved with the dashboard.",
+   "client_only": "It only changes the size of what is on the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "label={gettext('Screen size')}",
+     "hash": "08687668621c22b8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::offers screen sizes only in presentation mode and makes the grid rows taller by the chosen factor"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-theme-theme",
+   "tab": "Layout and format",
+   "group": "Theme",
+   "label": "Theme",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-theme-fonts",
+   "tab": "Layout and format",
+   "group": "Theme",
+   "label": "Fonts",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-theme-colours",
+   "tab": "Layout and format",
+   "group": "Theme",
+   "label": "Colours",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-layout-and-format-theme-background",
+   "tab": "Layout and format",
+   "group": "Theme",
+   "label": "Background",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-review-checks",
+   "tab": "Review and approve",
+   "group": "Review",
+   "label": "Checks",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The Job status dialog checks the whole job. No check looks at a dashboard or its filters.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+     "text": "client.checks(job.job_id).then(setChecks)",
+     "hash": "e9aee664bc675ab4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/checks.py",
+     "text": "def review_checks(job: Mapping)",
+     "hash": "b652e1e6f41949eb"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::lists the review checks, blocks a move to PENDING while one fails, and moves with the comment"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-review-where-used",
+   "tab": "Review and approve",
+   "group": "Review",
+   "label": "Where used",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A button on the Job tab, not in the designer.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.usage(job.job_id, ...target)",
+     "hash": "90541244c4fc3079"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/usage.py",
+     "text": "def where_used(",
+     "hash": "30bf0f4d54f621be"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsInspect.spec.jsx::lists what uses a part, and says when nothing does",
+    "tools/tests/test_bi_job_display.py::test_where_used_names_the_datasources_displays_and_dashboards_that_depend_on_a_part"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-review-compare-revisions",
+   "tab": "Review and approve",
+   "group": "Review",
+   "label": "Compare revisions",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "On the Job tab. It compares the whole job with the revision before it, and names the parts that changed but not the old and new values.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.compare(job.job_id)",
+     "hash": "89af899365da71c7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/usage.py",
+     "text": "def compare_jobs(",
+     "hash": "ae092ef5fb85289b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsInspect.spec.jsx::shows added, removed and changed parts by name, and an identical pair as identical",
+    "tools/tests/test_bi_job_display.py::test_a_revision_compare_lists_added_removed_and_changed_parts_by_name_and_ignores_stamps"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-approve-send-for-approval",
+   "tab": "Review and approve",
+   "group": "Approve",
+   "label": "Send for approval",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-approve-approve",
+   "tab": "Review and approve",
+   "group": "Approve",
+   "label": "Approve",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the Job status dialog, for the whole job. A dashboard is not approved alone.",
+   "accepted_from": "docs/ANALYTICS_MODULE.md, section 9.2, Dashboard designer: Approve (Approve, Send back)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+     "text": "onMoved(await client.moveStatus(job.job_id, target, comment));",
+     "hash": "9244a00e73a3ae50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "model['approval'] = {'by': self._approver(user_id)",
+     "hash": "0ab799de32f39668"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_approving_a_job_records_who_and_when_and_a_new_revision_starts_without_it"
+   ]
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-test-preview-on-device",
+   "tab": "Review and approve",
+   "group": "Test",
+   "label": "Preview on device",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-designer-review-and-approve-test-performance-check",
+   "tab": "Review and approve",
+   "group": "Test",
+   "label": "Performance check",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "an-dashboard-designer-dashboard-settings",
+   "title": "Dashboard settings",
+   "parts": [
+    {
+     "id": "an-dashboard-designer-dashboard-settings-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The dashboard designer is itself this dialog.",
+     "client_only": "Opening a dialog needs no host code.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "<DashboardDialog open={dialog?.type === 'dashboard'}",
+       "hash": "78e0fe903f6d7d42"
+      }
+     ]
+    },
+    {
+     "id": "an-dashboard-designer-dashboard-settings-title",
+     "label": "Title",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+       "text": "label={gettext('Title')} value={s.title}",
+       "hash": "0ca1e87e4f011294"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def normalize_dashboard(",
+       "hash": "e727f4dccae3952e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links"
+     ]
+    },
+    {
+     "id": "an-dashboard-designer-dashboard-settings-filters",
+     "label": "Filters",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+       "text": "gettext('Add filter')",
+       "hash": "6f493813f548a267"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def _filter(raw: Any",
+       "hash": "aa0f79073134e3be"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links",
+      "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::opens a saved filter with its type, control, default, pin and targets as they were",
+      "tools/tests/test_bi_job_display.py::test_a_filter_keeps_its_type_widget_default_pin_and_targets_through_a_save"
+     ]
+    },
+    {
+     "id": "an-dashboard-designer-dashboard-settings-interaction-defaults",
+     "label": "Interaction defaults",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "What a click does is set for each card and each display. There is no default for the whole dashboard.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+       "text": "label={gettext('Clicking a mark')}",
+       "hash": "59e73f8d423914ed"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "out['click'] = click",
+       "hash": "0be7654c345b90aa"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_display.py::test_a_display_chooses_what_a_click_on_its_marks_does"
+     ]
+    },
+    {
+     "id": "an-dashboard-designer-dashboard-settings-theme",
+     "label": "Theme",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A dashboard has no theme setting."
+    },
+    {
+     "id": "an-dashboard-designer-dashboard-settings-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Save dashboard.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardDialog.jsx",
+       "text": "gettext('Save dashboard')",
+       "hash": "ba63be84892d2472"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "updated(await client.saveDashboard(job.job_id, d, job.version))",
+       "hash": "622ba2f605cd83fb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "@route('/<job_id>/dashboards', methods=['PUT'])",
+       "hash": "89bacbad1cae5674"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::builds a dashboard on a grid with a display, text and a metric panel, and saves cards, tabs, filters and links",
+      "tools/tests/test_bi_job_service.py::test_dashboards_are_stored_and_protect_their_displays"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

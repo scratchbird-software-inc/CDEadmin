@@ -1,0 +1,485 @@
+{
+ "id": "dashboard-viewer",
+ "module": "analytics",
+ "order": 5,
+ "title": "Dashboard viewer",
+ "purpose": "Using a dashboard.",
+ "placement": "A dashboard is shown in the page under the tables of its job, with a few buttons above it and no tabbed icon bar of its own. Sharing and the dashboard server are on the Job tab of Analytics.",
+ "reached": "Application analytics: BrowserComponent.jsx mounts BIJobsSurface.jsx, which draws DashboardView.jsx when a dashboard of the job is chosen; Show rows opens DrillDialog.jsx",
+ "depends_on": [
+  {
+   "on": "Dashboard designer",
+   "kind": "area",
+   "why": "The dashboards shown are made there."
+  },
+  {
+   "on": "Job workspace",
+   "kind": "area",
+   "why": "Sharing and the dashboard server belong to the job."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The displays are drawn by the notation viewer."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-dashboard-viewer-dashboard-view-refresh-all",
+   "tab": "Dashboard",
+   "group": "View",
+   "label": "Refresh all",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No button reads all the data again. A dashboard can refresh by itself, and one cached datasource can be refreshed on the Data tab."
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-view-fullscreen",
+   "tab": "Dashboard",
+   "group": "View",
+   "label": "Fullscreen",
+   "state": "working",
+   "complexity": "simple",
+   "note": "It fills the window of the program.",
+   "client_only": "It only changes how the page is laid out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "onClick={() => setFull(!full)}",
+     "hash": "5427616551621322"
+    }
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-view-auto-refresh",
+   "tab": "Dashboard",
+   "group": "View",
+   "label": "Auto-refresh",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Set by the author. The displays are drawn again on time, but may show the same stored result until its reuse time ends, five minutes unless changed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "const timer = setInterval(() => setTick((n) => n + 1), refresh * 1000);",
+     "hash": "60a705613cdd7619"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "result, reused = RESULTS.run(",
+     "hash": "7524d9da5ddc8a00"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::reads the displays again at the automatic refresh interval, and hides the controls in presentation mode"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-filters-apply",
+   "tab": "Dashboard",
+   "group": "Filters",
+   "label": "Apply",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Filters apply as they are changed, with no Apply button. They work on the first rows read only: 200 from a live source, 2,000 from a cached one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "onChange={(v) => setTypedFilters((cur) => ({...cur, [f.column]: v}))}",
+     "hash": "3640f02042a6d62a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def apply_filters(",
+     "hash": "dee2c9e240f42b39"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_display.py::test_filters_choose_values_search_text_and_range_over_numbers_and_dates"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-filters-clear",
+   "tab": "Dashboard",
+   "group": "Filters",
+   "label": "Clear",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Clears only the filters made by clicking a chart. The others are emptied one at a time.",
+   "client_only": "The filters a viewer sets are held in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "<Button onClick={() => setInter(NO_INTERACTION)}>",
+     "hash": "233a664cfac0b871"
+    }
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-filters-cross-filters",
+   "tab": "Dashboard",
+   "group": "Filters",
+   "label": "Cross filters",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Clicking a chart filters the others, but they work on the first rows read only: 200 from a live source, 2,000 from a cached one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "setInter((cur) => applyMarkClick(cur,",
+     "hash": "8c7f89e403b70465"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+     "text": "def category_of(",
+     "hash": "61d3b2fdd0e59c8a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::cross-filters by default, and a second click on the same mark takes the filter off",
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::draws every other card with the cross filter but not the card that made it",
+    "tools/tests/test_bi_job_display.py::test_a_display_chooses_what_a_click_on_its_marks_does"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-drill-show-rows",
+   "tab": "Dashboard",
+   "group": "Drill",
+   "label": "Show rows",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows up to 200 rows. They are looked for only among the first rows read: 200 from a live source, 2,000 from a cached one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayView.jsx",
+     "text": "onClick={() => onDrill({display, category: doc.category})}",
+     "hash": "d56a81e8e714814c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def display_detail(job_id, name):",
+     "hash": "8ea845bd6b032dd1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::shows the carried filters, the columns and the rows, and says when the list was cut",
+    "tools/tests/test_bi_job_display.py::test_drill_through_returns_the_ungrouped_rows_under_every_active_filter"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-drill-drill-down",
+   "tab": "Dashboard",
+   "group": "Drill",
+   "label": "Drill down",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-drill-back",
+   "tab": "Dashboard",
+   "group": "Drill",
+   "label": "Back",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-explore-explore-display",
+   "tab": "Dashboard",
+   "group": "Explore",
+   "label": "Explore display",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-dashboard-explore-ask-a-question",
+   "tab": "Dashboard",
+   "group": "Explore",
+   "label": "Ask a question",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-share-share",
+   "tab": "Share and export",
+   "group": "Share",
+   "label": "Share",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The whole job is shared, from the Job tab. A dashboard cannot be shared alone.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx",
+     "text": "client.addGrant",
+     "hash": "0e4dce1db68e5051"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def grants(rid):",
+     "hash": "a9eda98d9594f74d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_access.py::test_direct_and_role_grants_take_the_highest_level"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-share-subscribe",
+   "tab": "Share and export",
+   "group": "Share",
+   "label": "Subscribe",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-share-set-alert",
+   "tab": "Share and export",
+   "group": "Share",
+   "label": "Set alert",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-export-export",
+   "tab": "Share and export",
+   "group": "Export",
+   "label": "Export",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "One display at a time, if its author allows it. The file holds the rows behind the display, not its summarised values.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DisplayView.jsx",
+     "text": "const file = await client.exportDisplay(jobId, display.name, format, filters);",
+     "hash": "9c0da46cab277801"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def display_export(job_id, name):",
+     "hash": "a8d8eadb5950bad4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDisplayPolicy.spec.jsx::offers an export only in the allowed formats and downloads what the server returns; no policy, no export"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-export-export-image",
+   "tab": "Share and export",
+   "group": "Export",
+   "label": "Export image",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "One display can be saved as an SVG picture from its own view. A dashboard, or a chart on it, cannot.",
+   "client_only": "The picture is made in the page from the drawing the host sent.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "const handleExportSvg = async () =>",
+     "hash": "aa3f10813a18482d"
+    }
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-export-export-pdf",
+   "tab": "Share and export",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-export-print",
+   "tab": "Share and export",
+   "group": "Export",
+   "label": "Print",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing prepares a dashboard for printing."
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-present-presentation",
+   "tab": "Share and export",
+   "group": "Present",
+   "label": "Presentation",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "It only hides controls on the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DashboardView.jsx",
+     "text": "onClick={() => setPresent(!present)}",
+     "hash": "2891eec06447af5e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDashboard.spec.jsx::reads the displays again at the automatic refresh interval, and hides the controls in presentation mode"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-present-kiosk",
+   "tab": "Share and export",
+   "group": "Present",
+   "label": "Kiosk",
+   "state": "working",
+   "complexity": "complex",
+   "note": "With Dashboard server on the Job tab. An administrator must switch the server on first.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+     "text": "await client.createPublication(jobId, def)",
+     "hash": "012fb999634bf3ef"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+     "text": "await client.mintDevice(detail.id",
+     "hash": "63ed8e1c7b1c959a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/publications.py",
+     "text": "def mint_device(",
+     "hash": "5475615164a179f1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/kiosk_public.py",
+     "text": "@api.route('/<publication_id>/view'",
+     "hash": "b4f819ed47f90dff"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsPublications.spec.jsx::revokes a device and switches the publication on, as a manager",
+    "tools/tests/test_bi_job_publications.py::test_a_device_token_authenticates_until_it_is_revoked_expired_or_the_publication_is_off",
+    "tools/tests/test_bi_job_publications.py::test_a_device_can_only_narrow_what_the_publication_shows"
+   ]
+  },
+  {
+   "id": "an-dashboard-viewer-share-and-export-present-tour",
+   "tab": "Share and export",
+   "group": "Present",
+   "label": "Tour",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-personal-mine-bookmark-view",
+   "tab": "Personal",
+   "group": "Mine",
+   "label": "Bookmark view",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-personal-mine-save-filters",
+   "tab": "Personal",
+   "group": "Mine",
+   "label": "Save filters",
+   "state": "proposed"
+  },
+  {
+   "id": "an-dashboard-viewer-personal-mine-notes",
+   "tab": "Personal",
+   "group": "Mine",
+   "label": "Notes",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "an-dashboard-viewer-drill-through",
+   "title": "Drill through",
+   "parts": [
+    {
+     "id": "an-dashboard-viewer-drill-through-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a dialog needs no host code.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "<DrillDialog open={!!drill}",
+       "hash": "344d11401dba90be"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::shows the carried filters, the columns and the rows, and says when the list was cut"
+     ]
+    },
+    {
+     "id": "an-dashboard-viewer-drill-through-rows-behind-the-value",
+     "label": "Rows behind the value",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Shows up to 200 rows. They are looked for only among the first rows read: 200 from a live source, 2,000 from a cached one.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DrillDialog.jsx",
+       "text": "{result.rows.map((r, i) =>",
+       "hash": "0179aa34424c16b1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "def display_detail(job_id, name):",
+       "hash": "8ea845bd6b032dd1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::shows the carried filters, the columns and the rows, and says when the list was cut",
+      "tools/tests/test_bi_job_display.py::test_drill_through_returns_the_ungrouped_rows_under_every_active_filter"
+     ]
+    },
+    {
+     "id": "an-dashboard-viewer-drill-through-filter-context",
+     "label": "Filter context",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DrillDialog.jsx",
+       "text": "aria-label={gettext('Filters carried over')}",
+       "hash": "057ebcb08f716dc5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/display.py",
+       "text": "def detail_rows(",
+       "hash": "8a273af48938fd47"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::shows the carried filters, the columns and the rows, and says when the list was cut",
+      "tools/tests/test_bi_job_display.py::test_drill_through_returns_the_ungrouped_rows_under_every_active_filter"
+     ]
+    },
+    {
+     "id": "an-dashboard-viewer-drill-through-button-export",
+     "label": "Export button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The dialog has only a Close button."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

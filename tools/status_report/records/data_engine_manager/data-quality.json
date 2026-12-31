@@ -1,0 +1,536 @@
+{
+ "id": "data-quality",
+ "module": "data_engine_manager",
+ "order": 14,
+ "title": "Data quality",
+ "purpose": "Rules that check whether data is complete and correct, their runs, and the evidence they leave.",
+ "placement": "The bar shows only buttons that switch between the views and open Project Explorer; the jobs are buttons inside the page. That this area belongs to the Data & Engine Manager is an assumption, because no module specification names it.",
+ "reached": "Project Explorer, branch Platform Modules, item Data Quality: BrowserComponent.jsx opens QualityWorkspace. It always starts with an empty rule set.",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "Checks and profiles have to run on a connected database."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Rule sets are meant to be saved in a project."
+  }
+ ],
+ "list_from": "the written specification of the Data Quality screens and their command list.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-data-quality-rules-rules-add-rule",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Add rule",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Kept in the page only, and lost on reload because the rule set cannot be saved.",
+   "client_only": "The rule set is held in the page until it is saved, so no host code is needed for the change itself.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/quality/QualityWorkspace.jsx",
+     "text": "onClick={add}>Add rule</Button>",
+     "hash": "a9365cb464b3a349"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/QualityWorkspace.spec.jsx::searches, selects, tests and creates a fully typed rule"
+   ]
+  },
+  {
+   "id": "dm-data-quality-rules-rules-edit-rule",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Edit rule",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Kept in the page only, and lost on reload because the rule set cannot be saved. Parameters are typed as structured text.",
+   "client_only": "The rule set is held in the page until it is saved, so no host code is needed for the change itself.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/quality/QualityWorkspace.jsx",
+     "text": "onClick={save}>Save rule changes</Button>",
+     "hash": "1a60d4d661ca7e59"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/QualityService.spec.js::creates, validates, selects and edits complete rule sets with relationship bindings"
+   ]
+  },
+  {
+   "id": "dm-data-quality-rules-rules-remove-rule",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Remove rule",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Kept in the page only, and lost on reload because the rule set cannot be saved.",
+   "client_only": "The rule set is held in the page until it is saved, so no host code is needed for the change itself.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/quality/QualityWorkspace.jsx",
+     "text": "onClick={remove}>Remove rule from rule set</Button>",
+     "hash": "d6bcb1e8de3c31db"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-quality-rules-rules-search-rules",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Search rules",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Searches only the rules in the open rule set, and that set cannot be saved.",
+   "client_only": "The rule set is held in the page until it is saved, so no host code is needed for the change itself.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/quality/QualityWorkspace.jsx",
+     "text": "label=\"Search quality rules\"",
+     "hash": "f47d63e05b5da92d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/QualityWorkspace.spec.jsx::searches, selects, tests and creates a fully typed rule"
+   ]
+  },
+  {
+   "id": "dm-data-quality-rules-rules-test-rule",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Test rule",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No supported engine is connected to this screen, so it cannot run. The part behind the screen exists.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-scope-choose-data-to-check",
+   "tab": "Rules",
+   "group": "Scope",
+   "label": "Choose data to check",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The list of tables and views to choose from is always empty.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-scope-limit-to-a-partition-or-filter",
+   "tab": "Rules",
+   "group": "Scope",
+   "label": "Limit to a partition or filter",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The fields exist, but they cannot be applied until data is chosen, and none can be.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-scope-set-sampling",
+   "tab": "Rules",
+   "group": "Scope",
+   "label": "Set sampling",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The choices exist, but they cannot be applied until data is chosen, and none can be.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-rule-set-save-to-project",
+   "tab": "Rules",
+   "group": "Rule set",
+   "label": "Save to project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no save button. The part behind the screen exists.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-rule-set-link-data-contract",
+   "tab": "Rules",
+   "group": "Rule set",
+   "label": "Link data contract",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The list of contracts to choose from is always empty.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-rule-set-import-great-expectations-suite",
+   "tab": "Rules",
+   "group": "Rule set",
+   "label": "Import Great Expectations suite",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no button. The conversion behind the screen exists.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-rules-rule-set-export-great-expectations-suite",
+   "tab": "Rules",
+   "group": "Rule set",
+   "label": "Export Great Expectations suite",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button. The conversion behind the screen exists.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-run-run-rule-set",
+   "tab": "Runs",
+   "group": "Run",
+   "label": "Run rule set",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No supported engine is connected to this screen, so it cannot run. The part behind the screen exists.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-run-cancel-run",
+   "tab": "Runs",
+   "group": "Run",
+   "label": "Cancel run",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no cancel button, and no run can be started.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-run-run-on-a-schedule",
+   "tab": "Runs",
+   "group": "Run",
+   "label": "Run on a schedule",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A schedule can be written down, but nothing runs it.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-run-act-on-failures",
+   "tab": "Runs",
+   "group": "Run",
+   "label": "Act on failures",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Actions can be described, but no run can take place to trigger them.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-results-quality-overview",
+   "tab": "Runs",
+   "group": "Results",
+   "label": "Quality overview",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but it has no runs to report.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-results-rule-results",
+   "tab": "Runs",
+   "group": "Results",
+   "label": "Rule results",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but no run can produce results.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-results-failed-rows",
+   "tab": "Runs",
+   "group": "Results",
+   "label": "Failed rows",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The page exists, but no run can produce failed rows.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-results-export-results",
+   "tab": "Runs",
+   "group": "Results",
+   "label": "Export results",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There are no results to export, and no file would be written.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-results-export-failed-rows",
+   "tab": "Runs",
+   "group": "Results",
+   "label": "Export failed rows",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There are no failed rows to export, and no file would be written.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-history-run-history",
+   "tab": "Runs",
+   "group": "History",
+   "label": "Run history",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page exists, but no run can be made and none would be kept.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-history-trend-charts",
+   "tab": "Runs",
+   "group": "History",
+   "label": "Trend charts",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There are no charts, only tables.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-history-capture-baseline",
+   "tab": "Runs",
+   "group": "History",
+   "label": "Capture baseline",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No supported engine is connected to this screen, so it cannot run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-history-compare-with-baseline",
+   "tab": "Runs",
+   "group": "History",
+   "label": "Compare with baseline",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No baseline can be captured to compare with.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-profile-run-profile",
+   "tab": "Runs",
+   "group": "Profile",
+   "label": "Run profile",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No supported engine is connected to this screen, so it cannot run. For DuckDB, a column profile is on the object dashboard.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-quality-runs-profile-accept-suggested-rules",
+   "tab": "Runs",
+   "group": "Profile",
+   "label": "Accept suggested rules",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Suggestions come from a profile, and no profile can be run.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

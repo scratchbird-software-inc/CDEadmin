@@ -1,0 +1,1674 @@
+{
+ "id": "streaming",
+ "module": "data_developer",
+ "order": 8,
+ "title": "Streaming",
+ "purpose": "Change data capture and replication.",
+ "placement": "The working controls are buttons inside the work area. The tabbed icon bar above it lists the same controls, switched off: they are not connected yet.",
+ "bars": [
+  "capture",
+  "replication"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/18-cdc.png",
+ "depends_on": [
+  {
+   "on": "Move data",
+   "kind": "area",
+   "why": "Type conversions when changes are delivered."
+  },
+  {
+   "on": "User Dashboard",
+   "kind": "module",
+   "why": "The Attention list, where alerts appear."
+  }
+ ],
+ "controls": [
+  {
+   "id": "cdc-capture-new-capture",
+   "tab": "CDC",
+   "group": "Capture",
+   "label": "New capture",
+   "requirement": "DD-D2",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.save(toFlow(draft)",
+     "hash": "9160567638fc4ee0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/save'",
+     "hash": "cc0d5e2b0f93000f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls",
+    "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "cdc-capture-capture-now",
+   "tab": "CDC",
+   "group": "Capture",
+   "label": "Capture now",
+   "requirement": "DD-CDC",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.capture(id, typed)",
+     "hash": "beaf6b67ebefb616"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/pass'",
+     "hash": "1f1b2942a560ae0b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::captures only with the sink typed, shows the events and exports a range",
+    "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "cdc-capture-reposition",
+   "tab": "CDC",
+   "group": "Capture",
+   "label": "Reposition",
+   "state": "proposed"
+  },
+  {
+   "id": "cdc-flow-start",
+   "tab": "CDC",
+   "group": "Flow",
+   "label": "Start",
+   "requirement": "DD-D28",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Start is meant to clear old capture data and then turn on the process that records changes. Today a server log is set up with another button, Capture now makes a single pass, and no step clears old data.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.capture(id, typed)",
+     "hash": "beaf6b67ebefb616"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/pass'",
+     "hash": "1f1b2942a560ae0b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::captures only with the sink typed, shows the events and exports a range",
+    "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+   ]
+  },
+  {
+   "id": "cdc-flow-stop",
+   "tab": "CDC",
+   "group": "Flow",
+   "label": "Stop",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Stop is meant to turn off the process that records changes. Today a schedule can be paused and a server log removed, each in its own place. A pass that is running cannot be stopped.",
+   "requirement": "DD-D28"
+  },
+  {
+   "id": "cdc-method-compare-snapshots",
+   "tab": "CDC",
+   "group": "Method",
+   "label": "Compare snapshots",
+   "requirement": "DD-CDC",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Finds what changed between two passes, not every change made in between.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "gettext('How changes are found')",
+     "hash": "5076057940335d81"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/baseline'",
+     "hash": "278a65b03fc56104"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls",
+    "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "cdc-method-follow-the-server-s-log",
+   "tab": "CDC",
+   "group": "Method",
+   "label": "Follow the server's log",
+   "requirement": "DD-CDC",
+   "state": "working",
+   "complexity": "major",
+   "note": "The parts that read a real server log were not run for this report: no MySQL, MariaDB or log-enabled PostgreSQL test server was set up.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "flow.log.lsn",
+     "hash": "be0714a7853699be"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/pass'",
+     "hash": "1f1b2942a560ae0b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::sets a log flow up and removes it only with the source name typed, and says what the slot costs",
+    "tools/tests/test_cdc_log.py::test_a_log_flow_follows_changes_in_commit_order_and_keeps_the_sink_in_step",
+    "tools/tests/test_cdc_binlog.py::test_a_log_flow_follows_changes_in_commit_order_and_keeps_the_sink_in_step"
+   ],
+   "button": [
+    "capture",
+    "Method",
+    "Follow the server"
+   ]
+  },
+  {
+   "id": "cdc-method-set-the-log-up",
+   "tab": "CDC",
+   "group": "Method",
+   "label": "Set the log up",
+   "requirement": "DD-CDC",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The parts that read a real server log were not run for this report: no MySQL, MariaDB or log-enabled PostgreSQL test server was set up.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.logSetup(id",
+     "hash": "1a3273fec34dcb21"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/log/setup'",
+     "hash": "9dca1cd33013a2cd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::sets a log flow up and removes it only with the source name typed, and says what the slot costs",
+    "tools/tests/test_cdc_log.py::test_the_routes_need_the_permission_and_the_source_name_and_refuse_a_baseline_for_a_log_flow"
+   ]
+  },
+  {
+   "id": "cdc-method-stop-following-the-log",
+   "tab": "CDC",
+   "group": "Method",
+   "label": "Stop following the log",
+   "requirement": "DD-CDC",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The parts that read a real server log were not run for this report: no MySQL, MariaDB or log-enabled PostgreSQL test server was set up.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.logTeardown(id",
+     "hash": "19a57c5e07c20d19"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/log/teardown'",
+     "hash": "a97e403fcd767414"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::sets a log flow up and removes it only with the source name typed, and says what the slot costs",
+    "tools/tests/test_cdc_log.py::test_a_truncate_stops_the_flow_and_removing_the_log_removes_the_slot_and_publication"
+   ]
+  },
+  {
+   "id": "cdc-targets-add-target",
+   "tab": "CDC",
+   "group": "Targets",
+   "label": "Add target",
+   "requirement": "DD-D24",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The target is a table. A file can be exported, but not fed continuously.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.deliver(id, typed)",
+     "hash": "8d348e762984ef64"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/deliver'",
+     "hash": "d89f369341e6df7d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls",
+    "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "cdc-targets-mapping",
+   "tab": "CDC",
+   "group": "Targets",
+   "label": "Mapping",
+   "state": "proposed"
+  },
+  {
+   "id": "cdc-targets-settle-unknown-delivery",
+   "tab": "CDC",
+   "group": "Targets",
+   "label": "Settle unknown delivery",
+   "requirement": "DD-D24",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.settle(id, flow.last_seq)",
+     "hash": "03f305a46c555182"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/settle'",
+     "hash": "9bbc22f9e5582ca1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::shows an unknown delivery as unknown and never delivers again by itself",
+    "tools/tests/test_cdc_capture.py::test_a_delivery_that_is_not_confirmed_is_unknown_and_stops_the_flow_until_settled"
+   ],
+   "button": [
+    "capture",
+    "Flow",
+    "Settle unknown run"
+   ]
+  },
+  {
+   "id": "cdc-schema-add-column",
+   "tab": "CDC",
+   "group": "Schema",
+   "label": "Add column",
+   "requirement": "DD-D24",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.decide(id, 'add')",
+     "hash": "c0f05f9da45c7e0c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/decide'",
+     "hash": "18747d7b16aa6702"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdc_capture.py::test_adding_the_new_columns_takes_a_new_baseline_without_events"
+   ]
+  },
+  {
+   "id": "cdc-schema-ignore",
+   "tab": "CDC",
+   "group": "Schema",
+   "label": "Ignore",
+   "requirement": "DD-D24",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "client.decide(id, 'ignore')",
+     "hash": "60fcb076971ac6e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/decide'",
+     "hash": "18747d7b16aa6702"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::offers Add or Ignore on a stopped flow and settles an unknown delivery only when a person chooses",
+    "tools/tests/test_cdc_capture.py::test_a_change_to_the_columns_stops_the_flow_and_asks_add_ignore_or_stop"
+   ]
+  },
+  {
+   "id": "cdc-schema-stop",
+   "tab": "CDC",
+   "group": "Schema",
+   "label": "Stop",
+   "requirement": "DD-D24",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Happens by itself: a change of columns stops the flow until a person decides.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "flow.state === 'stopped'",
+     "hash": "145054df9bf6f503"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+     "text": "base + '/decide'",
+     "hash": "18747d7b16aa6702"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::offers Add or Ignore on a stopped flow and settles an unknown delivery only when a person chooses",
+    "tools/tests/test_cdc_capture.py::test_a_change_to_the_columns_stops_the_flow_and_asks_add_ignore_or_stop"
+   ]
+  },
+  {
+   "id": "cdc-schedule-schedule-passes",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Schedule passes",
+   "requirement": "DD-D7",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shared with the pipeline schedule, and refused for a database opened in the Data Navigator in the same way. Failed when used on 31 December 2026: no schedule could be authorised.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_capture_replication_schedule.py::test_a_capture_flow_is_scheduled_only_when_ready_and_its_sink_is_acknowledged"
+   ],
+   "seen": {
+    "result": "failed",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "cdc-schedule-authorise-per-server",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Authorise per server",
+   "requirement": "DD-D7",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shared with the pipeline schedule. Failed when used on 31 December 2026: no schedule could be authorised.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_capture_replication_schedule.py::test_a_capture_flow_is_scheduled_only_when_ready_and_its_sink_is_acknowledged"
+   ],
+   "seen": {
+    "result": "failed",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "cdc-schedule-pause",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Pause",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Shared with the pipeline schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('pause'",
+     "hash": "8e8a53d104d88f56"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::shows the schedule, when it runs next, the authority of each server and how the last run ended",
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "cdc-schedule-resume",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Resume",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Shared with the pipeline schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('resume'",
+     "hash": "19c772310317dc5a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::says why a schedule is paused and offers to resume it",
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "cdc-schedule-run-once-now",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Run once now",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shared with the pipeline schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('run_now'",
+     "hash": "848e8d5beb6f23ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/run_now'",
+     "hash": "ab32dce8d713de5a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::shows the schedule, when it runs next, the authority of each server and how the last run ended",
+    "tools/tests/test_etl_schedule.py::test_run_now_queues_one_occurrence_and_runs_it_as_the_worker_would"
+   ]
+  },
+  {
+   "id": "cdc-schedule-revoke",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Revoke",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('revoke'",
+     "hash": "aa1a4d92bdac6ba8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl_schedule.py::test_a_changed_pipeline_an_expired_authority_and_a_revocation_stop_the_schedule"
+   ]
+  },
+  {
+   "id": "cdc-schedule-remove",
+   "tab": "CDC",
+   "group": "Schedule",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('remove'",
+     "hash": "2efebbbb408b69be"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/remove'",
+     "hash": "960f5c55627895d9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "health-health-lag",
+   "tab": "Health",
+   "group": "Health",
+   "label": "Lag",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Replication shows its lag. A capture flow shows how far it has read, not how far behind it is.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "flow.log.lsn",
+     "hash": "be0714a7853699be"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_flow(",
+     "hash": "17ce2d26b93e2ca7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_a_stopped_flow_an_unknown_delivery_and_a_log_falling_behind_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "health-health-errors",
+   "tab": "Health",
+   "group": "Health",
+   "label": "Errors",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Each flow shows why it stopped. There is no view of all errors together.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "flow.note",
+     "hash": "4d485286314caa26"
+    }
+   ]
+  },
+  {
+   "id": "health-health-alerts",
+   "tab": "Health",
+   "group": "Health",
+   "label": "Alerts",
+   "requirement": "DD-D17",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Raised in the Attention list, not on this page.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_flow(",
+     "hash": "17ce2d26b93e2ca7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_replication(",
+     "hash": "80f4aa8e1f14c220"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_a_stopped_flow_an_unknown_delivery_and_a_log_falling_behind_are_raised_and_cleared",
+    "tools/tests/test_dd_attention.py::test_replication_lag_above_the_users_limit_a_down_link_and_idle_slots_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "health-alert-rules-log-lag-limit",
+   "tab": "Health",
+   "group": "Alert rules",
+   "label": "Log lag limit",
+   "state": "proposed"
+  },
+  {
+   "id": "health-alert-rules-stopped-flow",
+   "tab": "Health",
+   "group": "Alert rules",
+   "label": "Stopped flow",
+   "requirement": "DD-D17",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Raised in the Attention list, not on this page.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_flow(",
+     "hash": "17ce2d26b93e2ca7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_a_stopped_flow_an_unknown_delivery_and_a_log_falling_behind_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "health-alert-rules-unknown-delivery",
+   "tab": "Health",
+   "group": "Alert rules",
+   "label": "Unknown delivery",
+   "requirement": "DD-D17",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Raised in the Attention list, not on this page.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/dd_attention.py",
+     "text": "def sync_flow(",
+     "hash": "17ce2d26b93e2ca7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_a_stopped_flow_an_unknown_delivery_and_a_log_falling_behind_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "replication-manage-new-replica",
+   "tab": "Replication",
+   "group": "Manage",
+   "label": "New replica",
+   "requirement": "DD-D2",
+   "state": "missing",
+   "complexity": "major",
+   "note": "A replica cannot be created from here."
+  },
+  {
+   "id": "replication-manage-failover-plan",
+   "tab": "Replication",
+   "group": "Manage",
+   "label": "Failover plan",
+   "requirement": "DD-REP",
+   "state": "working",
+   "complexity": "complex",
+   "note": "A plan to read. It is never run. Not available for Firebird.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "client.plan(side)",
+     "hash": "51d545e9abdac60d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+     "text": "base + '/plan'",
+     "hash": "650a3f8762f5ca76"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::shows the failover plan with its risks and statements and offers nothing to run",
+    "tools/tests/test_repl_history.py::test_the_failover_plan_lists_checks_risks_and_steps_and_runs_nothing"
+   ]
+  },
+  {
+   "id": "replication-manage-promote",
+   "tab": "Replication",
+   "group": "Manage",
+   "label": "Promote",
+   "state": "proposed"
+  },
+  {
+   "id": "replication-manage-failover-test",
+   "tab": "Replication",
+   "group": "Manage",
+   "label": "Failover test",
+   "state": "proposed"
+  },
+  {
+   "id": "replication-check-read-it-now",
+   "tab": "Replication",
+   "group": "Check",
+   "label": "Read it now",
+   "requirement": "DD-REP",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Tested with recorded answers. The test that asks a live server was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "client.observe(side",
+     "hash": "a659dfc22cc8d6d1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+     "text": "base + '/observe'",
+     "hash": "23962010a348283d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_routes_observe_compare_with_the_last_reading_and_plan_without_running",
+    "tools/tests/test_data_developer_replication.py::test_live_standalone_server_answers_every_statement"
+   ],
+   "button": [
+    "replication",
+    "Topology",
+    "Read topology"
+   ]
+  },
+  {
+   "id": "replication-check-lag",
+   "tab": "Replication",
+   "group": "Check",
+   "label": "Lag",
+   "requirement": "DD-D2",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Tested with recorded answers. The test that asks a live server was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "aria-label={gettext('Lag')}",
+     "hash": "abcd88728280e1e8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+     "text": "base + '/observe'",
+     "hash": "23962010a348283d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_routes_observe_compare_with_the_last_reading_and_plan_without_running",
+    "tools/tests/test_data_developer_replication.py::test_live_standalone_server_answers_every_statement"
+   ]
+  },
+  {
+   "id": "replication-check-conflicts",
+   "tab": "Replication",
+   "group": "Check",
+   "label": "Conflicts",
+   "requirement": "DD-D20",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Read only. Nothing is resolved from here. Tested with recorded answers. The test that asks a live server was not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "gettext('Conflicts the engine reports')",
+     "hash": "1ccdd93327cb3f71"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+     "text": "base + '/observe'",
+     "hash": "23962010a348283d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_the_engines_conflicts_are_read_from_what_the_server_reports",
+    "tools/tests/test_data_developer_replication.py::test_live_standalone_server_answers_every_statement"
+   ]
+  },
+  {
+   "id": "replication-check-verify-rows",
+   "tab": "Replication",
+   "group": "Check",
+   "label": "Verify rows",
+   "state": "proposed"
+  },
+  {
+   "id": "replication-check-resync",
+   "tab": "Replication",
+   "group": "Check",
+   "label": "Resync",
+   "state": "proposed"
+  },
+  {
+   "id": "replication-topology-lag-history",
+   "tab": "Replication",
+   "group": "Topology",
+   "label": "Lag history",
+   "requirement": "DD-REP",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The button is called Show the history. It lists the last 20 readings, with no graph. Robin reads only when asked or on a schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "client.history(side)",
+     "hash": "a8a7f353a2423040"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+     "text": "base + '/history'",
+     "hash": "3d2c76d208b525c8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_routes_observe_compare_with_the_last_reading_and_plan_without_running",
+    "tools/tests/test_repl_history.py::test_the_store_keeps_history_per_server_and_prunes"
+   ]
+  },
+  {
+   "id": "replication-limits-engine-limits",
+   "tab": "Replication",
+   "group": "Limits",
+   "label": "Engine limits",
+   "requirement": "DD-D9",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/DeveloperRightDrawer.jsx",
+     "text": "aria-label={gettext('Limits')}",
+     "hash": "bfa458e7d7070a35"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDeveloperFrame.spec.jsx::shows the limits of the selected connection's engine with every reason, and another engine on request"
+   ]
+  },
+  {
+   "id": "replication-limits-unsupported",
+   "tab": "Replication",
+   "group": "Limits",
+   "label": "Unsupported",
+   "state": "proposed"
+  },
+  {
+   "id": "history-events-link-down",
+   "tab": "History",
+   "group": "Events",
+   "label": "Link down",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "aria-label={gettext('New events')}",
+     "hash": "f2a7d66fba868e97"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_history.py",
+     "text": "role_changed",
+     "hash": "3d43cd7ddc23dc11"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_events_come_from_what_changed_since_the_last_observation",
+    "tools/tests/test_dd_attention.py::test_replication_lag_above_the_users_limit_a_down_link_and_idle_slots_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "history-events-lag-high",
+   "tab": "History",
+   "group": "Events",
+   "label": "Lag high",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "aria-label={gettext('New events')}",
+     "hash": "f2a7d66fba868e97"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_history.py",
+     "text": "role_changed",
+     "hash": "3d43cd7ddc23dc11"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_events_come_from_what_changed_since_the_last_observation",
+    "tools/tests/test_dd_attention.py::test_replication_lag_above_the_users_limit_a_down_link_and_idle_slots_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "history-events-slots-idle",
+   "tab": "History",
+   "group": "Events",
+   "label": "Slots idle",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "aria-label={gettext('New events')}",
+     "hash": "f2a7d66fba868e97"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_history.py",
+     "text": "role_changed",
+     "hash": "3d43cd7ddc23dc11"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_events_come_from_what_changed_since_the_last_observation",
+    "tools/tests/test_dd_attention.py::test_replication_lag_above_the_users_limit_a_down_link_and_idle_slots_are_raised_and_cleared"
+   ]
+  },
+  {
+   "id": "history-events-role-changed",
+   "tab": "History",
+   "group": "Events",
+   "label": "Role changed",
+   "requirement": "DD-REP",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "aria-label={gettext('New events')}",
+     "hash": "f2a7d66fba868e97"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_history.py",
+     "text": "role_changed",
+     "hash": "3d43cd7ddc23dc11"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_repl_history.py::test_events_come_from_what_changed_since_the_last_observation",
+    "tools/tests/test_dd_attention.py::test_a_change_of_role_stays_open_until_a_person_acknowledges_it"
+   ]
+  },
+  {
+   "id": "history-lag-limit-lag-limit-in-seconds-per-server",
+   "tab": "History",
+   "group": "Lag limit",
+   "label": "Lag limit in seconds, per server",
+   "requirement": "DD-REP",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "gettext('Lag limit in seconds')",
+     "hash": "1c832c21ca868408"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+     "text": "base + '/observe'",
+     "hash": "23962010a348283d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+    "tools/tests/test_dd_attention.py::test_an_observation_tells_the_feed_with_the_limit_stored_for_that_user_and_server"
+   ]
+  },
+  {
+   "id": "history-lag-limit-lag-limit-for-this-schedule",
+   "tab": "History",
+   "group": "Lag limit",
+   "label": "Lag limit for this schedule",
+   "requirement": "DD-REP",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleLimit(id",
+     "hash": "4526df941e197578"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/limit'",
+     "hash": "f6304ddca57e6e78"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::sets the lag limit of a replication schedule, or clears it to use the server's",
+    "tools/tests/test_dd_attention.py::test_the_replication_schedule_routes_set_show_and_clear_the_schedules_own_lag_limit"
+   ]
+  },
+  {
+   "id": "schedule-observe-schedule-observations",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Schedule observations",
+   "requirement": "DD-D7",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shared with the pipeline schedule. It needs a key set up when Studio is installed, and the message does not explain that. Failed when used on 31 December 2026: no schedule could be authorised.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::asks for nothing to be typed or acknowledged for a read-only server observation, and names it",
+    "tools/tests/test_capture_replication_schedule.py::test_a_server_observation_is_scheduled_read_only_and_records_history"
+   ],
+   "button": [
+    "replication",
+    "Observe",
+    "Schedule observation"
+   ],
+   "seen": {
+    "result": "failed",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "schedule-observe-authorise-read-only",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Authorise read-only",
+   "requirement": "DD-D7",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shared with the pipeline schedule. Failed when used on 31 December 2026: no schedule could be authorised.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::asks for nothing to be typed or acknowledged for a read-only server observation, and names it",
+    "tools/tests/test_capture_replication_schedule.py::test_a_server_observation_is_scheduled_read_only_and_records_history"
+   ],
+   "seen": {
+    "result": "failed",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "schedule-observe-pause",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Pause",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Shared with the pipeline schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('pause'",
+     "hash": "8e8a53d104d88f56"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::shows the schedule, when it runs next, the authority of each server and how the last run ended",
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "schedule-observe-resume",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Resume",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Shared with the pipeline schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('resume'",
+     "hash": "19c772310317dc5a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::says why a schedule is paused and offers to resume it",
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "schedule-observe-run-once-now",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Run once now",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shared with the pipeline schedule.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('run_now'",
+     "hash": "848e8d5beb6f23ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/run_now'",
+     "hash": "ab32dce8d713de5a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::shows the schedule, when it runs next, the authority of each server and how the last run ended",
+    "tools/tests/test_etl_schedule.py::test_run_now_queues_one_occurrence_and_runs_it_as_the_worker_would"
+   ]
+  },
+  {
+   "id": "schedule-observe-revoke",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Revoke",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('revoke'",
+     "hash": "aa1a4d92bdac6ba8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl_schedule.py::test_a_changed_pipeline_an_expired_authority_and_a_revocation_stop_the_schedule"
+   ]
+  },
+  {
+   "id": "schedule-observe-remove",
+   "tab": "Schedule",
+   "group": "Observe",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('remove'",
+     "hash": "2efebbbb408b69be"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/remove'",
+     "hash": "960f5c55627895d9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "new-capture",
+   "title": "New capture",
+   "parts": [
+    {
+     "id": "new-capture-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "new-capture-source",
+     "label": "Source",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "client.save(toFlow(draft)",
+       "hash": "9160567638fc4ee0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/save'",
+       "hash": "cc0d5e2b0f93000f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls",
+      "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+     ]
+    },
+    {
+     "id": "new-capture-tables",
+     "label": "Tables",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "A flow watches one table. It is meant to take several.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "client.save(toFlow(draft)",
+       "hash": "9160567638fc4ee0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/save'",
+       "hash": "cc0d5e2b0f93000f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls"
+     ],
+     "requirement": "DD-D28"
+    },
+    {
+     "id": "new-capture-target",
+     "label": "Target",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The target is a table. A file can be exported, but not fed continuously.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "client.deliver(id, typed)",
+       "hash": "8d348e762984ef64"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/deliver'",
+       "hash": "d89f369341e6df7d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls",
+      "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+     ]
+    },
+    {
+     "id": "new-capture-engine-limits-shown",
+     "label": "Engine limits shown",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/DeveloperRightDrawer.jsx",
+       "text": "aria-label={gettext('Limits')}",
+       "hash": "bfa458e7d7070a35"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DataDeveloperFrame.spec.jsx::shows the limits of the selected connection's engine with every reason, and another engine on request"
+     ]
+    },
+    {
+     "id": "new-capture-start-button",
+     "label": "Start button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "client.capture(id, typed)",
+       "hash": "beaf6b67ebefb616"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/pass'",
+       "hash": "1f1b2942a560ae0b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::captures only with the sink typed, shows the events and exports a range",
+      "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "log-method-setup",
+   "title": "Log method setup",
+   "parts": [
+    {
+     "id": "log-method-setup-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "log-method-setup-method",
+     "label": "Method",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Finds what changed between two passes, not every change made in between.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "gettext('How changes are found')",
+       "hash": "5076057940335d81"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/baseline'",
+       "hash": "278a65b03fc56104"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::says what a pass finds and builds the flow from the controls",
+      "tools/tests/test_cdc_capture.py::test_a_flow_captures_changes_between_passes_and_keeps_the_sink_in_step"
+     ]
+    },
+    {
+     "id": "log-method-setup-log-position",
+     "label": "Log position",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The parts that read a real server log were not run for this report: no MySQL, MariaDB or log-enabled PostgreSQL test server was set up.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "flow.log.lsn",
+       "hash": "be0714a7853699be"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/pass'",
+       "hash": "1f1b2942a560ae0b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::sets a log flow up and removes it only with the source name typed, and says what the slot costs",
+      "tools/tests/test_cdc_log.py::test_a_log_flow_follows_changes_in_commit_order_and_keeps_the_sink_in_step",
+      "tools/tests/test_cdc_binlog.py::test_a_log_flow_follows_changes_in_commit_order_and_keeps_the_sink_in_step"
+     ]
+    },
+    {
+     "id": "log-method-setup-server-identity",
+     "label": "Server identity",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The identity used on the server is not shown before setup."
+    },
+    {
+     "id": "log-method-setup-engine-limits-shown",
+     "label": "Engine limits shown",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/DeveloperRightDrawer.jsx",
+       "text": "aria-label={gettext('Limits')}",
+       "hash": "bfa458e7d7070a35"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DataDeveloperFrame.spec.jsx::shows the limits of the selected connection's engine with every reason, and another engine on request"
+     ]
+    },
+    {
+     "id": "log-method-setup-set-up-button",
+     "label": "Set up button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The parts that read a real server log were not run for this report: no MySQL, MariaDB or log-enabled PostgreSQL test server was set up.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+       "text": "client.logSetup(id",
+       "hash": "1a3273fec34dcb21"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/cdc_routes.py",
+       "text": "base + '/log/setup'",
+       "hash": "9dca1cd33013a2cd"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ChangeCapturePanel.spec.jsx::sets a log flow up and removes it only with the source name typed, and says what the slot costs",
+      "tools/tests/test_cdc_log.py::test_the_routes_need_the_permission_and_the_source_name_and_refuse_a_baseline_for_a_log_flow"
+     ]
+    },
+    {
+     "id": "log-method-setup-method-triggers",
+     "label": "Triggers that record changes",
+     "state": "missing",
+     "complexity": "major",
+     "requirement": "DD-D28",
+     "note": "Not built for any engine."
+    },
+    {
+     "id": "log-method-setup-method-shadow-table",
+     "label": "Shadow table of changed records",
+     "state": "missing",
+     "complexity": "complex",
+     "requirement": "DD-D28",
+     "note": "Not built for any engine."
+    }
+   ]
+  },
+  {
+   "id": "lag-limit",
+   "title": "Lag limit",
+   "parts": [
+    {
+     "id": "lag-limit-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "lag-limit-for-the-server",
+     "label": "For the server",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+       "text": "gettext('Lag limit in seconds')",
+       "hash": "1c832c21ca868408"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/repl_routes.py",
+       "text": "base + '/observe'",
+       "hash": "23962010a348283d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReplicationPanel.spec.jsx::reads the chosen server with the lag limit and shows links, lag, conflicts, warnings and new events",
+      "tools/tests/test_dd_attention.py::test_an_observation_tells_the_feed_with_the_limit_stored_for_that_user_and_server"
+     ]
+    },
+    {
+     "id": "lag-limit-for-this-schedule",
+     "label": "For this schedule",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+       "text": "client.scheduleLimit(id",
+       "hash": "4526df941e197578"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+       "text": "base + '/limit'",
+       "hash": "f6304ddca57e6e78"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::sets the lag limit of a replication schedule, or clears it to use the server's",
+      "tools/tests/test_dd_attention.py::test_the_replication_schedule_routes_set_show_and_clear_the_schedules_own_lag_limit"
+     ]
+    }
+   ]
+  }
+ ],
+ "uses": [
+  {
+   "id": "streaming-uses-schedule-authority",
+   "label": "Schedule authority",
+   "dialog": "schedule-authority",
+   "state": "working",
+   "note": "Used for capture flows and for observing replication.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ChangeCapturePanel.jsx",
+     "text": "<UnattendedSchedule",
+     "hash": "c073383774436125"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ReplicationPanel.jsx",
+     "text": "<UnattendedSchedule",
+     "hash": "6bd272acc2b1a2e5"
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-change-capture.png",
+   "date": "2026-12-31",
+   "caption": "Change capture after a pass that found three changes."
+  },
+  {
+   "file": "data-developer-replication.png",
+   "date": "2026-12-31",
+   "caption": "Replication for an SQLite file, which has none."
+  }
+ ]
+}

@@ -1,0 +1,456 @@
+{
+ "id": "immudb",
+ "order": 14,
+ "title": "immudb",
+ "purpose": "A database that keeps every change and can prove that nothing was altered; the program talks to it with SQL and through its web address.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run against version 1.11.0 is on record, dated 10 September 2026, on a single server without encryption. The object forms were tested against the same version on 31 October 2026. It tested the engine code, not the screens.",
+ "not_applicable": {},
+ "parts": [
+  {
+   "id": "oe-immudb-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Registered with a form made for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def registration_profiles():",
+     "hash": "78459280cfab55f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_parity_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-immudb-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The program accepts only server version 1.11.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function providerEndpointSessionReady(serverData) {",
+     "hash": "bfc2f2ccea57155f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def discover_endpoint(self, request):",
+     "hash": "342a780dc6e43089"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_immudb_identity_joins_wire_and_exact_native_version",
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_immudb_connection_uses_psycopg_client_cursor"
+   ]
+  },
+  {
+   "id": "oe-immudb-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Encryption can be set for both of its connections. The recorded run against a real server did not use encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/provider.py",
+     "text": "    def _ssl_context(route, mode):",
+     "hash": "784cea9e914df5f0"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version is read when connecting and compared. Only version 1.11.0 is accepted; any other version is refused.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def accepts_runtime_version(self, observed):",
+     "hash": "46ddcaa3206d7b86"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The PostgreSQL client library, which immudb also accepts, is installed with the program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "psycopg[c]==3.3.4",
+     "hash": "94205de35ff091fa"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/provider.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "874340ac8b1fd6a6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_immudb_navigator_joins_sql_kv_and_document_resources"
+   ]
+  },
+  {
+   "id": "oe-immudb-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "SQL statements run. When one fails, the server's own message is not shown. The separate command line work area does not work with this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/driver.py",
+     "text": "    def execute(self, handle, request):",
+     "hash": "515c07d1e929eb9d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_immudb_driver_lifecycle.py::test_native_command_tag_preserved"
+   ]
+  },
+  {
+   "id": "oe-immudb-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Small results show correctly. Results of more than about 256 rows can lose the earlier rows, because only the last part is kept.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/driver.py",
+     "text": "    def json_value(cls, value):",
+     "hash": "bbd0a2c1b801b3cd"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_immudb_driver_lifecycle.py::test_lossless_result_envelopes"
+   ]
+  },
+  {
+   "id": "oe-immudb-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "export default function ObjectPropertiesInspector({",
+     "hash": "73ecd08f656a901d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/provider.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "a0427be766129a7d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_immudb_tables.py::test_record_reads_columns_keys_and_log_facts"
+   ]
+  },
+  {
+   "id": "oe-immudb-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Tables open in the data grid. Keys and document collections offer the same command, but it is refused for them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/driver.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "5111d21a9e3ff74e"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows of a table with a primary key can be added, changed and deleted in the grid. Keys and documents are changed through separate forms.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/driver.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "770916e7129ce8dd"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Commit and Rollback work on the editor's open transaction. The window for starting one with options does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/driver.py",
+     "text": "    def control_transaction(self, handle, action):",
+     "hash": "c7f82525e6a6a807"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_immudb_driver_lifecycle.py::test_unknown_commit_is_never_replayed",
+    "tools/tests/test_immudb_driver_lifecycle.py::test_unobserved_execution_blocks_decision_and_admin"
+   ]
+  },
+  {
+   "id": "oe-immudb-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping a statement cuts the connection, and the editor must then be opened again. Whether the statement took effect is not known.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/temporal_wire.py",
+     "text": "    def cancel(self):",
+     "hash": "2f5f3bca7fb90c38"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Colours and word completion follow general SQL. There are no immudb words and no error checks.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Explain button is there, but the host refuses it for this engine.",
+   "evidence": []
+  },
+  {
+   "id": "oe-immudb-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows in the grid or a result can be saved to a file. There is no way to import a file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+     "text": "export default function SurfaceExportDialog({",
+     "hash": "7919ad1f1eefecce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "class SqlSurfaceHostService:",
+     "hash": "7a889837b40c0637"
+    }
+   ]
+  },
+  {
+   "id": "oe-immudb-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Databases, tables and indexes have their own forms. Document collections use a general form. Flushing and compacting an index and removing old history are not finished.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ProviderObjectEditorHost.jsx",
+     "text": "export default function ProviderObjectEditorHost({api, endpointUrl, engine, version, versionSupport, resourceId, resourceKind,",
+     "hash": "9aa601a80be32cc3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/provider.py",
+     "text": "class ImmudbAdministration(DistributedSQLControlPlane):",
+     "hash": "07be3ff8b30dd354"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_immudb.py::test_table_create_reopen_alter_drop",
+    "tools/tests/test_ui_descriptor_roundtrip_immudb.py::test_index_create_reopen_drop",
+    "tools/tests/test_ui_descriptor_roundtrip_immudb.py::test_database_create_reopen_settings_drop",
+    "tools/tests/test_ui_descriptor_roundtrip_immudb.py::test_unload_and_load_the_connected_database",
+    "tools/tests/test_immudb_tables.py::test_create_sends_one_native_batch"
+   ]
+  },
+  {
+   "id": "oe-immudb-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Users can be created, given a new password, switched on or off and given permissions through forms on the tree. The menu command for managing users and roles opens a window that does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ProviderObjectEditorHost.jsx",
+     "text": "export default function ProviderObjectEditorHost({api, endpointUrl, engine, version, versionSupport, resourceId, resourceKind,",
+     "hash": "9aa601a80be32cc3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/immudb/provider.py",
+     "text": "CONTROL_OPERATIONS = (",
+     "hash": "c8baf6238c84f8fe"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_roundtrip_immudb.py::test_user_create_reopen_operations_drop",
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_immudb_control_plane_covers_native_database_and_security"
+   ]
+  },
+  {
+   "id": "oe-immudb-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no screen that shows activity. The code can read the server's health and metrics, but no command reaches it.",
+   "evidence": []
+  },
+  {
+   "id": "oe-immudb-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "There is no screen to back up or restore this server.",
+   "evidence": []
+  }
+ ]
+}

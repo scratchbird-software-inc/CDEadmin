@@ -1,0 +1,2188 @@
+{
+ "id": "job-workspace",
+ "module": "analytics",
+ "order": 2,
+ "title": "Job workspace",
+ "purpose": "One job: connections, data sources, displays, dashboards and delivery.",
+ "placement": "The page of the open job, with the Job, Data and Display tabs of the Analytics bar. Delivery, embeds and publishing are groups on the Job tab rather than a tab of their own.",
+ "reached": "Analytics in the application launcher: BrowserComponent.jsx (appId analytics) mounts BIJobsSurface.jsx; choosing a job in the navigator opens it",
+ "other_buttons": {
+  "Share": "Opens the sharing form. The specification puts the control in the library.",
+  "Where used": "Lists what depends on the job. The specification puts it in the dashboard designer.",
+  "Compare with the earlier revision": "Compares two revisions. The specification puts it in the dashboard designer.",
+  "Alerts and subscriptions": "Opens the list of both, where they are edited, tested, paused and removed.",
+  "Notifications": "Shows the notifications of the signed-in person. The specification puts it in Monitor.",
+  "Edit display": "Opens the display editor.",
+  "Draft with AI": "Drafts a display for a person to review. It belongs to the display editor.",
+  "Edit dashboard": "Opens the dashboard designer.",
+  "Remove dashboard": "Removes a dashboard. The specification names removal for displays only."
+ },
+ "depends_on": [
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "The connections of a job are chosen from those open there."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "A job is attached to a project made there."
+  },
+  {
+   "on": "Display editor",
+   "kind": "area",
+   "why": "A new display is designed there."
+  },
+  {
+   "on": "Dashboard designer",
+   "kind": "area",
+   "why": "A new dashboard is designed there."
+  }
+ ],
+ "bars": [
+  "analytics:job",
+  "analytics:data",
+  "analytics:display"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-job-workspace-job-job-new-job",
+   "tab": "Job",
+   "group": "Job",
+   "label": "New job",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Asks for a name and a description only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "const created = await client.create({name: dialog.name, description: dialog.description});",
+     "hash": "220faf76c3b9db82"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def create(self, user_id, *, name, type='private_local'",
+     "hash": "261f4f337b076591"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_a_new_job_is_private_local_and_starts_at_wip"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-job-refresh",
+   "tab": "Job",
+   "group": "Job",
+   "label": "Refresh",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Reads the list of jobs again, not the job that is open.",
+   "button": [
+    "analytics:job",
+    "Job",
+    "Refresh the job list"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "refreshJobs: () => loadJobs(),",
+     "hash": "2df4abbbc7e5968c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def items(",
+     "hash": "9a59a9f382f2cbd3"
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-job-remove",
+   "tab": "Job",
+   "group": "Job",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Moves the job to the trash, from which it can be restored.",
+   "button": [
+    "analytics:job",
+    "Job",
+    "Move to trash"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.trashJob(job.job_id)",
+     "hash": "15b49f572d0e667a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def trash(self, user_id, job_id)",
+     "hash": "1238cb21b64acf2d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_library.py::test_trash_restore_and_permanent_deletion_need_manage_typed_confirmation_and_respect_the_allowance"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-state-status",
+   "tab": "Job",
+   "group": "State",
+   "label": "Status",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:job",
+    "State",
+    "Job status"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+     "text": "onMoved(await client.moveStatus(job.job_id, target, comment))",
+     "hash": "9244a00e73a3ae50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def move_status(",
+     "hash": "fdbdac8ad59a4747"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::lists the review checks, blocks a move to PENDING while one fails, and moves with the comment",
+    "tools/tests/test_bi_job_service.py::test_the_status_lifecycle_with_checks"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-state-approve",
+   "tab": "Job",
+   "group": "State",
+   "label": "Approve",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done in the Job status form, by a person with manage access. There is no button of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+     "text": "onMoved(await client.moveStatus(job.job_id, target, comment))",
+     "hash": "9244a00e73a3ae50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def move_status(",
+     "hash": "fdbdac8ad59a4747"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_approving_a_job_records_who_and_when_and_a_new_revision_starts_without_it"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-state-new-revision",
+   "tab": "Job",
+   "group": "State",
+   "label": "New revision",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the Job status form of an approved job. The new revision does not keep the collection, tags or sharing of the old one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+     "text": "onNewRevision(await client.newRevision(job.job_id))",
+     "hash": "e096dfaababaf436"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def new_revision(self, user_id, job_id) -> dict:",
+     "hash": "84850a1b4a8d92ba"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::offers only a new revision for an approved job and shows a refusal from the host",
+    "tools/tests/test_bi_job_service.py::test_a_revision_goes_through_the_process_and_the_old_job_is_deprecated"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-state-send-back",
+   "tab": "Job",
+   "group": "State",
+   "label": "Send back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A job waiting for approval can be moved back to draft in the Job status form, but the reason typed there is not kept.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+     "text": "onMoved(await client.moveStatus(job.job_id, target, comment))",
+     "hash": "9244a00e73a3ae50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def move_status(",
+     "hash": "fdbdac8ad59a4747"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_the_status_lifecycle_with_checks"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-exchange-import",
+   "tab": "Job",
+   "group": "Exchange",
+   "label": "Import",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The job must already have a connection.",
+   "button": [
+    "analytics:job",
+    "Exchange",
+    "Import dashboards"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.importBundle(job.job_id, source, file, ref, true)",
+     "hash": "d0fda837dd498acf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def import_bundle(",
+     "hash": "455ed13fb51cc57e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_superset_import_applies_in_one_step_and_dry_run_changes_nothing",
+    "tools/tests/test_bi_job_service.py::test_metabase_import_goes_through_the_same_checked_additive_path"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-exchange-export",
+   "tab": "Job",
+   "group": "Exchange",
+   "label": "Export",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "analytics:job",
+    "Exchange",
+    "Export dashboards"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.exportBundle(job.job_id, target)",
+     "hash": "28e86d1d5c70e85d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def export_bundle(",
+     "hash": "53450c5687096f0f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-exchange-convert-earlier-designs",
+   "tab": "Job",
+   "group": "Exchange",
+   "label": "Convert earlier designs",
+   "state": "working",
+   "complexity": "complex",
+   "note": "What cannot be converted is listed first.",
+   "button": [
+    "analytics:job",
+    "Exchange",
+    "Convert earlier BI designs"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.convertLegacy(job.job_id, project, ref, true)",
+     "hash": "f487328cf5a93633"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def convert_legacy(",
+     "hash": "f3aa10b275af47de"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::checks first, lists what is not converted, and converts with the same project and connection",
+    "tools/tests/test_bi_job_service.py::test_conversion_of_earlier_designs_is_additive_and_checks_the_connection"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-project-attach-to-project",
+   "tab": "Job",
+   "group": "Project",
+   "label": "Attach to project",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:job",
+    "Project",
+    "Project"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.attachProject(job.job_id, ref)",
+     "hash": "076ebbec1d5c50b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def attach_project(",
+     "hash": "1f1b8ef71739fe6f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::keeps Save disabled until another project is chosen, then saves the chosen project",
+    "tools/tests/test_bi_job_service.py::test_a_job_attaches_only_to_a_project_the_user_may_add_to_and_detaches_freely"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-git-history",
+   "tab": "Job",
+   "group": "Git",
+   "label": "History",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "analytics:job",
+    "Git",
+    "Git history"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.gitHistory(job.job_id).then(setGitLog)",
+     "hash": "d32fb1236faf8458"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def git_history(",
+     "hash": "4890c79e4478b119"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::shows the commits and hands the message, the sync direction and the full commit id to the callbacks",
+    "tools/tests/test_bi_job_service.py::test_a_job_is_committed_to_its_repository_with_status_and_approver_and_listed_in_its_history"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-git-settings",
+   "tab": "Job",
+   "group": "Git",
+   "label": "Settings",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:job",
+    "Git",
+    "Git settings"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.saveGitSettings(settings)",
+     "hash": "60f83dcca80ff053"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_git_settings(",
+     "hash": "3ea4d1952acf0577"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::lets an administrator save the edited settings and suggests the host of the remote for a credential",
+    "tools/tests/test_bi_job_service.py::test_git_settings_are_stored_per_scope_and_the_most_specific_scope_wins"
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-git-project-settings",
+   "tab": "Job",
+   "group": "Git",
+   "label": "Project settings",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:job",
+    "Git",
+    "Project Git settings"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.saveProjectGit(job.project_ref, scope, settings)",
+     "hash": "1d2ba9ada2b95678"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_project_git(",
+     "hash": "f0e4fafd802ef9f0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::saves only the settings that do not inherit, at the project scope",
+    "tools/tests/test_bi_job_service.py::test_project_git_settings_follow_who_may_change_what"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-connections-choose-connections",
+   "tab": "Data",
+   "group": "Connections",
+   "label": "Choose connections",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.setConnections(job.job_id, rows, job.version)",
+     "hash": "7979ec4631505ec2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_connections(",
+     "hash": "d53b07dc21bcb090"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::lists the open connections with their account and database and saves the chosen ones as job connection rows",
+    "tools/tests/test_bi_job_service.py::test_connections_datasources_and_displays"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-connections-test",
+   "tab": "Data",
+   "group": "Connections",
+   "label": "Test",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control tests a connection from a job."
+  },
+  {
+   "id": "an-job-workspace-data-connections-remove",
+   "tab": "Data",
+   "group": "Connections",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done by clearing its tick in Choose connections. There is no button.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.setConnections(job.job_id, rows, job.version)",
+     "hash": "7979ec4631505ec2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_connections(",
+     "hash": "d53b07dc21bcb090"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::lists the open connections with their account and database and saves the chosen ones as job connection rows",
+    "tools/tests/test_bi_job_service.py::test_connections_datasources_and_displays"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-datasources-new-datasource",
+   "tab": "Data",
+   "group": "DataSources",
+   "label": "New datasource",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A procedure that needs input values cannot be used, because nothing asks for them. A local datasource can be defined, but no screen adds rows to it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.saveDatasource(job.job_id, ds, job.version)",
+     "hash": "e7f4ff831d7cd312"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_datasource(",
+     "hash": "61f9d9f0a7686e2a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the API form of a cached datasource",
+    "tools/tests/test_bi_job_service.py::test_connections_datasources_and_displays"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-datasources-new-query",
+   "tab": "Data",
+   "group": "DataSources",
+   "label": "New query",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Chosen as the kind of object in New datasource. There is no button of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "<SqlBuilderDialog open={builderOpen}",
+     "hash": "0ca332010998f51c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_datasource(",
+     "hash": "61f9d9f0a7686e2a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsQueryDatasource.spec.jsx::builds a query that runs on the connection and saves its model, not SQL text",
+    "tools/tests/test_bi_query_datasource.py::test_a_remote_query_is_read_as_a_derived_table_with_its_values_bound"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-datasources-edit",
+   "tab": "Data",
+   "group": "DataSources",
+   "label": "Edit",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:data",
+    "DataSources",
+    "Edit datasource"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.saveDatasource(job.job_id, ds, job.version)",
+     "hash": "e7f4ff831d7cd312"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_datasource(",
+     "hash": "61f9d9f0a7686e2a"
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-datasources-preview",
+   "tab": "Data",
+   "group": "DataSources",
+   "label": "Preview",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shows the first 50 rows.",
+   "button": [
+    "analytics:data",
+    "DataSources",
+    "Show rows"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.rows(job.job_id, name, 50)",
+     "hash": "ce254e7451428deb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def rows(job_id, name):",
+     "hash": "0c2af402352d8cfb"
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-datasources-duplicate",
+   "tab": "Data",
+   "group": "DataSources",
+   "label": "Duplicate",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "an-job-workspace-data-datasources-remove",
+   "tab": "Data",
+   "group": "DataSources",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:data",
+    "DataSources",
+    "Remove datasource"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.removeDatasource(job.job_id, datasource.name, job.version)",
+     "hash": "fc68ed8e36c8d071"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def remove_datasource(",
+     "hash": "5f54fc8bf0017602"
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-cache-refresh-now",
+   "tab": "Data",
+   "group": "Cache",
+   "label": "Refresh now",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.refresh(job.job_id, datasource.name)",
+     "hash": "231de3ee4483baa6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def cache_refresh(job_id, name):",
+     "hash": "4636bf9ffcf4ed2b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_jobs_remote.py::test_a_cached_datasource_refreshes_from_a_real_engine",
+    "tools/tests/test_bi_cache_engine.py::test_a_replace_refresh_copies_the_rows_and_swaps_atomically"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-cache-cache-options",
+   "tab": "Data",
+   "group": "Cache",
+   "label": "Cache options",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Refresh times, how long rows are kept, limits and snapshots work. Kafka can be chosen to start a refresh, but nothing listens for it yet, and the failure alert is not sent. They are set in the datasource form, with no button of their own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+     "text": "setCache('retentionDays'",
+     "hash": "e05cb2917bd4ed53"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/cache_engine.py",
+     "text": "def _apply_retention(",
+     "hash": "2c110a869f3e9eca"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_cache_engine.py::test_limits_retention_and_size"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-cache-clear-cache",
+   "tab": "Data",
+   "group": "Cache",
+   "label": "Clear cache",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Stored rows cannot be cleared on their own."
+  },
+  {
+   "id": "an-job-workspace-data-combine-join",
+   "tab": "Data",
+   "group": "Combine",
+   "label": "Join",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Joins two cached or local datasources at a time.",
+   "button": [
+    "analytics:data",
+    "Combine",
+    "Join builder"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.saveDatasource(job.job_id, def, job.version)",
+     "hash": "6f0adaf25c1df66e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_datasource(",
+     "hash": "61f9d9f0a7686e2a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::offers cached and local datasources as inputs and lists their output columns before a condition is set",
+    "tools/tests/test_bi_join.py::test_a_left_join_runs_on_the_cached_copies_and_keeps_unmatched_rows"
+   ]
+  },
+  {
+   "id": "an-job-workspace-data-combine-union",
+   "tab": "Data",
+   "group": "Combine",
+   "label": "Union",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-data-combine-blend",
+   "tab": "Data",
+   "group": "Combine",
+   "label": "Blend",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-data-prepare-clean",
+   "tab": "Data",
+   "group": "Prepare",
+   "label": "Clean",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-data-prepare-pivot",
+   "tab": "Data",
+   "group": "Prepare",
+   "label": "Pivot",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-data-prepare-calculated-field",
+   "tab": "Data",
+   "group": "Prepare",
+   "label": "Calculated field",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-data-prepare-parameters",
+   "tab": "Data",
+   "group": "Prepare",
+   "label": "Parameters",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The file format has a place for parameters, but no screen sets them."
+  },
+  {
+   "id": "an-job-workspace-displays-add-new-display",
+   "tab": "Displays",
+   "group": "Add",
+   "label": "New display",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.saveDisplay(job.job_id, d, job.version)",
+     "hash": "1ea010ddd6106478"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_display(",
+     "hash": "6e3bebae7b1e950f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_displays_are_validated_and_replaced_by_name"
+   ]
+  },
+  {
+   "id": "an-job-workspace-displays-add-new-dashboard",
+   "tab": "Displays",
+   "group": "Add",
+   "label": "New dashboard",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.saveDashboard(job.job_id, d, job.version)",
+     "hash": "622ba2f605cd83fb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def set_dashboard(",
+     "hash": "515e9133ccc40666"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_dashboards_are_stored_and_protect_their_displays"
+   ]
+  },
+  {
+   "id": "an-job-workspace-displays-arrange-duplicate",
+   "tab": "Displays",
+   "group": "Arrange",
+   "label": "Duplicate",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "an-job-workspace-displays-arrange-move",
+   "tab": "Displays",
+   "group": "Arrange",
+   "label": "Move",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The order of the displays in a job cannot be changed."
+  },
+  {
+   "id": "an-job-workspace-displays-arrange-remove",
+   "tab": "Displays",
+   "group": "Arrange",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A display that a dashboard uses is protected.",
+   "button": [
+    "analytics:display",
+    "Display",
+    "Remove display"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.removeDisplay(job.job_id, display.name, job.version)",
+     "hash": "8c7a083483cdbe5a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def remove_display(",
+     "hash": "049e51af4895c23f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_dashboards_are_stored_and_protect_their_displays"
+   ]
+  },
+  {
+   "id": "an-job-workspace-displays-reuse-copy-display",
+   "tab": "Displays",
+   "group": "Reuse",
+   "label": "Copy display",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-displays-reuse-template",
+   "tab": "Displays",
+   "group": "Reuse",
+   "label": "Template",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-deliver-alerts-new-alert",
+   "tab": "Deliver",
+   "group": "Alerts",
+   "label": "New alert",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Sends nothing until a person with manage access switches it on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+     "text": "await client.createDelivery(jobId, definition)",
+     "hash": "75b09366aace8e9f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+     "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+     "hash": "fbcbfcb504c4c0f1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::asks for the column and a number before an alert can be saved",
+    "tools/tests/test_bi_job_delivery.py::test_an_alert_fires_on_the_way_into_breach_not_while_it_stays_there_and_again_after_recovery"
+   ]
+  },
+  {
+   "id": "an-job-workspace-deliver-alerts-edit-alert",
+   "tab": "Deliver",
+   "group": "Alerts",
+   "label": "Edit alert",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done from the list in Alerts and subscriptions. There is no button of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+     "text": "await client.updateDelivery(form.id, form.revision, definition)",
+     "hash": "75b09366aace8e9f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+     "text": "def update(self, user_id: int, delivery_id: str",
+     "hash": "3509d5a233108947"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_delivery.py::test_changing_what_leaves_switches_a_delivery_off_again_but_a_rename_or_new_time_does_not"
+   ]
+  },
+  {
+   "id": "an-job-workspace-deliver-subscriptions-new-subscription",
+   "tab": "Deliver",
+   "group": "Subscriptions",
+   "label": "New subscription",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Sends nothing until a person with manage access switches it on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+     "text": "await client.createDelivery(jobId, definition)",
+     "hash": "75b09366aace8e9f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+     "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+     "hash": "fbcbfcb504c4c0f1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::keeps Save disabled until the form is valid, then sends the API definition",
+    "tools/tests/test_bi_job_delivery.py::test_a_subscription_sends_the_policy_applied_file_and_never_the_hidden_column"
+   ]
+  },
+  {
+   "id": "an-job-workspace-deliver-subscriptions-schedule",
+   "tab": "Deliver",
+   "group": "Subscriptions",
+   "label": "Schedule",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-deliver-embed-embed",
+   "tab": "Deliver",
+   "group": "Embed",
+   "label": "Embed",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The administrator must first allow embedding on the server.",
+   "button": [
+    "analytics:job",
+    "Deliver",
+    "Embeds"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/EmbedDialog.jsx",
+     "text": "client.createEmbed(jobId, definition)",
+     "hash": "80e7a6aabd35ea9c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/embeds.py",
+     "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+     "hash": "9c2e8bdff9512fc6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsEmbeds.spec.jsx::only a manager can switch an embed on; an editor cannot",
+    "web/regression/javascript/cdeadmin/AnalyticsEmbeds.spec.jsx::shows the signing secret once, after it is made, and not again in the list"
+   ]
+  },
+  {
+   "id": "an-job-workspace-deliver-embed-publish",
+   "tab": "Deliver",
+   "group": "Embed",
+   "label": "Publish",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "analytics:job",
+    "Deliver",
+    "Dashboard server"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+     "text": "client.createPublication(jobId, def)",
+     "hash": "012fb999634bf3ef"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/publications.py",
+     "text": "def enable(self, user_id: int, publication_id: str",
+     "hash": "8b48bc4a4e4fd882"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsPublications.spec.jsx::revokes a device and switches the publication on, as a manager",
+    "tools/tests/test_bi_job_publications.py::test_only_a_person_with_manage_access_enables_a_publication_and_an_agent_never_can",
+    "tools/tests/test_bi_job_publications.py::test_a_publication_is_created_disabled_and_runs_as_the_person_who_published_it"
+   ]
+  },
+  {
+   "id": "an-job-workspace-deliver-embed-devices",
+   "tab": "Deliver",
+   "group": "Embed",
+   "label": "Devices",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Devices are added and revoked inside Dashboard server. There is no button of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+     "text": "client.mintDevice(detail.id,",
+     "hash": "63ed8e1c7b1c959a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/publications.py",
+     "text": "def mint_device(",
+     "hash": "5475615164a179f1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsPublications.spec.jsx::shows a new device address once, with the token after #, and lists the fleet without the token",
+    "tools/tests/test_bi_job_publications.py::test_a_device_token_is_shown_once_and_only_its_hash_is_kept"
+   ]
+  },
+  {
+   "id": "an-job-workspace-deliver-preview-test-send",
+   "tab": "Deliver",
+   "group": "Preview",
+   "label": "Test send",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-quality-test-run-all",
+   "tab": "Quality",
+   "group": "Test",
+   "label": "Run all",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-quality-test-data-tests",
+   "tab": "Quality",
+   "group": "Test",
+   "label": "Data tests",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-quality-document-description",
+   "tab": "Quality",
+   "group": "Document",
+   "label": "Description",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-quality-document-lineage",
+   "tab": "Quality",
+   "group": "Document",
+   "label": "Lineage",
+   "state": "proposed"
+  },
+  {
+   "id": "an-job-workspace-quality-document-dictionary",
+   "tab": "Quality",
+   "group": "Document",
+   "label": "Dictionary",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "an-job-workspace-choose-connections",
+   "title": "Choose connections",
+   "parts": [
+    {
+     "id": "an-job-workspace-choose-connections-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ConnectionsDialog.jsx",
+       "text": "export function ConnectionsDialog(",
+       "hash": "8150338f81df42ea"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-choose-connections-open-connections-icon-and-name",
+     "label": "Open connections (icon and name)",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Lists the open connections by name with the engine, account and database. There is no icon.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.setConnections(job.job_id, rows, job.version)",
+       "hash": "7979ec4631505ec2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def set_connections(",
+       "hash": "d53b07dc21bcb090"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::lists the open connections with their account and database and saves the chosen ones as job connection rows"
+     ]
+    },
+    {
+     "id": "an-job-workspace-choose-connections-add-or-remove",
+     "label": "Add or remove",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.setConnections(job.job_id, rows, job.version)",
+       "hash": "7979ec4631505ec2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def set_connections(",
+       "hash": "d53b07dc21bcb090"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::lists the open connections with their account and database and saves the chosen ones as job connection rows",
+      "tools/tests/test_bi_job_service.py::test_connections_datasources_and_displays"
+     ]
+    },
+    {
+     "id": "an-job-workspace-choose-connections-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Use selected.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.setConnections(job.job_id, rows, job.version)",
+       "hash": "7979ec4631505ec2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def set_connections(",
+       "hash": "d53b07dc21bcb090"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsGitConnectionsDialogs.spec.jsx::lists the open connections with their account and database and saves the chosen ones as job connection rows",
+      "tools/tests/test_bi_job_service.py::test_connections_datasources_and_displays"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-new-datasource",
+   "title": "New datasource",
+   "parts": [
+    {
+     "id": "an-job-workspace-new-datasource-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+       "text": "title={`${gettext('Datasource')}",
+       "hash": "83db725c1436960a"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-new-datasource-table-view-or-procedure",
+     "label": "Table, view or procedure",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "A procedure that needs input values cannot be used, because the form does not ask for them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+       "text": "await client.columns(serverId, qualified)",
+       "hash": "c53f2910a1e70ca8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "def catalog_route():",
+       "hash": "56203ed54d036f95"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_jobs_remote.py::test_the_catalog_lists_objects_and_columns"
+     ]
+    },
+    {
+     "id": "an-job-workspace-new-datasource-live-cached-or-local",
+     "label": "Live, cached or local",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "All three can be chosen, but no screen adds rows to a local datasource.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.saveDatasource(job.job_id, ds, job.version)",
+       "hash": "e7f4ff831d7cd312"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def set_datasource(",
+       "hash": "61f9d9f0a7686e2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the API form of a cached datasource"
+     ]
+    },
+    {
+     "id": "an-job-workspace-new-datasource-cache-options",
+     "label": "Cache options",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Refresh times, how long rows are kept, limits and snapshots work. Kafka can be chosen to start a refresh, but nothing listens for it yet, and the failure alert is not sent.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DatasourceDialog.jsx",
+       "text": "setCache('retentionDays'",
+       "hash": "e05cb2917bd4ed53"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/cache_engine.py",
+       "text": "def _apply_retention(",
+       "hash": "2c110a869f3e9eca"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_cache_engine.py::test_limits_retention_and_size"
+     ]
+    },
+    {
+     "id": "an-job-workspace-new-datasource-button-add",
+     "label": "Add button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Save datasource.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.saveDatasource(job.job_id, ds, job.version)",
+       "hash": "e7f4ff831d7cd312"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def set_datasource(",
+       "hash": "61f9d9f0a7686e2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the API form of a cached datasource",
+      "tools/tests/test_bi_job_service.py::test_connections_datasources_and_displays"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-join",
+   "title": "Join",
+   "parts": [
+    {
+     "id": "an-job-workspace-join-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JoinDialog.jsx",
+       "text": "export function JoinDialog(",
+       "hash": "8416ef0de5966379"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-join-left",
+     "label": "Left",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JoinDialog.jsx",
+       "text": "label={gettext('Left')}",
+       "hash": "aa6ade701882f39b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def preview_join(",
+       "hash": "0412324f2e2012af"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::offers cached and local datasources as inputs and lists their output columns before a condition is set"
+     ]
+    },
+    {
+     "id": "an-job-workspace-join-right",
+     "label": "Right",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JoinDialog.jsx",
+       "text": "label={gettext('Right')}",
+       "hash": "708971ab69d87b0d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def preview_join(",
+       "hash": "0412324f2e2012af"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::offers cached and local datasources as inputs and lists their output columns before a condition is set"
+     ]
+    },
+    {
+     "id": "an-job-workspace-join-type",
+     "label": "Type",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JoinDialog.jsx",
+       "text": "label={gettext('Join type')}",
+       "hash": "18352a2ed3adacca"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def preview_join(",
+       "hash": "0412324f2e2012af"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_join.py::test_a_left_join_runs_on_the_cached_copies_and_keeps_unmatched_rows"
+     ]
+    },
+    {
+     "id": "an-job-workspace-join-keys",
+     "label": "Keys",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JoinDialog.jsx",
+       "text": "gettext('Add condition')",
+       "hash": "12962016166ea568"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def preview_join(",
+       "hash": "0412324f2e2012af"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::builds the datasource definition from complete conditions and chosen outputs only"
+     ]
+    },
+    {
+     "id": "an-job-workspace-join-fan-out-warning",
+     "label": "Fan-out warning",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The warning about repeated rows appears with the rows after the join is saved, not in this form.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "(data.warnings || []).map((w, i)",
+       "hash": "faba7ba22a2de4d8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/cache_engine.py",
+       "text": "warnings.append({'kind': 'fan_out'",
+       "hash": "164c537d194b8763"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_join.py::test_repeated_keys_on_the_right_side_are_reported_as_fan_out"
+     ]
+    },
+    {
+     "id": "an-job-workspace-join-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Create datasource.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.saveDatasource(job.job_id, def, job.version)",
+       "hash": "6f0adaf25c1df66e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def set_datasource(",
+       "hash": "61f9d9f0a7686e2a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::offers cached and local datasources as inputs and lists their output columns before a condition is set",
+      "tools/tests/test_bi_join.py::test_a_left_join_runs_on_the_cached_copies_and_keeps_unmatched_rows"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-job-status",
+   "title": "Job status",
+   "parts": [
+    {
+     "id": "an-job-workspace-job-status-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+       "text": "title={`${gettext('Job status')}",
+       "hash": "873086c97ae412a3"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-job-status-status",
+     "label": "Status",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+       "text": "onMoved(await client.moveStatus(job.job_id, target, comment))",
+       "hash": "9244a00e73a3ae50"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def move_status(",
+       "hash": "fdbdac8ad59a4747"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::lists the review checks, blocks a move to PENDING while one fails, and moves with the comment",
+      "tools/tests/test_bi_job_service.py::test_the_status_lifecycle_with_checks"
+     ]
+    },
+    {
+     "id": "an-job-workspace-job-status-reviewer",
+     "label": "Reviewer",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No reviewer can be named."
+    },
+    {
+     "id": "an-job-workspace-job-status-note",
+     "label": "Note",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "A comment can be typed at every step but is kept only when the job is approved.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+       "text": "label={gettext('Comment')}",
+       "hash": "88c39d247734d67e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "model['approval'] = {'by':",
+       "hash": "0ab799de32f39668"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::lists the review checks, blocks a move to PENDING while one fails, and moves with the comment"
+     ]
+    },
+    {
+     "id": "an-job-workspace-job-status-button-apply-reuses-section-status",
+     "label": "Apply button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled with the status the job moves to.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/JobStatusDialog.jsx",
+       "text": "onMoved(await client.moveStatus(job.job_id, target, comment))",
+       "hash": "9244a00e73a3ae50"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def move_status(",
+       "hash": "fdbdac8ad59a4747"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobsDialogs.spec.jsx::lists the review checks, blocks a move to PENDING while one fails, and moves with the comment",
+      "tools/tests/test_bi_job_service.py::test_the_status_lifecycle_with_checks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-export-job",
+   "title": "Export job",
+   "parts": [
+    {
+     "id": "an-job-workspace-export-job-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ExportDialog.jsx",
+       "text": "title={gettext('Export dashboards')}",
+       "hash": "8da9ba4496dd6d5e"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-export-job-format-native-metabase-superset",
+     "label": "Format (native, Metabase, Superset)",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ExportDialog.jsx",
+       "text": "label={gettext('Export for')}",
+       "hash": "3106f67f55ada3ee"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def export_bundle(",
+       "hash": "53450c5687096f0f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets"
+     ]
+    },
+    {
+     "id": "an-job-workspace-export-job-loss-report",
+     "label": "Loss report",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ExportDialog.jsx",
+       "text": "skipped: gettext('Not exported')",
+       "hash": "67de64f4022b5533"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def export_bundle(",
+       "hash": "53450c5687096f0f"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-export-job-button-export-reuses-section-export",
+     "label": "Export button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Two steps: Prepare, then Download.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "client.exportBundle(job.job_id, target)",
+       "hash": "28e86d1d5c70e85d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def export_bundle(",
+       "hash": "53450c5687096f0f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-import",
+   "title": "Import",
+   "parts": [
+    {
+     "id": "an-job-workspace-import-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ImportDialog.jsx",
+       "text": "title={gettext('Import dashboards')}",
+       "hash": "d4a114c56c1b12e9"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-import-file",
+     "label": "File",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ImportDialog.jsx",
+       "text": "gettext('Export file')",
+       "hash": "302b21ba85f4f642"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def import_bundle(",
+       "hash": "455ed13fb51cc57e"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_superset_import_applies_in_one_step_and_dry_run_changes_nothing"
+     ]
+    },
+    {
+     "id": "an-job-workspace-import-source-product",
+     "label": "Source product",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Superset, Metabase, or a job file of this program.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ImportDialog.jsx",
+       "text": "label={gettext('Export from')}",
+       "hash": "ee5c760041806398"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def import_bundle(",
+       "hash": "455ed13fb51cc57e"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_superset_import_applies_in_one_step_and_dry_run_changes_nothing",
+      "tools/tests/test_bi_job_service.py::test_metabase_import_goes_through_the_same_checked_additive_path"
+     ]
+    },
+    {
+     "id": "an-job-workspace-import-loss-report",
+     "label": "Loss report",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ImportDialog.jsx",
+       "text": "lost: gettext('Not imported')",
+       "hash": "e8a8e7240a7ae7c2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def import_bundle(",
+       "hash": "455ed13fb51cc57e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/BIJobModel.spec.js::groups the report by level and counts what would be imported"
+     ]
+    },
+    {
+     "id": "an-job-workspace-import-button-import-reuses-section-import",
+     "label": "Import button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "The file is checked first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "client.importBundle(job.job_id, source, file, ref, true)",
+       "hash": "d0fda837dd498acf"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def import_bundle(",
+       "hash": "455ed13fb51cc57e"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_superset_import_applies_in_one_step_and_dry_run_changes_nothing",
+      "tools/tests/test_bi_job_service.py::test_metabase_import_goes_through_the_same_checked_additive_path"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-share",
+   "title": "Share",
+   "parts": [
+    {
+     "id": "an-job-workspace-share-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx",
+       "text": "title={`${gettext('Share')}",
+       "hash": "d78b70f54dba5ec0"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-share-people-or-groups",
+     "label": "People or groups",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Groups are the roles of the program.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx",
+       "text": "client.principals(text)",
+       "hash": "071b8a0d11eddfea"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "def principals():",
+       "hash": "3b4acf40943ac1e9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::adds a person found by search with the chosen level",
+      "tools/tests/test_bi_job_access.py::test_direct_and_role_grants_take_the_highest_level"
+     ]
+    },
+    {
+     "id": "an-job-workspace-share-access",
+     "label": "Access",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx",
+       "text": "client.updateGrant(kind, id, g.grant_id, v)",
+       "hash": "aa62df9c2ce30b6a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "def grant(rid, grant_id):",
+       "hash": "977c74715988c8de"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::shows a manager the owner, direct and inherited grants and the history, and changes them through the server"
+     ]
+    },
+    {
+     "id": "an-job-workspace-share-public-link",
+     "label": "Public link",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There are no public links. An embed with a short-lived token is the nearest thing."
+    },
+    {
+     "id": "an-job-workspace-share-button-share-reuses-section-share",
+     "label": "Share button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Add. Each change is saved at once.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx",
+       "text": "client.addGrant(kind, id, principal.type, principal.id, level)",
+       "hash": "0e4dce1db68e5051"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+       "text": "def grants(rid):",
+       "hash": "a9eda98d9594f74d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::adds a person found by search with the chosen level",
+      "tools/tests/test_bi_job_access.py::test_only_manage_may_grant_and_the_audit_records_every_change"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-delivery",
+   "title": "Delivery",
+   "parts": [
+    {
+     "id": "an-job-workspace-delivery-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+       "text": "export function DeliveryDialog(",
+       "hash": "6d24a82cbd4ffa54"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-delivery-alert-or-subscription",
+     "label": "Alert or subscription",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+       "text": "setForm(emptyDelivery('subscription', job))",
+       "hash": "2d3593c52f74bdeb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+       "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+       "hash": "fbcbfcb504c4c0f1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::keeps Save disabled until the form is valid, then sends the API definition"
+     ]
+    },
+    {
+     "id": "an-job-workspace-delivery-recipients",
+     "label": "Recipients",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The person, e-mail addresses, object storage or a webhook. The last three need a profile or an allowed address set up first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+       "text": "gettext('To (me, or addresses separated by commas)')",
+       "hash": "97468b7627cfa445"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+       "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+       "hash": "fbcbfcb504c4c0f1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::handles between, a row count, a results condition, and every channel with its recipients"
+     ]
+    },
+    {
+     "id": "an-job-workspace-delivery-schedule",
+     "label": "Schedule",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+       "text": "label={gettext('Cron expression')}",
+       "hash": "011a1f31605ddab2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+       "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+       "hash": "fbcbfcb504c4c0f1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::keeps Save disabled until the form is valid, then sends the API definition"
+     ]
+    },
+    {
+     "id": "an-job-workspace-delivery-test-send",
+     "label": "Test send",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Shows what would be sent. No message is sent.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+       "text": "await client.testDelivery(current.id)",
+       "hash": "d4772855b1bb2666"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+       "text": "def test(self, user_id: int, delivery_id: str) -> dict:",
+       "hash": "8a2ac1a4956cb3d5"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::an editor can test but not switch on; a test shows what would be sent and says nothing was sent",
+      "tools/tests/test_bi_job_delivery.py::test_nothing_runs_or_sends_while_the_switch_is_off_but_a_test_shows_what_it_would_do"
+     ]
+    },
+    {
+     "id": "an-job-workspace-delivery-button-save-reuses-section-schedule",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/DeliveryDialog.jsx",
+       "text": "await client.createDelivery(jobId, definition)",
+       "hash": "75b09366aace8e9f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/delivery.py",
+       "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+       "hash": "fbcbfcb504c4c0f1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsDelivery.spec.jsx::keeps Save disabled until the form is valid, then sends the API definition"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-job-workspace-embed-and-publish",
+   "title": "Embed and publish",
+   "parts": [
+    {
+     "id": "an-job-workspace-embed-and-publish-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Embeds and the dashboard server are two separate forms.",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/EmbedDialog.jsx",
+       "text": "title = `${gettext('Embeds')}",
+       "hash": "d40e3a7ab69147a4"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+       "text": "title = `${gettext('Dashboard server')}",
+       "hash": "7c54853840e3ec46"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-embed-and-publish-embed-options",
+     "label": "Embed options",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/EmbedDialog.jsx",
+       "text": "client.createEmbed(jobId, definition)",
+       "hash": "80e7a6aabd35ea9c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/embeds.py",
+       "text": "def create(self, user_id: int, job_id: str, raw: Any) -> dict:",
+       "hash": "9c2e8bdff9512fc6"
+      }
+     ]
+    },
+    {
+     "id": "an-job-workspace-embed-and-publish-publishing-identity",
+     "label": "Publishing identity",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "A published dashboard always runs as the person who publishes it. No other identity can be chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+       "text": "gettext('It runs as you",
+       "hash": "5a1dfb727a4cd278"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/publications.py",
+       "text": "def enable(self, user_id: int, publication_id: str",
+       "hash": "8b48bc4a4e4fd882"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_publications.py::test_a_publication_is_created_disabled_and_runs_as_the_person_who_published_it"
+     ]
+    },
+    {
+     "id": "an-job-workspace-embed-and-publish-device-tokens",
+     "label": "Device tokens",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+       "text": "client.mintDevice(detail.id,",
+       "hash": "63ed8e1c7b1c959a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/publications.py",
+       "text": "def mint_device(",
+       "hash": "5475615164a179f1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsPublications.spec.jsx::shows a new device address once, with the token after #, and lists the fleet without the token",
+      "tools/tests/test_bi_job_publications.py::test_a_device_token_is_shown_once_and_only_its_hash_is_kept"
+     ]
+    },
+    {
+     "id": "an-job-workspace-embed-and-publish-button-publish",
+     "label": "Publish button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "A publication is saved first and then switched on.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/PublicationDialog.jsx",
+       "text": "client.publicationAction(current.id, 'enable')",
+       "hash": "2a7e584037b29742"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/publications.py",
+       "text": "def enable(self, user_id: int, publication_id: str",
+       "hash": "8b48bc4a4e4fd882"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsPublications.spec.jsx::revokes a device and switches the publication on, as a manager",
+      "tools/tests/test_bi_job_publications.py::test_only_a_person_with_manage_access_enables_a_publication_and_an_agent_never_can"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

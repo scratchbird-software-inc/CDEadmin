@@ -1,0 +1,646 @@
+{
+ "id": "server-administration",
+ "module": "data_engine_manager",
+ "order": 5,
+ "title": "Server administration",
+ "purpose": "Sessions, locks, status and engine-specific administration.",
+ "placement": "There is no work area for a server. Sessions, locks and status are entries in the tree, and maintenance is in the menu of a server, database or table. PostgreSQL connections open in the older tree unless a person switches the connection to the common tree.",
+ "reached": "Data Navigator (BrowserComponent.jsx). Session, lock and status entries open in the object editor, and their operations in OperationDialog, from the tree menu.",
+ "mockup": "docs/en_US/design_assets/data_engine_manager/13-server-sessions.png",
+ "depends_on": [
+  {
+   "on": "Dashboard",
+   "kind": "area",
+   "why": "The Dashboard control opens it."
+  },
+  {
+   "on": "Object editor",
+   "kind": "area",
+   "why": "Sessions, locks and status open in the object editor."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-server-administration-server-session-end-session",
+   "tab": "Server",
+   "group": "Session",
+   "label": "End session",
+   "requirement": "DM-ADM-02",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works on MySQL, MariaDB and Firebird. PostgreSQL has a sessions and locks screen in the code, but nothing opens it. SQLite and DuckDB have no server sessions.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-server-administration-server-session-cancel-query",
+   "tab": "Server",
+   "group": "Session",
+   "label": "Cancel query",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works on MySQL, MariaDB and Firebird. PostgreSQL has a sessions and locks screen in the code, but nothing opens it. SQLite and DuckDB have no server sessions.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-server-administration-server-session-refresh",
+   "tab": "Server",
+   "group": "Session",
+   "label": "Refresh",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "On MySQL, MariaDB and Firebird the session list in the tree is refreshed from its menu. PostgreSQL has no reachable session list.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-server-administration-server-show-locks",
+   "tab": "Server",
+   "group": "Show",
+   "label": "Locks",
+   "requirement": "DM-ADM-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "MariaDB lists locks and who waits. MySQL only names the session that blocks another, and Firebird only offers its lock table report. PostgreSQL has a sessions and locks screen in the code, but nothing opens it. ",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "partly",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   }
+  },
+  {
+   "id": "dm-server-administration-server-show-server-status",
+   "tab": "Server",
+   "group": "Show",
+   "label": "Server status",
+   "requirement": "DM-ADM-03",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "execute: () => tryOpenFamilyEditor(itemData, item, {mode: 'inspect'})});",
+     "hash": "d9f3c9d41834ed57"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/mysql_family/provider.py",
+     "text": "add('server-status', [], 'Server status', {",
+     "hash": "5db088833847fc07"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/provider.py",
+     "text": "connection.execute_dict(SERVER_STATUS_SQL)",
+     "hash": "8b0e26639f049bda"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/provider.py",
+     "text": "add('server-status', [], 'Server status', {",
+     "hash": "8e26c07871cd395f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_server_status_postgresql_live.py::test_a_superuser_sees_every_value",
+    "tools/tests/test_server_status_mysql_family_live.py::test_one_status_resource_with_real_values",
+    "tools/tests/test_server_status_firebird_live.py::test_status_reports_what_the_engine_reports"
+   ]
+  },
+  {
+   "id": "dm-server-administration-server-show-dashboard",
+   "tab": "Server",
+   "group": "Show",
+   "label": "Dashboard",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Opens from the menu of a server or registered file. On PostgreSQL it opens for a database, not from the server.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "['monitoring', 'monitoring_policy'].includes(resolvedTab)",
+     "hash": "94be5c247ba54f0f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/monitoring_host.py",
+     "text": "def snapshot(self, owner, sid, target):",
+     "hash": "effa6db11bb0de77"
+    }
+   ]
+  },
+  {
+   "id": "dm-server-administration-server-find-filters",
+   "tab": "Server",
+   "group": "Find",
+   "label": "Filters",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-server-find-blocking-tree",
+   "tab": "Server",
+   "group": "Find",
+   "label": "Blocking tree",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-maintain-maintain-analyze",
+   "tab": "Maintain",
+   "group": "Maintain",
+   "label": "Analyze",
+   "requirement": "DM-OPS-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Firebird can only refresh the statistics of one index at a time.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+     "hash": "790b198d293025bb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/maintenance.py",
+     "text": "statement = ('ANALYZE' + (' ('",
+     "hash": "b8b8a471e12bdb4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "source = f'ANALYZE{local} TABLE {tables}'",
+     "hash": "dd530ee617ea66a8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "source = 'ANALYZE'",
+     "hash": "88c5e3e8492da6cb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "SET STATISTICS INDEX {target}",
+     "hash": "334605811d5c7d9c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_analyze_populates_statistics",
+    "tools/tests/test_ui_descriptor_operations_mariadb.py::test_table_maintenance_operations",
+    "tools/tests/test_ui_descriptor_operations_sqlite.py::test_maintenance_and_diagnostic_operations",
+    "tools/tests/test_ui_descriptor_operations_duckdb.py::test_maintenance_operations"
+   ]
+  },
+  {
+   "id": "dm-server-administration-maintain-maintain-vacuum",
+   "tab": "Maintain",
+   "group": "Maintain",
+   "label": "Vacuum",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "It is called Optimize on MySQL and MariaDB, and Sweep on Firebird.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+     "hash": "790b198d293025bb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/maintenance.py",
+     "text": "statement = ('VACUUM' + (' ('",
+     "hash": "0ab412f07caeb90c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "source = f'OPTIMIZE{local} TABLE {tables}'",
+     "hash": "c02fef25b2c47b2b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "source = 'VACUUM'",
+     "hash": "459f0d109c9dbfa1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/provider.py",
+     "text": "elif operation_id == 'sweep_database':",
+     "hash": "5f0af226b3f69c0a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_postgresql.py::test_vacuum_runs_outside_a_transaction_block",
+    "tools/tests/test_ui_descriptor_operations_mariadb.py::test_table_maintenance_operations",
+    "tools/tests/test_ui_descriptor_operations_sqlite.py::test_maintenance_and_diagnostic_operations",
+    "tools/tests/test_ui_descriptor_operations_duckdb.py::test_maintenance_operations",
+    "tools/tests/test_ui_descriptor_operations_firebird.py::test_sweep_advances_the_oldest_transaction"
+   ]
+  },
+  {
+   "id": "dm-server-administration-maintain-maintain-check",
+   "tab": "Maintain",
+   "group": "Maintain",
+   "label": "Check",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "On PostgreSQL only a server on the same computer as this program can be checked. DuckDB has no such command.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+     "hash": "790b198d293025bb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/postgresql/host_utilities.py",
+     "text": "Host pg_amcheck targets loopback PostgreSQL endpoints",
+     "hash": "b3356aaa2be87f22"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "f'CHECK TABLE {tables}'",
+     "hash": "5f9ea5b078b15edd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+     "text": "source = f'PRAGMA {operation}({limit})'",
+     "hash": "dfb7e40a974131bc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/provider.py",
+     "text": "elif operation_id == 'validate_database':",
+     "hash": "f505bf731937758a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_operations_mariadb.py::test_table_maintenance_operations",
+    "tools/tests/test_ui_descriptor_operations_sqlite.py::test_maintenance_and_diagnostic_operations",
+    "tools/tests/test_ui_descriptor_operations_firebird.py::test_validate_and_statistics_report_native_output"
+   ]
+  },
+  {
+   "id": "dm-server-administration-maintain-maintain-rebuild",
+   "tab": "Maintain",
+   "group": "Maintain",
+   "label": "Rebuild",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-maintain-schedule-schedule",
+   "tab": "Maintain",
+   "group": "Schedule",
+   "label": "Schedule",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-maintain-schedule-history",
+   "tab": "Maintain",
+   "group": "Schedule",
+   "label": "History",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-configure-settings-server-settings",
+   "tab": "Configure",
+   "group": "Settings",
+   "label": "Server settings",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-configure-settings-compare-settings",
+   "tab": "Configure",
+   "group": "Settings",
+   "label": "Compare settings",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-configure-settings-restart-pending",
+   "tab": "Configure",
+   "group": "Settings",
+   "label": "Restart pending",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-configure-logs-server-log",
+   "tab": "Configure",
+   "group": "Logs",
+   "label": "Server log",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-configure-logs-slow-log",
+   "tab": "Configure",
+   "group": "Logs",
+   "label": "Slow log",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-configure-logs-errors",
+   "tab": "Configure",
+   "group": "Logs",
+   "label": "Errors",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-replication-replicas-replication-status",
+   "tab": "Replication",
+   "group": "Replicas",
+   "label": "Replication status",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-server-administration-replication-replicas-lag",
+   "tab": "Replication",
+   "group": "Replicas",
+   "label": "Lag",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-server-administration-end-session",
+   "title": "End session",
+   "parts": [
+    {
+     "id": "dm-server-administration-end-session-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Not on PostgreSQL.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "return <Dialog open={open} title={targetName ?",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "'source': f'KILL {mode} {subject} {process_id}',",
+       "hash": "e6830d87af1a0cc5"
+      }
+     ]
+    },
+    {
+     "id": "dm-server-administration-end-session-session",
+     "label": "Session",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Not on PostgreSQL. The dialog names the session by its number.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "`${opTitle} — ${targetName}`",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "'source': f'KILL {mode} {subject} {process_id}',",
+       "hash": "e6830d87af1a0cc5"
+      }
+     ]
+    },
+    {
+     "id": "dm-server-administration-end-session-user",
+     "label": "User",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not show whose session it is. The session's own page does."
+    },
+    {
+     "id": "dm-server-administration-end-session-current-statement",
+     "label": "Current statement",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not show what the session is running. The session's own page does."
+    },
+    {
+     "id": "dm-server-administration-end-session-consequence",
+     "label": "Consequence",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not say what will happen to the session or its open work."
+    },
+    {
+     "id": "dm-server-administration-end-session-button-end-session",
+     "label": "End session button",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Not on PostgreSQL.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "'source': f'KILL {mode} {subject} {process_id}',",
+       "hash": "e6830d87af1a0cc5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_server_operations.py",
+       "text": "return {'source': 'KILL ' + ('QUERY '",
+       "hash": "eecf55e0002c5d86"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/firebird/attachments.py",
+       "text": "DELETE FROM MON$ATTACHMENTS WHERE MON$ATTACHMENT_ID = ?",
+       "hash": "fdaa430afd8db73f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_ui_descriptor_operations_mariadb.py::test_terminate_query_and_connection",
+      "tools/tests/test_mysql_configuration_descriptors.py::test_lossless_thread_grid_and_process_target_identity_stay_distinct",
+      "tools/tests/test_firebird_attachments_live.py::test_a_session_is_listed_with_its_statement_and_can_be_cancelled_then_ended"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-server-administration-cancel-query",
+   "title": "Cancel query",
+   "parts": [
+    {
+     "id": "dm-server-administration-cancel-query-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Not on PostgreSQL.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "return <Dialog open={open} title={targetName ?",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "'source': f'KILL {mode} {subject} {process_id}',",
+       "hash": "e6830d87af1a0cc5"
+      }
+     ]
+    },
+    {
+     "id": "dm-server-administration-cancel-query-session",
+     "label": "Session",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Not on PostgreSQL. The dialog names the session by its number.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "`${opTitle} — ${targetName}`",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "'source': f'KILL {mode} {subject} {process_id}',",
+       "hash": "e6830d87af1a0cc5"
+      }
+     ]
+    },
+    {
+     "id": "dm-server-administration-cancel-query-statement",
+     "label": "Statement",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not show the statement that will be cancelled. The session's own page does."
+    },
+    {
+     "id": "dm-server-administration-cancel-query-consequence",
+     "label": "Consequence",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not say what will happen to the session or its open work."
+    },
+    {
+     "id": "dm-server-administration-cancel-query-button-cancel-query",
+     "label": "Cancel query button",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Not on PostgreSQL.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+       "hash": "790b198d293025bb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/relational_admin.py",
+       "text": "'source': f'KILL {mode} {subject} {process_id}',",
+       "hash": "e6830d87af1a0cc5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/mysql_server_operations.py",
+       "text": "return {'source': 'KILL ' + ('QUERY '",
+       "hash": "eecf55e0002c5d86"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/providers/firebird/attachments.py",
+       "text": "DELETE FROM MON$STATEMENTS WHERE MON$STATEMENT_ID = ?",
+       "hash": "8ba1d0d98f535b74"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_ui_descriptor_operations_mariadb.py::test_terminate_query_and_connection",
+      "tools/tests/test_mysql_configuration_descriptors.py::test_lossless_thread_grid_and_process_target_identity_stay_distinct",
+      "tools/tests/test_firebird_attachments_live.py::test_a_session_is_listed_with_its_statement_and_can_be_cancelled_then_ended"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

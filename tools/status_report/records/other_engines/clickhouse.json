@@ -1,0 +1,399 @@
+{
+ "id": "clickhouse",
+ "order": 1,
+ "title": "ClickHouse",
+ "purpose": "A database for analysing very large tables, stored by column; the program talks to it with SQL over HTTP.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run against version 25.12.10.7 is on record, dated 9 September 2026, on a single server without encryption. It tested the engine code, not the screens.",
+ "not_applicable": {
+  "transactions": "ClickHouse has no general transactions. A change takes effect by itself and cannot be rolled back."
+ },
+ "parts": [
+  {
+   "id": "oe-clickhouse-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Registered with a form made for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def registration_profiles():",
+     "hash": "78459280cfab55f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The program accepts only server version 25.12.10.7, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function providerEndpointSessionReady(serverData) {",
+     "hash": "bfc2f2ccea57155f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def discover_endpoint(self, request):",
+     "hash": "342a780dc6e43089"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_exact_runtime_identity_is_required",
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_secret_lease_authenticates_without_source_exposure"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Encryption, certificate checks and client certificates can be set. The recorded run against a real server did not use encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "    def _ssl_context(route, secrets=None):",
+     "hash": "0f907d88a02d3381"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version is read when connecting and compared. Only version 25.12.10.7 is accepted; any other version is refused.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def accepts_runtime_version(self, observed):",
+     "hash": "46ddcaa3206d7b86"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The program talks to the server over HTTP with a library that is installed with it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "clickhouse-connect==1.8.0",
+     "hash": "814c5a69c35ce3ce"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/clickhouse/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "831e6526a7342ff1"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_resources_cover_columnar_and_access_control_objects"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only reading a whole small table with SELECT * FROM table works. The editor refuses every other statement.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "class SqlSurfaceHostService:",
+     "hash": "7a889837b40c0637"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A whole small table shows in the grid. No other result can be reached, because the statement is refused first.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/clickhouse/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "a2380fa095cfb4e9"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "export default function ObjectPropertiesInspector({",
+     "hash": "73ecd08f656a901d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/clickhouse/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "f741fd8261b62cbe"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_inspection_and_row_policy_sql_are_object_specific"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The data window opens and reads the table, but shows no rows. Reading a small table from the editor with SELECT * works.",
+   "evidence": []
+  },
+  {
+   "id": "oe-clickhouse-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows can be added, changed and deleted through general forms, and in the editor after SELECT * on a small table. The data window itself cannot be used.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/clickhouse/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "5bea0d755d5f2ae8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_editable_grid_uses_route_bound_single_use_primary_key",
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_grid_refuses_primary_key_update"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor cannot start a statement that would need stopping. The code for it waits for the request to end and does not stop the server's work.",
+   "evidence": []
+  },
+  {
+   "id": "oe-clickhouse-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Colours and word completion follow general SQL. There are no ClickHouse words and no error checks.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Explain button is there, but the host refuses it for this engine.",
+   "evidence": []
+  },
+  {
+   "id": "oe-clickhouse-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A small table read in the editor can be saved to a file. There is no way to import a file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+     "text": "export default function SurfaceExportDialog({",
+     "hash": "7919ad1f1eefecce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "class SqlSurfaceHostService:",
+     "hash": "7a889837b40c0637"
+    }
+   ]
+  },
+  {
+   "id": "oe-clickhouse-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms open from the tree menu for databases, tables, columns, views, dictionaries, functions, projections and indexes. They are general forms, not made for each kind of object.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/clickhouse/client.py",
+     "text": "    def _compile_admin(self, payload, route):",
+     "hash": "6e9e04514aad8e23"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_columnar_forms_are_typed_and_compile_native_operations",
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_structured_table_ddl_rejects_second_statement"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Quotas, settings profiles and row policies have general forms. An existing user or role can be changed from its own window, but most menu commands for users, such as creating one, open a window that does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/clickhouse/client.py",
+     "text": "    def _compile_security(self, payload, route):",
+     "hash": "a9ac4a0a1a5fe7ae"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_clickhouse_provider.py::test_visual_catalog_exposes_native_forms_for_all_profile_kinds"
+   ]
+  },
+  {
+   "id": "oe-clickhouse-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no screen that shows activity. The code asks the server for a few storage figures, but the answer is lost before it is shown.",
+   "evidence": []
+  },
+  {
+   "id": "oe-clickhouse-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "There is no screen to back up or restore this server.",
+   "evidence": []
+  }
+ ]
+}

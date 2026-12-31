@@ -1,0 +1,427 @@
+{
+ "id": "apache-ignite",
+ "order": 13,
+ "title": "Apache Ignite",
+ "purpose": "A distributed in-memory database with SQL tables and key and value caches, reached through its lightweight client protocol.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A run of the connection code against version 2.17.0 is recorded for 2 September 2026. It tested the provider alone, not through the screens.",
+ "not_applicable": {},
+ "parts": [
+  {
+   "id": "oe-apache-ignite-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The form also asks for a database name, which Ignite does not have. Any name can be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def provider_route_options(profile, data, existing=None):",
+     "hash": "71107a835121ef2a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Connecting with or without a user name is written, but it needs a Python package that the person must install. The program accepts only server version 2.17.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showEndpointVerification(",
+     "hash": "1aea0b5a6e1d6e70"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/transport.py",
+     "text": "def connect(module, route, secrets):",
+     "hash": "4c6727271f789b53"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Encryption, a certificate authority and a client certificate can be set. It cannot be used until the Python package is installed, and no recorded run used encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/transport.py",
+     "text": "        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)",
+     "hash": "3dc47d4ddc76b4c7"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The version is read from the web service of Ignite, which must be switched on. Only version 2.17.0 is accepted.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def runtime_identity(self, request, _handle=None):",
+     "hash": "7bbc46028fdbe256"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The Python package for Ignite is not installed with the program. It must be installed separately.",
+   "evidence": []
+  },
+  {
+   "id": "oe-apache-ignite-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Caches, schemas, tables, views, indexes, services and tasks are listed. Of the users only the signed-in one is shown, and snapshots only when made in the same run of the program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "2a6383df85016de2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_ignite_resource_discovery_includes_rest_topology_nodes"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "SQL and cache commands can be sent. After any error the editor must be closed and reopened, and the reason for the error is not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/driver.py",
+     "text": "    def iterate(self, handle, command, parameters):",
+     "hash": "79a8f813255e7cb4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ignite_driver_lifecycle.py::test_native_timeout_is_terminal_not_an_infinite_poll"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor says that a statement completed but does not show the rows that came back, not even for a SELECT.",
+   "evidence": []
+  },
+  {
+   "id": "oe-apache-ignite-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A sheet shows what the server reports for caches, tables, columns, indexes and nodes. It is a general sheet, not one made for each kind of object.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "2a6383df85016de2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_distributed_resource_properties_follow_native_object_kind"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Tables are shown in a grid, 200 rows by default and at most 500, without a message that more exist. Views are offered but refused, and caches are not offered.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "4bf85942588c58ec"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The grid shows the rows but refuses to save a change. Separate forms to add, change and delete one record exist in the menu of an object.",
+   "evidence": []
+  },
+  {
+   "id": "oe-apache-ignite-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only changes to caches can be in a transaction, and it must be started with a typed command. SQL statements cannot take part, and Commit without a transaction ends the session.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/driver.py",
+     "text": "    transaction_actions = ('begin', 'commit', 'rollback')",
+     "hash": "ef04c290f066de24"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ignite_driver_lifecycle.py::test_transaction_context_is_retained_and_isolated",
+    "tools/tests/test_ignite_driver_lifecycle.py::test_native_unknown_commit_is_not_replayed"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping takes effect only between pages of a result, so a long single command keeps running. The editor must then be closed and opened again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "    cancelExecution: async () => {",
+     "hash": "903397446dc258e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def cancel(self, token):",
+     "hash": "e06c6f1e82e16b37"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "General SQL colours only. Nothing is specific to Ignite, and there are no error checks.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor's plan command is refused for this engine. EXPLAIN can be typed, but its result is not shown.",
+   "evidence": []
+  },
+  {
+   "id": "oe-apache-ignite-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The table rows shown in the grid can be saved to a file. There is no import and no export of a whole table.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "def export_tabular_dataset(",
+     "hash": "eeb14dc2f1407ef0"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms create, change and drop tables, views, columns, indexes and caches. The first view and the first cache cannot be created, because their groups are not shown until one exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "4317fddaef43114e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_ignite_object_contract_is_structurally_complete_and_typed",
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_ignite_structured_validation_rejects_sql_injection"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The signed-in user can be edited. New users cannot be created from the screen, because the menu opens a window that does not support Ignite. Other users are not listed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "export async function tryOpenFamilyEditor(itemData, item, {mode='alter'}={}) {",
+     "hash": "2e5fb346e6852a6f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "4317fddaef43114e"
+    }
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Nodes, tasks and services can be opened one at a time, and a task or service stopped. The general dashboard page has no live figures for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/apache_ignite/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "2a6383df85016de2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_ignite_control_plane_is_typed_and_control_sh_compiled"
+   ]
+  },
+  {
+   "id": "oe-apache-ignite-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "Forms to create, check and restore snapshots exist, but the tree shows no place to open them until a snapshot has been made.",
+   "evidence": []
+  }
+ ]
+}

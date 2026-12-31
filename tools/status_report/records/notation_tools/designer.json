@@ -1,0 +1,185 @@
+{
+ "id": "designer",
+ "order": 3,
+ "title": "Designer",
+ "purpose": "Changes a diagram through the host, so that a very large one can be edited in an ordinary browser.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
+ },
+ "depends_on": [
+  {
+   "on": "Viewer",
+   "kind": "area",
+   "why": "Editing happens on the tiles the viewer shows."
+  },
+  {
+   "on": "Verifier",
+   "kind": "area",
+   "why": "A change has to be checked before it is kept."
+  }
+ ],
+ "parts": [
+  {
+   "id": "nt-des-1",
+   "requirement": "NT-DES-1",
+   "label": "Edit data models",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def mutate_erd_elements(",
+     "hash": "7b7cd9588a84cfab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "nt-des-2",
+   "requirement": "NT-DES-2",
+   "label": "Keep the author's text",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Saving an edited data model writes the whole file again. In a small test it lost a comment, a note and a hand-made view.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def _serialize_erd_state_to_ddn(",
+     "hash": "2cfebf6d29e629b4"
+    }
+   ]
+  },
+  {
+   "id": "nt-des-3",
+   "requirement": "NT-DES-3",
+   "label": "Move and pin items",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A saved design is moved by the host. In a design that is not saved yet, the browser writes the new position into the file itself.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNDesignerSurface.jsx",
+     "text": "function applyPinnedPositionToDdn(",
+     "hash": "559433fb91cbafb9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "def apply_layout_to_ddn_text(",
+     "hash": "da9208b8aadce01b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling"
+   ]
+  },
+  {
+   "id": "nt-des-4",
+   "requirement": "NT-DES-4",
+   "label": "Edit any diagram type",
+   "state": "missing",
+   "complexity": "major",
+   "note": "Data models, cubes, dashboards and screen meshes each have their own editing code. There is no common way to edit the other diagram types except by changing the text."
+  },
+  {
+   "id": "nt-des-5",
+   "requirement": "NT-DES-5",
+   "label": "Undo and redo",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Each designer keeps its own undo list in the browser. The host has none, so the list is lost when the page closes.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const erdUndoStackRef",
+     "hash": "ede8b4c8421eaf2c"
+    }
+   ]
+  },
+  {
+   "id": "nt-des-6",
+   "requirement": "NT-DES-6",
+   "label": "Redraw only what changed",
+   "state": "missing",
+   "complexity": "major",
+   "note": "Every change makes the host lay out the whole diagram again."
+  },
+  {
+   "id": "nt-des-7",
+   "requirement": "NT-DES-7",
+   "label": "Edit the notation text",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNDesignerSurface.jsx",
+     "text": "const handleSourceEdit",
+     "hash": "17259950c48c1cdd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent DDN source artifacts"
+   ]
+  },
+  {
+   "id": "nt-des-8",
+   "requirement": "NT-DES-8",
+   "label": "Save without overwriting",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/service.py",
+     "text": "def save_version(",
+     "hash": "ff77a80637bec369"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch",
+    "tools/tests/test_design_store.py::test_delete_design_and_optimistic_head_version"
+   ]
+  },
+  {
+   "id": "nt-des-9",
+   "requirement": "NT-DES-9",
+   "label": "Start a new diagram",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "It works, and it loads the notation project's tools in the browser to do it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DiagramsNavigator.jsx",
+     "text": "await loadDDNLibraries(",
+     "hash": "80948d1cbbb3b738"
+    }
+   ]
+  },
+  {
+   "id": "nt-des-10",
+   "requirement": "NT-DES-10",
+   "label": "Edit monitoring dashboards",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The Firebird dashboard editor runs on the notation project's designer.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdDashboardEditor.jsx",
+     "text": "await loadDDNLibraries(",
+     "hash": "748973c4a055d725"
+    }
+   ]
+  }
+ ]
+}

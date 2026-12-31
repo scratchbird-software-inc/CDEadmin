@@ -1,0 +1,108 @@
+{
+ "id": "environments",
+ "module": "data_developer",
+ "order": 9,
+ "title": "Environments",
+ "purpose": "Development, staging and production, and the path between them.",
+ "placement": "This work area has no page of its own yet, only a page that says what exists. Home shows the environment path, to read only.",
+ "bars": [
+  "environments"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": null,
+ "depends_on": [
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "The page where the path is set."
+  }
+ ],
+ "controls": [
+  {
+   "id": "environments-path-set-path",
+   "tab": "Environments",
+   "group": "Path",
+   "label": "Set path",
+   "requirement": "DD-D4",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Set on the Environments page of the Data & Engine Manager. Data Developer only shows the path, and a deploy does not use it yet."
+  },
+  {
+   "id": "environments-path-tag-connection",
+   "tab": "Environments",
+   "group": "Path",
+   "label": "Tag connection",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Set on the Environments page of the Data & Engine Manager. Data Developer only shows the path, and a deploy does not use it yet."
+  },
+  {
+   "id": "environments-path-order",
+   "tab": "Environments",
+   "group": "Path",
+   "label": "Order",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Set on the Environments page of the Data & Engine Manager. Data Developer only shows the path, and a deploy does not use it yet."
+  },
+  {
+   "id": "environments-rules-safeguards",
+   "tab": "Environments",
+   "group": "Rules",
+   "label": "Safeguards",
+   "requirement": "DD-D8",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Every deploy asks for the same confirmations. They do not depend on the environment yet.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+     "text": "def check_plan(",
+     "hash": "b59150130b7e1a5a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_deploy.py::test_the_plan_is_checked_before_anything_runs"
+   ]
+  },
+  {
+   "id": "environments-rules-approvals",
+   "tab": "Environments",
+   "group": "Rules",
+   "label": "Approvals",
+   "state": "proposed"
+  },
+  {
+   "id": "environments-rules-windows",
+   "tab": "Environments",
+   "group": "Rules",
+   "label": "Windows",
+   "requirement": "DD-DEP-04",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Maintenance windows are not read from the Project Manager calendar yet."
+  },
+  {
+   "id": "environments-check-compare-environments",
+   "tab": "Environments",
+   "group": "Check",
+   "label": "Compare environments",
+   "state": "proposed"
+  },
+  {
+   "id": "environments-check-drift-summary",
+   "tab": "Environments",
+   "group": "Check",
+   "label": "Drift summary",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

@@ -1,0 +1,3365 @@
+{
+ "id": "engine-panels",
+ "module": "data_engine_manager",
+ "order": 19,
+ "title": "Engine panels",
+ "purpose": "The screens that serve one database engine's own features, such as its physical backups, replication, host administration and diagnostics.",
+ "placement": "Each panel opens in a tab of its own from the menu of a server or database in the tree. The panels have buttons of their own and no tabbed icon bar.",
+ "no_bar": "These are tools opened from the menu of a server or database in the tree. They have no icon bar.",
+ "reached": "Data Navigator. The tools each engine declares are added to the menu of a server or database; the menu entry opens the panel in a new tab. A few are opened from the SQL editor.",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "A panel works on a registered server or database."
+  },
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "Notifications, the Firebird session tools and the session settings of MySQL and MariaDB open from the SQL editor."
+  }
+ ],
+ "list_from": "the program's own panels for the six engines and the tools their menus declare, leaving out jobs that another work area already covers.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-engine-panels-postgresql-backup-and-recovery-physical-backup-and-verification",
+   "tab": "PostgreSQL",
+   "group": "Backup and recovery",
+   "label": "Physical backup and verification",
+   "state": "partly",
+   "complexity": "major",
+   "note": "PostgreSQL 18 only, and the screen cannot restore the backup. With the newer tree, its menu entry disappears once the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlContinuity.jsx",
+     "text": "const result=await post({action:'postgresql_continuity_status'",
+     "hash": "40f75fab6f1c6ca8"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlContinuity.jsx",
+     "text": "post({action:'postgresql_continuity_'+action,request:nativeRequest})",
+     "hash": "a3925f86f0f1e195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.postgresql_continuity(",
+     "hash": "159e21d4ae9d74ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlContinuity.spec.jsx::does not start a backup until the displayed review is explicitly confirmed",
+    "tools/tests/test_postgresql_continuity.py::test_changed_review_and_native_principal_refuse_dispatch"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-backup-and-recovery-wal-archive-capture",
+   "tab": "PostgreSQL",
+   "group": "Backup and recovery",
+   "label": "WAL archive capture",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "With the newer tree, its menu entry disappears once the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlContinuity.jsx",
+     "text": "post({action:'postgresql_continuity_'+action,request:nativeRequest})",
+     "hash": "a3925f86f0f1e195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/postgresql_continuity_capture.py",
+     "text": "def run(jobs,record,tools,directory,transport,progress,signal):",
+     "hash": "ca21929462b009c4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlContinuity.spec.jsx::reviews native WAL capture independently of backup inputs and preserves an unlimited receiver duration"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-backup-and-recovery-restore-and-cutover",
+   "tab": "PostgreSQL",
+   "group": "Backup and recovery",
+   "label": "Restore and cutover",
+   "state": "missing",
+   "complexity": "major",
+   "note": "The part behind the screen exists, but no menu entry of a PostgreSQL server or database opens it.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-backup-and-recovery-archive-holds-and-retention",
+   "tab": "PostgreSQL",
+   "group": "Backup and recovery",
+   "label": "Archive holds and retention",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists, but no menu entry of a PostgreSQL server or database opens it.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-replication-replication-slots",
+   "tab": "PostgreSQL",
+   "group": "Replication",
+   "label": "Replication slots",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "With the newer tree, its menu entry disappears once the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlContinuity.jsx",
+     "text": "post({action:'postgresql_continuity_'+action,request:nativeRequest})",
+     "hash": "a3925f86f0f1e195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/postgresql_continuity_slots.py",
+     "text": "def run(jobs,record,tools,directory,transport,progress,signal):",
+     "hash": "b151699f680573b1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlContinuity.spec.jsx::loads native slot properties, selects an exact name and reviews physical creation without a backup input"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-replication-temporary-slots",
+   "tab": "PostgreSQL",
+   "group": "Replication",
+   "label": "Temporary slots",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "With the newer tree, its menu entry disappears once the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlTemporarySlots.jsx",
+     "text": "post({action:'postgresql_temporary_slots_'+action",
+     "hash": "36288ad3d642a6ea"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.postgresql_temporary_slots(server,",
+     "hash": "7da62907a9d1c1dd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlTemporarySlots.spec.jsx::keeps resource opening, owner-channel review and native command confirmation separate"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-replication-logical-change-capture",
+   "tab": "PostgreSQL",
+   "group": "Replication",
+   "label": "Logical change capture",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "With the newer tree, its menu entry disappears once the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlLogicalStream.jsx",
+     "text": "post({action:'postgresql_continuity_'+action,request})",
+     "hash": "a7c94f25062cccd1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.postgresql_continuity(",
+     "hash": "159e21d4ae9d74ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlLogicalStream.spec.jsx::preserves exact LSNs and ordered native options and confirms consumption separately",
+    "tools/tests/test_postgresql_logical_stream.py::test_only_existing_idle_permanent_logical_slots_are_admitted"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-replication-standby-and-failover",
+   "tab": "PostgreSQL",
+   "group": "Replication",
+   "label": "Standby and failover",
+   "state": "missing",
+   "complexity": "major",
+   "note": "The part behind the screen exists, but no menu entry of a PostgreSQL server or database opens it.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-replication-snapshot-export-and-table-copy",
+   "tab": "PostgreSQL",
+   "group": "Replication",
+   "label": "Snapshot export and table copy",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists. The menu entry of the database is always greyed out.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-data-tools-large-object-files",
+   "tab": "PostgreSQL",
+   "group": "Data tools",
+   "label": "Large object files",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlLargeObjectFiles.jsx",
+     "text": "post({action:'postgresql_large_object_'+action",
+     "hash": "a3f1c261a517e426"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.postgresql_large_object_file(server,",
+     "hash": "e77767964a462604"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/postgresql_large_object_jobs.py",
+     "text": "def run(self,record,signal,transport):",
+     "hash": "6739faea3e4404b1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlLargeObjectFiles.spec.jsx::stages bounded exact chunks and requires confirmation before native import",
+    "tools/tests/test_postgresql_large_object_files.py::test_whole_file_review_hashes_exact_bytes_and_private_file_identity"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-data-tools-notifications",
+   "tab": "PostgreSQL",
+   "group": "Data tools",
+   "label": "Notifications",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Found in the SQL editor. Received notifications are kept for the session only.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlNotificationsPanel.jsx",
+     "text": "run('listen', listenTo)",
+     "hash": "bd6227e9d3f3834b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notifications_host.py",
+     "text": "return 'LISTEN ' + quote_channel(channel), []",
+     "hash": "b36d5ff872d0ed39"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqlNotificationsPanel.spec.jsx::listens, stops listening and sends through the command seam",
+    "tools/tests/test_postgresql_notifications.py::test_two_sessions_idle_listener_receives_after_commit_and_not_before"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-runtime-and-host-configuration-files",
+   "tab": "PostgreSQL",
+   "group": "Runtime and host",
+   "label": "Configuration files",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists, but no menu entry of a PostgreSQL server or database opens it. Single settings can be changed elsewhere.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-runtime-and-host-server-control-operations",
+   "tab": "PostgreSQL",
+   "group": "Runtime and host",
+   "label": "Server control operations",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A checkpoint and the review before each action are offered only with the newer tree, after the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "{planState.plan ? gettext('Run') : gettext('Preview and run')}",
+     "hash": "790b198d293025bb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def plan_visual_admin(self, server, request):",
+     "hash": "06eeaab330195722"
+    }
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-runtime-and-host-host-utilities",
+   "tab": "PostgreSQL",
+   "group": "Runtime and host",
+   "label": "Host utilities",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists. With the newer tree the server menu lists these programs, but every one of them is refused.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-diagnostics-statement-statistics",
+   "tab": "PostgreSQL",
+   "group": "Diagnostics",
+   "label": "Statement statistics",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen can list and reset statement statistics, but its menu entry is always greyed out.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-postgresql-diagnostics-server-catalog",
+   "tab": "PostgreSQL",
+   "group": "Diagnostics",
+   "label": "Server catalog",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "With the newer tree, its menu entry disappears once the server has been refreshed.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlServerCatalog.jsx",
+     "text": "post({action: 'postgresql_server_catalog', request: capture",
+     "hash": "d6dc5a11cdfe85c0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.postgresql_server_catalog(",
+     "hash": "43c1ba0d192313b2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlServerCatalog.spec.jsx::inspects and downloads server metadata without selecting databases, preserving denied sections",
+    "tools/tests/test_postgresql_server_catalog.py::test_missing_and_unconnectable_database_never_falls_back"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-postgresql-storage-database-catalog-and-schema-changes",
+   "tab": "PostgreSQL",
+   "group": "Storage",
+   "label": "Database catalog and schema changes",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlCatalog.jsx",
+     "text": "onClick={() => application('postgresql_schema_apply')}",
+     "hash": "6a96b0df24fa9f7d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.postgresql_schema_application(",
+     "hash": "602b29d0c1d0ce49"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PostgresqlCatalog.spec.jsx::requires a prepared receipt and explicit confirmation and preserves unknown outcomes",
+    "tools/tests/test_postgresql_schema_apply.py::test_concurrent_claim_and_restart_never_redispatch"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-physical-backups",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Physical backups",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Needs Percona XtraBackup on the database host and an SSH login to it.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLPhysical.jsx",
+     "text": "post({action: 'mysql_physical_' + action, request})",
+     "hash": "07d7369849a51e78"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_physical(",
+     "hash": "23f2fb3017c14e1b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLPhysical.spec.jsx::requires release and execution confirmations and keeps SSH secrets out of public review",
+    "tools/tests/test_mysql_physical.py::test_known_failed_supervisor_launch_removes_delegated_credentials"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-physical-backup-schedule-and-retention",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Physical backup schedule and retention",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works with physical backups only, so it needs Percona XtraBackup on the database host.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLPhysicalBatchRetention.jsx",
+     "text": "post({action: 'mysql_physical_retention_schedule_' + action, request: body})",
+     "hash": "df197e2c0d314f28"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_physical_batch_retention.py",
+     "text": "def action(service,server,jobs,owner,endpoint,operation,request,*,scheduled_policy_id=None,on_review=None):",
+     "hash": "60b5b974e21f37ca"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLPhysicalBackupSchedule.spec.jsx::requires exact policy and joint SSH/SQL delegation before enabling future backups"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-recovery-cutover",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Recovery cutover",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works with physical backups only, so it needs Percona XtraBackup on the database host.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLPhysical.jsx",
+     "text": "post({action: 'mysql_physical_' + action, request})",
+     "hash": "07d7369849a51e78"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_physical(",
+     "hash": "23f2fb3017c14e1b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLRecoveryCutover.spec.jsx::binds acceptance and original-source disablement to an explicit activation and clears approval after edits"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-binary-log-archives",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Binary log archives",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLBinlogArchives.jsx",
+     "text": "post({action:prefix+action,request})",
+     "hash": "dd98b0d939b11609"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_binlog(",
+     "hash": "6a76ae3e610e4cc5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_binlog(",
+     "hash": "6bd74d3bd34e83c6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLBinlogArchives.spec.jsx::preserves a wide native position and reviews before confirming execution",
+    "web/regression/javascript/cdeadmin/MySQLBinlogArchives.spec.jsx::uses native closed-log identities in server order for MariaDB without MySQL dump options",
+    "tools/tests/test_mysql_binlog_archives.py::test_review_preserves_wide_native_position_and_owner_scope_after_restart"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-continuous-binary-log-collection",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Continuous binary log collection",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ContinuousBinlog.jsx",
+     "text": "post({action:prefix+action,request})",
+     "hash": "dd98b0d939b11609"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_binlog(",
+     "hash": "6a76ae3e610e4cc5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_binlog(",
+     "hash": "6bd74d3bd34e83c6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ContinuousBinlog.spec.jsx::reviews an active native log and explicit uint32 receiver ID without introducing a deadline",
+    "tools/tests/test_continuous_binlog.py::test_completed_copy_preserves_bytes_and_refuses_size_changes_or_links"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-archive-retention-and-protection",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Archive retention and protection",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLBackupProtection.jsx",
+     "text": "post({action:'mysql_binlog_backup_protection_'+action,request})",
+     "hash": "082ad359ddf92d3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_binlog(",
+     "hash": "6a76ae3e610e4cc5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLRetentionSchedule.spec.jsx::requires a retained source and separate acknowledgement of future removal authority",
+    "tools/tests/test_mysql_archive_retention.py::test_manual_removal_requires_separate_unprotect_and_preserves_receipt"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-recovery-chains",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Recovery chains",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLRecoveryChains.jsx",
+     "text": "post({action:'mysql_binlog_'+action,request})",
+     "hash": "eeac793fedb2a5c2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_binlog(",
+     "hash": "6a76ae3e610e4cc5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLRecoveryChains.spec.jsx::reviews ordered native dependencies and requires source lineage authority before file protection"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-binary-log-replay",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Binary log replay",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "On MySQL, archives made in the MySQL Shell format need the MySQL Shell program.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLBinlogReplay.jsx",
+     "text": "post({action:prefix+action,request})",
+     "hash": "dd98b0d939b11609"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_binlog_replay(",
+     "hash": "bc1339f4e89d4745"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_binlog_replay(",
+     "hash": "d58e2200d7406b87"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLBinlogReplay.spec.jsx::selects native raw boundaries and keeps wide positions exact in review",
+    "tools/tests/test_mysql_binlog_replay.py::test_native_control_and_process_finality_keep_distinct_outcomes",
+    "tools/tests/test_mariadb_binlog_replay.py::test_options_preserve_engine_native_scope"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-instance-backups",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Instance backups",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Needs the MySQL Shell program, and works with MySQL 9.7.0 only.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLInstanceBackups.jsx",
+     "text": "post({action:'mysql_instance_backup_'+action,request})",
+     "hash": "179745c8b0abe3a6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_instance_backup(",
+     "hash": "933da9212ead3a17"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLInstanceBackups.spec.jsx::requires a source-bound review before a full instance backup and submits the exact native account options"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-instance-restores",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Instance restores",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Needs the MySQL Shell program, and works with MySQL 9.7.0 only.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLInstanceRestores.jsx",
+     "text": "post({action:'mysql_instance_restore_'+action,request})",
+     "hash": "e75558cee35cb951"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_instance_restore(",
+     "hash": "67b7c7fd84567995"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLInstanceRestores.spec.jsx::requires target inspection, an owned backup and exact confirmation before explicitly starting a reviewed load",
+    "tools/tests/test_mysql_instance_restores.py::test_instance_load_refuses_unmanaged_paths_and_invalid_native_options"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-backup-and-recovery-local-and-remote-clone",
+   "tab": "MySQL",
+   "group": "Backup and recovery",
+   "label": "Local and remote clone",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLClone.jsx",
+     "text": "post({action:'mysql_clone_'+action,request})",
+     "hash": "e8d3dc93a2e5e832"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_clone_jobs.py",
+     "text": "def run(self,record,transport,signal):",
+     "hash": "95c45b12e0efad7a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_clone(",
+     "hash": "46845bd750feef79"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLClone.spec.jsx::reviews exact server paths and requires confirmation before starting a native clone",
+    "tools/tests/test_mysql_clone.py::test_remote_clone_requires_an_exact_native_route_and_explicit_delegation"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-replication-replica-sets-and-clusters",
+   "tab": "MySQL",
+   "group": "Replication",
+   "label": "Replica sets and clusters",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Needs the MySQL Shell program.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLTopologies.jsx",
+     "text": "post({action:'mysql_topology_'+action,request})",
+     "hash": "6c9ffa037bb4877b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_topology(",
+     "hash": "505bdc91eef7d8d5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLTopologies.spec.jsx::preserves raw native integer arguments and explicitly reviews and starts a topology change",
+    "tools/tests/test_mysql_topology_execution.py::test_execution_member_requires_current_native_membership_and_releases_private_sessions"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-replication-routers",
+   "tab": "MySQL",
+   "group": "Replication",
+   "label": "Routers",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Needs an SSH login to the host the router runs on.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLRouters.jsx",
+     "text": "post({action:'mysql_router_'+action,request})",
+     "hash": "67133237fd79e921"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_router_service.py",
+     "text": "def run(self,record,invocation,signal):",
+     "hash": "670b9f875effd2b0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_router(",
+     "hash": "9711b6323096e655"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLRouters.spec.jsx::requires the reviewed native request and keeps explicit SSH/bootstrap credentials out of visible facts",
+    "tools/tests/test_mysql_router_host.py::test_wrong_native_seed_or_existing_deployment_refuses_without_creating_job_or_replacing_files"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-data-tools-content-search",
+   "tab": "MySQL",
+   "group": "Data tools",
+   "label": "Content search",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLContentSearch.jsx",
+     "text": "postRef.current({action: `mysql_content_search_${operation}`",
+     "hash": "d61d97229e75f546"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_content_search(",
+     "hash": "02e9d69d191860de"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLContentSearch.spec.jsx::requires explicit scope and consent, binds exact names and safely renders native match previews",
+    "tools/tests/test_mysql_content_search.py::test_text_wildcards_are_literal_and_native_collation_is_preserved"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-data-tools-data-comparison",
+   "tab": "MySQL",
+   "group": "Data tools",
+   "label": "Data comparison",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLDataDrift.jsx",
+     "text": "refs.current.post({action:`mysql_drift_${operation}`",
+     "hash": "02636aa9aefd9a69"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_drift(",
+     "hash": "2e010f4af2b1163d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLDataDrift.spec.jsx::requires complete observed pairs and explicit lock consent, then binds both scopes",
+    "tools/tests/test_mysql_drift.py::test_complete_multisets_preserve_duplicates_and_order_independence"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-data-tools-controlled-table-change",
+   "tab": "MySQL",
+   "group": "Data tools",
+   "label": "Controlled table change",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The server's own online change works. The copy method needs the Percona Toolkit program.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLControlledChange.jsx",
+     "text": "refs.current.post({action:`mysql_online_ddl_${action}`",
+     "hash": "233d0037c1dad774"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_online_ddl(server, action.removeprefix('mysql_online_ddl_')",
+     "hash": "7b33f4af46f3bf9b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLControlledChange.spec.jsx::binds explicit execution to the exact reviewed token and registered database",
+    "tools/tests/test_mysql_online_ddl.py::test_controlled_apply_uses_advisory_lock_and_retains_native_refusal"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-runtime-and-host-database-host",
+   "tab": "MySQL",
+   "group": "Runtime and host",
+   "label": "Database host",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Configuration, first set-up, start and stop, and upgrade run over SSH. The upgrade check needs the MySQL Shell program.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLHost.jsx",
+     "text": "post({action:'mysql_host_'+action,request})",
+     "hash": "2a9b6371ff9597b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_host_service.py",
+     "text": "def run(self, record, transport, signal):",
+     "hash": "aec469d3cdd87b92"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_host(",
+     "hash": "4de32634179ec5cf"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLHost.spec.jsx::reviews exact service controls and reuses a prior association for offline startup",
+    "tools/tests/test_mysql_host_services.py::test_service_disconnect_requires_explicit_native_consent"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-runtime-and-host-test-instances",
+   "tab": "MySQL",
+   "group": "Runtime and host",
+   "label": "Test instances",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Needs the MySQL Shell program. When the program runs as a server, it is off unless it is switched on for administrators.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLSandboxes.jsx",
+     "text": "post({action:'mysql_sandbox_'+action,request})",
+     "hash": "fb2f4987b4577f7d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_sandbox(",
+     "hash": "f39bf390fa3c5bbd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLSandboxes.spec.jsx::reviews offline execution-host options and supplies the password only at explicit dispatch",
+    "tools/tests/test_mysql_sandbox.py::test_delete_and_kill_use_the_actual_native_pid_and_port_identity"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-runtime-and-host-host-utilities",
+   "tab": "MySQL",
+   "group": "Runtime and host",
+   "label": "Host utilities",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Runs the programs that come with MySQL, which must be installed where they run.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "partly",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mysql_admin/MySQLUtilityWorkspace.jsx",
+     "text": "action: 'mysql_utility_start',",
+     "hash": "1c9bb1757e405b5b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_utility(",
+     "hash": "02a6640fd8d9a7c0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLSurfacesAndUtilities.spec.jsx::MYSQL-UI-01: reviews, starts, polls, and cancels supervised MySQL 9.7.0 utility jobs",
+    "tools/tests/test_mysql_mariadb_utilities.py::test_mysql_destructive_and_flag_preconditions_refused_at_compile"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-diagnostics-workload-analysis",
+   "tab": "MySQL",
+   "group": "Diagnostics",
+   "label": "Workload analysis",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLWorkload.jsx",
+     "text": "post({action: `mysql_workload_${operation}`",
+     "hash": "2f04cecddd00b769"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_workload(",
+     "hash": "51f0dc818e6796cf"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLWorkload.spec.jsx::does no native I/O until refresh and preserves exact native counters and escaped normalized SQL",
+    "tools/tests/test_mysql_workload.py::test_rankings_use_native_order_and_preserve_scope_and_no_private_samples"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-diagnostics-removal-of-server-binary-logs",
+   "tab": "MySQL",
+   "group": "Diagnostics",
+   "label": "Removal of server binary logs",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLSourceLogs.jsx",
+     "text": "post({action:prefix+action,request})",
+     "hash": "dd98b0d939b11609"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mysql_binlog(",
+     "hash": "6a76ae3e610e4cc5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_binlog(",
+     "hash": "6bd74d3bd34e83c6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLSourceLogs.spec.jsx::requires explicit removal authority and invalidates the review when its condition changes"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-diagnostics-server-catalog-and-change-plan",
+   "tab": "MySQL",
+   "group": "Diagnostics",
+   "label": "Server catalog and change plan",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLServerCatalog.jsx",
+     "text": "post({action: `${engine}_server_catalog`",
+     "hash": "bbf84ec115956d38"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLServerCatalog.jsx",
+     "text": "post({action: `${engine}_server_${action}`, request})",
+     "hash": "afdfa1e191e427d3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_server_catalog(",
+     "hash": "f60779c33a5afdfe"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mariadb_server_catalog(",
+     "hash": "4843e1d10d073bd9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLServerCatalog.spec.jsx::captures no database implicitly and displays a readonly native DDN projection",
+    "tools/tests/test_mysql_server_plan.py::test_server_receipts_survive_restart_keep_prefix_and_never_redispatch",
+    "tools/tests/test_mariadb_server_plan.py::test_exact_account_names_and_missing_selection_never_requests_removal"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-diagnostics-query-attributes",
+   "tab": "MySQL",
+   "group": "Diagnostics",
+   "label": "Query attributes",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Found in the SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "? {mysql_query_attributes: queryAttributes}",
+     "hash": "4897b5926e7f2479"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "exec_payload['mysql_query_attributes'] = dict(mysql_query_attributes)",
+     "hash": "ba2d8a40d6d5b161"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_mysql_query_attributes.py::test_unnegotiated_native_capability_never_silently_drops_attributes"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mysql-storage-database-catalog-and-schema-changes",
+   "tab": "MySQL",
+   "group": "Storage",
+   "label": "Database catalog and schema changes",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "working",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLCatalog.jsx",
+     "text": "onClick={() => schemaApplication('mysql_schema_apply')}",
+     "hash": "20b313181f1a9831"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.mysql_schema_application(",
+     "hash": "b1c1f138e691515f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLCatalog.spec.jsx::binds saved baseline and desired DDN to fresh native review without applying",
+    "tools/tests/test_mysql_schema_apply.py::test_native_lock_precedes_revalidation_dispatch_and_rediscovery"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-backup-and-recovery-physical-backups-and-recovery",
+   "tab": "MariaDB",
+   "group": "Backup and recovery",
+   "label": "Physical backups and recovery",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Works only on the computer this program runs on. It cannot reach a database host over SSH.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mariadb_admin/MariaDBPhysicalWorkspace.jsx",
+     "text": "action: 'mariadb_physical_start',",
+     "hash": "3a485c045226bbe6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mariadb_physical_service.py",
+     "text": "def _execute_job(service, server, jobs, rec, client, route, password, sig, synchronous=True):",
+     "hash": "6464350a4cebcb32"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_physical(",
+     "hash": "f350bfb716cb220f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBAdminAndSurfaces.spec.jsx::MDB-UI-01: inspects source, reviews & starts physical backup, and supports one-use cutover",
+    "tools/tests/test_mariadb_batch6_continuity.py::test_validate_backup_chain_and_interrupted_prepare_reconciliation"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-backup-and-recovery-backup-stages",
+   "tab": "MariaDB",
+   "group": "Backup and recovery",
+   "label": "Backup stages",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MariaDBBackupStages.jsx",
+     "text": "post({action: 'mariadb_backup_stages', database_target_id: databaseTargetId,",
+     "hash": "58341721ffef15ed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBBackupStages.spec.jsx::reviews typed native intent and applies the exact stage once",
+    "tools/tests/test_mariadb_backup_stages.py::test_active_transaction_is_refused_before_review_and_before_dispatch"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-backup-and-recovery-archive-retention-and-holds",
+   "tab": "MariaDB",
+   "group": "Backup and recovery",
+   "label": "Archive retention and holds",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mariadb_admin/MariaDBArchiveRetentionWorkspace.jsx",
+     "text": "action: 'mariadb_binlog_retention_start',",
+     "hash": "6796d7340f482436"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_binlog(",
+     "hash": "6bd74d3bd34e83c6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBAdminAndSurfaces.spec.jsx::MDB-UI-02..05: renders Archive Retention, Host Config/Service, Server Upgrade & Galera Cluster workspaces via renderMariaDBAdminWorkspace",
+    "tools/tests/test_mariadb_batch6_continuity.py::test_archive_retention_physical_chain_and_uncertain_holds"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-replication-galera-cluster",
+   "tab": "MariaDB",
+   "group": "Replication",
+   "label": "Galera cluster",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Cluster state can be read. Changes to a node work only on the computer this program runs on.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mariadb_admin/MariaDBGaleraWorkspace.jsx",
+     "text": "action: 'mariadb_galera_start',",
+     "hash": "f5490dc797c4f1a0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_galera(",
+     "hash": "bd8c11456a80a84a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBAdminAndSurfaces.spec.jsx::MDB-UI-02..05: renders Archive Retention, Host Config/Service, Server Upgrade & Galera Cluster workspaces via renderMariaDBAdminWorkspace",
+    "tools/tests/test_mariadb_batch6_continuity.py::test_galera_unavailable_and_grastate_safe_to_bootstrap"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-runtime-and-host-host-configuration-and-service",
+   "tab": "MariaDB",
+   "group": "Runtime and host",
+   "label": "Host configuration and service",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works only on the computer this program runs on.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mariadb_admin/MariaDBHostWorkspace.jsx",
+     "text": "action: 'mariadb_host_start',",
+     "hash": "9072df7e33a03fb8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_host(",
+     "hash": "5168803e5b8c18b9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBAdminAndSurfaces.spec.jsx::MDB-UI-02..05: renders Archive Retention, Host Config/Service, Server Upgrade & Galera Cluster workspaces via renderMariaDBAdminWorkspace",
+    "tools/tests/test_mariadb_batch6_continuity.py::test_host_option_file_graph_and_boot_policy"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-runtime-and-host-server-upgrade",
+   "tab": "MariaDB",
+   "group": "Runtime and host",
+   "label": "Server upgrade",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Works only on the computer this program runs on.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mariadb_admin/MariaDBUpgradeWorkspace.jsx",
+     "text": "action: 'mariadb_upgrade_start',",
+     "hash": "108bb26562e7a324"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_upgrade(",
+     "hash": "b89cbb51e6f93c4a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBAdminAndSurfaces.spec.jsx::MDB-UI-02..05: renders Archive Retention, Host Config/Service, Server Upgrade & Galera Cluster workspaces via renderMariaDBAdminWorkspace",
+    "tools/tests/test_mariadb_batch6_continuity.py::test_upgrade_guards_and_rollback"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-runtime-and-host-host-utilities",
+   "tab": "MariaDB",
+   "group": "Runtime and host",
+   "label": "Host utilities",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Runs the programs that come with MariaDB, which must be installed where they run. The entry in the database menu is always greyed out; the one in the server menu works.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/mariadb_admin/MariaDBUtilityWorkspace.jsx",
+     "text": "action: 'mariadb_utility_start',",
+     "hash": "b78837fec191ab65"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload=service.mariadb_utility(",
+     "hash": "f2b76512b12fb01c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MariaDBAdminAndSurfaces.spec.jsx::MDB-UI-06: reviews and starts supervised MariaDB 12.2.2 host utilities (aria_chk..mariadb-slap)",
+    "tools/tests/test_mysql_mariadb_utilities.py::test_mariadb_destructive_preconditions_refused_at_compile"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-runtime-and-host-session-variables-and-flags",
+   "tab": "MariaDB",
+   "group": "Runtime and host",
+   "label": "Session variables and flags",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Found in the SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlMariaDBDiagnostics.jsx",
+     "text": "onClick={handleApplyVariable}",
+     "hash": "15cea24b24d07fe3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('mariadb_session_variables', 'mariadb_session_flagsets', 'mariadb_editor_context'):",
+     "hash": "9880388d57b392ab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_mariadb_session_variables.py::test_review_and_apply_across_session_and_session_only_types"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-mariadb-storage-database-catalog-and-schema-changes",
+   "tab": "MariaDB",
+   "group": "Storage",
+   "label": "Database catalog and schema changes",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The screen and the part behind it exist, but the menu entry of the database is always greyed out.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-backup-and-recovery-file-recovery",
+   "tab": "SQLite",
+   "group": "Backup and recovery",
+   "label": "File recovery",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "working",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/SQLiteRecovery.jsx",
+     "text": "post({action:'sqlite_recovery_'+operation,",
+     "hash": "d5420b597fa0415e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.sqlite_recovery(server, action.removeprefix('sqlite_recovery_')",
+     "hash": "3bcaf0ac2071e509"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLiteRecovery.spec.jsx::reviews exact file options and requires confirmation before native dispatch",
+    "tools/tests/test_sqlite_recovery.py::test_native_corrupt_page_salvage_retains_independent_healthy_records"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-backup-and-recovery-sql-script-dump-and-import",
+   "tab": "SQLite",
+   "group": "Backup and recovery",
+   "label": "SQL script dump and import",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Import works. An export stays on the program host: the screen shows only the start of it and cannot download it.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "partly",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteSqlDumpWorkspace.jsx",
+     "text": "action: 'sqlite_ops_dump_import_apply',",
+     "hash": "3e3eba977b813b65"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sqlite_operations_hub.py",
+     "text": "result = sql_dump.export_sql_dump(route, sub_req, artifact_path=art_file)",
+     "hash": "6625579e8da743d9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SQ-AUD-13 & SQ-AUD-15 (SR-F-030564, SR-F-030565): verifies matching CLI shell & exports/imports native SQL dump",
+    "tools/tests/test_sqlite_native_dump.py::test_replay_fidelity"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-data-tools-resumable-bulk-update-and-vacuum",
+   "tab": "SQLite",
+   "group": "Data tools",
+   "label": "Resumable bulk update and vacuum",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The vacuum works. For an update, the row changes must be typed by hand as structured text.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "partly",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteRbuWorkspace.jsx",
+     "text": "onClick={() => handleJobAction('sqlite_ops_rbu_step')}",
+     "hash": "8678ae3ecb0353e0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sqlite_operations_hub.py",
+     "text": "reply, proc_rec = sqlite_rbu.step_rbu_job(lib_info, job, step_budget=budget)",
+     "hash": "575e5bed47f041e8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SQ-AUD-09 (SR-F-030560): renders RBU workspace, opens vacuum/update, steps, pauses and resumes",
+    "tools/tests/test_sqlite_batch2_native_operations.py::test_sq_aud_09_rbu_resumable_bulk_update_and_vacuum"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-data-tools-change-capture-and-changesets",
+   "tab": "SQLite",
+   "group": "Data tools",
+   "label": "Change capture and changesets",
+   "state": "missing",
+   "complexity": "major",
+   "note": "The part behind the screen exists. Its screen belongs to the older SQL studio, which the program no longer opens.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "missing",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-data-tools-row-change-observation",
+   "tab": "SQLite",
+   "group": "Data tools",
+   "label": "Row change observation",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists. Its screen belongs to the older SQL studio, which the program no longer opens.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "missing",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-data-tools-native-arrays",
+   "tab": "SQLite",
+   "group": "Data tools",
+   "label": "Native arrays",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists. Its screen belongs to the older SQL studio, which the program no longer opens.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "missing",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-data-tools-session-full-text-search",
+   "tab": "SQLite",
+   "group": "Data tools",
+   "label": "Session full-text search",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists. Its screen belongs to the older SQL studio, which the program no longer opens.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "missing",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-diagnostics-incremental-integrity-check",
+   "tab": "SQLite",
+   "group": "Diagnostics",
+   "label": "Incremental integrity check",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "working",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteIntckWorkspace.jsx",
+     "text": "action: 'sqlite_ops_intck_open',",
+     "hash": "9ed4d1763add3e74"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sqlite_operations_hub.py",
+     "text": "reply, proc_rec = sqlite_intck.run_batch(",
+     "hash": "4cbbc3219d56ef31"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SQ-AUD-11 (SR-F-030562): opens and steps Incremental Integrity Check across unlocked batches",
+    "tools/tests/test_sqlite_batch2_native_operations.py::test_sq_aud_11_incremental_integrity_check_and_corruption_detection"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-diagnostics-index-advisor",
+   "tab": "SQLite",
+   "group": "Diagnostics",
+   "label": "Index advisor",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "It gives advice only and creates no index.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "working",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteExpertWorkspace.jsx",
+     "text": "action: 'sqlite_ops_expert_analyze',",
+     "hash": "6665e17bcf2f42ca"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sqlite_operations_hub.py",
+     "text": "return sqlite_expert.analyze_queries(route, exp_lib, sub_req)",
+     "hash": "ff3956643d7ce85b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SQ-AUD-10 (SR-F-030561): runs preview-only Expert Index Advisor without applying DDL",
+    "tools/tests/test_sqlite_batch2_native_operations.py::test_sq_aud_10_expert_index_advisor_preview_only"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-diagnostics-command-shell-inspection",
+   "tab": "SQLite",
+   "group": "Diagnostics",
+   "label": "Command shell inspection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Needs the SQLite command-line program in exactly the same version, and runs only commands that read.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "partly",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteShellWorkspace.jsx",
+     "text": "callSqlite({action: 'sqlite_ops_shell_inspect', request: req})",
+     "hash": "09ece47d4d28618c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sqlite_operations_hub.py",
+     "text": "return shell_tool.run_dot_command(route, sub_req)",
+     "hash": "f618f79e5824a5f6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sqlite_batch2_native_operations.py::test_sq_aud_13_and_15_external_shell_dot_commands_and_sql_script_exchange"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-runtime-and-host-connection-tuning",
+   "tab": "SQLite",
+   "group": "Runtime and host",
+   "label": "Connection tuning",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The settings apply to a connection of its own, not to an open SQL editor. The SQL editor has its own dialog for some of them.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "partly",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/sqlite_admin/SqliteSessionTuningWorkspace.jsx",
+     "text": "action: 'sqlite_connection_limits',",
+     "hash": "72505d537b703b50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "return self.studio_service.sqlite_connection_limits_action(",
+     "hash": "6eab393956b9875b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SR-F-030566: exercises SqliteSessionTuningWorkspace across settings, limits, PRAGMAs, db_config, maintenance and descriptor tasks"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-sqlite-runtime-and-host-load-extensions",
+   "tab": "SQLite",
+   "group": "Runtime and host",
+   "label": "Load extensions",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists. Its screen belongs to the older SQL studio, which the program no longer opens.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "missing",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-storage-session-schema-changes",
+   "tab": "SQLite",
+   "group": "Storage",
+   "label": "Session schema changes",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists. Its screen belongs to the older SQL studio, which the program no longer opens.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "missing",
+    "duckdb": "none",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-panels-sqlite-storage-database-catalog-and-schema-changes",
+   "tab": "SQLite",
+   "group": "Storage",
+   "label": "Database catalog and schema changes",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "working",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/SQLiteCatalog.jsx",
+     "text": "post({action: 'sqlite_schema_apply', request: {",
+     "hash": "425f33e72ff10ab0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.sqlite_schema_application(",
+     "hash": "62200465ed3efb2d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLiteCatalog.spec.jsx::sends a reviewed column rename mapping with its selected table rebuild",
+    "tools/tests/test_sqlite_schema_plan.py::test_reviewed_create_applies_once_and_rediscovery_verifies"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-backup-and-recovery-snapshots-and-recovery-drill",
+   "tab": "DuckDB",
+   "group": "Backup and recovery",
+   "label": "Snapshots and recovery drill",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Files must be in the folder registered for the server.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbContinuityStorageWorkspace.jsx",
+     "text": "action: 'duckdb_ops_continuity_snapshot',",
+     "hash": "9478261f088deac0"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbContinuityStorageWorkspace.jsx",
+     "text": "action: 'duckdb_ops_continuity_restore_new',",
+     "hash": "b18efa333fc95e81"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/duckdb_operations_hub.py",
+     "text": "return physical_continuity.quiesce_and_snapshot(route, clean_req)",
+     "hash": "5afc025fa6c66dab"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030591: inspects continuity & storage headers, runs WAL drill, reopen probe & storage migration",
+    "tools/tests/test_duckdb_batch4_ops_continuity_storage.py::test_du_aud_20_physical_continuity_wal_crash_drill_and_cutover"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-backup-and-recovery-sql-script-dump-and-reload",
+   "tab": "DuckDB",
+   "group": "Backup and recovery",
+   "label": "SQL script dump and reload",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The dump file stays on the program host.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbSqlDumpWorkspace.jsx",
+     "text": "action: 'duckdb_ops_dump_export',",
+     "hash": "a6034232162d8e84"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbSqlDumpWorkspace.jsx",
+     "text": "action: 'duckdb_ops_dump_reload_apply',",
+     "hash": "e8220991477adf82"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/duckdb_operations_hub.py",
+     "text": "exported = sql_dump.export_sql_dump(route, clean_req, artifact_path=art_file)",
+     "hash": "18568fb3299fbb4c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030590: exports, previews, reviews and reloads single-stream logical SQL dumps",
+    "tools/tests/test_duckdb_batch4_ops_continuity_storage.py::test_du_aud_19_sql_stream_dump_exact_roundtrip_and_interrupted_rollback"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-storage-storage-format-and-migration",
+   "tab": "DuckDB",
+   "group": "Storage",
+   "label": "Storage format and migration",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbContinuityStorageWorkspace.jsx",
+     "text": "callDuckdb({action: 'duckdb_ops_storage_inspect'}),",
+     "hash": "6a46853e38f082cc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/duckdb_operations_hub.py",
+     "text": "return storage_lifecycle.migrate_storage_profile(route, req_m)",
+     "hash": "ca5ef8bec63898d2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030591: inspects continuity & storage headers, runs WAL drill, reopen probe & storage migration",
+    "tools/tests/test_duckdb_batch4_ops_continuity_storage.py::test_du_aud_21_storage_header_inspection_upgrade_downgrade_and_encryption"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-storage-session-schema-changes",
+   "tab": "DuckDB",
+   "group": "Storage",
+   "label": "Session schema changes",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists. The screen applies changes without committing them and has no way to commit, so they are lost.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbRetainedSchemaWorkspace.jsx",
+     "text": "action: 'duckdb_retained_schema',",
+     "hash": "e418975ca8e88eb7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030588: observes, previews, reviews and applies retained-session DDN schema changes"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-storage-database-catalog-and-schema-changes",
+   "tab": "DuckDB",
+   "group": "Storage",
+   "label": "Database catalog and schema changes",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBCatalog.jsx",
+     "text": "post({action: 'duckdb_schema_apply', request: {",
+     "hash": "0724bd3a6bc8c435"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.duckdb_schema_application(",
+     "hash": "df4bb2cb774fdc29"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBCatalog.spec.jsx::requires a durable one-statement review and explicit apply confirmation",
+    "tools/tests/test_duckdb_schema_apply.py::test_native_creation_commits_and_rediscovery_receipt_is_not_replayed"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-storage-catalog-of-all-registered-files",
+   "tab": "DuckDB",
+   "group": "Storage",
+   "label": "Catalog of all registered files",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBServerCatalog.jsx",
+     "text": "post({action: `${engine}_catalog_export`",
+     "hash": "46e7c25badb91d2b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.duckdb_catalog(",
+     "hash": "d7b57c7115e4c684"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.sqlite_catalog(",
+     "hash": "a4972bb500b131ce"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBServerCatalog.spec.jsx::captures selected files separately and displays unavailable targets",
+    "web/regression/javascript/cdeadmin/DuckDBServerCatalog.spec.jsx::uses SQLite endpoint capture and its own form identity",
+    "tools/tests/test_duckdb_server_catalog.py::test_registered_file_bundle_keeps_independent_catalogs_and_unavailable_state",
+    "tools/tests/test_sqlite_server_catalog.py::test_registered_files_have_independent_catalogs_and_missing_file"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-data-tools-attach-databases",
+   "tab": "DuckDB",
+   "group": "Data tools",
+   "label": "Attach databases",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An attached database lasts only while the database is open in this program, and the screen has no way to commit it.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "partly",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBAttachment.jsx",
+     "text": "post({action: 'duckdb_attachments', database_target_id: databaseTargetId,",
+     "hash": "5a9d4f6c07991b44"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.duckdb_attachment_plan(",
+     "hash": "2655e97902f47ab3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBAttachment.spec.jsx::requires exact confirmation and applies through the original retained session",
+    "tools/tests/test_duckdb_attachment_actions.py::test_attach_uses_original_pending_transaction_and_repeats_only_read"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-data-tools-copy-a-database",
+   "tab": "DuckDB",
+   "group": "Data tools",
+   "label": "Copy a database",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists. The screen copies without committing and has no way to commit, so the copy is lost.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "missing",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBDatabaseCopy.jsx",
+     "text": "post({action: 'duckdb_database_copy', database_target_id: databaseTargetId",
+     "hash": "a449f645cd324063"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBDatabaseCopy.spec.jsx::previews typed catalog intent and applies the exact review once",
+    "tools/tests/test_duckdb_database_copy.py::test_complete_native_copy_preserves_rows_types_objects_and_original_transaction"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-data-tools-file-copy",
+   "tab": "DuckDB",
+   "group": "Data tools",
+   "label": "File copy",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "It writes the statement that copies a table to or from a file, but does not run it.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "partly",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBCopy.jsx",
+     "text": "post({action: 'duckdb_copy_plan', request: {",
+     "hash": "b005a6163ab75739"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.duckdb_copy_plan(",
+     "hash": "7c80723c3951d9b5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBCopy.spec.jsx::binds one registered table and never dispatches SQL",
+    "tools/tests/test_duckdb_copy.py::test_real_native_copy_roundtrip_uses_only_generated_reviewed_source"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-runtime-and-host-extensions",
+   "tab": "DuckDB",
+   "group": "Runtime and host",
+   "label": "Extensions",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A loaded extension stays loaded only while the database is open in this program.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBExtensions.jsx",
+     "text": "post({action: 'duckdb_extensions', database_target_id: databaseTargetId,",
+     "hash": "3994e74d6de82d54"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBExtensions.spec.jsx::requires exact confirmation and applies through the original retained session",
+    "tools/tests/test_duckdb_extension_actions.py::test_local_source_is_bound_to_root_and_file_bytes"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-runtime-and-host-secrets",
+   "tab": "DuckDB",
+   "group": "Runtime and host",
+   "label": "Secrets",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Persistent secrets can be saved. For a temporary secret the screen has no way to commit, so it may not reach an SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "partly",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBSessionSecrets.jsx",
+     "text": "const result = await post({...body, request: {...body.request, session_id: sessionId, database_target_id: databaseTargetId}});",
+     "hash": "2909b62d91c6df64"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.apply_visual_admin(",
+     "hash": "ece878594bf3df78"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBSessionSecrets.spec.jsx::offers creation from an empty native catalog and binds every visual request to the original handle"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-runtime-and-host-runtime-settings",
+   "tab": "DuckDB",
+   "group": "Runtime and host",
+   "label": "Runtime settings",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A setting for one session applies only to the connection of this screen, not to an open SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "partly",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbRuntimeSettingsWorkspace.jsx",
+     "text": "action: 'duckdb_runtime_settings',",
+     "hash": "29c5bf734d7f11ce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030587: renders DuckDB runtime settings, rich COPY planner, foreign adapters & editor task runner"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-diagnostics-command-runner",
+   "tab": "DuckDB",
+   "group": "Diagnostics",
+   "label": "Command runner",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "It runs the supported shell commands itself. No other program is needed.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/duckdb_admin/DuckdbShellWorkspace.jsx",
+     "text": "action: 'duckdb_ops_shell_execute',",
+     "hash": "d27ddf9e169c1c1a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/duckdb_operations_hub.py",
+     "text": "return shell_tool.execute_directive_script(route, req_inner)",
+     "hash": "55b8babd53e8bf89"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030589: renders DuckDB shell provenance and executes supervised directive batch",
+    "tools/tests/test_duckdb_batch4_ops_continuity_storage.py::test_du_aud_18_directive_execution_includes_outputs_and_security_refusals"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-duckdb-diagnostics-operation-receipts",
+   "tab": "DuckDB",
+   "group": "Diagnostics",
+   "label": "Operation receipts",
+   "state": "working",
+   "complexity": "simple",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/DuckDBOperationReceipts.jsx",
+     "text": "post({action: 'duckdb_session_receipts', database_target_id: databaseTargetId, request})",
+     "hash": "5f6cd2f9793b5317"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DuckDBOperationReceipts.spec.jsx::reads archived native outcomes without opening a session or offering replay"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-diagnostics-trace",
+   "tab": "Firebird",
+   "group": "Diagnostics",
+   "label": "Trace",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Traced output is kept in memory only and is lost when the program stops.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdTraceWorkspace.jsx",
+     "text": "action: 'firebird_trace',",
+     "hash": "dc83a47423aec407"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_trace_action(server, data.get('request'))",
+     "hash": "50f8abdf63cea071"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-01: reviews and applies a one-use Firebird trace session and polls output",
+    "tools/tests/test_firebird_trace.py::test_native_scope_and_explicit_zero_meanings_are_preserved"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-diagnostics-lock-table-report",
+   "tab": "Firebird",
+   "group": "Diagnostics",
+   "label": "Lock table report",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Linux and Firebird 5.0.4 only, on the same computer as the server. For a server reached over the network, a permission file must be written by hand.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdLockPrintWorkspace.jsx",
+     "text": "action: 'firebird_lock_print',",
+     "hash": "58ae20330d8c00b2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_lock_print_action(",
+     "hash": "9b832ae3c6f3464f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-02: reviews and reads lock table diagnostics with structured summary",
+    "tools/tests/test_firebird_lock_print.py::test_option_validation_enforces_cli_dependencies_and_raw_key_confirmation"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-diagnostics-event-monitor",
+   "tab": "Firebird",
+   "group": "Diagnostics",
+   "label": "Event monitor",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Events are shown while the screen is open and are not kept.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdEvents.jsx",
+     "text": "post({action: 'firebird_events',",
+     "hash": "fb15a6c5860c2cd6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_event_action(server, data.get('request'))",
+     "hash": "47fcf217f6adc0d4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdEvents.spec.jsx::binds every action to the database and waits for confirmed cleanup before reconnect",
+    "tools/tests/test_firebird_events.py::test_counter_strings_keep_precision_and_scope_is_enforced"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-diagnostics-statement-profiler",
+   "tab": "Firebird",
+   "group": "Diagnostics",
+   "label": "Statement profiler",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Found in the SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlFirebirdDiagnostics.jsx",
+     "text": "onClick={onConfirm}",
+     "hash": "d6828704660d14a5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/profiling.py",
+     "text": "SELECT RDB$PROFILER.START_SESSION(",
+     "hash": "01cabebb3d291a93"
+    }
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-diagnostics-catalog-of-registered-databases",
+   "tab": "Firebird",
+   "group": "Diagnostics",
+   "label": "Catalog of registered databases",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdServerCatalog.jsx",
+     "text": "post({action: 'firebird_registered_catalog', request: {",
+     "hash": "8d9e9f3733f15cc5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.capture_firebird_registered_catalog(server, data.get('request'))",
+     "hash": "7745f24d2f8b5a41"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdServerCatalog.spec.jsx::retains partial success and hides credential-bearing errors",
+    "tools/tests/test_firebird_server_catalog.py::test_each_capture_uses_exact_registration_and_generation_without_activation"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-monitoring-collection-settings",
+   "tab": "Firebird",
+   "group": "Monitoring",
+   "label": "Collection settings",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Collection must be switched on again each time the program restarts, and without a separate history database the collected values are not kept.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdMonitoring.jsx",
+     "text": "await getApiInstance().post(endpoint, {...policy,",
+     "hash": "dc96e775b63b4b19"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/PostgresqlMonitoring.jsx",
+     "text": "await getApiInstance().post(endpoint, {...policy,",
+     "hash": "dc96e775b63b4b19"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/MySQLMonitoring.jsx",
+     "text": "/cdeadmin/api/monitoring/${engine}${engineMode",
+     "hash": "3145321b7d096b98"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/monitoring_host.py",
+     "text": "@api.route('/cdeadmin/api/monitoring/firebird/<int:sid>',",
+     "hash": "13858fce464ab6a6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/postgresql_monitoring_host.py",
+     "text": "@api.route('/cdeadmin/api/monitoring/postgresql/<int:sid>', methods=['GET', 'POST', 'DELETE'])",
+     "hash": "92984f753ecea9dd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_monitoring_host.py",
+     "text": "@api.route(f'/cdeadmin/api/monitoring/{engine}/<int:sid>', methods=['GET', 'POST', 'DELETE'])",
+     "hash": "22c7cc652493d8c7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdMonitoring.spec.jsx::separate policy form explicitly starts and stops collection",
+    "web/regression/javascript/cdeadmin/PostgresqlMonitoring.spec.jsx::starts with current credentials and sends native heartbeat policy without browser route data",
+    "web/regression/javascript/cdeadmin/MySQLMonitoring.spec.jsx::uses registered credentials by default and validates heartbeat timeout"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-monitoring-dashboard-layout",
+   "tab": "Firebird",
+   "group": "Monitoring",
+   "label": "Dashboard layout",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdDashboardEditor.jsx",
+     "text": "const response = await getApiInstance().put(endpoint, payload);",
+     "hash": "e78c5ffa91b3e7b7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/monitoring_host.py",
+     "text": "@api.route('/cdeadmin/api/monitoring/firebird/definition', methods=['GET', 'PUT', 'POST'])",
+     "hash": "bb62eedaf7cd2cdc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/postgresql_monitoring_host.py",
+     "text": "@api.route('/cdeadmin/api/monitoring/postgresql/definition', methods=['GET', 'PUT', 'POST'])",
+     "hash": "890c7a2228dc177b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/mysql_monitoring_host.py",
+     "text": "@api.route(f'/cdeadmin/api/monitoring/{engine}/definition', methods=['GET', 'PUT', 'POST'])",
+     "hash": "5d242d543e8fc908"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdDashboardEditor.spec.jsx::loads scoped definitions, seeds no live telemetry, saves only through definition route",
+    "tools/tests/test_dashboard_definitions.py::test_roundtrip_revisions_and_stale_editor_conflict"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-host-configuration-files",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "Host configuration files",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Linux and Firebird 5.0.4 only, on the same computer as the server. For a server reached over the network, a permission file must be written by hand.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdHostConfigWorkspace.jsx",
+     "text": "action: 'firebird_host_configuration',",
+     "hash": "65fa46b40c6c4ec9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_host_configuration_action(",
+     "hash": "b5b0960d94085fad"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-03: inspects firebird.conf and applies reviewed SHA-256 compare-and-set updates",
+    "tools/tests/test_firebird_host_administration.py::test_databases_conf_rejects_global_keys_and_preserves_siblings"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-plug-ins-and-external-modules",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "Plug-ins and external modules",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Linux and Firebird 5.0.4 only, on the same computer as the server. For a server reached over the network, a permission file must be written by hand.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdPluginDeploymentWorkspace.jsx",
+     "text": "action: 'firebird_plugin_deployment',",
+     "hash": "c17fb224d5ce5ddc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_plugin_deployment_action(",
+     "hash": "d33ef287f01f0a5b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-04: inspects plugin/UDR inventory and reviews UDR module deployment",
+    "tools/tests/test_firebird_host_administration.py::test_elf_inspection_enforces_architecture_and_firebird_symbols"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-runtime-and-version-migration",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "Runtime and version migration",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Linux and Firebird 5.0.4 only, on the same computer as the server. For a server reached over the network, a permission file must be written by hand.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdRuntimeLifecycleWorkspace.jsx",
+     "text": "action: 'firebird_runtime_lifecycle',",
+     "hash": "b540c68802f197cd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_runtime_lifecycle_action(",
+     "hash": "a636d0374f26bc63"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-05: probes database ODS header and reviews cross-ODS migration",
+    "tools/tests/test_firebird_runtime_native.py::test_migrate_old_backup"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-docker-deployment",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "Docker deployment",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Only in the desktop application.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdDocker.jsx",
+     "text": "setReview(await bridge.apply({review_id: review.review_id, password: secret, confirmed}))",
+     "hash": "dd72c81804255daf"
+    },
+    {
+     "side": "host",
+     "file": "runtime/src/js/firebirdDocker.js",
+     "text": "async apply({review_id, password, confirmed, owner}) {",
+     "hash": "084b7fadc4f90c17"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdDocker.spec.jsx::requires resolved review, separate password and explicit creation confirmation"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-external-isql",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "External ISQL",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Only in the desktop application on Linux.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdIsql.jsx",
+     "text": "const value = await bridge.launch({connection, password: credential});",
+     "hash": "41444e5e139f0512"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_isql_context(server, data.get('request'))",
+     "hash": "2f0bfa5255c8c2c4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdIsql.spec.jsx::sends the independent credential only to the desktop bridge and clears the field",
+    "tools/tests/test_firebird_isql.py::test_exact_owner_scoped_connection_description_has_no_secrets"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-external-connection-pool",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "External connection pool",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Found in the SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlFirebirdDiagnostics.jsx",
+     "text": "action: archived ? 'firebird_eds_pool_receipts' : 'firebird_eds_pool',",
+     "hash": "ecd2c2007c108fcb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.language_tool_action(server, action, data)",
+     "hash": "eafe998c9470433c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdSurfacesAndTools.spec.jsx::FB-UI-10: surfaces EDS External Connection Pool inventory, review/apply, traps, and stream reader",
+    "tools/tests/test_firebird_eds_pool.py::test_native_bounds_and_units_are_preserved"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-copy-or-move-a-registration",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "Copy or move a registration",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdRegistration.jsx",
+     "text": "post({action: 'database_target_transfer', request: {target_id: targetId,",
+     "hash": "458be0d37b874aa3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "if action == 'database_target_transfer':",
+     "hash": "089d41fd2c2f3998"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdRegistration.spec.jsx::requires confirmation and creates an inactive alias without a native operation",
+    "tools/tests/test_firebird_registration_transfer.py::test_clone_keeps_filename_with_distinct_id_and_credential_snapshot"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-runtime-and-host-decimal-error-traps",
+   "tab": "Firebird",
+   "group": "Runtime and host",
+   "label": "Decimal error traps",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Found in the SQL editor.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlFirebirdDiagnostics.jsx",
+     "text": "onExecuteTrapSql?.(FIREBIRD_TRAP_COMMANDS.disable);",
+     "hash": "d2847ef8e2ba9547"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if sub_action in ('execute', 'execute_statement', 'execute_script', 'explain_plan'):",
+     "hash": "a66c1715f425d6d1"
+    }
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-replication-database-replication",
+   "tab": "Firebird",
+   "group": "Replication",
+   "label": "Database replication",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Linux and Firebird 5.0.4 only, on the same computer as the server. For a server reached over the network, a permission file must be written by hand. Seeding a replica needs a program that comes with Firebird.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdReplicationWorkspace.jsx",
+     "text": "action: 'firebird_replication',",
+     "hash": "eb5637ae1de2c389"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_replication_action(",
+     "hash": "1378640e19628f87"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-07: inspects journal replication state and reviews primary journal configuration",
+    "tools/tests/test_firebird_encryption_and_replication.py::test_replication_journal_scanning_sequence_gap_and_promotion_guards"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-storage-database-encryption",
+   "tab": "Firebird",
+   "group": "Storage",
+   "label": "Database encryption",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Needs an encryption plug-in already installed on the server.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/firebird_admin/FirebirdDatabaseEncryptionWorkspace.jsx",
+     "text": "action: 'visual_admin_apply',",
+     "hash": "a87daa1670b54ea1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.apply_visual_admin(",
+     "hash": "ece878594bf3df78"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/firebird/database_encryption.py",
+     "text": "return [f'ALTER DATABASE ENCRYPT WITH {plugin_sql}{key_clause}']",
+     "hash": "1b04119703e8e86b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdAdminWorkspaces.spec.jsx::FB-UI-06: inspects MON$CRYPT_STATE and plans/applies ALTER DATABASE ENCRYPT",
+    "tools/tests/test_firebird_encryption_and_replication.py::test_database_encryption_compile_and_validation"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-storage-database-catalog-and-schema-changes",
+   "tab": "Firebird",
+   "group": "Storage",
+   "label": "Database catalog and schema changes",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdSchemaPlan.jsx",
+     "text": "onClick={() => application('firebird_schema_apply')}",
+     "hash": "49fabbfcb5c86415"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_schema_application(",
+     "hash": "a27f7162cfc7ab8f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdSchemaPlan.spec.jsx::requires explicit confirmation and retrieves a lost-response receipt without replaying",
+    "tools/tests/test_firebird_schema_apply.py::test_native_commit_then_fresh_rediscovery_and_release"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-backup-and-recovery-recovery-of-transactions-across-databases",
+   "tab": "Firebird",
+   "group": "Backup and recovery",
+   "label": "Recovery of transactions across databases",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdRecoveryGroup.jsx",
+     "text": "accept(await post({action, request}))",
+     "hash": "fc9799ae8a8576f4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_recovery_action(",
+     "hash": "66b129fb4cd47abc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdRecoveryGroup.spec.jsx::requires every exact confirmation and sends one reviewed decision",
+    "tools/tests/test_firebird_recovery_groups.py::test_success_is_per_participant_and_never_replayed_after_restart"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-data-tools-object-code-templates",
+   "tab": "Firebird",
+   "group": "Data tools",
+   "label": "Object code templates",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdTemplates.jsx",
+     "text": "post({action: 'firebird_object_templates', request: {",
+     "hash": "d3567ba1a28ff5cb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.firebird_object_templates(server, data.get('request'))",
+     "hash": "0a3e2e1b3f0c86f9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdTemplates.spec.jsx::renders explicit source without executing and invalidates a changed preview",
+    "tools/tests/test_firebird_templates.py::test_native_family_boundaries"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-data-tools-queue-of-privilege-changes",
+   "tab": "Firebird",
+   "group": "Data tools",
+   "label": "Queue of privilege changes",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/FirebirdPrivilegeQueue.jsx",
+     "text": "const result = await post({action: 'visual_admin_apply', request: {",
+     "hash": "5d3c27e7fe572768"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "payload = service.apply_visual_admin(",
+     "hash": "ece878594bf3df78"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdPrivilegeQueue.spec.jsx::submits original database-bound plans in order and retains native staging receipts"
+   ]
+  },
+  {
+   "id": "dm-engine-panels-firebird-data-tools-reader-for-large-results",
+   "tab": "Firebird",
+   "group": "Data tools",
+   "label": "Reader for large results",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Found in the SQL editor. Rows can be paged through, but a large value or an array cannot be opened.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlFirebirdDiagnostics.jsx",
+     "text": "runStream('next', {",
+     "hash": "c5035ed3caeec0c3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "return self.studio_service.query_stream(",
+     "hash": "a220ffcb14daa7c9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_firebird_result_stream.py::test_pages_are_pulled_without_lookahead_and_retries_do_not_fetch"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

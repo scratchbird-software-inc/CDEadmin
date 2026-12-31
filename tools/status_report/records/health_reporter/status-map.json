@@ -1,0 +1,187 @@
+{
+ "id": "status-map",
+ "module": "health_reporter",
+ "order": 2,
+ "title": "Status map",
+ "purpose": "Hosts laid out by their parents, drawn by the shared diagram libraries.",
+ "placement": "This work area does not exist yet. Its only trace is the Status map button on the Status tab, which is switched off and says why.",
+ "reached": "Not reachable: the Status map button in healthTib.js is registered as waiting, and HealthReporterSurface.jsx has no such view",
+ "mockup": "docs/en_US/design_assets/health_reporter/12-status-map.png",
+ "depends_on": [
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The map is to be drawn by the shared diagram libraries."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-status-map-map-layout-layered",
+   "tab": "Map",
+   "group": "Layout",
+   "label": "Layered",
+   "requirement": "HR-NAG-VIEW-04",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Nothing draws hosts by their parents. The button on the Status tab is switched off."
+  },
+  {
+   "id": "hr-status-map-map-layout-circular",
+   "tab": "Map",
+   "group": "Layout",
+   "label": "Circular",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-map-layout-geographic",
+   "tab": "Map",
+   "group": "Layout",
+   "label": "Geographic",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-map-layout-rack",
+   "tab": "Map",
+   "group": "Layout",
+   "label": "Rack",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-map-show-parents",
+   "tab": "Map",
+   "group": "Show",
+   "label": "Parents",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no status map."
+  },
+  {
+   "id": "hr-status-map-map-show-status-colours",
+   "tab": "Map",
+   "group": "Show",
+   "label": "Status colours",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no status map."
+  },
+  {
+   "id": "hr-status-map-map-show-labels",
+   "tab": "Map",
+   "group": "Show",
+   "label": "Labels",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-map-show-group-boxes",
+   "tab": "Map",
+   "group": "Show",
+   "label": "Group boxes",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-map-zoom-fit",
+   "tab": "Map",
+   "group": "Zoom",
+   "label": "Fit",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no status map."
+  },
+  {
+   "id": "hr-status-map-map-zoom-zoom-in",
+   "tab": "Map",
+   "group": "Zoom",
+   "label": "Zoom in",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no status map."
+  },
+  {
+   "id": "hr-status-map-map-zoom-zoom-out",
+   "tab": "Map",
+   "group": "Zoom",
+   "label": "Zoom out",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no status map."
+  },
+  {
+   "id": "hr-status-map-map-zoom-overview",
+   "tab": "Map",
+   "group": "Zoom",
+   "label": "Overview",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-edit-place-pin",
+   "tab": "Edit",
+   "group": "Place",
+   "label": "Pin",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-edit-place-move",
+   "tab": "Edit",
+   "group": "Place",
+   "label": "Move",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-edit-place-add-background",
+   "tab": "Edit",
+   "group": "Place",
+   "label": "Add background",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-edit-save-save-layout",
+   "tab": "Edit",
+   "group": "Save",
+   "label": "Save layout",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-edit-save-reset-layout",
+   "tab": "Edit",
+   "group": "Save",
+   "label": "Reset layout",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-share-export-export-image",
+   "tab": "Share",
+   "group": "Export",
+   "label": "Export image",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-share-export-export-pdf",
+   "tab": "Share",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-share-display-wall-display",
+   "tab": "Share",
+   "group": "Display",
+   "label": "Wall display",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-map-share-display-full-screen",
+   "tab": "Share",
+   "group": "Display",
+   "label": "Full screen",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

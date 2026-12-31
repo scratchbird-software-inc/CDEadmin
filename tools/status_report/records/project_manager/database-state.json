@@ -1,0 +1,138 @@
+{
+ "id": "database-state",
+ "module": "project_manager",
+ "order": 7,
+ "title": "Database state",
+ "purpose": "A Connection block in the asset details: the linked connection, its live state, Check now, Unlink and Link to a connection.",
+ "placement": "No button on a bar. It is the Connection block in the asset details at the side. Checking all linked assets is a chore on the Schedules tab.",
+ "reached": "Project Manager, tab Assets, Details on a row: AssetStatePanel in AssetDetails.jsx, in ProjectManagerRightDrawer.jsx",
+ "depends_on": [
+  {
+   "on": "Assets",
+   "kind": "area",
+   "why": "The block belongs to an asset."
+  },
+  {
+   "on": "Schedules",
+   "kind": "area",
+   "why": "Checking every linked asset is a chore there."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-database-state-assets-connection-link",
+   "tab": "Assets",
+   "group": "Connection",
+   "label": "Link",
+   "requirement": "PM-AST-13",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetStatePanel.jsx",
+     "text": "await client.linkConnection(assetId, chosen)",
+     "hash": "844eda83d32fa448"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_link(asset_id):",
+     "hash": "86a667c48bed2e0d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetStatePanel.spec.jsx::says not linked, offers the person's connections, and links the one chosen",
+    "tools/tests/test_work_asset_state.py::test_a_link_must_be_the_persons_own_connection_and_a_live_asset"
+   ]
+  },
+  {
+   "id": "pm-database-state-assets-connection-check-now",
+   "tab": "Assets",
+   "group": "Connection",
+   "label": "Check now",
+   "requirement": "PM-AST-13",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A connection that does not save its password cannot be checked.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetStatePanel.jsx",
+     "text": "client.checkAsset(assetId)",
+     "hash": "6ac8418d3eb102be"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_check(asset_id):",
+     "hash": "9fc0d801da893b82"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetStatePanel.spec.jsx::checks now and shows the new state",
+    "tools/tests/test_work_asset_state.py::test_a_check_is_a_real_attempt_and_keeps_when_it_was_and_why_it_failed"
+   ]
+  },
+  {
+   "id": "pm-database-state-assets-connection-unlink",
+   "tab": "Assets",
+   "group": "Connection",
+   "label": "Unlink",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetStatePanel.jsx",
+     "text": "await client.unlinkConnection(assetId)",
+     "hash": "019331daa407c9d8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_unlink(asset_id):",
+     "hash": "3ca5b84006aa9216"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_asset_state.py::test_the_routes_link_show_check_and_start"
+   ]
+  },
+  {
+   "id": "pm-database-state-assets-connection-start-several",
+   "tab": "Assets",
+   "group": "Connection",
+   "label": "Start several",
+   "requirement": "PM-AST-13",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A chore on the Schedules tab checks every linked asset. Several assets cannot be chosen and started.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "asset_checks: gettext(",
+     "hash": "7fdd5dab298e3d41"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_checks(uid, target):",
+     "hash": "197b2cbf3703eb01"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_asset_state.py::test_several_can_be_started_at_once_and_one_failing_never_stops_the_others"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

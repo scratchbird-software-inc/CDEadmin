@@ -1,0 +1,53 @@
+{
+  "about": "Names, stages and rules of the status report. docs/STATUS_REPORT.md explains them; this file is what the generator reads.",
+  "project": {
+    "name": "ScratchBird Studio",
+    "short": "SBStudio",
+    "formerly": "ScratchRobin (Robin)",
+    "naming_note": "The rename is decided and not yet carried out: the program, its files and most of its documents still say ScratchRobin or Robin."
+  },
+  "names": [
+    ["SBStudio", "ScratchBird Studio, this project. Formerly ScratchRobin, or Robin."],
+    ["SBsrv", "The ScratchBird server."],
+    ["SBSql", "ScratchBird's SQL language."],
+    ["SBiSql", "The interactive command-line client."],
+    ["SBBackup", "The backup utility."],
+    ["SBSec", "The security utility."],
+    ["SBMgr", "The instance manager on each node."],
+    ["SBcMgr", "The cluster version of SBMgr."],
+    ["SBN", "ScratchBird Notation, formerly Diagram Design Notation (DDN). Its files will end in .sbn, .sbna and .sbnn. They stay .ddn until the notation's own tools accept the new endings."]
+  ],
+  "stages": [
+    {"id": "complete", "word": "Complete", "symbol": [4], "tone": "success", "meaning": "Reviewed and accepted by a person."},
+    {"id": "staged", "word": "Staged", "symbol": [3], "tone": "info", "meaning": "Reviewed in a browser by the AI assistant (Claude). No person has accepted it yet."},
+    {"id": "tested", "word": "Tested", "symbol": [2], "tone": "link", "meaning": "Every accepted part is there, in its place and working, and passes its tests. Not yet reviewed in a browser."},
+    {"id": "partial", "word": "Partial", "symbol": [1], "tone": "warning", "meaning": "Some of it is there. The percentage is counted as explained below."},
+    {"id": "blocked", "word": "Blocked", "symbol": [4, "square"], "tone": "danger", "meaning": "Waiting on something else that must come first."},
+    {"id": "planned", "word": "Planned", "symbol": [0], "tone": "muted", "meaning": "An accepted goal of the project. Not started."},
+    {"id": "proposed", "word": "Proposed", "symbol": [0, "diamond"], "tone": "muted", "meaning": "A possible addition. Not accepted, and not counted in any percentage."}
+  ],
+  "complexity": [
+    {"id": "simple", "weight": 1, "meaning": "One step: a choice, a value, a switch, or something to read."},
+    {"id": "moderate", "weight": 5, "meaning": "One whole job: it reads or writes something, or connects something already built elsewhere."},
+    {"id": "complex", "weight": 20, "meaning": "Several steps that depend on each other, different ways of working for different engines, or a job that must still be right when it fails partway."},
+    {"id": "major", "weight": 60, "meaning": "A system of its own behind one control: long-running work, on several engines, that can be interrupted and must recover."}
+  ],
+  "scope_changes": [{"date": "2026-12-31", "text": "Twenty work areas were added on this day, because the first list was taken only from the visual specification and missed screens that the program has: settings, menus and icon bars, colours, AI, accounts, and others. The twenty connections to other database engines were added as a section of their own. A module whose figure moved between the two sets of figures below did not lose or gain work. More of it is counted."}],
+  "history": {"begins": "240fdca5d", "about": "The first commit of this project's own work. Everything before it is inherited from pgAdmin and is not counted.", "idle_minutes": 45},
+  "rules_version": 2,
+  "approvers": {"owner": "The project owner"},
+  "modules": [
+    {"id": "data_engine_manager", "title": "Data & Engine Manager", "spec": "docs/DATA_ENGINE_MANAGER.md", "paths": ["web/pgadmin/cdeadmin/endpoints", "web/pgadmin/cdeadmin/connection_state", "web/pgadmin/cdeadmin/providers", "web/pgadmin/cdeadmin/workspace", "web/pgadmin/cdeadmin/ui_descriptors", "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager", "web/pgadmin/static/js/cdeadmin_ui/surfaces", "web/pgadmin/static/js/cdeadmin_ui/security", "web/pgadmin/static/js/cdeadmin_ui/objects", "web/pgadmin/static/js/BrowserComponent.jsx"], "decision_pattern": "DM-D\\d+", "requirement_pattern": "DM-(?:[A-Z]+-\\d+|D\\d+)", "summary": "Connections, the object tree and editors, data and SQL, administration, backup and security, judged on six engines: PostgreSQL, MySQL, MariaDB, SQLite, DuckDB and Firebird."},
+    {"id": "project_manager", "title": "Project Manager", "spec": "docs/PROJECT_MANAGER.md", "paths": ["web/pgadmin/cdeadmin/work_store", "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager"], "decision_pattern": "PM-D\\d+", "requirement_pattern": "PM-(?:[A-Z]+-\\d+|D\\d+|LINK|REP)", "summary": "Work items, plans, assets, incidents, runbooks, on-call work and people."},
+    {"id": "analytics", "title": "Analytics", "spec": "docs/ANALYTICS_MODULE.md", "paths": ["web/pgadmin/cdeadmin/bi_jobs", "web/pgadmin/cdeadmin/bi", "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs"], "decision_pattern": "AD-\\d+", "requirement_pattern": "(?:AN-[A-Z]+-\\d+|SQ-\\d+|AD-\\d+)", "summary": "Jobs with data sources, charts and dashboards, a library, and a query builder."},
+    {"id": "design_planning", "title": "Design & Planning", "spec": "docs/DESIGN_PLANNING.md", "paths": ["web/pgadmin/cdeadmin/design_store", "web/pgadmin/cdeadmin/ddn_render", "web/pgadmin/cdeadmin/estate", "web/pgadmin/cdeadmin/semantic_models", "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning", "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn"], "decision_pattern": "DP-D\\d+", "requirement_pattern": "DP-(?:[A-Z]+-P?\\d+|D\\d+)", "summary": "Data models, diagrams, landscapes, whiteboards, mind maps, documents, screen meshes and cubes."},
+    {"id": "reporting", "title": "Reporting", "spec": "docs/REPORTING.md", "paths": ["web/pgadmin/cdeadmin/report_templates", "web/pgadmin/cdeadmin/report_engine", "web/pgadmin/cdeadmin/report_scheduler", "web/pgadmin/cdeadmin/report_delivery", "web/pgadmin/static/js/cdeadmin_ui/modules/reporting"], "decision_pattern": "RP-D\\d+", "requirement_pattern": "RP-(?:[A-Z]+-\\d+|D\\d+)", "summary": "Report templates, reports, sign-off, sending and schedules."},
+    {"id": "data_developer", "title": "Data Developer", "spec": "docs/DATA_DEVELOPER.md", "paths": ["web/pgadmin/cdeadmin/data_developer", "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer"], "decision_pattern": "DD-D\\d+", "requirement_pattern": "DD-(?:[A-Z]+-\\d+|[A-Z]{2,}|D\\d+)", "summary": "Version, compare, deploy, move and stream database structure and data."},
+    {"id": "health_reporter", "title": "Health Reporter", "spec": "docs/HEALTH_REPORTER.md", "paths": ["web/pgadmin/cdeadmin/health_reporter", "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter"], "decision_pattern": "HR-D\\d+", "requirement_pattern": "HR-(?:NAG-[A-Z]+-\\d+|[A-Z]+-\\d+|D\\d+)", "summary": "Monitoring of machines, services and databases, with import from Nagios."},
+    {"id": "user_dashboard", "title": "User Dashboard", "spec": "docs/USER_DASHBOARD.md", "paths": ["web/pgadmin/cdeadmin/user_dashboard", "web/pgadmin/static/js/cdeadmin_ui/user_dashboard", "web/pgadmin/cdeadmin/ai_governance", "web/pgadmin/static/js/cdeadmin_ui/modules/ai_interface", "web/pgadmin/static/js/cdeadmin_ui/modules/ai", "web/pgadmin/static/js/cdeadmin_ui/shell"], "requirement_pattern": "UD-[A-Z]*-?\\d+", "summary": "The first page, and what every module shares: settings, colours, menus and icon bars, AI, accounts and help."},
+    {"id": "other_engines", "kind": "tools", "engines": true, "title": "Other database engines", "spec": "docs/DATA_ENGINE_MANAGER.md", "requirement_pattern": "OE-[A-Z]+-\\d+", "summary": "The twenty connections beyond PostgreSQL, MySQL, MariaDB, SQLite, DuckDB and Firebird: how far each has come, from signing in to administration."},
+    {"id": "notation_tools", "kind": "tools", "title": "Notation tools", "spec": "docs/NOTATION_TOOLS.md", "requirement_pattern": "NT-[A-Z]+-\\d+", "summary": "Studio's own viewer, designer, verifier and converter for ScratchBird Notation. The host does most of the work, and the browser receives only the areas it needs."}
+  ],
+  "modules_not_audited": [],
+  "security_faults": {"open": 41, "as_of": "2026-12-31"}
+}

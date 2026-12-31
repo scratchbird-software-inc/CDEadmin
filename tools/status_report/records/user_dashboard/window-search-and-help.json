@@ -1,0 +1,731 @@
+{
+ "id": "window-search-and-help",
+ "module": "user_dashboard",
+ "order": 8,
+ "title": "Window, search and help",
+ "purpose": "The window every module shares: opening modules, tabs, panels, search, language and help.",
+ "placement": "This is the frame around every module: the menu bar, the side bar, the tabs and the status line. It has no tabbed icon bar of its own, by design.",
+ "no_bar": "This is the frame around every module, which has no icon bar.",
+ "reached": "Always there after sign-in: BrowserComponent.jsx draws the main window (ProjectShell.jsx) around everything",
+ "depends_on": [
+  {
+   "on": "Menus, icon bars and actions",
+   "kind": "area",
+   "why": "Keys, menus and icon bars are changed there."
+  }
+ ],
+ "list_from": "the written behaviour of the main window (docs/en_US/project_shell_behaviour.rst), the program's own menus and the shared table of keys.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "ud-window-search-and-help-window-open-a-module-from-the-side-bar",
+   "tab": "Window",
+   "group": "Open",
+   "label": "A module from the side bar",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectVerticalDock.jsx",
+     "text": "onClick={() => shell.openApplication(app.id)}",
+     "hash": "1ee9d9d41b49ccc4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::surfaces background tab notifications + clickable jump badges in Area 3d, opens Ctrl+K CommandPalette, prevents horizontal drag detach, and splits User Preferences from Global Settings"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-open-a-module-from-the-menu",
+   "tab": "Window",
+   "group": "Open",
+   "label": "A module from the menu",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "callback: () => openApplication(moduleId),",
+     "hash": "a9af4eac0c15ce5e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::surfaces background tab notifications + clickable jump badges in Area 3d, opens Ctrl+K CommandPalette, prevents horizontal drag detach, and splits User Preferences from Global Settings"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-open-the-tools-of-a-module-from-the-menu",
+   "tab": "Window",
+   "group": "Open",
+   "label": "The tools of a module from the menu",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Some tools open. The entries that need a permission are switched off for everyone, administrators included, because the window is never told what a person may do.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "callback: member.open,",
+     "hash": "be26ec7aeef539fa"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-open-the-data-sources",
+   "tab": "Window",
+   "group": "Open",
+   "label": "The data sources",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "if (onOpenDataSources) return onOpenDataSources();",
+     "hash": "80df65f1b1fec068"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-tabs-go-to-an-open-tab",
+   "tab": "Window",
+   "group": "Tabs",
+   "label": "Go to an open tab",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "callback: () => focusInstance(inst.instanceId),",
+     "hash": "3dc1c84e5150c4e2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::manages unified Tabbed-Icon-Bar page tabs, active-page-only icons, Window > User Dashboard lifecycle, and teardown-before-activate"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-tabs-change-the-order-of-the-tabs",
+   "tab": "Window",
+   "group": "Tabs",
+   "label": "Change the order of the tabs",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Done by dragging a tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "const reorderInstances = useCallback((sourceId, targetId) => {",
+     "hash": "934a7efd1efc4802"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-tabs-rename-a-tab",
+   "tab": "Window",
+   "group": "Tabs",
+   "label": "Rename a tab",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The new name lasts until the tab is closed or the page is loaded again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "const renameInstance = useCallback((instanceId, nextTitle) => {",
+     "hash": "ee45c1b997232ce4"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-tabs-give-a-tab-its-own-window",
+   "tab": "Window",
+   "group": "Tabs",
+   "label": "Give a tab its own window",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "It only changes the window of the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "const detachInstance = useCallback(",
+     "hash": "644f1c27d2c4915d"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "shell.detachInstance(instId);",
+     "hash": "55e137dbea9e9f19"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::detaches a dragged tab into a chrome-free pop-out window, syncs Main Form focus, and re-docks on drop"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-tabs-bring-a-window-back-as-a-tab",
+   "tab": "Window",
+   "group": "Tabs",
+   "label": "Bring a window back as a tab",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "It only changes the window of the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "const redockInstance = useCallback(",
+     "hash": "f99408ca53e37cbf"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "? gettext('Re-dock Floating Tab')",
+     "hash": "6a1c80d04976b562"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::detaches a dragged tab into a chrome-free pop-out window, syncs Main Form focus, and re-docks on drop"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-tabs-close-a-tab",
+   "tab": "Window",
+   "group": "Tabs",
+   "label": "Close a tab",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "callback: () => closeInstance(),",
+     "hash": "17ff6253b92b921b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::manages unified Tabbed-Icon-Bar page tabs, active-page-only icons, Window > User Dashboard lifecycle, and teardown-before-activate"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-panels-show-or-hide-the-left-drawer",
+   "tab": "Window",
+   "group": "Panels",
+   "label": "Show or hide the left drawer",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "const toggleLeftDrawer = useCallback(() => {",
+     "hash": "1a43e6d5535bfde2"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-panels-show-or-hide-the-right-drawer",
+   "tab": "Window",
+   "group": "Panels",
+   "label": "Show or hide the right drawer",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "callback: () => toggleInstanceRightDrawer(),",
+     "hash": "a8cc36ac9efd2817"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-panels-change-the-width-of-a-drawer",
+   "tab": "Window",
+   "group": "Panels",
+   "label": "Change the width of a drawer",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The width is kept in this browser.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "data-cdeadmin-qa-key={`drawer-resize-${side}`}",
+     "hash": "3c5d953d741a7991"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "const setDrawerWidth = useCallback(",
+     "hash": "e71bb88225dcb71d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::locks the entire application down to a single Unlock Dialog and resets persisted drawer widths in Application Settings"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-panels-show-or-hide-the-icon-bar",
+   "tab": "Window",
+   "group": "Panels",
+   "label": "Show or hide the icon bar",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The menu changes it for the tab in front. A setting changes it for good.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "id: 'window.toolbar.notebookbar',",
+     "hash": "6d2c3f2a8c0cd53c"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-panels-show-or-hide-the-status-line",
+   "tab": "Window",
+   "group": "Panels",
+   "label": "Show or hide the status line",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The choice is lost when the page is loaded again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "callback: () => setShowStatusBar((prev) => !prev),",
+     "hash": "58873c7708dda866"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-status-say-when-work-in-another-tab-has-finished",
+   "tab": "Window",
+   "group": "Status",
+   "label": "Say when work in another tab has finished",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only a query in the SQL Editor sends this message. Backups, imports and other long work do not.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "window.addEventListener('scratchrobin:instance-notification', handleInstanceNotification);",
+     "hash": "3a01a64f1904a7f9"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "message: hasErr ? gettext('Background query failed') : gettext('Background query finished'),",
+     "hash": "93e545c6ff264989"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::surfaces background tab notifications + clickable jump badges in Area 3d, opens Ctrl+K CommandPalette, prevents horizontal drag detach, and splits User Preferences from Global Settings"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-status-go-to-the-tab-that-finished",
+   "tab": "Window",
+   "group": "Status",
+   "label": "Go to the tab that finished",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "onClick={() => shell.focusInstance(notif.instanceId)}",
+     "hash": "e6778899eb0cefa0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::surfaces background tab notifications + clickable jump badges in Area 3d, opens Ctrl+K CommandPalette, prevents horizontal drag detach, and splits User Preferences from Global Settings"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-window-language-choose-the-language",
+   "tab": "Window",
+   "group": "Language",
+   "label": "Choose the language",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Fifteen languages, changed without loading the page again. The fourteen translations have not been reviewed by a speaker.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectNavigationMenuBar.jsx",
+     "text": "void shell.changeLanguage(lang.code);",
+     "hash": "b8bc5312e926d4de"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+     "text": "def set_language_route():",
+     "hash": "264ad39c9feb404d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::renders Base UI NavigationMenu popups with arrows/descriptions and live-translates all Main Menu text across locales",
+    "tools/tests/test_languages.py::test_every_language_has_a_gettext_folder_and_both_ui_catalogs"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-command-palette-find-and-run-a-command",
+   "tab": "Find",
+   "group": "Command palette",
+   "label": "Find and run a command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "It finds the commands of the window and of the icon bar in front. Commands that a module has only in its menus are left out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": ".filter((a) => !placedTibActionIds || placedTibActionIds.has(a.id) ||",
+     "hash": "60d3437e14d1d764"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/AdvancedNavigation.jsx",
+     "text": "export function CommandPalette({",
+     "hash": "54d2f6080054ac77"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectShell.spec.jsx::surfaces background tab notifications + clickable jump badges in Area 3d, opens Ctrl+K CommandPalette, prevents horizontal drag detach, and splits User Preferences from Global Settings",
+    "web/regression/javascript/cdeadmin/PaletteScope.spec.js::lists every action on the focused module icon bar, stacked controls included"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-command-palette-find-an-open-tab",
+   "tab": "Find",
+   "group": "Command palette",
+   "label": "Find an open tab",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "if (item.kind === 'instance') {",
+     "hash": "e6690027c048d723"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-command-palette-find-a-settings-page",
+   "tab": "Find",
+   "group": "Command palette",
+   "label": "Find a settings page",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Five settings pages are listed. The others cannot be found here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+     "text": "label: gettext('Preferences — Colour Themes'),",
+     "hash": "b320262fb1defb53"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-command-palette-find-project-items-and-recent-work",
+   "tab": "Find",
+   "group": "Command palette",
+   "label": "Find project items and recent work",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The search window has a place for them, and nothing fills it."
+  },
+  {
+   "id": "ud-window-search-and-help-find-quick-search-find-a-menu-command",
+   "tab": "Find",
+   "group": "Quick search",
+   "label": "Find a menu command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only from the older Help menu, which the desktop program keeps hidden. In a browser nothing opens it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showQuickSearch() {",
+     "hash": "2898af40f6157d1e"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-quick-search-find-a-help-article",
+   "tab": "Find",
+   "group": "Quick search",
+   "label": "Find a help article",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only from the older Help menu, which the desktop program keeps hidden. In a browser nothing opens it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showQuickSearch() {",
+     "hash": "2898af40f6157d1e"
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-keys-open-a-menu-with-a-key",
+   "tab": "Find",
+   "group": "Keys",
+   "label": "Open a menu with a key",
+   "state": "working",
+   "complexity": "simple",
+   "note": "A key opens its menu while a module that has that menu is in front.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/useKeyboardDispatch.js",
+     "text": "export function openMenuByName(name) {",
+     "hash": "49c7f2aca0340070"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MenuKeys.spec.js::opens the menu of that name",
+    "web/regression/javascript/cdeadmin/KeyboardDispatcher.spec.js::opens a menu by name and lets the shell handle tabs and the palette"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-keys-move-between-tabs-with-a-key",
+   "tab": "Find",
+   "group": "Keys",
+   "label": "Move between tabs with a key",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/useKeyboardDispatch.js",
+     "text": "tab_next: () => cycle(1),",
+     "hash": "d24dac9b155be093"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/KeyboardDispatcher.spec.js::opens a menu by name and lets the shell handle tabs and the palette"
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-find-keys-go-to-the-object-tree-with-a-key",
+   "tab": "Find",
+   "group": "Keys",
+   "label": "Go to the object tree with a key",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/shell/useKeyboardDispatch.js",
+     "text": "focus_tree: () => {",
+     "hash": "3a90e38d8a0a3df4"
+    }
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "ud-window-search-and-help-sql-reference",
+   "title": "SQL reference",
+   "parts": [
+    {
+     "id": "ud-window-search-and-help-sql-reference-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "callback: () => setHelpTopic('sql'),",
+       "hash": "cb90434fe21eb313"
+      }
+     ]
+    },
+    {
+     "id": "ud-window-search-and-help-sql-reference-names-of-the-statements",
+     "label": "Names of the statements",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The names show for a moment and are then blank, because the list from the server names them differently from what the window reads."
+    },
+    {
+     "id": "ud-window-search-and-help-sql-reference-syntax-and-notes",
+     "label": "Syntax and notes",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Four short entries. The syntax and notes show without the name of the statement they belong to.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
+       "text": "syntax: entry.syntax || '',",
+       "hash": "61ed9f7bb59e3bd6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "'id': 'select-cte',",
+       "hash": "eda8d0b0e6eafbe3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-database-engine-reference",
+   "title": "Database engine reference",
+   "parts": [
+    {
+     "id": "ud-window-search-and-help-database-engine-reference-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "callback: () => setHelpTopic('engines'),",
+       "hash": "0664d110c384f368"
+      }
+     ]
+    },
+    {
+     "id": "ud-window-search-and-help-database-engine-reference-what-each-engine-supports",
+     "label": "What each engine supports",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The rows come out blank. The part behind the screen has a short line for each of a few engines."
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-glossary-of-terms",
+   "title": "Glossary of terms",
+   "parts": [
+    {
+     "id": "ud-window-search-and-help-glossary-of-terms-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "callback: () => setHelpTopic('glossary'),",
+       "hash": "6249d5d66dbabffa"
+      }
+     ]
+    },
+    {
+     "id": "ud-window-search-and-help-glossary-of-terms-the-terms",
+     "label": "The terms",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The names show for a moment and are then blank, because the list from the server names them differently from what the window reads."
+    },
+    {
+     "id": "ud-window-search-and-help-glossary-of-terms-their-meaning",
+     "label": "Their meaning",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "A few entries, shown without the term they explain.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
+       "text": "description: entry.notes || entry.capabilities || entry.definition || '',",
+       "hash": "2da037d5a87e6f3d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def get_reference_topic_route(topic: str):",
+       "hash": "2a86174293e63589"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-help",
+   "title": "Help",
+   "parts": [
+    {
+     "id": "ud-window-search-and-help-help-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "callback: () => setHelpTopic('docs'),",
+       "hash": "8bd07198ac960981"
+      }
+     ]
+    },
+    {
+     "id": "ud-window-search-and-help-help-open-the-documentation",
+     "label": "Open the documentation",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The window shows one short paragraph. It has no link to the documentation."
+    }
+   ]
+  },
+  {
+   "id": "ud-window-search-and-help-about",
+   "title": "About",
+   "parts": [
+    {
+     "id": "ud-window-search-and-help-about-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell.jsx",
+       "text": "callback: () => setHelpTopic('about'),",
+       "hash": "41cafaa5cd4ea718"
+      }
+     ]
+    },
+    {
+     "id": "ud-window-search-and-help-about-version-and-build",
+     "label": "Version and build",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
+       "text": "Promise.resolve(runFetch('/about/', {credentials: 'same-origin'}))",
+       "hash": "fa2fc71811e213b7"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

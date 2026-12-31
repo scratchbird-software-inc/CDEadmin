@@ -1,0 +1,309 @@
+{
+ "id": "mind-map",
+ "module": "design_planning",
+ "order": 6,
+ "title": "Mind map",
+ "purpose": "Branches that link to work, assets, tables and tickets.",
+ "placement": "There is no mind map screen and no bar for one. The host can lay out a mind map as a drawing, but nothing in the program makes one.",
+ "reached": "Design Navigator, Mind maps: DesignNavigator.jsx opens PlannedSurface, a page that says it is not built.",
+ "mockup": "docs/en_US/design_assets/design_planning/16-mindmap.png",
+ "depends_on": [
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The mind map is drawn and edited with them."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Branches link to its work items, tickets and assets, and create work items."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-mind-map-branch-branch-branch",
+   "tab": "Branch",
+   "group": "Branch",
+   "label": "Branch",
+   "requirement": "DP-MM-01",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-branch-child",
+   "tab": "Branch",
+   "group": "Branch",
+   "label": "Child",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-branch-sibling",
+   "tab": "Branch",
+   "group": "Branch",
+   "label": "Sibling",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-branch-branch-collapse",
+   "tab": "Branch",
+   "group": "Branch",
+   "label": "Collapse",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-branch-delete",
+   "tab": "Branch",
+   "group": "Branch",
+   "label": "Delete",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-link-link",
+   "tab": "Branch",
+   "group": "Link",
+   "label": "Link",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-link-ticket",
+   "tab": "Branch",
+   "group": "Link",
+   "label": "Ticket",
+   "requirement": "DP-MM-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-link-asset",
+   "tab": "Branch",
+   "group": "Link",
+   "label": "Asset",
+   "requirement": "DP-MM-03",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-link-table",
+   "tab": "Branch",
+   "group": "Link",
+   "label": "Table",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-notes-note",
+   "tab": "Branch",
+   "group": "Notes",
+   "label": "Note",
+   "requirement": "DP-MM-04",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-branch-notes-icon",
+   "tab": "Branch",
+   "group": "Notes",
+   "label": "Icon",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-branch-notes-priority",
+   "tab": "Branch",
+   "group": "Notes",
+   "label": "Priority",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-branch-notes-progress",
+   "tab": "Branch",
+   "group": "Notes",
+   "label": "Progress",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-map-left-right",
+   "tab": "Layout",
+   "group": "Map",
+   "label": "Left right",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-map-org-chart",
+   "tab": "Layout",
+   "group": "Map",
+   "label": "Org chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-map-tree",
+   "tab": "Layout",
+   "group": "Map",
+   "label": "Tree",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-map-fishbone",
+   "tab": "Layout",
+   "group": "Map",
+   "label": "Fishbone",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-style-branch-style",
+   "tab": "Layout",
+   "group": "Style",
+   "label": "Branch style",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-style-colour-themes",
+   "tab": "Layout",
+   "group": "Style",
+   "label": "Colour themes",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-style-boundaries",
+   "tab": "Layout",
+   "group": "Style",
+   "label": "Boundaries",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-layout-style-relationships",
+   "tab": "Layout",
+   "group": "Style",
+   "label": "Relationships",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-work-convert-create-work-items",
+   "tab": "Work",
+   "group": "Convert",
+   "label": "Create work items",
+   "requirement": "DP-MM-06",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-work-convert-to-outline",
+   "tab": "Work",
+   "group": "Convert",
+   "label": "To outline",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-work-convert-to-gantt",
+   "tab": "Work",
+   "group": "Convert",
+   "label": "To Gantt",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-export-export-outline",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Outline",
+   "requirement": "DP-MM-05",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-export-export-export-image",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export image",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-export-export-export-pdf",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no mind map screen."
+  },
+  {
+   "id": "dp-mind-map-export-export-export-word",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export Word",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-export-export-export-powerpoint",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export PowerPoint",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-export-import-import-file",
+   "tab": "Export",
+   "group": "Import",
+   "label": "Import file",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-mind-map-export-import-import-from-another-tool",
+   "tab": "Export",
+   "group": "Import",
+   "label": "Import from another tool",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-mind-map-link-branch",
+   "title": "Link branch",
+   "parts": [
+    {
+     "id": "dp-mind-map-link-branch-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no mind map screen."
+    },
+    {
+     "id": "dp-mind-map-link-branch-work-item-ticket-asset-table-or-diagram-element",
+     "label": "Work item, ticket, asset, table or diagram element",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no mind map screen."
+    },
+    {
+     "id": "dp-mind-map-link-branch-button-link",
+     "label": "Link button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no mind map screen."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

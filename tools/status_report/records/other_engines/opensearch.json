@@ -1,0 +1,430 @@
+{
+ "id": "opensearch",
+ "order": 17,
+ "title": "OpenSearch",
+ "purpose": "A search and analytics store for documents, reached through its web interface.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A run of the connection code against version 3.6.0 on one server without encryption is recorded for 9 September 2026. It tested the provider alone, not through the screens.",
+ "not_applicable": {
+  "transactions": "OpenSearch has no transactions. Each document change is final."
+ },
+ "parts": [
+  {
+   "id": "oe-opensearch-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The form also asks for a database name, which OpenSearch does not have. Any name can be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def provider_route_options(profile, data, existing=None):",
+     "hash": "71107a835121ef2a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-opensearch-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works without sign-in or with a password, a token, a key or an AWS signature. The recorded live run used an unencrypted server. The program accepts only server version 3.6.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showEndpointVerification(",
+     "hash": "1aea0b5a6e1d6e70"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "def normalize_http_route(request, *, default_port, default_auth='none',",
+     "hash": "75a3d7115158d3c8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_http_transport_supports_typed_api_key_and_aws_credentials",
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_opensearch_identity_search_resources_and_document_admin"
+   ]
+  },
+  {
+   "id": "oe-opensearch-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "No recorded live run used encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "            context.check_hostname = route['tls_mode'] == 'verify-full'",
+     "hash": "73c0db486630e282"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version is read and checked. Only version 3.6.0 is accepted.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "abb6c408d045fbf7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_opensearch_rejects_non_json_dsl_and_wrong_distribution"
+   ]
+  },
+  {
+   "id": "oe-opensearch-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The connection uses a general web library that is in the list of installed packages. No separate OpenSearch driver is needed.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "urllib3==2.7.*",
+     "hash": "6152f8f51f2d5b91"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "import urllib3",
+     "hash": "de389239b3207d11"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "08f9ee73f4ae82be"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_opensearch_identity_search_resources_and_document_admin"
+   ]
+  },
+  {
+   "id": "oe-opensearch-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Searches and document commands can be sent, written as JSON. After any error the editor must be closed and reopened, and the reason for the error is not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/opensearch/driver.py",
+     "text": "class OpenSearchDriver(RetainedNativeClient):",
+     "hash": "fa6920aeb2826ab2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_opensearch_driver_lifecycle.py::test_scroll_uses_latest_id_and_retains_failed_cleanup",
+    "tools/tests/test_opensearch_driver_lifecycle.py::test_exact_values_and_readonly_mutations"
+   ]
+  },
+  {
+   "id": "oe-opensearch-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor says that a search completed but does not show the documents that were found.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A sheet shows what the server reports for each kind of object. It is a general sheet, not one made for each kind.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "306d0eaccee4bb5b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_opensearch_exact_document_and_static_analysis_paths"
+   ]
+  },
+  {
+   "id": "oe-opensearch-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The first 200 documents of an index are shown in a grid, with an optional filter. There is no next page. For an alias or a data stream the page opens on an index instead.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function AnalyticDataBrowser({modelFamily, resources, post, setError,",
+     "hash": "b24c0bb1d6d14562"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "5e29b5620a3bc5ee"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The grid is for reading only. Separate forms to add, change and delete one document exist in the menu of an index.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping takes effect only between pages of a result, so a long single command keeps running. The editor must then be closed and opened again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "    cancelExecution: async () => {",
+     "hash": "903397446dc258e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def cancel(self, token):",
+     "hash": "e06c6f1e82e16b37"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Searches are written as JSON, but the editor colours them as SQL and has no completion or error checks for them.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The editor's plan command is refused for this engine. A separate form in the tree profiles one search and shows the answer as plain text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "        if kind == 'query-profile' and operation == 'execute':",
+     "hash": "2e0be046fb63e1cd"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no import or export of documents. A form can copy documents from one index to another on the server.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms manage indexes, mappings, templates, aliases, pipelines and data streams, often by typing JSON. The first index, template, alias, pipeline or data stream cannot be created, because its group is not shown until one exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "755aee719dbb59c4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_opensearch_object_gate.py::test_structural_catalog_covers_every_search_concept"
+   ]
+  },
+  {
+   "id": "oe-opensearch-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Existing users and roles can be edited and dropped, and role mappings and tenants managed. New users and roles cannot be created from the screen, because the menu opens a window that does not support OpenSearch.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "export async function tryOpenFamilyEditor(itemData, item, {mode='alter'}={}) {",
+     "hash": "2e5fb346e6852a6f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "755aee719dbb59c4"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The health of the cluster, its nodes and its shards can be opened one object at a time. The general dashboard page has no live figures for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "08f9ee73f4ae82be"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Snapshots can be created, restored and deleted with a form. The first repository and the first snapshot cannot be made, because the form is reached only from one that exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "        if kind == 'snapshot' and operation == 'execute':",
+     "hash": "b5218d2b44064da0"
+    }
+   ]
+  }
+ ]
+}

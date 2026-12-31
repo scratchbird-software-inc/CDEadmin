@@ -1,0 +1,782 @@
+{
+ "id": "move-data",
+ "module": "data_developer",
+ "order": 5,
+ "title": "Move data",
+ "purpose": "Importing, exporting and transferring between targets.",
+ "placement": "The working controls are buttons inside the work area. The tabbed icon bar above it lists the same controls, switched off: they are not connected yet.",
+ "bars": [
+  "move"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/15-move-data.png",
+ "depends_on": [],
+ "controls": [
+  {
+   "id": "move-move-import",
+   "tab": "Move",
+   "group": "Move",
+   "label": "Import",
+   "requirement": "DD-IO-01",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "setResult(await client.run(body(",
+     "hash": "7a95440567a91600"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/run'",
+     "hash": "590b9c425cf5d2ce"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::will not write while a row is rejected unless skipping is chosen, and needs the name typed",
+    "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "move-move-export",
+   "tab": "Move",
+   "group": "Move",
+   "label": "Export",
+   "requirement": "DD-IO-02",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "client.exportTables(",
+     "hash": "53f2b38d3ae814d6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/export',",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::lists the tables, refuses several tables for a one-table format, and hands the file over with its note",
+    "tools/tests/test_move_import.py::test_export_route"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "move-move-transfer",
+   "tab": "Move",
+   "group": "Move",
+   "label": "Transfer",
+   "requirement": "DD-IO-03",
+   "state": "working",
+   "complexity": "major",
+   "note": "Columns and NOT NULL are carried. Keys, constraints, indexes, defaults and routines are not, and the screen says so.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "client.transferRun(",
+     "hash": "206e62988a5e984e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/transfer/run'",
+     "hash": "c43f061b54a5dc31"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+    "tools/tests/test_move_transfer.py::test_a_transfer_creates_tables_and_copies_every_row_in_chunks",
+    "tools/tests/test_move_transfer.py::test_routes"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "move-format-csv",
+   "tab": "Move",
+   "group": "Format",
+   "label": "CSV",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const FORMATS = {",
+     "hash": "88fa955cddbc7a82"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const EXPORT_FORMATS",
+     "hash": "10fb5ebc0fdf1601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/preview'",
+     "hash": "236e02bf4d1ab920"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/export',",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read",
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::lists the tables, refuses several tables for a one-table format, and hands the file over with its note",
+    "tools/tests/test_move_import.py::test_read_formats_and_refusals",
+    "tools/tests/test_move_import.py::test_a_file_exported_can_be_imported_again"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "move-format-json",
+   "tab": "Move",
+   "group": "Format",
+   "label": "JSON",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const FORMATS = {",
+     "hash": "88fa955cddbc7a82"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const EXPORT_FORMATS",
+     "hash": "10fb5ebc0fdf1601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/preview'",
+     "hash": "236e02bf4d1ab920"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/export',",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read",
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::lists the tables, refuses several tables for a one-table format, and hands the file over with its note",
+    "tools/tests/test_move_import.py::test_read_formats_and_refusals",
+    "tools/tests/test_move_import.py::test_a_file_exported_can_be_imported_again"
+   ]
+  },
+  {
+   "id": "move-format-excel",
+   "tab": "Move",
+   "group": "Format",
+   "label": "Excel",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const FORMATS = {",
+     "hash": "88fa955cddbc7a82"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const EXPORT_FORMATS",
+     "hash": "10fb5ebc0fdf1601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/preview'",
+     "hash": "236e02bf4d1ab920"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/export',",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read",
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::lists the tables, refuses several tables for a one-table format, and hands the file over with its note",
+    "tools/tests/test_move_import.py::test_read_formats_and_refusals",
+    "tools/tests/test_move_import.py::test_a_file_exported_can_be_imported_again",
+    "tools/tests/test_move_import.py::test_a_workbook_is_read_through_the_shared_reader"
+   ]
+  },
+  {
+   "id": "move-format-ods",
+   "tab": "Move",
+   "group": "Format",
+   "label": "ODS",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const FORMATS = {",
+     "hash": "88fa955cddbc7a82"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const EXPORT_FORMATS",
+     "hash": "10fb5ebc0fdf1601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/preview'",
+     "hash": "236e02bf4d1ab920"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/export',",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read",
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::lists the tables, refuses several tables for a one-table format, and hands the file over with its note",
+    "tools/tests/test_move_import.py::test_read_formats_and_refusals",
+    "tools/tests/test_move_import.py::test_a_file_exported_can_be_imported_again",
+    "tools/tests/test_move_import.py::test_a_workbook_is_read_through_the_shared_reader"
+   ]
+  },
+  {
+   "id": "move-format-sql",
+   "tab": "Move",
+   "group": "Format",
+   "label": "SQL",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Tables can be exported as SQL. An SQL script cannot be imported here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "const EXPORT_FORMATS",
+     "hash": "10fb5ebc0fdf1601"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/export',",
+     "hash": "fe973eaab6216596"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_move_import.py::test_export_route"
+   ]
+  },
+  {
+   "id": "move-format-parquet",
+   "tab": "Move",
+   "group": "Format",
+   "label": "Parquet",
+   "state": "proposed"
+  },
+  {
+   "id": "move-format-xml",
+   "tab": "Move",
+   "group": "Format",
+   "label": "XML",
+   "state": "proposed"
+  },
+  {
+   "id": "move-progress-pause",
+   "tab": "Move",
+   "group": "Progress",
+   "label": "Pause",
+   "requirement": "DD-IO-04",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ResumableTransfer.jsx",
+     "text": "stop.current = true",
+     "hash": "9f9c54702ff6a520"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ResumableTransfer.spec.jsx::stops after the chunk it is on when asked, and carries on later"
+   ],
+   "client_only": "The browser asks for one chunk after another, so it pauses by not asking for the next."
+  },
+  {
+   "id": "move-progress-resume",
+   "tab": "Move",
+   "group": "Progress",
+   "label": "Resume",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ResumableTransfer.jsx",
+     "text": "carryOn(job.id)",
+     "hash": "89e7785b0ed139e8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/resume_routes.py",
+     "text": "base + '/resumable/step'",
+     "hash": "8e6514d4515a9da6"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ResumableTransfer.spec.jsx::stops after the chunk it is on when asked, and carries on later",
+    "tools/tests/test_resumable_transfer.py::test_a_stopped_transfer_carries_on_from_the_last_committed_chunk"
+   ]
+  },
+  {
+   "id": "move-progress-cancel",
+   "tab": "Move",
+   "group": "Progress",
+   "label": "Cancel",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Removes nothing that was already copied. The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/ResumableTransfer.jsx",
+     "text": "client.resumableAbandon(",
+     "hash": "1eaa3f03587b2255"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/resume_routes.py",
+     "text": "base + '/resumable/abandon'",
+     "hash": "be7d1195091b0333"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_resumable_transfer.py::test_the_checks_before_anything_is_written_and_who_may_do_what"
+   ]
+  },
+  {
+   "id": "mapping-mapping-auto-map",
+   "tab": "Mapping",
+   "group": "Mapping",
+   "label": "Auto-map",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "gettext('Preview again with this mapping')",
+     "hash": "56a55a90995baf56"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_import.py",
+     "text": "def suggest_mapping(",
+     "hash": "7308047e018d0b42"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::sends a changed mapping with the next preview and shows an unknown outcome as unknown",
+    "tools/tests/test_move_import.py::test_mapping_is_proposed_by_name_and_conversion_rejects_with_row_and_reason"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "mapping-mapping-conversions",
+   "tab": "Mapping",
+   "group": "Mapping",
+   "label": "Conversions",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "gettext('Plan again with these types')",
+     "hash": "08865688a83e1a62"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/transfer/plan'",
+     "hash": "dacf786affa65057"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+    "tools/tests/test_move_transfer.py::test_the_conversion_table_says_what_is_lossy_and_what_needs_a_choice"
+   ]
+  },
+  {
+   "id": "mapping-mapping-skipped-rows",
+   "tab": "Mapping",
+   "group": "Mapping",
+   "label": "Skipped rows",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "gettext('Skip the rejected rows and write the rest')",
+     "hash": "803fbc6931d0396f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/run'",
+     "hash": "590b9c425cf5d2ce"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::will not write while a row is rejected unless skipping is chosen, and needs the name typed",
+    "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "mapping-fix-transform-column",
+   "tab": "Mapping",
+   "group": "Fix",
+   "label": "Transform column",
+   "state": "proposed"
+  },
+  {
+   "id": "mapping-fix-filter-rows",
+   "tab": "Mapping",
+   "group": "Fix",
+   "label": "Filter rows",
+   "state": "proposed"
+  },
+  {
+   "id": "mapping-fix-lookup",
+   "tab": "Mapping",
+   "group": "Fix",
+   "label": "Lookup",
+   "state": "proposed"
+  },
+  {
+   "id": "saved-saved-saved-moves",
+   "tab": "Saved",
+   "group": "Saved",
+   "label": "Saved moves",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A move cannot be saved and run again."
+  },
+  {
+   "id": "saved-saved-schedule",
+   "tab": "Saved",
+   "group": "Saved",
+   "label": "Schedule",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A move cannot be scheduled. A pipeline can."
+  },
+  {
+   "id": "saved-log-history",
+   "tab": "Saved",
+   "group": "Log",
+   "label": "History",
+   "state": "proposed"
+  },
+  {
+   "id": "saved-log-errors",
+   "tab": "Saved",
+   "group": "Log",
+   "label": "Errors",
+   "state": "proposed"
+  },
+  {
+   "id": "preview-preview-what-will-change",
+   "tab": "Preview",
+   "group": "Preview",
+   "label": "What will change",
+   "requirement": "DD-IO-05",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+     "text": "gettext('Read and preview')",
+     "hash": "b8799ba43577fb76"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+     "text": "base + '/import/preview'",
+     "hash": "236e02bf4d1ab920"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::previews first, shows rejected rows with their reason and sends the file and format it read",
+    "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "preview-preview-sample-rows",
+   "tab": "Preview",
+   "group": "Preview",
+   "label": "Sample rows",
+   "state": "proposed"
+  },
+  {
+   "id": "preview-preview-row-counts",
+   "tab": "Preview",
+   "group": "Preview",
+   "label": "Row counts",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "transfer",
+   "title": "Transfer",
+   "parts": [
+    {
+     "id": "transfer-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "transfer-source",
+     "label": "Source",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Columns and NOT NULL are carried. Keys, constraints, indexes, defaults and routines are not, and the screen says so.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "client.transferRun(",
+       "hash": "206e62988a5e984e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/transfer/run'",
+       "hash": "c43f061b54a5dc31"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+      "tools/tests/test_move_transfer.py::test_a_transfer_creates_tables_and_copies_every_row_in_chunks",
+      "tools/tests/test_move_transfer.py::test_routes"
+     ]
+    },
+    {
+     "id": "transfer-target",
+     "label": "Target",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Columns and NOT NULL are carried. Keys, constraints, indexes, defaults and routines are not, and the screen says so.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "client.transferRun(",
+       "hash": "206e62988a5e984e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/transfer/run'",
+       "hash": "c43f061b54a5dc31"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+      "tools/tests/test_move_transfer.py::test_a_transfer_creates_tables_and_copies_every_row_in_chunks",
+      "tools/tests/test_move_transfer.py::test_routes"
+     ]
+    },
+    {
+     "id": "transfer-objects",
+     "label": "Objects",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Tables only. Views, routines and the rest are not carried.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "gettext('List the source tables')",
+       "hash": "d04dd52b3a26748b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/tables'",
+       "hash": "3ea83db355b1f60e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed"
+     ]
+    },
+    {
+     "id": "transfer-mapping",
+     "label": "Mapping",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "gettext('Plan again with these types')",
+       "hash": "08865688a83e1a62"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/transfer/plan'",
+       "hash": "dacf786affa65057"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+      "tools/tests/test_move_transfer.py::test_the_conversion_table_says_what_is_lossy_and_what_needs_a_choice"
+     ]
+    },
+    {
+     "id": "transfer-preview-of-changes",
+     "label": "Preview of changes",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "gettext('Plan again with these types')",
+       "hash": "08865688a83e1a62"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/transfer/plan'",
+       "hash": "dacf786affa65057"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+      "tools/tests/test_move_transfer.py::test_the_conversion_table_says_what_is_lossy_and_what_needs_a_choice"
+     ]
+    },
+    {
+     "id": "transfer-button",
+     "label": "Transfer button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Columns and NOT NULL are carried. Keys, constraints, indexes, defaults and routines are not, and the screen says so.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "client.transferRun(",
+       "hash": "206e62988a5e984e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/transfer/run'",
+       "hash": "c43f061b54a5dc31"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::plans first, lists what is lost and what is not carried, sends a chosen type and needs the target name typed",
+      "tools/tests/test_move_transfer.py::test_a_transfer_creates_tables_and_copies_every_row_in_chunks",
+      "tools/tests/test_move_transfer.py::test_routes"
+     ]
+    },
+    {
+     "id": "transfer-import",
+     "label": "Import",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MoveDataPanel.jsx",
+       "text": "setResult(await client.run(body(",
+       "hash": "7a95440567a91600"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/move_routes.py",
+       "text": "base + '/import/run'",
+       "hash": "590b9c425cf5d2ce"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MoveDataPanel.spec.jsx::will not write while a row is rejected unless skipping is chosen, and needs the name typed",
+      "tools/tests/test_move_import.py::test_preview_changes_nothing_and_a_run_writes_what_it_showed"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-move-data.png",
+   "date": "2026-12-31",
+   "caption": "An import being previewed. One of the three rows is refused, with the reason."
+  }
+ ]
+}

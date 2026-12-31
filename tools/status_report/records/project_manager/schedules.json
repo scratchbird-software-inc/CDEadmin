@@ -1,0 +1,150 @@
+{
+ "id": "schedules",
+ "module": "project_manager",
+ "order": 6,
+ "title": "Schedules",
+ "purpose": "A Schedules tab: the chores that run every so often (remind of expiring assets, check database assets, read a people source), with next and last run, Run now, Switch off and Remove.",
+ "placement": "Add schedule and Refresh are on the icon bar. Run now, Switch off and Remove are buttons beside each schedule in the page.",
+ "reached": "Project Manager, tab Schedules: ProjectManagerSurface.jsx, tab === 'schedule', SchedulePanel",
+ "bars": [
+  "project_manager:schedule"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-schedules-schedules-schedules-add-schedule",
+   "tab": "Schedules",
+   "group": "Schedules",
+   "label": "Add schedule",
+   "requirement": "PM-SCH-03",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Schedules run by themselves only when the administrator has switched the scheduler on. The page says so when it is off.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "await client.addSchedule({...form",
+     "hash": "22ffb65c451bd447"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_schedule():",
+     "hash": "146cf7ccd6430ca4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchedulePanel.spec.jsx::adds a schedule with the minutes typed and shows the host's refusal as written",
+    "tools/tests/test_work_scheduler.py::test_a_schedule_is_a_job_every_n_minutes_with_limits_and_no_duplicates"
+   ]
+  },
+  {
+   "id": "pm-schedules-schedules-schedules-run-now",
+   "tab": "Schedules",
+   "group": "Schedules",
+   "label": "Run now",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "client.runSchedule(s.id)",
+     "hash": "6f9e0f691b4a23ae"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def run_schedule(schedule_id):",
+     "hash": "123af8af5bcc2334"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchedulePanel.spec.jsx::runs now, switches off and removes",
+    "tools/tests/test_work_scheduler.py::test_switching_off_and_on_run_now_and_remove_belong_to_the_owner"
+   ]
+  },
+  {
+   "id": "pm-schedules-schedules-schedules-switch-off",
+   "tab": "Schedules",
+   "group": "Schedules",
+   "label": "Switch off",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "client.updateSchedule(s.id, {enabled: !s.enabled})",
+     "hash": "710cc2f4c5729958"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def update_schedule(schedule_id):",
+     "hash": "399c8de45d4991de"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchedulePanel.spec.jsx::runs now, switches off and removes",
+    "tools/tests/test_work_scheduler.py::test_switching_off_and_on_run_now_and_remove_belong_to_the_owner"
+   ]
+  },
+  {
+   "id": "pm-schedules-schedules-schedules-remove",
+   "tab": "Schedules",
+   "group": "Schedules",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Removes at once, without asking.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "client.removeSchedule(s.id)",
+     "hash": "40c189f969a3dbe5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def remove_schedule(schedule_id):",
+     "hash": "7f32eef713313dc9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SchedulePanel.spec.jsx::runs now, switches off and removes",
+    "tools/tests/test_work_scheduler.py::test_switching_off_and_on_run_now_and_remove_belong_to_the_owner"
+   ]
+  },
+  {
+   "id": "pm-schedules-schedules-list-refresh",
+   "tab": "Schedules",
+   "group": "List",
+   "label": "Refresh",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "'schedule.refresh': () => load()",
+     "hash": "963af0d39e484a08"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def list_schedules():",
+     "hash": "8d2d8290a84ab5f3"
+    }
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

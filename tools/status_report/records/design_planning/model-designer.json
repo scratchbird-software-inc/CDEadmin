@@ -1,0 +1,1387 @@
+{
+ "id": "model-designer",
+ "module": "design_planning",
+ "order": 1,
+ "title": "Model designer",
+ "purpose": "Conceptual, logical, physical and deployment models of the data.",
+ "placement": "The designer has five bars of its own, and the module adds one while a design is open. Import is in the Design Navigator, and descriptions and owners are on the Data dictionary page.",
+ "reached": "Design & Planning, mounted in BrowserComponent.jsx for appId 'design-planning': DesignPlanningSurface.jsx, tab \"item\", mounts ERDDesignerSurface when a model is opened in the Design Navigator",
+ "other_buttons": {
+  "Close the design": "Returns to the Home of the module.",
+  "Checkpoints and history": "Opens the same window as Checkpoints & Diff.",
+  "Select": "Chooses the pointer.",
+  "Select an area": "Changes only the name of the tool: no area can be drawn.",
+  "Layers": "Moves to the next modelling level.",
+  "Paste": "Adds an element with the name of the copied one.",
+  "Cut": "Copies the chosen element and deletes it.",
+  "Copy": "Copies the chosen element inside the designer.",
+  "Advance to In Progress": "Changes the status of the save point.",
+  "Submit for Review": "Changes the status of the save point.",
+  "Accept": "Accepts the version. Not in the list of controls.",
+  "Branch Draft": "Starts a new draft from the accepted version.",
+  "Git Sync…": "Saves the model to a repository folder or reads it back.",
+  "Where Used…": "Lists the designs that use an object.",
+  "+ Conceptual Box": "Adds an entity at the conceptual level.",
+  "+ Physical Table": "Adds a table at the physical level.",
+  "+ Deployment Node": "Adds a node at the deployment level.",
+  "Sketch Look": "Draws the model as if by hand.",
+  "Make it a design…": "Turns conceptual boxes into logical entities and tables.",
+  "Toggle Inspector": "Shows or hides the properties panel.",
+  "Suspect Bindings": "Counts links to database objects that may be out of date.",
+  "Refresh Session": "Reads the saved version again.",
+  "Engine Conversion…": "Converts the model to another engine. Type mappings are part of it.",
+  "System Drift…": "Compares deployment nodes with a list typed by hand. See Landscape.",
+  "Environment Matrix (Dev/Stage/Prod)…": "Lists which version was recorded for each environment."
+ },
+ "mockup": "docs/en_US/design_assets/design_planning/10-erd-designer.png",
+ "depends_on": [
+  {
+   "on": "Data dictionary",
+   "kind": "area",
+   "why": "Descriptions, owners and the comparison with a database are there."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The model is drawn by the notation viewer."
+  },
+  {
+   "on": "Data Developer",
+   "kind": "module",
+   "why": "A change plan is meant to be carried out there."
+  }
+ ],
+ "bars": [
+  "design_planning:item",
+  "design_planning:model:model",
+  "design_planning:model:author-whiteboard",
+  "design_planning:model:levels-layout",
+  "design_planning:model:validate-standards",
+  "design_planning:model:compare-deploy"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-model-designer-model-add-entity",
+   "tab": "Model",
+   "group": "Add",
+   "label": "Entity",
+   "requirement": "DP-ERD-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Each level has its own button. Columns are edited in the properties panel.",
+   "button": [
+    "design_planning:model:author-whiteboard",
+    "Structured Levels",
+    "+ Logical Entity"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "onClick: () => quickAddLevelElement('logical'),",
+     "hash": "ad0f6a4d852ad5ae"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "elif op == 'upsert_logical':",
+     "hash": "432d46f4390bb881"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-add-relationship",
+   "tab": "Model",
+   "group": "Add",
+   "label": "Relationship",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The button only links boxes at the conceptual level. A link between physical tables is typed as a reference on a column, and logical entities cannot be linked.",
+   "button": [
+    "design_planning:model:author-whiteboard",
+    "Whiteboard Sketch",
+    "+ Connect Boxes"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "operation: 'connect_conceptual',",
+     "hash": "7a48ceff8e084d76"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "elif op in ('connect_conceptual', 'upsert_conceptual_relation'):",
+     "hash": "1a473f31febeac51"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-add-note",
+   "tab": "Model",
+   "group": "Add",
+   "label": "Note",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The note is saved in the model, but it is never shown again: it is neither drawn nor listed.",
+   "button": [
+    "design_planning:model:author-whiteboard",
+    "Whiteboard Sketch",
+    "+ Note"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "operation: 'upsert_conceptual_note',",
+     "hash": "9296a58c60c0a94d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "elif op == 'upsert_conceptual_note':",
+     "hash": "f782156f04e4bcaf"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion"
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-add-delete",
+   "tab": "Model",
+   "group": "Add",
+   "label": "Delete",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Entities, tables and deployment nodes can be deleted in the properties panel. Links and notes cannot.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "physical: 'delete_physical_table',",
+     "hash": "a88d2c4817852e14"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "elif op == 'delete_physical_table':",
+     "hash": "c420bb82a236c773"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-level-level",
+   "tab": "Model",
+   "group": "Level",
+   "label": "Level",
+   "requirement": "DP-ERD-01",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The host already holds one view for each level. The switch only chooses which one is shown.",
+   "button": [
+    "design_planning:model:levels-layout",
+    "Modelling Level",
+    "All Levels"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "onClick: () => setLevel('all'),",
+     "hash": "69954d742ca153a8"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-level-conceptual",
+   "tab": "Model",
+   "group": "Level",
+   "label": "Conceptual",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The host already holds one view for each level. The switch only chooses which one is shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "onClick: () => setLevel('conceptual'),",
+     "hash": "663409e53706ffd7"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-level-logical",
+   "tab": "Model",
+   "group": "Level",
+   "label": "Logical",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The host already holds one view for each level. The switch only chooses which one is shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "onClick: () => setLevel('logical'),",
+     "hash": "cb027bc222537661"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-level-physical",
+   "tab": "Model",
+   "group": "Level",
+   "label": "Physical",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The host already holds one view for each level. The switch only chooses which one is shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "onClick: () => setLevel('physical'),",
+     "hash": "c4d883968d1c98c8"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-level-deployment",
+   "tab": "Model",
+   "group": "Level",
+   "label": "Deployment",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The host already holds one view for each level. The switch only chooses which one is shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "onClick: () => setLevel('deployment'),",
+     "hash": "eb400246ae49847a"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-model-subject-subject-area",
+   "tab": "Model",
+   "group": "Subject",
+   "label": "Subject area",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-model-subject-domain",
+   "tab": "Model",
+   "group": "Subject",
+   "label": "Domain",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-model-subject-data-type-map",
+   "tab": "Model",
+   "group": "Subject",
+   "label": "Data type map",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-versions-versions-save-point",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Save point",
+   "requirement": "DP-ERD-06",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Every change to an element also makes a saved version of its own.",
+   "button": [
+    "design_planning:model:model",
+    "Save Draft",
+    "Save Checkpoint"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "await controller.save({",
+     "hash": "dbb8f2d2d629dd54"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/service.py",
+     "text": "def save_version(",
+     "hash": "ff77a80637bec369"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DDNSharedDesignLibrary.spec.js::loads server-computed layout and tiles, pins nodes, saves and accepts"
+   ]
+  },
+  {
+   "id": "dp-model-designer-versions-versions-history",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "History",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "An earlier version is restored as a new draft.",
+   "button": [
+    "design_planning:model:model",
+    "History & Git",
+    "Checkpoints & Diff…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DesignerChrome.jsx",
+     "text": "Promise.resolve(client.listVersions?.(projectId, designId))",
+     "hash": "29d22c0199c85565"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/service.py",
+     "text": "def list_versions(self",
+     "hash": "bf30cdfe3d91511a"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-versions-versions-compare",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Compare",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On a tab of the history window.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DesignerChrome.jsx",
+     "text": "const res = await client.diffDesignVersions(projectId, designId, {",
+     "hash": "10b4c06ed58190b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/where_used.py",
+     "text": "def diff_design_versions(",
+     "hash": "cc64cb163b3b581a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_where_used_and_diff.py::test_checkpoint_diff_tracks_added_modified_and_removed_ddn_elements"
+   ]
+  },
+  {
+   "id": "dp-model-designer-versions-versions-undo",
+   "tab": "Versions",
+   "group": "Versions",
+   "label": "Undo",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Undo changes only the list in the properties panel. The saved model keeps the change. An earlier version can be restored from the history."
+  },
+  {
+   "id": "dp-model-designer-versions-review-naming-standards",
+   "tab": "Versions",
+   "group": "Review",
+   "label": "Naming standards",
+   "requirement": "DP-ERD-05",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "design_planning:model:validate-standards",
+    "Standards & Bindings",
+    "Naming Standards…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const res = await controller.evaluateErdStandards({",
+     "hash": "152e722633933534"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def evaluate_or_apply_erd_standards(",
+     "hash": "d2c99d75b842eb41"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_naming_standards_check_waivers_and_auto_fix",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::supports Property Inspector CRUD, Whiteboard Sketch & Promotion, Naming Standards auto-fix, conflict-free Engine Conversion, OperationBus review and Environment Matrix"
+   ]
+  },
+  {
+   "id": "dp-model-designer-versions-review-check-model",
+   "tab": "Versions",
+   "group": "Review",
+   "label": "Check model",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-versions-review-waive",
+   "tab": "Versions",
+   "group": "Review",
+   "label": "Waive",
+   "requirement": "DP-ERD-05",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the naming standards window. Waive on a line always writes the same reason; another reason is typed on the waivers tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "await runStandardsAction('save_waivers', {waivers: nextWaivers});",
+     "hash": "2458ef530f669b8c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "note=str(payload.get('note') or 'Saved ERD naming waivers'),",
+     "hash": "ac0bf4a9e823c77b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_naming_standards_check_waivers_and_auto_fix"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-files-import",
+   "tab": "Files",
+   "group": "Files",
+   "label": "Import",
+   "requirement": "DP-ERD-02",
+   "state": "working",
+   "complexity": "complex",
+   "note": "From SQL, DBML or a database. In the Design Navigator, not on the icon bar.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+     "text": "const res = await designClient.importErdExternal(projectId, {",
+     "hash": "63310f96f58b328a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def import_erd_external(",
+     "hash": "512d258e1cdd9f88"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-files-export",
+   "tab": "Files",
+   "group": "Files",
+   "label": "Export",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The export button says it exported and writes no file. Git Sync can save the model into a repository folder.",
+   "button": [
+    "design_planning:model:model",
+    "History & Git",
+    "Export DDN"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-files-generate-sql",
+   "tab": "Files",
+   "group": "Files",
+   "label": "Generate SQL",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The change plan shows SQL as text. Primary keys and indexes are left out, foreign keys are only comments, and no file is written.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "alterBundle?.migration_scripts?.[alterDraft.migrationFormat] ??",
+     "hash": "5aa8b59b2acfa740"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def _format_migration_scripts(",
+     "hash": "93b00ce944d07bc8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-exchange-import-dbml",
+   "tab": "Files",
+   "group": "Exchange",
+   "label": "Import DBML",
+   "state": "working",
+   "complexity": "complex",
+   "note": "In the Design Navigator, not on the icon bar. It makes a new model and lists what could not be taken over.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+     "text": "{value: 'dbml', label: 'DBML Schema (.dbml)'},",
+     "hash": "2e4265bd2604cb44"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "parsed = parse_dbml_cleanroom(",
+     "hash": "d48737364b951ef1"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-exchange-import-ddl",
+   "tab": "Files",
+   "group": "Exchange",
+   "label": "Import DDL",
+   "requirement": "DP-ERD-02",
+   "state": "working",
+   "complexity": "complex",
+   "note": "In the Design Navigator, not on the icon bar. It makes a new model and lists what could not be taken over.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+     "text": "{value: 'sql', label: 'SQL DDL Script (.sql)'},",
+     "hash": "2d1e55e69d387e96"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "parsed = parse_sql_ddl_cleanroom(",
+     "hash": "f7192ea2a2cbb828"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-exchange-export-dbml",
+   "tab": "Files",
+   "group": "Exchange",
+   "label": "Export DBML",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-files-exchange-export-png",
+   "tab": "Files",
+   "group": "Exchange",
+   "label": "Export PNG",
+   "requirement": "DP-ERD-08",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No PNG is made. The Export SVG button above the drawing writes no file here."
+  },
+  {
+   "id": "dp-model-designer-files-reverse-from-database",
+   "tab": "Files",
+   "group": "Reverse",
+   "label": "From database",
+   "requirement": "DP-ERD-09",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Started from the database in the Data Navigator. Tried on PostgreSQL and SQLite only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+     "text": "const live = await readCatalogModel(importDraft.endpointUrl, importDraft.databaseTargetId);",
+     "hash": "ec7628e366baf0d7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "physical_tables, loss_items = _introspect_catalog_tables(",
+     "hash": "3f72e9cfc060ad25"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DesignShortcutHandoff.spec.jsx::opens the catalog import for a database when the shortcut was posted before the ERD navigator mounted",
+    "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog"
+   ]
+  },
+  {
+   "id": "dp-model-designer-files-reverse-design-from-table",
+   "tab": "Files",
+   "group": "Reverse",
+   "label": "Design from table",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A table can start a cube or a screen design, not a data model. Only a whole database can."
+  },
+  {
+   "id": "dp-model-designer-attributes-columns-add-column",
+   "tab": "Attributes",
+   "group": "Columns",
+   "label": "Add column",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-attributes-columns-key",
+   "tab": "Attributes",
+   "group": "Columns",
+   "label": "Key",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-attributes-columns-index",
+   "tab": "Attributes",
+   "group": "Columns",
+   "label": "Index",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-attributes-columns-constraint",
+   "tab": "Attributes",
+   "group": "Columns",
+   "label": "Constraint",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-attributes-data-type",
+   "tab": "Attributes",
+   "group": "Data",
+   "label": "Type",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-attributes-data-default",
+   "tab": "Attributes",
+   "group": "Data",
+   "label": "Default",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-attributes-data-description",
+   "tab": "Attributes",
+   "group": "Data",
+   "label": "Description",
+   "requirement": "DP-D5",
+   "state": "working",
+   "complexity": "simple",
+   "note": "On the Data dictionary page, not in the designer.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "edit(row, 'description', e.target.value)",
+     "hash": "e3b87d4cfc0dd2d8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(store",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element",
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-model-designer-attributes-data-owner",
+   "tab": "Attributes",
+   "group": "Data",
+   "label": "Owner",
+   "requirement": "DP-D5",
+   "state": "working",
+   "complexity": "simple",
+   "note": "On the Data dictionary page, not in the designer.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "edit(row, 'owner', e.target.value)",
+     "hash": "05cb4555860b1816"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def save_entries(store",
+     "hash": "4a12839cb3e6894a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_dictionary.py::test_descriptions_owners_and_sensitivity_are_held_in_the_model_and_every_save_is_a_version"
+   ]
+  },
+  {
+   "id": "dp-model-designer-attributes-data-sensitivity",
+   "tab": "Attributes",
+   "group": "Data",
+   "label": "Sensitivity",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-arrange-tidy",
+   "tab": "Layout",
+   "group": "Arrange",
+   "label": "Tidy",
+   "requirement": "DP-ERD-08",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The host lays the drawing out each time a version is read. The button only reads the saved version again; there is no choice of layout.",
+   "button": [
+    "design_planning:model:levels-layout",
+    "Layered Layout & Pins",
+    "Recompute Layered Layout"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "controller.load({version: sessionState.currentVersion}),",
+     "hash": "2214c099049e8ff6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "def compute_server_layout(",
+     "hash": "28b60b3b76e07ca0"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling"
+   ]
+  },
+  {
+   "id": "dp-model-designer-layout-arrange-align",
+   "tab": "Layout",
+   "group": "Arrange",
+   "label": "Align",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The Align button lays the drawing out again. It does not line up chosen items."
+  },
+  {
+   "id": "dp-model-designer-layout-arrange-pin",
+   "tab": "Layout",
+   "group": "Arrange",
+   "label": "Pin",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Dragging an item or the button pins it, and the pin is kept at the next save point. Pins can only be removed all together.",
+   "button": [
+    "design_planning:model:levels-layout",
+    "Layered Layout & Pins",
+    "Pin Selected / Unpin All"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "controller.pinNode(match.id, match.x ?? 64, match.y ?? 64, true);",
+     "hash": "8919117d3f4cb23b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "if pin and pin.get('pinned'):",
+     "hash": "1439fabbc39dcb42"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling"
+   ]
+  },
+  {
+   "id": "dp-model-designer-layout-arrange-distribute",
+   "tab": "Layout",
+   "group": "Arrange",
+   "label": "Distribute",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-notation-crow-foot",
+   "tab": "Layout",
+   "group": "Notation",
+   "label": "Crow foot",
+   "requirement": "DP-D6",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Every link is drawn as many to one. One to one and optional ends are not shown, and there is no control for the notation.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/RobinTiledCanvas.jsx",
+     "text": "const mStart = e.source_mark === 'many' ?",
+     "hash": "e4544c64789e00a8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "text": "'source_mark': 'none' if is_trace else 'many',",
+     "hash": "8982f208018c213d"
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-layout-notation-idef1x",
+   "tab": "Layout",
+   "group": "Notation",
+   "label": "IDEF1X",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-notation-uml",
+   "tab": "Layout",
+   "group": "Notation",
+   "label": "UML",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-notation-chen",
+   "tab": "Layout",
+   "group": "Notation",
+   "label": "Chen",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-show-show-keys",
+   "tab": "Layout",
+   "group": "Show",
+   "label": "Show keys",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-show-show-types",
+   "tab": "Layout",
+   "group": "Show",
+   "label": "Show types",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-layout-show-compact",
+   "tab": "Layout",
+   "group": "Show",
+   "label": "Compact",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-model-designer-generate-generate-generate-sql",
+   "tab": "Generate",
+   "group": "Generate",
+   "label": "Generate SQL",
+   "requirement": "DP-SRC-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The change plan shows SQL as text. Primary keys and indexes are left out, foreign keys are only comments, and no file is written.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "alterBundle?.migration_scripts?.[alterDraft.migrationFormat] ??",
+     "hash": "5aa8b59b2acfa740"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def _format_migration_scripts(",
+     "hash": "93b00ce944d07bc8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix"
+   ]
+  },
+  {
+   "id": "dp-model-designer-generate-generate-change-plan",
+   "tab": "Generate",
+   "group": "Generate",
+   "label": "Change plan",
+   "requirement": "DP-ERD-07",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Compares with an accepted version, not with the database, although a live baseline can be chosen. An approved plan cannot be carried out from here.",
+   "button": [
+    "design_planning:model:compare-deploy",
+    "Conversion & Schema Plan",
+    "Alter Plan & Migration…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const bundle = await controller.deployErdPlan({",
+     "hash": "bb1a15223a463b37"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def plan_or_submit_erd_deployment(",
+     "hash": "5edd8bb558635f5b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+   ]
+  },
+  {
+   "id": "dp-model-designer-generate-generate-data-dictionary",
+   "tab": "Generate",
+   "group": "Generate",
+   "label": "Data dictionary",
+   "requirement": "DP-DOC-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Opened from the Home bar, on a page of its own.",
+   "button": [
+    "design_planning:home",
+    "Document",
+    "Data dictionary"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "setAnswer(await client.erdDictionary(projectId, modelId, {action: 'read'}));",
+     "hash": "1b94e32fda67c6e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def read_dictionary(store",
+     "hash": "4f1a0e2216b859ba"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_dictionary.py::test_the_dictionary_is_generated_from_the_model_with_types_keys_and_references",
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element"
+   ]
+  },
+  {
+   "id": "dp-model-designer-generate-compare-compare-to-database",
+   "tab": "Generate",
+   "group": "Compare",
+   "label": "Compare to database",
+   "requirement": "DP-SRC-03",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Only on the Data dictionary page: tables, columns, types and nullability. Keys and indexes are not compared, and nothing can be carried over.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'compare', catalog_tables: comparable(snapshot.tables)}",
+     "hash": "97238bd1850709e9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def compare(rows",
+     "hash": "89f24cd1ee79d7e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database"
+   ]
+  },
+  {
+   "id": "dp-model-designer-generate-compare-compare-to-files",
+   "tab": "Generate",
+   "group": "Compare",
+   "label": "Compare to files",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A model cannot be compared with SQL files."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-model-designer-new-model",
+   "title": "New model",
+   "parts": [
+    {
+     "id": "dp-model-designer-new-model-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Two separate windows, one for a new model and one for an import. It is not one guided window.",
+     "client_only": "Opening a window needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+       "text": "title=\"New data model (ERD)\"",
+       "hash": "d25afb899a69370f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events"
+     ]
+    },
+    {
+     "id": "dp-model-designer-new-model-template-or-catalogue-or-ddl-or-dbml",
+     "label": "Template or catalogue or DDL or DBML",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Templates are in one window; database, SQL and DBML are in the other.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+       "text": "label=\"Starter template\"",
+       "hash": "25eee7d78c8f38d6"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+       "text": "label=\"Import Format\"",
+       "hash": "a78bb333b43c5fa3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+       "text": "def import_erd_external(",
+       "hash": "512d258e1cdd9f88"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events",
+      "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog"
+     ]
+    },
+    {
+     "id": "dp-model-designer-new-model-engine",
+     "label": "Engine",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Chosen only when importing. A new model has no choice of engine.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+       "text": "label=\"Target Physical Engine\"",
+       "hash": "0abd55cf5c518942"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+       "text": "'target_engine': target_engine,",
+       "hash": "be07135f052a84ad"
+      }
+     ]
+    },
+    {
+     "id": "dp-model-designer-new-model-levels",
+     "label": "Levels",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "One starting level can be chosen, or a sample with all four. A set of levels cannot be chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+       "text": "label=\"Starting role\"",
+       "hash": "4241c3021676e437"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def build_four_level_erd_ddn(",
+       "hash": "0e67a7aa09df0732"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events"
+     ]
+    },
+    {
+     "id": "dp-model-designer-new-model-button-create",
+     "label": "Create button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDModelsNavigator.jsx",
+       "text": "const created = await designClient.createErdDesign(projectId, payload);",
+       "hash": "cfbbccb4deee52d1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def build_four_level_erd_ddn(",
+       "hash": "0e67a7aa09df0732"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-naming-standards-waiver",
+   "title": "Naming standards waiver",
+   "parts": [
+    {
+     "id": "dp-model-designer-naming-standards-waiver-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Part of the naming standards window.",
+     "client_only": "Opening a window needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "title={gettext('ERD Naming Standards & Waiver Inspector')}",
+       "hash": "8e04cb00064ed92e"
+      }
+     ]
+    },
+    {
+     "id": "dp-model-designer-naming-standards-waiver-rule",
+     "label": "Rule",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "key: 'rule_id',",
+       "hash": "1cd71d104d6b0936"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+       "text": "def evaluate_or_apply_erd_standards(",
+       "hash": "d2c99d75b842eb41"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_erd_extensions.py::test_naming_standards_check_waivers_and_auto_fix"
+     ]
+    },
+    {
+     "id": "dp-model-designer-naming-standards-waiver-element",
+     "label": "Element",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as text, or filled in by Waive on a line.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "label: gettext('Target (e.g. table:LegacyTbl)'),",
+       "hash": "71cdea4326c540f7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+       "text": "def evaluate_or_apply_erd_standards(",
+       "hash": "d2c99d75b842eb41"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_erd_extensions.py::test_naming_standards_check_waivers_and_auto_fix"
+     ]
+    },
+    {
+     "id": "dp-model-designer-naming-standards-waiver-reason",
+     "label": "Reason",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "label: gettext('Approval Reason'),",
+       "hash": "e1c2d32d500d7cf1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+       "text": "def evaluate_or_apply_erd_standards(",
+       "hash": "d2c99d75b842eb41"
+      }
+     ]
+    },
+    {
+     "id": "dp-model-designer-naming-standards-waiver-button-waive",
+     "label": "Waive button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "It always writes the same reason. A reason of your own is saved with Save Waivers.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "<Button size=\"small\" onClick={() => quickWaiveViolation(v)}>",
+       "hash": "01683b39120a2ad6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+       "text": "note=str(payload.get('note') or 'Saved ERD naming waivers'),",
+       "hash": "ac0bf4a9e823c77b"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_erd_extensions.py::test_naming_standards_check_waivers_and_auto_fix"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp-model-designer-data-type-map",
+   "title": "Data type map",
+   "parts": [
+    {
+     "id": "dp-model-designer-data-type-map-window",
+     "label": "Opens as a dialog",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "There is no window for a type map. Types can be mapped while converting a model to another engine.",
+     "client_only": "Opening a window needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "title={gettext('Convert ERD Engine')}",
+       "hash": "5c836f67fa854f1c"
+      }
+     ]
+    },
+    {
+     "id": "dp-model-designer-data-type-map-from-engine",
+     "label": "From engine",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "label={gettext('Source engine')}",
+       "hash": "88a5365e5affdbdc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def convert_erd_design_engine(",
+       "hash": "e7ebd99279d20482"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1"
+     ]
+    },
+    {
+     "id": "dp-model-designer-data-type-map-to-engine",
+     "label": "To engine",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "label={gettext('Target engine')}",
+       "hash": "fbfba2a99551b78b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def convert_erd_design_engine(",
+       "hash": "e7ebd99279d20482"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1"
+     ]
+    },
+    {
+     "id": "dp-model-designer-data-type-map-mappings",
+     "label": "Mappings",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as pairs. The built-in mappings are not listed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "label={gettext('Custom Engine Type Overrides')}",
+       "hash": "d7d7ca6f3422544a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def convert_erd_design_engine(",
+       "hash": "e7ebd99279d20482"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1"
+     ]
+    },
+    {
+     "id": "dp-model-designer-data-type-map-lossy-items",
+     "label": "Lossy items",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "What to do with an item that loses detail is typed by hand. The preview counts such items but does not list them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "label={gettext('Loss Choices')}",
+       "hash": "a6ed5eb92c57dba1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def convert_erd_design_engine(",
+       "hash": "e7ebd99279d20482"
+      }
+     ]
+    },
+    {
+     "id": "dp-model-designer-data-type-map-button-save",
+     "label": "Save button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Saves the converted model. The mappings themselves are not kept for another time.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "{gettext('Save Converted Version')}",
+       "hash": "d0109f3c39a07cc5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "def convert_erd_design_engine(",
+       "hash": "e7ebd99279d20482"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::supports Property Inspector CRUD, Whiteboard Sketch & Promotion, Naming Standards auto-fix, conflict-free Engine Conversion, OperationBus review and Environment Matrix"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

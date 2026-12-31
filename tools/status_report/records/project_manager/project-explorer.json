@@ -1,0 +1,719 @@
+{
+ "id": "project-explorer",
+ "module": "project_manager",
+ "order": 15,
+ "title": "Project Explorer",
+ "purpose": "The tree of projects and of everything kept in them.",
+ "placement": "The tab has a bar with three buttons: New Project / Asset, Import DDN Snapshot and Export DDN Snapshot. The rest is in the tree, its menu and the page. The approved list of this bar also has Git, review, version and search buttons, which are not there.",
+ "reached": "Applications menu, Project Manager, Project Explorer: BrowserComponent.jsx mounts ProjectExplorer.jsx as the tree on the left and as the page.",
+ "depends_on": [
+  {
+   "on": "Design & Planning",
+   "kind": "module",
+   "why": "Designs and documents are made there and kept in a project."
+  }
+ ],
+ "list_from": "the written screen description kept with the code (project-explorer.json), the accepted bar for this screen (Project Assets Explorer), the program's own commands and what the project store behind the screen can do.",
+ "bars": [
+  "project_manager:project-explorer"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-project-explorer-projects-projects-new-project",
+   "tab": "Projects",
+   "group": "Projects",
+   "label": "New project",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "project_manager:project-explorer",
+    "Files & Assets",
+    "New Project / Asset"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "await client.createProject(id, payload);",
+     "hash": "5200addf23931b93"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def create_project(self, user_id, project_key, request, role_ids=()):",
+     "hash": "8d692e8b8d2b7e20"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::creates a validated project through the authenticated client",
+    "tools/tests/test_cdeadmin_project_assets.py::test_project_lifecycle_is_optimistic_and_globally_identified"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-projects-rename-or-describe-a-project",
+   "tab": "Projects",
+   "group": "Projects",
+   "label": "Rename or describe a project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Name and description can be set only when the project is made. The part behind the screen exists. No button uses it."
+  },
+  {
+   "id": "pm-project-explorer-projects-projects-put-a-project-inside-another",
+   "tab": "Projects",
+   "group": "Projects",
+   "label": "Put a project inside another",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "await client.updateProject(reparentTarget.project_id, {",
+     "hash": "3eb4977eaf7ac435"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def update_project(self, user_id, role_ids, project_key, request):",
+     "hash": "ede026126550459e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::renders nested parent/child projects under (virt) Projects and prevents circular dependency loops",
+    "tools/tests/test_cdeadmin_project_assets.py::test_hierarchical_parent_child_projects_and_cycle_rejection"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-projects-delete-a-project",
+   "tab": "Projects",
+   "group": "Projects",
+   "label": "Delete a project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists. No button uses it."
+  },
+  {
+   "id": "pm-project-explorer-projects-projects-properties-of-a-project",
+   "tab": "Projects",
+   "group": "Projects",
+   "label": "Properties of a project",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "{label: gettext('Project Name'), value: activeProj.name},",
+     "hash": "56e80c115d627efe"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def project_state(self, user_id, role_ids, project_key):",
+     "hash": "39bfb2b550785f9e"
+    }
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-access-see-who-has-access",
+   "tab": "Projects",
+   "group": "Access",
+   "label": "See who has access",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "People are listed by number, and the owner by a fixed name instead of their own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "} else if (leaf.itemKind === 'member') {",
+     "hash": "c14d5c8b1e283048"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/project_navigator.py",
+     "text": "'label': m.get('label') or f\"User #{m.get('principal_id')}\",",
+     "hash": "b9dbe6caca3fee8a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::builds the complete virtual hierarchy including Coding, Reports, Tasks, Calendars, Channels, and Members"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-access-give-access",
+   "tab": "Projects",
+   "group": "Access",
+   "label": "Give access",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Not here. From a notebook a person can be allowed to read the project, by typing their number. Rights to change it cannot be given anywhere.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "await client.setMember(projectId, {",
+     "hash": "eb366a6034a59b7a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def set_member(self, user_id, role_ids, project_key, request):",
+     "hash": "269da6a8ead98d99"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_project_assets.py::test_membership_enforces_viewer_editor_manager_and_owner"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-access-remove-access",
+   "tab": "Projects",
+   "group": "Access",
+   "label": "Remove access",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists. No button uses it."
+  },
+  {
+   "id": "pm-project-explorer-projects-find-tree-of-projects-and-their-contents",
+   "tab": "Projects",
+   "group": "Find",
+   "label": "Tree of projects and their contents",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "const resp = await client.navigatorNodes({",
+     "hash": "5c07d8cdb7f66bd0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/project_navigator.py",
+     "text": "def list_project_navigator_nodes(",
+     "hash": "a904ed60f2fa3f79"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::streams CDETree nodes from the host navigatorNodes endpoint with Data Explorer parity",
+    "tools/tests/test_cdeadmin_project_assets.py::test_host_project_navigator_nodes_and_virtual_tree_endpoints"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-find-filter",
+   "tab": "Projects",
+   "group": "Find",
+   "label": "Filter",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "label={gettext('Filter projects and assets')}",
+     "hash": "100029b037c61be2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/project_navigator.py",
+     "text": "def _item_matches_filter(item: dict[str, Any], q: str) -> bool:",
+     "hash": "528e324a0af0fc13"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::filters loaded authored assets by name, path, and type"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-find-refresh",
+   "tab": "Projects",
+   "group": "Find",
+   "label": "Refresh",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "label={gettext('Refresh')}",
+     "hash": "aae8cf7f0a043939"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/project_navigator.py",
+     "text": "def list_project_navigator_nodes(",
+     "hash": "a904ed60f2fa3f79"
+    }
+   ]
+  },
+  {
+   "id": "pm-project-explorer-projects-modules-open-a-platform-module",
+   "tab": "Projects",
+   "group": "Modules",
+   "label": "Open a platform module",
+   "state": "working",
+   "complexity": "simple",
+   "note": "For several modules this is the only way in.",
+   "client_only": "The page opens the screen of the module in a tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": "label: gettext('Platform Modules'),",
+     "hash": "ba4120cb8c709680"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/Phase4WorkspacesAndModules.spec.jsx::lists Platform Modules inside ProjectExplorer and invokes module launcher on open"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-new-asset",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "New asset",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button named New Project / Asset only makes a project. Assets are made in the screens they belong to."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-open-an-asset",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "Open an asset",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Notebooks and most designs open. Documents written in Design & Planning are listed and only give an error.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "await surfaceHost.current.open(surface.id, {",
+     "hash": "fdf710673748e11c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def get_asset(self, user_id, role_ids, project_key, asset_key,",
+     "hash": "877288d90fee03b9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::loads projects separately from assets, renders virtual levels, and opens the selected asset"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-details-of-the-selected-asset",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "Details of the selected asset",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The name, the version and the place in the project are shown. Its checks and the database objects it uses are not.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": ": item.asset?.path || item.member?.principal_type || '',",
+     "hash": "260e33c9d5693d0f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/project_navigator.py",
+     "text": "def list_project_navigator_nodes(",
+     "hash": "a904ed60f2fa3f79"
+    }
+   ]
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-rename-or-move-an-asset",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "Rename or move an asset",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button for it."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-delete-an-asset",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "Delete an asset",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists. No button uses it."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-where-an-asset-is-used",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "Where an asset is used",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no such view."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-assets-open-a-database-object-of-the-project",
+   "tab": "Assets and Git",
+   "group": "Assets",
+   "label": "Open a database object of the project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The objects are listed, but opening one does not bring it into the SQL editor."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-versions-earlier-versions-of-an-asset",
+   "tab": "Assets and Git",
+   "group": "Versions",
+   "label": "Earlier versions of an asset",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Every version is kept, but this screen does not show them. A notebook lists its own."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-versions-compare-two-versions",
+   "tab": "Assets and Git",
+   "group": "Versions",
+   "label": "Compare two versions",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no such view."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-versions-send-for-review-and-accept",
+   "tab": "Assets and Git",
+   "group": "Versions",
+   "label": "Send for review and accept",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not here. Some designers have their own steps for it."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-exchange-import-a-design-file",
+   "tab": "Assets and Git",
+   "group": "Exchange",
+   "label": "Import a design file",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button is there and does nothing.",
+   "button": [
+    "project_manager:project-explorer",
+    "Files & Assets",
+    "Import DDN Snapshot"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-exchange-export-a-design-file",
+   "tab": "Assets and Git",
+   "group": "Exchange",
+   "label": "Export a design file",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button is there and does nothing.",
+   "button": [
+    "project_manager:project-explorer",
+    "Files & Assets",
+    "Export DDN Snapshot"
+   ]
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-exchange-save-to-git",
+   "tab": "Assets and Git",
+   "group": "Exchange",
+   "label": "Save to Git",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The Project Explorer does not use Git."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-exchange-load-from-git",
+   "tab": "Assets and Git",
+   "group": "Exchange",
+   "label": "Load from Git",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The Project Explorer does not use Git."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-kept-in-the-project-tasks",
+   "tab": "Assets and Git",
+   "group": "Kept in the project",
+   "label": "Tasks",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page for looking at them exists, but nothing in the program can add one. Work items are a separate screen."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-kept-in-the-project-calendar-and-gantt-chart",
+   "tab": "Assets and Git",
+   "group": "Kept in the project",
+   "label": "Calendar and Gantt chart",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page for looking at them exists, but nothing in the program can add one."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-kept-in-the-project-channels",
+   "tab": "Assets and Git",
+   "group": "Kept in the project",
+   "label": "Channels",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page for looking at them exists, but nothing in the program can add one."
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-kept-in-the-project-documents",
+   "tab": "Assets and Git",
+   "group": "Kept in the project",
+   "label": "Documents",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Documents written in Design & Planning are listed here. They cannot be opened from here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+     "text": ": item.asset?.path || item.member?.principal_type || '',",
+     "hash": "260e33c9d5693d0f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/project_navigator.py",
+     "text": "documents.append(asset)",
+     "hash": "9cdcc225b8d44c45"
+    }
+   ]
+  },
+  {
+   "id": "pm-project-explorer-assets-and-git-kept-in-the-project-report-pages",
+   "tab": "Assets and Git",
+   "group": "Kept in the project",
+   "label": "Report pages",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page for looking at them exists, but nothing in the program can add one."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-project-explorer-new-project",
+   "title": "New project",
+   "parts": [
+    {
+     "id": "pm-project-explorer-new-project-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The form is drawn by the page. The button saves it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "title={gettext('New project')}",
+       "hash": "08328c8753b82728"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::provides intentional empty-state project creation"
+     ]
+    },
+    {
+     "id": "pm-project-explorer-new-project-project-id",
+     "label": "Project ID",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The person has to make up an identifier without spaces.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "label={gettext('Project ID')}",
+       "hash": "c65e68065851a7e5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def create_project(self, user_id, project_key, request, role_ids=()):",
+       "hash": "8d692e8b8d2b7e20"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::creates a validated project through the authenticated client"
+     ]
+    },
+    {
+     "id": "pm-project-explorer-new-project-project-name",
+     "label": "Project name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "label={gettext('Project name')}",
+       "hash": "7eef25b62994a371"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def create_project(self, user_id, project_key, request, role_ids=()):",
+       "hash": "8d692e8b8d2b7e20"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::creates a validated project through the authenticated client"
+     ]
+    },
+    {
+     "id": "pm-project-explorer-new-project-parent-project",
+     "label": "Parent project",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "payload.parent_project_id = createDraft.parentProjectId;",
+       "hash": "afc63a45db550431"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def create_project(self, user_id, project_key, request, role_ids=()):",
+       "hash": "8d692e8b8d2b7e20"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_cdeadmin_project_assets.py::test_hierarchical_parent_child_projects_and_cycle_rejection"
+     ]
+    },
+    {
+     "id": "pm-project-explorer-new-project-description",
+     "label": "Description",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "description: createDraft.description,",
+       "hash": "c68f5bb02afe11d6"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def create_project(self, user_id, project_key, request, role_ids=()):",
+       "hash": "8d692e8b8d2b7e20"
+      }
+     ]
+    },
+    {
+     "id": "pm-project-explorer-new-project-button-create-project",
+     "label": "Create project button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "await client.createProject(id, payload);",
+       "hash": "5200addf23931b93"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def create_project(self, user_id, project_key, request, role_ids=()):",
+       "hash": "8d692e8b8d2b7e20"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::creates a validated project through the authenticated client",
+      "tools/tests/test_cdeadmin_project_assets.py::test_project_lifecycle_is_optimistic_and_globally_identified"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-project-explorer-set-parent-project",
+   "title": "Set parent project",
+   "parts": [
+    {
+     "id": "pm-project-explorer-set-parent-project-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The form is drawn by the page. The button saves it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "title={gettext('Set parent project')}",
+       "hash": "0e4b251730631eb8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::renders nested parent/child projects under (virt) Projects and prevents circular dependency loops"
+     ]
+    },
+    {
+     "id": "pm-project-explorer-set-parent-project-parent-project",
+     "label": "Parent project",
+     "state": "working",
+     "complexity": "simple",
+     "note": "A choice that would put a project inside itself is refused.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "setReparentError('Circular project dependency loop is not allowed.');",
+       "hash": "9bd75efd13261f9a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def update_project(self, user_id, role_ids, project_key, request):",
+       "hash": "ede026126550459e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::renders nested parent/child projects under (virt) Projects and prevents circular dependency loops",
+      "tools/tests/test_cdeadmin_project_assets.py::test_hierarchical_parent_child_projects_and_cycle_rejection"
+     ]
+    },
+    {
+     "id": "pm-project-explorer-set-parent-project-button-save-parent",
+     "label": "Save parent button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/projects/ProjectExplorer.jsx",
+       "text": "await client.updateProject(reparentTarget.project_id, {",
+       "hash": "3eb4977eaf7ac435"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+       "text": "def update_project(self, user_id, role_ids, project_key, request):",
+       "hash": "ede026126550459e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ProjectExplorer.spec.jsx::renders nested parent/child projects under (virt) Projects and prevents circular dependency loops",
+      "tools/tests/test_cdeadmin_project_assets.py::test_hierarchical_parent_child_projects_and_cycle_rejection"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

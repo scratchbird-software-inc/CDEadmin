@@ -1,0 +1,744 @@
+{
+ "id": "dashboard",
+ "module": "data_engine_manager",
+ "order": 7,
+ "title": "Dashboard",
+ "purpose": "Live and recent health of a server or database.",
+ "placement": "The dashboard has its own tab on the bar. Alert rules are on the monitoring policy screen.",
+ "reached": "Data Navigator, page Dashboard of a selected server or database: BrowserComponent.jsx mounts ObjectDashboardSurface. Alert rules: AlertRules.jsx inside the monitoring policy screen of each engine. A PostgreSQL server uses the provider tree, and this page, only when that is switched on for the server. It is off by default, and the inherited dashboard is shown.",
+ "other_buttons": {
+  "Live": "The last 15 minutes. The design does not list it.",
+  "30 Days": "Not in the design.",
+  "365 Days": "Not in the design.",
+  "Customize Dashboard": "Chooses the sections shown. Counted under Choose metrics."
+ },
+ "mockup": "docs/en_US/design_assets/data_engine_manager/17-database-dashboard.png",
+ "depends_on": [
+  {
+   "on": "User Dashboard",
+   "kind": "module",
+   "why": "Dropped connections and the health tile are shown there."
+  }
+ ],
+ "bars": [
+  "data_engine_manager:dashboard"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-dashboard-dashboard-window-last-hour",
+   "tab": "Dashboard",
+   "group": "Window",
+   "label": "Last hour",
+   "requirement": "DM-MON-01",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Shows only what was sampled while this dashboard was open.",
+   "button": [
+    "data_engine_manager:dashboard",
+    "Time Window",
+    "1 Hour"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "() => dispatchDashboardState({dashboardWindow: '1h'}),",
+     "hash": "f5337eeee803fa21"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_config_db/service.py",
+     "text": "'1h': ('raw', 3_600_000),",
+     "hash": "97d10cc734b473ad"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_object_dashboard_and_history.py::test_historic_metrics_rollups_epoch_rates_encryption_and_retention",
+    "web/regression/javascript/cdeadmin/ObjectDashboardAndHistory.spec.jsx::renders Dashboard by default with comment, KPIs, SVG historic graphs, storage bars, churn-protected Deep Stats, and switches to comprehensive Properties via Area 3b sub-tabs"
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-window-24-hours",
+   "tab": "Dashboard",
+   "group": "Window",
+   "label": "24 hours",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Shows only what was sampled while this dashboard was open.",
+   "button": [
+    "data_engine_manager:dashboard",
+    "Time Window",
+    "24 Hours"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "() => dispatchDashboardState({dashboardWindow: '24h'}),",
+     "hash": "c03acdea124a4f56"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_config_db/service.py",
+     "text": "'24h': ('raw', 86_400_000),",
+     "hash": "1408ac220ce11e9f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_object_dashboard_and_history.py::test_historic_metrics_rollups_epoch_rates_encryption_and_retention"
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-window-7-days",
+   "tab": "Dashboard",
+   "group": "Window",
+   "label": "7 days",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The choices are live, 1 hour, 24 hours, 30 days and 365 days.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-dashboard-dashboard-window-custom",
+   "tab": "Dashboard",
+   "group": "Window",
+   "label": "Custom",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-dashboard-refresh-refresh-now",
+   "tab": "Dashboard",
+   "group": "Refresh",
+   "label": "Refresh now",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:dashboard",
+    "Dashboard & Metrics",
+    "Refresh Dashboard"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectDashboardSurface.jsx",
+     "text": "if (matchesInstance(ev)) void fetchSnapshot(historyWindow, true);",
+     "hash": "6212cb59564ffd7f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "payload = host.collect_snapshot(request.args, window=win, record_sample=rec)",
+     "hash": "56fb2bac4cc0193a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectDashboardAndHistory.spec.jsx::renders Dashboard by default with comment, KPIs, SVG historic graphs, storage bars, churn-protected Deep Stats, and switches to comprehensive Properties via Area 3b sub-tabs"
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-refresh-auto-15-s",
+   "tab": "Dashboard",
+   "group": "Refresh",
+   "label": "Auto 15 s",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:dashboard",
+    "Dashboard & Metrics",
+    "Auto-Refresh"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "{id: '15', label: gettext('Every 15 seconds'), checked: autoRefreshSec === 15},",
+     "hash": "d96f61be53d599b9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "payload = host.collect_snapshot(request.args, window=win, record_sample=rec)",
+     "hash": "56fb2bac4cc0193a"
+    }
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-refresh-pause",
+   "tab": "Dashboard",
+   "group": "Refresh",
+   "label": "Pause",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "There is no pause. Refreshing stops when it is set to off, and the chosen interval is then lost.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "{id: '0', label: gettext('Off (Manual Snapshot)'), checked: autoRefreshSec === 0},",
+     "hash": "0ae3458737ab7924"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "payload = host.collect_snapshot(request.args, window=win, record_sample=rec)",
+     "hash": "56fb2bac4cc0193a"
+    }
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-open-properties",
+   "tab": "Dashboard",
+   "group": "Open",
+   "label": "Properties",
+   "state": "working",
+   "complexity": "simple",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "onSelect: () => dispatchViewSelect('properties', true),",
+     "hash": "0a7a7fc3cbe2e72b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "def collect_rich_properties(self, params: Mapping[str, Any]) -> dict[str, Any]:",
+     "hash": "bbe77836cc42389f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectDashboardAndHistory.spec.jsx::renders Dashboard by default with comment, KPIs, SVG historic graphs, storage bars, churn-protected Deep Stats, and switches to comprehensive Properties via Area 3b sub-tabs"
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-open-sql-editor",
+   "tab": "Dashboard",
+   "group": "Open",
+   "label": "SQL editor",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The button is on the Data Navigator bar.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "const sqlLabel = gettext('Open SQL Editor');",
+     "hash": "cddf709030b4475f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/browser/server_groups/servers/__init__.py",
+     "text": "elif action == 'sql_surface_action':",
+     "hash": "b1c8229e26ed60c3"
+    }
+   ]
+  },
+  {
+   "id": "dm-dashboard-dashboard-open-statistics",
+   "tab": "Dashboard",
+   "group": "Open",
+   "label": "Statistics",
+   "requirement": "DM-MON-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A measured scan of one table works for every engine. For a whole server or database, PostgreSQL, MySQL, MariaDB and DuckDB report that the scan is complete without computing anything.",
+   "button": [
+    "data_engine_manager:dashboard",
+    "Dashboard & Metrics",
+    "Compute Deep Stats"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "working",
+    "duckdb": "partly",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/BrowserComponent.jsx",
+     "text": "gettext('Compute Deep Stats'),",
+     "hash": "78eba03ef839df80"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "def compute_deep_stats(self, params: Mapping[str, Any]) -> dict[str, Any]:",
+     "hash": "62b9b2cc10082d91"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_object_dashboard_and_history.py::test_sqlite_and_duckdb_dashboards_deep_refresh_and_flask_endpoints"
+   ]
+  },
+  {
+   "id": "dm-dashboard-metrics-choose-choose-metrics",
+   "tab": "Metrics",
+   "group": "Choose",
+   "label": "Choose metrics",
+   "requirement": "DM-MON-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Whole sections can be shown or hidden. Single metrics cannot be chosen.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectDashboardSurface.jsx",
+     "text": "await fetch('/cdeadmin/api/object_dashboard/preferences', {",
+     "hash": "9848f0f38c22bef9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+     "text": "ucfg.save_object_view_customization(uid, 'object_dashboard', merged_d)",
+     "hash": "bdb6a658effa7340"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ObjectDashboardAndHistory.spec.jsx::renders Dashboard by default with comment, KPIs, SVG historic graphs, storage bars, churn-protected Deep Stats, and switches to comprehensive Properties via Area 3b sub-tabs"
+   ]
+  },
+  {
+   "id": "dm-dashboard-metrics-choose-compare-servers",
+   "tab": "Metrics",
+   "group": "Choose",
+   "label": "Compare servers",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-metrics-choose-baseline",
+   "tab": "Metrics",
+   "group": "Choose",
+   "label": "Baseline",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-metrics-alert-alert-rule",
+   "tab": "Metrics",
+   "group": "Alert",
+   "label": "Alert rule",
+   "requirement": "DM-MON-06",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Set in the monitoring policy screen, not on the dashboard. A rule can only test for more than a threshold, and collection must be stopped to change one.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/AlertRules.jsx",
+     "text": "}}>Add alert rule</Button>",
+     "hash": "63721aad861fce46"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/metric_alerts.py",
+     "text": "def observe(self, sample, *, maximum_gap_seconds=None):",
+     "hash": "4ee8559326b277a7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::configures native rules in policy mode and sends the complete typed policy",
+    "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::offers alert rules for any engine whose collector reports a catalog, and for none that reports none",
+    "tools/tests/test_metric_alerts.py::test_every_engine_has_a_catalog_and_a_metric_for_a_down_collector",
+    "tools/tests/test_metric_alerts.py::test_a_rule_fires_on_a_breach_for_an_engine_other_than_mysql"
+   ]
+  },
+  {
+   "id": "dm-dashboard-metrics-alert-dropped-connection",
+   "tab": "Metrics",
+   "group": "Alert",
+   "label": "Dropped connection",
+   "requirement": "DM-D16",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A dropped connection is always reported in the attention list. There is no control for it here, and no rule to set.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboard.jsx",
+     "text": "gettext('%s need attention', summary.open)",
+     "hash": "75c0a9ef6d8fe7d0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/attention.py",
+     "text": "def attention_listener(feed):",
+     "hash": "b454a01d755ac067"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_user_dashboard_layout_attention.py::test_a_dropped_connection_raises_an_item_and_its_recovery_clears_it_through_the_real_service"
+   ]
+  },
+  {
+   "id": "dm-dashboard-metrics-alert-notify",
+   "tab": "Metrics",
+   "group": "Alert",
+   "label": "Notify",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-share-output-export-image",
+   "tab": "Share",
+   "group": "Output",
+   "label": "Export image",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-share-output-export-csv",
+   "tab": "Share",
+   "group": "Output",
+   "label": "Export CSV",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-share-output-add-to-report",
+   "tab": "Share",
+   "group": "Output",
+   "label": "Add to report",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-dashboard-share-tile-user-dashboard-tile",
+   "tab": "Share",
+   "group": "Tile",
+   "label": "User dashboard tile",
+   "requirement": "DM-MON-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The user dashboard has one database health tile that lists every collection. A dashboard, or a part of one, cannot be put there from here.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboard.jsx",
+     "text": "return <Band title={gettext('Database health')} asOf={view.as_of} stale={view.state === 'stale'}>",
+     "hash": "eab037a95cc6f5c9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/health.py",
+     "text": "return {'monitored': len(rows), 'counts': {status: sum(row['status'] == status for row in rows) for status in STATUSES},",
+     "hash": "ff412dfde4a03b87"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_user_dashboard_health.py::test_the_real_host_lists_only_this_users_switched_on_collections"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-dashboard-alert-rule",
+   "title": "Alert rule",
+   "parts": [
+    {
+     "id": "dm-dashboard-alert-rule-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Rules are rows on the monitoring policy page, not a dialog."
+    },
+    {
+     "id": "dm-dashboard-alert-rule-metric",
+     "label": "Metric",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/AlertRules.jsx",
+       "text": "label={`Metric ${index+1}`}",
+       "hash": "d23246eaad8e6761"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metric_alerts.py",
+       "text": "def catalog_for(engine):",
+       "hash": "74dbe480b1585e6f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::configures native rules in policy mode and sends the complete typed policy",
+      "tools/tests/test_metric_alerts.py::test_every_engine_has_a_catalog_and_a_metric_for_a_down_collector"
+     ]
+    },
+    {
+     "id": "dm-dashboard-alert-rule-condition",
+     "label": "Condition",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Only greater than a threshold.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/AlertRules.jsx",
+       "text": "label={`Threshold ${index+1}`}",
+       "hash": "2aaef686c09ae9c1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metric_alerts.py",
+       "text": "def observe(self, sample, *, maximum_gap_seconds=None):",
+       "hash": "4ee8559326b277a7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::configures native rules in policy mode and sends the complete typed policy",
+      "tools/tests/test_metric_alerts.py::test_a_rule_fires_on_a_breach_for_an_engine_other_than_mysql"
+     ]
+    },
+    {
+     "id": "dm-dashboard-alert-rule-duration",
+     "label": "Duration",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/AlertRules.jsx",
+       "text": "label={`Duration seconds ${index+1}`}",
+       "hash": "1fe06890bf18b032"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metric_alerts.py",
+       "text": "def observe(self, sample, *, maximum_gap_seconds=None):",
+       "hash": "4ee8559326b277a7"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::configures native rules in policy mode and sends the complete typed policy"
+     ]
+    },
+    {
+     "id": "dm-dashboard-alert-rule-notify-who",
+     "label": "Notify who",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "One of the notification routes an administrator has set up. A person cannot be chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/AlertRules.jsx",
+       "text": "label={`Notification route ${index+1}`}",
+       "hash": "afdc78ac53f504b5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metric_alerts.py",
+       "text": "def delivery_admitted(self, event):",
+       "hash": "1cacb26145bfa066"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::configures native rules in policy mode and sends the complete typed policy"
+     ]
+    },
+    {
+     "id": "dm-dashboard-alert-rule-dropped-connection-alert",
+     "label": "Dropped-connection alert",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Not part of a rule. A dropped connection is always reported in the attention list."
+    },
+    {
+     "id": "dm-dashboard-alert-rule-button-save",
+     "label": "Save button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Rules are saved by starting collection. To change them, collection has to be stopped first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/Dialogs/AlertRules.jsx",
+       "text": "onChange([...rules, {id: `rule-${id}`, metric: metrics[0].id, threshold: '0', duration_seconds: 0, missing: 'unknown', severity: 'warning', route_id: ''}]);",
+       "hash": "ac9c75b6dae8fa87"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/metric_alerts.py",
+       "text": "def rules(value):",
+       "hash": "90828123fb02ea07"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AlertRules.spec.jsx::configures native rules in policy mode and sends the complete typed policy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-dashboard-choose-metrics",
+   "title": "Choose metrics",
+   "parts": [
+    {
+     "id": "dm-dashboard-choose-metrics-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectDashboardSurface.jsx",
+       "text": "title={gettext('Customize Dashboard & Historic Metrics')}",
+       "hash": "2bee53c5e978f658"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+       "text": "ucfg.save_object_view_customization(uid, 'object_dashboard', merged_d)",
+       "hash": "bdb6a658effa7340"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ObjectDashboardAndHistory.spec.jsx::renders Dashboard by default with comment, KPIs, SVG historic graphs, storage bars, churn-protected Deep Stats, and switches to comprehensive Properties via Area 3b sub-tabs"
+     ]
+    },
+    {
+     "id": "dm-dashboard-choose-metrics-metric-catalogue-for-this-engine-version",
+     "label": "Metric catalogue for this engine version",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "The dialog lists sections of the page, not the metrics the engine offers."
+    },
+    {
+     "id": "dm-dashboard-choose-metrics-pinned-set",
+     "label": "Pinned set",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Metrics cannot be pinned."
+    },
+    {
+     "id": "dm-dashboard-choose-metrics-button-reset",
+     "label": "Reset button",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no reset."
+    },
+    {
+     "id": "dm-dashboard-choose-metrics-button-ok",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Labelled Save Preferences.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectDashboardSurface.jsx",
+       "text": "await fetch('/cdeadmin/api/object_dashboard/preferences', {",
+       "hash": "9848f0f38c22bef9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/object_dashboard_host.py",
+       "text": "ucfg.save_object_view_customization(uid, 'object_dashboard', merged_d)",
+       "hash": "bdb6a658effa7340"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

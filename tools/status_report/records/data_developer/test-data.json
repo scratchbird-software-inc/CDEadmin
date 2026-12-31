@@ -1,0 +1,505 @@
+{
+ "id": "test-data",
+ "module": "data_developer",
+ "order": 6,
+ "title": "Test data",
+ "purpose": "Making realistic data and masked copies.",
+ "placement": "Test data and Masked copy are two tabs of the module. They have no tabbed icon bar yet.",
+ "bars": [
+  "testdata",
+  "copy"
+ ],
+ "other_buttons": {
+  "Test data": "Opens this work area."
+ },
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/16-test-data.png",
+ "depends_on": [
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "Each engine's own test data dialog."
+  }
+ ],
+ "controls": [
+  {
+   "id": "create-create-masked-copy",
+   "tab": "Create",
+   "group": "Create",
+   "label": "Masked copy",
+   "requirement": "DD-TD-03",
+   "state": "working",
+   "complexity": "major",
+   "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+     "text": "onClick={run}",
+     "hash": "ed080924545135b0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "base + '/run'",
+     "hash": "9136d57b52275aef"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+    "tools/tests/test_masked_copy_host.py::test_check_writes_nothing_and_a_run_copies_masked_rows_all_or_nothing_and_notes_it_in_the_journal",
+    "tools/tests/test_masked_copy_host.py::test_the_routes_list_suggest_check_and_run_and_refuse_with_a_reason",
+    "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing",
+    "tools/tests/test_masked_copy_host.py::test_a_postgresql_provider_endpoint_copies_between_two_schemas_of_one_database"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "create-create-generate",
+   "tab": "Create",
+   "group": "Create",
+   "label": "Generate",
+   "requirement": "DD-TD-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Opens the engine's own test data tool. In SQLite that tool fills columns with their default values unless the recipe is edited by hand as text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/TestDataLauncher.jsx",
+     "text": "open(connection)",
+     "hash": "d52f1d3673ba2b58"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "'/cdeadmin/data_developer/test_data_tool'",
+     "hash": "877e092e46034ecc"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::opens the dialog the engine's descriptor names for the chosen connected database",
+    "tools/tests/test_masked_copy_host.py::test_the_test_data_tool_comes_from_each_engines_descriptor"
+   ]
+  },
+  {
+   "id": "create-create-recipe",
+   "tab": "Create",
+   "group": "Create",
+   "label": "Recipe",
+   "requirement": "DD-TD-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Saved recipes exist in the MySQL, Firebird and SQLite tools. In SQLite the recipe is edited as raw text."
+  },
+  {
+   "id": "create-size-row-counts",
+   "tab": "Create",
+   "group": "Size",
+   "label": "Row counts",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Set in each engine's own dialog. There is no shared setting here."
+  },
+  {
+   "id": "create-size-seed",
+   "tab": "Create",
+   "group": "Size",
+   "label": "Seed",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Set in each engine's own dialog. There is no shared setting here."
+  },
+  {
+   "id": "create-size-subset",
+   "tab": "Create",
+   "group": "Size",
+   "label": "Subset",
+   "state": "proposed"
+  },
+  {
+   "id": "rules-rules-suggest",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Suggest",
+   "requirement": "DD-TD-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+     "text": "onClick={suggest}",
+     "hash": "dbb01e2a5820e79b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "base + '/suggest'",
+     "hash": "4958871cd082ef39"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+    "tools/tests/test_masked_copy_host.py::test_suggestions_come_from_names_and_content_fit_the_column_type_and_carry_no_sampled_value",
+    "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "rules-rules-edit-rule",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Edit rule",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+     "text": "setRule(t.table, column.name",
+     "hash": "045e6ce9a9c9d31a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/masking.py",
+     "text": "class MaskingPlan",
+     "hash": "4285ea3222fc5ce1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+    "tools/tests/test_masked_copy_host.py::test_a_rule_is_fitted_to_the_column_it_is_written_to"
+   ]
+  },
+  {
+   "id": "rules-rules-preview",
+   "tab": "Rules",
+   "group": "Rules",
+   "label": "Preview",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+     "text": "onClick={check}",
+     "hash": "5e85b20b68e648aa"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+     "text": "base + '/check'",
+     "hash": "87629a59bf387923"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::checks without writing, then shows the report with unmasked columns named and the not-anonymisation statement",
+    "tools/tests/test_masked_copy_host.py::test_the_routes_list_suggest_check_and_run_and_refuse_with_a_reason",
+    "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "rules-library-rule-library",
+   "tab": "Rules",
+   "group": "Library",
+   "label": "Rule library",
+   "state": "proposed"
+  },
+  {
+   "id": "rules-library-dictionaries",
+   "tab": "Rules",
+   "group": "Library",
+   "label": "Dictionaries",
+   "state": "proposed"
+  },
+  {
+   "id": "rules-library-formats",
+   "tab": "Rules",
+   "group": "Library",
+   "label": "Formats",
+   "state": "proposed"
+  },
+  {
+   "id": "rules-keep-keep-relationships",
+   "tab": "Rules",
+   "group": "Keep",
+   "label": "Keep relationships",
+   "state": "proposed"
+  },
+  {
+   "id": "rules-keep-keep-distribution",
+   "tab": "Rules",
+   "group": "Keep",
+   "label": "Keep distribution",
+   "state": "proposed"
+  },
+  {
+   "id": "report-report-verification",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Verification",
+   "requirement": "DD-TD-05",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+     "text": "Copy report",
+     "hash": "9c50b14f1b738274"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/masking.py",
+     "text": "def report(",
+     "hash": "c335386abe65ed77"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::checks without writing, then shows the report with unmasked columns named and the not-anonymisation statement",
+    "tools/tests/test_masked_copy_host.py::test_check_writes_nothing_and_a_run_copies_masked_rows_all_or_nothing_and_notes_it_in_the_journal",
+    "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "test-data-report-export",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Export",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The verification report cannot be saved as a file."
+  },
+  {
+   "id": "report-report-compare-to-source",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Compare to source",
+   "state": "proposed"
+  },
+  {
+   "id": "report-schedule-refresh-copy",
+   "tab": "Report",
+   "group": "Schedule",
+   "label": "Refresh copy",
+   "state": "proposed"
+  },
+  {
+   "id": "report-schedule-schedule",
+   "tab": "Report",
+   "group": "Schedule",
+   "label": "Schedule",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "masked-copy",
+   "title": "Masked copy",
+   "parts": [
+    {
+     "id": "masked-copy-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "masked-copy-source",
+     "label": "Source",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+       "text": "onClick={loadTables}",
+       "hash": "fb0f0fd69f39cc3c"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+       "text": "base + '/tables'",
+       "hash": "c0d8fdfb0dd3d432"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::offers only the engines the host can copy and asks for the source tables by server and database",
+      "tools/tests/test_masked_copy_host.py::test_the_tables_of_a_connected_database_come_with_their_columns_and_nullability"
+     ]
+    },
+    {
+     "id": "masked-copy-target",
+     "label": "Target",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+       "text": "onClick={run}",
+       "hash": "ed080924545135b0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+       "text": "base + '/run'",
+       "hash": "9136d57b52275aef"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+      "tools/tests/test_masked_copy_host.py::test_check_writes_nothing_and_a_run_copies_masked_rows_all_or_nothing_and_notes_it_in_the_journal",
+      "tools/tests/test_masked_copy_host.py::test_the_routes_list_suggest_check_and_run_and_refuse_with_a_reason",
+      "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing",
+      "tools/tests/test_masked_copy_host.py::test_a_postgresql_provider_endpoint_copies_between_two_schemas_of_one_database"
+     ]
+    },
+    {
+     "id": "masked-copy-rules-per-column",
+     "label": "Rules per column",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+       "text": "setRule(t.table, column.name",
+       "hash": "045e6ce9a9c9d31a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/masking.py",
+       "text": "class MaskingPlan",
+       "hash": "4285ea3222fc5ce1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+      "tools/tests/test_masked_copy_host.py::test_a_rule_is_fitted_to_the_column_it_is_written_to"
+     ]
+    },
+    {
+     "id": "masked-copy-suggested-rules",
+     "label": "Suggested rules",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+       "text": "onClick={suggest}",
+       "hash": "dbb01e2a5820e79b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+       "text": "base + '/suggest'",
+       "hash": "4958871cd082ef39"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+      "tools/tests/test_masked_copy_host.py::test_suggestions_come_from_names_and_content_fit_the_column_type_and_carry_no_sampled_value",
+      "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing"
+     ]
+    },
+    {
+     "id": "masked-copy-verification",
+     "label": "Verification",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+       "text": "Copy report",
+       "hash": "9c50b14f1b738274"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/masking.py",
+       "text": "def report(",
+       "hash": "c335386abe65ed77"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::checks without writing, then shows the report with unmasked columns named and the not-anonymisation statement",
+      "tools/tests/test_masked_copy_host.py::test_check_writes_nothing_and_a_run_copies_masked_rows_all_or_nothing_and_notes_it_in_the_journal",
+      "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing"
+     ]
+    },
+    {
+     "id": "masked-copy-run-button",
+     "label": "Run button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Passed on local files. The tests with live PostgreSQL, MySQL, MariaDB and Firebird servers were not run.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/MaskedCopyWorkspace.jsx",
+       "text": "onClick={run}",
+       "hash": "ed080924545135b0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/routes.py",
+       "text": "base + '/run'",
+       "hash": "9136d57b52275aef"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/MaskedCopy.spec.jsx::proposes rules with the reason, applies none until accepted, and sends the accepted and chosen rules",
+      "tools/tests/test_masked_copy_host.py::test_check_writes_nothing_and_a_run_copies_masked_rows_all_or_nothing_and_notes_it_in_the_journal",
+      "tools/tests/test_masked_copy_host.py::test_the_routes_list_suggest_check_and_run_and_refuse_with_a_reason",
+      "tools/tests/test_masked_copy_host.py::test_mysql_mariadb_and_firebird_are_listed_suggested_checked_and_copied_all_or_nothing",
+      "tools/tests/test_masked_copy_host.py::test_a_postgresql_provider_endpoint_copies_between_two_schemas_of_one_database"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-test-data.png",
+   "date": "2026-12-31",
+   "caption": "The SQLite test data tool, with its recipe as text."
+  },
+  {
+   "file": "data-developer-masked-copy.png",
+   "date": "2026-12-31",
+   "caption": "Masked copy, with the rules it proposes."
+  }
+ ]
+}

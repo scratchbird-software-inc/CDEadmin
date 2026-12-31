@@ -1,0 +1,853 @@
+{
+ "id": "library",
+ "module": "analytics",
+ "order": 1,
+ "title": "Library",
+ "purpose": "Browsing and organising jobs and collections.",
+ "placement": "The library is the tree on the left of the one Analytics page and the Library tab of its bar. Moving a job to the trash and sharing it are on the Job tab.",
+ "reached": "Analytics in the application launcher: BrowserComponent.jsx (appId analytics) mounts BIJobsSurface.jsx, whose left pane is the job navigator",
+ "other_buttons": {
+  "Rename or move collection": "Changes a collection. The specification asks only for renaming and moving jobs.",
+  "Open earlier designs": "Opens the older questions and dashboards. Not in the specification."
+ },
+ "depends_on": [
+  {
+   "on": "Job workspace",
+   "kind": "area",
+   "why": "The buttons that share a job and move it to the trash are there."
+  }
+ ],
+ "bars": [
+  "analytics:library"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-library-library-create-new-job",
+   "tab": "Library",
+   "group": "Create",
+   "label": "New job",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Asks for a name and a description only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "const created = await client.create({name: dialog.name, description: dialog.description});",
+     "hash": "220faf76c3b9db82"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def create(self, user_id, *, name, type='private_local'",
+     "hash": "261f4f337b076591"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_a_new_job_is_private_local_and_starts_at_wip"
+   ]
+  },
+  {
+   "id": "an-library-library-create-new-collection",
+   "tab": "Library",
+   "group": "Create",
+   "label": "New collection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A collection can be made, renamed and moved, but not deleted.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.createCollection(v.name, v.parent_id);",
+     "hash": "2c61b0917b78647f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def create_collection(",
+     "hash": "075d9b691d02dbc4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::creates a collection with a name and a parent",
+    "tools/tests/test_bi_job_library.py::test_collections_nest_to_sixteen_keep_sibling_names_unique_and_never_move_into_themselves"
+   ]
+  },
+  {
+   "id": "an-library-library-create-new-from-template",
+   "tab": "Library",
+   "group": "Create",
+   "label": "New from template",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-library-open-open",
+   "tab": "Library",
+   "group": "Open",
+   "label": "Open",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Opened by choosing the job in the list on the left. There is no button.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "const next = await client.get(id);",
+     "hash": "5b622e605927028a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def get(self, user_id, job_id) -> dict:",
+     "hash": "05f0c5dab91122ad"
+    }
+   ]
+  },
+  {
+   "id": "an-library-library-open-open-recent",
+   "tab": "Library",
+   "group": "Open",
+   "label": "Open recent",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-library-organise-rename",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Rename",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:library",
+    "Organise",
+    "Rename job"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.renameJob(job.job_id, dialog.name.trim())",
+     "hash": "74f63208958d6056"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def rename_job(",
+     "hash": "00c35419bcd8efb3"
+    }
+   ]
+  },
+  {
+   "id": "an-library-library-organise-move-to",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Move to",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:library",
+    "Organise",
+    "Move to a collection"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.moveJob(dialog.job.job_id, collectionId)",
+     "hash": "3715d575dd4dd4e0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def move_job(",
+     "hash": "b3ca4b2d353cc0e3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::offers only collections the person may add to when moving a job",
+    "tools/tests/test_bi_job_library.py::test_filing_tagging_and_pinning_never_change_a_jobs_version_even_when_it_is_frozen"
+   ]
+  },
+  {
+   "id": "an-library-library-organise-duplicate",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Duplicate",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The copy starts outside any collection.",
+   "button": [
+    "analytics:library",
+    "Create",
+    "Duplicate job"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.duplicateJob(job.job_id)",
+     "hash": "29bd9ea6b942ebd4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def duplicate_job(",
+     "hash": "f8c91a7441562dd6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_library.py::test_duplicate_makes_a_new_wip_job_owned_by_the_caller_with_no_approval_and_empty_caches"
+   ]
+  },
+  {
+   "id": "an-library-library-organise-pin",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Pin",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.setFlag(job.job_id, 'pinned', !listed?.pinned)",
+     "hash": "3298b0c693536a8b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def set_flag(",
+     "hash": "41b8b4344cc95561"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_library.py::test_filing_tagging_and_pinning_never_change_a_jobs_version_even_when_it_is_frozen"
+   ]
+  },
+  {
+   "id": "an-library-library-organise-bookmark",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Bookmark",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.setFlag(job.job_id, 'bookmarked', !listed?.bookmarked)",
+     "hash": "6d23642478470191"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def set_flag(",
+     "hash": "41b8b4344cc95561"
+    }
+   ]
+  },
+  {
+   "id": "an-library-library-organise-tags",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Tags",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.addTag(job.job_id, t)",
+     "hash": "0f0135cdd8d92e8a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def add_tag(",
+     "hash": "0dc6094bfb5e0543"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::adds and removes tags of a job with edit access, and only shows them to a viewer",
+    "tools/tests/test_bi_job_library.py::test_tags_are_added_removed_renamed_and_deleted_within_what_the_user_may_edit"
+   ]
+  },
+  {
+   "id": "an-library-library-trash-trash",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Trash",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The button is on the Job tab, not in the library.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.trashJob(job.job_id)",
+     "hash": "15b49f572d0e667a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def trash(self, user_id, job_id)",
+     "hash": "1238cb21b64acf2d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_library.py::test_trash_restore_and_permanent_deletion_need_manage_typed_confirmation_and_respect_the_allowance"
+   ]
+  },
+  {
+   "id": "an-library-library-trash-restore",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Restore",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:library",
+    "Trash",
+    "Restore from trash"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.restoreJob(job.job_id)",
+     "hash": "d7e57dce6b0cade4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def restore(",
+     "hash": "404d75e79ceeb65f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_library.py::test_trash_restore_and_permanent_deletion_need_manage_typed_confirmation_and_respect_the_allowance"
+   ]
+  },
+  {
+   "id": "an-library-library-trash-delete",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Delete",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The name of the job must be typed first.",
+   "button": [
+    "analytics:library",
+    "Trash",
+    "Delete permanently"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.deletePermanently(job.job_id, typed)",
+     "hash": "cd438712ecfe55d5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def delete_permanently(",
+     "hash": "6b95a98322795ab4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::keeps a destructive button off until the exact word is typed",
+    "tools/tests/test_bi_job_library.py::test_trash_restore_and_permanent_deletion_need_manage_typed_confirmation_and_respect_the_allowance"
+   ]
+  },
+  {
+   "id": "an-library-library-trash-empty",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Empty",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:library",
+    "Trash",
+    "Empty trash"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.emptyTrash(typed)",
+     "hash": "7c7e47aabb932876"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def empty_trash(",
+     "hash": "bafed60798eaa068"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::keeps a destructive button off until the exact word is typed"
+   ]
+  },
+  {
+   "id": "an-library-library-trash-limits",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Limits",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "analytics:library",
+    "Trash",
+    "Trash allowance"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "await client.setTrashLimit(bytes)",
+     "hash": "ee553f23222e3930"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def set_trash_limit(",
+     "hash": "b94d5b950c2528da"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::shows the trash used and the allowance in MiB, and saves a whole number of MiB as bytes",
+    "tools/tests/test_bi_job_library.py::test_an_approved_job_is_never_trashed_and_the_allowance_is_enforced_without_a_timed_purge"
+   ]
+  },
+  {
+   "id": "an-library-library-exchange-import",
+   "tab": "Library",
+   "group": "Exchange",
+   "label": "Import",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Adds to the job that is open, which must already have a connection.",
+   "button": [
+    "analytics:library",
+    "Exchange",
+    "Import dashboards"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.importBundle(job.job_id, source, file, ref, true)",
+     "hash": "d0fda837dd498acf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def import_bundle(",
+     "hash": "455ed13fb51cc57e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_superset_import_applies_in_one_step_and_dry_run_changes_nothing",
+    "tools/tests/test_bi_job_service.py::test_metabase_import_goes_through_the_same_checked_additive_path"
+   ]
+  },
+  {
+   "id": "an-library-library-exchange-export",
+   "tab": "Library",
+   "group": "Exchange",
+   "label": "Export",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Exports the job that is open, one at a time.",
+   "button": [
+    "analytics:library",
+    "Exchange",
+    "Export dashboards"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+     "text": "client.exportBundle(job.job_id, target)",
+     "hash": "28e86d1d5c70e85d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+     "text": "def export_bundle(",
+     "hash": "53450c5687096f0f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_bi_job_service.py::test_export_bundle_returns_a_readable_zip_and_refuses_unknown_targets"
+   ]
+  },
+  {
+   "id": "an-library-library-exchange-import-from-metabase",
+   "tab": "Library",
+   "group": "Exchange",
+   "label": "Import from Metabase",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-library-exchange-import-from-superset",
+   "tab": "Library",
+   "group": "Exchange",
+   "label": "Import from Superset",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-library-exchange-import-from-power-bi",
+   "tab": "Library",
+   "group": "Exchange",
+   "label": "Import from Power BI",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-view-presentation-table",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Table",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Jobs are shown only as a tree. There is no table of jobs."
+  },
+  {
+   "id": "an-library-view-presentation-cards",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Cards",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Jobs are shown only as a tree. There are no cards."
+  },
+  {
+   "id": "an-library-view-presentation-thumbnails",
+   "tab": "View",
+   "group": "Presentation",
+   "label": "Thumbnails",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-view-find-and-filter-search",
+   "tab": "View",
+   "group": "Find and filter",
+   "label": "Search",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The stored list can be searched, but no control on the screen does it."
+  },
+  {
+   "id": "an-library-view-find-and-filter-filters",
+   "tab": "View",
+   "group": "Find and filter",
+   "label": "Filters",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The stored list can be filtered, but no control on the screen does it."
+  },
+  {
+   "id": "an-library-view-find-and-filter-clear-filters",
+   "tab": "View",
+   "group": "Find and filter",
+   "label": "Clear filters",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There are no filters to clear."
+  },
+  {
+   "id": "an-library-view-find-and-filter-sort",
+   "tab": "View",
+   "group": "Find and filter",
+   "label": "Sort",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The stored list can be sorted, but no control on the screen does it."
+  },
+  {
+   "id": "an-library-view-show-properties",
+   "tab": "View",
+   "group": "Show",
+   "label": "Properties",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no pane that shows the properties of the selected job."
+  },
+  {
+   "id": "an-library-view-show-trash-view",
+   "tab": "View",
+   "group": "Show",
+   "label": "Trash view",
+   "state": "working",
+   "complexity": "simple",
+   "note": "A branch of the tree, with no button of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/jobModel.js",
+     "text": "group('trash', gettext('Trash'), 'tib.record_delete',",
+     "hash": "a304f4a59d8bb122"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+     "text": "def trashed(",
+     "hash": "d6efa5add5da821c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/BIJobModel.spec.js::shows collections as a tree with their jobs, and favourites, recents, shared jobs and the trash as views over the same jobs"
+   ]
+  },
+  {
+   "id": "an-library-view-show-columns",
+   "tab": "View",
+   "group": "Show",
+   "label": "Columns",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "There is no table of jobs, so there are no columns to choose."
+  },
+  {
+   "id": "an-library-view-show-usage",
+   "tab": "View",
+   "group": "Show",
+   "label": "Usage",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-share-access-share",
+   "tab": "Share",
+   "group": "Access",
+   "label": "Share",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The button is on the Job tab, not in the library.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/ShareDialog.jsx",
+     "text": "client.addGrant(kind, id, principal.type, principal.id, level)",
+     "hash": "0e4dce1db68e5051"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/bi_jobs/routes.py",
+     "text": "def grants(rid):",
+     "hash": "a9eda98d9594f74d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::adds a person found by search with the chosen level",
+    "tools/tests/test_bi_job_access.py::test_only_manage_may_grant_and_the_audit_records_every_change"
+   ]
+  },
+  {
+   "id": "an-library-share-access-permissions",
+   "tab": "Share",
+   "group": "Access",
+   "label": "Permissions",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-share-access-public-link",
+   "tab": "Share",
+   "group": "Access",
+   "label": "Public link",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-share-discover-featured",
+   "tab": "Share",
+   "group": "Discover",
+   "label": "Featured",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-share-discover-certified",
+   "tab": "Share",
+   "group": "Discover",
+   "label": "Certified",
+   "state": "proposed"
+  },
+  {
+   "id": "an-library-share-discover-recommendations",
+   "tab": "Share",
+   "group": "Discover",
+   "label": "Recommendations",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "an-library-new-job",
+   "title": "New job",
+   "parts": [
+    {
+     "id": "an-library-new-job-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "title={gettext('New job')} size=\"small\"",
+       "hash": "504fd5c66a2991d4"
+      }
+     ]
+    },
+    {
+     "id": "an-library-new-job-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "const created = await client.create({name: dialog.name, description: dialog.description});",
+       "hash": "220faf76c3b9db82"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def create(self, user_id, *, name, type='private_local'",
+       "hash": "261f4f337b076591"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_a_new_job_is_private_local_and_starts_at_wip"
+     ]
+    },
+    {
+     "id": "an-library-new-job-type-private-local-common-shared-public",
+     "label": "Type (private local, common, shared, public)",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Every new job is private and local. The form does not ask, and the other types are not available yet."
+    },
+    {
+     "id": "an-library-new-job-collection",
+     "label": "Collection",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The form does not ask. The job is filed afterwards with Move to a collection."
+    },
+    {
+     "id": "an-library-new-job-button-create",
+     "label": "Create button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "const created = await client.create({name: dialog.name, description: dialog.description});",
+       "hash": "220faf76c3b9db82"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/service.py",
+       "text": "def create(self, user_id, *, name, type='private_local'",
+       "hash": "261f4f337b076591"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_bi_job_service.py::test_a_new_job_is_private_local_and_starts_at_wip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an-library-move-to-collection",
+   "title": "Move to collection",
+   "parts": [
+    {
+     "id": "an-library-move-to-collection-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a form needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/LibraryDialogs.jsx",
+       "text": "title={gettext('Move to a collection')}",
+       "hash": "041c910df8264dd0"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::offers only collections the person may add to when moving a job"
+     ]
+    },
+    {
+     "id": "an-library-move-to-collection-collection-tree",
+     "label": "Collection tree",
+     "state": "working",
+     "complexity": "simple",
+     "note": "A drop-down list, indented to show which collection is inside which.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/LibraryDialogs.jsx",
+       "text": "choices = [{value: '', label: gettext('(no collection)')}",
+       "hash": "ba8bc76d30fc6efb"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+       "text": "def move_job(",
+       "hash": "b3ca4b2d353cc0e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::offers only collections the person may add to when moving a job",
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::lists collections as an indented tree and leaves out a collection and what is inside it"
+     ]
+    },
+    {
+     "id": "an-library-move-to-collection-new-collection",
+     "label": "New collection",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A new collection cannot be made here. It has its own button in the library."
+    },
+    {
+     "id": "an-library-move-to-collection-button-move",
+     "label": "Move button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/BIJobsSurface.jsx",
+       "text": "await client.moveJob(dialog.job.job_id, collectionId)",
+       "hash": "3715d575dd4dd4e0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/bi_jobs/library.py",
+       "text": "def move_job(",
+       "hash": "b3ca4b2d353cc0e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AnalyticsLibrary.spec.jsx::offers only collections the person may add to when moving a job",
+      "tools/tests/test_bi_job_library.py::test_filing_tagging_and_pinning_never_change_a_jobs_version_even_when_it_is_frozen"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

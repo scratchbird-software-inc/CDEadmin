@@ -1,0 +1,285 @@
+{
+ "id": "engine-tools",
+ "module": "data_engine_manager",
+ "order": 11,
+ "title": "Engine tools",
+ "purpose": "Tools specific to one kind of object: BLOB editor, spatial viewer, key-value browser.",
+ "placement": "There is no work area for these tools. Each opens from the menu of a cell in the data viewer, from the SQL editor, or from the menu of an object.",
+ "reached": "No surface of its own. DataEditSurface.jsx opens the Firebird BLOB and MySQL spatial dialogs, SqlEditorSurface.jsx shows the geometry panel, and ProviderWorkspaceContent.jsx opens the MySQL, PostgreSQL and SQLite tools from the tree menu.",
+ "depends_on": [
+  {
+   "on": "Data viewer",
+   "kind": "area",
+   "why": "The BLOB and spatial editors open from a cell and save with its row."
+  },
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "Geometry is drawn from the result of a query."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-engine-tools-tool-open-open-tool",
+   "tab": "Tool",
+   "group": "Open",
+   "label": "Open tool",
+   "requirement": "DM-VIEW-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Opened from the menu of a cell or object. Firebird has a BLOB editor and MySQL a spatial inspector. PostgreSQL, MariaDB and SQLite have part of one, and DuckDB has none.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "missing",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-engine-tools-tool-open-open-in-new-tab",
+   "tab": "Tool",
+   "group": "Open",
+   "label": "Open in new tab",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-tool-open-detach",
+   "tab": "Tool",
+   "group": "Open",
+   "label": "Detach",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-tool-edit-apply",
+   "tab": "Tool",
+   "group": "Edit",
+   "label": "Apply",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The Firebird BLOB editor and the MySQL spatial inspector place the new value in the row, to be saved with it. SQLite can only write a BLOB in pieces, and the other engines have no such editor.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "working",
+    "mariadb": "missing",
+    "sqlite": "partly",
+    "duckdb": "missing",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-engine-tools-tool-edit-revert",
+   "tab": "Tool",
+   "group": "Edit",
+   "label": "Revert",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Closing the Firebird or MySQL tool discards the change. No tool has a button to go back to the stored value, and the other engines have no editor.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "partly",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   }
+  },
+  {
+   "id": "dm-engine-tools-tool-edit-undo",
+   "tab": "Tool",
+   "group": "Edit",
+   "label": "Undo",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-blob-content-load-from-file",
+   "tab": "BLOB",
+   "group": "Content",
+   "label": "Load from file",
+   "requirement": "DM-VIEW-07",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only the Firebird BLOB editor does this, up to 1 MiB. PostgreSQL can load a file as a large object, not into a column. The other engines have nothing.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   }
+  },
+  {
+   "id": "dm-engine-tools-blob-content-save-to-file",
+   "tab": "BLOB",
+   "group": "Content",
+   "label": "Save to file",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only the Firebird BLOB editor does this, up to 1 MiB. PostgreSQL can save a large object to a file, not a column. The other engines have nothing.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "partly"
+   }
+  },
+  {
+   "id": "dm-engine-tools-blob-content-clear",
+   "tab": "BLOB",
+   "group": "Content",
+   "label": "Clear",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The Firebird BLOB editor can set the value to NULL. The other engines have no BLOB editor.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "working"
+   }
+  },
+  {
+   "id": "dm-engine-tools-blob-content-hex-view",
+   "tab": "BLOB",
+   "group": "Content",
+   "label": "Hex view",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-blob-content-text-view",
+   "tab": "BLOB",
+   "group": "Content",
+   "label": "Text view",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-blob-content-image-view",
+   "tab": "BLOB",
+   "group": "Content",
+   "label": "Image view",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-spatial-map-zoom",
+   "tab": "Spatial",
+   "group": "Map",
+   "label": "Zoom",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Shapes are drawn at one size. The drawing has no zoom. Firebird has no spatial type.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-tools-spatial-map-layers",
+   "tab": "Spatial",
+   "group": "Map",
+   "label": "Layers",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-spatial-map-measure",
+   "tab": "Spatial",
+   "group": "Map",
+   "label": "Measure",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-spatial-map-coordinate-system",
+   "tab": "Spatial",
+   "group": "Map",
+   "label": "Coordinate system",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-spatial-data-show-on-map",
+   "tab": "Spatial",
+   "group": "Data",
+   "label": "Show on map",
+   "requirement": "DM-VIEW-07",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The SQL editor draws the shapes of a result for PostgreSQL, MySQL and MariaDB, as outlines without a map behind them. SQLite and DuckDB have nothing. Firebird has no spatial type.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "none"
+   }
+  },
+  {
+   "id": "dm-engine-tools-spatial-data-export-geometry",
+   "tab": "Spatial",
+   "group": "Data",
+   "label": "Export geometry",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-key-value-browse-keys",
+   "tab": "Key-value",
+   "group": "Browse",
+   "label": "Keys",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no key browser. None of the six engines reported here is a key-value store. Engines that are will be reported later.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-engine-tools-key-value-browse-filter-keys",
+   "tab": "Key-value",
+   "group": "Browse",
+   "label": "Filter keys",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-key-value-browse-expire",
+   "tab": "Key-value",
+   "group": "Browse",
+   "label": "Expire",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-key-value-edit-add-key",
+   "tab": "Key-value",
+   "group": "Edit",
+   "label": "Add key",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-engine-tools-key-value-edit-delete-key",
+   "tab": "Key-value",
+   "group": "Edit",
+   "label": "Delete key",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

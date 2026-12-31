@@ -1,0 +1,452 @@
+{
+ "id": "runbook",
+ "module": "project_manager",
+ "order": 12,
+ "title": "Runbook",
+ "purpose": "Step-by-step procedures linked to alerts and assets.",
+ "placement": "Runbooks are written further down the Support tab, with buttons in the page. The icon bar has one general button that links a document of a project.",
+ "reached": "Project Manager, tab Support: ProjectManagerSurface.jsx, tab === 'support', RunbookDocsPanel and SupportPanel",
+ "other_buttons": {
+  "Link runbook": "Links a document or notebook of a project to whichever kind of target is chosen in the form.",
+  "Add shift": "On call. Not part of runbooks.",
+  "Write handover": "Belongs to the handover log.",
+  "Add work item": "Belongs to work items.",
+  "Refresh": "Reads the tab again. Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/project_manager/16-runbook.png",
+ "depends_on": [
+  {
+   "on": "Incident",
+   "kind": "area",
+   "why": "The runbooks linked here are listed on the incident they apply to."
+  }
+ ],
+ "bars": [
+  "project_manager:support"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-runbook-runbook-runbook-new-runbook",
+   "tab": "Runbook",
+   "group": "Runbook",
+   "label": "New runbook",
+   "requirement": "PM-SUP-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works for the first one. Once a runbook is open, another cannot be started without leaving the tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "await client.addRunbookDoc({title: draft.title",
+     "hash": "3fdc6540127e5818"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def create_runbook_doc():",
+     "hash": "4832b754a134bb69"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RunbookDocsPanel.spec.jsx::creates a runbook from the typed steps, splitting on --- and reading => as what to expect",
+    "tools/tests/test_work_runbook_docs.py::test_steps_are_kept_in_order_with_what_to_expect_and_the_references_they_name"
+   ]
+  },
+  {
+   "id": "pm-runbook-runbook-runbook-open-as-notebook",
+   "tab": "Runbook",
+   "group": "Runbook",
+   "label": "Open as notebook",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A runbook written here cannot be opened as a notebook. A linked SQL notebook opens from the Project Explorer, not from here."
+  },
+  {
+   "id": "pm-runbook-runbook-runbook-save",
+   "tab": "Runbook",
+   "group": "Runbook",
+   "label": "Save",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "await client.saveRunbookDoc(doc.id",
+     "hash": "76ef875c09605d75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def save_runbook_doc(doc_id):",
+     "hash": "eced99dd8b230bb6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_runbook_docs.py::test_saving_needs_the_version_and_replaces_the_steps_and_publishing_needs_a_step"
+   ]
+  },
+  {
+   "id": "pm-runbook-runbook-runbook-delete",
+   "tab": "Runbook",
+   "group": "Runbook",
+   "label": "Delete",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Deletes at once, without asking.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "await client.deleteRunbookDoc(doc.id, doc.version)",
+     "hash": "f38f336aac9872f7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def delete_runbook_doc(doc_id):",
+     "hash": "b5f65a9c4b21b841"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_runbook_docs.py::test_the_routes"
+   ]
+  },
+  {
+   "id": "pm-runbook-runbook-runbook-duplicate",
+   "tab": "Runbook",
+   "group": "Runbook",
+   "label": "Duplicate",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-runbook-steps-add-step",
+   "tab": "Runbook",
+   "group": "Steps",
+   "label": "Add step",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Typed as text. A line of dashes divides one step from the next.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "steps: toSteps(draft.steps)});",
+     "hash": "3fdc6540127e5818"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def create_runbook_doc():",
+     "hash": "4832b754a134bb69"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RunbookDocsPanel.spec.jsx::creates a runbook from the typed steps, splitting on --- and reading => as what to expect",
+    "tools/tests/test_work_runbook_docs.py::test_steps_are_kept_in_order_with_what_to_expect_and_the_references_they_name"
+   ]
+  },
+  {
+   "id": "pm-runbook-runbook-steps-move-up",
+   "tab": "Runbook",
+   "group": "Steps",
+   "label": "Move up",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The steps are one block of text. They can be put in another order by retyping it; there is no control to move a step."
+  },
+  {
+   "id": "pm-runbook-runbook-steps-move-down",
+   "tab": "Runbook",
+   "group": "Steps",
+   "label": "Move down",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The steps are one block of text. They can be put in another order by retyping it; there is no control to move a step."
+  },
+  {
+   "id": "pm-runbook-runbook-steps-reference-query",
+   "tab": "Runbook",
+   "group": "Steps",
+   "label": "Reference query",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "A step can hold a query as plain text, or name a connection, asset or design. Neither can be opened from the runbook.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "doc.steps.flatMap((s) => s.references || [])",
+     "hash": "7479c88811cca9e4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/runbook_docs.py",
+     "text": "_REF = re.compile(",
+     "hash": "85f7823d237b50bf"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_runbook_docs.py::test_steps_are_kept_in_order_with_what_to_expect_and_the_references_they_name"
+   ]
+  },
+  {
+   "id": "pm-runbook-runbook-steps-checklist",
+   "tab": "Runbook",
+   "group": "Steps",
+   "label": "Checklist",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-runbook-insert-image",
+   "tab": "Runbook",
+   "group": "Insert",
+   "label": "Image",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-runbook-insert-diagram",
+   "tab": "Runbook",
+   "group": "Insert",
+   "label": "Diagram",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-runbook-insert-table",
+   "tab": "Runbook",
+   "group": "Insert",
+   "label": "Table",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-link-link-to-alert",
+   "tab": "Link",
+   "group": "Link",
+   "label": "To alert",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The kind of alert is typed exactly as its reference starts, not chosen. Only a published runbook can be linked.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "await client.linkRunbookDoc(doc.id, link)",
+     "hash": "85d1c262ce3ccaed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def link_runbook_doc(doc_id):",
+     "hash": "a15f4a60b767a14e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RunbookDocsPanel.spec.jsx::opens one from the list, publishes it with the version read and then offers the link form",
+    "tools/tests/test_work_runbook_docs.py::test_only_a_published_runbook_links_and_the_link_is_the_existing_one_and_goes_with_the_runbook"
+   ]
+  },
+  {
+   "id": "pm-runbook-link-link-to-asset",
+   "tab": "Link",
+   "group": "Link",
+   "label": "To asset",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The name is typed, not chosen, and must be the same as on the incident. Only a published runbook can be linked.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "await client.linkRunbookDoc(doc.id, link)",
+     "hash": "85d1c262ce3ccaed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def link_runbook_doc(doc_id):",
+     "hash": "a15f4a60b767a14e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_runbook_docs.py::test_only_a_published_runbook_links_and_the_link_is_the_existing_one_and_goes_with_the_runbook"
+   ]
+  },
+  {
+   "id": "pm-runbook-link-link-to-connection",
+   "tab": "Link",
+   "group": "Link",
+   "label": "To connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The internal number of the connection has to be typed, and the page does not say so. No incident started in the program records its connection, so the runbook is never offered there.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RunbookDocsPanel.jsx",
+     "text": "await client.linkRunbookDoc(doc.id, link)",
+     "hash": "85d1c262ce3ccaed"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def link_runbook_doc(doc_id):",
+     "hash": "a15f4a60b767a14e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_runbook_docs.py::test_only_a_published_runbook_links_and_the_link_is_the_existing_one_and_goes_with_the_runbook"
+   ]
+  },
+  {
+   "id": "pm-runbook-link-link-to-incident",
+   "tab": "Link",
+   "group": "Link",
+   "label": "To incident",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A runbook is linked to an alert, a connection or an asset, not to one incident."
+  },
+  {
+   "id": "pm-runbook-link-default-set-default",
+   "tab": "Link",
+   "group": "Default",
+   "label": "Set default",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The first runbook linked becomes the default. Another can be made the default only while linking a project document, not for a runbook written here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "checked={link.default}",
+     "hash": "caaf2aaa5e8312f0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/support.py",
+     "text": "row['is_default'] = 1",
+     "hash": "11aa7fb4eca5865a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_incident_support.py::test_runbooks_are_linked_not_copied_the_first_is_the_default_and_an_incident_finds_them_by_alert_connection_and_asset"
+   ]
+  },
+  {
+   "id": "pm-runbook-link-default-used-by-incidents",
+   "tab": "Link",
+   "group": "Default",
+   "label": "Used by incidents",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-runbook-project-git-commit",
+   "tab": "Project",
+   "group": "Git",
+   "label": "Commit",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Runbooks are kept in the program's own store, not in the files of a project, so Git does not see them."
+  },
+  {
+   "id": "pm-runbook-project-git-history",
+   "tab": "Project",
+   "group": "Git",
+   "label": "History",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A runbook written here shows only a version number. A linked SQL notebook keeps its saved versions, seen in the Project Explorer.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "setRevisions(await client.revisions(pid, aid))",
+     "hash": "0d3b0f988a1b6594"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def revisions(project_id, asset_id):",
+     "hash": "50b07dd88dbddd94"
+    }
+   ]
+  },
+  {
+   "id": "pm-runbook-project-git-compare",
+   "tab": "Project",
+   "group": "Git",
+   "label": "Compare",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Earlier versions are not kept, so there is nothing to compare."
+  },
+  {
+   "id": "pm-runbook-project-git-branch",
+   "tab": "Project",
+   "group": "Git",
+   "label": "Branch",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Runbooks are kept in the program's own store, not in the files of a project, so Git does not see them."
+  },
+  {
+   "id": "pm-runbook-project-review-request-review",
+   "tab": "Project",
+   "group": "Review",
+   "label": "Request review",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-project-review-approve",
+   "tab": "Project",
+   "group": "Review",
+   "label": "Approve",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-project-review-mark-verified",
+   "tab": "Project",
+   "group": "Review",
+   "label": "Mark verified",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-use-drill-practise-run",
+   "tab": "Use",
+   "group": "Drill",
+   "label": "Practise run",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-use-drill-record-outcome",
+   "tab": "Use",
+   "group": "Drill",
+   "label": "Record outcome",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-use-print-print",
+   "tab": "Use",
+   "group": "Print",
+   "label": "Print",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-runbook-use-print-export-pdf",
+   "tab": "Use",
+   "group": "Print",
+   "label": "Export PDF",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

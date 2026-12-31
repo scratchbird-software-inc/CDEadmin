@@ -1,0 +1,1010 @@
+{
+ "id": "report-editor",
+ "module": "reporting",
+ "order": 2,
+ "title": "Report editor",
+ "purpose": "A generated report: edited by hand where needed, signed off, then sent.",
+ "placement": "The bar holds commands for making, editing, reviewing and exporting. A new report is started on the list of reports. Sign-off and sending are panels under the report.",
+ "reached": "Reporting, tab Reports, open a report: ReportingSurface.jsx renders ReportEditor when a report is chosen; mounted in BrowserComponent.jsx for appId reporting",
+ "mockup": "docs/en_US/design_assets/reporting/13-report-editor.png",
+ "depends_on": [
+  {
+   "on": "Template designer",
+   "kind": "area",
+   "why": "A report is made from a template."
+  },
+  {
+   "on": "Send",
+   "kind": "area",
+   "why": "The send preview opens in the Send panel."
+  }
+ ],
+ "bars": [
+  "reporting:report"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "rp-report-editor-report-report-generate",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Generate",
+   "state": "working",
+   "complexity": "complex",
+   "note": "The button opens the list of reports, where the template and its parameters are chosen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportsTab.jsx",
+     "text": "const made = await client.generate(templateId, values);",
+     "hash": "ab4ce808db27dae7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def generate_report():",
+     "hash": "e93609eb767f5278"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::asks for the template parameters, makes the report and opens it",
+    "tools/tests/test_reports_store.py::test_a_report_is_generated_as_wip_with_one_data_time_its_template_frozen_and_the_approvers_named"
+   ]
+  },
+  {
+   "id": "rp-report-editor-report-report-regenerate",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Regenerate",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "<Button disabled={busy} onClick={() => run(() => client.regenerate(report.id, report.revision))}>",
+     "hash": "53f45adcf62ccd1c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "gen.merge(current['parts'], parts)",
+     "hash": "7d4965a718bc186b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::puts an edit back, refreshes one part, regenerates all, and removes or moves a written part",
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::puts a conflict to the person with three choices and nothing merges by itself",
+    "tools/tests/test_reports_store.py::test_regenerating_keeps_edits_reports_conflicts_and_a_conflict_blocks_sign_off_until_resolved"
+   ]
+  },
+  {
+   "id": "rp-report-editor-report-report-save",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Save",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Each change is saved on its own as it is made. The Save button on the bar stays disabled.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "return run(() => client.editPart(report.id, report.revision, action, fields));",
+     "hash": "c8edc6dddbba84db"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def edit_part(self, user_id, report_id, expected_revision, key, content):",
+     "hash": "131330cd2f795de4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::edits a paragraph in place with the revision read, and an answer to a prompt",
+    "tools/tests/test_reports_store.py::test_editing_keeps_generated_and_written_text_apart_and_a_stale_save_is_refused"
+   ]
+  },
+  {
+   "id": "rp-report-editor-report-report-versions",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Versions",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A report has a version number only. Earlier versions are not kept and cannot be opened."
+  },
+  {
+   "id": "rp-report-editor-report-data-refresh-data",
+   "tab": "Report",
+   "group": "Data",
+   "label": "Refresh data",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-report-data-data-as-of",
+   "tab": "Report",
+   "group": "Data",
+   "label": "Data as of",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The time is taken when the report is made and shown with it. It cannot be chosen.",
+   "accepted_from": "Decision RP-D17 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "{gettext('data as of')}",
+     "hash": "7894de14754e1fa1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "'as_of': row['as_of']",
+     "hash": "1ecb82857aef16a5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows each part with its mark in words, its source and the time of its data",
+    "tools/tests/test_reports_store.py::test_a_report_is_generated_as_wip_with_one_data_time_its_template_frozen_and_the_approvers_named"
+   ]
+  },
+  {
+   "id": "rp-report-editor-report-data-show-changes",
+   "tab": "Report",
+   "group": "Data",
+   "label": "Show changes",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-report-compare-compare-versions",
+   "tab": "Report",
+   "group": "Compare",
+   "label": "Compare versions",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-report-compare-accept-changes",
+   "tab": "Report",
+   "group": "Compare",
+   "label": "Accept changes",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-edit-prompted-field",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Prompted field",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "'report.part.answer': canEditText && !editing ? start : null",
+     "hash": "efd9170b589fc019"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def edit_part(self, user_id, report_id, expected_revision, key, content):",
+     "hash": "131330cd2f795de4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::edits a paragraph in place with the revision read, and an answer to a prompt",
+    "tools/tests/test_report_generate.py::test_a_prompted_answer_always_survives_and_new_and_dropped_parts_are_counted"
+   ]
+  },
+  {
+   "id": "rp-report-editor-edit-edit-reset-part",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Reset part",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "'report.part.reset': canReset && !busy ? () => act('revert', {key: part.key}) : null",
+     "hash": "b4907bc820a79009"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def revert_part(self",
+     "hash": "3488241f61a31480"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::puts an edit back, refreshes one part, regenerates all, and removes or moves a written part",
+    "tools/tests/test_report_generate.py::test_editing_a_part_keeps_what_was_generated_beside_it_and_putting_it_back_removes_the_edit"
+   ]
+  },
+  {
+   "id": "rp-report-editor-edit-edit-add-text",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Add text",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Added at the end of the report, then moved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "'report.addText': editable && !busy ? () => add('paragraph') : null",
+     "hash": "cce2f7a09bc64b33"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def add_written(self",
+     "hash": "a681d38623c814a4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_generate.py::test_what_a_person_writes_is_marked_theirs_can_move_and_be_removed_but_generated_parts_cannot"
+   ]
+  },
+  {
+   "id": "rp-report-editor-edit-edit-move-block",
+   "tab": "Edit",
+   "group": "Edit",
+   "label": "Move block",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only parts a person wrote can be moved. Generated parts stay where the template puts them, and the button on the bar moves up only.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "act('move', {key: part.key, delta: -1}) : null",
+     "hash": "225850c832a69b00"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def move_written(self",
+     "hash": "4c2a2b6844bff7ad"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::puts an edit back, refreshes one part, regenerates all, and removes or moves a written part",
+    "tools/tests/test_report_generate.py::test_what_a_person_writes_is_marked_theirs_can_move_and_be_removed_but_generated_parts_cannot"
+   ]
+  },
+  {
+   "id": "rp-report-editor-edit-format-bold",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Bold",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-format-italic",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Italic",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-format-list",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "List",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-format-table",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Table",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-format-image",
+   "tab": "Edit",
+   "group": "Format",
+   "label": "Image",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-review-comment",
+   "tab": "Edit",
+   "group": "Review",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-review-suggest-change",
+   "tab": "Edit",
+   "group": "Review",
+   "label": "Suggest change",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-edit-review-resolve",
+   "tab": "Edit",
+   "group": "Review",
+   "label": "Resolve",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-review-review-review",
+   "tab": "Review",
+   "group": "Review",
+   "label": "Review",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Sends the report for sign-off. It does not show the finished document, which must be downloaded to be read.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "nextStatuses(report).some(([to]) => to === 'PENDING')",
+     "hash": "c6e97ece25f22511"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def set_status(self, user_id, report_id: str",
+     "hash": "9617fab185b11c95"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::moves a draft to sign-off, and an approver approves or asks for changes only with a note",
+    "tools/tests/test_reports_store.py::test_status_steps_need_the_report_to_be_ready_and_approvers_named"
+   ]
+  },
+  {
+   "id": "rp-report-editor-review-review-sign-off",
+   "tab": "Review",
+   "group": "Review",
+   "label": "Sign-off",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Approvers sign or ask for changes in order, in the page. When changes are asked for, the author sees “waiting” and not the approver's note.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+     "text": "client.sign(report.id, report.revision, 'approve', note)",
+     "hash": "7df52f7fe1227195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def sign(self, user_id, report_id: str",
+     "hash": "42b723b5906a4719"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows the approvers and signs when the report is pending",
+    "web/regression/javascript/cdeadmin/ReportingSignOffSegments.spec.jsx::lists the approvers with their decision and signs with the report revision and the note",
+    "tools/tests/test_reports_store.py::test_sign_off_is_in_order_records_person_time_and_version_and_the_author_cannot_approve_their_own_report"
+   ]
+  },
+  {
+   "id": "rp-report-editor-review-review-send-preview",
+   "tab": "Review",
+   "group": "Review",
+   "label": "Send preview",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Shows the files, the recipients and what is not allowed. Sensitive parts and missing data are only counted, not listed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "setReview(await client.sendPreview(report.id, request()))",
+     "hash": "517860998aa1639a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def preview(self, report_id: str, request: dict)",
+     "hash": "b8a61cf21ed87517"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+    "tools/tests/test_report_send.py::test_the_review_lists_the_recipients_files_and_digest_and_refuses_what_is_not_ready"
+   ]
+  },
+  {
+   "id": "rp-report-editor-review-checks-check-report",
+   "tab": "Review",
+   "group": "Checks",
+   "label": "Check report",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Conflicts and empty required fields are counted on the page and checked again before sending. There is no separate check.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "{gettext('prompted field(s) needed before sending are still empty.')}",
+     "hash": "05af5fbdd32fb12d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def preview(self, report_id: str, request: dict)",
+     "hash": "b8a61cf21ed87517"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_unfilled_needed_prompts_and_conflicts_block_a_send"
+   ]
+  },
+  {
+   "id": "rp-report-editor-review-checks-accessibility",
+   "tab": "Review",
+   "group": "Checks",
+   "label": "Accessibility",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-review-approvers-add-approver",
+   "tab": "Review",
+   "group": "Approvers",
+   "label": "Add approver",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Before the report is sent for sign-off.",
+   "accepted_from": "Decision RP-D18 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+     "text": "client.addApprover(report.id, report.revision, name.trim(), role.trim())",
+     "hash": "65644b62b75cd8d2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "def add_approver(self",
+     "hash": "0ca5ce330fc8195e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportingSignOffSegments.spec.jsx::adds an approver to a work-in-progress report and clears the fields after the host accepts it"
+   ]
+  },
+  {
+   "id": "rp-report-editor-review-approvers-order-of-approval",
+   "tab": "Review",
+   "group": "Approvers",
+   "label": "Order of approval",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Approvers sign in the order they are listed. The order cannot be changed in the report.",
+   "accepted_from": "Decision RP-D11 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+     "text": "aria-label={gettext('Approvers')}",
+     "hash": "ee93c01d1e7dc03b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+     "text": "'The next approver is %s.' % entry['name']",
+     "hash": "81bec252ca4b4d0e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_reports_store.py::test_sign_off_is_in_order_records_person_time_and_version_and_the_author_cannot_approve_their_own_report"
+   ]
+  },
+  {
+   "id": "rp-report-editor-page-view-page-view",
+   "tab": "Page",
+   "group": "View",
+   "label": "Page view",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-page-view-zoom",
+   "tab": "Page",
+   "group": "View",
+   "label": "Zoom",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-page-view-header-and-footer",
+   "tab": "Page",
+   "group": "View",
+   "label": "Header and footer",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-page-navigate-document-map",
+   "tab": "Page",
+   "group": "Navigate",
+   "label": "Document map",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-page-navigate-find",
+   "tab": "Page",
+   "group": "Navigate",
+   "label": "Find",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-page-navigate-go-to-page",
+   "tab": "Page",
+   "group": "Navigate",
+   "label": "Go to page",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-export-export-export-pdf",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "reporting:report",
+    "Export",
+    "PDF"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "window.location.assign(client.downloadUrl(report.id, f))",
+     "hash": "d8bedc587c536b3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "data = write_pdf(document, include_sensitive, template=template)",
+     "hash": "9ded6771f6218671"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format",
+    "tools/tests/test_report_writers_paginated.py::test_pdf_has_the_text_the_tables_the_notes_and_page_n_of_m_with_the_template_bands"
+   ]
+  },
+  {
+   "id": "rp-report-editor-export-export-export-word",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export Word",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "reporting:report",
+    "Export",
+    "Word"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "window.location.assign(client.downloadUrl(report.id, f))",
+     "hash": "d8bedc587c536b3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "data = write_docx(document, include_sensitive, template=template)",
+     "hash": "cca43b641a5feeab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format",
+    "tools/tests/test_report_writers_paginated.py::test_docx_is_a_well_formed_package_with_styles_fields_tables_and_pictures"
+   ]
+  },
+  {
+   "id": "rp-report-editor-export-export-export-odt",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export ODT",
+   "state": "working",
+   "complexity": "complex",
+   "button": [
+    "reporting:report",
+    "Export",
+    "ODT"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "window.location.assign(client.downloadUrl(report.id, f))",
+     "hash": "d8bedc587c536b3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "data = write_odt(document, include_sensitive, template=template)",
+     "hash": "fbb4a3d547402bcc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format",
+    "tools/tests/test_report_writers_paginated.py::test_odt_is_a_well_formed_package_with_the_mimetype_first_and_stored_and_every_file_in_the_manifest"
+   ]
+  },
+  {
+   "id": "rp-report-editor-export-export-export-markdown",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export Markdown",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Text and tables are written. Charts and pictures are left out of the download, so their links lead nowhere.",
+   "button": [
+    "reporting:report",
+    "Export",
+    "Markdown"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "window.location.assign(client.downloadUrl(report.id, f))",
+     "hash": "d8bedc587c536b3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "data = write_markdown(document, include_sensitive).text.encode('utf-8')",
+     "hash": "3acf2eddb44e9536"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format"
+   ]
+  },
+  {
+   "id": "rp-report-editor-export-export-export-html",
+   "tab": "Export",
+   "group": "Export",
+   "label": "Export HTML",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The template's fonts, sizes and colours are not used.",
+   "button": [
+    "reporting:report",
+    "Export",
+    "HTML"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+     "text": "window.location.assign(client.downloadUrl(report.id, f))",
+     "hash": "d8bedc587c536b3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "data = write_html(document, include_sensitive).encode('utf-8')",
+     "hash": "b2f1651250fc0058"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format"
+   ]
+  },
+  {
+   "id": "rp-report-editor-export-pdf-pdf-a",
+   "tab": "Export",
+   "group": "PDF",
+   "label": "PDF/A",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-export-pdf-tagged-pdf",
+   "tab": "Export",
+   "group": "PDF",
+   "label": "Tagged PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-export-pdf-password",
+   "tab": "Export",
+   "group": "PDF",
+   "label": "Password",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-export-pdf-digital-signature",
+   "tab": "Export",
+   "group": "PDF",
+   "label": "Digital signature",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-export-print-print",
+   "tab": "Export",
+   "group": "Print",
+   "label": "Print",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-report-editor-export-print-print-setup",
+   "tab": "Export",
+   "group": "Print",
+   "label": "Print setup",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "rp-report-editor-generate-report",
+   "title": "Generate report",
+   "parts": [
+    {
+     "id": "rp-report-editor-generate-report-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-report-editor-generate-report-template",
+     "label": "Template",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportsTab.jsx",
+       "text": "options={[{value: '', label: gettext('Choose a template')}",
+       "hash": "b29106e2c7f645a7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def generate_report():",
+       "hash": "e93609eb767f5278"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::asks for the template parameters, makes the report and opens it"
+     ]
+    },
+    {
+     "id": "rp-report-editor-generate-report-parameters",
+     "label": "Parameters",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportsTab.jsx",
+       "text": "label={p.label + (p.required ?",
+       "hash": "8ca89073ce797991"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/preview.py",
+       "text": "def clean_parameters(template: Mapping",
+       "hash": "c9268147a132d736"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::asks for the template parameters, makes the report and opens it",
+      "tools/tests/test_report_templates.py::test_parameters_are_checked_and_unknown_ones_refused_by_name"
+     ]
+    },
+    {
+     "id": "rp-report-editor-generate-report-data-as-of",
+     "label": "Data as of",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The time is always now and the form does not show it."
+    },
+    {
+     "id": "rp-report-editor-generate-report-button-generate",
+     "label": "Generate button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Labelled Make the report.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportsTab.jsx",
+       "text": "const made = await client.generate(templateId, values);",
+       "hash": "ab4ce808db27dae7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def generate_report():",
+       "hash": "e93609eb767f5278"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::asks for the template parameters, makes the report and opens it",
+      "tools/tests/test_reports_store.py::test_a_report_is_generated_as_wip_with_one_data_time_its_template_frozen_and_the_approvers_named"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-report-editor-sign-off",
+   "title": "Sign-off",
+   "parts": [
+    {
+     "id": "rp-report-editor-sign-off-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-report-editor-sign-off-approvers-in-order",
+     "label": "Approvers in order",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+       "text": "aria-label={gettext('Approvers')}",
+       "hash": "ee93c01d1e7dc03b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+       "text": "'The next approver is %s.' % entry['name']",
+       "hash": "81bec252ca4b4d0e"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_reports_store.py::test_sign_off_is_in_order_records_person_time_and_version_and_the_author_cannot_approve_their_own_report"
+     ]
+    },
+    {
+     "id": "rp-report-editor-sign-off-note",
+     "label": "Note",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "A note can be written and is needed to ask for changes. The author is not shown it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+       "text": "label={gettext('Note (needed to ask for changes)')}",
+       "hash": "59f6b8c7bf94659d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+       "text": "raise ReportStoreError('Say what needs to change.')",
+       "hash": "1625c8cab2615326"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows the approvers and signs when the report is pending",
+      "tools/tests/test_reports_store.py::test_asking_for_changes_needs_a_note_returns_the_report_to_draft_and_clears_nothing_already_approved_until_it_is_edited"
+     ]
+    },
+    {
+     "id": "rp-report-editor-sign-off-digital-signature",
+     "label": "Digital signature",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "A sign-off records the person, time and version. The file is not signed."
+    },
+    {
+     "id": "rp-report-editor-sign-off-button-sign-off-reuses-section-status",
+     "label": "Sign off button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Approve.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SignOffPanel.jsx",
+       "text": "client.sign(report.id, report.revision, 'approve', note)",
+       "hash": "7df52f7fe1227195"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/reports.py",
+       "text": "def sign(self, user_id, report_id: str",
+       "hash": "42b723b5906a4719"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows the approvers and signs when the report is pending",
+      "tools/tests/test_reports_store.py::test_sign_off_is_in_order_records_person_time_and_version_and_the_author_cannot_approve_their_own_report"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rp-report-editor-export",
+   "title": "Export",
+   "parts": [
+    {
+     "id": "rp-report-editor-export-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Each format is a link in the page and a button on the bar."
+    },
+    {
+     "id": "rp-report-editor-export-format",
+     "label": "Format",
+     "state": "working",
+     "complexity": "simple",
+     "note": "One link for each format.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+       "text": "['pdf', 'docx', 'odt', 'md', 'html', 'xlsx', 'csv'].map((f) => <a",
+       "hash": "c19b79d0aac414c5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "'odt': ('application/vnd.oasis.opendocument.text', 'odt')",
+       "hash": "7e05811ed6171ba8"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format"
+     ]
+    },
+    {
+     "id": "rp-report-editor-export-pdf-options-pdf-a-tagged-password",
+     "label": "PDF options (PDF/A, tagged, password)",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "rp-report-editor-export-destination",
+     "label": "Destination",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The file is downloaded by the browser. Saving to a folder is part of Send."
+    },
+    {
+     "id": "rp-report-editor-export-button-export-reuses-section-export",
+     "label": "Export button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Labelled Download, one for each format.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportEditor.jsx",
+       "text": "window.location.assign(client.downloadUrl(report.id, f))",
+       "hash": "d8bedc587c536b3d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "data = write_pdf(document, include_sensitive, template=template)",
+       "hash": "9ded6771f6218671"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_routes.py::test_a_report_is_generated_from_real_sources_edited_and_downloaded_in_every_format"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

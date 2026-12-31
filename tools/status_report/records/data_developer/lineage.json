@@ -1,0 +1,498 @@
+{
+ "id": "lineage",
+ "module": "data_developer",
+ "order": 10,
+ "title": "Lineage",
+ "purpose": "Shows where data comes from, what it feeds, what evidence supports each link, and what a change would affect.",
+ "placement": "Six pages: explorer, field lineage, impact, snapshots, evidence and ingestion. It has no icon bar of its own: its buttons are on its pages. The general bar above it only lists the pages and links to Project Explorer. Everything starts from events pasted on the ingestion page.",
+ "reached": "Project Manager > Project Explorer > Platform Modules, launcher 'Data Lineage' (BrowserComponent.jsx, openPlatformModule), or by opening a saved project item of that kind (openAsset). The surface comes from modules/lineage/module.js. The Applications menu and Home pages refuse it, because they check permissions the page is never told.",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "It is opened from Project Explorer there, and saved work would be a project item."
+  },
+  {
+   "on": "Pipelines",
+   "kind": "area",
+   "why": "A pipeline run writes its own lineage there. This screen does not read it."
+  }
+ ],
+ "list_from": "the module's own written screen specification and its command list; there is no agreed picture of this work area yet.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dd-lineage-explore-scope-select-scope",
+   "tab": "Explore",
+   "group": "Scope",
+   "label": "Select scope",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button opens a list that is always empty, because the program never fills it with databases or tables.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "Select scope</Button>",
+     "hash": "fd6d7eb7e028fde5"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/module.js",
+     "text": "context.lineageResources ?? []",
+     "hash": "e61af86d7cc300f2"
+    }
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-scope-refresh-evidence",
+   "tab": "Explore",
+   "group": "Scope",
+   "label": "Refresh evidence",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No database engine is connected to this screen, so nothing can be read from a live database. The part that would gather and combine the evidence exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "async _discover(id, context) {",
+     "hash": "27206ad313beeb3c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::runs discovery, parsing and reconciliation as dependent shared tasks"
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-trace-trace-upstream",
+   "tab": "Explore",
+   "group": "Trace",
+   "label": "Trace upstream",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Follows the links back from a selected item, up to ten steps, but only in events pasted in by hand. The full picture cannot be brought back afterwards.",
+   "client_only": "The picture is worked out in the page from the events that were imported.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "invoke(direction === 'in' ? 'lineage.node.trace_upstream' :",
+     "hash": "d0249f001d695b4b"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "trace(id, {nodeId, direction, depth=1, edgeTypes=null}={}) {",
+     "hash": "c44f619eecd687e9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageEngine.spec.js::traverses upstream/downstream to an explicit bounded depth"
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-trace-trace-downstream",
+   "tab": "Explore",
+   "group": "Trace",
+   "label": "Trace downstream",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Follows the links onward from a selected item, up to ten steps, but only in events pasted in by hand. The full picture cannot be brought back afterwards.",
+   "client_only": "The picture is worked out in the page from the events that were imported.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "'lineage.node.trace_downstream', {nodeId: selected, depth});",
+     "hash": "47d9d2cf93cf67b7"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "trace(id, {nodeId, direction, depth=1, edgeTypes=null}={}) {",
+     "hash": "c44f619eecd687e9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageEngine.spec.js::traverses upstream/downstream to an explicit bounded depth",
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::performs bounded trace and background impact with stable result references"
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-view-graph-or-table",
+   "tab": "Explore",
+   "group": "View",
+   "label": "Graph or table",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Only changes how the loaded picture is drawn.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "options={[{value: 'graph', label: 'Graph'}, {value: 'table', label: 'Table'}]} />",
+     "hash": "5d27c8f2e18b62be"
+    }
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-view-filter-visible-lineage",
+   "tab": "Explore",
+   "group": "View",
+   "label": "Filter visible lineage",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Filters what the page already holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "<SearchField label=\"Filter visible lineage\" value={query}",
+     "hash": "db9c77598eda09e6"
+    }
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-view-open-in-diagram",
+   "tab": "Explore",
+   "group": "View",
+   "label": "Open in diagram",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no button, and nothing receives the drawing. The part that prepares the drawing exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "openDDN(id) {",
+     "hash": "59bdcab3af4b1642"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::produces a non-authoritative DDN projection with stable source bindings"
+   ]
+  },
+  {
+   "id": "dd-lineage-explore-fields-field-mappings",
+   "tab": "Explore",
+   "group": "Fields",
+   "label": "Field mappings",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists the fields a job reads or writes, but not which source field feeds which target field, although an imported event can say so.",
+   "client_only": "The picture is worked out in the page from the events that were imported.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "const rows = edge.fieldLineage.map((item) => ({...item,",
+     "hash": "31fc5468bcf1a1f1"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/OpenLineageAdapter.js",
+     "text": "transformation: 'UNKNOWN', evidenceIds: [evidenceId], nativeDetails: {",
+     "hash": "a7f49449355e8779"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageWorkspace.spec.jsx::shows exact field mappings and routes evidence inspection through selection"
+   ]
+  },
+  {
+   "id": "dd-lineage-impact-analysis-analyze-selected-node",
+   "tab": "Impact",
+   "group": "Analysis",
+   "label": "Analyze selected node",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists what depends on the selected item, but by internal number and not by name. It covers only events pasted in by hand.",
+   "client_only": "The picture is worked out in the page from the events that were imported.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "onClick={() => invoke('lineage.impact.run', {",
+     "hash": "1539cd79e275aa5d"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageEngine.js",
+     "text": "export function impactAnalysis(graph, startId, options={}) {",
+     "hash": "29e2f3fdf61c6bd2"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageWorkspace.spec.jsx::renders bounded impact results and invokes background impact analysis",
+    "web/regression/javascript/cdeadmin/LineageEngine.spec.js::computes background impact beyond UI depth and summarizes risk"
+   ]
+  },
+  {
+   "id": "dd-lineage-history-snapshots-create-snapshot",
+   "tab": "History",
+   "group": "Snapshots",
+   "label": "Create snapshot",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The snapshot is held in the page only and is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "onClick={() => invoke('lineage.snapshot.create')}>Create snapshot</Button>",
+     "hash": "dc3f749619048b6f"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "session.snapshots.set(snapshot.id, snapshot);",
+     "hash": "552e0d5d0b753bce"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::captures and compares exact temporal snapshots without mutating the graph"
+   ]
+  },
+  {
+   "id": "dd-lineage-history-snapshots-compare-snapshots",
+   "tab": "History",
+   "group": "Snapshots",
+   "label": "Compare snapshots",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only snapshots made since the page was opened can be compared, and the changes are listed by internal number.",
+   "client_only": "Compares two snapshots the page holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "onClick={() => invoke('lineage.snapshot.compare', {leftId, rightId})}>Compare</Button>",
+     "hash": "010ce3fa327d9b41"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageEngine.js",
+     "text": "export function compareLineageSnapshots(left, right) {",
+     "hash": "3b7b124eb7eb3662"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageEngine.spec.js::creates exact snapshots and detects node and edge changes",
+    "web/regression/javascript/cdeadmin/LineageWorkspace.spec.jsx::renders snapshot history differences and compares two selected snapshots"
+   ]
+  },
+  {
+   "id": "dd-lineage-evidence-edge-show-evidence",
+   "tab": "Evidence",
+   "group": "Edge",
+   "label": "Show evidence",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Reads what the page already holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "const rows = edge.evidence.map((item) => ({...item,",
+     "hash": "035777332eca26c8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageWorkspace.spec.jsx::preserves evidence while exposing curation and inference suppression"
+   ]
+  },
+  {
+   "id": "dd-lineage-evidence-edge-curate-edge",
+   "tab": "Evidence",
+   "group": "Edge",
+   "label": "Curate edge",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A person can correct a link and add a note, and the first evidence is kept. The correction is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "Curate without deleting evidence</Button>",
+     "hash": "596403d190a46773"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "async curateEdge(id, {edgeId, type, note=",
+     "hash": "de49e6c66655b4f5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::curates without deleting evidence and only suppresses inference-only edges"
+   ]
+  },
+  {
+   "id": "dd-lineage-evidence-edge-suppress-inference",
+   "tab": "Evidence",
+   "group": "Edge",
+   "label": "Suppress inference",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Only a guessed link can be hidden, and nothing in the program makes guessed links yet, so the button is never available. The part behind it exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "async suppressInference(id, {edgeId}) {",
+     "hash": "37580976428bdd43"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::curates without deleting evidence and only suppresses inference-only edges"
+   ]
+  },
+  {
+   "id": "dd-lineage-evidence-sources-source-status",
+   "tab": "Evidence",
+   "group": "Sources",
+   "label": "Source status",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The list is always empty: no database engine reports here, and an import is not shown in it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "const rows = session.ingestion.map((item) => ({...item,",
+     "hash": "14acf391bf8d5e11"
+    }
+   ]
+  },
+  {
+   "id": "dd-lineage-evidence-exchange-import-openlineage",
+   "tab": "Evidence",
+   "group": "Exchange",
+   "label": "Import OpenLineage",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Events can be pasted in as text and drawn. There is no way to choose a file, and what was imported is lost on reload.",
+   "client_only": "The text is read in the page and never sent to the host, which is part of the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "return invoke('lineage.import.openlineage', {events});",
+     "hash": "62482adad890467a"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/OpenLineageAdapter.js",
+     "text": "export function importOpenLineage(input) {",
+     "hash": "d9c02abc93853e04"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/OpenLineageAdapter.spec.js::imports read/write edges, nodes, fields and exact provenance",
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::imports and losslessly exports OpenLineage through a task"
+   ]
+  },
+  {
+   "id": "dd-lineage-evidence-exchange-export-openlineage",
+   "tab": "Evidence",
+   "group": "Exchange",
+   "label": "Export OpenLineage",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button makes the text and then drops it: no file is saved and nothing is shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageWorkspace.jsx",
+     "text": "onClick={() => invoke('lineage.export.openlineage').then(onExport)}>",
+     "hash": "75b1c5775c70de82"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/OpenLineageAdapter.js",
+     "text": "export function exportOpenLineageBundle(records) {",
+     "hash": "286fa5ee1cfc8d1b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/OpenLineageAdapter.spec.js::round-trips producer, schema URL and every unknown facet without loss"
+   ]
+  },
+  {
+   "id": "dd-lineage-project-keep-save-to-project",
+   "tab": "Project",
+   "group": "Keep",
+   "label": "Save to project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no save button. The parts that would send and store it exist.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/LineageService.js",
+     "text": "async save(id, {projectId, assetId, name, path, expectedVersion}) {",
+     "hash": "b5f1d9d0ad35398a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.save_asset(",
+     "hash": "4cf3e5e77bd376e5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::saves with optimistic asset version and indexes permission-filtered search"
+   ]
+  },
+  {
+   "id": "dd-lineage-project-keep-open-from-project",
+   "tab": "Project",
+   "group": "Keep",
+   "label": "Open from project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A saved item would open with an empty picture, because the picture is not part of what is stored and cannot be read again. The program has no way to make such an item.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/module.js",
+     "text": "service.create({id: sessionId, content: asset.content});",
+     "hash": "a101a88ede679990"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.get_asset(",
+     "hash": "5c3974d449e44a32"
+    }
+   ]
+  },
+  {
+   "id": "dd-lineage-project-keep-saved-views",
+   "tab": "Project",
+   "group": "Keep",
+   "label": "Saved views",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The list of open work names saved views and filters, but there is nothing to make or choose.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/contracts.js",
+     "text": "savedFilters: immutable({...plainObject(input.savedFilters ?? {}, 'Saved filters')}),",
+     "hash": "a60b07667b0e9fb8"
+    }
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

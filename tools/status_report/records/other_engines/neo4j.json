@@ -1,0 +1,520 @@
+{
+ "id": "neo4j",
+ "order": 16,
+ "title": "Neo4j",
+ "purpose": "Neo4j is a graph database; the program talks to it with the official Python driver.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A full live run with Neo4j 2026.04.0 is on record, dated 9 September 2026, with the community edition, the graph data science library and an enterprise cluster.",
+ "not_applicable": {},
+ "parts": [
+  {
+   "id": "oe-neo4j-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def _connector_options(self, route, credentials=None):",
+     "hash": "a28df416d1291e73"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-neo4j-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Several ways to sign in are offered. The program accepts only server version 2026.04.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost(",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def _connect(self, request):",
+     "hash": "97021e5ae79dbd60"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_all_bolt_authentication_tokens_are_driver_owned"
+   ]
+  },
+  {
+   "id": "oe-neo4j-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Encrypted connections and client certificates are offered. There is no field for a certificate authority of your own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/neo4j/forms/server.form.json",
+     "text": "\"backend_field_id\": \"cde_route_tls_mode\",",
+     "hash": "7c8614856a96f1ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def _connector_options(self, route, credentials=None):",
+     "hash": "a28df416d1291e73"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_structured_route_secret_lease_and_tls_scheme"
+   ]
+  },
+  {
+   "id": "oe-neo4j-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "c7f2fefec32fb8c9"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The driver is a Python package that is installed with the program.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "neo4j==6.3.0",
+     "hash": "180f688b36f25fb5"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/navigator.py",
+     "text": "def resource_children(resources, state, visual_catalog=None):",
+     "hash": "dad683869101893c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "ade5267299e821c0"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_discovery_is_category_isolated_and_includes_graph"
+   ]
+  },
+  {
+   "id": "oe-neo4j-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor sends its parameters in a form this engine does not accept, so every Cypher statement is refused. The host code that runs Cypher exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/studio.py",
+     "text": "'This provider language requires a JSON parameter ' +",
+     "hash": "a8f88b4996a8e958"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/driver.py",
+     "text": "    def iterate(self, owner, source, parameters):",
+     "hash": "a5918bca1b62f248"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_neo4j_driver_lifecycle.py::test_exact_bolt_parameter_roundtrip"
+   ]
+  },
+  {
+   "id": "oe-neo4j-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor shows only rows and columns, and Neo4j answers are kept as graph records. The host code that reads them exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "raw_cols = table.get('columns') or res_obj.get('columns') or []",
+     "hash": "e3bf89be72eba0f5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_bolt_result_preserves_graph_identity_and_opaque_finality"
+   ]
+  },
+  {
+   "id": "oe-neo4j-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/misc/properties/ProviderObjectProperties.jsx",
+     "text": "export default function ProviderObjectProperties({nodeData}) {",
+     "hash": "87668fdba5a1b663"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "a500d20209ac912a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_native_inspection_uses_exact_yield_fields_and_identity"
+   ]
+  },
+  {
+   "id": "oe-neo4j-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The nodes and relationships of the whole graph can be browsed page by page. Browsing one label or relationship type shows the whole graph too, and there is no filter.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function GraphDataStudio({catalog, resources, post, setError,",
+     "hash": "8fe19a26ccbb04a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "169ea97d55bb1648"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_graph_page_and_node_create_use_parameters"
+   ]
+  },
+  {
+   "id": "oe-neo4j-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Nodes and relationships can be added, changed and deleted one at a time, with their properties as JSON text. Values cannot be changed in the cells of the grid.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function GraphDataStudio({catalog, resources, post, setError,",
+     "hash": "8fe19a26ccbb04a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "84774f27fe60336e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_graph_page_and_node_create_use_parameters"
+   ]
+  },
+  {
+   "id": "oe-neo4j-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no way to start a transaction from the screen, and changes in the grid are saved at once. The host code to begin, commit and roll back exists.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def control_transaction(self, session, action):",
+     "hash": "175a98322735252f"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No statement can be run from the editor, so there is nothing to stop there. A running transaction on the server can be ended from the tree.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "        if kind == 'transaction' and action == 'terminate':",
+     "hash": "217c9c7e153e3787"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The editor uses the colours and word list of general SQL. There is no completion for Cypher, labels or property names.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_studio/language_tools.py",
+     "text": "def capabilities(language):",
+     "hash": "fccaee97ed324351"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A plan can be read from the Cypher query plans entry in the tree, as plain values. The plan button of the editor does not work for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "        if kind == 'query-plan' and operation == 'execute':",
+     "hash": "6293cd48c25019ed"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_query_plan_workspace_is_bounded_and_parameterized"
+   ]
+  },
+  {
+   "id": "oe-neo4j-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A database dump and a bulk import can be started from the tree, but they need the Neo4j tools, which must be installed separately, and settings typed as JSON text. Query results cannot be exported.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def _apply_tool(self, payload, route):",
+     "hash": "a98652678f325e72"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Databases, aliases, indexes and constraints can be created and dropped with a preview. Definitions are typed as JSON text. The New entry is offered only where a group is already in the tree, so the first object of some kinds cannot be created from the screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "0305a91c931c8bf9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_database_and_security_plans_match_exact_native_grammar",
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_enterprise_database_forms_compile_typed_native_commands"
+   ]
+  },
+  {
+   "id": "oe-neo4j-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Users, roles and rights are listed. Existing ones can be changed after opening them, and rights can be granted and revoked. Creating a user or role leads to a window that does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderContextMenu.js",
+     "text": "export async function openProviderObject(itemData, item) {",
+     "hash": "5db9ab973c39ae7e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/security_authority.py",
+     "text": "raise SecurityAuthorityError(f'Unsupported engine: {engine_id}')",
+     "hash": "e72449ff8e127415"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def plan_admin_operation(self, request):",
+     "hash": "0305a91c931c8bf9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_neo4j_provider.py::test_database_and_security_plans_match_exact_native_grammar"
+   ]
+  },
+  {
+   "id": "oe-neo4j-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Running transactions, queries and server settings can be opened from the tree, and a transaction can be ended. There is no dashboard and nothing refreshes by itself.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "        if kind == 'transaction' and action == 'terminate':",
+     "hash": "217c9c7e153e3787"
+    }
+   ]
+  },
+  {
+   "id": "oe-neo4j-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Backup, restore and a consistency check can be started from the tree, but they need the Neo4j tools, which must be installed separately, and a work folder set on the connection. The settings are typed as JSON text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/neo4j/client.py",
+     "text": "    def _apply_tool(self, payload, route):",
+     "hash": "a98652678f325e72"
+    }
+   ]
+  }
+ ]
+}

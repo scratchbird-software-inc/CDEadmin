@@ -1,0 +1,377 @@
+{
+ "id": "reports",
+ "module": "health_reporter",
+ "order": 5,
+ "title": "Reports",
+ "purpose": "Availability, trends, alerts and performance reports, built on Analytics.",
+ "placement": "The Reports page has no tab of its own on the bar. The four reports, the period and the place are chosen in the page. Notices have a page of their own.",
+ "reached": "Health Reporter, Reports: ReportsPanel.jsx, view 'reports' of HealthReporterSurface.jsx; notices are NotificationsPanel.jsx, view 'notifications'",
+ "mockup": "docs/en_US/design_assets/health_reporter/18-availability-report.png",
+ "depends_on": [
+  {
+   "on": "Engine",
+   "kind": "area",
+   "why": "The reports read the history that the check engine stored."
+  },
+  {
+   "on": "Analytics",
+   "kind": "module",
+   "why": "The reports are meant to be displays there."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "Schedules, sends and exports reports."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-reports-reports-reports-availability",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Availability",
+   "requirement": "HR-NAG-REP-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A table for hosts and services, without groups or assumed states. Something that has never had a problem shows as unknown, and time with checks switched off is not kept apart.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx",
+     "text": "client.availabilityReport(start, end, type, place)",
+     "hash": "61e6db40c400337e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/reports.py",
+     "text": "def availability(store, config, start, end",
+     "hash": "cad3150c81db7aa4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows availability with unknown time as unknown, then the alert history, summary and event log",
+    "tools/tests/test_health_status.py::test_reports_work_out_availability_from_hard_changes_and_keep_downtime_apart"
+   ]
+  },
+  {
+   "id": "hr-reports-reports-reports-trends",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Trends",
+   "requirement": "HR-NAG-REP-02",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing here shows states over time. Reporting has a table of availability by day."
+  },
+  {
+   "id": "hr-reports-reports-reports-alerts",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Alerts",
+   "requirement": "HR-NAG-REP-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "History and summary are shown as lists, not as Analytics displays. In a busy period the newest alerts are the ones left out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx",
+     "text": "client.alertReport(start, end, place)",
+     "hash": "61e6db40c400337e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/reports.py",
+     "text": "def alerts(store, start, end",
+     "hash": "ff7e93c389da8128"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows availability with unknown time as unknown, then the alert history, summary and event log",
+    "tools/tests/test_health_status.py::test_reports_work_out_availability_from_hard_changes_and_keep_downtime_apart"
+   ]
+  },
+  {
+   "id": "hr-reports-reports-reports-notifications",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Notifications",
+   "requirement": "HR-NAG-REP-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The Notifications page lists the latest 200 notices and why some were held back. No period can be chosen, and it is not among the reports.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/NotificationsPanel.jsx",
+     "text": "client.notifications().then(",
+     "hash": "b5e6dbafeae14d3d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.notifications(200, key)",
+     "hash": "8b236e54a959dee8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::says nothing was sent, and shows who would be told and who was kept quiet with the reason",
+    "tools/tests/test_health_status.py::test_engine_logs_who_would_be_told_and_the_screen_reads_it"
+   ]
+  },
+  {
+   "id": "hr-reports-reports-reports-histogram",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Histogram",
+   "requirement": "HR-NAG-REP-03",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-reports-reports-reports-performance",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Performance",
+   "requirement": "HR-NAG-REP-07",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Measurements from the checks are stored by hour and day, but nothing shows them."
+  },
+  {
+   "id": "hr-reports-reports-reports-event-log",
+   "tab": "Reports",
+   "group": "Reports",
+   "label": "Event log",
+   "requirement": "HR-NAG-REP-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "In a very busy period the newest entries are the ones left out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx",
+     "text": "client.eventReport(start, end, null, place)",
+     "hash": "61e6db40c400337e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def report_events():",
+     "hash": "713b76acaf0ac587"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows availability with unknown time as unknown, then the alert history, summary and event log",
+    "tools/tests/test_health_status.py::test_reports_work_out_availability_from_hard_changes_and_keep_downtime_apart"
+   ]
+  },
+  {
+   "id": "hr-reports-reports-sla-sla-report",
+   "tab": "Reports",
+   "group": "SLA",
+   "label": "SLA report",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-reports-sla-uptime-target",
+   "tab": "Reports",
+   "group": "SLA",
+   "label": "Uptime target",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-reports-sla-breach-list",
+   "tab": "Reports",
+   "group": "SLA",
+   "label": "Breach list",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-display-period-period",
+   "tab": "Display",
+   "group": "Period",
+   "label": "Period",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The last 24 hours, 7 days or 30 days. No other dates can be chosen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ReportsPanel.jsx",
+     "text": "['604800', gettext('Last 7 days')]",
+     "hash": "21bde5bd110fa47a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "def period():",
+     "hash": "b7b829e2700a226b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows availability with unknown time as unknown, then the alert history, summary and event log"
+   ]
+  },
+  {
+   "id": "hr-reports-display-period-compare-periods",
+   "tab": "Display",
+   "group": "Period",
+   "label": "Compare periods",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-display-period-business-hours",
+   "tab": "Display",
+   "group": "Period",
+   "label": "Business hours",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-display-options-downtime-handling",
+   "tab": "Display",
+   "group": "Options",
+   "label": "Downtime handling",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Scheduled downtime is always shown apart. There is no choice."
+  },
+  {
+   "id": "hr-reports-display-options-hard-states-only",
+   "tab": "Display",
+   "group": "Options",
+   "label": "Hard states only",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Only hard states are ever counted. There is no choice."
+  },
+  {
+   "id": "hr-reports-display-options-initial-state",
+   "tab": "Display",
+   "group": "Options",
+   "label": "Initial state",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Time before the first known state is always counted as undetermined. There is no choice."
+  },
+  {
+   "id": "hr-reports-display-edit-edit",
+   "tab": "Display",
+   "group": "Edit",
+   "label": "Edit",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "These are fixed tables, not displays that can be changed."
+  },
+  {
+   "id": "hr-reports-display-edit-save",
+   "tab": "Display",
+   "group": "Edit",
+   "label": "Save",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A report cannot be saved here."
+  },
+  {
+   "id": "hr-reports-display-edit-share",
+   "tab": "Display",
+   "group": "Edit",
+   "label": "Share",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "hr-reports-deliver-send-schedule",
+   "tab": "Deliver",
+   "group": "Send",
+   "label": "Schedule",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not from here. Reporting can make a report from the same figures; nothing here leads to it."
+  },
+  {
+   "id": "hr-reports-deliver-send-export",
+   "tab": "Deliver",
+   "group": "Send",
+   "label": "Export",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not from here. Reporting can make a report from the same figures; nothing here leads to it."
+  },
+  {
+   "id": "hr-reports-deliver-send-send-preview",
+   "tab": "Deliver",
+   "group": "Send",
+   "label": "Send preview",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Not from here. Reporting can make a report from the same figures; nothing here leads to it."
+  },
+  {
+   "id": "hr-reports-deliver-output-export-pdf",
+   "tab": "Deliver",
+   "group": "Output",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-deliver-output-export-csv",
+   "tab": "Deliver",
+   "group": "Output",
+   "label": "Export CSV",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-deliver-output-add-to-report",
+   "tab": "Deliver",
+   "group": "Output",
+   "label": "Add to report",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-analyse-forecast-capacity-forecast",
+   "tab": "Analyse",
+   "group": "Forecast",
+   "label": "Capacity forecast",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-analyse-forecast-trend-line",
+   "tab": "Analyse",
+   "group": "Forecast",
+   "label": "Trend line",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-analyse-detect-anomaly-highlight",
+   "tab": "Analyse",
+   "group": "Detect",
+   "label": "Anomaly highlight",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-analyse-detect-top-problems",
+   "tab": "Analyse",
+   "group": "Detect",
+   "label": "Top problems",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-reports-analyse-detect-noisiest-checks",
+   "tab": "Analyse",
+   "group": "Detect",
+   "label": "Noisiest checks",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

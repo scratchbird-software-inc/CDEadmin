@@ -1,0 +1,893 @@
+{
+ "id": "pipelines",
+ "module": "data_developer",
+ "order": 7,
+ "title": "Pipelines",
+ "purpose": "ETL pipelines drawn as nodes.",
+ "placement": "The working controls are buttons inside the work area. The tabbed icon bar above it lists the same controls, switched off: they are not connected yet.",
+ "bars": [
+  "pipelines"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/17-pipeline.png",
+ "depends_on": [
+  {
+   "on": "Move data",
+   "kind": "area",
+   "why": "Files as sources and targets, and the type conversions."
+  }
+ ],
+ "controls": [
+  {
+   "id": "pipeline-pipeline-run",
+   "tab": "Pipeline",
+   "group": "Pipeline",
+   "label": "Run",
+   "requirement": "DD-ETL",
+   "state": "working",
+   "complexity": "major",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "client.run(id",
+     "hash": "922842faceb9264c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/run',",
+     "hash": "72fdb77f88adca26"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::saves, then runs only after the target is typed, and shows an unknown outcome as unknown with a way to settle it",
+    "tools/tests/test_etl.py::test_a_run_replaces_records_lineage_and_is_safe_to_repeat"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "pipeline-pipeline-stop",
+   "tab": "Pipeline",
+   "group": "Pipeline",
+   "label": "Stop",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A running pipeline cannot be stopped from the screen."
+  },
+  {
+   "id": "pipeline-pipeline-save",
+   "tab": "Pipeline",
+   "group": "Pipeline",
+   "label": "Save",
+   "state": "proposed"
+  },
+  {
+   "id": "pipeline-run-settle-unknown-run",
+   "tab": "Pipeline",
+   "group": "Run",
+   "label": "Settle unknown run",
+   "requirement": "DD-ETL",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "client.settle(r.id)",
+     "hash": "b180927a258917ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/settle'",
+     "hash": "1945747a1ed3dd80"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::saves, then runs only after the target is typed, and shows an unknown outcome as unknown with a way to settle it",
+    "tools/tests/test_etl.py::test_a_commit_that_is_not_confirmed_is_unknown_and_blocks_the_next_run"
+   ]
+  },
+  {
+   "id": "pipeline-run-run-history",
+   "tab": "Pipeline",
+   "group": "Run",
+   "label": "Run history",
+   "requirement": "DD-ETL",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "STATE_LABEL[r.state]",
+     "hash": "0c95ee672c700e50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/runs'",
+     "hash": "8e4757bc68364750"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::saves, then runs only after the target is typed, and shows an unknown outcome as unknown with a way to settle it",
+    "tools/tests/test_etl.py::test_a_run_replaces_records_lineage_and_is_safe_to_repeat"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "pipeline-run-lineage",
+   "tab": "Pipeline",
+   "group": "Run",
+   "label": "Lineage",
+   "requirement": "DD-ETL",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown as text in the list of runs: which tables fed which. No diagram, and no screen test checks it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "r.lineage.sources",
+     "hash": "0c95ee672c700e50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/runs'",
+     "hash": "8e4757bc68364750"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl.py::test_a_run_replaces_records_lineage_and_is_safe_to_repeat"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "pipeline-schedule-schedule",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Schedule",
+   "requirement": "DD-D7",
+   "state": "partly",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_authorising_needs_the_name_typed_the_effect_acknowledged_and_the_owner_of_every_server"
+   ],
+   "note": "A database opened in the Data Navigator is refused; only a connection to the server itself is accepted, and for SQLite that one cannot list its tables. It also needs a key set up when Studio is installed, and the message does not explain that. Failed when used on 31 December 2026: no schedule could be authorised.",
+   "seen": {
+    "result": "failed",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "pipeline-schedule-authorise-per-server",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Authorise per server",
+   "requirement": "DD-D7",
+   "state": "working",
+   "complexity": "complex",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAuthorize(id",
+     "hash": "655bbae3d231bd75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/authorize'",
+     "hash": "2d41f500fe98744f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::authorises only with the target name typed and the effect acknowledged",
+    "tools/tests/test_etl_schedule.py::test_the_delegated_resolver_opens_each_side_from_its_own_delegation_and_writes_only_where_allowed"
+   ],
+   "seen": {
+    "result": "failed",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   },
+   "note": "Failed when used on 31 December 2026: no schedule could be authorised."
+  },
+  {
+   "id": "pipeline-schedule-pause",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Pause",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('pause'",
+     "hash": "8e8a53d104d88f56"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::shows the schedule, when it runs next, the authority of each server and how the last run ended",
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "pipeline-schedule-resume",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Resume",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('resume'",
+     "hash": "19c772310317dc5a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::says why a schedule is paused and offers to resume it",
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "pipeline-schedule-run-once-now",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Run once now",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('run_now'",
+     "hash": "848e8d5beb6f23ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/run_now'",
+     "hash": "ab32dce8d713de5a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UnattendedSchedule.spec.jsx::shows the schedule, when it runs next, the authority of each server and how the last run ended",
+    "tools/tests/test_etl_schedule.py::test_run_now_queues_one_occurrence_and_runs_it_as_the_worker_would"
+   ]
+  },
+  {
+   "id": "pipeline-schedule-revoke",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Revoke",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('revoke'",
+     "hash": "aa1a4d92bdac6ba8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "('pause', 'pause'), ('resume', 'resume'), ('revoke', 'revoke')",
+     "hash": "5a7ee69fb3cc40e4"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl_schedule.py::test_a_changed_pipeline_an_expired_authority_and_a_revocation_stop_the_schedule"
+   ]
+  },
+  {
+   "id": "pipeline-schedule-remove",
+   "tab": "Pipeline",
+   "group": "Schedule",
+   "label": "Remove",
+   "requirement": "DD-D7",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The screen control has no test of its own.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/UnattendedSchedule.jsx",
+     "text": "client.scheduleAct('remove'",
+     "hash": "2efebbbb408b69be"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_schedule_routes.py",
+     "text": "base + '/remove'",
+     "hash": "960f5c55627895d9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_dd_attention.py::test_the_schedule_service_tells_the_feed_when_it_pauses_resumes_and_removes"
+   ]
+  },
+  {
+   "id": "pipeline-nodes-add-node",
+   "tab": "Pipeline",
+   "group": "Nodes",
+   "label": "Add node",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "All eight kinds of step can be added, from a list instead of a drawing.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "set({steps: [...draft.steps, NEW_STEP[v]()]})",
+     "hash": "5a70a01bc96e1974"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/save'",
+     "hash": "e7cd9822d2ffa986"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::builds the definition from the controls, previews without writing and shows the rejected rows",
+    "tools/tests/test_etl.py::test_filter_project_map_sort_and_what_a_bad_row_does",
+    "tools/tests/test_etl.py::test_aggregate_join_lookup_and_union"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite",
+    "limit": "Only the Sort step was tried."
+   }
+  },
+  {
+   "id": "pipeline-nodes-mapping",
+   "tab": "Pipeline",
+   "group": "Nodes",
+   "label": "Mapping",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Output columns go to the target columns of the same name. There is no screen to map them by hand.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl.py",
+     "text": "def fit_target(",
+     "hash": "a5eba4e5e90124c3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl.py::test_the_output_is_fitted_to_the_target_and_refused_where_it_cannot_be"
+   ]
+  },
+  {
+   "id": "pipeline-nodes-preview",
+   "tab": "Pipeline",
+   "group": "Nodes",
+   "label": "Preview",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "client.preview(definition())",
+     "hash": "54455f8c0945bf21"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/preview'",
+     "hash": "378159781d9a3d54"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::builds the definition from the controls, previews without writing and shows the rejected rows",
+    "tools/tests/test_etl.py::test_preview_shows_rows_and_rejections_and_writes_nothing"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "pipeline-runs-run-monitor",
+   "tab": "Pipeline",
+   "group": "Runs",
+   "label": "Run monitor",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The outcome is shown when a run ends. Progress is not shown while it runs.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "STATE_LABEL[r.state]",
+     "hash": "0c95ee672c700e50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/runs'",
+     "hash": "8e4757bc68364750"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl.py::test_a_run_replaces_records_lineage_and_is_safe_to_repeat"
+   ]
+  },
+  {
+   "id": "pipeline-runs-lineage",
+   "tab": "Pipeline",
+   "group": "Runs",
+   "label": "Lineage",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown as text in the list of runs: which tables fed which. No diagram, and no screen test checks it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "r.lineage.sources",
+     "hash": "0c95ee672c700e50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/runs'",
+     "hash": "8e4757bc68364750"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_etl.py::test_a_run_replaces_records_lineage_and_is_safe_to_repeat"
+   ],
+   "button": [
+    "pipelines",
+    "Run",
+    "Lineage"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "nodes-sources-database",
+   "tab": "Nodes",
+   "group": "Sources",
+   "label": "Database",
+   "requirement": "DD-D7",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "usable.map",
+     "hash": "f3c1235a663e5ae7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+     "text": "base + '/save'",
+     "hash": "e7cd9822d2ffa986"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::builds the definition from the controls, previews without writing and shows the rejected rows",
+    "tools/tests/test_etl.py::test_the_definition_is_checked_and_nothing_unknown_is_kept"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "nodes-sources-file",
+   "tab": "Nodes",
+   "group": "Sources",
+   "label": "File",
+   "requirement": "DD-D7",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A pipeline reads and writes database tables only."
+  },
+  {
+   "id": "nodes-sources-api",
+   "tab": "Nodes",
+   "group": "Sources",
+   "label": "API",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-sources-queue",
+   "tab": "Nodes",
+   "group": "Sources",
+   "label": "Queue",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-steps-filter",
+   "tab": "Nodes",
+   "group": "Steps",
+   "label": "Filter",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-steps-join",
+   "tab": "Nodes",
+   "group": "Steps",
+   "label": "Join",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-steps-aggregate",
+   "tab": "Nodes",
+   "group": "Steps",
+   "label": "Aggregate",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-steps-script",
+   "tab": "Nodes",
+   "group": "Steps",
+   "label": "Script",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-steps-lookup",
+   "tab": "Nodes",
+   "group": "Steps",
+   "label": "Lookup",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-targets-table",
+   "tab": "Nodes",
+   "group": "Targets",
+   "label": "Table",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-targets-file",
+   "tab": "Nodes",
+   "group": "Targets",
+   "label": "File",
+   "state": "proposed"
+  },
+  {
+   "id": "nodes-targets-stream",
+   "tab": "Nodes",
+   "group": "Targets",
+   "label": "Stream",
+   "state": "proposed"
+  },
+  {
+   "id": "quality-checks-add-check",
+   "tab": "Quality",
+   "group": "Checks",
+   "label": "Add check",
+   "state": "proposed"
+  },
+  {
+   "id": "quality-checks-row-count-rule",
+   "tab": "Quality",
+   "group": "Checks",
+   "label": "Row count rule",
+   "state": "proposed"
+  },
+  {
+   "id": "quality-checks-on-failure",
+   "tab": "Quality",
+   "group": "Checks",
+   "label": "On failure",
+   "state": "proposed"
+  },
+  {
+   "id": "quality-test-test-run",
+   "tab": "Quality",
+   "group": "Test",
+   "label": "Test run",
+   "state": "proposed"
+  },
+  {
+   "id": "quality-test-sample-data",
+   "tab": "Quality",
+   "group": "Test",
+   "label": "Sample data",
+   "state": "proposed"
+  },
+  {
+   "id": "layout-canvas-tidy",
+   "tab": "Layout",
+   "group": "Canvas",
+   "label": "Tidy",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no drawing to tidy yet. The steps are a list."
+  },
+  {
+   "id": "layout-canvas-align",
+   "tab": "Layout",
+   "group": "Canvas",
+   "label": "Align",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no drawing to align yet. The steps are a list."
+  },
+  {
+   "id": "layout-canvas-zoom",
+   "tab": "Layout",
+   "group": "Canvas",
+   "label": "Zoom",
+   "state": "proposed"
+  },
+  {
+   "id": "layout-canvas-mini-map",
+   "tab": "Layout",
+   "group": "Canvas",
+   "label": "Mini-map",
+   "state": "proposed"
+  },
+  {
+   "id": "layout-share-export",
+   "tab": "Layout",
+   "group": "Share",
+   "label": "Export",
+   "state": "proposed"
+  },
+  {
+   "id": "layout-share-document",
+   "tab": "Layout",
+   "group": "Share",
+   "label": "Document",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "add-pipeline-node",
+   "title": "Add pipeline node",
+   "parts": [
+    {
+     "id": "add-pipeline-node-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "add-pipeline-node-kind",
+     "label": "Kind",
+     "state": "working",
+     "complexity": "simple",
+     "note": "All eight kinds of step can be added, from a list instead of a drawing.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+       "text": "set({steps: [...draft.steps, NEW_STEP[v]()]})",
+       "hash": "5a70a01bc96e1974"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+       "text": "base + '/save'",
+       "hash": "e7cd9822d2ffa986"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::builds the definition from the controls, previews without writing and shows the rejected rows",
+      "tools/tests/test_etl.py::test_filter_project_map_sort_and_what_a_bad_row_does",
+      "tools/tests/test_etl.py::test_aggregate_join_lookup_and_union"
+     ]
+    },
+    {
+     "id": "add-pipeline-node-settings",
+     "label": "Settings",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "All eight kinds of step can be added, from a list instead of a drawing.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+       "text": "set({steps: [...draft.steps, NEW_STEP[v]()]})",
+       "hash": "5a70a01bc96e1974"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+       "text": "base + '/save'",
+       "hash": "e7cd9822d2ffa986"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::builds the definition from the controls, previews without writing and shows the rejected rows",
+      "tools/tests/test_etl.py::test_filter_project_map_sort_and_what_a_bad_row_does",
+      "tools/tests/test_etl.py::test_aggregate_join_lookup_and_union"
+     ]
+    },
+    {
+     "id": "add-pipeline-node-check-on-failure",
+     "label": "Check on failure",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "One choice for the whole pipeline: stop, or skip the row. Not a choice for each step.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+       "text": "gettext('A row that cannot be transformed')",
+       "hash": "cc0dcb2a92899138"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+       "text": "base + '/save'",
+       "hash": "e7cd9822d2ffa986"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::builds the definition from the controls, previews without writing and shows the rejected rows"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settle-unknown-run",
+   "title": "Settle unknown run",
+   "parts": [
+    {
+     "id": "settle-unknown-run-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "settle-unknown-run-run",
+     "label": "Run",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+       "text": "client.settle(r.id)",
+       "hash": "b180927a258917ab"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+       "text": "base + '/settle'",
+       "hash": "1945747a1ed3dd80"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::saves, then runs only after the target is typed, and shows an unknown outcome as unknown with a way to settle it",
+      "tools/tests/test_etl.py::test_a_commit_that_is_not_confirmed_is_unknown_and_blocks_the_next_run"
+     ]
+    },
+    {
+     "id": "settle-unknown-run-what-the-target-holds",
+     "label": "What the target holds",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The person looks at the target elsewhere. The page does not show what it holds."
+    },
+    {
+     "id": "settle-unknown-run-settled-by",
+     "label": "Settled by",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Who settled a run is not shown."
+    },
+    {
+     "id": "settle-unknown-run-settle-button",
+     "label": "Settle button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+       "text": "client.settle(r.id)",
+       "hash": "b180927a258917ab"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/etl_routes.py",
+       "text": "base + '/settle'",
+       "hash": "1945747a1ed3dd80"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PipelinesPanel.spec.jsx::saves, then runs only after the target is typed, and shows an unknown outcome as unknown with a way to settle it",
+      "tools/tests/test_etl.py::test_a_commit_that_is_not_confirmed_is_unknown_and_blocks_the_next_run"
+     ]
+    }
+   ]
+  }
+ ],
+ "uses": [
+  {
+   "id": "pipelines-uses-schedule-authority",
+   "label": "Schedule authority",
+   "dialog": "schedule-authority",
+   "state": "working",
+   "note": "Used for unattended pipeline runs.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/PipelinesPanel.jsx",
+     "text": "<UnattendedSchedule",
+     "hash": "9a0ab8674bb4751c"
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-pipelines.png",
+   "date": "2026-12-31",
+   "caption": "A pipeline with one step, previewed."
+  }
+ ]
+}

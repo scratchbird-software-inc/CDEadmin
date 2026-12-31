@@ -1,0 +1,198 @@
+{
+ "id": "rotations-and-escalation",
+ "module": "project_manager",
+ "order": 5,
+ "title": "Rotations and escalation",
+ "purpose": "Under the Support tab: who is on by tier, the rotations with the next four weeks, overrides and swaps, and the escalation policies; under an open incident a Record escalation button.",
+ "placement": "All of it is in the page: rotations and policies on the Support tab, and recording an escalation on an open incident. None of it is on the icon bar of either tab.",
+ "reached": "Project Manager, tab Support: ProjectManagerSurface.jsx, tab === 'support', RotationsPanel. Record escalation: tab Incidents, IncidentsPanel, EscalationPanel",
+ "depends_on": [
+  {
+   "on": "Incident",
+   "kind": "area",
+   "why": "An escalation is recorded on an open incident."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-rotations-and-escalation-support-rotations-add-rotation",
+   "tab": "Support",
+   "group": "Rotations",
+   "label": "Add rotation",
+   "requirement": "PM-D22",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Names are typed, not chosen from the directory. A saved rotation can be removed but not changed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.addRotation(",
+     "hash": "5db1092807009577"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_rotation():",
+     "hash": "9f9533dd2ec46981"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds a rotation from the people typed in order",
+    "tools/tests/test_work_rotations.py::test_a_rotation_moves_through_its_people_one_shift_at_a_time_and_nobody_is_on_before_it_starts"
+   ]
+  },
+  {
+   "id": "pm-rotations-and-escalation-support-rotations-add-override",
+   "tab": "Support",
+   "group": "Rotations",
+   "label": "Add override",
+   "requirement": "PM-D22",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.addOverride(chosen, over)",
+     "hash": "041622bad9974aee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_override(rotation_id):",
+     "hash": "8bf265a6131b570b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::shows the next weeks with overrides marked, adds an override, swaps, and does not offer to remove half a swap",
+    "tools/tests/test_work_rotations.py::test_an_override_replaces_the_person_for_its_period_and_the_latest_made_wins"
+   ]
+  },
+  {
+   "id": "pm-rotations-and-escalation-support-rotations-swap",
+   "tab": "Support",
+   "group": "Rotations",
+   "label": "Swap",
+   "requirement": "PM-D22",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.swapShifts(chosen, swap)",
+     "hash": "1a2f33928ae7e467"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def swap_shifts(rotation_id):",
+     "hash": "124f6335c7dac150"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::shows the next weeks with overrides marked, adds an override, swaps, and does not offer to remove half a swap",
+    "tools/tests/test_work_rotations.py::test_a_swap_exchanges_two_shifts_together_and_cannot_leave_either_person_off"
+   ]
+  },
+  {
+   "id": "pm-rotations-and-escalation-support-rotations-remove",
+   "tab": "Support",
+   "group": "Rotations",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "For a rotation and for an override.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "client.removeRotation(r.id)",
+     "hash": "f463243ebe6b045d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def remove_rotation(rotation_id):",
+     "hash": "104c31f46c983033"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "client.removeOverride(o.id)",
+     "hash": "18e473cb366fbbc7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def remove_override(override_id):",
+     "hash": "796c29a6b7dd0623"
+    }
+   ]
+  },
+  {
+   "id": "pm-rotations-and-escalation-support-escalation-add-policy",
+   "tab": "Support",
+   "group": "Escalation",
+   "label": "Add policy",
+   "requirement": "PM-D22",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.addEscalationPolicy(",
+     "hash": "27f4cd7eaa27ca75"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_policy():",
+     "hash": "100e675f82d7ecd8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds an escalation policy from tier:minutes steps and shows a refusal as written",
+    "tools/tests/test_work_rotations.py::test_an_escalation_policy_says_which_tiers_are_due_and_records_each_once"
+   ]
+  },
+  {
+   "id": "pm-rotations-and-escalation-support-escalation-record-escalation",
+   "tab": "Support",
+   "group": "Escalation",
+   "label": "Record escalation",
+   "requirement": "PM-D22",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A button on an open incident. It records who should be told; nobody is told by the program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/EscalationPanel.jsx",
+     "text": "await client.escalateIncident(incidentId)",
+     "hash": "433907c18c48ad98"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def escalate_incident(incident_id):",
+     "hash": "d35cb777f362ace7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::records the escalation and reads again; with nothing new to record the button is off",
+    "tools/tests/test_work_rotations.py::test_the_routes_keep_rotations_swap_and_escalate_an_incident"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

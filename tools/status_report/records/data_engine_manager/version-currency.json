@@ -1,0 +1,192 @@
+{
+ "id": "version-currency",
+ "module": "data_engine_manager",
+ "order": 12,
+ "title": "Version currency",
+ "purpose": "Which engine versions are in use against the vendor support dates.",
+ "placement": "The page Versions and backups, shared with Backup and restore. Its buttons are on the page. It has no tabbed icon bar.",
+ "reached": "BrowserComponent.jsx mounts EstateSurface for the application id \"estate\", opened from the module launcher.",
+ "mockup": "docs/en_US/design_assets/data_engine_manager/19-versions-and-backup-proof.png",
+ "depends_on": [
+  {
+   "on": "Connections",
+   "kind": "area",
+   "why": "A version is known only after a connection has been checked."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-version-currency-currency-estate-refresh",
+   "tab": "Currency",
+   "group": "Estate",
+   "label": "Refresh",
+   "requirement": "DM-VER-01",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/EstateSurface.jsx",
+     "text": "<Button onClick={load}>{gettext('Refresh')}</Button>",
+     "hash": "08e59039a47a913c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/estate/routes.py",
+     "text": "@api.route('/cdeadmin/estate', methods=['GET'])",
+     "hash": "d54c891ad44ec304"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/EstateSurface.spec.jsx::shows what is known and says what is not",
+    "tools/tests/test_estate.py::test_support_is_known_only_from_a_stated_date"
+   ]
+  },
+  {
+   "id": "dm-version-currency-currency-estate-filter-by-engine",
+   "tab": "Currency",
+   "group": "Estate",
+   "label": "Filter by engine",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-currency-estate-filter-by-environment",
+   "tab": "Currency",
+   "group": "Estate",
+   "label": "Filter by environment",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-currency-dates-set-support-dates",
+   "tab": "Currency",
+   "group": "Dates",
+   "label": "Set support dates",
+   "requirement": "DM-VER-01",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The support dates come with the program and are shown. They cannot be changed.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-version-currency-currency-dates-import-vendor-dates",
+   "tab": "Currency",
+   "group": "Dates",
+   "label": "Import vendor dates",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-currency-plan-upgrade-plan",
+   "tab": "Currency",
+   "group": "Plan",
+   "label": "Upgrade plan",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-currency-plan-send-to-project-manager",
+   "tab": "Currency",
+   "group": "Plan",
+   "label": "Send to Project Manager",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-report-export-export-pdf",
+   "tab": "Report",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-report-export-export-csv",
+   "tab": "Report",
+   "group": "Export",
+   "label": "Export CSV",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-report-export-print",
+   "tab": "Report",
+   "group": "Export",
+   "label": "Print",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-report-schedule-schedule",
+   "tab": "Report",
+   "group": "Schedule",
+   "label": "Schedule",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-version-currency-report-schedule-remind",
+   "tab": "Report",
+   "group": "Schedule",
+   "label": "Remind",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-version-currency-set-support-dates",
+   "title": "Set support dates",
+   "parts": [
+    {
+     "id": "dm-version-currency-set-support-dates-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. The dates come with the program."
+    },
+    {
+     "id": "dm-version-currency-set-support-dates-engine",
+     "label": "Engine",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. The dates come with the program."
+    },
+    {
+     "id": "dm-version-currency-set-support-dates-version",
+     "label": "Version",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. The dates come with the program."
+    },
+    {
+     "id": "dm-version-currency-set-support-dates-vendor-end-of-support",
+     "label": "Vendor end of support",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "There is no such dialog. The dates come with the program."
+    },
+    {
+     "id": "dm-version-currency-set-support-dates-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no such dialog. The dates come with the program."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,371 @@
+{
+ "id": "customise",
+ "module": "user_dashboard",
+ "order": 2,
+ "title": "Customise",
+ "purpose": "Choosing and arranging tiles.",
+ "placement": "Customise is a view of the first page with its own buttons. It has no tabbed icon bar, by design.",
+ "reached": "The Customise link on the first page: UserDashboardHost.jsx draws CustomiseDashboard.jsx in place of UserDashboard.jsx, only while the page is unlocked",
+ "mockup": "docs/en_US/design_assets/user_dashboard/10-edit-tiles.png",
+ "depends_on": [
+  {
+   "on": "Dashboard",
+   "kind": "area",
+   "why": "It arranges the tiles shown there."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "ud-customise-customise-tiles-add-tile",
+   "tab": "Customise",
+   "group": "Tiles",
+   "label": "Add tile",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A tile that was hidden can be shown again. There is no gallery of other tiles to add.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "onChange={(event) => setDraft(setHidden(draft, id, !event.target.checked))}",
+     "hash": "7a9453ff53ff025d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/layout.py",
+     "text": "def validate_layout(raw",
+     "hash": "095384e5127fa1d3"
+    }
+   ]
+  },
+  {
+   "id": "ud-customise-customise-tiles-remove",
+   "tab": "Customise",
+   "group": "Tiles",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Done by clearing Show. The tile is hidden and can be shown again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "onChange={(event) => setDraft(setHidden(draft, id, !event.target.checked))}",
+     "hash": "7a9453ff53ff025d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/layout.py",
+     "text": "def validate_layout(raw",
+     "hash": "095384e5127fa1d3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::moves, hides and sets the locked view of a tile, but cannot resize one",
+    "tools/tests/test_user_dashboard_view.py::test_the_view_is_the_users_order_without_their_hidden_tiles"
+   ]
+  },
+  {
+   "id": "ud-customise-customise-tiles-move",
+   "tab": "Customise",
+   "group": "Tiles",
+   "label": "Move",
+   "state": "working",
+   "complexity": "simple",
+   "note": "With up and down buttons. Tiles cannot be dragged.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "onClick={() => setDraft(moveTile(draft, id, -1))}",
+     "hash": "73236583fc1eade4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/layout.py",
+     "text": "def validate_layout(raw",
+     "hash": "095384e5127fa1d3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::moves, hides and sets the locked view of a tile, but cannot resize one",
+    "tools/tests/test_user_dashboard_view.py::test_the_view_is_the_users_order_without_their_hidden_tiles"
+   ]
+  },
+  {
+   "id": "ud-customise-customise-tiles-resize",
+   "tab": "Customise",
+   "group": "Tiles",
+   "label": "Resize",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-customise-tiles-duplicate",
+   "tab": "Customise",
+   "group": "Tiles",
+   "label": "Duplicate",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-customise-locked-locked-settings",
+   "tab": "Customise",
+   "group": "Locked",
+   "label": "Locked settings",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Each tile can show everything, status only or nothing.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "gettext('While locked')",
+     "hash": "8a1a79453786dfcb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/layout.py",
+     "text": "locked = raw.get('locked', {})",
+     "hash": "41cb10953cd2d1b4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::moves, hides and sets the locked view of a tile, but cannot resize one",
+    "tools/tests/test_user_dashboard_view.py::test_each_mode_shows_what_its_rules_allow_and_the_users_locked_view_overrides_the_default"
+   ]
+  },
+  {
+   "id": "ud-customise-customise-locked-preview-locked",
+   "tab": "Customise",
+   "group": "Locked",
+   "label": "Preview locked",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The locked page cannot be previewed. The program has to be locked to see it."
+  },
+  {
+   "id": "ud-customise-customise-layout-save",
+   "tab": "Customise",
+   "group": "Layout",
+   "label": "Save",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "await onSave(draft); onClose();",
+     "hash": "ed2bd9e51cae59aa"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboardHost.jsx",
+     "text": "await api.current.saveLayout(next)",
+     "hash": "4ef0fcddb8eeef78"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/routes.py",
+     "text": "def put_layout_route():",
+     "hash": "2b21640c1892ca5f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::edits the layout through Customise, saves it through the host, and asks again",
+    "tools/tests/test_user_dashboard_layout_attention.py::test_a_layout_is_stored_per_user_survives_a_new_store_object_and_resets"
+   ]
+  },
+  {
+   "id": "ud-customise-customise-layout-cancel",
+   "tab": "Customise",
+   "group": "Layout",
+   "label": "Cancel",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Unsaved changes are held in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "data-cdeadmin-qa-key=\"customise-cancel\"",
+     "hash": "a6a729054d965d29"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::cancels without saving and resets to the standard dashboard"
+   ]
+  },
+  {
+   "id": "ud-customise-customise-layout-reset",
+   "tab": "Customise",
+   "group": "Layout",
+   "label": "Reset",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.jsx",
+     "text": "await onReset(); onClose();",
+     "hash": "742824f4a5502ad1"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/UserDashboardHost.jsx",
+     "text": "await api.current.resetLayout()",
+     "hash": "c35bdd856ad20d30"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/user_dashboard/routes.py",
+     "text": "def reset_layout_route():",
+     "hash": "00bf94c4b9bda5b0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx::cancels without saving and resets to the standard dashboard",
+    "tools/tests/test_user_dashboard_layout_attention.py::test_a_layout_is_stored_per_user_survives_a_new_store_object_and_resets"
+   ]
+  },
+  {
+   "id": "ud-customise-tile-source-source",
+   "tab": "Tile",
+   "group": "Source",
+   "label": "Source",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-source-scope",
+   "tab": "Tile",
+   "group": "Source",
+   "label": "Scope",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-source-refresh-cost",
+   "tab": "Tile",
+   "group": "Source",
+   "label": "Refresh cost",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-look-colour",
+   "tab": "Tile",
+   "group": "Look",
+   "label": "Colour",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-look-size",
+   "tab": "Tile",
+   "group": "Look",
+   "label": "Size",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-look-title",
+   "tab": "Tile",
+   "group": "Look",
+   "label": "Title",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-click-click-target",
+   "tab": "Tile",
+   "group": "Click",
+   "label": "Click target",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-tile-click-permission",
+   "tab": "Tile",
+   "group": "Click",
+   "label": "Permission",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-share-layouts-save-layout-as",
+   "tab": "Share",
+   "group": "Layouts",
+   "label": "Save layout as",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-share-layouts-load-layout",
+   "tab": "Share",
+   "group": "Layouts",
+   "label": "Load layout",
+   "state": "proposed"
+  },
+  {
+   "id": "ud-customise-share-layouts-export-layout",
+   "tab": "Share",
+   "group": "Layouts",
+   "label": "Export layout",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "ud-customise-tile-settings",
+   "title": "Tile settings",
+   "parts": [
+    {
+     "id": "ud-customise-tile-settings-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A tile has no settings dialog."
+    },
+    {
+     "id": "ud-customise-tile-settings-source",
+     "label": "Source",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A tile has no settings dialog. What a tile reads is fixed."
+    },
+    {
+     "id": "ud-customise-tile-settings-scope",
+     "label": "Scope",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A tile has no settings dialog. A tile cannot be limited to some servers or projects."
+    },
+    {
+     "id": "ud-customise-tile-settings-colour",
+     "label": "Colour",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A tile has no settings dialog."
+    },
+    {
+     "id": "ud-customise-tile-settings-size",
+     "label": "Size",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A tile has no settings dialog. Every tile has a fixed size."
+    },
+    {
+     "id": "ud-customise-tile-settings-click-target",
+     "label": "Click target",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A tile has no settings dialog. Where a click leads is fixed."
+    },
+    {
+     "id": "ud-customise-tile-settings-button-ok",
+     "label": "OK button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A tile has no settings dialog."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

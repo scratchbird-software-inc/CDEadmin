@@ -1,0 +1,797 @@
+{
+ "id": "incident",
+ "module": "project_manager",
+ "order": 10,
+ "title": "Incident",
+ "purpose": "A live incident with its timeline.",
+ "placement": "The main controls are on the bar of the Incidents tab. The states, the cause and the attachments are in the page, and the draft report opens in the Reporting module.",
+ "reached": "Project Manager, tab Incidents: ProjectManagerSurface.jsx, tab === 'incidents', IncidentsPanel",
+ "other_buttons": {
+  "Refresh": "Reads the list again. Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/project_manager/14-incident.png",
+ "depends_on": [
+  {
+   "on": "Incident report",
+   "kind": "area",
+   "why": "The draft report is worked on there."
+  },
+  {
+   "on": "Runbook",
+   "kind": "area",
+   "why": "The runbooks listed on an incident are linked there."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "The draft report is made and kept by Reporting."
+  }
+ ],
+ "bars": [
+  "project_manager:incidents"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-incident-incident-incident-start-incident",
+   "tab": "Incident",
+   "group": "Incident",
+   "label": "Start incident",
+   "requirement": "PM-INC-01",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "const made = await client.startIncident({title: form.title",
+     "hash": "0c99f57be83d2c6d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def start_incident():",
+     "hash": "1f5d1f32816a218e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::starts an incident with only what was typed",
+    "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-incident-add-note",
+   "tab": "Incident",
+   "group": "Incident",
+   "label": "Add note",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "await client.addIncidentNote(chosen.id, note)",
+     "hash": "14b235b8661d2a33"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_incident_note(incident_id):",
+     "hash": "79482dd22f0c2490"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline",
+    "tools/tests/test_report_pm_sources.py::test_a_note_never_holds_sql_or_a_credential_and_a_late_start_or_stale_version_is_refused"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-incident-add-earlier-activity",
+   "tab": "Incident",
+   "group": "Incident",
+   "label": "Add earlier activity",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Moves the start of the incident earlier, which brings in what your activity journal holds from that time.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "await client.moveIncidentStart(chosen.id, earlier)",
+     "hash": "cba57f49ff42a981"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def move_incident_start(incident_id):",
+     "hash": "909ebca6dfc4d0d4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::adds a follow-up, moves the start earlier and makes the draft report without sending anything",
+    "tools/tests/test_incident_support.py::test_the_owners_activity_in_the_incident_window_joins_its_timeline_and_an_earlier_start_brings_earlier_activity_in"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-incident-attach",
+   "tab": "Incident",
+   "group": "Incident",
+   "label": "Attach",
+   "requirement": "PM-AST-10",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Files and links are attached in the page of the incident. Only the person who started it can do so.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "ownerKind=\"pm.incident\"",
+     "hash": "fd46b7f966bcc9de"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "attachments_api.register_owner('pm.incident', _mine('incident'))",
+     "hash": "b36e320c98d8ebcf"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_incident_support.py::test_assets_incidents_and_work_items_can_carry_attachments_but_only_your_own"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-state-mark-mitigated",
+   "tab": "Incident",
+   "group": "State",
+   "label": "Mark mitigated",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A button in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "await client.setIncidentState(chosen.id, state, {version: chosen.version})",
+     "hash": "08c5ddcb260138ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def set_incident_state(incident_id):",
+     "hash": "1895170e10479eba"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-state-resolve",
+   "tab": "Incident",
+   "group": "State",
+   "label": "Resolve",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A button in the page, labelled Mark resolved.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "await client.setIncidentState(chosen.id, state, {version: chosen.version})",
+     "hash": "08c5ddcb260138ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def set_incident_state(incident_id):",
+     "hash": "1895170e10479eba"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::resolves with the version it read and says how many report drafts were started; a refused note is shown",
+    "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-state-reopen",
+   "tab": "Incident",
+   "group": "State",
+   "label": "Reopen",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A resolved incident is closed and cannot be opened again. A recurrence is a new incident."
+  },
+  {
+   "id": "pm-incident-incident-state-set-severity",
+   "tab": "Incident",
+   "group": "State",
+   "label": "Set severity",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Chosen when the incident is started. It cannot be changed afterwards.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "<Select label={gettext('Severity')} value={form.severity}",
+     "hash": "d8f732a2783f560b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def start_incident():",
+     "hash": "1f5d1f32816a218e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::starts an incident with only what was typed"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-link-link-ticket",
+   "tab": "Incident",
+   "group": "Link",
+   "label": "Link ticket",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An issue can be linked on the Support tab, but tying it to an incident means typing a long identifier that the incident does not show. The incident does not list the issue.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "await client.addTrackerLink(form)",
+     "hash": "d3a7b5c01885a53b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_tracker_link():",
+     "hash": "a3e9e31843c51912"
+    }
+   ]
+  },
+  {
+   "id": "pm-incident-incident-link-link-asset",
+   "tab": "Incident",
+   "group": "Link",
+   "label": "Link asset",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The name of an asset can be typed when the incident is started. It is not chosen from the register, and cannot be added or changed later.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "label={gettext('Asset (optional)')}",
+     "hash": "c05dc6f95213285e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def start_incident():",
+     "hash": "1f5d1f32816a218e"
+    }
+   ]
+  },
+  {
+   "id": "pm-incident-incident-link-link-runbook",
+   "tab": "Incident",
+   "group": "Link",
+   "label": "Link runbook",
+   "requirement": "PM-SUP-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Runbooks linked to the alert, connection or asset of the incident are listed. One cannot be linked to the incident itself.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "onOpenRunbook?.(r)",
+     "hash": "9559a9c30b58fb99"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def get_incident(incident_id):",
+     "hash": "969ec7010d8c1bb7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::shows the linked runbooks, your activity and the follow-ups, and opens a runbook where it is kept",
+    "tools/tests/test_incident_support.py::test_runbooks_are_linked_not_copied_the_first_is_the_default_and_an_incident_finds_them_by_alert_connection_and_asset"
+   ]
+  },
+  {
+   "id": "pm-incident-incident-people-add-responder",
+   "tab": "Incident",
+   "group": "People",
+   "label": "Add responder",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-incident-people-assign-lead",
+   "tab": "Incident",
+   "group": "People",
+   "label": "Assign lead",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-incident-people-page-on-call",
+   "tab": "Incident",
+   "group": "People",
+   "label": "Page on call",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-timeline-show-filter-sources",
+   "tab": "Timeline",
+   "group": "Show",
+   "label": "Filter sources",
+   "requirement": "PM-INC-02",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The timeline always shows everything. Your own activity is a separate list."
+  },
+  {
+   "id": "pm-incident-timeline-show-durations",
+   "tab": "Timeline",
+   "group": "Show",
+   "label": "Durations",
+   "requirement": "PM-SUP-05",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Always shown, in minutes.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "minutes(chosen.durations.to_acknowledge)",
+     "hash": "ac21c28b1e253dd0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/incidents.py",
+     "text": "out['durations'] = {",
+     "hash": "eac846b1b5890929"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::lists the open incidents and shows one with its timeline and figures",
+    "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline"
+   ]
+  },
+  {
+   "id": "pm-incident-timeline-show-unconfirmed",
+   "tab": "Timeline",
+   "group": "Show",
+   "label": "Unconfirmed",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-incident-timeline-entries-edit-entry",
+   "tab": "Timeline",
+   "group": "Entries",
+   "label": "Edit entry",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An entry on the timeline cannot be changed."
+  },
+  {
+   "id": "pm-incident-timeline-entries-remove-entry",
+   "tab": "Timeline",
+   "group": "Entries",
+   "label": "Remove entry",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An entry on the timeline cannot be removed."
+  },
+  {
+   "id": "pm-incident-timeline-entries-mark-outcome-unknown",
+   "tab": "Timeline",
+   "group": "Entries",
+   "label": "Mark outcome unknown",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-incident-timeline-view-vertical",
+   "tab": "Timeline",
+   "group": "View",
+   "label": "Vertical",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-timeline-view-horizontal",
+   "tab": "Timeline",
+   "group": "View",
+   "label": "Horizontal",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-timeline-view-swimlanes",
+   "tab": "Timeline",
+   "group": "View",
+   "label": "Swimlanes",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-communicate-status-status-update",
+   "tab": "Communicate",
+   "group": "Status",
+   "label": "Status update",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-communicate-status-status-page",
+   "tab": "Communicate",
+   "group": "Status",
+   "label": "Status page",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-communicate-notify-notify-stakeholders",
+   "tab": "Communicate",
+   "group": "Notify",
+   "label": "Notify stakeholders",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-communicate-notify-templates",
+   "tab": "Communicate",
+   "group": "Notify",
+   "label": "Templates",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-incident-report-report-report-draft",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Report draft",
+   "requirement": "PM-REP",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The draft opens in Reporting, from its own list. The incident has no link to it.",
+   "button": [
+    "project_manager:incidents",
+    "After",
+    "Draft report"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "const made = await client.draftIncidentReport(chosen.id)",
+     "hash": "b284a3747d2ccd35"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def draft_incident_report(incident_id):",
+     "hash": "d50d9a3551e5df1b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def incident_report(uid, incident):",
+     "hash": "8c2dbcb3490d0cd9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::adds a follow-up, moves the start earlier and makes the draft report without sending anything",
+    "tools/tests/test_report_routes.py::test_the_incident_screens_report_button_makes_one_draft_from_the_standard_template_and_needs_the_edit_permission_for_the_first_copy"
+   ]
+  },
+  {
+   "id": "pm-incident-report-report-runbook",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Runbook",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The incident lists its runbooks, but choosing one opens the Design & Planning module, not the runbook.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "onOpenRunbook?.(r)",
+     "hash": "9559a9c30b58fb99"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def get_incident(incident_id):",
+     "hash": "969ec7010d8c1bb7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::shows the linked runbooks, your activity and the follow-ups, and opens a runbook where it is kept"
+   ]
+  },
+  {
+   "id": "pm-incident-report-report-follow-ups",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Follow-ups",
+   "requirement": "PM-SUP-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Kept as work items with a person and a due date, and ticked off from the incident.",
+   "button": [
+    "project_manager:incidents",
+    "After",
+    "Add follow-up"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "await client.addFollowUp(chosen.id, followUp)",
+     "hash": "f309f9c11485a6b0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_follow_up(incident_id):",
+     "hash": "0411f09239215c99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::adds a follow-up, moves the start earlier and makes the draft report without sending anything",
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::shows the linked runbooks, your activity and the follow-ups, and opens a runbook where it is kept",
+    "tools/tests/test_incident_support.py::test_work_items_follow_ups_and_what_is_overdue"
+   ]
+  },
+  {
+   "id": "pm-incident-report-journal-my-journal",
+   "tab": "Report",
+   "group": "Journal",
+   "label": "My journal",
+   "requirement": "PM-D12",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "What you did during the incident is listed. You cannot choose which entries belong to it, or open the rest of the journal from here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "(chosen.activity || []).map(",
+     "hash": "4c4fcf02c72e0f15"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/incidents.py",
+     "text": "def activity(self, incident_id)",
+     "hash": "207fed173f8b9cab"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::shows the linked runbooks, your activity and the follow-ups, and opens a runbook where it is kept",
+    "tools/tests/test_incident_support.py::test_the_owners_activity_in_the_incident_window_joins_its_timeline_and_an_earlier_start_brings_earlier_activity_in"
+   ]
+  },
+  {
+   "id": "pm-incident-report-journal-privacy",
+   "tab": "Report",
+   "group": "Journal",
+   "label": "Privacy",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The text of a statement is never shown on an incident. There is no control for it, and no way to include a statement on purpose.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+     "text": "(chosen.activity || []).map(",
+     "hash": "4c4fcf02c72e0f15"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/incidents.py",
+     "text": "self.journal.shared_entries('incident', str(incident_id))",
+     "hash": "28ba73250ce9f1dc"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_activity_journal.py::test_a_shared_incident_never_sees_statement_text"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-incident-start-incident",
+   "title": "Start incident",
+   "parts": [
+    {
+     "id": "pm-incident-start-incident-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-incident-start-incident-title",
+     "label": "Title",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Labelled What happened.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+       "text": "label={gettext('What happened')}",
+       "hash": "a1e37cf9daec8e5f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def start_incident():",
+       "hash": "1f5d1f32816a218e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::starts an incident with only what was typed"
+     ]
+    },
+    {
+     "id": "pm-incident-start-incident-severity",
+     "label": "Severity",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+       "text": "<Select label={gettext('Severity')} value={form.severity}",
+       "hash": "d8f732a2783f560b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def start_incident():",
+       "hash": "1f5d1f32816a218e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::starts an incident with only what was typed"
+     ]
+    },
+    {
+     "id": "pm-incident-start-incident-linked-alert-or-ticket",
+     "label": "Linked alert or ticket",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "The reference of an alert can be typed, not chosen from a list. A ticket cannot be given.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+       "text": "label={gettext('Alert (optional)')}",
+       "hash": "124cf51a4420d622"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def start_incident():",
+       "hash": "1f5d1f32816a218e"
+      }
+     ]
+    },
+    {
+     "id": "pm-incident-start-incident-lead",
+     "label": "Lead",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "An incident has no lead."
+    },
+    {
+     "id": "pm-incident-start-incident-button-start",
+     "label": "Start button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Start incident.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+       "text": "const made = await client.startIncident({title: form.title",
+       "hash": "0c99f57be83d2c6d"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def start_incident():",
+       "hash": "1f5d1f32816a218e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::starts an incident with only what was typed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-incident-resolve-incident",
+   "title": "Resolve incident",
+   "parts": [
+    {
+     "id": "pm-incident-resolve-incident-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "One button resolves the incident at once. No dialog opens."
+    },
+    {
+     "id": "pm-incident-resolve-incident-impact",
+     "label": "Impact",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Not asked for here. The impact is written in the report."
+    },
+    {
+     "id": "pm-incident-resolve-incident-cause",
+     "label": "Cause",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Chosen on the incident itself, before or after it is resolved.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+       "text": "await client.setIncidentCause(chosen.id, value)",
+       "hash": "41cd22a77cd70020"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def set_incident_cause(incident_id):",
+       "hash": "a0a6078d43367a32"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline"
+     ]
+    },
+    {
+     "id": "pm-incident-resolve-incident-resolution",
+     "label": "Resolution",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Not asked for here. The resolution is written in the report."
+    },
+    {
+     "id": "pm-incident-resolve-incident-button-resolve",
+     "label": "Resolve button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Mark resolved.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/IncidentsPanel.jsx",
+       "text": "await client.setIncidentState(chosen.id, state, {version: chosen.version})",
+       "hash": "08c5ddcb260138ba"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def set_incident_state(incident_id):",
+       "hash": "1895170e10479eba"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/IncidentsPanel.spec.jsx::resolves with the version it read and says how many report drafts were started; a refused note is shown",
+      "tools/tests/test_report_pm_sources.py::test_an_incident_is_started_worked_and_resolved_with_its_figures_and_a_timeline"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

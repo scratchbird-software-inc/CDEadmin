@@ -1,0 +1,2110 @@
+{
+ "id": "data-viewer",
+ "module": "data_engine_manager",
+ "order": 3,
+ "title": "Data viewer",
+ "purpose": "Browsing and editing table data and query results.",
+ "placement": "The viewer has three bars: data, format and layout, and transfer. Sorting by several columns and pasting rows have no button of their own; each export format is chosen in one dialog.",
+ "reached": "Data Navigator, Browse data on a table or view: ProviderWorkspaceContent.jsx mounts DataEditSurface. A PostgreSQL server opens it only when the new tree is switched on for that server, which is off by default; otherwise the older data grid opens.",
+ "other_buttons": {
+  "Surface Aspect": "Chooses which part of the work area is shown. Not in the specification.",
+  "Data": "Chooses which part of the work area is shown. Not in the specification.",
+  "SQL": "Chooses which part of the work area is shown. Not in the specification.",
+  "Fields": "Chooses which part of the work area is shown. Not in the specification.",
+  "Information": "Chooses which part of the work area is shown. Not in the specification.",
+  "Metadata": "Chooses which part of the work area is shown. Not in the specification.",
+  "Messages & Log": "Chooses which part of the work area is shown. Not in the specification.",
+  "Metrics & Plan": "Shows timings and a plan. Not in the specification for the viewer.",
+  "Display Layout": "Opens the list of display layouts. Each layout has its own button.",
+  "Hybrid-When-Editing": "Shows a form only while a row is edited. Not in the specification.",
+  "Edit Form Target": "Opens the choice of form used for editing. Not in the specification.",
+  "Edit as Mini-Form": "Chooses the form used for editing. Not in the specification.",
+  "Edit as Single Form": "Chooses the form used for editing. Not in the specification.",
+  "First Record (|<)": "Moves between rows. Not in the specification.",
+  "Previous Page (<<)": "Moves between rows. Not in the specification.",
+  "Previous Row (<)": "Moves between rows. Not in the specification.",
+  "Next Row (>)": "Moves between rows. Not in the specification.",
+  "Last Record (>|)": "Moves between rows. Not in the specification.",
+  "Locate Row": "Moves between rows. Not in the specification.",
+  "Jump to Row #": "Moves between rows. Not in the specification.",
+  "Bookmark Record (!)": "Marks a row or moves to a marked row. Not in the specification.",
+  "Previous Bookmark (!<)": "Marks a row or moves to a marked row. Not in the specification.",
+  "Next Bookmark (!>)": "Marks a row or moves to a marked row. Not in the specification.",
+  "Copy": "Copies the selected cells as they are. Not in the specification.",
+  "Cut Cell Value": "Works on one cell. Not in the specification.",
+  "Paste Cell Value": "Works on one cell. It is not the pasting of a batch of rows.",
+  "Copy Special": "Opens the list of copy formats. Each format has its own button.",
+  "Copy as TSV": "A further copy format. Not in the specification.",
+  "Server Sort Active (Click for Local Host Sort)": "Switches where sorting is said to be done. Not in the specification.",
+  "Quick Find": "Marks matching cells. It hides nothing, so it is not the quick filter.",
+  "Horizontal Alignment": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Align Left": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Align Centre": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Align Right": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Justified": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Vertical Alignment": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Vertical Top": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Vertical Centre": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Vertical Bottom": "Sets how the text of a column is placed. Not in the specification as a control of its own.",
+  "Auto-Fit": "Sets column width or text wrapping. Not in the specification as a control of its own.",
+  "Cell Text Wrap": "Sets column width or text wrapping. Not in the specification as a control of its own.",
+  "Single-Line Scroll": "Sets column width or text wrapping. Not in the specification as a control of its own.",
+  "Clamped Multi-Line": "Sets column width or text wrapping. Not in the specification as a control of its own.",
+  "Full Auto-Wrap": "Sets column width or text wrapping. Not in the specification as a control of its own.",
+  "Reset Layout Defaults": "Clears the display settings. Not in the specification.",
+  "Export Data": "Opens one dialog for every export format. It is not the button of any one format.",
+  "Import Data": "Opens the dialog for pasting rows as text. It is the button neither of importing a file nor of pasting a batch.",
+  "Open in SQL Editor": "Opens the statement in the editor. Not in the specification.",
+  "Copy SQL INSERTs": "The same as Copy as SQL INSERT on the data bar.",
+  "Copy SQL UPDATEs": "The same as Copy as SQL UPDATE on the data bar."
+ },
+ "depends_on": [
+  {
+   "on": "SQL editor",
+   "kind": "area",
+   "why": "Export uses the same dialog and file writers as the SQL editor."
+  },
+  {
+   "on": "Data Developer",
+   "kind": "module",
+   "why": "Importing a chosen file with column mapping is built there."
+  }
+ ],
+ "bars": [
+  "data_engine_manager:data:data",
+  "data_engine_manager:data:format-layout",
+  "data_engine_manager:data:transfer-sql"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-data-viewer-data-rows-insert",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Insert",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A new row waits for commit like any other change. Once added it cannot be edited again until it is committed.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Record",
+    "Insert Row"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "() => handlersRef.current.beginInsertRow(false),",
+     "hash": "07b49ea15efe255d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_firebird_batch_staging_commit_rollback_and_activity_tracking"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-rows-duplicate",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Duplicate",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:data:data",
+    "Record",
+    "Duplicate Current Row"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "() => handlersRef.current.beginInsertRow(true),",
+     "hash": "de44a39e4cccfde5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-rows-delete",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Delete",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Deletes the current row only. Several selected rows cannot be deleted at once.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Record",
+    "Delete Row"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "() => handlersRef.current.handleDeleteCurrentRow(),",
+     "hash": "e95796c0f7c1515b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_firebird_batch_staging_commit_rollback_and_activity_tracking"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-rows-set-null",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Set NULL",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:data:data",
+    "Record",
+    "Set Field to <null>"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "setRowDraft((prev) => ({...(prev || {}), [col]: null}));",
+     "hash": "ae969678f6626543"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-rows-revert",
+   "tab": "Data",
+   "group": "Rows",
+   "label": "Revert",
+   "requirement": "DM-VIEW-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Reverts changed and new rows. It does not take back a row marked for deletion; the list of waiting changes does.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Record",
+    "Undo / Revert Row"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "const resp = await callHost('revert_row', {",
+     "hash": "6042e3c4332b8c3b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'revert_row':",
+     "hash": "612b924f29786ac9"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-edit-undo",
+   "tab": "Data",
+   "group": "Edit",
+   "label": "Undo",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Takes back every change to the current row at once, not the last step.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "const resp = await callHost('revert_row', {",
+     "hash": "6042e3c4332b8c3b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'revert_row':",
+     "hash": "612b924f29786ac9"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-edit-redo",
+   "tab": "Data",
+   "group": "Edit",
+   "label": "Redo",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The menu has a Redo command that does nothing.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-data-viewer-data-edit-paste-batch",
+   "tab": "Data",
+   "group": "Edit",
+   "label": "Paste batch",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Pasted CSV, TSV or JSON is added as waiting rows. There is no preview, and columns are matched by name only.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "title={gettext('Import Rows (CSV / TSV / JSON) into Staged Batch')}",
+     "hash": "b969e88816134f94"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-edit-staged-changes",
+   "tab": "Data",
+   "group": "Edit",
+   "label": "Staged changes",
+   "requirement": "DM-VIEW-02",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:data:data",
+    "Transaction",
+    "Inspect Staged SQL in Right Drawer"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Staged Batch SQL (%s)', stagedList.length)",
+     "hash": "2a1efb82672a254f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_firebird_batch_staging_commit_rollback_and_activity_tracking"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-transaction-auto-commit",
+   "tab": "Data",
+   "group": "Transaction",
+   "label": "Auto-commit",
+   "requirement": "DM-VIEW-04",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "data_engine_manager:data:data",
+    "Transaction",
+    "Autocommit"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "const nextAc = !handlersRef.current.hostData?.autocommit;",
+     "hash": "26bec15b6196cd0c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "surface.autocommit = bool(request['autocommit'])",
+     "hash": "2279c2c040c6bf11"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-transaction-commit",
+   "tab": "Data",
+   "group": "Transaction",
+   "label": "Commit",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "const resp = await callHost('commit_batch', {",
+     "hash": "f3ac122ad84b410f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'commit_batch':",
+     "hash": "4346e318c8ae0117"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_firebird_batch_staging_commit_rollback_and_activity_tracking",
+    "tools/tests/test_data_surface_host.py::test_partial_batch_commit_failure_preserves_dirty_tx_and_jumpback_coords"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-data-transaction-rollback",
+   "tab": "Data",
+   "group": "Transaction",
+   "label": "Rollback",
+   "state": "working",
+   "complexity": "complex",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "const resp = await callHost('rollback_batch', {",
+     "hash": "e57677ac5a696b5b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'rollback_batch':",
+     "hash": "b642a4c25d9df2b8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_firebird_batch_staging_commit_rollback_and_activity_tracking"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-mode-grid",
+   "tab": "View",
+   "group": "Mode",
+   "label": "Grid",
+   "requirement": "DM-VIEW-05",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Data Presentation",
+    "Standard Grid"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Standard Grid')",
+     "hash": "7974aad0c699c99c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::renders 100% Area 3e surface with MS-grouped TiB, Under-Tabs, Segmented Pills, 5 Display Modes, 4 Companion Views & Right Drawer 3b"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-mode-single-form",
+   "tab": "View",
+   "group": "Mode",
+   "label": "Single form",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Data Presentation",
+    "Single Form (100% Area)"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Single Form (100% Area)')",
+     "hash": "ff02c76a1313a4d4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::renders 100% Area 3e surface with MS-grouped TiB, Under-Tabs, Segmented Pills, 5 Display Modes, 4 Companion Views & Right Drawer 3b"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-mode-mini-forms",
+   "tab": "View",
+   "group": "Mode",
+   "label": "Mini-forms",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Data Presentation",
+    "Mini-Forms"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Mini-Forms')",
+     "hash": "820b48942e28ae60"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::renders 100% Area 3e surface with MS-grouped TiB, Under-Tabs, Segmented Pills, 5 Display Modes, 4 Companion Views & Right Drawer 3b"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-mode-hybrid",
+   "tab": "View",
+   "group": "Mode",
+   "label": "Hybrid",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Data Presentation",
+    "Hybrid (Grid + Current Mini-Form)"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Hybrid (Grid + Current Mini-Form)')",
+     "hash": "8a1d60779932454a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::renders 100% Area 3e surface with MS-grouped TiB, Under-Tabs, Segmented Pills, 5 Display Modes, 4 Companion Views & Right Drawer 3b"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-columns-column-order",
+   "tab": "View",
+   "group": "Columns",
+   "label": "Column order",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:format-layout",
+    "Sizing & Columns",
+    "Visible Columns & Field Order (☰)"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/RecordColumnOrderDialog.jsx",
+     "text": "gettext('Grid Columns & Field Order')",
+     "hash": "f8d0a4ff59045715"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RecordColumnOrderDialog.spec.jsx::lists the columns with their labels, moves one down and applies the new order with the checked columns",
+    "web/regression/javascript/cdeadmin/RecordColumnOrderDialog.spec.jsx::uses the form title for the form scope, disables the end arrows and resets to the original order"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-columns-freeze",
+   "tab": "View",
+   "group": "Columns",
+   "label": "Freeze",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:format-layout",
+    "Sizing & Columns",
+    "Pin / Freeze Selected Column"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "handlersRef.current.setColumnPref(col, {pinned: !curPinned});",
+     "hash": "739fead1316d9f9d"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-columns-hide",
+   "tab": "View",
+   "group": "Columns",
+   "label": "Hide",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-view-columns-width",
+   "tab": "View",
+   "group": "Columns",
+   "label": "Width",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-view-columns-formats",
+   "tab": "View",
+   "group": "Columns",
+   "label": "Formats",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-view-detail-value-inspector",
+   "tab": "View",
+   "group": "Detail",
+   "label": "Value inspector",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-view-detail-blob-editor",
+   "tab": "View",
+   "group": "Detail",
+   "label": "BLOB editor",
+   "requirement": "DM-VIEW-07",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Firebird has an editor for large values. SQLite can only look at the bytes. PostgreSQL, MySQL, MariaDB and DuckDB have none.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "partly",
+    "duckdb": "missing",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataFirebirdTools.jsx",
+     "text": "title={gettext('%s — Dedicated BLOB Editor', column.name)}",
+     "hash": "6204cbc39c3a416c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/FirebirdSurfacesAndTools.spec.jsx::FB-UI-11: edits UTF-8/Hex BLOB values and generates selected-row Firebird SQL with SqlEditor handoff"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-detail-spatial-view",
+   "tab": "View",
+   "group": "Detail",
+   "label": "Spatial view",
+   "requirement": "DM-VIEW-07",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "MySQL and MariaDB show and edit a shape as text with an outline drawing. PostgreSQL, SQLite and DuckDB have no spatial view here.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "missing",
+    "duckdb": "missing",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataMySQLTools.jsx",
+     "text": "title={gettext('%s — Spatial WKT / GeoJSON Inspector', column.name)}",
+     "hash": "caad3df4bc7c1d01"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/MySQLSurfacesAndUtilities.spec.jsx::MYSQL-UI-07: inspects/stages MySQL spatial WKT + SRID values and generates INSERT ... ON DUPLICATE KEY UPDATE row SQL"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-view-detail-json-tree",
+   "tab": "View",
+   "group": "Detail",
+   "label": "JSON tree",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-view-detail-image-preview",
+   "tab": "View",
+   "group": "Detail",
+   "label": "Image preview",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-find-retrieve-fetch-limit",
+   "tab": "Find",
+   "group": "Retrieve",
+   "label": "Fetch limit",
+   "requirement": "DM-VIEW-01",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:data:data",
+    "Fetch & Sort",
+    "Fetch & Page Limits"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "title={gettext('Host Buffer & Page Limits')}",
+     "hash": "29c582ac17678d49"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "surface.max_rows = max(1, min(100000, int(request['max_rows'])))",
+     "hash": "a90df9ddf2eb7231"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-retrieve-next-page",
+   "tab": "Find",
+   "group": "Retrieve",
+   "label": "Next page",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Moves through the fetched rows, 1,000 unless the limit is raised. It does not fetch more.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Navigate",
+    "Next Page (>>)"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "await navigatePage(winOff + winSz, 0, {kind, colName: colToKeep});",
+     "hash": "1927bebb1bd07134"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'read_window':",
+     "hash": "6a3b2e000f15ce84"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::supports all 9 record/bookmark navigation buttons (|< << < > >> >| ! !< !>) and Tab/Arrow keyboard navigation"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-retrieve-refresh",
+   "tab": "Find",
+   "group": "Retrieve",
+   "label": "Refresh",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "() => handlersRef.current.refreshFromServer()",
+     "hash": "ae420521fec6b4ec"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action in ('open', 'refresh'):",
+     "hash": "9ba77aa551146fd6"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-retrieve-count-rows",
+   "tab": "Find",
+   "group": "Retrieve",
+   "label": "Count rows",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-find-filter-filter-builder",
+   "tab": "Find",
+   "group": "Filter",
+   "label": "Filter builder",
+   "requirement": "DM-VIEW-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Filters only the rows already fetched, with one condition for each column. The filter is not sent to the database.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Fetch & Sort",
+    "Filter Builder"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "<strong>{gettext('Column Filter Builder')}</strong>",
+     "hash": "6af6e2769fc5d3b8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "def _row_matches_filter(",
+     "hash": "05c00428e86031b8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-filter-quick-filter",
+   "tab": "Find",
+   "group": "Filter",
+   "label": "Quick filter",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Quick Find marks matches but hides nothing. A single value can be filtered from the list of a column's values, among the fetched rows only.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "{column: prof.column, op: 'eq', value: tv.value},",
+     "hash": "4250a762ca2e9c52"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "def _row_matches_filter(",
+     "hash": "05c00428e86031b8"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-filter-multi-sort",
+   "tab": "Find",
+   "group": "Filter",
+   "label": "Multi-sort",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Sorts only the rows already fetched, even when it says the server sorted them. It is in the menu, not on the bar.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "title={gettext('Extended Multi-Column Sort')}",
+     "hash": "1ff70bd09cd0b043"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'sort_filter':",
+     "hash": "35e8e10a33def847"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-filter-clear",
+   "tab": "Find",
+   "group": "Filter",
+   "label": "Clear",
+   "state": "working",
+   "complexity": "simple",
+   "button": [
+    "data_engine_manager:data:data",
+    "Fetch & Sort",
+    "Clear All Filters & Sorts"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Clear All Filters & Sorts'),",
+     "hash": "93409a6948c5b465"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'sort_filter':",
+     "hash": "35e8e10a33def847"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-find-search-find-in-data",
+   "tab": "Find",
+   "group": "Search",
+   "label": "Find in data",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-find-search-replace",
+   "tab": "Find",
+   "group": "Search",
+   "label": "Replace",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-transfer-export-export-csv",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export CSV",
+   "requirement": "DM-VIEW-06",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Exports the rows already fetched, not the whole table.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "onExportHost={(req) => callHost('export_formatted', req)}",
+     "hash": "da658a98184f29a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if fmt_norm in ('csv', 'tsv'):",
+     "hash": "5761e86b4881e7fb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_data_surface_host.py::test_export_formatted_selection_scope_slices_rows_and_columns",
+    "tools/tests/test_sql_surface_host.py::test_multi_format_exports_csv_tsv_xlsx_ods_pdf_and_surface1_sharing"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-export-export-excel",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export Excel",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Exports the rows already fetched, not the whole table.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "onExportHost={(req) => callHost('export_formatted', req)}",
+     "hash": "da658a98184f29a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "raw_bytes = _build_xlsx_bytes(columns, rows, cfg, sql_text=sql_text)",
+     "hash": "d6188978ceddff74"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_format_exports_csv_tsv_xlsx_ods_pdf_and_surface1_sharing"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-export-export-ods",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export ODS",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Exports the rows already fetched, not the whole table.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "onExportHost={(req) => callHost('export_formatted', req)}",
+     "hash": "da658a98184f29a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "raw_bytes = _build_ods_bytes(",
+     "hash": "da09ad055606c281"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_format_exports_csv_tsv_xlsx_ods_pdf_and_surface1_sharing"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-export-export-pdf",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Exports the rows already fetched, not the whole table.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "onExportHost={(req) => callHost('export_formatted', req)}",
+     "hash": "da658a98184f29a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "raw_bytes = _build_pdf_bytes(",
+     "hash": "2b60689e1c826eb2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_surface_host.py::test_multi_format_exports_csv_tsv_xlsx_ods_pdf_and_surface1_sharing"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-export-export-json",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export JSON",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Exports the rows already fetched, not the whole table.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "onExportHost={(req) => callHost('export_formatted', req)}",
+     "hash": "da658a98184f29a2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "if fmt_norm == 'json':",
+     "hash": "7912bcfd0fdc278d"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-export-export-sql",
+   "tab": "Transfer",
+   "group": "Export",
+   "label": "Export SQL",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Writes the rows on the current page only, as INSERT or UPDATE. Names are quoted in a way MySQL and MariaDB refuse, the schema is left out, and an UPDATE without a key can match the wrong rows.",
+   "client_only": "Text made from rows the program already has. Nothing is sent to the host.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/dataEditSurfaceHelpers.js",
+     "text": "return `INSERT INTO ${quotedTable} (${quotedCols}) VALUES (${vals});`;",
+     "hash": "94fe74c2992fbbe8"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-copy-copy-as-csv",
+   "tab": "Transfer",
+   "group": "Copy",
+   "label": "Copy as CSV",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Text made from rows the program already has, put on the clipboard.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Clipboard",
+    "Copy as CSV"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Copy as CSV')",
+     "hash": "57d4277dd7ce2795"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/GridSelectionCopyExport.spec.jsx::selects a single cell and copies its clean scalar on Ctrl+C or 1x1 CSV on Copy CSV"
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-copy-copy-as-insert",
+   "tab": "Transfer",
+   "group": "Copy",
+   "label": "Copy as INSERT",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The schema is left out, so in PostgreSQL and DuckDB the text can name the wrong table. MySQL and MariaDB refuse the way names are quoted.",
+   "client_only": "Text made from rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Clipboard",
+    "Copy as SQL INSERT"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "working",
+    "duckdb": "partly",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/dataEditSurfaceHelpers.js",
+     "text": "return `INSERT INTO ${quotedTable} (${quotedCols}) VALUES (${vals});`;",
+     "hash": "94fe74c2992fbbe8"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-copy-copy-as-update",
+   "tab": "Transfer",
+   "group": "Copy",
+   "label": "Copy as UPDATE",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Without a known key it matches on the first column, which can change the wrong rows. The schema is left out, and MySQL and MariaDB refuse the way names are quoted.",
+   "client_only": "Text made from rows the program already has. Nothing is sent to the host.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Clipboard",
+    "Copy as SQL UPDATE"
+   ],
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/dataEditSurfaceHelpers.js",
+     "text": "return `UPDATE ${quotedTable} SET ${setClause} WHERE ${whereClause};`;",
+     "hash": "847bb789b0e42107"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-copy-copy-as-json",
+   "tab": "Transfer",
+   "group": "Copy",
+   "label": "Copy as JSON",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Text made from rows the program already has, put on the clipboard.",
+   "button": [
+    "data_engine_manager:data:data",
+    "Clipboard",
+    "Copy as JSON"
+   ],
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "gettext('Copy as JSON')",
+     "hash": "670c1ed06be382b4"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-import-import-file",
+   "tab": "Transfer",
+   "group": "Import",
+   "label": "Import file",
+   "requirement": "DM-VIEW-06",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Rows are pasted as CSV, TSV or JSON text. A file cannot be chosen here, and there is no column mapping. The Data Developer imports files.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "title={gettext('Import Rows (CSV / TSV / JSON) into Staged Batch')}",
+     "hash": "b969e88816134f94"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+     "text": "if sub_action == 'stage_row':",
+     "hash": "39d21bcb6b54ff4a"
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-transfer-import-import-wizard",
+   "tab": "Transfer",
+   "group": "Import",
+   "label": "Import wizard",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-analyse-summarise-column-statistics",
+   "tab": "Analyse",
+   "group": "Summarise",
+   "label": "Column statistics",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-analyse-summarise-distinct-values",
+   "tab": "Analyse",
+   "group": "Summarise",
+   "label": "Distinct values",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-analyse-summarise-histogram",
+   "tab": "Analyse",
+   "group": "Summarise",
+   "label": "Histogram",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-analyse-chart-quick-chart",
+   "tab": "Analyse",
+   "group": "Chart",
+   "label": "Quick chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-data-viewer-analyse-chart-send-to-analytics",
+   "tab": "Analyse",
+   "group": "Chart",
+   "label": "Send to Analytics",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-data-viewer-column-display-settings",
+   "title": "Column display settings",
+   "parts": [
+    {
+     "id": "dm-data-viewer-column-display-settings-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ColumnDisplaySettingsDialog.jsx",
+       "text": "title={gettext('Column Display Settings — %s', selectedCol || gettext('Result Set'))}",
+       "hash": "d306f6a4e8956c4c"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ColumnDisplayPreferencesAndTemplates.spec.jsx::applies font, colour, alignment, wrap, max-displayed-lines-in-wrap, and min/max width bounds including drag-resize clamping"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-display-settings-column",
+     "label": "Column",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ColumnDisplaySettingsDialog.jsx",
+       "text": "{gettext('Result-Set Column')}",
+       "hash": "55132087050bcef4"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ColumnDisplayPreferencesAndTemplates.spec.jsx::applies font, colour, alignment, wrap, max-displayed-lines-in-wrap, and min/max width bounds including drag-resize clamping"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-display-settings-format",
+     "label": "Format",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Font, colour, alignment and wrapping only. Number and date formats are not set here.",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ColumnDisplaySettingsDialog.jsx",
+       "text": "{gettext('Horizontal Alignment')}",
+       "hash": "4e46a8856a14cf78"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ColumnDisplayPreferencesAndTemplates.spec.jsx::applies font, colour, alignment, wrap, max-displayed-lines-in-wrap, and min/max width bounds including drag-resize clamping"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-display-settings-width",
+     "label": "Width",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Sets the smallest and largest width, not the width itself. That is dragged in the grid.",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ColumnDisplaySettingsDialog.jsx",
+       "text": "{gettext('Minimum Width (px)')}",
+       "hash": "f409eecf4daaba09"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ColumnDisplayPreferencesAndTemplates.spec.jsx::applies font, colour, alignment, wrap, max-displayed-lines-in-wrap, and min/max width bounds including drag-resize clamping"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-display-settings-visible",
+     "label": "Visible",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Columns are shown and hidden in the column order dialog."
+    },
+    {
+     "id": "dm-data-viewer-column-display-settings-button-reset",
+     "label": "Reset button",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ColumnDisplaySettingsDialog.jsx",
+       "text": "{gettext('Reset Column')}",
+       "hash": "19722ba8cbd7c40d"
+      }
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-display-settings-button-ok-reuses-section-columns",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ColumnDisplaySettingsDialog.jsx",
+       "text": ": gettext('Apply')}",
+       "hash": "224e54e8e3242a38"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ColumnDisplayPreferencesAndTemplates.spec.jsx::applies font, colour, alignment, wrap, max-displayed-lines-in-wrap, and min/max width bounds including drag-resize clamping"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-column-order",
+   "title": "Column order",
+   "parts": [
+    {
+     "id": "dm-data-viewer-column-order-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/RecordColumnOrderDialog.jsx",
+       "text": "gettext('Grid Columns & Field Order')",
+       "hash": "f8d0a4ff59045715"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RecordColumnOrderDialog.spec.jsx::lists the columns with their labels, moves one down and applies the new order with the checked columns"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-order-column-list-with-drag-order",
+     "label": "Column list with drag order",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Columns are moved with arrow buttons, not dragged.",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/RecordColumnOrderDialog.jsx",
+       "text": "aria-label={gettext('Move %s up', columnLabels?.[name] || name)}",
+       "hash": "e57bb375b07b6064"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RecordColumnOrderDialog.spec.jsx::lists the columns with their labels, moves one down and applies the new order with the checked columns"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-order-freeze-up-to",
+     "label": "Freeze up to",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Freezing is a separate command on one column."
+    },
+    {
+     "id": "dm-data-viewer-column-order-button-reset",
+     "label": "Reset button",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/RecordColumnOrderDialog.jsx",
+       "text": "{gettext('Reset Order')}",
+       "hash": "6115f7d2b51263ac"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RecordColumnOrderDialog.spec.jsx::uses the form title for the form scope, disables the end arrows and resets to the original order"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-column-order-button-ok-reuses-section-columns",
+     "label": "OK button",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A view of rows the program already has. Nothing is sent to the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/RecordColumnOrderDialog.jsx",
+       "text": "{gettext('Apply')}",
+       "hash": "c781c0a00fbeb070"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RecordColumnOrderDialog.spec.jsx::lists the columns with their labels, moves one down and applies the new order with the checked columns"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-filter-builder",
+   "title": "Filter builder",
+   "parts": [
+    {
+     "id": "dm-data-viewer-filter-builder-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A panel in the right drawer, not a dialog."
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-column",
+     "label": "Column",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "<strong>{gettext('Column Filter Builder')}</strong>",
+       "hash": "6af6e2769fc5d3b8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "def _row_matches_filter(",
+       "hash": "05c00428e86031b8"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-operator",
+     "label": "Operator",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "<strong>{gettext('Column Filter Builder')}</strong>",
+       "hash": "6af6e2769fc5d3b8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "def _row_matches_filter(",
+       "hash": "05c00428e86031b8"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-value",
+     "label": "Value",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "<strong>{gettext('Column Filter Builder')}</strong>",
+       "hash": "6af6e2769fc5d3b8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "def _row_matches_filter(",
+       "hash": "05c00428e86031b8"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-add-condition",
+     "label": "Add condition",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "One condition for each column; a second one replaces the first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "{gettext('Add / Update Filter')}",
+       "hash": "5bf1ee5fd23cfed4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "def _row_matches_filter(",
+       "hash": "05c00428e86031b8"
+      }
+     ]
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-group",
+     "label": "Group",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Conditions cannot be grouped. All of them must be true."
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-button-clear",
+     "label": "Clear button",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "{gettext('Clear All')}",
+       "hash": "ea102b46d4fd1dda"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'sort_filter':",
+       "hash": "35e8e10a33def847"
+      }
+     ]
+    },
+    {
+     "id": "dm-data-viewer-filter-builder-button-apply-reuses-section-find",
+     "label": "Apply button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Applies to the fetched rows only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "{gettext('Add / Update Filter')}",
+       "hash": "5bf1ee5fd23cfed4"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "def _row_matches_filter(",
+       "hash": "05c00428e86031b8"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-export-data",
+   "title": "Export data",
+   "parts": [
+    {
+     "id": "dm-data-viewer-export-data-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+       "text": "title={gettext('Export Data & Format Settings')}",
+       "hash": "4e78fa7a5d9cdaa7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'export_formatted':",
+       "hash": "493bcd4e81d6a73d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/GridSelectionCopyExport.spec.jsx::defaults SurfaceExportDialog to Current Selection scope and passes selected rows/columns to host export"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-export-data-format",
+     "label": "Format",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+       "text": "aria-label={gettext('Export Format')}",
+       "hash": "e3124d931cce9274"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'export_formatted':",
+       "hash": "493bcd4e81d6a73d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::SurfaceExportDialog dynamically switches format-specific settings for CSV/TSV, XLSX/ODS, and PDF"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-export-data-destination",
+     "label": "Destination",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Only the file name is chosen. The browser saves the file.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+       "text": "label={gettext('Base Filename')}",
+       "hash": "031ae9fd1462ee37"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'export_formatted':",
+       "hash": "493bcd4e81d6a73d"
+      }
+     ]
+    },
+    {
+     "id": "dm-data-viewer-export-data-columns",
+     "label": "Columns",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "No list of columns. Only a selection made in the grid limits them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+       "text": "aria-label={gettext('Row Scope')}",
+       "hash": "a41867c007895d78"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'export_formatted':",
+       "hash": "493bcd4e81d6a73d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/GridSelectionCopyExport.spec.jsx::defaults SurfaceExportDialog to Current Selection scope and passes selected rows/columns to host export",
+      "tools/tests/test_data_surface_host.py::test_export_formatted_selection_scope_slices_rows_and_columns"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-export-data-options",
+     "label": "Options",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+       "text": "aria-label={gettext('Quoting Policy')}",
+       "hash": "494eb6b46d3d83bf"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'export_formatted':",
+       "hash": "493bcd4e81d6a73d"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::SurfaceExportDialog dynamically switches format-specific settings for CSV/TSV, XLSX/ODS, and PDF",
+      "tools/tests/test_sql_surface_host.py::test_multi_format_exports_csv_tsv_xlsx_ods_pdf_and_surface1_sharing"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-export-data-button-export-reuses-section-export",
+     "label": "Export button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Export File. It exports fetched rows only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SurfaceExportDialog.jsx",
+       "text": "{busy ? gettext('Generating…') : gettext('Export File')}",
+       "hash": "c294d707192f1eef"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'export_formatted':",
+       "hash": "493bcd4e81d6a73d"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_data_surface_host.py::test_export_formatted_selection_scope_slices_rows_and_columns",
+      "web/regression/javascript/cdeadmin/GridSelectionCopyExport.spec.jsx::defaults SurfaceExportDialog to Current Selection scope and passes selected rows/columns to host export"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-save-changes",
+   "title": "Save changes",
+   "parts": [
+    {
+     "id": "dm-data-viewer-save-changes-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The question itself is only shown on the screen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/overlays/UncommittedWorkDialog.jsx",
+       "text": "title={gettext('Abandon Uncommitted Work?')}",
+       "hash": "7c469c249b2546a8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::closes clean Firebird surface without prompt, and prompts Yes / No / Cancel when uncommitted activity exists"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-save-changes-staged-changes-summary",
+     "label": "Staged changes summary",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The dialog does not say what is waiting."
+    },
+    {
+     "id": "dm-data-viewer-save-changes-button-don-t-save",
+     "label": "Don’t save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Yes, as the answer to whether to abandon the work.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/overlays/UncommittedWorkDialog.jsx",
+       "text": "{gettext('Abandon work (rollback transaction and close surface)')}",
+       "hash": "010bff5f1e0fc676"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'rollback_batch':",
+       "hash": "b642a4c25d9df2b8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::closes clean Firebird surface without prompt, and prompts Yes / No / Cancel when uncommitted activity exists"
+     ]
+    },
+    {
+     "id": "dm-data-viewer-save-changes-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled No, as the answer to whether to abandon the work.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/overlays/UncommittedWorkDialog.jsx",
+       "text": "{gettext('Commit work and close surface')}",
+       "hash": "a8ac3df950ad02dc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'commit_batch':",
+       "hash": "4346e318c8ae0117"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DataEditSurface.spec.jsx::closes clean Firebird surface without prompt, and prompts Yes / No / Cancel when uncommitted activity exists"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-data-viewer-paste-batch",
+   "title": "Paste batch",
+   "parts": [
+    {
+     "id": "dm-data-viewer-paste-batch-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "title={gettext('Import Rows (CSV / TSV / JSON) into Staged Batch')}",
+       "hash": "b969e88816134f94"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'stage_row':",
+       "hash": "39d21bcb6b54ff4a"
+      }
+     ]
+    },
+    {
+     "id": "dm-data-viewer-paste-batch-preview-of-pasted-rows",
+     "label": "Preview of pasted rows",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The pasted text is not shown as rows before it is added."
+    },
+    {
+     "id": "dm-data-viewer-paste-batch-column-mapping",
+     "label": "Column mapping",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Columns are matched by name; nothing can be changed."
+    },
+    {
+     "id": "dm-data-viewer-paste-batch-button-stage-rows",
+     "label": "Stage rows button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Stage Imported Rows.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+       "text": "{gettext('Stage Imported Rows')}",
+       "hash": "cd98e33d340a900a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/data_surface_host.py",
+       "text": "if sub_action == 'stage_row':",
+       "hash": "39d21bcb6b54ff4a"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

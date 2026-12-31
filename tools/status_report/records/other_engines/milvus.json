@@ -1,0 +1,332 @@
+{
+ "id": "milvus",
+ "order": 19,
+ "title": "Milvus",
+ "purpose": "A database that finds similar items by comparing vectors; the program talks to it with Milvus's own Python library.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A live run against version 2.6.5 is on record, dated 9 September 2026, on a single server without encryption. It tested the engine code, not the screens.",
+ "not_applicable": {
+  "transactions": "Milvus has no transactions that can be committed or rolled back.",
+  "plan": "Milvus has no command that explains how a search will run."
+ },
+ "parts": [
+  {
+   "id": "oe-milvus-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Registered with a form made for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def registration_profiles():",
+     "hash": "78459280cfab55f9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-milvus-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The program accepts only server version 2.6.5, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function providerEndpointSessionReady(serverData) {",
+     "hash": "bfc2f2ccea57155f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def discover_endpoint(self, request):",
+     "hash": "342a780dc6e43089"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_milvus_optional_dependency_identity_search_and_admin"
+   ]
+  },
+  {
+   "id": "oe-milvus-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Encryption works with a checked certificate. The setting that should encrypt without checking the certificate behaves like the checked one, and a protected key file has no field for its password. The recorded run against a real server did not use encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/milvus/driver.py",
+     "text": "class MilvusDriver(RetainedNativeClient):",
+     "hash": "61226a00e38db577"
+    }
+   ]
+  },
+  {
+   "id": "oe-milvus-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version is read when connecting and compared. Only version 2.6.5 is accepted; any other version is refused.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/sdk/actual_engine.py",
+     "text": "    def accepts_runtime_version(self, observed):",
+     "hash": "46ddcaa3206d7b86"
+    }
+   ]
+  },
+  {
+   "id": "oe-milvus-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Milvus's own Python library is installed with the program, in the one version it accepts.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "pymilvus==2.6.5",
+     "hash": "def60c6a9b8f728a"
+    }
+   ]
+  },
+  {
+   "id": "oe-milvus-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/milvus/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "255574fd51742ca5"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_milvus_optional_dependency_identity_search_and_admin"
+   ]
+  },
+  {
+   "id": "oe-milvus-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor opens and connects, but refuses every command before it is sent.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No result can be reached from the editor. Search results would also not be shown, because the editor does not read their form.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/ObjectPropertiesInspector.jsx",
+     "text": "export default function ObjectPropertiesInspector({",
+     "hash": "73ecd08f656a901d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/milvus/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "75979c27e0b757a5"
+    }
+   ]
+  },
+  {
+   "id": "oe-milvus-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A collection's entities are shown a page at a time, up to the first 16,384. A filter must be typed as JSON. Closing a partly read collection gives an error.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "function AnalyticDataBrowser({modelFamily, resources, post, setError,",
+     "hash": "b24c0bb1d6d14562"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/milvus/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "b309101adc97e125"
+    }
+   ]
+  },
+  {
+   "id": "oe-milvus-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The grid is read only. Entities can be added, changed and deleted through separate forms from the tree menu.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor cannot start a command that would need stopping. The code for it waits for the request to end and does not stop the server's work.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Commands are JSON, but the editor colours and completes them as SQL and offers no Milvus names.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Entities shown in the grid cannot be saved to a file, and no command opens the import screen for this engine.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms open from the tree menu for databases, collections, partitions, fields, vector indexes, aliases and resource groups. They are general forms, not made for each kind of object.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/milvus/client.py",
+     "text": "    def _apply_admin(self, client, route, payload):",
+     "hash": "56817637c2dba3a7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_milvus_vector_forms_and_schema_validation_are_native"
+   ]
+  },
+  {
+   "id": "oe-milvus-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "An existing user or role can be changed from its own window. Most menu commands for users, such as creating one, open a window that does not support this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/milvus/client.py",
+     "text": "    def _apply_admin(self, client, route, payload):",
+     "hash": "56817637c2dba3a7"
+    }
+   ]
+  },
+  {
+   "id": "oe-milvus-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no screen that shows what the server is doing.",
+   "evidence": []
+  },
+  {
+   "id": "oe-milvus-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "missing",
+   "complexity": "major",
+   "note": "There is no screen to back up or restore this server.",
+   "evidence": []
+  }
+ ]
+}

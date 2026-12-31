@@ -1,0 +1,800 @@
+{
+ "id": "screen-mesh-designer",
+ "module": "design_planning",
+ "order": 9,
+ "title": "Screen mesh designer",
+ "purpose": "Wireframes of forms and screens, linked to data and to each other.",
+ "placement": "The designer has five bars. The radio control is in the stencil palette and the Add Control form; the trigger and the columns of a grid are in the forms.",
+ "reached": "Design Navigator, Screen meshes, or the application Screen Mesh Designer: BrowserComponent.jsx, DesignerApplicationWorkArea with ScreenMeshDesignerSurface.",
+ "other_buttons": {
+  "In Progress": "Moves the mesh to the next status. Not in the specification of this area.",
+  "In Review": "Moves the mesh to the next status. Not in the specification of this area.",
+  "Accept": "Accepts the version. Not in the specification of this area.",
+  "Branch Draft": "Starts a new draft. Not in the specification of this area.",
+  "Checkpoints & Diff…": "Lists and compares save points. Not in the specification of this area.",
+  "Git Sync…": "Writes the mesh to Git or reads it back. Not in the specification of this area.",
+  "Export DDN": "Downloads the notation file. The specification has Export only as a proposal.",
+  "Where Used…": "The specification has Where used only as a proposal.",
+  "+ Add Screen…": "The specification has Screen only as a proposal.",
+  "+ Add Control…": "Adds whichever control is chosen in the form. The specification has Control only as a proposal.",
+  "Sketch Look: On": "Switches the hand-drawn look. Not in the specification.",
+  "Trace as Mesh…": "Makes a wireframe from the regions of a screenshot. Not in the specification.",
+  "Compare Newer Screenshot…": "Not in the specification.",
+  "Screen Wireframe": "Chooses the view.",
+  "Screen Flow": "Chooses the view.",
+  "Field Specification Table": "Chooses the view.",
+  "Recompute Layout": "Not in the specification.",
+  "Suspect Bindings": "Lists links whose target has changed. Not in the specification.",
+  "Export Spec (Markdown / CSV / HTML)…": "Not in the specification.",
+  "Import SR-F Form…": "Makes a mesh from one of the program's own forms. The specification has Import file only as a proposal."
+ },
+ "depends_on": [
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The wireframe is drawn by the notation viewer."
+  }
+ ],
+ "bars": [
+  "design_planning:mesh:mesh",
+  "design_planning:mesh:screens-controls",
+  "design_planning:mesh:screenshots-regions",
+  "design_planning:mesh:views-field-spec",
+  "design_planning:mesh:validate-export"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-screen-mesh-designer-screen-add-screen",
+   "tab": "Screen",
+   "group": "Add",
+   "label": "Screen",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-add-frame",
+   "tab": "Screen",
+   "group": "Add",
+   "label": "Frame",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-add-control",
+   "tab": "Screen",
+   "group": "Add",
+   "label": "Control",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-add-region",
+   "tab": "Screen",
+   "group": "Add",
+   "label": "Region",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Drawn on the screenshot or typed as numbers. Applying a change can replace what the regions are linked to.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:mesh:screenshots-regions",
+    "Screenshot & Hotspots",
+    "Draw / Edit Regions…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "const handleApplyRegions = () => {",
+     "hash": "ec08fb5682672e2c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "'role': 'ui.region',",
+     "hash": "6f4a373055c5c0e5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)",
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-button",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Button",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-text-field",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Text field",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-dropdown",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Dropdown",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "It cannot be changed or removed after it is added, except with undo.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:mesh:screens-controls",
+    "Wireframe Stencil",
+    "+ Dropdown"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "openAddControlWithRole('ui.dropdown')",
+     "hash": "671d1734b7d23038"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def validate_screen_mesh(",
+     "hash": "bcd3325109e4edee"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-checkbox",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Checkbox",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-radio",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Radio",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Added from the stencil palette or chosen in the Add Control form. It cannot be changed or removed after it is added, except with undo.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "{value: 'ui.radio', label: 'Radio Choice (ui.radio)'}",
+     "hash": "6dbd4d58969bd68d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def validate_screen_mesh(",
+     "hash": "bcd3325109e4edee"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-tabs",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Tabs",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "It cannot be changed or removed after it is added, except with undo.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:mesh:screens-controls",
+    "Wireframe Stencil",
+    "+ Tabs"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "openAddControlWithRole('ui.tabs')",
+     "hash": "de75e3c2fa6dc57b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def validate_screen_mesh(",
+     "hash": "bcd3325109e4edee"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-grid",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Its columns are named when it is added. It cannot be changed or removed after it is added, except with undo.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:mesh:screens-controls",
+    "Wireframe Stencil",
+    "+ Grid"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "openAddControlWithRole('ui.grid')",
+     "hash": "1f3ee52597a0553f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def validate_screen_mesh(",
+     "hash": "bcd3325109e4edee"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::toggles Sketch Look (look_handdrawn) and edits ui.grid columns via TypedRowsEditor without CSV/JSON textareas",
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-chart",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Chart",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-image",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Image",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-controls-menu",
+   "tab": "Screen",
+   "group": "Controls",
+   "label": "Menu",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-library-control-library",
+   "tab": "Screen",
+   "group": "Library",
+   "label": "Control library",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-screen-library-device-frames",
+   "tab": "Screen",
+   "group": "Library",
+   "label": "Device frames",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-data-bind-to-data",
+   "tab": "Link",
+   "group": "Data",
+   "label": "Bind to data",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The table or column is typed as text and is not checked. A link cannot be changed or removed, except with undo.",
+   "accepted_from": "Owner decision, 9 November 2026",
+   "button": [
+    "design_planning:mesh:screens-controls",
+    "Wireframe Stencil",
+    "+ Add Binding…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "const handleAddBinding = () => {",
+     "hash": "b8b7072bc4eba0a3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def validate_screen_mesh(",
+     "hash": "bcd3325109e4edee"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-data-bind-to-table",
+   "tab": "Link",
+   "group": "Data",
+   "label": "Bind to table",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-data-show-columns",
+   "tab": "Link",
+   "group": "Data",
+   "label": "Show columns",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-flow-navigation",
+   "tab": "Link",
+   "group": "Flow",
+   "label": "Navigation",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Links a control or region to another screen. It cannot be changed or removed after it is added, except with undo.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:mesh:screens-controls",
+    "Navigation & Look",
+    "+ Add Navigation…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "const handleAddNavigation = () => {",
+     "hash": "7ea5b2ede4d96d9e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def validate_screen_mesh(",
+     "hash": "bcd3325109e4edee"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-flow-trigger",
+   "tab": "Link",
+   "group": "Flow",
+   "label": "Trigger",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Click, hover or delay, chosen in the navigation form. The length of a delay cannot be given.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "trigger: newNav.trigger,",
+     "hash": "3d921642ad1c73f0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "NAVIGATION_TRIGGERS = frozenset({'click', 'hover', 'delay'})",
+     "hash": "c3fd395c5ad2ebd8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-flow-back",
+   "tab": "Link",
+   "group": "Flow",
+   "label": "Back",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-trace-where-used",
+   "tab": "Link",
+   "group": "Trace",
+   "label": "Where used",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-link-trace-requirements",
+   "tab": "Link",
+   "group": "Trace",
+   "label": "Requirements",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-image-screenshot-upload-screenshot",
+   "tab": "Image",
+   "group": "Screenshot",
+   "label": "Upload screenshot",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works, but changes to the mesh that are not yet saved are lost when a screenshot is uploaded.",
+   "accepted_from": "Owner clarification, 8 November 2026",
+   "button": [
+    "design_planning:mesh:screenshots-regions",
+    "Screenshot & Hotspots",
+    "Upload Screenshot…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "const updated = await controller.uploadScreenMeshScreenshot({",
+     "hash": "781c0a83819375fb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def attach_screenshot(",
+     "hash": "5fd1c83f33b62054"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)",
+    "tools/tests/test_screen_mesh_designer.py::test_http_routes_create_import_save_screenshot_redact_and_usage"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-image-screenshot-draw-region",
+   "tab": "Image",
+   "group": "Screenshot",
+   "label": "Draw region",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Drawn on the screenshot or typed as numbers. Applying a change can replace what the regions are linked to.",
+   "accepted_from": "Owner decision, 9 November 2026",
+   "button": [
+    "design_planning:mesh:screenshots-regions",
+    "Screenshot & Hotspots",
+    "Draw / Edit Regions…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "const handleApplyRegions = () => {",
+     "hash": "ec08fb5682672e2c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "'role': 'ui.region',",
+     "hash": "6f4a373055c5c0e5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)",
+    "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-image-screenshot-redact",
+   "tab": "Image",
+   "group": "Screenshot",
+   "label": "Redact",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "PNG screenshots only; other image types are refused. Changes not yet saved are lost.",
+   "accepted_from": "Owner decision, 10 November 2026",
+   "button": [
+    "design_planning:mesh:screenshots-regions",
+    "Redaction, Trace & Drift",
+    "Redact Sensitive Regions…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+     "text": "const updated = await controller.redactScreenMeshScreenshot({",
+     "hash": "9deea007fee8d2e3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+     "text": "def redact_screenshot(",
+     "hash": "5003c297393e1ce1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)",
+    "tools/tests/test_screen_mesh_designer.py::test_f4_destructive_screenshot_redaction_purges_unredacted_bytes"
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-image-import-import-file",
+   "tab": "Image",
+   "group": "Import",
+   "label": "Import file",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-layout-align",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Align",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-layout-distribute",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Distribute",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-layout-size",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Size",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-layout-constraints",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Constraints",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-layout-auto-layout",
+   "tab": "Arrange",
+   "group": "Layout",
+   "label": "Auto-layout",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-responsive-breakpoints",
+   "tab": "Arrange",
+   "group": "Responsive",
+   "label": "Breakpoints",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-arrange-responsive-preview-size",
+   "tab": "Arrange",
+   "group": "Responsive",
+   "label": "Preview size",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-prototype-click-through",
+   "tab": "Review",
+   "group": "Prototype",
+   "label": "Click-through",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-prototype-share",
+   "tab": "Review",
+   "group": "Prototype",
+   "label": "Share",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-notes-comment",
+   "tab": "Review",
+   "group": "Notes",
+   "label": "Comment",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-notes-annotate",
+   "tab": "Review",
+   "group": "Notes",
+   "label": "Annotate",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-export-export-image",
+   "tab": "Review",
+   "group": "Export",
+   "label": "Export image",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-export-export-pdf",
+   "tab": "Review",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-screen-mesh-designer-review-export-export",
+   "tab": "Review",
+   "group": "Export",
+   "label": "Export",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-screen-mesh-designer-redact-regions",
+   "title": "Redact regions",
+   "parts": [
+    {
+     "id": "dp-screen-mesh-designer-redact-regions-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a dialog needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "title=\"Destructively Redact Sensitive Screenshot Regions\"",
+       "hash": "242599dcf148e488"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)"
+     ]
+    },
+    {
+     "id": "dp-screen-mesh-designer-redact-regions-regions",
+     "label": "Regions",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Drawn on the screenshot or typed as numbers.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "label=\"Redaction Boxes\"",
+       "hash": "c677716a3d07851f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+       "text": "def redact_png_regions(",
+       "hash": "50af30a39ec7bd8a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)",
+      "tools/tests/test_screen_mesh_designer.py::test_f4_destructive_screenshot_redaction_purges_unredacted_bytes"
+     ]
+    },
+    {
+     "id": "dp-screen-mesh-designer-redact-regions-the-stored-screenshot-is-replaced-and-cannot-be-restored",
+     "label": "The stored screenshot is replaced and cannot be restored",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The dialog warns that this cannot be undone.",
+     "client_only": "It is a warning shown in the dialog.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "Irreversible operation: redacting overwrites pixels in the screenshot",
+       "hash": "3380efb97351d618"
+      }
+     ]
+    },
+    {
+     "id": "dp-screen-mesh-designer-redact-regions-button-redact",
+     "label": "Redact button",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "PNG screenshots only; other image types are refused.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "const updated = await controller.redactScreenMeshScreenshot({",
+       "hash": "9deea007fee8d2e3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+       "text": "def redact_screenshot(",
+       "hash": "5003c297393e1ce1"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)",
+      "tools/tests/test_screen_mesh_designer.py::test_f4_destructive_screenshot_redaction_purges_unredacted_bytes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dp-screen-mesh-designer-bind-control-to-data",
+   "title": "Bind control to data",
+   "parts": [
+    {
+     "id": "dp-screen-mesh-designer-bind-control-to-data-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a dialog needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "title=\"Bind Control or Region to Data\"",
+       "hash": "15b2de80dacd4ab4"
+      }
+     ]
+    },
+    {
+     "id": "dp-screen-mesh-designer-bind-control-to-data-connection-selector",
+     "label": "Connection (selector)",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No connection can be chosen."
+    },
+    {
+     "id": "dp-screen-mesh-designer-bind-control-to-data-table-or-query",
+     "label": "Table or query",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The name of a table is typed as text. It is not chosen from a list or checked.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "label=\"Target reference (e.g. sales.orders.customer_id)\"",
+       "hash": "9b4d4575bc421d83"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+       "text": "LOGICAL_BINDING_KINDS = frozenset({",
+       "hash": "7c6c0be46cdc0dd7"
+      }
+     ]
+    },
+    {
+     "id": "dp-screen-mesh-designer-bind-control-to-data-column",
+     "label": "Column",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Typed as text together with the table. It is not chosen from a list or checked.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "label=\"Target reference (e.g. sales.orders.customer_id)\"",
+       "hash": "9b4d4575bc421d83"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+       "text": "LOGICAL_BINDING_KINDS = frozenset({",
+       "hash": "7c6c0be46cdc0dd7"
+      }
+     ]
+    },
+    {
+     "id": "dp-screen-mesh-designer-bind-control-to-data-button-bind",
+     "label": "Bind button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Add Binding. It is kept when the mesh is saved.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ScreenMeshDesignerSurface.jsx",
+       "text": "const handleAddBinding = () => {",
+       "hash": "b8b7072bc4eba0a3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/screen_mesh_ddn.py",
+       "text": "def validate_screen_mesh(",
+       "hash": "bcd3325109e4edee"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

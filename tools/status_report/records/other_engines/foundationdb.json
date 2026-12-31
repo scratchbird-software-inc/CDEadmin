@@ -1,0 +1,406 @@
+{
+ "id": "foundationdb",
+ "order": 11,
+ "title": "FoundationDB",
+ "purpose": "A distributed store of ordered keys and values, reached through its own client library and its command line tools.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A run of the connection code against version 7.3.77 is recorded for 2 September 2026. It tested the provider alone, not through the screens.",
+ "not_applicable": {
+  "plan": "FoundationDB has no query language, so there is no query plan to show.",
+  "accounts": "FoundationDB has no user accounts or roles to manage."
+ },
+ "parts": [
+  {
+   "id": "oe-foundationdb-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The form saves a server. It asks for a database name that FoundationDB does not have, and it does not say that the cluster file is needed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def provider_route_options(profile, data, existing=None):",
+     "hash": "71107a835121ef2a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_registration_only_server_form_maps_to_its_contract"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Connecting is written, but it needs a client library, a cluster file and a command line tool that the person must provide. The program accepts only server version 7.3.77, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showEndpointVerification(",
+     "hash": "1aea0b5a6e1d6e70"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/driver.py",
+     "text": "    def open_session(self, request):",
+     "hash": "4bab52ffbbdd84b7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_foundationdb_descriptors_do_not_load_an_optional_native_client"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Certificates can be set. The settings apply to the whole program, so clusters with different settings cannot be open together, and a change needs a restart.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def _configure_network(self, route, password):",
+     "hash": "7211f490d344d827"
+    }
+   ]
+  },
+  {
+   "id": "oe-foundationdb-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The version is read with the FoundationDB command line tool, which the person must install. Only version 7.3.77 is accepted.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def runtime_identity(self, request, _handle=None):",
+     "hash": "fafdd565741815bf"
+    }
+   ]
+  },
+  {
+   "id": "oe-foundationdb-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The FoundationDB client library and its Python package are not installed with the program. Both must be installed separately.",
+   "evidence": []
+  },
+  {
+   "id": "oe-foundationdb-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Tenants, directories, processes, coordinators and settings are listed. Parts that cannot be read are left out without a message, and backups appear only when the backup tools are set up.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "6ef90bc717ee8c75"
+    }
+   ]
+  },
+  {
+   "id": "oe-foundationdb-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Reading, writing and range commands can be sent, written as JSON. After any error the editor must be closed and reopened, and the reason for the error is not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/driver.py",
+     "text": "    def iterate(self, owner, command, parameters):",
+     "hash": "7b5499f0e4c95fe9"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_foundationdb_driver_lifecycle.py::test_missing_value_differs_from_empty_binary",
+    "tools/tests/test_foundationdb_driver_lifecycle.py::test_failure_quarantines_worker_without_replay"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor says that a command completed but does not show the keys and values that came back.",
+   "evidence": []
+  },
+  {
+   "id": "oe-foundationdb-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A sheet shows what the server reports for clusters, processes, tenants and directories. It is a general sheet, not one made for each kind of object.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "6ef90bc717ee8c75"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_distributed_resource_properties_follow_native_object_kind"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Keys and values are shown in a grid, 200 by default and at most 500, without a message that more exist. Browsing one subspace is offered but refused.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def read_admin_rows(self, request):",
+     "hash": "271b0cfccc6e10ec"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_native_key_value_forms_and_identities_are_binary_safe"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The grid shows the rows but refuses to save a change. Separate forms to add, change and delete one record exist in the menu of an object.",
+   "evidence": []
+  },
+  {
+   "id": "oe-foundationdb-transactions",
+   "key": "transactions",
+   "group": "Everyday work",
+   "label": "Commit and roll back",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A transaction works only when it is started with a typed command. There is no button to start one, and Commit without it ends the session.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/driver.py",
+     "text": "    def control_transaction(self, owner, action):",
+     "hash": "2bf60d7d40d648eb"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_foundationdb_driver_lifecycle.py::test_explicit_native_transaction_stages_until_decision",
+    "tools/tests/test_foundationdb_driver_lifecycle.py::test_uncertain_commit_detaches_before_decision_and_never_retries"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping takes effect only between pages of a result, so a long single command keeps running. The editor must then be closed and opened again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "    cancelExecution: async () => {",
+     "hash": "903397446dc258e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def cancel(self, token):",
+     "hash": "e06c6f1e82e16b37"
+    }
+   ]
+  },
+  {
+   "id": "oe-foundationdb-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Commands are written as JSON, but the editor colours them as SQL and has no completion or error checks for them.",
+   "evidence": []
+  },
+  {
+   "id": "oe-foundationdb-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The rows shown in the grid can be saved to a file. There is no import and no export of a whole key range.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/DataEditSurface.jsx",
+     "text": "export default function DataEditSurface({",
+     "hash": "73a104860144dffb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "def export_tabular_dataset(",
+     "hash": "eeb14dc2f1407ef0"
+    }
+   ]
+  },
+  {
+   "id": "oe-foundationdb-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Tenants and directories can be created and dropped, and cluster settings, coordinators and process classes changed. The first tenant or directory cannot be created, because its group is not shown until one exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "910e0a7e8833992b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_foundationdb_control_plane_is_typed_and_cli_compiled"
+   ]
+  },
+  {
+   "id": "oe-foundationdb-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The state of the cluster and its processes can be opened one object at a time. The general dashboard page has no live figures for this engine.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "6ef90bc717ee8c75"
+    }
+   ]
+  },
+  {
+   "id": "oe-foundationdb-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms can start, pause, follow and restore backups with the FoundationDB tools, which the person must install. They are reached only from a backup that already exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/foundationdb/client.py",
+     "text": "    def _backup_resources(self, route, generation):",
+     "hash": "e9cae2b724170b57"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_distributed_providers.py::test_foundationdb_backup_tools_are_typed_and_allowlisted"
+   ]
+  }
+ ]
+}

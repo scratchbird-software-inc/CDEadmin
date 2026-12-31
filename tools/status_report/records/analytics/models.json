@@ -1,0 +1,339 @@
+{
+ "id": "models",
+ "module": "analytics",
+ "order": 7,
+ "title": "Models",
+ "purpose": "Semantic models and cubes.",
+ "placement": "Analytics has no page for models: its Models entry is greyed out, so there is no bar. Models are kept in the older Cubes and Semantic Models tool, and cubes are designed in Design & Planning.",
+ "reached": "Not from Analytics. Context menu of a connected PostgreSQL server, Open Cubes & Semantic Models: server.js open_cde_semantic_studio opens ProviderWorkspaceContent.jsx on tab semantic, which mounts BIModelsTool. With the optional notebook command bar the Tools menu offers it for other verified servers too",
+ "depends_on": [
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "The older tool is opened from a server there."
+  },
+  {
+   "on": "Design & Planning",
+   "kind": "module",
+   "why": "Cubes are designed there."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "an-models-model-model-new-model",
+   "tab": "Model",
+   "group": "Model",
+   "label": "New model",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/useModelSession.js",
+     "text": "await client.create(built.definition)",
+     "hash": "4b4b70b9c12f22d4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def create(self, user_id, endpoint_id, value):",
+     "hash": "924b5b8a015a22a9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::starts a new model from a discovered table and can add another source"
+   ]
+  },
+  {
+   "id": "an-models-model-model-edit",
+   "tab": "Model",
+   "group": "Model",
+   "label": "Edit",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/useModelSession.js",
+     "text": "await client.update(state.record.model_id, state.record.revision, built.definition)",
+     "hash": "db6e67993f24eaf1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def update(self, user_id, endpoint_id, model_id, expected_revision, value):",
+     "hash": "69114d0c4a55c007"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::saves an edit with the revision it was based on and keeps embedded content"
+   ]
+  },
+  {
+   "id": "an-models-model-model-duplicate",
+   "tab": "Model",
+   "group": "Model",
+   "label": "Duplicate",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/useModelSession.js",
+     "text": "await client.clone(state.record.model_id, name)",
+     "hash": "6b12dcb3c3cfaa4c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def clone(self, user_id, endpoint_id, model_id, name):",
+     "hash": "292f15390b231857"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::clones under a new name"
+   ]
+  },
+  {
+   "id": "an-models-model-model-delete",
+   "tab": "Model",
+   "group": "Model",
+   "label": "Delete",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/useModelSession.js",
+     "text": "await client.remove(state.record.model_id, state.record.revision)",
+     "hash": "4e32b47261b006b8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def delete(self, user_id, endpoint_id, model_id, expected_revision):",
+     "hash": "46ebefbe3f3dfce7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::deletes only after a confirmation"
+   ]
+  },
+  {
+   "id": "an-models-model-open-open-cube",
+   "tab": "Model",
+   "group": "Open",
+   "label": "Open cube",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-model-open-explore",
+   "tab": "Model",
+   "group": "Open",
+   "label": "Explore",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-fields-fields-add-field",
+   "tab": "Fields",
+   "group": "Fields",
+   "label": "Add field",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/modelForm.js",
+     "text": "field_id: 'dimensions', label: gettext('Dimensions'), control: 'grid'",
+     "hash": "ff4235905173e830"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def update(self, user_id, endpoint_id, model_id, expected_revision, value):",
+     "hash": "69114d0c4a55c007"
+    }
+   ]
+  },
+  {
+   "id": "an-models-fields-fields-calculated-field",
+   "tab": "Fields",
+   "group": "Fields",
+   "label": "Calculated field",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-fields-fields-hide",
+   "tab": "Fields",
+   "group": "Fields",
+   "label": "Hide",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-fields-fields-format",
+   "tab": "Fields",
+   "group": "Fields",
+   "label": "Format",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-fields-relations-join",
+   "tab": "Fields",
+   "group": "Relations",
+   "label": "Join",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/modelForm.js",
+     "text": "field_id: 'joins', label: gettext('Joins'), control: 'grid'",
+     "hash": "1e7210d0156872c7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def update(self, user_id, endpoint_id, model_id, expected_revision, value):",
+     "hash": "69114d0c4a55c007"
+    }
+   ]
+  },
+  {
+   "id": "an-models-fields-relations-role-playing",
+   "tab": "Fields",
+   "group": "Relations",
+   "label": "Role-playing",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-metrics-and-segments-metrics-add-metric",
+   "tab": "Metrics and segments",
+   "group": "Metrics",
+   "label": "Add metric",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/modelForm.js",
+     "text": "field_id: 'measures', label: gettext('Measures'), control: 'grid'",
+     "hash": "decb7eb6397e0dac"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def update(self, user_id, endpoint_id, model_id, expected_revision, value):",
+     "hash": "69114d0c4a55c007"
+    }
+   ]
+  },
+  {
+   "id": "an-models-metrics-and-segments-metrics-segment",
+   "tab": "Metrics and segments",
+   "group": "Metrics",
+   "label": "Segment",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-metrics-and-segments-metrics-time-intelligence",
+   "tab": "Metrics and segments",
+   "group": "Metrics",
+   "label": "Time intelligence",
+   "state": "proposed"
+  },
+  {
+   "id": "an-models-review-and-accept-review-preview",
+   "tab": "Review and accept",
+   "group": "Review",
+   "label": "Preview",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/QueryPanel.jsx",
+     "text": "await client.execute(target, document, session.current)",
+     "hash": "7e7117f3c0808351"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def _semantic_query_action(self, server, context, action, request):",
+     "hash": "73feb8b9eb3cdbb8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::runs a cube query against the stored model and shows the pivot"
+   ]
+  },
+  {
+   "id": "an-models-review-and-accept-review-compare",
+   "tab": "Review and accept",
+   "group": "Review",
+   "label": "Compare",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done in the older Cubes and Semantic Models tool, not in Analytics. The usual menus offer it only on a connected PostgreSQL server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/InsightPanels.jsx",
+     "text": "await client.compare(modelId, Number(left), Number(right))",
+     "hash": "da6ee30621c722e8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def compare(self, user_id, endpoint_id, model_id, left, right):",
+     "hash": "a1cc396cb96f4b51"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::shows revisions and compares two of them"
+   ]
+  },
+  {
+   "id": "an-models-review-and-accept-review-accept",
+   "tab": "Review and accept",
+   "group": "Review",
+   "label": "Accept",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The older Cubes and Semantic Models tool can publish a model, which freezes it. There is no review step, and it does not record who accepted it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/ModelEditor.jsx",
+     "text": "draft: [['published', () => gettext('Publish'), true]",
+     "hash": "bfc3d72174ef207a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/semantic_models/service.py",
+     "text": "def set_status(self, user_id, endpoint_id, model_id, expected_revision,",
+     "hash": "a2bf82e4aa0a0875"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/bi/BIModelsTool.spec.jsx::publishes after a confirmation and then holds the model read-only",
+    "tools/tests/test_cdeadmin_semantic_models.py::test_lifecycle_is_endpoint_scoped_revisioned_and_publish_safe"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

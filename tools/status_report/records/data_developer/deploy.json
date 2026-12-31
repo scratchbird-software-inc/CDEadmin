@@ -1,0 +1,656 @@
+{
+ "id": "deploy",
+ "module": "data_developer",
+ "order": 3,
+ "title": "Deploy",
+ "purpose": "Applying a reviewed plan with safeguards.",
+ "placement": "This work area has no page of its own yet, only a page that says what exists. The working buttons are under Source control.",
+ "bars": [
+  "deploy"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Controls marked as seen were also used in a browser"
+ },
+ "mockup": "docs/en_US/design_assets/data_developer/12-deploy.png",
+ "depends_on": [
+  {
+   "on": "Compare",
+   "kind": "area",
+   "why": "A deploy runs a plan that a comparison made."
+  },
+  {
+   "on": "Environments",
+   "kind": "area",
+   "why": "Promotion, and different rules for production."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Its calendar, for the window check."
+  }
+ ],
+ "controls": [
+  {
+   "id": "deploy-deploy-deploy",
+   "tab": "Deploy",
+   "group": "Deploy",
+   "label": "Deploy",
+   "requirement": "DD-DEP-01",
+   "state": "working",
+   "complexity": "major",
+   "note": "The working button is under Source control. Proven on SQLite; not yet run against a live server.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "client.deploy(repo",
+     "hash": "863e688c98adb760"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/deploy',",
+     "hash": "2b98ce28d5006b45"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+     "text": "def check_plan(",
+     "hash": "b59150130b7e1a5a"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+    "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt",
+    "tools/tests/test_deploy.py::test_the_plan_is_checked_before_anything_runs"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "deploy-deploy-stop",
+   "tab": "Deploy",
+   "group": "Deploy",
+   "label": "Stop",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A running deploy cannot be stopped from the screen. It stops by itself at the first failed step."
+  },
+  {
+   "id": "deploy-deploy-re-plan",
+   "tab": "Deploy",
+   "group": "Deploy",
+   "label": "Re-plan",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Previewing again reads the database again and makes a new plan.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "gettext('Preview the migration')",
+     "hash": "89070fcafe5f8842"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migration'",
+     "hash": "471734cc02e97cac"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::previews the script, then writes and commits it under a name",
+    "tools/tests/test_source_control.py::test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "deploy-plan-change-plan",
+   "tab": "Deploy",
+   "group": "Plan",
+   "label": "Change plan",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "gettext('Preview the migration')",
+     "hash": "89070fcafe5f8842"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_control.py",
+     "text": "def plan(",
+     "hash": "6d09c55d99091458"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::previews the script, then writes and commits it under a name",
+    "tools/tests/test_source_control.py::test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "deploy-plan-reverse-plan",
+   "tab": "Deploy",
+   "group": "Plan",
+   "label": "Reverse plan",
+   "requirement": "DD-DEP-06",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No plan to go back is made."
+  },
+  {
+   "id": "deploy-plan-export",
+   "tab": "Deploy",
+   "group": "Plan",
+   "label": "Export",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A plan can be written into the repository as a numbered script. It cannot be saved as a file elsewhere.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "gettext('Write and commit the migration')",
+     "hash": "20033db25112ec69"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/migration'",
+     "hash": "471734cc02e97cac"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::previews the script, then writes and commits it under a name",
+    "tools/tests/test_source_control.py::test_a_migration_is_made_from_files_against_a_database_in_order_and_never_run"
+   ]
+  },
+  {
+   "id": "deploy-record-receipt",
+   "tab": "Deploy",
+   "group": "Record",
+   "label": "Receipt",
+   "requirement": "DD-DEP-05",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown after a deploy and kept on this computer, in the private folder of the repository. It is not committed, so a push does not carry it. Earlier receipts cannot be opened from the screen yet.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "aria-label={gettext('Receipt')}",
+     "hash": "a51710de6bc42df9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+     "text": "def receipt(",
+     "hash": "bb11129264745569"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+     "text": "def save_receipt(",
+     "hash": "8b2f026fb4cdc653"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+    "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "deploy-record-differences",
+   "tab": "Deploy",
+   "group": "Record",
+   "label": "Differences",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The receipt does not show what differs from the target afterwards."
+  },
+  {
+   "id": "safeguards-checks-drift-check",
+   "tab": "Safeguards",
+   "group": "Checks",
+   "label": "Drift check",
+   "requirement": "DD-DEP-02",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Runs in every deploy and stops it if the database changed since the plan was made.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "receipt.safeguards.map",
+     "hash": "ed297ca98682c6d9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+     "text": "base + '/deploy',",
+     "hash": "2b98ce28d5006b45"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+    "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+   ],
+   "seen": {
+    "result": "worked",
+    "date": "2026-12-31",
+    "engine": "SQLite"
+   }
+  },
+  {
+   "id": "safeguards-checks-snapshot",
+   "tab": "Safeguards",
+   "group": "Checks",
+   "label": "Snapshot",
+   "requirement": "DD-DEP-03",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The structure of the touched objects is kept in the receipt. The copy of the database file that SQLite, DuckDB and embedded Firebird need is not made.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+     "text": "receipt.safeguards.map",
+     "hash": "ed297ca98682c6d9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+     "text": "def snapshot_of(",
+     "hash": "1c3a5b90e3603bd8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+   ]
+  },
+  {
+   "id": "safeguards-checks-window-check",
+   "tab": "Safeguards",
+   "group": "Checks",
+   "label": "Window check",
+   "requirement": "DD-DEP-04",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Every deploy records it as \"not checked\". It does not read the Project Manager calendar yet."
+  },
+  {
+   "id": "safeguards-approval-request-approval",
+   "tab": "Safeguards",
+   "group": "Approval",
+   "label": "Request approval",
+   "state": "proposed"
+  },
+  {
+   "id": "safeguards-approval-approve",
+   "tab": "Safeguards",
+   "group": "Approval",
+   "label": "Approve",
+   "state": "proposed"
+  },
+  {
+   "id": "safeguards-approval-four-eyes",
+   "tab": "Safeguards",
+   "group": "Approval",
+   "label": "Four eyes",
+   "state": "proposed"
+  },
+  {
+   "id": "promote-path-promote",
+   "tab": "Promote",
+   "group": "Path",
+   "label": "Promote",
+   "requirement": "DD-DEP-07",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A plan cannot be carried along the environment path."
+  },
+  {
+   "id": "promote-path-re-plan-per-target",
+   "tab": "Promote",
+   "group": "Path",
+   "label": "Re-plan per target",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Waits on Promote."
+  },
+  {
+   "id": "promote-path-environments",
+   "tab": "Promote",
+   "group": "Path",
+   "label": "Environments",
+   "requirement": "DD-D4",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A deploy does not read a connection's environment, so it treats every target as production."
+  },
+  {
+   "id": "promote-schedule-schedule-deploy",
+   "tab": "Promote",
+   "group": "Schedule",
+   "label": "Schedule deploy",
+   "state": "proposed"
+  },
+  {
+   "id": "promote-schedule-freeze-period",
+   "tab": "Promote",
+   "group": "Schedule",
+   "label": "Freeze period",
+   "state": "proposed"
+  },
+  {
+   "id": "ci-pipeline-export-for-ci",
+   "tab": "CI",
+   "group": "Pipeline",
+   "label": "Export for CI",
+   "state": "proposed"
+  },
+  {
+   "id": "ci-pipeline-webhook",
+   "tab": "CI",
+   "group": "Pipeline",
+   "label": "Webhook",
+   "state": "proposed"
+  },
+  {
+   "id": "ci-pipeline-dry-run",
+   "tab": "CI",
+   "group": "Pipeline",
+   "label": "Dry run",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "deploy-plan",
+   "title": "Deploy plan",
+   "parts": [
+    {
+     "id": "deploy-plan-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "deploy-plan-target",
+     "label": "Target",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The working button is under Source control. Proven on SQLite; not yet run against a live server.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.deploy(repo",
+       "hash": "863e688c98adb760"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/deploy',",
+       "hash": "2b98ce28d5006b45"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def check_plan(",
+       "hash": "b59150130b7e1a5a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt",
+      "tools/tests/test_deploy.py::test_the_plan_is_checked_before_anything_runs"
+     ]
+    },
+    {
+     "id": "deploy-plan-drift-check",
+     "label": "Drift check",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Runs in every deploy and stops it if the database changed since the plan was made.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "receipt.safeguards.map",
+       "hash": "ed297ca98682c6d9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/deploy',",
+       "hash": "2b98ce28d5006b45"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+     ]
+    },
+    {
+     "id": "deploy-plan-snapshot",
+     "label": "Snapshot",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The structure of the touched objects is kept in the receipt. The copy of the database file that SQLite, DuckDB and embedded Firebird need is not made.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "receipt.safeguards.map",
+       "hash": "ed297ca98682c6d9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def snapshot_of(",
+       "hash": "1c3a5b90e3603bd8"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+     ]
+    },
+    {
+     "id": "deploy-plan-window-check",
+     "label": "Window check",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Every deploy records it as \"not checked\". It does not read the Project Manager calendar yet."
+    },
+    {
+     "id": "deploy-plan-approvals",
+     "label": "Approvals",
+     "state": "proposed"
+    },
+    {
+     "id": "deploy-plan-deploy-button",
+     "label": "Deploy button",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The working button is under Source control. Proven on SQLite; not yet run against a live server.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "client.deploy(repo",
+       "hash": "863e688c98adb760"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/source_routes.py",
+       "text": "base + '/deploy',",
+       "hash": "2b98ce28d5006b45"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def check_plan(",
+       "hash": "b59150130b7e1a5a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt",
+      "tools/tests/test_deploy.py::test_the_plan_is_checked_before_anything_runs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deployment-receipt",
+   "title": "Deployment receipt",
+   "parts": [
+    {
+     "id": "deployment-receipt-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Its parts are built into the page. There is no separate dialog."
+    },
+    {
+     "id": "deployment-receipt-plan",
+     "label": "Plan",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Shown after a deploy and kept in the repository. Earlier receipts cannot be opened from the screen yet.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "aria-label={gettext('Receipt')}",
+       "hash": "a51710de6bc42df9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def receipt(",
+       "hash": "bb11129264745569"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def save_receipt(",
+       "hash": "8b2f026fb4cdc653"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+     ]
+    },
+    {
+     "id": "deployment-receipt-target",
+     "label": "Target",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Shown after a deploy and kept in the repository. Earlier receipts cannot be opened from the screen yet.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "aria-label={gettext('Receipt')}",
+       "hash": "a51710de6bc42df9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def receipt(",
+       "hash": "bb11129264745569"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def save_receipt(",
+       "hash": "8b2f026fb4cdc653"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+     ]
+    },
+    {
+     "id": "deployment-receipt-outcome-per-step",
+     "label": "Outcome per step",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Shown after a deploy and kept in the repository. Earlier receipts cannot be opened from the screen yet.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/SourceControlPanel.jsx",
+       "text": "aria-label={gettext('Receipt')}",
+       "hash": "a51710de6bc42df9"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def receipt(",
+       "hash": "bb11129264745569"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/data_developer/deploy.py",
+       "text": "def save_receipt(",
+       "hash": "8b2f026fb4cdc653"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SourceControlPanel.spec.jsx::needs the name typed, runs creates alone by default and shows an unknown outcome as unknown",
+      "tools/tests/test_deploy.py::test_the_route_runs_safeguards_deploys_for_real_and_keeps_a_receipt"
+     ]
+    },
+    {
+     "id": "deployment-receipt-differences",
+     "label": "Differences",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The receipt does not show what differs from the target afterwards."
+    },
+    {
+     "id": "deployment-receipt-export",
+     "label": "Export",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A receipt cannot be saved as a file from the screen."
+    }
+   ]
+  }
+ ],
+ "reviews": [],
+ "screens": [
+  {
+   "file": "data-developer-deploy.png",
+   "date": "2026-12-31",
+   "caption": "The result of a deploy, under Source control, with its three safeguards."
+  }
+ ]
+}

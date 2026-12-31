@@ -1,0 +1,1417 @@
+{
+ "id": "assets",
+ "module": "project_manager",
+ "order": 3,
+ "title": "Assets",
+ "purpose": "The asset registry that replaces the spreadsheet.",
+ "placement": "The bar holds the main buttons and several that are switched off. Sorting, filters, views and fill down are above the grid. History, attachments and the linked connection are in the asset details at the side.",
+ "reached": "Project Manager, tab Assets: AssetGrid in ProjectManagerSurface.jsx, tab === 'assets'; AssetDetails in ProjectManagerRightDrawer.jsx, opened by Details on a row",
+ "mockup": "docs/en_US/design_assets/project_manager/12-assets.png",
+ "depends_on": [
+  {
+   "on": "Import assets",
+   "kind": "area",
+   "why": "Spreadsheets are read there."
+  },
+  {
+   "on": "Database state",
+   "kind": "area",
+   "why": "The linked connection is shown and checked there."
+  },
+  {
+   "on": "Systems checks",
+   "kind": "area",
+   "why": "Version currency is reported there."
+  },
+  {
+   "on": "Schedules",
+   "kind": "area",
+   "why": "Reminders are run by a chore there."
+  }
+ ],
+ "bars": [
+  "project_manager:assets"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-assets-asset-asset-new-asset",
+   "tab": "Asset",
+   "group": "Asset",
+   "label": "New asset",
+   "requirement": "PM-AST-02",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Made with a name only; the other fields are filled in the grid afterwards.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "await client.create(typeId, name, {})",
+     "hash": "0df19333f9df4422"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def create_asset(type_id):",
+     "hash": "99b43adf48d97fae"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::adds an asset by name and deletes the selected ones with the versions read",
+    "tools/tests/test_work_store_assets.py::test_the_api_creates_edits_lists_and_records_who_changed_what"
+   ]
+  },
+  {
+   "id": "pm-assets-asset-asset-duplicate",
+   "tab": "Asset",
+   "group": "Asset",
+   "label": "Duplicate",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-assets-asset-asset-delete",
+   "tab": "Asset",
+   "group": "Asset",
+   "label": "Delete",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Deletes the ticked assets at once, without asking first.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "await client.remove(targets[i].id, targets[i].version)",
+     "hash": "e02999b696e8a42a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def delete_asset(asset_id):",
+     "hash": "7ee174dcf3193c95"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::adds an asset by name and deletes the selected ones with the versions read",
+    "tools/tests/test_work_store_assets.py::test_deleting_is_reversible_and_purging_is_a_separate_act_that_a_link_blocks"
+   ]
+  },
+  {
+   "id": "pm-assets-asset-asset-restore-deleted",
+   "tab": "Asset",
+   "group": "Asset",
+   "label": "Restore deleted",
+   "requirement": "PM-AST-09",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server can restore a deleted asset, but no screen offers it."
+  },
+  {
+   "id": "pm-assets-asset-types-new-type",
+   "tab": "Asset",
+   "group": "Types",
+   "label": "New type",
+   "requirement": "PM-AST-01",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server can make a type, but no screen offers it."
+  },
+  {
+   "id": "pm-assets-asset-types-edit-types",
+   "tab": "Asset",
+   "group": "Types",
+   "label": "Edit types",
+   "requirement": "PM-AST-01",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The server can change a type, but no screen offers it."
+  },
+  {
+   "id": "pm-assets-asset-types-fields",
+   "tab": "Asset",
+   "group": "Types",
+   "label": "Fields",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The server can change the fields of a type, but no screen offers it."
+  },
+  {
+   "id": "pm-assets-asset-types-starter-types",
+   "tab": "Asset",
+   "group": "Types",
+   "label": "Starter types",
+   "requirement": "PM-AST-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The seven starter types are made on first use. No screen can change or delete them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "onClick={() => chooseType(item.id)}>",
+     "hash": "62bb37fb4b4d35f3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/assets.py",
+     "text": "for name, description, fields in STARTER_TYPES:",
+     "hash": "1f68816bd52a4906"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_the_starter_types_exist_and_a_deleted_one_does_not_come_back"
+   ]
+  },
+  {
+   "id": "pm-assets-asset-relationships-link-asset",
+   "tab": "Asset",
+   "group": "Relationships",
+   "label": "Link asset",
+   "requirement": "PM-AST-06",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only for a type that has a link field, and the other asset's identifier must be typed. The details show what an asset points to and what points to it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetDetails.jsx",
+     "text": "client.relationships(asset.id)",
+     "hash": "99bd59a74c4d8845"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def update_asset(asset_id):",
+     "hash": "083247f8c9a8cef5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_relationships(asset_id):",
+     "hash": "a24865224d9cfbee"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::shows the history with who and what, and what the asset points to and is pointed to by",
+    "tools/tests/test_work_store_assets.py::test_relationships_show_what_an_asset_points_to_and_what_points_to_it"
+   ]
+  },
+  {
+   "id": "pm-assets-asset-relationships-link-connection",
+   "tab": "Asset",
+   "group": "Relationships",
+   "label": "Link connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Done in the asset details, one connection for each asset.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetStatePanel.jsx",
+     "text": "await client.linkConnection(assetId, chosen)",
+     "hash": "844eda83d32fa448"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_link(asset_id):",
+     "hash": "86a667c48bed2e0d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetStatePanel.spec.jsx::says not linked, offers the person's connections, and links the one chosen",
+    "tools/tests/test_work_asset_state.py::test_a_link_must_be_the_persons_own_connection_and_a_live_asset"
+   ]
+  },
+  {
+   "id": "pm-assets-asset-relationships-link-ticket",
+   "tab": "Asset",
+   "group": "Relationships",
+   "label": "Link ticket",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Done on the Support tab by typing the asset's identifier. The asset does not show its issues.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/TrackerLinksPanel.jsx",
+     "text": "await client.addTrackerLink(form)",
+     "hash": "d3a7b5c01885a53b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_tracker_link():",
+     "hash": "a3e9e31843c51912"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/TrackerLinksPanel.spec.jsx::links an address, refreshes and unlinks, and shows a refusal as written"
+   ]
+  },
+  {
+   "id": "pm-assets-asset-relationships-link-incident",
+   "tab": "Asset",
+   "group": "Relationships",
+   "label": "Link incident",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An incident can carry an asset's name as typed text. It is not a link, and the asset does not show its incidents."
+  },
+  {
+   "id": "pm-assets-asset-relationships-show-map",
+   "tab": "Asset",
+   "group": "Relationships",
+   "label": "Show map",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-grid-edit-paste",
+   "tab": "Grid",
+   "group": "Edit",
+   "label": "Paste",
+   "requirement": "PM-AST-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Pastes one column at a time. Several columns from a spreadsheet cannot be pasted together, and a failure partway leaves the earlier rows changed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const pasteDown = async (event, row, key) =>",
+     "hash": "ff6b06ed7b3f4564"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def update_asset(asset_id):",
+     "hash": "083247f8c9a8cef5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::pastes a column of lines down the rows from the edited cell"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-edit-fill-down",
+   "tab": "Grid",
+   "group": "Edit",
+   "label": "Fill down",
+   "requirement": "PM-AST-03",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shows what will change before it is applied.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const startFill = async (key) =>",
+     "hash": "ba1e54e5f7b49a8e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def bulk_apply(type_id):",
+     "hash": "b5f2c62c2869ef52"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+    "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-edit-bulk-change",
+   "tab": "Grid",
+   "group": "Edit",
+   "label": "Bulk change",
+   "requirement": "PM-AST-11",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The new value can only be copied from the first ticked row. It cannot be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "await client.bulkApply(typeId, bulk.preview.assets.map(",
+     "hash": "15506bef4b0a99bc"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def bulk_apply(type_id):",
+     "hash": "b5f2c62c2869ef52"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def bulk_preview(type_id):",
+     "hash": "a920dd7d78622cdb"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+    "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-edit-undo",
+   "tab": "Grid",
+   "group": "Edit",
+   "label": "Undo",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no undo. An earlier version can be brought back in the asset details."
+  },
+  {
+   "id": "pm-assets-grid-edit-find-and-replace",
+   "tab": "Grid",
+   "group": "Edit",
+   "label": "Find and replace",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-grid-arrange-sort",
+   "tab": "Grid",
+   "group": "Arrange",
+   "label": "Sort",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "onClick={() => sortBy(column.key)}",
+     "hash": "126f5fb7818e795e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/assets.py",
+     "text": "def _sort_key(sort, asset):",
+     "hash": "6fa01ccd36a06205"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::sorts by a column through the server and flips the direction on a second click",
+    "tools/tests/test_work_store_assets.py::test_assets_are_listed_searched_filtered_sorted_and_paged"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-arrange-filter",
+   "tab": "Grid",
+   "group": "Arrange",
+   "label": "Filter",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "By search text and status only. A field cannot be filtered by its value.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "<Select label=\"Status\" value={status}",
+     "hash": "8cc891999d1847a9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def list_assets(type_id):",
+     "hash": "ba66345b70270048"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_assets_are_listed_searched_filtered_sorted_and_paged"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-arrange-group",
+   "tab": "Grid",
+   "group": "Arrange",
+   "label": "Group",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Groups only the assets on the page shown, up to 100.",
+   "client_only": "The page groups the assets it has already read.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const grouped = useMemo(() => {",
+     "hash": "9fc9110903d249b5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::groups the page by status and keeps a saved view in the browser"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-arrange-freeze-columns",
+   "tab": "Grid",
+   "group": "Arrange",
+   "label": "Freeze columns",
+   "requirement": "PM-AST-03",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The name column always stays in view. Other columns cannot be chosen.",
+   "client_only": "This is how the page draws the grid.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "...(index === 0 ? {left: 28} : {})}}>",
+     "hash": "707b86a9808b20cb"
+    }
+   ]
+  },
+  {
+   "id": "pm-assets-grid-arrange-columns",
+   "tab": "Grid",
+   "group": "Arrange",
+   "label": "Columns",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "Every field is always shown."
+  },
+  {
+   "id": "pm-assets-grid-arrange-density",
+   "tab": "Grid",
+   "group": "Arrange",
+   "label": "Density",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-grid-views-saved-views",
+   "tab": "Grid",
+   "group": "Views",
+   "label": "Saved views",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Kept in this browser.",
+   "client_only": "The page keeps this in the browser and changes no asset.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const openView = (name) =>",
+     "hash": "8d858c761fb41168"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::groups the page by status and keeps a saved view in the browser"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-views-save-view",
+   "tab": "Grid",
+   "group": "Views",
+   "label": "Save view",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Kept in this browser.",
+   "client_only": "The page keeps this in the browser and changes no asset.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const saveView = () =>",
+     "hash": "07b34e3b8ead4f88"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::groups the page by status and keeps a saved view in the browser"
+   ]
+  },
+  {
+   "id": "pm-assets-grid-views-share-view",
+   "tab": "Grid",
+   "group": "Views",
+   "label": "Share view",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-grid-format-conditional-colours",
+   "tab": "Grid",
+   "group": "Format",
+   "label": "Conditional colours",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-grid-format-totals-row",
+   "tab": "Grid",
+   "group": "Format",
+   "label": "Totals row",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-data-import-import-file",
+   "tab": "Data",
+   "group": "Import",
+   "label": "Import file",
+   "requirement": "PM-AST-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Opens the Import tab, where the file is read.",
+   "button": [
+    "project_manager:assets",
+    "Spreadsheet",
+    "Import"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetImport.jsx",
+     "text": "const choose = async (event) =>",
+     "hash": "d2aa0e4bf5ece6a7"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def import_preview(type_id):",
+     "hash": "3eaec780677fd2c5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::previews a chosen file with the host's suggested mapping and writes nothing",
+    "tools/tests/test_work_store_assets.py::test_the_api_exports_a_download_and_imports_in_two_steps_with_an_undo"
+   ]
+  },
+  {
+   "id": "pm-assets-data-export-export-csv",
+   "tab": "Data",
+   "group": "Export",
+   "label": "Export CSV",
+   "requirement": "PM-AST-05",
+   "state": "working",
+   "complexity": "moderate",
+   "button": [
+    "project_manager:assets",
+    "Spreadsheet",
+    "Export"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const exportCsv = () =>",
+     "hash": "ff470e80607988d4"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def export_csv(type_id):",
+     "hash": "7e9611a0658df7b8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_export_gives_the_data_back_in_a_file_a_spreadsheet_opens",
+    "tools/tests/test_work_store_assets.py::test_exporting_and_importing_the_same_file_changes_nothing"
+   ]
+  },
+  {
+   "id": "pm-assets-data-export-export-excel",
+   "tab": "Data",
+   "group": "Export",
+   "label": "Export Excel",
+   "requirement": "PM-AST-05",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "const exportXlsx = () =>",
+     "hash": "bb905b84eb672051"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def export_xlsx(type_id):",
+     "hash": "97d9ac600c1628b8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_the_excel_export_has_typed_cells_a_frozen_filtered_header_and_choice_lists_and_never_a_formula",
+    "tools/tests/test_work_store_assets.py::test_a_sheet_name_is_made_legal_and_the_excel_route_downloads_a_workbook"
+   ]
+  },
+  {
+   "id": "pm-assets-data-export-export-pdf",
+   "tab": "Data",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-data-connections-fill-from-connections",
+   "tab": "Data",
+   "group": "Connections",
+   "label": "Fill from connections",
+   "requirement": "PM-AST-07",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Nothing fills an asset from a connection. A connection can be linked, but its engine, version and host are not read into the fields."
+  },
+  {
+   "id": "pm-assets-data-connections-show-differences",
+   "tab": "Data",
+   "group": "Connections",
+   "label": "Show differences",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing is read from a connection, so there is no difference to show."
+  },
+  {
+   "id": "pm-assets-data-connections-accept",
+   "tab": "Data",
+   "group": "Connections",
+   "label": "Accept",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing is read from a connection, so there is nothing to accept."
+  },
+  {
+   "id": "pm-assets-data-discover-scan-network",
+   "tab": "Data",
+   "group": "Discover",
+   "label": "Scan network",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-data-discover-import-from-cmdb",
+   "tab": "Data",
+   "group": "Discover",
+   "label": "Import from CMDB",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-dates-and-history-dates-mark-renewal",
+   "tab": "Dates and history",
+   "group": "Dates",
+   "label": "Mark renewal",
+   "requirement": "PM-AST-08",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The starter types have fixed renewal dates. No screen can mark a date field."
+  },
+  {
+   "id": "pm-assets-dates-and-history-dates-mark-expiry",
+   "tab": "Dates and history",
+   "group": "Dates",
+   "label": "Mark expiry",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The starter types have fixed expiry dates. No screen can mark a date field."
+  },
+  {
+   "id": "pm-assets-dates-and-history-dates-due-soon",
+   "tab": "Dates and history",
+   "group": "Dates",
+   "label": "Due soon",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Within 30 days.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+     "text": "['due_soon', 'Due soon']",
+     "hash": "d5fe0edfa91d43ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/assets.py",
+     "text": "def asset_status(fields, values, today: date",
+     "hash": "644a5c68c422334b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_status_comes_from_the_marked_date_with_a_30_day_warning"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-dates-reminders",
+   "tab": "Dates and history",
+   "group": "Dates",
+   "label": "Reminders",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Added as a chore on the Schedules tab. It runs by itself only when the server's scheduler is switched on, and it is off by default.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "asset_reminders: gettext('Remind of expiring assets')",
+     "hash": "7fdd5dab298e3d41"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_reminders(uid, _target):",
+     "hash": "873cf3cf20090264"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_store_assets.py::test_reminders_reach_the_attention_feed_once_and_clear_when_no_longer_due"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-history-history",
+   "tab": "Dates and history",
+   "group": "History",
+   "label": "History",
+   "requirement": "PM-AST-09",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Shown in the asset details, for one asset at a time.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetDetails.jsx",
+     "text": "client.history(asset.id)",
+     "hash": "99bd59a74c4d8845"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def asset_history(asset_id):",
+     "hash": "81af5ac3cdfb2061"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::shows the history with who and what, and what the asset points to and is pointed to by",
+    "tools/tests/test_work_store_assets.py::test_every_change_is_history_with_who_when_and_what"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-history-restore-version",
+   "tab": "Dates and history",
+   "group": "History",
+   "label": "Restore version",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetDetails.jsx",
+     "text": "await client.restoreVersion(asset.id, entry.version, current.version)",
+     "hash": "66eecf9a86e55415"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def restore_version(asset_id):",
+     "hash": "97b4ece8a33add8d"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AssetImportDetails.spec.jsx::brings an earlier version back with the version it read, and shows a refusal as the host wrote it",
+    "tools/tests/test_work_store_assets.py::test_a_value_is_cleared_with_none_and_an_asset_can_be_restored_to_an_earlier_state"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-history-compare",
+   "tab": "Dates and history",
+   "group": "History",
+   "label": "Compare",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The history lists what each change did. Two versions cannot be compared."
+  },
+  {
+   "id": "pm-assets-dates-and-history-attach-attach-file",
+   "tab": "Dates and history",
+   "group": "Attach",
+   "label": "Attach file",
+   "requirement": "PM-AST-10",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetDetails.jsx",
+     "text": "<AttachmentsPanel key={current.id} ownerKind=\"pm.asset\"",
+     "hash": "e657e7664d56e651"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addFile(ownerKind, ownerId, file",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "base + '/file'",
+     "hash": "fc9a94483cba7ad5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a chosen file",
+    "tools/tests/test_incident_support.py::test_assets_incidents_and_work_items_can_carry_attachments_but_only_your_own"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-attach-photo",
+   "tab": "Dates and history",
+   "group": "Attach",
+   "label": "Photo",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Added as a file, and shown as a small picture.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetDetails.jsx",
+     "text": "<AttachmentsPanel key={current.id} ownerKind=\"pm.asset\"",
+     "hash": "e657e7664d56e651"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "<img src={client.fileUrl(i.id)}",
+     "hash": "134385a94b6bd444"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "base + '/file'",
+     "hash": "fc9a94483cba7ad5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::shows photos as thumbnails, documents with their size and links as links that are not checked",
+    "tools/tests/test_incident_support.py::test_assets_incidents_and_work_items_can_carry_attachments_but_only_your_own"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-attach-link",
+   "tab": "Dates and history",
+   "group": "Attach",
+   "label": "Link",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetDetails.jsx",
+     "text": "<AttachmentsPanel key={current.id} ownerKind=\"pm.asset\"",
+     "hash": "e657e7664d56e651"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addLink(ownerKind, ownerId",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "base + '/link'",
+     "hash": "9fe780c480fa1248"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a link and shows the host refusal in the page",
+    "tools/tests/test_incident_support.py::test_assets_incidents_and_work_items_can_carry_attachments_but_only_your_own"
+   ]
+  },
+  {
+   "id": "pm-assets-dates-and-history-labels-print-label",
+   "tab": "Dates and history",
+   "group": "Labels",
+   "label": "Print label",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-dates-and-history-labels-qr-code",
+   "tab": "Dates and history",
+   "group": "Labels",
+   "label": "QR code",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-checks-checks-version-currency",
+   "tab": "Checks",
+   "group": "Checks",
+   "label": "Version currency",
+   "requirement": "PM-SYS-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A report on the Systems tab. Support dates are known for PostgreSQL only, the version is the one typed on the asset, and the asset does not show the result.",
+   "button": [
+    "project_manager:assets",
+    "Checks",
+    "Currency"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SystemsPanel.jsx",
+     "text": "setReport(await client.versionCurrency())",
+     "hash": "b10434984f4ac5ac"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def version_currency():",
+     "hash": "fabfae8d511f46b6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/system_checks.py",
+     "text": "def version_currency(self)",
+     "hash": "20a3b948b76b69fb"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SystemsPanel.spec.jsx::lists each database with its state, date, days and where the date came from, and the counts",
+    "tools/tests/test_work_system_checks.py::test_postgresql_follows_the_project_policy_and_says_where_the_date_came_from"
+   ]
+  },
+  {
+   "id": "pm-assets-checks-checks-backup-proof",
+   "tab": "Checks",
+   "group": "Checks",
+   "label": "Backup proof",
+   "requirement": "PM-SYS-02",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The button is there but switched off."
+  },
+  {
+   "id": "pm-assets-checks-checks-access-review",
+   "tab": "Checks",
+   "group": "Checks",
+   "label": "Access review",
+   "requirement": "PM-SYS-03",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The button is there but switched off."
+  },
+  {
+   "id": "pm-assets-checks-checks-capacity",
+   "tab": "Checks",
+   "group": "Checks",
+   "label": "Capacity",
+   "requirement": "PM-SYS-04",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-assets-checks-permissions-type-permissions",
+   "tab": "Checks",
+   "group": "Permissions",
+   "label": "Type permissions",
+   "requirement": "PM-AST-12",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There are no permissions for each type."
+  },
+  {
+   "id": "pm-assets-checks-cost-cost-and-depreciation",
+   "tab": "Checks",
+   "group": "Cost",
+   "label": "Cost and depreciation",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-assets-checks-cost-contract-value",
+   "tab": "Checks",
+   "group": "Cost",
+   "label": "Contract value",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-assets-new-asset",
+   "title": "New asset",
+   "parts": [
+    {
+     "id": "pm-assets-new-asset-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A field above the grid, not a dialog."
+    },
+    {
+     "id": "pm-assets-new-asset-type",
+     "label": "Type",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The type chosen above the grid.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "onClick={() => chooseType(item.id)}>",
+       "hash": "62bb37fb4b4d35f3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def list_types():",
+       "hash": "5ab8b45dcc06d1a0"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::switches type chips and asks for that type"
+     ]
+    },
+    {
+     "id": "pm-assets-new-asset-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "<TextField label=\"New asset name\"",
+       "hash": "1300a91bdcd0d9e5"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def create_asset(type_id):",
+       "hash": "99b43adf48d97fae"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::adds an asset by name and deletes the selected ones with the versions read",
+      "tools/tests/test_work_store_assets.py::test_the_api_creates_edits_lists_and_records_who_changed_what"
+     ]
+    },
+    {
+     "id": "pm-assets-new-asset-fields-of-the-type",
+     "label": "Fields of the type",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Only the name is asked for. The other fields are filled in the grid afterwards."
+    },
+    {
+     "id": "pm-assets-new-asset-button-create",
+     "label": "Create button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "await client.create(typeId, name, {})",
+       "hash": "0df19333f9df4422"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def create_asset(type_id):",
+       "hash": "99b43adf48d97fae"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::adds an asset by name and deletes the selected ones with the versions read",
+      "tools/tests/test_work_store_assets.py::test_the_api_creates_edits_lists_and_records_who_changed_what"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-assets-edit-asset-types",
+   "title": "Edit asset types",
+   "parts": [
+    {
+     "id": "pm-assets-edit-asset-types-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen edits asset types."
+    },
+    {
+     "id": "pm-assets-edit-asset-types-types",
+     "label": "Types",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen edits asset types."
+    },
+    {
+     "id": "pm-assets-edit-asset-types-fields",
+     "label": "Fields",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No screen edits asset types."
+    },
+    {
+     "id": "pm-assets-edit-asset-types-starter-types",
+     "label": "Starter types",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "No screen edits asset types."
+    },
+    {
+     "id": "pm-assets-edit-asset-types-permissions",
+     "label": "Permissions",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There are no permissions for each type."
+    },
+    {
+     "id": "pm-assets-edit-asset-types-button-save",
+     "label": "Save button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The server can save a type, but no screen offers it."
+    }
+   ]
+  },
+  {
+   "id": "pm-assets-bulk-change",
+   "title": "Bulk change",
+   "parts": [
+    {
+     "id": "pm-assets-bulk-change-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Shown above the grid, not in a dialog."
+    },
+    {
+     "id": "pm-assets-bulk-change-rows-chosen",
+     "label": "Rows chosen",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Ticked in the grid.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "aria-label={`Select ${row.name}`}",
+       "hash": "a552f90db401cdac"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def bulk_preview(type_id):",
+       "hash": "a920dd7d78622cdb"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+      "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+     ]
+    },
+    {
+     "id": "pm-assets-bulk-change-field",
+     "label": "Field",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Any field except the name.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "<Select label=\"Fill down\"",
+       "hash": "ed687e8e25fab349"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def bulk_preview(type_id):",
+       "hash": "a920dd7d78622cdb"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+      "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+     ]
+    },
+    {
+     "id": "pm-assets-bulk-change-new-value",
+     "label": "New value",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Copied from the first ticked row. It cannot be typed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "const text = key === 'name' ? '' : cellText(chosen[0].values?.[key]);",
+       "hash": "2f882f8cf497a3ba"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def bulk_preview(type_id):",
+       "hash": "a920dd7d78622cdb"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+      "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+     ]
+    },
+    {
+     "id": "pm-assets-bulk-change-preview",
+     "label": "Preview",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Lists the first 20 changes only.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "aria-label=\"Bulk change preview\"",
+       "hash": "e71ff517b0cf9502"
+      },
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "await client.bulkPreview(typeId, chosen.map(",
+       "hash": "92505d93a141747b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def bulk_preview(type_id):",
+       "hash": "a920dd7d78622cdb"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+      "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+     ]
+    },
+    {
+     "id": "pm-assets-bulk-change-button-apply",
+     "label": "Apply button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "await client.bulkApply(typeId, bulk.preview.assets.map(",
+       "hash": "15506bef4b0a99bc"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def bulk_apply(type_id):",
+       "hash": "b5f2c62c2869ef52"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::previews a fill down before anything is written and applies it with the versions it read",
+      "tools/tests/test_work_store_assets.py::test_a_bulk_change_shows_what_it_will_do_and_does_all_of_it_or_none"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-assets-delete-asset",
+   "title": "Delete asset",
+   "parts": [
+    {
+     "id": "pm-assets-delete-asset-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The ticked assets are deleted at once, with no dialog."
+    },
+    {
+     "id": "pm-assets-delete-asset-asset",
+     "label": "Asset",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The ticked assets are deleted at once, with no dialog."
+    },
+    {
+     "id": "pm-assets-delete-asset-relationships",
+     "label": "Relationships",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Nothing says what points to the asset before it is deleted."
+    },
+    {
+     "id": "pm-assets-delete-asset-restorable-for",
+     "label": "Restorable for",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A message after deleting says the asset can be restored, with no period, and no screen restores it."
+    },
+    {
+     "id": "pm-assets-delete-asset-button-delete",
+     "label": "Delete button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "On the icon bar and above the grid.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/AssetGrid.jsx",
+       "text": "await client.remove(targets[i].id, targets[i].version)",
+       "hash": "e02999b696e8a42a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def delete_asset(asset_id):",
+       "hash": "7ee174dcf3193c95"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/AssetGrid.spec.jsx::adds an asset by name and deletes the selected ones with the versions read",
+      "tools/tests/test_work_store_assets.py::test_deleting_is_reversible_and_purging_is_a_separate_act_that_a_link_blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-assets-fill-from-connections",
+   "title": "Fill from connections",
+   "parts": [
+    {
+     "id": "pm-assets-fill-from-connections-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "Nothing fills an asset from a connection. A connection can be linked, but its engine, version and host are not read into the fields."
+    },
+    {
+     "id": "pm-assets-fill-from-connections-connections-selector",
+     "label": "Connections (selector)",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Nothing fills an asset from a connection. A connection can be linked, but its engine, version and host are not read into the fields."
+    },
+    {
+     "id": "pm-assets-fill-from-connections-differences-found",
+     "label": "Differences found",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Nothing fills an asset from a connection. A connection can be linked, but its engine, version and host are not read into the fields."
+    },
+    {
+     "id": "pm-assets-fill-from-connections-accept",
+     "label": "Accept",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Nothing fills an asset from a connection. A connection can be linked, but its engine, version and host are not read into the fields."
+    },
+    {
+     "id": "pm-assets-fill-from-connections-button-accept",
+     "label": "Accept button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Nothing fills an asset from a connection. A connection can be linked, but its engine, version and host are not read into the fields."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

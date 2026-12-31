@@ -1,0 +1,937 @@
+{
+ "id": "plan",
+ "module": "project_manager",
+ "order": 2,
+ "title": "Plan",
+ "purpose": "Roadmap, calendar of windows and renewals, and the on-call rota.",
+ "placement": "The bar holds two buttons. Views, dependencies and the form to add an item are in the page. On-call work is on the Support tab.",
+ "reached": "Project Manager, tab Plan: ProjectManagerSurface.jsx, tab === 'plan'",
+ "other_buttons": {
+  "Add to plan": "Adds the kind of item chosen in the form. It is not the button of any one kind.",
+  "Refresh": "Reads the plan again. Not in the specification."
+ },
+ "mockup": "docs/en_US/design_assets/project_manager/11-plan.png",
+ "depends_on": [
+  {
+   "on": "Rotations and escalation",
+   "kind": "area",
+   "why": "The rotations, overrides and swaps are made there."
+  },
+  {
+   "on": "Notation tools",
+   "kind": "module",
+   "why": "The Gantt chart, roadmap and calendar are drawn by the notation viewer."
+  }
+ ],
+ "bars": [
+  "project_manager:plan"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-plan-create-plan-milestone",
+   "tab": "Create",
+   "group": "Plan",
+   "label": "Milestone",
+   "requirement": "PM-WI-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Added with the general Add to plan form. There is no button for a milestone.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "await client.addPlanItem(request)",
+     "hash": "6878e918c4fea0c8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_plan_item():",
+     "hash": "b1c6d6479ac003e3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+    "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+   ]
+  },
+  {
+   "id": "pm-plan-create-plan-window",
+   "tab": "Create",
+   "group": "Plan",
+   "label": "Window",
+   "requirement": "PM-SCH-01",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Added with the general Add to plan form. It cannot repeat or name what it applies to.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "await client.addPlanItem(request)",
+     "hash": "6878e918c4fea0c8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_plan_item():",
+     "hash": "b1c6d6479ac003e3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+   ]
+  },
+  {
+   "id": "pm-plan-create-plan-release",
+   "tab": "Create",
+   "group": "Plan",
+   "label": "Release",
+   "requirement": "PM-WI-05",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Added with the general Add to plan form. There is no button for a release.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "await client.addPlanItem(request)",
+     "hash": "6878e918c4fea0c8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_plan_item():",
+     "hash": "b1c6d6479ac003e3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+    "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+   ]
+  },
+  {
+   "id": "pm-plan-create-plan-renewal-date",
+   "tab": "Create",
+   "group": "Plan",
+   "label": "Renewal date",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A plan item is a task, milestone, release or window. Renewal dates are kept on assets, and no control here adds one."
+  },
+  {
+   "id": "pm-plan-create-plan-holiday",
+   "tab": "Create",
+   "group": "Plan",
+   "label": "Holiday",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-create-on-call-rotation",
+   "tab": "Create",
+   "group": "On call",
+   "label": "Rotation",
+   "requirement": "PM-SCH-02",
+   "state": "working",
+   "complexity": "complex",
+   "note": "On the Support tab, not in the plan.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.addRotation(",
+     "hash": "5db1092807009577"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_rotation():",
+     "hash": "9f9533dd2ec46981"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds a rotation from the people typed in order",
+    "tools/tests/test_work_rotations.py::test_a_rotation_moves_through_its_people_one_shift_at_a_time_and_nobody_is_on_before_it_starts"
+   ]
+  },
+  {
+   "id": "pm-plan-create-on-call-override",
+   "tab": "Create",
+   "group": "On call",
+   "label": "Override",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Support tab, not in the plan.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.addOverride(chosen, over)",
+     "hash": "041622bad9974aee"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "'/rotations/<rotation_id>/overrides'",
+     "hash": "bc84454163e2990f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::shows the next weeks with overrides marked, adds an override, swaps, and does not offer to remove half a swap",
+    "tools/tests/test_work_rotations.py::test_an_override_replaces_the_person_for_its_period_and_the_latest_made_wins"
+   ]
+  },
+  {
+   "id": "pm-plan-create-on-call-swap",
+   "tab": "Create",
+   "group": "On call",
+   "label": "Swap",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Support tab, not in the plan.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+     "text": "await client.swapShifts(chosen, swap)",
+     "hash": "1a2f33928ae7e467"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "'/rotations/<rotation_id>/swap'",
+     "hash": "4c288573143e3519"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::shows the next weeks with overrides marked, adds an override, swaps, and does not offer to remove half a swap",
+    "tools/tests/test_work_rotations.py::test_a_swap_exchanges_two_shifts_together_and_cannot_leave_either_person_off"
+   ]
+  },
+  {
+   "id": "pm-plan-create-on-call-tier",
+   "tab": "Create",
+   "group": "On call",
+   "label": "Tier",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-create-on-call-handover-log",
+   "tab": "Create",
+   "group": "On call",
+   "label": "Handover log",
+   "requirement": "PM-SUP-02",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Support tab, not in the plan.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SupportPanel.jsx",
+     "text": "gettext('Write handover')",
+     "hash": "56ecfad6a8dd1279"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def write_handover():",
+     "hash": "5e410715f81ef450"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SupportPanel.spec.jsx::adds a shift, writes a handover and links a runbook with what was typed; a refusal is shown"
+   ]
+  },
+  {
+   "id": "pm-plan-create-templates-recurring-window",
+   "tab": "Create",
+   "group": "Templates",
+   "label": "Recurring window",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-create-templates-copy-plan",
+   "tab": "Create",
+   "group": "Templates",
+   "label": "Copy plan",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-show-views-roadmap",
+   "tab": "Show",
+   "group": "Views",
+   "label": "Roadmap",
+   "requirement": "PM-WI-05",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "['roadmap', gettext('Roadmap')]",
+     "hash": "ef4311d1b0eec4d2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/plan_ddn.py",
+     "text": "def roadmap(",
+     "hash": "3d7d1c9b642a2ea0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::changes the view, and a calendar asks for its days",
+    "tools/tests/test_work_planning.py::test_the_four_views_are_valid_ddn_and_a_bad_file_is_caught"
+   ]
+  },
+  {
+   "id": "pm-plan-show-views-gantt-chart",
+   "tab": "Show",
+   "group": "Views",
+   "label": "Gantt chart",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-show-views-calendar",
+   "tab": "Show",
+   "group": "Views",
+   "label": "Calendar",
+   "requirement": "PM-SCH-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows how many dated things fall on each day, not what they are. Renewals are left out: the view does not read the assets.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+     "text": "['calendar', gettext('Calendar')]",
+     "hash": "ef4311d1b0eec4d2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/plan_ddn.py",
+     "text": "def calendar(",
+     "hash": "73fe28482d36d9c3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::changes the view, and a calendar asks for its days",
+    "tools/tests/test_work_planning.py::test_the_four_views_are_valid_ddn_and_a_bad_file_is_caught"
+   ]
+  },
+  {
+   "id": "pm-plan-show-views-milestones",
+   "tab": "Show",
+   "group": "Views",
+   "label": "Milestones",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No view of milestones alone. They are listed with everything else."
+  },
+  {
+   "id": "pm-plan-show-views-renewals",
+   "tab": "Show",
+   "group": "Views",
+   "label": "Renewals",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-show-views-on-call",
+   "tab": "Show",
+   "group": "Views",
+   "label": "On call",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The plan does not show who is on call. The Support tab lists it as text."
+  },
+  {
+   "id": "pm-plan-show-views-resource-view",
+   "tab": "Show",
+   "group": "Views",
+   "label": "Resource view",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-show-layers-windows",
+   "tab": "Show",
+   "group": "Layers",
+   "label": "Windows",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-show-layers-releases",
+   "tab": "Show",
+   "group": "Layers",
+   "label": "Releases",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-show-layers-items",
+   "tab": "Show",
+   "group": "Layers",
+   "label": "Items",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-show-layers-renewals",
+   "tab": "Show",
+   "group": "Layers",
+   "label": "Renewals",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-show-layers-dependencies",
+   "tab": "Show",
+   "group": "Layers",
+   "label": "Dependencies",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-show-compare-compare-to-baseline",
+   "tab": "Show",
+   "group": "Compare",
+   "label": "Compare to baseline",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-range-range-today",
+   "tab": "Range",
+   "group": "Range",
+   "label": "Today",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-range-range-zoom-in",
+   "tab": "Range",
+   "group": "Range",
+   "label": "Zoom in",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The drawing has its own + button, which belongs to the shared viewer. The plan's range of dates does not change.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "canvasApiRef.current?.zoomIn?.()",
+     "hash": "d93259b274e8a87c"
+    }
+   ]
+  },
+  {
+   "id": "pm-plan-range-range-zoom-out",
+   "tab": "Range",
+   "group": "Range",
+   "label": "Zoom out",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The drawing has its own − button, which belongs to the shared viewer. The plan's range of dates does not change.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "canvasApiRef.current?.zoomOut?.()",
+     "hash": "48d36aa5445a82bb"
+    }
+   ]
+  },
+  {
+   "id": "pm-plan-range-range-fit",
+   "tab": "Range",
+   "group": "Range",
+   "label": "Fit",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "The drawing has its own Fit button, which belongs to the shared viewer. The plan's range of dates does not change.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "canvasApiRef.current?.fitWorkarea?.()",
+     "hash": "6c989288e9538df3"
+    }
+   ]
+  },
+  {
+   "id": "pm-plan-range-step-day",
+   "tab": "Range",
+   "group": "Step",
+   "label": "Day",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-range-step-week",
+   "tab": "Range",
+   "group": "Step",
+   "label": "Week",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-range-step-month",
+   "tab": "Range",
+   "group": "Step",
+   "label": "Month",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-range-step-quarter",
+   "tab": "Range",
+   "group": "Step",
+   "label": "Quarter",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "No control or code does this."
+  },
+  {
+   "id": "pm-plan-range-step-year",
+   "tab": "Range",
+   "group": "Step",
+   "label": "Year",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-range-go-to-date",
+   "tab": "Range",
+   "group": "Go to",
+   "label": "Date",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-range-go-to-next-event",
+   "tab": "Range",
+   "group": "Go to",
+   "label": "Next event",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-arrange-indent",
+   "tab": "Edit",
+   "group": "Arrange",
+   "label": "Indent",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-arrange-outdent",
+   "tab": "Edit",
+   "group": "Arrange",
+   "label": "Outdent",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-arrange-link-tasks",
+   "tab": "Edit",
+   "group": "Arrange",
+   "label": "Link tasks",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-arrange-unlink",
+   "tab": "Edit",
+   "group": "Arrange",
+   "label": "Unlink",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-constraints-fixed-date",
+   "tab": "Edit",
+   "group": "Constraints",
+   "label": "Fixed date",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-constraints-lag",
+   "tab": "Edit",
+   "group": "Constraints",
+   "label": "Lag",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-edit-constraints-slack",
+   "tab": "Edit",
+   "group": "Constraints",
+   "label": "Slack",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-share-export-export-image",
+   "tab": "Share",
+   "group": "Export",
+   "label": "Export image",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The drawing can be saved as SVG with the viewer's own button. There is no other image format, and nothing in the plan offers it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "const handleExportSvg = async () =>",
+     "hash": "aa3f10813a18482d"
+    }
+   ]
+  },
+  {
+   "id": "pm-plan-share-export-export-calendar-file",
+   "tab": "Share",
+   "group": "Export",
+   "label": "Export calendar file",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No calendar file (iCalendar) is written anywhere."
+  },
+  {
+   "id": "pm-plan-share-export-export-pdf",
+   "tab": "Share",
+   "group": "Export",
+   "label": "Export PDF",
+   "state": "proposed"
+  },
+  {
+   "id": "pm-plan-share-remind-reminders",
+   "tab": "Share",
+   "group": "Remind",
+   "label": "Reminders",
+   "requirement": "PM-AST-08",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A schedule on the Schedules tab reminds of assets that are due. Nothing reminds of a window, release or milestone in the plan.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/SchedulePanel.jsx",
+     "text": "asset_reminders: gettext('Remind of expiring assets')",
+     "hash": "7fdd5dab298e3d41"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/assets.py",
+     "text": "def post_reminders(self, feed, user_id)",
+     "hash": "dd563c5e56f63ff4"
+    }
+   ]
+  },
+  {
+   "id": "pm-plan-share-remind-attention-feed",
+   "tab": "Share",
+   "group": "Remind",
+   "label": "Attention feed",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Plan items are not put into the attention feed. Only assets and unsupported engine versions are."
+  },
+  {
+   "id": "pm-plan-share-remind-notify-on-call",
+   "tab": "Share",
+   "group": "Remind",
+   "label": "Notify on call",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "pm-plan-new-window-or-milestone",
+   "title": "New window or milestone",
+   "parts": [
+    {
+     "id": "pm-plan-new-window-or-milestone-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-kind",
+     "label": "Kind",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+       "text": "label={gettext('Item kind')}",
+       "hash": "8e73139f165ca54a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_plan_item():",
+       "hash": "b1c6d6479ac003e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+      "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+     ]
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-title",
+     "label": "Title",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+       "text": "label={gettext('Plan title')}",
+       "hash": "73f04f9326517004"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_plan_item():",
+       "hash": "b1c6d6479ac003e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+      "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+     ]
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-start",
+     "label": "Start",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as text; there is no date picker.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+       "text": "gettext('First day')",
+       "hash": "37b4cb1da9f12d2e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_plan_item():",
+       "hash": "b1c6d6479ac003e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+      "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+     ]
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-end",
+     "label": "End",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as text; there is no date picker.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+       "text": "gettext('Last day')",
+       "hash": "d52c9be086bc0730"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_plan_item():",
+       "hash": "b1c6d6479ac003e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+      "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+     ]
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-repeat",
+     "label": "Repeat",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A window cannot repeat."
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-applies-to",
+     "label": "Applies to",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A window cannot name the databases, servers or assets it is for."
+    },
+    {
+     "id": "pm-plan-new-window-or-milestone-button-create",
+     "label": "Create button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Add to plan.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PlanPanel.jsx",
+       "text": "await client.addPlanItem(request)",
+       "hash": "6878e918c4fea0c8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_plan_item():",
+       "hash": "b1c6d6479ac003e3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/PlanPanel.spec.jsx::adds a task and a one-day release with what was typed; a milestone has no last day",
+      "tools/tests/test_work_planning.py::test_each_kind_has_its_own_rules_and_dates_must_be_real_days"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-plan-on-call-rotation",
+   "title": "On-call rotation",
+   "parts": [
+    {
+     "id": "pm-plan-on-call-rotation-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "pm-plan-on-call-rotation-people-in-order",
+     "label": "People in order",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Typed as names separated by semicolons, not chosen from the directory.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+       "text": "gettext('People in order (; separated)')",
+       "hash": "c3ef6eb125c95a73"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_rotation():",
+       "hash": "9f9533dd2ec46981"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds a rotation from the people typed in order"
+     ]
+    },
+    {
+     "id": "pm-plan-on-call-rotation-length",
+     "label": "Length",
+     "state": "working",
+     "complexity": "simple",
+     "note": "In hours.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+       "text": "gettext('Shift hours')",
+       "hash": "3c915bcadb4e4e6b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_rotation():",
+       "hash": "9f9533dd2ec46981"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds a rotation from the people typed in order"
+     ]
+    },
+    {
+     "id": "pm-plan-on-call-rotation-overrides",
+     "label": "Overrides",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Added after the rotation is saved, in its own form.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+       "text": "await client.addOverride(chosen, over)",
+       "hash": "041622bad9974aee"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "'/rotations/<rotation_id>/overrides'",
+       "hash": "bc84454163e2990f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::shows the next weeks with overrides marked, adds an override, swaps, and does not offer to remove half a swap",
+      "tools/tests/test_work_rotations.py::test_an_override_replaces_the_person_for_its_period_and_the_latest_made_wins"
+     ]
+    },
+    {
+     "id": "pm-plan-on-call-rotation-tiers",
+     "label": "Tiers",
+     "state": "working",
+     "complexity": "simple",
+     "note": "One tier number for each rotation.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+       "text": "label={gettext('Tier')}",
+       "hash": "bd45b2561ab47d26"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_rotation():",
+       "hash": "9f9533dd2ec46981"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds a rotation from the people typed in order",
+      "tools/tests/test_work_rotations.py::test_tiers_show_who_is_on_at_each_level_and_a_manual_shift_is_tier_one"
+     ]
+    },
+    {
+     "id": "pm-plan-on-call-rotation-button-save",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Add rotation. A saved rotation can be removed but not changed.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/RotationsPanel.jsx",
+       "text": "await client.addRotation(",
+       "hash": "5db1092807009577"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+       "text": "def add_rotation():",
+       "hash": "9f9533dd2ec46981"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/RotationsPanel.spec.jsx::adds a rotation from the people typed in order",
+      "tools/tests/test_work_rotations.py::test_the_routes_keep_rotations_swap_and_escalate_an_incident"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,845 @@
+{
+ "id": "status",
+ "module": "health_reporter",
+ "order": 1,
+ "title": "Status",
+ "purpose": "What is up, what is down and what needs a person.",
+ "placement": "Lists, views and filters are on the Status tab of the bar, and actions on the Handle and Detail tabs. The detail of a host or service opens under the list and repeats the actions. There is no Layout tab. What is shown was stored by the check engine, a separate command that the program never starts. Running checks is off by default.",
+ "reached": "Health Reporter (BrowserComponent.jsx, appId 'health-reporter'), views tactical, problems, hosts, services, groups and outages of HealthReporterSurface.jsx; also from the Monitor Navigator",
+ "mockup": "docs/en_US/design_assets/health_reporter/10-status.png",
+ "depends_on": [
+  {
+   "on": "Engine",
+   "kind": "area",
+   "why": "The states shown are those the check engine stored. The engine is started from the command line, not by the program."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "An acknowledged problem starts an incident there."
+  }
+ ],
+ "bars": [
+  "health_reporter:status",
+  "health_reporter:handle",
+  "health_reporter:detail"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-status-status-lists-problems",
+   "tab": "Status",
+   "group": "Lists",
+   "label": "Problems",
+   "requirement": "HR-NAG-VIEW-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists what is not well, worst first. An old result is never marked as stale, so nothing appears here when checking itself has stopped.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "all.filter((r) => r.problem)",
+     "hash": "85adeef85ef11985"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "rows = [_row(check, saved.get(key), now,",
+     "hash": "e6cfa44c8d83d235"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::lists the problems worst first and filters to unhandled and soft"
+   ]
+  },
+  {
+   "id": "hr-status-status-lists-hosts",
+   "tab": "Status",
+   "group": "Lists",
+   "label": "Hosts",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An old result is never marked as stale, so a host can keep showing as up after checking has stopped.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "view === 'hosts' ? data.hosts",
+     "hash": "85adeef85ef11985"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "rows = [_row(check, saved.get(key), now,",
+     "hash": "e6cfa44c8d83d235"
+    }
+   ]
+  },
+  {
+   "id": "hr-status-status-lists-services",
+   "tab": "Status",
+   "group": "Lists",
+   "label": "Services",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An old result is never marked as stale, so a service can keep showing as good after checking has stopped.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "view === 'services' ? data.services",
+     "hash": "85adeef85ef11985"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "rows = [_row(check, saved.get(key), now,",
+     "hash": "e6cfa44c8d83d235"
+    }
+   ]
+  },
+  {
+   "id": "hr-status-status-lists-tactical-overview",
+   "tab": "Status",
+   "group": "Lists",
+   "label": "Tactical overview",
+   "requirement": "HR-NAG-VIEW-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the totals. The count of results that are out of date is always zero, and there is no tile for it on the user dashboard.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "data-testid=\"health-tactical\"",
+     "hash": "79a1ba05ddfdd155"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "tactical = {",
+     "hash": "3f17f2cb3b8a6ec3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows the totals on the tactical overview and never shows unchecked as good",
+    "tools/tests/test_health_status.py::test_counts_unhandled_and_groups"
+   ]
+  },
+  {
+   "id": "hr-status-status-views-status-map",
+   "tab": "Status",
+   "group": "Views",
+   "label": "Status map",
+   "requirement": "HR-NAG-VIEW-04",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The button is there but switched off. Nothing draws a map."
+  },
+  {
+   "id": "hr-status-status-views-groups",
+   "tab": "Status",
+   "group": "Views",
+   "label": "Groups",
+   "requirement": "HR-NAG-VIEW-03",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "One table with the number of members and the worst state. There is no summary or grid, a group cannot be opened, and some ways of naming the members are ignored.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "function Groups({data})",
+     "hash": "7bcc9ee151774abf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "def groups_of(resolved):",
+     "hash": "4cce3cb95d64a433"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows groups and outages",
+    "tools/tests/test_health_status.py::test_counts_unhandled_and_groups"
+   ]
+  },
+  {
+   "id": "hr-status-status-views-outages",
+   "tab": "Status",
+   "group": "Views",
+   "label": "Outages",
+   "requirement": "HR-NAG-VIEW-05",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Lists only the hosts directly behind the one that is down, not those further back.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "function Outages({data})",
+     "hash": "f1e079a0235b4771"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "def outages(rows):",
+     "hash": "dbb9dab9fce31870"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows groups and outages",
+    "tools/tests/test_health_status.py::test_counts_unhandled_and_groups"
+   ]
+  },
+  {
+   "id": "hr-status-status-views-rack-view",
+   "tab": "Status",
+   "group": "Views",
+   "label": "Rack view",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-status-views-floor-plan",
+   "tab": "Status",
+   "group": "Views",
+   "label": "Floor plan",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-status-filter-unhandled",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Unhandled",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "(!selection.unhandled || r.unhandled)",
+     "hash": "db3d7e3f2646236e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "row['unhandled'] = row['problem'] and not row['handled']",
+     "hash": "25475469d8308c32"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::filterRows applies unhandled, soft and the search text",
+    "tools/tests/test_health_status.py::test_counts_unhandled_and_groups"
+   ]
+  },
+  {
+   "id": "hr-status-status-filter-soft-states",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Soft states",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "(r.problem && r.state_type === 'SOFT')",
+     "hash": "db3d7e3f2646236e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::lists the problems worst first and filters to unhandled and soft",
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::filterRows applies unhandled, soft and the search text"
+   ]
+  },
+  {
+   "id": "hr-status-status-filter-flapping",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Flapping",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-status-filter-stale",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Stale",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-status-filter-search",
+   "tab": "Status",
+   "group": "Filter",
+   "label": "Search",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-handle-act-acknowledge",
+   "tab": "Handle",
+   "group": "Act",
+   "label": "Acknowledge",
+   "requirement": "HR-NAG-CTL-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "There is no choice to tell the contacts or to start an incident: one is always started. An acknowledgement is not cleared when the problem ends, so the next problem of the same kind can already count as acknowledged.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.acknowledge(row.key, comment, sticky)",
+     "hash": "cfc0b03ee116b762"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.acknowledge(key, name, who()",
+     "hash": "a463cb0b69ee592b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::acknowledges the problem chosen, with the comment and the sticky choice",
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-status-handle-act-downtime",
+   "tab": "Handle",
+   "group": "Act",
+   "label": "Downtime",
+   "requirement": "HR-NAG-CTL-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Fixed and flexible downtime can be set for one host or service. It is not linked to the calendar in Project Manager.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.scheduleDowntime(row.key, new Date(start)",
+     "hash": "d73dd82e3180b45f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.add_downtime(check.key, start, end, who()",
+     "hash": "7f02d1d1205529da"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::schedules flexible downtime with its duration in seconds",
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-status-handle-act-check-now",
+   "tab": "Handle",
+   "group": "Act",
+   "label": "Check now",
+   "requirement": "HR-NAG-CTL-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The request waits until the check engine takes it, and nothing says when the engine is not running. It is ignored when checks are off for the object or outside its check period.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "guard(() => client.checkNow([row.key]))",
+     "hash": "e92be2a29b14a817"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "for key in self.store.take_check_requests():",
+     "hash": "186f5de0f3c48b0f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::asks for a check now and shows a refusal in the page",
+    "tools/tests/test_health_status.py::test_engine_brings_a_forced_check_forward"
+   ]
+  },
+  {
+   "id": "hr-status-handle-act-comment",
+   "tab": "Handle",
+   "group": "Act",
+   "label": "Comment",
+   "requirement": "HR-NAG-CTL-03",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.addComment(row.key, comment)",
+     "hash": "87ac909df23280c1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.add_comment(check.key, who(), text, time.time())",
+     "hash": "9e2ddee3c0021f9e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-status-handle-attach-photo",
+   "tab": "Handle",
+   "group": "Attach",
+   "label": "Photo",
+   "requirement": "HR-ATT-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works for a host or a service. A photo cannot be attached to a group.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "<AttachmentsPanel ownerKind={`hr.${row.kind}`}",
+     "hash": "91a127bedc970527"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addFile(ownerKind, ownerId, file",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def add_file():",
+     "hash": "bbb2141d82754f8f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a chosen file",
+    "tools/tests/test_health_status.py::test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules"
+   ]
+  },
+  {
+   "id": "hr-status-handle-attach-attach-file",
+   "tab": "Handle",
+   "group": "Attach",
+   "label": "Attach file",
+   "requirement": "HR-ATT-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A file is chosen from disk. It cannot be pasted or dragged in.",
+   "button": [
+    "health_reporter:handle",
+    "Attach",
+    "Document"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "<AttachmentsPanel ownerKind={`hr.${row.kind}`}",
+     "hash": "91a127bedc970527"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addFile(ownerKind, ownerId, file",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def add_file():",
+     "hash": "bbb2141d82754f8f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a chosen file",
+    "tools/tests/test_health_status.py::test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules"
+   ]
+  },
+  {
+   "id": "hr-status-handle-attach-link",
+   "tab": "Handle",
+   "group": "Attach",
+   "label": "Link",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the attachments section of the detail.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "<AttachmentsPanel ownerKind={`hr.${row.kind}`}",
+     "hash": "91a127bedc970527"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/attachments/AttachmentsPanel.jsx",
+     "text": "await client.addLink(ownerKind, ownerId, url.trim()",
+     "hash": "ee29b1498652ee10"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/attachments_api/__init__.py",
+     "text": "def add_link():",
+     "hash": "c9da73898dba2f5f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/AttachmentsPanel.spec.jsx::attaches a link and shows the host refusal in the page",
+    "tools/tests/test_health_status.py::test_attachments_on_a_host_use_the_shared_routes_and_keep_the_rules"
+   ]
+  },
+  {
+   "id": "hr-status-handle-escalate-notify-now",
+   "tab": "Handle",
+   "group": "Escalate",
+   "label": "Notify now",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-handle-escalate-create-incident",
+   "tab": "Handle",
+   "group": "Escalate",
+   "label": "Create incident",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-handle-escalate-create-work-item",
+   "tab": "Handle",
+   "group": "Escalate",
+   "label": "Create work item",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-detail-item-host-detail",
+   "tab": "Detail",
+   "group": "Item",
+   "label": "Host detail",
+   "requirement": "HR-NAG-VIEW-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The detail opens with Show in a list. The button on the bar can only be used once the detail is open, and then changes nothing.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "client.detail(objectKey).then(",
+     "hash": "2d810f42cc287cd9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "def detail(config, saved, store, key, now=None, control=None):",
+     "hash": "b3b10bbbf4cbf15f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens the detail of the object chosen"
+   ]
+  },
+  {
+   "id": "hr-status-detail-item-service-detail",
+   "tab": "Detail",
+   "group": "Item",
+   "label": "Service detail",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Opened with Show in a list.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "client.detail(objectKey).then(",
+     "hash": "2d810f42cc287cd9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "def detail(config, saved, store, key, now=None, control=None):",
+     "hash": "b3b10bbbf4cbf15f"
+    }
+   ]
+  },
+  {
+   "id": "hr-status-detail-item-performance-graph",
+   "tab": "Detail",
+   "group": "Item",
+   "label": "Performance graph",
+   "requirement": "HR-NAG-REP-07",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Measurements from the checks are stored, but nothing shows them."
+  },
+  {
+   "id": "hr-status-detail-item-check-output",
+   "tab": "Detail",
+   "group": "Item",
+   "label": "Check output",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-detail-history-history",
+   "tab": "Detail",
+   "group": "History",
+   "label": "History",
+   "requirement": "HR-NAG-CHK-08",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The last 50 results and 50 events are in the detail. The button on the bar changes nothing.",
+   "button": [
+    "health_reporter:detail",
+    "History",
+    "State history"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "aria-label={gettext('State changes')}",
+     "hash": "e5593da98e328822"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "for e in store.events(key, 50)]",
+     "hash": "bd94afaa8b64ba08"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens the detail of the object chosen"
+   ]
+  },
+  {
+   "id": "hr-status-detail-history-comments",
+   "tab": "Detail",
+   "group": "History",
+   "label": "Comments",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the detail, where a comment can also be deleted.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "answer.comments.map((c) =>",
+     "hash": "4245ea99970c566e"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "'comments': store.comments(key, 50),",
+     "hash": "aa03c8f5d97e1789"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-status-detail-history-downtime",
+   "tab": "Detail",
+   "group": "History",
+   "label": "Downtime",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The detail lists downtime past and planned. Flexible downtime that has not started yet is not shown there.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+     "text": "answer.downtimes.map((d) =>",
+     "hash": "4fe2741453b1e761"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "'downtimes': [d for d in control.get('all_downtimes', [])",
+     "hash": "7b7f5c15b8dfbc41"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-status-layout-dashboards-my-dashboard",
+   "tab": "Layout",
+   "group": "Dashboards",
+   "label": "My dashboard",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-layout-dashboards-add-widget",
+   "tab": "Layout",
+   "group": "Dashboards",
+   "label": "Add widget",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-layout-dashboards-wall-display",
+   "tab": "Layout",
+   "group": "Dashboards",
+   "label": "Wall display",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-layout-sort-sort",
+   "tab": "Layout",
+   "group": "Sort",
+   "label": "Sort",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The order is fixed, worst first."
+  },
+  {
+   "id": "hr-status-layout-sort-group",
+   "tab": "Layout",
+   "group": "Sort",
+   "label": "Group",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-layout-sort-columns",
+   "tab": "Layout",
+   "group": "Sort",
+   "label": "Columns",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-layout-refresh-auto-refresh",
+   "tab": "Layout",
+   "group": "Refresh",
+   "label": "Auto-refresh",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-status-layout-refresh-sound-on-problem",
+   "tab": "Layout",
+   "group": "Refresh",
+   "label": "Sound on problem",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "hr-status-acknowledge-problem",
+   "title": "Acknowledge problem",
+   "parts": [
+    {
+     "id": "hr-status-acknowledge-problem-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-status-acknowledge-problem-item",
+     "label": "Item",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The host or service is named above the form.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HealthReporterSurface.jsx",
+       "text": "`${row.host} / ${row.description}`",
+       "hash": "b2961e6bc8851877"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::opens the detail of the object chosen"
+     ]
+    },
+    {
+     "id": "hr-status-acknowledge-problem-comment",
+     "label": "Comment",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "{text(gettext('Comment'))}",
+       "hash": "b9f6ada4ebb7d7b1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.acknowledge(key, name, who()",
+       "hash": "a463cb0b69ee592b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::acknowledges the problem chosen, with the comment and the sticky choice",
+      "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+     ]
+    },
+    {
+     "id": "hr-status-acknowledge-problem-sticky",
+     "label": "Sticky",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "gettext('Sticky (until it is well again)')",
+       "hash": "a2fa2077c38b6da0"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+       "text": "if ack['sticky']:",
+       "hash": "45d75f9d2fea19b6"
+      }
+     ]
+    },
+    {
+     "id": "hr-status-acknowledge-problem-notify",
+     "label": "Notify",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "There is no choice to tell the contacts."
+    },
+    {
+     "id": "hr-status-acknowledge-problem-photo",
+     "label": "Photo",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A photo can be attached to the host or service, but not to the acknowledgement."
+    },
+    {
+     "id": "hr-status-acknowledge-problem-button-acknowledge",
+     "label": "Acknowledge button",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Always starts an incident in Project Manager. The person should be asked first.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "client.acknowledge(row.key, comment, sticky)",
+       "hash": "cfc0b03ee116b762"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.acknowledge(key, name, who()",
+       "hash": "a463cb0b69ee592b"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::acknowledges the problem chosen, with the comment and the sticky choice",
+      "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

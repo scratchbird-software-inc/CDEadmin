@@ -1,0 +1,441 @@
+{
+ "id": "notebooks",
+ "module": "project_manager",
+ "order": 16,
+ "title": "Notebooks",
+ "purpose": "Notes, SQL and chosen results kept together in a project.",
+ "placement": "The buttons are in the page. The notebook has no tabbed icon bar of its own.",
+ "reached": "Open a notebook in the tree of the Project Explorer, or choose SQL notebook in the SQL editor application. BrowserComponent.jsx mounts SQLNotebook.jsx in both places, without a connection.",
+ "depends_on": [
+  {
+   "on": "Data & Engine Manager",
+   "kind": "module",
+   "why": "Running a cell needs a connection and the SQL editor."
+  }
+ ],
+ "list_from": "the written description of SQL notebooks (docs/en_US/mysql_sql_notebooks.rst).",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-notebooks-notebook-notebook-new-notebook",
+   "tab": "Notebook",
+   "group": "Notebook",
+   "label": "New notebook",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "{gettext('Discard draft / new notebook')}",
+     "hash": "2424587185d6cb1b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def save_asset(self, user_id, role_ids, project_key, asset_key, request):",
+     "hash": "a20ec2e8aa6f6986"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-notebook-open-a-saved-notebook",
+   "tab": "Notebook",
+   "group": "Notebook",
+   "label": "Open a saved notebook",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Opening never runs the SQL.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "if (id) perform(() => load(projectId, id));",
+     "hash": "c99e1f9f0ccbce81"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def get_asset(self, user_id, role_ids, project_key, asset_key,",
+     "hash": "877288d90fee03b9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLNotebook.spec.jsx::opens a saved asset without execution and keeps viewer permissions",
+    "tools/tests/test_sql_notebooks.py::test_saved_revisions_shared_viewer_and_concurrent_edit_controls"
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-notebook-save",
+   "tab": "Notebook",
+   "group": "Notebook",
+   "label": "Save",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "notebookRequest(document, name, version, id)",
+     "hash": "880a06e4282d4075"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def save_asset(self, user_id, role_ids, project_key, asset_key, request):",
+     "hash": "a20ec2e8aa6f6986"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_notebooks.py::test_saved_revisions_shared_viewer_and_concurrent_edit_controls"
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-notebook-load-an-earlier-version",
+   "tab": "Notebook",
+   "group": "Notebook",
+   "label": "Load an earlier version",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "setRevisions(await client.revisions(pid, aid));",
+     "hash": "0d3b0f988a1b6594"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def list_revisions(self, user_id, role_ids, project_key, asset_key):",
+     "hash": "44e52def01c6c0ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLNotebook.spec.jsx::loads an earlier revision as a draft that must be saved before sharing",
+    "tools/tests/test_sql_notebooks.py::test_saved_revisions_shared_viewer_and_concurrent_edit_controls"
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-notebook-keep-edits-when-someone-else-saved-first",
+   "tab": "Notebook",
+   "group": "Notebook",
+   "label": "Keep edits when someone else saved first",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "notebookRequest(document, name, version, id)",
+     "hash": "880a06e4282d4075"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def save_asset(self, user_id, role_ids, project_key, asset_key, request):",
+     "hash": "a20ec2e8aa6f6986"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLNotebook.spec.jsx::preserves edits on a concurrent save failure and blocks sharing an unsaved draft",
+    "tools/tests/test_sql_notebooks.py::test_saved_revisions_shared_viewer_and_concurrent_edit_controls"
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-notebook-refuse-passwords-in-the-text",
+   "tab": "Notebook",
+   "group": "Notebook",
+   "label": "Refuse passwords in the text",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Known ways of writing a password are recognised. Others are not, so the text must still be read before sharing.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "const content = portableNotebook(value.content);",
+     "hash": "67828a8ad6615b97"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLNotebook.spec.jsx::refuses credential text, automatic execution fields and mismatched result provenance",
+    "tools/tests/test_sql_notebooks.py::test_credentials_in_sql_notes_or_snapshot_are_refused"
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-cells-add-a-note",
+   "tab": "Notebook",
+   "group": "Cells",
+   "label": "Add a note",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "onClick={() => add('note')}",
+     "hash": "f04d7d8579bb61d2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-cells-add-a-sql-cell",
+   "tab": "Notebook",
+   "group": "Cells",
+   "label": "Add a SQL cell",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "onClick={() => add('sql')}",
+     "hash": "291ace18d7a8a195"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-cells-edit-a-cell",
+   "tab": "Notebook",
+   "group": "Cells",
+   "label": "Edit a cell",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "label={cell.kind === 'sql' ? gettext('Notebook SQL cell') : gettext('Notebook note')}",
+     "hash": "590b8dde29472706"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-cells-move-a-cell-up-or-down",
+   "tab": "Notebook",
+   "group": "Cells",
+   "label": "Move a cell up or down",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "{gettext('Move cell up')}",
+     "hash": "e6ba2f63036f0d72"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-cells-remove-a-cell",
+   "tab": "Notebook",
+   "group": "Cells",
+   "label": "Remove a cell",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "{gettext('Remove cell')}",
+     "hash": "b5a49f0328c5dd18"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-run-choose-the-connection",
+   "tab": "Notebook",
+   "group": "Run",
+   "label": "Choose the connection",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The code exists, but it is part of a screen that is no longer shown."
+  },
+  {
+   "id": "pm-notebooks-notebook-run-run-a-cell",
+   "tab": "Notebook",
+   "group": "Run",
+   "label": "Run a cell",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The Run button is always off. The code exists, but it is part of a screen that is no longer shown."
+  },
+  {
+   "id": "pm-notebooks-notebook-run-load-a-cell-in-the-sql-editor",
+   "tab": "Notebook",
+   "group": "Run",
+   "label": "Load a cell in the SQL editor",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The button is always off. The code exists, but it is part of a screen that is no longer shown."
+  },
+  {
+   "id": "pm-notebooks-notebook-run-take-the-text-back-from-the-sql-editor",
+   "tab": "Notebook",
+   "group": "Run",
+   "label": "Take the text back from the SQL editor",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The button is always off. The code exists, but it is part of a screen that is no longer shown."
+  },
+  {
+   "id": "pm-notebooks-notebook-results-keep-a-page-of-results",
+   "tab": "Notebook",
+   "group": "Results",
+   "label": "Keep a page of results",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A cell cannot be run, so there is no result to keep. The code for keeping one exists."
+  },
+  {
+   "id": "pm-notebooks-notebook-results-choose-which-columns-to-keep-or-hide",
+   "tab": "Notebook",
+   "group": "Results",
+   "label": "Choose which columns to keep or hide",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A cell cannot be run, so there is no result to choose from. The code for it exists."
+  },
+  {
+   "id": "pm-notebooks-notebook-results-remove-a-kept-result",
+   "tab": "Notebook",
+   "group": "Results",
+   "label": "Remove a kept result",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Works on a result that came with an imported or older notebook. New results cannot be kept.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "{gettext('Remove retained snapshot')}",
+     "hash": "ba2a33caddb18769"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-share-export-for-sharing",
+   "tab": "Notebook",
+   "group": "Share",
+   "label": "Export for sharing",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A saved notebook only, after a tick that it was read for secrets.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "anchor.download = 'investigation.sql-notebook.json';",
+     "hash": "ae54ef9dfa67c0e5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def get_asset(self, user_id, role_ids, project_key, asset_key,",
+     "hash": "877288d90fee03b9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/SQLNotebook.spec.jsx::excludes omitted values, redacts selected columns and removes binding on export"
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-share-import-a-notebook",
+   "tab": "Notebook",
+   "group": "Share",
+   "label": "Import a notebook",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "setNotice('Imported an unbound draft. Bind explicitly before running.');",
+     "hash": "111b87ddd8b639a5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_notebooks.py",
+     "text": "def validate(value):",
+     "hash": "d4ceb108ea4c15bd"
+    }
+   ]
+  },
+  {
+   "id": "pm-notebooks-notebook-share-let-another-person-read-it",
+   "tab": "Notebook",
+   "group": "Share",
+   "label": "Let another person read it",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The person is given by number, not by name, and may then read the whole project. This cannot be taken back from any screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/projects/SQLNotebook.jsx",
+     "text": "await client.setMember(projectId, {",
+     "hash": "eb366a6034a59b7a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "def set_member(self, user_id, role_ids, project_key, request):",
+     "hash": "269da6a8ead98d99"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_sql_notebooks.py::test_saved_revisions_shared_viewer_and_concurrent_edit_controls"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

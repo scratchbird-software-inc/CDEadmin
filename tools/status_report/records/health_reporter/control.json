@@ -1,0 +1,727 @@
+{
+ "id": "control",
+ "module": "health_reporter",
+ "order": 4,
+ "title": "Control",
+ "purpose": "Downtime, acknowledgements, comments and switches.",
+ "placement": "The Control panel page has no tab of its own on the bar. It holds the switches for everything. Downtime, acknowledgements, comments and forced checks are done under Status, and the list of downtime is on the Engine page.",
+ "reached": "Health Reporter, Control panel: ControlPanel.jsx, view 'control' of HealthReporterSurface.jsx; the handling of one object is HandlePanel.jsx in the detail under Status",
+ "mockup": "docs/en_US/design_assets/health_reporter/16-control-downtime.png",
+ "depends_on": [
+  {
+   "on": "Status",
+   "kind": "area",
+   "why": "A host or service is chosen and handled there."
+  },
+  {
+   "on": "Engine",
+   "kind": "area",
+   "why": "The engine follows the switches and takes the requests. It is started from the command line."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "hr-control-downtime-schedule-schedule",
+   "tab": "Downtime",
+   "group": "Schedule",
+   "label": "Schedule",
+   "requirement": "HR-NAG-CTL-01",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Fixed and flexible downtime can be set for one host or service. It is not linked to the calendar in Project Manager. It is done under Status, with the host or service chosen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.scheduleDowntime(row.key, new Date(start)",
+     "hash": "d73dd82e3180b45f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.add_downtime(check.key, start, end, who()",
+     "hash": "7f02d1d1205529da"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::schedules flexible downtime with its duration in seconds",
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-control-downtime-schedule-rack-or-group",
+   "tab": "Downtime",
+   "group": "Schedule",
+   "label": "Rack or group",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Downtime is set for one host or service at a time, with its child hosts if wanted."
+  },
+  {
+   "id": "hr-control-downtime-schedule-remove",
+   "tab": "Downtime",
+   "group": "Schedule",
+   "label": "Remove",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works on the Engine page and in the detail under Status. It cannot be done on the Control panel.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/EnginePanel.jsx",
+     "text": "client.cancelDowntime(d.id).then(reload)",
+     "hash": "6dbd9b2dc1a159b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.cancel_downtime(ident, who(), now)",
+     "hash": "729946c9132bd1c5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::says the engine is not seen running, lists the queue, comments and downtime, and cancels a downtime",
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-control-downtime-type-fixed",
+   "tab": "Downtime",
+   "group": "Type",
+   "label": "Fixed",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.scheduleDowntime(row.key, new Date(start)",
+     "hash": "d73dd82e3180b45f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.add_downtime(check.key, start, end, who()",
+     "hash": "7f02d1d1205529da"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-control-downtime-type-flexible",
+   "tab": "Downtime",
+   "group": "Type",
+   "label": "Flexible",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Starts only while the check engine is running.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "gettext('Flexible: starts when a problem begins inside this window')",
+     "hash": "965df39639a3f766"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "self.store.start_flexible(item[",
+     "hash": "a78bbfb13486ec32"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::schedules flexible downtime with its duration in seconds",
+    "tools/tests/test_health_status.py::test_passive_results_flexible_downtime_event_handlers_and_scoped_reports"
+   ]
+  },
+  {
+   "id": "hr-control-downtime-type-propagate-to-children",
+   "tab": "Downtime",
+   "group": "Type",
+   "label": "Propagate to children",
+   "state": "working",
+   "complexity": "simple",
+   "note": "For a host.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "gettext('Include child hosts')",
+     "hash": "4da85aa4214498ba"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+     "text": "if item['children'] and item['key'].startswith('host:'):",
+     "hash": "dc4659d152a2cf99"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-control-downtime-view-calendar",
+   "tab": "Downtime",
+   "group": "View",
+   "label": "Calendar",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-control-downtime-view-list",
+   "tab": "Downtime",
+   "group": "View",
+   "label": "List",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "On the Engine page. Downtime that is already over is listed as Scheduled.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/EnginePanel.jsx",
+     "text": "data.downtimes.map((d) =>",
+     "hash": "063c7bc4fa681139"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "answer['downtimes'] = [{**d, 'in_force'",
+     "hash": "8ab402674df99a3c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::says the engine is not seen running, lists the queue, comments and downtime, and cancels a downtime",
+    "tools/tests/test_health_status.py::test_engine_view_reports_running_queue_comments_and_downtime"
+   ]
+  },
+  {
+   "id": "hr-control-problems-handle-acknowledge",
+   "tab": "Problems",
+   "group": "Handle",
+   "label": "Acknowledge",
+   "requirement": "HR-NAG-CTL-02",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Under Status, not on this page. There is no choice to tell the contacts or to start an incident: one is always started. An acknowledgement is not cleared when the problem ends, so the next problem of the same kind can already count as acknowledged.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.acknowledge(row.key, comment, sticky)",
+     "hash": "cfc0b03ee116b762"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.acknowledge(key, name, who()",
+     "hash": "a463cb0b69ee592b"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::acknowledges the problem chosen, with the comment and the sticky choice",
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-control-problems-handle-comment",
+   "tab": "Problems",
+   "group": "Handle",
+   "label": "Comment",
+   "requirement": "HR-NAG-CTL-03",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Under Status, not on this page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.addComment(row.key, comment)",
+     "hash": "87ac909df23280c1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.add_comment(check.key, who(), text, time.time())",
+     "hash": "9e2ddee3c0021f9e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+   ]
+  },
+  {
+   "id": "hr-control-problems-handle-check-now",
+   "tab": "Problems",
+   "group": "Handle",
+   "label": "Check now",
+   "requirement": "HR-NAG-CTL-04",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Under Status, not on this page. The request waits until the check engine takes it, and nothing says when the engine is not running. It is ignored when checks are off for the object or outside its check period.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "guard(() => client.checkNow([row.key]))",
+     "hash": "e92be2a29b14a817"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "for key in self.store.take_check_requests():",
+     "hash": "186f5de0f3c48b0f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::asks for a check now and shows a refusal in the page",
+    "tools/tests/test_health_status.py::test_engine_brings_a_forced_check_forward"
+   ]
+  },
+  {
+   "id": "hr-control-problems-handle-remove-acknowledgement",
+   "tab": "Problems",
+   "group": "Handle",
+   "label": "Remove acknowledgement",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-control-problems-bulk-select-all",
+   "tab": "Problems",
+   "group": "Bulk",
+   "label": "Select all",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-control-problems-bulk-acknowledge-all",
+   "tab": "Problems",
+   "group": "Bulk",
+   "label": "Acknowledge all",
+   "state": "proposed"
+  },
+  {
+   "id": "hr-control-switches-global-notifications",
+   "tab": "Switches",
+   "group": "Global",
+   "label": "Notifications",
+   "requirement": "HR-NAG-CTL-04",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/switchNames.js",
+     "text": "['notifications', gettext('Notifications')]",
+     "hash": "1d53b86e50f7772e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ControlPanel.jsx",
+     "text": "set('*', name, false)",
+     "hash": "7f8bdbeae6bcb0b5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "if self.switches.get('*', {}).get(name) is False:",
+     "hash": "540015cfb21fd7a0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows the global switches and what differs from global, and switches a feature off for everything",
+    "tools/tests/test_health_status.py::test_switches_turn_checks_and_notices_off_for_one_object_or_all"
+   ]
+  },
+  {
+   "id": "hr-control-switches-global-active-checks",
+   "tab": "Switches",
+   "group": "Global",
+   "label": "Active checks",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Every host and service then shows as unknown or unreachable.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/switchNames.js",
+     "text": "['active_checks', gettext('Checks')]",
+     "hash": "1d53b86e50f7772e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ControlPanel.jsx",
+     "text": "set('*', name, false)",
+     "hash": "7f8bdbeae6bcb0b5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "if self.switches.get('*', {}).get(name) is False:",
+     "hash": "540015cfb21fd7a0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::shows the global switches and what differs from global, and switches a feature off for everything",
+    "tools/tests/test_health_status.py::test_switches_turn_checks_and_notices_off_for_one_object_or_all"
+   ]
+  },
+  {
+   "id": "hr-control-switches-global-passive-checks",
+   "tab": "Switches",
+   "group": "Global",
+   "label": "Passive checks",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Results sent in can be refused. When active checks are off for an object, a result that is accepted is lost at once.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/switchNames.js",
+     "text": "['passive_checks', gettext('Passive results')]",
+     "hash": "95cd1de51050e791"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ControlPanel.jsx",
+     "text": "set('*', name, false)",
+     "hash": "7f8bdbeae6bcb0b5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "if self.switches.get('*', {}).get(name) is False:",
+     "hash": "540015cfb21fd7a0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "if check is None or not self.on(check, 'passive_checks'):",
+     "hash": "4ccc24a7c464f769"
+    }
+   ]
+  },
+  {
+   "id": "hr-control-switches-global-event-handlers",
+   "tab": "Switches",
+   "group": "Global",
+   "label": "Event handlers",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/switchNames.js",
+     "text": "['event_handlers', gettext('Event handlers')]",
+     "hash": "95cd1de51050e791"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ControlPanel.jsx",
+     "text": "set('*', name, false)",
+     "hash": "7f8bdbeae6bcb0b5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "if self.switches.get('*', {}).get(name) is False:",
+     "hash": "540015cfb21fd7a0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "or not self.on(check, 'event_handlers'):",
+     "hash": "54f640af83b98e87"
+    }
+   ]
+  },
+  {
+   "id": "hr-control-switches-global-flap-detection",
+   "tab": "Switches",
+   "group": "Global",
+   "label": "Flap detection",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/switchNames.js",
+     "text": "['flap_detection', gettext('Flap detection')]",
+     "hash": "1d53b86e50f7772e"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/ControlPanel.jsx",
+     "text": "set('*', name, false)",
+     "hash": "7f8bdbeae6bcb0b5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "if self.switches.get('*', {}).get(name) is False:",
+     "hash": "540015cfb21fd7a0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "flap_detection=self.on(check, 'flap_detection')",
+     "hash": "d39567d64bc95d88"
+    }
+   ]
+  },
+  {
+   "id": "hr-control-switches-per-object-per-object-switches",
+   "tab": "Switches",
+   "group": "Per object",
+   "label": "Per object switches",
+   "requirement": "HR-NAG-CTL-04",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Changed in the detail under Status. This page lists the hosts and services that differ.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "client.setSwitch(row.key, name, false)",
+     "hash": "9316fc24b7da0fad"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+     "text": "store.set_switch(key, name, value, who(), time.time())",
+     "hash": "d27675bf779b1bf5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::switches a feature off for one object from Handle, and back to its configured setting",
+    "tools/tests/test_health_status.py::test_switches_turn_checks_and_notices_off_for_one_object_or_all"
+   ]
+  },
+  {
+   "id": "hr-control-switches-per-object-force-check",
+   "tab": "Switches",
+   "group": "Per object",
+   "label": "Force check",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Under Status, not on this page. The request waits until the check engine takes it, and nothing says when the engine is not running. It is ignored when checks are off for the object or outside its check period.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+     "text": "guard(() => client.checkNow([row.key]))",
+     "hash": "e92be2a29b14a817"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+     "text": "for key in self.store.take_check_requests():",
+     "hash": "186f5de0f3c48b0f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::asks for a check now and shows a refusal in the page",
+    "tools/tests/test_health_status.py::test_engine_brings_a_forced_check_forward"
+   ]
+  },
+  {
+   "id": "hr-control-commands-external-external-command",
+   "tab": "Commands",
+   "group": "External",
+   "label": "External command",
+   "requirement": "HR-NAG-CTL-05",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The named commands of Nagios are not accepted from outside. The common ones have buttons of their own."
+  },
+  {
+   "id": "hr-control-commands-external-command-log",
+   "tab": "Commands",
+   "group": "External",
+   "label": "Command log",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "hr-control-schedule-downtime",
+   "title": "Schedule downtime",
+   "parts": [
+    {
+     "id": "hr-control-schedule-downtime-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "hr-control-schedule-downtime-hosts-or-groups",
+     "label": "Hosts or groups",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Only the one host or service that is chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "client.scheduleDowntime(row.key, new Date(start)",
+       "hash": "d73dd82e3180b45f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.add_downtime(check.key, start, end, who()",
+       "hash": "7f02d1d1205529da"
+      }
+     ]
+    },
+    {
+     "id": "hr-control-schedule-downtime-start",
+     "label": "Start",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "label={gettext('Start')}",
+       "hash": "f4faa900b361a37b"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.add_downtime(check.key, start, end, who()",
+       "hash": "7f02d1d1205529da"
+      }
+     ]
+    },
+    {
+     "id": "hr-control-schedule-downtime-end",
+     "label": "End",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "label={gettext('End')}",
+       "hash": "d661fa2c725a570e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.add_downtime(check.key, start, end, who()",
+       "hash": "7f02d1d1205529da"
+      }
+     ]
+    },
+    {
+     "id": "hr-control-schedule-downtime-fixed-or-flexible",
+     "label": "Fixed or flexible",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "gettext('Flexible: starts when a problem begins inside this window')",
+       "hash": "965df39639a3f766"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/engine.py",
+       "text": "self.store.start_flexible(item[",
+       "hash": "a78bbfb13486ec32"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::schedules flexible downtime with its duration in seconds",
+      "tools/tests/test_health_status.py::test_passive_results_flexible_downtime_event_handlers_and_scoped_reports"
+     ]
+    },
+    {
+     "id": "hr-control-schedule-downtime-propagate-to-children",
+     "label": "Propagate to children",
+     "state": "working",
+     "complexity": "simple",
+     "note": "For a host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "gettext('Include child hosts')",
+       "hash": "4da85aa4214498ba"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/status_views.py",
+       "text": "if item['children'] and item['key'].startswith('host:'):",
+       "hash": "dc4659d152a2cf99"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+     ]
+    },
+    {
+     "id": "hr-control-schedule-downtime-comment",
+     "label": "Comment",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "{text(gettext('Comment'))}",
+       "hash": "b9f6ada4ebb7d7b1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.add_downtime(check.key, start, end, who()",
+       "hash": "7f02d1d1205529da"
+      }
+     ]
+    },
+    {
+     "id": "hr-control-schedule-downtime-photo",
+     "label": "Photo",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "A photo can be attached to the host or service, but not to the downtime."
+    },
+    {
+     "id": "hr-control-schedule-downtime-button-schedule",
+     "label": "Schedule button",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/HandlePanel.jsx",
+       "text": "client.scheduleDowntime(row.key, new Date(start)",
+       "hash": "d73dd82e3180b45f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/health_reporter/routes.py",
+       "text": "store.add_downtime(check.key, start, end, who()",
+       "hash": "7f02d1d1205529da"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/HealthReporterStatus.spec.jsx::schedules flexible downtime with its duration in seconds",
+      "tools/tests/test_health_status.py::test_control_handles_problems_and_asks_the_engine_to_check"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,498 @@
+{
+ "id": "api-designer",
+ "module": "data_developer",
+ "order": 12,
+ "title": "API designer",
+ "purpose": "Designs web and event interfaces to data, checks them, tests them and writes them out in the common open formats.",
+ "placement": "Eight pages in a list at the left: explorer, operations, events, schemas, security, tests, documentation and source, with details at the right. It has no icon bar of its own: its buttons are on its pages. The general bar above it only lists the pages and links to Project Explorer.",
+ "reached": "Project Manager > Project Explorer > Platform Modules, launcher 'API Designer' (BrowserComponent.jsx, openPlatformModule), or by opening a saved project item of that kind (openAsset). The surface comes from modules/api/module.js. The Applications menu and Home pages refuse it, because they check permissions the page is never told.",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "It is opened from Project Explorer there, and a saved definition is a project item."
+  }
+ ],
+ "list_from": "the module's own written screen specification and its command list; there is no agreed picture of this work area yet.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dd-api-designer-definition-keep-create-definition",
+   "tab": "Definition",
+   "group": "Keep",
+   "label": "Create definition",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "An empty definition opens. Its title and servers can be given only by editing the source text, and it is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/module.js",
+     "text": "try { service.get(sessionId); } catch { service.create({id: sessionId}); }",
+     "hash": "dc4d02cc90a29f39"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIService.js",
+     "text": "replaceDefinition(id, input, context={}) {",
+     "hash": "6eb069820f2d84e0"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-keep-save-to-project",
+   "tab": "Definition",
+   "group": "Keep",
+   "label": "Save to project",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no save button, and the code behind it calls a function that does not exist. The host can store such an item.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIService.js",
+     "text": "async save(id, request, context={}) {",
+     "hash": "7f73858ef4b824ab"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.save_asset(",
+     "hash": "4cf3e5e77bd376e5"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-keep-open-from-project",
+   "tab": "Definition",
+   "group": "Keep",
+   "label": "Open from project",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A saved definition opens with its content, but the program has no way to make or save one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/module.js",
+     "text": "service.create({id: sessionId, content: asset.content}); }",
+     "hash": "f84ed62dc77db3ce"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
+     "text": "return invoke(lambda service: service.get_asset(",
+     "hash": "5c3974d449e44a32"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIModule.spec.jsx::restores every exact project surface"
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-exchange-import-openapi",
+   "tab": "Definition",
+   "group": "Exchange",
+   "label": "Import OpenAPI",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Only version 3.2 is read, and only as pasted text. Request and response structures written in place are dropped without a word, and the result is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "profile === 'openapi_http' ? 'api.import.openapi' : 'api.import.asyncapi', {source}, setError)}>",
+     "hash": "f593369f884f11a0"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "export function importOpenAPI(source, provenance={}) {",
+     "hash": "20d818bd3949b72e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIEngine.spec.js::round-trips OpenAPI 3.2 while preserving extensions and sensitive schema names",
+    "web/regression/javascript/cdeadmin/APIService.spec.js::imports and exports through shared tasks without changing declared versions"
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-exchange-export-openapi",
+   "tab": "Definition",
+   "group": "Exchange",
+   "label": "Export OpenAPI",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The export button gives nothing back. The text can be copied by hand from the source page.",
+   "client_only": "The text is made in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "profile === 'openapi_http' ? 'api.export.openapi' : 'api.export.asyncapi', {}, setError)}>",
+     "hash": "9d727ed3618bf6a1"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "export function exportOpenAPI(input) {",
+     "hash": "efaf9438ade13e31"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIEngine.spec.js::round-trips OpenAPI 3.2 while preserving extensions and sensitive schema names"
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-exchange-import-asyncapi",
+   "tab": "Definition",
+   "group": "Exchange",
+   "label": "Import AsyncAPI",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A new definition is always a web interface, and there is no way to choose an event interface, so this text is refused. The part that reads it exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "export function importAsyncAPI(source, provenance={}) {",
+     "hash": "a98a55f6d08c1162"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIEngine.spec.js::imports AsyncAPI 3.1 channels, messages and bindings"
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-exchange-export-asyncapi",
+   "tab": "Definition",
+   "group": "Exchange",
+   "label": "Export AsyncAPI",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No event interface can be made or imported here, so there is nothing to write out. The part that writes it exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "export function exportAsyncAPI(input) {",
+     "hash": "d96d3a6b392199da"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-read-browse-definition",
+   "tab": "Definition",
+   "group": "Read",
+   "label": "Browse definition",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Shows the definition the page holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "<Box role=\"tree\" aria-label=\"API definition explorer\">",
+     "hash": "65ecf391831bef26"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-read-source-view",
+   "tab": "Definition",
+   "group": "Read",
+   "label": "Source view",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Shows the definition as text. Structures that were written in place in an imported file are left out.",
+   "client_only": "The text is made in the page.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "exportOpenAPI(session.content) : session.content.profile === ",
+     "hash": "28cfcfac33fc0ff9"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-read-documentation-preview",
+   "tab": "Definition",
+   "group": "Read",
+   "label": "Documentation preview",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "Shows the definition the page holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "aria-label=\"API documentation preview\"",
+     "hash": "9306527fedebde3f"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-definition-check-validate-definition",
+   "tab": "Definition",
+   "group": "Check",
+   "label": "Validate definition",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Says whether the definition is valid, but not what is wrong with it.",
+   "client_only": "Checks the definition the page holds.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "onClick={() => invokeSafely(execute, 'api.validate', {}, setError)}>Validate definition</Button>",
+     "hash": "c6f876858f2c99ec"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "export function validateAPIDefinition(input) {",
+     "hash": "509c61f84e00f707"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIEngine.spec.js::reports broken semantic references",
+    "web/regression/javascript/cdeadmin/APIWorkspace.spec.jsx::validates and exports only through registered commands"
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-operations-add-operation",
+   "tab": "Design",
+   "group": "Operations",
+   "label": "Add operation",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Sets a name, a method and a path only: no parameters, request or answers. It is lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "onClick={add}>Add operation</Button></Toolbar>",
+     "hash": "15f4f9fb0cb22240"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIService.js",
+     "text": "addOperation(id, operation, context={}) {",
+     "hash": "25c16a16d8cde6ca"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIWorkspace.spec.jsx::routes operation creation through CommandRegistry boundary"
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-operations-edit-operation",
+   "tab": "Design",
+   "group": "Operations",
+   "label": "Edit operation",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "An operation cannot be changed or removed on the screen, only by rewriting the source text.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "gridId=\"api/operations\" aria-label=\"API operations\" rows={rows} readOnly",
+     "hash": "91de8ef0e5da5f57"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-operations-bind-to-data",
+   "tab": "Design",
+   "group": "Operations",
+   "label": "Bind to data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The button to choose a table or query is always off, because the program never gives this screen a list to choose from.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "onClick={() => setPicker(true)}>Choose resource</Button>",
+     "hash": "1ca9c7efea510863"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/module.js",
+     "text": "resources: context.apiResources ?? []",
+     "hash": "bacccddedf2d4009"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIWorkspace.spec.jsx::reviews a provider resource before applying a data binding command"
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-events-channels-and-messages",
+   "tab": "Design",
+   "group": "Events",
+   "label": "Channels and messages",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page can only list channels, and no definition with channels can be made here.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "gridId=\"api/channels\" aria-label=\"Event API channels\" rows={rows} readOnly",
+     "hash": "91b4c186038fea40"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-shared-reusable-schemas",
+   "tab": "Design",
+   "group": "Shared",
+   "label": "Reusable schemas",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Listed only. They can be added or changed only by rewriting the source text, and are lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "gridId=\"api/schemas\" aria-label=\"API reusable schemas\" rows={rows} readOnly",
+     "hash": "04b47e7a7ac1dc9b"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "function schemaEntry(name, value={}) {",
+     "hash": "bd8510d19a97cc1d"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-shared-security-requirements",
+   "tab": "Design",
+   "group": "Shared",
+   "label": "Security requirements",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Listed only. They can be added or changed only by rewriting the source text, and are lost on reload.",
+   "client_only": "Nothing is sent to the host, which is the gap.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "gridId=\"api/security\" aria-label=\"API security and policy\" rows={rows} readOnly",
+     "hash": "7d0143957fa9b6b6"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIEngine.js",
+     "text": "function securityEntry(name, value={}) {",
+     "hash": "5a5101dd7c0a3b74"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-design-shared-policies",
+   "tab": "Design",
+   "group": "Shared",
+   "label": "Policies",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Policies, such as limits on use, can only be listed. Nothing on the screen can add one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "const policies = session.content.policies.map((item) => ({...item, credentialState: 'not applicable'}));",
+     "hash": "e5073c5f60d87b73"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-test-and-release-test-define-a-test",
+   "tab": "Test and release",
+   "group": "Test",
+   "label": "Define a test",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The page can only choose from tests that are already in the definition. Nothing can add one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIWorkspace.jsx",
+     "text": "<Toolbar label=\"API test controls\"><Select label=\"Test\" value={testId} onChange={setTestId}",
+     "hash": "f564ee188a584607"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-test-and-release-test-run-mock-test",
+   "tab": "Test and release",
+   "group": "Test",
+   "label": "Run mock test",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "No test can be made to run, and the part behind the button answers \"passed\" without checking anything.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIService.js",
+     "text": "if(test.mode !== 'live') result = {status: 'passed', mode: test.mode,",
+     "hash": "5efce7f9a67875cb"
+    }
+   ]
+  },
+  {
+   "id": "dd-api-designer-test-and-release-test-run-live-test",
+   "tab": "Test and release",
+   "group": "Test",
+   "label": "Run live test",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "No test can be made and no database engine is connected to this screen. The part that would run it with a confirmation exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIService.js",
+     "text": "'Non-idempotent live API tests require target-bound write confirmation.');",
+     "hash": "d08b46d73c5718b1"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIService.spec.js::requires target-bound confirmation for non-idempotent live tests"
+   ]
+  },
+  {
+   "id": "dd-api-designer-test-and-release-release-prepare-deployment-package",
+   "tab": "Test and release",
+   "group": "Release",
+   "label": "Prepare deployment package",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Nothing on the screen can add the target it needs, and the finished package is shown nowhere. The part that makes it exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/api/APIService.js",
+     "text": "async _deployment(id, context) {",
+     "hash": "69eeb73486db40be"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/APIService.spec.js::prepares deployment without deploying and binds confirmation to the target"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

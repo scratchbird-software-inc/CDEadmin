@@ -1,0 +1,493 @@
+{
+ "id": "schedules",
+ "module": "reporting",
+ "order": 4,
+ "title": "Schedules",
+ "purpose": "Reports made on a timetable or when an event happens.",
+ "placement": "The bar acts on the chosen schedule. The form for a new schedule, the list, old drafts, approved recipients and recipient groups are in the page. The three check buttons are disabled.",
+ "reached": "Reporting, tab Schedules: ReportingSurface.jsx renders SchedulesTab; mounted in BrowserComponent.jsx for appId reporting",
+ "mockup": "docs/en_US/design_assets/reporting/16-schedules.png",
+ "depends_on": [
+  {
+   "on": "Template designer",
+   "kind": "area",
+   "why": "A schedule makes a report from a template."
+  },
+  {
+   "on": "Send",
+   "kind": "area",
+   "why": "Sending after sign-off uses the ordinary send."
+  },
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Resolving an incident starts the event trigger."
+  }
+ ],
+ "bars": [
+  "reporting:schedule"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "rp-schedules-schedule-schedule-schedule",
+   "tab": "Schedule",
+   "group": "Schedule",
+   "label": "Schedule",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "A schedule can be made but not changed afterwards, and its times are typed as a code. Timed runs fail for templates that read connections, server accounts or backup records.",
+   "button": [
+    "reporting:schedule",
+    "Schedule",
+    "New schedule"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "await client.createSchedule(name.trim(), templateId, definition);",
+     "hash": "6616ff6c04362430"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def create_schedule():",
+     "hash": "9d91746dffa1343e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::creates a schedule with the relative period and saves and deletes a group",
+    "tools/tests/test_report_schedules.py::test_a_due_schedule_runs_once_as_its_owner_and_the_next_time_is_worked_out_from_now",
+    "tools/tests/test_report_routes.py::test_groups_and_schedules_are_managed_through_the_routes_and_need_the_send_permission"
+   ]
+  },
+  {
+   "id": "rp-schedules-schedule-schedule-run-now",
+   "tab": "Schedule",
+   "group": "Schedule",
+   "label": "Run now",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Makes a draft at once.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "'schedule.run': () => guard(() => client.runSchedule(picked.id))",
+     "hash": "412ac1ab774c8e1a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def run_schedule(schedule_id):",
+     "hash": "7432714ffeb270c4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::enables Run now, Pause and Delete on the icon bar once a schedule row is chosen",
+    "tools/tests/test_report_routes.py::test_groups_and_schedules_are_managed_through_the_routes_and_need_the_send_permission"
+   ]
+  },
+  {
+   "id": "rp-schedules-schedule-schedule-pause",
+   "tab": "Schedule",
+   "group": "Schedule",
+   "label": "Pause",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Turns a schedule off or on.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "'schedule.pause': () => guard(() => client.updateSchedule(",
+     "hash": "8f1c879645fb8661"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def update_schedule(schedule_id):",
+     "hash": "6e054daf8f8286ad"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::enables Run now, Pause and Delete on the icon bar once a schedule row is chosen"
+   ]
+  },
+  {
+   "id": "rp-schedules-schedule-schedule-remove",
+   "tab": "Schedule",
+   "group": "Schedule",
+   "label": "Remove",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Labelled Delete.",
+   "button": [
+    "reporting:schedule",
+    "Schedule",
+    "Delete"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "await client.removeSchedule(picked.id, picked.revision)",
+     "hash": "c4cc1dffc98ab4d0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def delete_schedule(schedule_id):",
+     "hash": "bbc2e3a645cd63bd"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::enables Run now, Pause and Delete on the icon bar once a schedule row is chosen"
+   ]
+  },
+  {
+   "id": "rp-schedules-schedule-schedule-duplicate",
+   "tab": "Schedule",
+   "group": "Schedule",
+   "label": "Duplicate",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-schedule-check-test-run",
+   "tab": "Schedule",
+   "group": "Check",
+   "label": "Test run",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "There is no trial run. Run now makes a real draft."
+  },
+  {
+   "id": "rp-schedules-schedule-check-next-runs",
+   "tab": "Schedule",
+   "group": "Check",
+   "label": "Next runs",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only the next run is shown, not the ones after it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "<td>{s.next_run_at || ''}</td>",
+     "hash": "98e153f338877117"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/schedules.py",
+     "text": "def next_run(",
+     "hash": "1c2b71a21f8ed603"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_schedules.py::test_next_run_follows_the_cron_in_the_zone"
+   ]
+  },
+  {
+   "id": "rp-schedules-schedule-check-history",
+   "tab": "Schedule",
+   "group": "Check",
+   "label": "History",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only the last run and its result are kept and shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "gettext('Last run'), gettext('Result')]",
+     "hash": "709120cc8867c3a0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/schedules.py",
+     "text": "'UPDATE report_schedule SET last_run_at = ?, last_outcome = ?",
+     "hash": "90cb651d1d6be288"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_schedules.py::test_a_failure_is_recorded_by_class_name_and_other_schedules_still_run"
+   ]
+  },
+  {
+   "id": "rp-schedules-triggers-time-daily",
+   "tab": "Triggers",
+   "group": "Time",
+   "label": "Daily",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-time-weekly",
+   "tab": "Triggers",
+   "group": "Time",
+   "label": "Weekly",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-time-monthly",
+   "tab": "Triggers",
+   "group": "Time",
+   "label": "Monthly",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-time-custom-time",
+   "tab": "Triggers",
+   "group": "Time",
+   "label": "Custom time",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-time-calendar",
+   "tab": "Triggers",
+   "group": "Time",
+   "label": "Calendar",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-event-on-incident-resolved",
+   "tab": "Triggers",
+   "group": "Event",
+   "label": "On incident resolved",
+   "requirement": "RP-D5",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Makes a draft for the incident owner, but only from a template that asks for an incident. The screen filters by severity only, not by project, connection or asset.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "filters: severity ? {severity: splitAddresses(severity)} : {}",
+     "hash": "1694d1ffdc2ea361"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/schedules.py",
+     "text": "def emit(self, event: str",
+     "hash": "a1fa45b6660ceb1f"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_routes.py::test_resolving_an_incident_over_the_routes_makes_a_draft_incident_report_for_each_matching_trigger",
+    "tools/tests/test_report_schedules.py::test_events_match_by_filters_and_go_to_the_incident_owner_else_the_project_owner_else_the_trigger_owner"
+   ]
+  },
+  {
+   "id": "rp-schedules-triggers-event-on-alert",
+   "tab": "Triggers",
+   "group": "Event",
+   "label": "On alert",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-event-on-approval",
+   "tab": "Triggers",
+   "group": "Event",
+   "label": "On approval",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-rules-skip-holidays",
+   "tab": "Triggers",
+   "group": "Rules",
+   "label": "Skip holidays",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-triggers-rules-skip-if-no-data",
+   "tab": "Triggers",
+   "group": "Rules",
+   "label": "Skip if no data",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-parameters-values-relative-period",
+   "tab": "Parameters",
+   "group": "Values",
+   "label": "Relative period",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-parameters-values-saved-values",
+   "tab": "Parameters",
+   "group": "Values",
+   "label": "Saved values",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-parameters-values-per-recipient",
+   "tab": "Parameters",
+   "group": "Values",
+   "label": "Per recipient",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-parameters-burst-burst-by-recipient",
+   "tab": "Parameters",
+   "group": "Burst",
+   "label": "Burst by recipient",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-schedules-parameters-burst-burst-by-group",
+   "tab": "Parameters",
+   "group": "Burst",
+   "label": "Burst by group",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "rp-schedules-new-schedule",
+   "title": "New schedule",
+   "parts": [
+    {
+     "id": "rp-schedules-new-schedule-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-schedules-new-schedule-report",
+     "label": "Report",
+     "state": "working",
+     "complexity": "simple",
+     "note": "The template is chosen.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+       "text": "options={[{value: '', label: gettext('Choose a template')}",
+       "hash": "9d43dec1c3c019ca"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def create_schedule():",
+       "hash": "9d91746dffa1343e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::creates a schedule with the relative period and saves and deletes a group"
+     ]
+    },
+    {
+     "id": "rp-schedules-new-schedule-trigger-time-or-event",
+     "label": "Trigger (time or event)",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The time is typed as a five-part code.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+       "text": "<Select label={gettext('Trigger')}",
+       "hash": "eec2582636785e35"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/schedules.py",
+       "text": "raise ReportStoreError('A trigger is a schedule or an event.')",
+       "hash": "43f54f1aa711c3b6"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_schedules.py::test_a_schedule_is_validated_and_belongs_to_the_person_who_set_it_up"
+     ]
+    },
+    {
+     "id": "rp-schedules-new-schedule-parameters",
+     "label": "Parameters",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only the period can be set. A template that needs any other answer can be scheduled, but each run fails.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+       "text": "if (periodParam) definition.parameters[periodParam.key] = {relative: period};",
+       "hash": "7c9b1e0a46710c76"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/schedules.py",
+       "text": "def _parameters(self, definition: Mapping, when: datetime)",
+       "hash": "50b0ccecda7f6ab2"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::creates a schedule with the relative period and saves and deletes a group",
+      "tools/tests/test_report_schedules.py::test_relative_periods_are_worked_out_in_the_zone"
+     ]
+    },
+    {
+     "id": "rp-schedules-new-schedule-burst",
+     "label": "Burst",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "One run makes one report. It cannot be split by recipient or group."
+    },
+    {
+     "id": "rp-schedules-new-schedule-destination",
+     "label": "Destination",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Offered only when an administrator allows automatic sending. The template must also be marked for it, and no screen can set that mark.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+       "text": "<Select label={gettext('Send by')}",
+       "hash": "6251b6bf355ff112"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/schedules.py",
+       "text": "raise ReportStoreError('Say how the report is sent (the channel and the recipients).')",
+       "hash": "73d028d1721c2b8f"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_schedules.py::test_sending_after_signoff_needs_the_template_mark_and_the_server_switch_and_is_otherwise_a_draft"
+     ]
+    },
+    {
+     "id": "rp-schedules-new-schedule-button-save-reuses-section-schedule",
+     "label": "Save button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Create schedule.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+       "text": "await client.createSchedule(name.trim(), templateId, definition);",
+       "hash": "6616ff6c04362430"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def create_schedule():",
+       "hash": "9d91746dffa1343e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::creates a schedule with the relative period and saves and deletes a group",
+      "tools/tests/test_report_routes.py::test_groups_and_schedules_are_managed_through_the_routes_and_need_the_send_permission"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,349 @@
+{
+ "id": "people-and-teams",
+ "module": "project_manager",
+ "order": 9,
+ "title": "People and teams",
+ "purpose": "The directory of people, teams and groups and the management tree.",
+ "placement": "Add person, Add team and Add source are on the bar and act on the forms in the page. Everything else is in the page: the list, the tree, the teams and the sources.",
+ "reached": "Project Manager, tab People: PeoplePanel in ProjectManagerSurface.jsx, tab === 'people'",
+ "other_buttons": {
+  "Refresh": "Reads the directory again. Not in the specification."
+ },
+ "depends_on": [
+  {
+   "on": "Work items",
+   "kind": "area",
+   "why": "The open work of each person is counted from there."
+  }
+ ],
+ "bars": [
+  "project_manager:people"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "pm-people-and-teams-people-people-add-person",
+   "tab": "People",
+   "group": "People",
+   "label": "Add person",
+   "requirement": "PM-D17",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "await client.addPerson(form)",
+     "hash": "66dfce40c0a8ef14"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_person():",
+     "hash": "50d8944cf3cee285"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::adds a person and a team with what was typed; a refusal is shown as the host wrote it",
+    "tools/tests/test_work_people.py::test_a_person_has_contact_details_hours_and_a_kind_and_the_same_robin_user_is_not_listed_twice"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-people-add-team",
+   "tab": "People",
+   "group": "People",
+   "label": "Add team",
+   "requirement": "PM-D17",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Members are added after the team is made.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "await client.addTeam(teamForm)",
+     "hash": "b8535056af00add5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_team():",
+     "hash": "8d42298132c0506e"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::adds a person and a team with what was typed; a refusal is shown as the host wrote it",
+    "tools/tests/test_work_people.py::test_teams_nest_have_a_lead_and_members_with_roles_and_cannot_loop"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-people-make-inactive",
+   "tab": "People",
+   "group": "People",
+   "label": "Make inactive",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "savePerson({status: chosen.status === 'active' ? 'inactive' : 'active'})",
+     "hash": "ff080f74d902a073"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def update_person(person_id):",
+     "hash": "3266ecf525988327"
+    }
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-people-set-manager",
+   "tab": "People",
+   "group": "People",
+   "label": "Set manager",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "await client.setManager(chosen.id, id, chosen.version)",
+     "hash": "0891c0612aa3e08c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def set_manager(person_id):",
+     "hash": "a0660fb4541da281"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_people.py::test_the_management_tree_has_one_manager_each_no_loops_and_reads_chains_and_reports"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-sources-add-source",
+   "tab": "People",
+   "group": "Sources",
+   "label": "Add source",
+   "requirement": "PM-D17",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Only a database table or view can be used, not a file. The connection's number and the column names must be typed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "await client.addPeopleSource(source)",
+     "hash": "b5a3512d96e3e327"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def add_people_source():",
+     "hash": "5de6b9bd1f1c2491"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::adds a source with its column mapping",
+    "tools/tests/test_work_people.py::test_the_routes_keep_people_teams_the_tree_and_sync_a_database_source"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-sources-plan",
+   "tab": "People",
+   "group": "Sources",
+   "label": "Plan",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows how many people would be added, changed or made inactive. It does not name them or say why a row has an error.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "onClick={() => sync(s, false)}",
+     "hash": "037ada5832547b50"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def sync_people_source(source_id):",
+     "hash": "decc7aa1ee5a262c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::plans a database source before applying it and says what would change",
+    "tools/tests/test_work_people.py::test_a_source_plans_before_it_changes_anything_then_adds_people_managers_and_teams"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-sources-apply",
+   "tab": "People",
+   "group": "Sources",
+   "label": "Apply",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Reads the source again, so what is applied can differ from the plan shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "onClick={() => sync(s, true)}",
+     "hash": "cd85f7fb3f16cacb"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def sync_people_source(source_id):",
+     "hash": "decc7aa1ee5a262c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::plans a database source before applying it and says what would change",
+    "tools/tests/test_work_people.py::test_a_source_plans_before_it_changes_anything_then_adds_people_managers_and_teams"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-people-sources-remove-source",
+   "tab": "People",
+   "group": "Sources",
+   "label": "Remove source",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The people it added stay in the directory.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "client.removePeopleSource(s.id)",
+     "hash": "91525b1f328286f2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def remove_people_source(source_id):",
+     "hash": "8bd6ea15fd2e0c82"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_work_people.py::test_a_source_refuses_bad_rows_and_bad_setup_and_a_removed_source_keeps_its_people"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-view-show-people",
+   "tab": "View",
+   "group": "Show",
+   "label": "People",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Always shown on the People tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "people.map((p) => {",
+     "hash": "e8422142917faaa1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def list_people():",
+     "hash": "4eb3e26a5cac583c"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::lists people with their hours and open work, the management tree and the teams",
+    "tools/tests/test_work_people.py::test_the_routes_keep_people_teams_the_tree_and_sync_a_database_source"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-view-show-management-tree",
+   "tab": "View",
+   "group": "Show",
+   "label": "Management tree",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Always shown on the People tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "<Tree nodes={tree}",
+     "hash": "51719d7e8716d5d6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def management_tree():",
+     "hash": "e5da6d837d3151d5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::lists people with their hours and open work, the management tree and the teams",
+    "tools/tests/test_work_people.py::test_the_routes_keep_people_teams_the_tree_and_sync_a_database_source"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-view-show-teams",
+   "tab": "View",
+   "group": "Show",
+   "label": "Teams",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Always shown on the People tab.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "<Tree nodes={teams.tree}",
+     "hash": "c78c25adf1f68eca"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def list_teams():",
+     "hash": "a2b0dd550367b1ec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::lists people with their hours and open work, the management tree and the teams",
+    "tools/tests/test_work_people.py::test_the_routes_keep_people_teams_the_tree_and_sync_a_database_source"
+   ]
+  },
+  {
+   "id": "pm-people-and-teams-view-show-resources",
+   "tab": "View",
+   "group": "Show",
+   "label": "Resources",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Hours a week and open work are columns in the list of people.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/PeoplePanel.jsx",
+     "text": "load_.open_items",
+     "hash": "b3c99de66ecd1065"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/work_store/routes.py",
+     "text": "def people_resources():",
+     "hash": "966245bae3d1a2f8"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/PeoplePanel.spec.jsx::lists people with their hours and open work, the management tree and the teams",
+    "tools/tests/test_work_people.py::test_resources_show_hours_and_the_open_work_given_to_a_person_by_name"
+   ]
+  }
+ ],
+ "dialogs": [],
+ "reviews": []
+}

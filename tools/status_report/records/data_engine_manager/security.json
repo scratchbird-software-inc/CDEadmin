@@ -1,0 +1,725 @@
+{
+ "id": "security",
+ "module": "data_engine_manager",
+ "order": 8,
+ "title": "Security",
+ "purpose": "Principals, roles and grants, planned and reviewed before applying.",
+ "placement": "The Data Navigator bar has buttons that open the users, the roles and the permissions of an object. New, edit and the rest are inside those pages; the security screen has no bar of its own.",
+ "reached": "Data Navigator bar, group Security: BrowserComponent.jsx opens SecurityManagerSurface, which shows DescriptorSecurityManager. Grants are on the Properties page of an object. PostgreSQL has these for a server switched to the provider tree, which is off by default. Otherwise its inherited screens are used.",
+ "other_buttons": {
+  "Manage Server Users": "Opens the page of users, where the specified controls are.",
+  "Manage Database Roles": "Opens the page of roles, where the specified controls are.",
+  "Object Permissions": "Opens the rights on the chosen object, where granting and revoking are done.",
+  "Connect": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Open SQL Editor": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Edit Connection / Settings": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Drop Database": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Verify / Connect": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Create Database": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Register Database": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "Remove Server": "Works on a server, a database or an object, not on security. It belongs to another work area.",
+  "New %s": "Creates the kind of object chosen in the tree, a user or role among them. It is the button of no single kind.",
+  "Edit / Alter": "Changes whichever object is chosen in the tree. It is not a button for users and roles alone.",
+  "Drop": "Drops whichever object is chosen in the tree. It is not a button for users and roles alone."
+ },
+ "mockup": "docs/en_US/design_assets/data_engine_manager/18-security.png",
+ "depends_on": [
+  {
+   "on": "Object editor",
+   "kind": "area",
+   "why": "Users and roles are made and changed in the shared object form."
+  },
+  {
+   "on": "Reporting",
+   "kind": "module",
+   "why": "The access review report belongs there."
+  }
+ ],
+ "bars": [
+  "data_engine_manager:navigator"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dm-security-security-principals-new-user",
+   "tab": "Security",
+   "group": "Principals",
+   "label": "New user",
+   "requirement": "DM-SEC-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "In PostgreSQL a user is a role that may sign in, and its password cannot be set here, only in the older Properties dialog.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+     "text": "onClick={() => setSelection({mode: 'create', kind: item.kind})}>{gettext('New %s', gettext(item.label).toLowerCase())}</Button>)}",
+     "hash": "99f72309a37629d8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::opens a selected principal in the role-family editor, and a new one in create mode with its variant"
+   ]
+  },
+  {
+   "id": "dm-security-security-principals-new-role",
+   "tab": "Security",
+   "group": "Principals",
+   "label": "New role",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+     "text": "onClick={() => setSelection({mode: 'create', kind: item.kind})}>{gettext('New %s', gettext(item.label).toLowerCase())}</Button>)}",
+     "hash": "99f72309a37629d8"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::opens a selected principal in the role-family editor, and a new one in create mode with its variant"
+   ]
+  },
+  {
+   "id": "dm-security-security-principals-edit",
+   "tab": "Security",
+   "group": "Principals",
+   "label": "Edit",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "In PostgreSQL a password cannot be changed here, only in the older Properties dialog.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+     "text": "onClick={() => setSelection({mode: 'alter', id: resource.resource_id})}>",
+     "hash": "961b306149234d60"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::opens a selected principal in the role-family editor, and a new one in create mode with its variant"
+   ]
+  },
+  {
+   "id": "dm-security-security-principals-drop",
+   "tab": "Security",
+   "group": "Principals",
+   "label": "Drop",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Dropped from the navigator tree. The security screen has no command for it.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/browser/static/js/ProviderObjectEditor.jsx",
+     "text": "export function openFamilyDrop(itemData, item) {",
+     "hash": "2891db3041c9ecd1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ]
+  },
+  {
+   "id": "dm-security-security-grants-grant",
+   "tab": "Security",
+   "group": "Grants",
+   "label": "Grant",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Offered on each object, not on the security screen.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorObjectGrants.jsx",
+     "text": "onClick={() => open('grant')}>{gettext('Grant privileges')}</Button>",
+     "hash": "919360555f0147ad"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::grants through the declared operation with the object fixed"
+   ]
+  },
+  {
+   "id": "dm-security-security-grants-revoke",
+   "tab": "Security",
+   "group": "Grants",
+   "label": "Revoke",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Offered on each object, not on the security screen.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorObjectGrants.jsx",
+     "text": "onClick={() => open('revoke')}>{gettext('Revoke privileges')}</Button>",
+     "hash": "68af2d4eab33c86a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::revokes one grant with the object and grantee fixed, from the declared operation"
+   ]
+  },
+  {
+   "id": "dm-security-security-grants-copy-grants",
+   "tab": "Security",
+   "group": "Grants",
+   "label": "Copy grants",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-security-security-plan-review-plan",
+   "tab": "Security",
+   "group": "Plan",
+   "label": "Review plan",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Each change is reviewed on its own. Several changes cannot be gathered into one plan.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "onClick={doPlan}>{gettext('Preview')}</Button>",
+     "hash": "42faf51e8b881a4d"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def plan_visual_admin(self, server, request):",
+     "hash": "06eeaab330195722"
+    }
+   ]
+  },
+  {
+   "id": "dm-security-security-plan-apply",
+   "tab": "Security",
+   "group": "Plan",
+   "label": "Apply",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Applies one change at a time.",
+   "engines": {
+    "postgresql": "working",
+    "mysql": "working",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "working"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+     "text": "const result = await apply({plan: activePlan, draft});",
+     "hash": "c046491ed6ab2372"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/service.py",
+     "text": "def apply_visual_admin(self, server, request):",
+     "hash": "a5e8749575201e99"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::offers the engine's declared membership operations and runs one against the selected role"
+   ]
+  },
+  {
+   "id": "dm-security-review-report-who-has-what",
+   "tab": "Review",
+   "group": "Report",
+   "label": "Who has what",
+   "requirement": "DM-SEC-01",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Shows what one chosen account holds, or who has rights on one object. There is no list for the whole server.",
+   "engines": {
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "partly"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+     "text": "<Box component=\"section\" aria-label={gettext('Privileges held')} sx={{p: 1}}>",
+     "hash": "3ade9b0d3084e567"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/security.json",
+     "text": "\"held\": true",
+     "hash": "5223999300e89a56"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::shows the roles an account holds, the members of its role, and every grant it holds"
+   ]
+  },
+  {
+   "id": "dm-security-review-report-effective-permissions",
+   "tab": "Review",
+   "group": "Report",
+   "label": "Effective permissions",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-security-review-report-compare-principals",
+   "tab": "Review",
+   "group": "Report",
+   "label": "Compare principals",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-security-review-access-access-review",
+   "tab": "Review",
+   "group": "Access",
+   "label": "Access review",
+   "requirement": "PM-SYS-03",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "There is no review here. The report for it in the Reporting module cannot read the accounts of any of these engines.",
+   "engines": {
+    "postgresql": "missing",
+    "mysql": "missing",
+    "mariadb": "missing",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "missing"
+   }
+  },
+  {
+   "id": "dm-security-review-access-export",
+   "tab": "Review",
+   "group": "Access",
+   "label": "Export",
+   "state": "proposed"
+  },
+  {
+   "id": "dm-security-engine-engine-mariadb-descriptor",
+   "tab": "Engine",
+   "group": "Engine",
+   "label": "MariaDB descriptor",
+   "requirement": "DM-SEC-02",
+   "state": "working",
+   "complexity": "moderate",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "working",
+    "sqlite": "none",
+    "duckdb": "none",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/SecurityManagerSurface.jsx",
+     "text": "DescriptorSecurityManager",
+     "hash": "19228a4fef40ee3b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/mariadb/security.json",
+     "text": "\"title\": \"Roles held\",",
+     "hash": "61d2e779d59612b0"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_security.py::test_only_engines_with_live_verified_operations_are_complete"
+   ]
+  },
+  {
+   "id": "dm-security-engine-engine-embedded-engines",
+   "tab": "Engine",
+   "group": "Engine",
+   "label": "Embedded engines",
+   "requirement": "DM-SEC-03",
+   "state": "working",
+   "complexity": "simple",
+   "note": "These engines have no accounts, and the program says so instead of offering a screen.",
+   "engines": {
+    "postgresql": "none",
+    "mysql": "none",
+    "mariadb": "none",
+    "sqlite": "working",
+    "duckdb": "working",
+    "firebird": "none"
+   },
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+     "text": "return <EmptyState message={security?.reason",
+     "hash": "a946b6c8a2f1da60"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ui_descriptors/sqlite/security.json",
+     "text": "\"reason\": \"SQLite is an embedded engine",
+     "hash": "9b122b933cd3a72b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_security.py::test_embedded_engines_declare_no_principals_with_a_reason",
+    "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::explains an engine with no principals instead of offering an empty manager"
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dm-security-new-user-or-role",
+   "title": "New user or role",
+   "parts": [
+    {
+     "id": "dm-security-new-user-or-role-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "dm-security-new-user-or-role-name",
+     "label": "Name",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+       "text": "onClick={() => setSelection({mode: 'create', kind: item.kind})}>{gettext('New %s', gettext(item.label).toLowerCase())}</Button>)}",
+       "hash": "99f72309a37629d8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/forms/role.form.json",
+       "text": "\"field_id\": \"name\"",
+       "hash": "f60c64d4a04e3310"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::opens a selected principal in the role-family editor, and a new one in create mode with its variant"
+     ]
+    },
+    {
+     "id": "dm-security-new-user-or-role-authentication",
+     "label": "Authentication",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "MySQL, MariaDB and Firebird. A PostgreSQL password is refused.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+       "text": "onClick={() => setSelection({mode: 'create', kind: item.kind})}>{gettext('New %s', gettext(item.label).toLowerCase())}</Button>)}",
+       "hash": "99f72309a37629d8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/forms/role.form.json",
+       "text": "\"field_id\": \"plugin\"",
+       "hash": "44eb785b0fd0057e"
+      }
+     ]
+    },
+    {
+     "id": "dm-security-new-user-or-role-roles",
+     "label": "Roles",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Only MySQL and PostgreSQL have membership in the form. In MariaDB and Firebird roles are given afterwards.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/security/DescriptorSecurityManager.jsx",
+       "text": "onClick={() => setSelection({mode: 'create', kind: item.kind})}>{gettext('New %s', gettext(item.label).toLowerCase())}</Button>)}",
+       "hash": "99f72309a37629d8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/forms/role.form.json",
+       "text": "\"field_id\": \"default_roles\"",
+       "hash": "a1b83a4c71239c61"
+      }
+     ]
+    },
+    {
+     "id": "dm-security-new-user-or-role-grants",
+     "label": "Grants",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "Privileges are granted afterwards, on each object."
+    },
+    {
+     "id": "dm-security-new-user-or-role-review-plan",
+     "label": "Review plan",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "The SQL tab of the form.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+       "text": "onClick={() => { setActiveTab('SQL'); refreshPlan(); }}>{gettext('Preview SQL')}</Button>}",
+       "hash": "445fa52f04a9453a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def plan_visual_admin(self, server, request):",
+       "hash": "06eeaab330195722"
+      }
+     ]
+    },
+    {
+     "id": "dm-security-new-user-or-role-button-create",
+     "label": "Create button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Labelled Apply.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ObjectEditor.jsx",
+       "text": "{directApply ? resolvedApplyLabel : (planState.plan ? confirmLabel : gettext('Apply'))}",
+       "hash": "b614b4818d19c141"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def apply_visual_admin(self, server, request):",
+       "hash": "a5e8749575201e99"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DescriptorSecurityManager.spec.jsx::opens a selected principal in the role-family editor, and a new one in create mode with its variant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dm-security-grant-or-revoke",
+   "title": "Grant or revoke",
+   "parts": [
+    {
+     "id": "dm-security-grant-or-revoke-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "return <Dialog open={open} title={targetName ? `${opTitle} — ${targetName}` : opTitle}",
+       "hash": "9febd86a143fae17"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/service.py",
+       "text": "def plan_visual_admin(self, server, request):",
+       "hash": "06eeaab330195722"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::grants through the declared operation with the object fixed"
+     ]
+    },
+    {
+     "id": "dm-security-grant-or-revoke-principal",
+     "label": "Principal",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "<FieldControl",
+       "hash": "71fafd55d692aa4a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/operations.json",
+       "text": "\"field_id\": \"grantees\"",
+       "hash": "82b00873125e5205"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::grants through the declared operation with the object fixed"
+     ]
+    },
+    {
+     "id": "dm-security-grant-or-revoke-object",
+     "label": "Object",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Filled in from the object the dialog is opened on.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "!Object.hasOwn(fixed, field.field_id)), [operation.fields, needsTypedName, fixed]);",
+       "hash": "fe8df3b7fedc4600"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/operations.json",
+       "text": "\"field_id\": \"object\"",
+       "hash": "eb9f7ee6fa52fbe9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::grants through the declared operation with the object fixed",
+      "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::opens the grant dialog with the object fixed, so its database and object are not asked for again"
+     ]
+    },
+    {
+     "id": "dm-security-grant-or-revoke-privileges",
+     "label": "Privileges",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "<FieldControl",
+       "hash": "71fafd55d692aa4a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/operations.json",
+       "text": "\"field_id\": \"privileges\"",
+       "hash": "8825e480f4191a34"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/DescriptorObjectGrants.spec.jsx::offers a plain privilege list only the privileges of this kind of object"
+     ]
+    },
+    {
+     "id": "dm-security-grant-or-revoke-with-grant-option",
+     "label": "With grant option",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/objects/OperationDialog.jsx",
+       "text": "<FieldControl",
+       "hash": "71fafd55d692aa4a"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/ui_descriptors/mysql/operations.json",
+       "text": "\"field_id\": \"grant_option\"",
+       "hash": "05dcec1747ef866d"
+      }
+     ]
+    },
+    {
+     "id": "dm-security-grant-or-revoke-button-add-to-plan",
+     "label": "Add to plan button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "Each grant is previewed and run on its own. There is no plan to add it to."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

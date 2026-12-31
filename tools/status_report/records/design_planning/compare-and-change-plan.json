@@ -1,0 +1,473 @@
+{
+ "id": "compare-and-change-plan",
+ "module": "design_planning",
+ "order": 2,
+ "title": "Compare and change plan",
+ "purpose": "Model, database and files side by side, then a reviewed plan.",
+ "placement": "This work area has no page and no bar of its own. Its jobs are in windows of the model designer, opened from Compare & Deploy, and in the lower part of the Data dictionary page.",
+ "reached": "Design & Planning, mounted in BrowserComponent.jsx for appId 'design-planning': ERDDesignerSurface (open a model), dialog \"Preview ERD alter plan\" and DesignCheckpointHistoryDrawer; DataDictionary.jsx for the database side",
+ "mockup": "docs/en_US/design_assets/design_planning/11-compare.png",
+ "depends_on": [
+  {
+   "on": "Model designer",
+   "kind": "area",
+   "why": "The plan and the comparison of versions are there."
+  },
+  {
+   "on": "Data dictionary",
+   "kind": "area",
+   "why": "The comparison with a database is there."
+  },
+  {
+   "on": "Data Developer",
+   "kind": "module",
+   "why": "It is meant to receive the plan and carry it out."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "dp-compare-and-change-plan-compare-compare-compare",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "Compare",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "There is no compare page. Two versions of a model can be compared, and a model with its accepted version, in windows of the model designer.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const bundle = await controller.deployErdPlan({",
+     "hash": "bb1a15223a463b37"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def plan_or_submit_erd_deployment(",
+     "hash": "5edd8bb558635f5b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-compare-compare-to-database",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "Compare to database",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Only on the Data dictionary page, and only as a list. The change plan offers a live baseline but does not read the database.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/DataDictionary.jsx",
+     "text": "{action: 'compare', catalog_tables: comparable(snapshot.tables)}",
+     "hash": "97238bd1850709e9"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/data_dictionary.py",
+     "text": "def compare(rows",
+     "hash": "89f24cd1ee79d7e4"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database"
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-compare-compare-to-files",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "Compare to files",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A model cannot be compared with SQL files."
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-compare-compare-versions",
+   "tab": "Compare",
+   "group": "Compare",
+   "label": "Compare versions",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "In the history window of the model designer.",
+   "button": [
+    "design_planning:model:model",
+    "History & Git",
+    "Checkpoints & Diff…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DesignerChrome.jsx",
+     "text": "const res = await client.diffDesignVersions(projectId, designId, {",
+     "hash": "10b4c06ed58190b1"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/where_used.py",
+     "text": "def diff_design_versions(",
+     "hash": "cc64cb163b3b581a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_where_used_and_diff.py::test_checkpoint_diff_tracks_added_modified_and_removed_ddn_elements"
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-carry-select-all",
+   "tab": "Compare",
+   "group": "Carry",
+   "label": "Select all",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Every difference is chosen at first. Once some are left out, no control chooses them all again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "setSelectedDiffs(bundle.plan?.selected_difference_ids || []);",
+     "hash": "d434a17612387778"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "else {d['difference_id'] for d in differences}",
+     "hash": "78032cce72c4197d"
+    }
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-carry-model-to-database",
+   "tab": "Compare",
+   "group": "Carry",
+   "label": "Model to database",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Each difference can be carried or left out, but against the accepted version of the model, not the database. Nothing reaches a database.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const toggleDifference = (diffId, checked) => {",
+     "hash": "f040df227a4651a5"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+     "text": "set(selected_difference_ids)",
+     "hash": "95970fc0ba40b355"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-carry-database-to-model",
+   "tab": "Compare",
+   "group": "Carry",
+   "label": "Database to model",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Reading a database always makes a new model. A difference cannot be brought into an existing one."
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-plan-change-plan",
+   "tab": "Compare",
+   "group": "Plan",
+   "label": "Change plan",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "In the model designer. Keys and indexes are left out of the SQL, and an approved plan cannot be carried out from here.",
+   "button": [
+    "design_planning:model:compare-deploy",
+    "Conversion & Schema Plan",
+    "Alter Plan & Migration…"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "const bundle = await controller.deployErdPlan({",
+     "hash": "bb1a15223a463b37"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "def plan_or_submit_erd_deployment(",
+     "hash": "5edd8bb558635f5b"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-plan-check-rows",
+   "tab": "Compare",
+   "group": "Plan",
+   "label": "Check rows",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The rows a destructive step would affect are not counted."
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-plan-review",
+   "tab": "Compare",
+   "group": "Plan",
+   "label": "Review",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The plan is queued for approval. Once approved, it cannot be carried out.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "action: 'submit_review',",
+     "hash": "4e626de53d3fce19"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
+     "text": "operation_kind='erd.schema_migration',",
+     "hash": "aca964f37df8b748"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix",
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::supports Property Inspector CRUD, Whiteboard Sketch & Promotion, Naming Standards auto-fix, conflict-free Engine Conversion, OperationBus review and Environment Matrix"
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-compare-plan-save-file",
+   "tab": "Compare",
+   "group": "Plan",
+   "label": "Save file",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The SQL can be read and copied, not saved as a file."
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-show-added",
+   "tab": "Filters",
+   "group": "Show",
+   "label": "Added",
+   "state": "working",
+   "complexity": "simple",
+   "note": "In the change plan and in the comparison of two versions. Shown when there is something added.",
+   "client_only": "The host sends every difference. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/data/beautiful/ScratchDiffTable.jsx",
+     "text": "{id: 'add', label: 'ADDED', count: deltaCounts.add},",
+     "hash": "47dddfaba0469a0c"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "items={(alterPlan.differences || []).map((diff) => ({",
+     "hash": "975039a538a3b104"
+    }
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-show-removed",
+   "tab": "Filters",
+   "group": "Show",
+   "label": "Removed",
+   "state": "working",
+   "complexity": "simple",
+   "note": "In the change plan and in the comparison of two versions. Shown when there is something removed.",
+   "client_only": "The host sends every difference. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/data/beautiful/ScratchDiffTable.jsx",
+     "text": "{id: 'drop', label: 'DROPPED', count: deltaCounts.drop},",
+     "hash": "7e46f68e33584040"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "items={(alterPlan.differences || []).map((diff) => ({",
+     "hash": "975039a538a3b104"
+    }
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-show-changed",
+   "tab": "Filters",
+   "group": "Show",
+   "label": "Changed",
+   "state": "working",
+   "complexity": "simple",
+   "note": "In the change plan and in the comparison of two versions. Renames count as changes.",
+   "client_only": "The host sends every difference. The filter only chooses which are shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/data/beautiful/ScratchDiffTable.jsx",
+     "text": "{id: 'modify', label: 'MODIFIED', count: deltaCounts.modify},",
+     "hash": "d5908c13156921b9"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+     "text": "items={(alterPlan.differences || []).map((diff) => ({",
+     "hash": "975039a538a3b104"
+    }
+   ]
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-show-same",
+   "tab": "Filters",
+   "group": "Show",
+   "label": "Same",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-group-by-kind",
+   "tab": "Filters",
+   "group": "Group",
+   "label": "By kind",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-group-by-schema",
+   "tab": "Filters",
+   "group": "Group",
+   "label": "By schema",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-ignore-ignore-rules",
+   "tab": "Filters",
+   "group": "Ignore",
+   "label": "Ignore rules",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-compare-and-change-plan-filters-ignore-ignore-case",
+   "tab": "Filters",
+   "group": "Ignore",
+   "label": "Ignore case",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-compare-and-change-plan-report-report-difference-report",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Difference report",
+   "state": "proposed"
+  },
+  {
+   "id": "dp-compare-and-change-plan-report-report-export",
+   "tab": "Report",
+   "group": "Report",
+   "label": "Export",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "dp-compare-and-change-plan-change-plan",
+   "title": "Change plan",
+   "parts": [
+    {
+     "id": "dp-compare-and-change-plan-change-plan-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "Opening a window needs nothing from the host.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "title={gettext('Preview ERD alter plan')}",
+       "hash": "209b4b90fe0f27b8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+     ]
+    },
+    {
+     "id": "dp-compare-and-change-plan-change-plan-statements-in-order",
+     "label": "Statements in order",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "New and changed tables come first, then dropped tables, then foreign keys. The order does not follow what depends on what.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "value={activeMigrationSql}",
+       "hash": "ca5486c0706b4f90"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "'statements': [d['statement'] for d in selected_diffs],",
+       "hash": "ca77967e43747d76"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix"
+     ]
+    },
+    {
+     "id": "dp-compare-and-change-plan-change-plan-destructive-warning",
+     "label": "Destructive warning",
+     "state": "working",
+     "complexity": "simple",
+     "note": "Always shown, even when the plan removes nothing.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/ERDDesignerSurface.jsx",
+       "text": "{alterPlan.destructive_warning}",
+       "hash": "4644aa7f04bb0469"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
+       "text": "'destructive_warning': DESTRUCTIVE_METADATA_WARNING,",
+       "hash": "600ea86208f5d461"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+     ]
+    },
+    {
+     "id": "dp-compare-and-change-plan-change-plan-button-save-file",
+     "label": "Save file button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "No control or code does this."
+    },
+    {
+     "id": "dp-compare-and-change-plan-change-plan-button-send-to-data-developer-reuses-section-check",
+     "label": "Send to Data Developer button",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The plan can go to review, not to Data Developer."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

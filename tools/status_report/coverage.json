@@ -1,0 +1,717 @@
+{
+ "kinds": {
+  "shared": "Code that several screens use, with no button of its own. It is judged through the screens that use it.",
+  "older": "The older PostgreSQL interface, and earlier versions of screens that have been made again. It stays until its replacement does everything it does, and is then removed.",
+  "not audited": "Not judged yet. No figure in this report covers it."
+ },
+ "applications": {
+  "data-navigator": [
+   "data_engine_manager/connections"
+  ],
+  "analytics": [
+   "analytics/job-workspace"
+  ],
+  "project-manager": [
+   "project_manager/plan"
+  ],
+  "health-reporter": [
+   "health_reporter/status"
+  ],
+  "reporting": [
+   "reporting/library"
+  ],
+  "data-developer": [
+   "data_developer/source-control"
+  ],
+  "design-planning": [
+   "design_planning/model-designer"
+  ],
+  "sql-editor": [
+   "data_engine_manager/sql-editor"
+  ],
+  "erd-designer": [
+   "design_planning/model-designer"
+  ],
+  "cube-designer": [
+   "design_planning/cube-designer"
+  ],
+  "bi-designer": "older",
+  "bi-library": "older",
+  "bi-jobs": [
+   "analytics/job-workspace"
+  ],
+  "screen-mesh-designer": [
+   "design_planning/screen-mesh-designer"
+  ],
+  "schema-compare": [
+   "data_developer/compare"
+  ],
+  "project-explorer": [
+   "project_manager/project-explorer"
+  ],
+  "estate": [
+   "data_engine_manager/version-currency"
+  ],
+  "environments": [
+   "data_engine_manager/environments"
+  ],
+  "command-line": [
+   "data_engine_manager/command-line"
+  ],
+  "schema_compare": [
+   "data_developer/compare"
+  ],
+  "lineage": [
+   "data_developer/lineage"
+  ],
+  "quality": [
+   "data_engine_manager/data-quality"
+  ],
+  "data_contract": [
+   "data_developer/data-contracts"
+  ],
+  "etl": "not audited",
+  "cdc": "not audited",
+  "replication": "not audited",
+  "tracing": [
+   "health_reporter/tracing"
+  ],
+  "migration": "not audited",
+  "api": [
+   "data_developer/api-designer"
+  ],
+  "ml_vector": [
+   "data_engine_manager/ml-and-vector"
+  ],
+  "ai": [
+   "user_dashboard/ai-assistant"
+  ],
+  "ai_interface": [
+   "user_dashboard/ai-administration"
+  ],
+  "discovery_intelligence": [
+   "data_engine_manager/discovery"
+  ]
+ },
+ "not_audited": [
+  {
+   "title": "Moving a database to another engine",
+   "why": "A planning screen exists (Migration Planning). It is not the Migrations work area, which keeps numbered change scripts. It needs a record of its own."
+  },
+  {
+   "title": "The first ETL, change capture and replication screens",
+   "why": "Data Developer has newer ones. The first ones are still in the program and can do a few things that the newer ones cannot, such as a drawing of how servers replicate."
+  },
+  {
+   "title": "Installers and driver packs",
+   "why": "What a person downloads and installs on Linux, Windows and macOS."
+  },
+  {
+   "title": "Translations",
+   "why": "The program has 15 languages. How much of each is translated, and how well, has not been checked."
+  },
+  {
+   "title": "Accessibility",
+   "why": "Use by keyboard, screen reader and high contrast has not been checked screen by screen."
+  },
+  {
+   "title": "The written help",
+   "why": "Some pages have been compared with the program. Most have not."
+  },
+  {
+   "title": "Sessions and locks, and messages between sessions, on PostgreSQL",
+   "why": "Two screens in the program that no work area describes."
+  },
+  {
+   "title": "The Project Manager navigator of work",
+   "why": "A list of work beside the module. No work area describes it."
+  },
+  {
+   "title": "Host drawing of mind maps",
+   "why": "Code that draws a mind map on the host. No work area describes it."
+  },
+  {
+   "title": "Sending notifications from Health Reporter",
+   "why": "The rules for notifications are judged. The part that sends them is not."
+  },
+  {
+   "title": "The earlier report scheduler and delivery, templates kept in Git, and spreadsheet import",
+   "why": "Host code of Reporting that no work area describes."
+  },
+  {
+   "title": "Four older screens met on the way",
+   "why": "The bulk plan and apply workspace, a second data model designer, the older SQL studio and recipient groups for reports. They were found while reading other code and have not been judged."
+  }
+ ],
+ "files": [
+  {
+   "kind": "not audited",
+   "what": "Sessions and locks, and messages between sessions, on PostgreSQL",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/postgresql_admin/PostgresqlActivityLocksWorkspace.jsx",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/postgresql_admin/PostgresqlListenNotifyWorkspace.jsx"
+   ]
+  },
+  {
+   "kind": "not audited",
+   "what": "The Project Manager navigator of work",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/WorkNavigator.jsx"
+   ]
+  },
+  {
+   "kind": "not audited",
+   "what": "Host drawing of mind maps",
+   "paths": [
+    "web/pgadmin/cdeadmin/ddn_render/mindmap.py"
+   ]
+  },
+  {
+   "kind": "not audited",
+   "what": "Sending notifications from Health Reporter",
+   "paths": [
+    "web/pgadmin/cdeadmin/health_reporter/delivery.py"
+   ]
+  },
+  {
+   "kind": "not audited",
+   "what": "The earlier report scheduler and delivery, templates kept in Git, and spreadsheet import",
+   "paths": [
+    "web/pgadmin/cdeadmin/report_scheduler/**",
+    "web/pgadmin/cdeadmin/report_delivery/**",
+    "web/pgadmin/cdeadmin/report_templates/templates_git.py",
+    "web/pgadmin/cdeadmin/report_templates/workbook_import.py",
+    "web/pgadmin/cdeadmin/spreadsheet/**"
+   ]
+  },
+  {
+   "kind": "older",
+   "what": "PostgreSQL object tree and its forms",
+   "paths": [
+    "web/pgadmin/browser/server_groups/**",
+    "web/pgadmin/static/js/nodes/**",
+    "web/pgadmin/static/js/SchemaView/**"
+   ]
+  },
+  {
+   "kind": "older",
+   "what": "PostgreSQL tools of the older interface",
+   "paths": [
+    "web/pgadmin/tools/grant_wizard/**",
+    "web/pgadmin/tools/maintenance/**",
+    "web/pgadmin/tools/schema_diff/**",
+    "web/pgadmin/tools/search_objects/**",
+    "web/pgadmin/tools/import_export/**",
+    "web/pgadmin/tools/backup/**",
+    "web/pgadmin/tools/restore/**",
+    "web/pgadmin/tools/sqleditor/**",
+    "web/pgadmin/dashboard/**",
+    "web/pgadmin/misc/properties/**",
+    "web/pgadmin/misc/dependencies/**",
+    "web/pgadmin/misc/dependents/**",
+    "web/pgadmin/misc/sql/**",
+    "web/pgadmin/misc/statistics/**",
+    "web/pgadmin/misc/workspaces/**",
+    "web/pgadmin/static/js/Explain/**",
+    "web/pgadmin/static/js/misc/**",
+    "web/pgadmin/llm/**",
+    "web/pgadmin/static/js/ai_thinking_messages.js",
+    "web/pgadmin/preferences/**"
+   ]
+  },
+  {
+   "kind": "older",
+   "what": "The first BI designer and library, replaced by Analytics",
+   "paths": [
+    "web/pgadmin/cdeadmin/bi/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/bi/*",
+    "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/BI*",
+    "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/biDesignerModule.js",
+    "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/library*"
+   ]
+  },
+  {
+   "areas": [
+    "analytics/models"
+   ],
+   "what": "Models in Analytics",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/bi/models/**",
+    "web/pgadmin/cdeadmin/semantic_models/**"
+   ]
+  },
+  {
+   "kind": "not audited",
+   "what": "The first ETL, change capture, replication and engine migration screens",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/etl/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/cdc/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/replication/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/migration/**"
+   ]
+  },
+  {
+   "areas": [
+    "other_engines/apache-ignite",
+    "other_engines/cassandra",
+    "other_engines/clickhouse",
+    "other_engines/cockroachdb",
+    "other_engines/dolt",
+    "other_engines/foundationdb",
+    "other_engines/immudb",
+    "other_engines/influxdb",
+    "other_engines/milvus",
+    "other_engines/mongodb",
+    "other_engines/neo4j",
+    "other_engines/opensearch",
+    "other_engines/opensearch-sql-ppl",
+    "other_engines/redis",
+    "other_engines/tidb",
+    "other_engines/tikv",
+    "other_engines/vitess",
+    "other_engines/xtdb",
+    "other_engines/yugabytedb",
+    "other_engines/yugabytedb-ycql"
+   ],
+   "what": "Other database engines",
+   "paths": [
+    "web/pgadmin/cdeadmin/providers/apache_ignite/**",
+    "web/pgadmin/cdeadmin/providers/cassandra/**",
+    "web/pgadmin/cdeadmin/providers/clickhouse/**",
+    "web/pgadmin/cdeadmin/providers/cockroachdb/**",
+    "web/pgadmin/cdeadmin/providers/dolt/**",
+    "web/pgadmin/cdeadmin/providers/foundationdb/**",
+    "web/pgadmin/cdeadmin/providers/immudb/**",
+    "web/pgadmin/cdeadmin/providers/influxdb/**",
+    "web/pgadmin/cdeadmin/providers/milvus/**",
+    "web/pgadmin/cdeadmin/providers/mongodb/**",
+    "web/pgadmin/cdeadmin/providers/neo4j/**",
+    "web/pgadmin/cdeadmin/providers/opensearch*/**",
+    "web/pgadmin/cdeadmin/providers/redis/**",
+    "web/pgadmin/cdeadmin/providers/tidb/**",
+    "web/pgadmin/cdeadmin/providers/tikv/**",
+    "web/pgadmin/cdeadmin/providers/vitess/**",
+    "web/pgadmin/cdeadmin/providers/xtdb/**",
+    "web/pgadmin/cdeadmin/providers/yugabytedb*/**",
+    "web/pgadmin/cdeadmin/providers/cql_native.py",
+    "web/pgadmin/cdeadmin/providers/distributed*",
+    "web/pgadmin/cdeadmin/providers/native_distributed.py",
+    "web/pgadmin/cdeadmin/providers/native_key_value.py",
+    "web/pgadmin/cdeadmin/providers/analytic_stream.py",
+    "web/pgadmin/cdeadmin/search/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/debugger"
+   ],
+   "what": "Debugger",
+   "paths": [
+    "web/pgadmin/tools/debugger/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/command-line"
+   ],
+   "what": "Command line",
+   "paths": [
+    "web/pgadmin/tools/psql/**"
+   ]
+  },
+  {
+   "areas": [
+    "user_dashboard/background-jobs-and-files"
+   ],
+   "what": "Background jobs, files, cloud and the desktop frame",
+   "paths": [
+    "web/pgadmin/misc/**",
+    "web/pgadmin/tools/import_export_servers/**",
+    "runtime/src/**"
+   ]
+  },
+  {
+   "areas": [
+    "user_dashboard/sign-in-and-accounts"
+   ],
+   "what": "Sign-in and accounts",
+   "paths": [
+    "web/pgadmin/authenticate/**",
+    "web/pgadmin/tools/user_management/**",
+    "web/pgadmin/static/js/SecurityPages/**",
+    "web/pgadmin/cdeadmin/user_config_db/**",
+    "web/pgadmin/user_login_check.py"
+   ]
+  },
+  {
+   "areas": [
+    "user_dashboard/window-search-and-help"
+   ],
+   "what": "Window, search and help",
+   "paths": [
+    "web/pgadmin/about/**",
+    "web/pgadmin/help/**",
+    "web/pgadmin/static/js/QuickSearch/**",
+    "web/pgadmin/static/js/cdeadmin_ui/status/**",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShell*",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectVertical*",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectNavigation*",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/ContributionHosts.jsx",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/home/**",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/ModuleHome.jsx",
+    "web/pgadmin/static/js/cdeadmin_ui/shell/moduleCatalog.js"
+   ]
+  },
+  {
+   "areas": [
+    "user_dashboard/menus-icon-bars-and-actions",
+    "user_dashboard/preferences-and-access",
+    "user_dashboard/colours-fonts-and-layout"
+   ],
+   "what": "Settings",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/shell/**",
+    "web/pgadmin/static/js/cdeadmin_ui/customization/**",
+    "web/pgadmin/settings/**"
+   ]
+  },
+  {
+   "areas": [
+    "user_dashboard/ai-assistant",
+    "user_dashboard/ai-administration"
+   ],
+   "what": "AI",
+   "paths": [
+    "web/pgadmin/cdeadmin/ai_governance/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/ai/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/ai_interface/**",
+    "web/pgadmin/static/js/cdeadmin_ui/specifications/ai_discovery_zero_grey/**"
+   ]
+  },
+  {
+   "areas": [
+    "user_dashboard/dashboard",
+    "user_dashboard/customise"
+   ],
+   "what": "User Dashboard",
+   "paths": [
+    "web/pgadmin/cdeadmin/user_dashboard/**",
+    "web/pgadmin/static/js/cdeadmin_ui/user_dashboard/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/discovery"
+   ],
+   "what": "Discovery",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/discovery_intelligence/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/data-quality"
+   ],
+   "what": "Data quality",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/quality/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/ml-and-vector"
+   ],
+   "what": "ML and vector",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/ml_vector/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_developer/lineage"
+   ],
+   "what": "Lineage",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/lineage/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_developer/data-contracts"
+   ],
+   "what": "Data contracts",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/data_contract/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_developer/api-designer"
+   ],
+   "what": "API designer",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/api/**"
+   ]
+  },
+  {
+   "areas": [
+    "health_reporter/tracing"
+   ],
+   "what": "Tracing",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/tracing/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_developer/compare"
+   ],
+   "what": "Compare",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/schema_compare/**"
+   ]
+  },
+  {
+   "areas": [
+    "project_manager/project-explorer",
+    "project_manager/notebooks"
+   ],
+   "what": "Project Explorer and notebooks",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/projects/**",
+    "web/pgadmin/cdeadmin/workspace/project_*"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/engine-panels"
+   ],
+   "what": "Panels that belong to one engine",
+   "paths": [
+    "web/pgadmin/static/js/Dialogs/Firebird*",
+    "web/pgadmin/static/js/Dialogs/firebird*",
+    "web/pgadmin/static/js/Dialogs/MySQL*",
+    "web/pgadmin/static/js/Dialogs/mysql*",
+    "web/pgadmin/static/js/Dialogs/MariaDB*",
+    "web/pgadmin/static/js/Dialogs/SQLite*",
+    "web/pgadmin/static/js/Dialogs/DuckDB*",
+    "web/pgadmin/static/js/Dialogs/Postgresql*",
+    "web/pgadmin/static/js/Dialogs/ContinuousBinlog.jsx",
+    "web/pgadmin/static/js/Dialogs/ReceiverFileCleanup.jsx",
+    "web/pgadmin/static/js/Dialogs/Native*",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/*_admin/**"
+   ]
+  },
+  {
+   "kind": "shared",
+   "what": "Small dialogs and pieces of the panels",
+   "paths": [
+    "web/pgadmin/static/js/Dialogs/**"
+   ]
+  },
+  {
+   "areas": [
+    "analytics/job-workspace"
+   ],
+   "what": "Analytics",
+   "paths": [
+    "web/pgadmin/cdeadmin/bi_jobs/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_developer/pipelines"
+   ],
+   "what": "Data Developer",
+   "paths": [
+    "web/pgadmin/cdeadmin/data_developer/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/data_developer/**"
+   ]
+  },
+  {
+   "areas": [
+    "project_manager/work-items"
+   ],
+   "what": "Project Manager",
+   "paths": [
+    "web/pgadmin/cdeadmin/work_store/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/project_manager/**",
+    "web/pgadmin/static/js/cdeadmin_ui/attachments/**",
+    "web/pgadmin/cdeadmin/attachments_api/**"
+   ]
+  },
+  {
+   "areas": [
+    "health_reporter/status"
+   ],
+   "what": "Health Reporter",
+   "paths": [
+    "web/pgadmin/cdeadmin/health_reporter/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/health_reporter/**"
+   ]
+  },
+  {
+   "areas": [
+    "reporting/library"
+   ],
+   "what": "Reporting",
+   "paths": [
+    "web/pgadmin/cdeadmin/report_*/**",
+    "web/pgadmin/cdeadmin/spreadsheet/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/**"
+   ]
+  },
+  {
+   "areas": [
+    "design_planning/model-designer"
+   ],
+   "what": "Design & Planning",
+   "paths": [
+    "web/pgadmin/cdeadmin/design_store/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/design_planning/**",
+    "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/**"
+   ]
+  },
+  {
+   "areas": [
+    "notation_tools/viewer"
+   ],
+   "what": "Notation tools",
+   "paths": [
+    "web/pgadmin/cdeadmin/ddn_render/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/version-currency",
+    "data_engine_manager/environments"
+   ],
+   "what": "Estate and environments",
+   "paths": [
+    "web/pgadmin/cdeadmin/estate/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/security"
+   ],
+   "what": "Security screens",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/security/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/connections"
+   ],
+   "what": "Connections",
+   "paths": [
+    "web/pgadmin/cdeadmin/connection_state/**",
+    "web/pgadmin/cdeadmin/endpoints/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/object-editor"
+   ],
+   "what": "Object editor",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/objects/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/sql-editor",
+    "data_engine_manager/data-viewer"
+   ],
+   "what": "SQL editor and data viewer",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/surfaces/**",
+    "web/pgadmin/static/js/cdeadmin_ui/editors/**",
+    "web/pgadmin/static/js/cdeadmin_ui/data/**",
+    "web/pgadmin/static/js/cdeadmin_ui/query/**",
+    "web/pgadmin/cdeadmin/data_studio/**"
+   ]
+  },
+  {
+   "areas": [
+    "data_engine_manager/engine-tools"
+   ],
+   "what": "Data & Engine Manager",
+   "paths": [
+    "web/pgadmin/static/js/cdeadmin_ui/modules/data_engine_manager/**"
+   ]
+  },
+  {
+   "kind": "shared",
+   "what": "The code behind the screens for the six engines",
+   "paths": [
+    "web/pgadmin/cdeadmin/providers/**",
+    "web/pgadmin/cdeadmin/workspace/**",
+    "web/pgadmin/cdeadmin/visual_admin/**",
+    "web/pgadmin/cdeadmin/operations/**",
+    "web/pgadmin/cdeadmin/migration/**",
+    "web/pgadmin/cdeadmin/ui_descriptors/**",
+    "web/pgadmin/cdeadmin/*.py"
+   ]
+  },
+  {
+   "kind": "shared",
+   "what": "Storage, connections and rules under everything",
+   "paths": [
+    "web/pgadmin/cdeadmin/config_store/**",
+    "web/pgadmin/cdeadmin/contracts/**",
+    "web/pgadmin/cdeadmin/core/**",
+    "web/pgadmin/cdeadmin/persistence/**",
+    "web/pgadmin/cdeadmin/product/**",
+    "web/pgadmin/cdeadmin/resources/**",
+    "web/pgadmin/cdeadmin/results/**",
+    "web/pgadmin/cdeadmin/sdk/**",
+    "web/pgadmin/cdeadmin/security/**",
+    "web/pgadmin/cdeadmin/transports/**",
+    "web/pgadmin/model/**",
+    "web/pgadmin/setup/**",
+    "web/pgadmin/utils/**",
+    "web/pgadmin/*.py",
+    "web/pgadmin/browser/*.py"
+   ]
+  },
+  {
+   "kind": "shared",
+   "what": "Building blocks of the screens",
+   "paths": [
+    "web/pgadmin/browser/static/**",
+    "web/pgadmin/static/js/*",
+    "web/pgadmin/static/js/browser/**",
+    "web/pgadmin/static/js/chartjs/**",
+    "web/pgadmin/static/js/components/**",
+    "web/pgadmin/static/js/helpers/**",
+    "web/pgadmin/static/js/history/**",
+    "web/pgadmin/static/js/PgTreeView/**",
+    "web/pgadmin/static/js/scratch_notebookbar/**",
+    "web/pgadmin/static/js/Theme/**",
+    "web/pgadmin/static/js/tree/**",
+    "web/pgadmin/static/bundle/**",
+    "web/pgadmin/static/js/cdeadmin_ui/*",
+    "web/pgadmin/static/js/cdeadmin_ui/actions/**",
+    "web/pgadmin/static/js/cdeadmin_ui/base/**",
+    "web/pgadmin/static/js/cdeadmin_ui/commands/**",
+    "web/pgadmin/static/js/cdeadmin_ui/feedback/**",
+    "web/pgadmin/static/js/cdeadmin_ui/foundations/**",
+    "web/pgadmin/static/js/cdeadmin_ui/i18n/**",
+    "web/pgadmin/static/js/cdeadmin_ui/icons/**",
+    "web/pgadmin/static/js/cdeadmin_ui/layout/**",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/*",
+    "web/pgadmin/static/js/cdeadmin_ui/modules/shared/**",
+    "web/pgadmin/static/js/cdeadmin_ui/navigation/**",
+    "web/pgadmin/static/js/cdeadmin_ui/overlays/**",
+    "web/pgadmin/static/js/cdeadmin_ui/platform/**",
+    "web/pgadmin/static/js/cdeadmin_ui/primitives/**",
+    "web/pgadmin/static/js/cdeadmin_ui/qa/**",
+    "web/pgadmin/static/js/cdeadmin_ui/visualization/**",
+    "web/pgadmin/static/js/cdeadmin_ui/workspace/**"
+   ]
+  }
+ ]
+}

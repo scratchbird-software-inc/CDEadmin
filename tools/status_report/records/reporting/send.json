@@ -1,0 +1,631 @@
+{
+ "id": "send",
+ "module": "reporting",
+ "order": 3,
+ "title": "Send",
+ "purpose": "Choosing how and to whom, and reviewing before anything leaves.",
+ "placement": "Sending is a panel under the open report, with the send log below it. Approved recipients and groups are managed on the Schedules screen.",
+ "reached": "Reporting, tab Reports, open a report: ReportEditor.jsx renders SendPanel under it; mounted in BrowserComponent.jsx for appId reporting",
+ "mockup": "docs/en_US/design_assets/reporting/15-send-preview.png",
+ "depends_on": [
+  {
+   "on": "Report editor",
+   "kind": "area",
+   "why": "Only an open report can be sent, and only once it is a draft or approved."
+  },
+  {
+   "on": "Schedules",
+   "kind": "area",
+   "why": "Approved recipients and groups are kept on that screen."
+  }
+ ],
+ "bars": [
+  "reporting:send"
+ ],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "rp-send-send-send-review-and-send",
+   "tab": "Send",
+   "group": "Send",
+   "label": "Review and send",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Off until an administrator sets up a mail account or folder. Tested with a stand-in mail server, not a real one.",
+   "button": [
+    "reporting:send",
+    "Send",
+    "Send"
+   ],
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "await client.send(report.id, {...request(), digest: review.digest, request_key: key});",
+     "hash": "6fa3fd6f02b1be7f"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def send_report(report_id):",
+     "hash": "77999b12eb263bd9"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+    "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text",
+    "tools/tests/test_report_send.py::test_a_send_needs_the_permission_a_request_key_and_the_digest_of_what_was_reviewed"
+   ]
+  },
+  {
+   "id": "rp-send-send-send-send-preview",
+   "tab": "Send",
+   "group": "Send",
+   "label": "Send preview",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Shows the files, the recipients and what is not allowed. Sensitive parts and missing data are only counted, not listed.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "setReview(await client.sendPreview(report.id, request()))",
+     "hash": "517860998aa1639a"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def preview(self, report_id: str, request: dict)",
+     "hash": "b8a61cf21ed87517"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+    "tools/tests/test_report_send.py::test_the_review_lists_the_recipients_files_and_digest_and_refuses_what_is_not_ready"
+   ]
+  },
+  {
+   "id": "rp-send-send-send-save-to-folder",
+   "tab": "Send",
+   "group": "Send",
+   "label": "Save to folder",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The button chooses the folder; the review and Send now follow. Off until an administrator allows it.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "'report.send.folder': () => { setChannel('folder'); setReview(null); }",
+     "hash": "4bfa9569318ce0c3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def _write_folder(self, req, files, report):",
+     "hash": "49a4e23d5c55a8ab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_saving_to_a_folder_never_overwrites_names_files_by_template_date_and_version_and_refuses_unsafe_paths"
+   ]
+  },
+  {
+   "id": "rp-send-send-check-recipients",
+   "tab": "Send",
+   "group": "Check",
+   "label": "Recipients",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "To, Cc, Bcc and saved groups are typed for each send. A template cannot hold default recipients, and a group cannot use Project Manager contacts.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "<TextField label={gettext('Recipient groups')}",
+     "hash": "536bc01b496b2934"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def _recipients(self, req: dict, profile",
+     "hash": "8dbdcdfbf75a7bb0"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+    "tools/tests/test_report_send.py::test_recipient_groups_are_named_checked_and_expanded_in_the_review"
+   ]
+  },
+  {
+   "id": "rp-send-send-check-sensitive",
+   "tab": "Send",
+   "group": "Check",
+   "label": "Sensitive",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Sensitive parts are left out unless included and confirmed. The review counts them but does not name them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "{gettext('Sensitive parts:')} {review.sensitive.length}",
+     "hash": "819abc0e82257cb3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "sensitive = gen.sensitive_parts(report['parts'])",
+     "hash": "d31fad2ef65d30f2"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_sensitive_parts_are_listed_and_left_out_unless_the_person_includes_and_confirms_them"
+   ]
+  },
+  {
+   "id": "rp-send-send-check-formats",
+   "tab": "Send",
+   "group": "Check",
+   "label": "Formats",
+   "state": "working",
+   "complexity": "simple",
+   "note": "Chosen in the page. The button on the bar stays disabled.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "<legend>{gettext('Formats')}</legend>",
+     "hash": "f2ee838a40384560"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "raise ReportStoreError('Formats are chosen from: %s.'",
+     "hash": "631aadf138973c62"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_the_review_lists_the_recipients_files_and_digest_and_refuses_what_is_not_ready"
+   ]
+  },
+  {
+   "id": "rp-send-send-message-subject",
+   "tab": "Send",
+   "group": "Message",
+   "label": "Subject",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Typed for each send, or the report name if left empty. A template cannot supply it or fill it with fields.",
+   "accepted_from": "Decision RP-D25 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "<TextField label={gettext('Subject')}",
+     "hash": "dae3ee2037e89b66"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "message['Subject'] = review['subject']",
+     "hash": "d17e1bb26e5869ad"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+   ]
+  },
+  {
+   "id": "rp-send-send-message-message",
+   "tab": "Send",
+   "group": "Message",
+   "label": "Message",
+   "state": "partly",
+   "complexity": "simple",
+   "note": "Typed for each send. A template cannot supply it, and the review does not show it again.",
+   "accepted_from": "Decision RP-D25 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "<TextField label={gettext('Message')}",
+     "hash": "612f0bbe646bdd06"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "'body': str(request.get('body') or '').strip()}",
+     "hash": "ecef73a38c5ec32c"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+   ]
+  },
+  {
+   "id": "rp-send-send-message-templates",
+   "tab": "Send",
+   "group": "Message",
+   "label": "Templates",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-send-delivery-channel-e-mail",
+   "tab": "Delivery",
+   "group": "Channel",
+   "label": "E-mail",
+   "state": "working",
+   "complexity": "complex",
+   "note": "Uses the first mail account that is set up; another cannot be chosen. Tested with a stand-in mail server, not a real one.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "{value: 'email', label: gettext('E-mail')}",
+     "hash": "e51b68fba6176eaf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def _message(self, profile, review, files, addrs) -> EmailMessage:",
+     "hash": "b91c15abfad0fff7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+   ]
+  },
+  {
+   "id": "rp-send-delivery-channel-folder",
+   "tab": "Delivery",
+   "group": "Channel",
+   "label": "Folder",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "A folder on the machine that runs the program.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "{value: 'folder', label: gettext('Save to a folder')}",
+     "hash": "e51b68fba6176eaf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def _write_folder(self, req, files, report):",
+     "hash": "49a4e23d5c55a8ab"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_saving_to_a_folder_never_overwrites_names_files_by_template_date_and_version_and_refuses_unsafe_paths",
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::says when outward folder delivery is switched off"
+   ]
+  },
+  {
+   "id": "rp-send-delivery-channel-print",
+   "tab": "Delivery",
+   "group": "Channel",
+   "label": "Print",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-send-delivery-channel-network-share",
+   "tab": "Delivery",
+   "group": "Channel",
+   "label": "Network share",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-send-delivery-safety-approved-recipients",
+   "tab": "Delivery",
+   "group": "Safety",
+   "label": "Approved recipients",
+   "requirement": "RP-D7",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "On the Schedules screen.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SchedulesTab.jsx",
+     "text": "await client.approveRecipient(newKind, newValue.trim())",
+     "hash": "da300fc227ec4315"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def approve_recipient():",
+     "hash": "70f29b6177437dec"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::manages approved recipients only with the permission and offers send-after-sign-off only when it is on",
+    "tools/tests/test_report_send.py::test_an_administrator_approved_domain_or_address_is_accepted_beside_the_profile_list_and_nothing_typed_is"
+   ]
+  },
+  {
+   "id": "rp-send-delivery-safety-blocked-recipients",
+   "tab": "Delivery",
+   "group": "Safety",
+   "label": "Blocked recipients",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Listed with the reason in the review.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "(${gettext('blocked:')} ${r.reason})",
+     "hash": "d18b36166ba1df17"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "'blocked': [r for items in recipients['checked'].values()",
+     "hash": "107fb9259952c879"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+    "tools/tests/test_report_send.py::test_a_blocked_recipient_stops_the_send_and_is_listed_with_its_reason_until_removed_by_choice"
+   ]
+  },
+  {
+   "id": "rp-send-delivery-safety-confirm-sensitive",
+   "tab": "Delivery",
+   "group": "Safety",
+   "label": "Confirm sensitive",
+   "requirement": "RP-D7",
+   "state": "working",
+   "complexity": "simple",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "label={gettext('I confirm the sensitive parts are included')}",
+     "hash": "720e0ec7a234d224"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "not (request.get('confirm_sensitive') is True)",
+     "hash": "7cd11c0ee3b68fe7"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_report_send.py::test_sensitive_parts_are_listed_and_left_out_unless_the_person_includes_and_confirms_them"
+   ]
+  },
+  {
+   "id": "rp-send-history-log-send-log",
+   "tab": "History",
+   "group": "Log",
+   "label": "Send log",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Shows the time, the way it was sent, the version and the result for one report. Who sent it, what was sent and to whom are recorded but not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "<ul aria-label={gettext('Send log')}>",
+     "hash": "ce24569b390ec5fd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "def log(self, report_id",
+     "hash": "9282403f90c397c3"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows an unknown outcome with a choice to confirm, and never a retry",
+    "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+   ]
+  },
+  {
+   "id": "rp-send-history-log-delivery-status",
+   "tab": "History",
+   "group": "Log",
+   "label": "Delivery status",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Delivered, failed or unknown. An unknown result is confirmed by a person and never tried again.",
+   "accepted_from": "Decision RP-D15 (docs/REPORTING.md)",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+     "text": "await client.confirmSend(id, delivered)",
+     "hash": "be0278a1e6556f74"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+     "text": "raise ReportStoreError('Only a send whose outcome was unknown is confirmed.')",
+     "hash": "404af60dad11ceaf"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::shows an unknown outcome with a choice to confirm, and never a retry",
+    "tools/tests/test_report_send.py::test_a_failed_login_is_a_failure_and_a_failure_after_submission_is_an_unknown_outcome_that_is_never_retried_and_can_be_confirmed"
+   ]
+  },
+  {
+   "id": "rp-send-history-log-resend",
+   "tab": "History",
+   "group": "Log",
+   "label": "Resend",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "rp-send-review-and-send",
+   "title": "Review and send",
+   "parts": [
+    {
+     "id": "rp-send-review-and-send-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A panel under the report, not a dialog."
+    },
+    {
+     "id": "rp-send-review-and-send-recipients",
+     "label": "Recipients",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "To, Cc, Bcc and saved groups are typed for each send. A template cannot hold default recipients, and a group cannot use Project Manager contacts.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+       "text": "<TextField label={gettext('Recipient groups')}",
+       "hash": "536bc01b496b2934"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "def _recipients(self, req: dict, profile",
+       "hash": "8dbdcdfbf75a7bb0"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+      "tools/tests/test_report_send.py::test_recipient_groups_are_named_checked_and_expanded_in_the_review"
+     ]
+    },
+    {
+     "id": "rp-send-review-and-send-subject",
+     "label": "Subject",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Typed for each send, or the report name if left empty. A template cannot supply it or fill it with fields.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+       "text": "<TextField label={gettext('Subject')}",
+       "hash": "dae3ee2037e89b66"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "message['Subject'] = review['subject']",
+       "hash": "d17e1bb26e5869ad"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+     ]
+    },
+    {
+     "id": "rp-send-review-and-send-message",
+     "label": "Message",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Typed for each send. A template cannot supply it, and the review does not show it again.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+       "text": "<TextField label={gettext('Message')}",
+       "hash": "612f0bbe646bdd06"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "'body': str(request.get('body') or '').strip()}",
+       "hash": "ecef73a38c5ec32c"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+     ]
+    },
+    {
+     "id": "rp-send-review-and-send-what-is-sent",
+     "label": "What is sent",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Lists each file with its size.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+       "text": "<ul aria-label={gettext('Files')}>",
+       "hash": "a9c30754eba22182"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "def render(self, report_id: str, formats: list[str]",
+       "hash": "6435d0768ecc21b9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+      "tools/tests/test_report_send.py::test_the_review_lists_the_recipients_files_and_digest_and_refuses_what_is_not_ready"
+     ]
+    },
+    {
+     "id": "rp-send-review-and-send-sensitive-items",
+     "label": "Sensitive items",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "Sensitive parts are left out unless included and confirmed. The review counts them but does not name them.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+       "text": "{gettext('Sensitive parts:')} {review.sensitive.length}",
+       "hash": "819abc0e82257cb3"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/send.py",
+       "text": "sensitive = gen.sensitive_parts(report['parts'])",
+       "hash": "d31fad2ef65d30f2"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_report_send.py::test_sensitive_parts_are_listed_and_left_out_unless_the_person_includes_and_confirms_them"
+     ]
+    },
+    {
+     "id": "rp-send-review-and-send-button-send-reuses-section-send",
+     "label": "Send button",
+     "state": "working",
+     "complexity": "complex",
+     "note": "Labelled Send now.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/SendPanel.jsx",
+       "text": "await client.send(report.id, {...request(), digest: review.digest, request_key: key});",
+       "hash": "6fa3fd6f02b1be7f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+       "text": "def send_report(report_id):",
+       "hash": "77999b12eb263bd9"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::reviews before sending, lists a blocked recipient with its reason, and sends the reviewed digest with a request key",
+      "tools/tests/test_report_send.py::test_an_email_is_sent_once_with_the_attachments_the_recipients_and_a_log_that_never_holds_the_text"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

@@ -1,0 +1,392 @@
+{
+ "id": "library",
+ "module": "reporting",
+ "order": 5,
+ "title": "Library",
+ "purpose": "Finding templates and reports, and bringing in designs from other tools.",
+ "placement": "There is no bar for the library. It is the left drawer, with filters, a name search and the list, and the Templates and Reports tabs. The View bar has a button that opens the drawer.",
+ "reached": "Reporting, left drawer: ReportNavigator.jsx mounted in BrowserComponent.jsx; the lists are in ReportingSurface.jsx (tab Templates) and ReportsTab.jsx (tab Reports)",
+ "mockup": "docs/en_US/design_assets/reporting/19-template-library.png",
+ "depends_on": [
+  {
+   "on": "Template designer",
+   "kind": "area",
+   "why": "Duplicate, export and delete are on the open template."
+  }
+ ],
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests. Not tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "rp-library-library-open-open",
+   "tab": "Library",
+   "group": "Open",
+   "label": "Open",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportNavigator.jsx",
+     "text": "if (kind === 'template') reportSelection.set({templateId: item.id, tab: 'templates'});",
+     "hash": "f341aa9b0fe443d0"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def get_template(template_id):",
+     "hash": "596d346a33cf29c7"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer",
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::is a library: filters with counts, a name search, and the items of the chosen filter"
+   ]
+  },
+  {
+   "id": "rp-library-library-open-new-from-template",
+   "tab": "Library",
+   "group": "Open",
+   "label": "New from template",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-library-open-standard-templates",
+   "tab": "Library",
+   "group": "Open",
+   "label": "Standard templates",
+   "requirement": "RP-D3",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "Five templates. They are read-only and are copied to be used.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/StandardTemplates.jsx",
+     "text": "const made = await client.copyStandard(item.key, undefined);",
+     "hash": "568d46d783aedda2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/report_routes.py",
+     "text": "def copy_standard(key):",
+     "hash": "69a3ee31026ce518"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportScreens.spec.jsx::lists the standard templates and copies one only for someone who may design templates",
+    "tools/tests/test_report_routes.py::test_the_standard_templates_are_listed_and_copied_and_a_copy_needs_the_edit_permission"
+   ]
+  },
+  {
+   "id": "rp-library-library-organise-folders",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Folders",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-library-organise-tags",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Tags",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-library-organise-pin",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Pin",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-library-organise-duplicate",
+   "tab": "Library",
+   "group": "Organise",
+   "label": "Duplicate",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "From the open template, not from the list.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "const copy = await client.duplicate(templateId, copyName)",
+     "hash": "6e3f5971c2511dd3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def duplicate_template(template_id):",
+     "hash": "187cd66916068c36"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::duplicates with a name the person chooses, exports as a file, and deletes only after a second click",
+    "tools/tests/test_report_template_store.py::test_a_copy_has_its_own_life_and_delete_is_refused_for_approved_and_pending_templates"
+   ]
+  },
+  {
+   "id": "rp-library-library-trash-trash",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Trash",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A deleted template disappears. There is no trash to look in."
+  },
+  {
+   "id": "rp-library-library-trash-restore",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Restore",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "A deleted template or report cannot be brought back."
+  },
+  {
+   "id": "rp-library-library-trash-delete",
+   "tab": "Library",
+   "group": "Trash",
+   "label": "Delete",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A template that is not approved or awaiting approval can be deleted from its own page. No screen deletes a report.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "await client.remove(templateId, record.revision)",
+     "hash": "fb975a84ef6177fd"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def delete_template(template_id):",
+     "hash": "90bfdbe898645724"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::duplicates with a name the person chooses, exports as a file, and deletes only after a second click",
+    "tools/tests/test_report_template_store.py::test_a_copy_has_its_own_life_and_delete_is_refused_for_approved_and_pending_templates"
+   ]
+  },
+  {
+   "id": "rp-library-exchange-import-import-file",
+   "tab": "Exchange",
+   "group": "Import",
+   "label": "Import file",
+   "requirement": "RP-TPL-13",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "The program's own template file.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportingSurface.jsx",
+     "text": "const made = await client.importText(text);",
+     "hash": "f49458bed01d4f27"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def import_template():",
+     "hash": "a3a20ef56bdc1b4f"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer",
+    "tools/tests/test_report_template_store.py::test_a_template_is_exported_as_a_file_and_imported_checked_as_a_new_wip_template"
+   ]
+  },
+  {
+   "id": "rp-library-exchange-import-import-from-another-tool",
+   "tab": "Exchange",
+   "group": "Import",
+   "label": "Import from another tool",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-exchange-export-export",
+   "tab": "Exchange",
+   "group": "Export",
+   "label": "Export",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "From the open template.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/TemplateDesigner.jsx",
+     "text": "<a href={client.exportUrl(templateId)} download>",
+     "hash": "74564ed9f1fc3390"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+     "text": "def export_template(template_id):",
+     "hash": "0ee8d094421a48da"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::duplicates with a name the person chooses, exports as a file, and deletes only after a second click",
+    "tools/tests/test_report_template_store.py::test_a_template_is_exported_as_a_file_and_imported_checked_as_a_new_wip_template"
+   ]
+  },
+  {
+   "id": "rp-library-exchange-export-export-as-package",
+   "tab": "Exchange",
+   "group": "Export",
+   "label": "Export as package",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-exchange-share-share",
+   "tab": "Exchange",
+   "group": "Share",
+   "label": "Share",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-exchange-share-publish",
+   "tab": "Exchange",
+   "group": "Share",
+   "label": "Publish",
+   "state": "proposed"
+  },
+  {
+   "id": "rp-library-find-find-search",
+   "tab": "Find",
+   "group": "Find",
+   "label": "Search",
+   "state": "working",
+   "complexity": "simple",
+   "note": "By name.",
+   "client_only": "The list is already in the page; nothing more is read.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportNavigator.jsx",
+     "text": "label={gettext('Find by name')}",
+     "hash": "cc3298cb81e39804"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::is a library: filters with counts, a name search, and the items of the chosen filter"
+   ]
+  },
+  {
+   "id": "rp-library-find-find-filters",
+   "tab": "Find",
+   "group": "Find",
+   "label": "Filters",
+   "state": "working",
+   "complexity": "simple",
+   "client_only": "The list is already in the page; nothing more is read.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportNavigator.jsx",
+     "text": "const items = data[kind].filter(MATCH[filter].test)",
+     "hash": "4a821f5acf21ffa5"
+    }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::is a library: filters with counts, a name search, and the items of the chosen filter"
+   ]
+  },
+  {
+   "id": "rp-library-find-find-sort",
+   "tab": "Find",
+   "group": "Find",
+   "label": "Sort",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "The lists have a fixed order."
+  },
+  {
+   "id": "rp-library-find-find-saved-filters",
+   "tab": "Find",
+   "group": "Find",
+   "label": "Saved filters",
+   "state": "proposed"
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "rp-library-import-template",
+   "title": "Import template",
+   "parts": [
+    {
+     "id": "rp-library-import-template-window",
+     "label": "Opens as a dialog",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "A form in the page, not a dialog."
+    },
+    {
+     "id": "rp-library-import-template-source-file-crystal-reports-ssrs-jasperreports-word",
+     "label": "Source (file, Crystal Reports, SSRS, JasperReports, Word)",
+     "state": "partly",
+     "complexity": "complex",
+     "note": "Only the program's own template file. Designs from other tools are not read.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportingSurface.jsx",
+       "text": "const made = await client.importText(text);",
+       "hash": "f49458bed01d4f27"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def import_template():",
+       "hash": "a3a20ef56bdc1b4f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer",
+      "tools/tests/test_report_template_store.py::test_a_template_is_exported_as_a_file_and_imported_checked_as_a_new_wip_template"
+     ]
+    },
+    {
+     "id": "rp-library-import-template-report-of-what-could-not-be-converted",
+     "label": "Report of what could not be converted",
+     "state": "missing",
+     "complexity": "complex",
+     "note": "Nothing is converted, so there is no report. A file that does not fit is refused with the reason."
+    },
+    {
+     "id": "rp-library-import-template-button-import-reuses-section-import",
+     "label": "Import button",
+     "state": "working",
+     "complexity": "moderate",
+     "note": "Choosing the file imports it at once.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/modules/reporting/ReportingSurface.jsx",
+       "text": "const made = await client.importText(text);",
+       "hash": "f49458bed01d4f27"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/report_templates/routes.py",
+       "text": "def import_template():",
+       "hash": "a3a20ef56bdc1b4f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/ReportDesigner.spec.jsx::lists templates, makes a new one by name and opens it, imports a file, and opens one into the designer",
+      "tools/tests/test_report_template_store.py::test_a_template_is_exported_as_a_file_and_imported_checked_as_a_new_wip_template"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

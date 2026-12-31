@@ -1,0 +1,336 @@
+{
+ "id": "ai-administration",
+ "module": "user_dashboard",
+ "order": 7,
+ "title": "AI administration",
+ "purpose": "Setting up models, connections and the rules an AI must follow.",
+ "placement": "The AI screens draw their buttons inside the page, not on the tabbed icon bar.",
+ "reached": "Applications, Project Manager, Project Explorer, then AI Interface",
+ "depends_on": [
+  {
+   "on": "Project Manager",
+   "kind": "module",
+   "why": "Models, rules and connections are kept in a project."
+  }
+ ],
+ "list_from": "the written AI interface specification kept with the code. Outside tool servers (MCP) are deferred by the owner and access to ScratchBird waits for ScratchBird, so neither is counted.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with the main steps tried in a browser"
+ },
+ "controls": [
+  {
+   "id": "ud-ai-administration-profiles-models-add-a-model",
+   "tab": "Profiles",
+   "group": "Models",
+   "label": "Add a model",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-profiles-models-test-a-model",
+   "tab": "Profiles",
+   "group": "Models",
+   "label": "Test a model",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-profiles-models-change-a-model",
+   "tab": "Profiles",
+   "group": "Models",
+   "label": "Change a model",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-profiles-models-switch-off-a-model",
+   "tab": "Profiles",
+   "group": "Models",
+   "label": "Switch off a model",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-profiles-agents-add-an-agent-profile",
+   "tab": "Profiles",
+   "group": "Agents",
+   "label": "Add an agent profile",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-profiles-agents-change-an-agent-profile",
+   "tab": "Profiles",
+   "group": "Agents",
+   "label": "Change an agent profile",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-profiles-agents-copy-an-agent-profile",
+   "tab": "Profiles",
+   "group": "Agents",
+   "label": "Copy an agent profile",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-profiles-agents-switch-off-an-agent-profile",
+   "tab": "Profiles",
+   "group": "Agents",
+   "label": "Switch off an agent profile",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-profiles-limits-of-an-agent-instructions",
+   "tab": "Profiles",
+   "group": "Limits of an agent",
+   "label": "Instructions",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button has nothing behind it."
+  },
+  {
+   "id": "ud-ai-administration-profiles-limits-of-an-agent-identity",
+   "tab": "Profiles",
+   "group": "Limits of an agent",
+   "label": "Identity",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button has nothing behind it."
+  },
+  {
+   "id": "ud-ai-administration-profiles-limits-of-an-agent-what-it-may-reach",
+   "tab": "Profiles",
+   "group": "Limits of an agent",
+   "label": "What it may reach",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button has nothing behind it."
+  },
+  {
+   "id": "ud-ai-administration-connections-databases-add-an-ai-connection",
+   "tab": "Connections",
+   "group": "Databases",
+   "label": "Add an AI connection",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-connections-databases-test-the-connection",
+   "tab": "Connections",
+   "group": "Databases",
+   "label": "Test the connection",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-connections-databases-refresh-what-it-can-do",
+   "tab": "Connections",
+   "group": "Databases",
+   "label": "Refresh what it can do",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-connections-databases-switch-off-the-connection",
+   "tab": "Connections",
+   "group": "Databases",
+   "label": "Switch off the connection",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-connections-databases-query-rules",
+   "tab": "Connections",
+   "group": "Databases",
+   "label": "Query rules",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The button has nothing behind it."
+  },
+  {
+   "id": "ud-ai-administration-connections-studio-tools-see-the-tools-an-ai-may-use",
+   "tab": "Connections",
+   "group": "Studio tools",
+   "label": "See the tools an AI may use",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it and shows an empty list."
+  },
+  {
+   "id": "ud-ai-administration-connections-studio-tools-propose-a-command",
+   "tab": "Connections",
+   "group": "Studio tools",
+   "label": "Propose a command",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-administration-connections-studio-tools-connection-health",
+   "tab": "Connections",
+   "group": "Studio tools",
+   "label": "Connection health",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The list is always empty."
+  },
+  {
+   "id": "ud-ai-administration-rules-policies-tool-policy",
+   "tab": "Rules",
+   "group": "Policies",
+   "label": "Tool policy",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-rules-policies-data-exposure",
+   "tab": "Rules",
+   "group": "Policies",
+   "label": "Data exposure",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-rules-policies-approval-rules",
+   "tab": "Rules",
+   "group": "Policies",
+   "label": "Approval rules",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-rules-policies-budgets",
+   "tab": "Rules",
+   "group": "Policies",
+   "label": "Budgets",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-rules-policies-how-long-records-are-kept",
+   "tab": "Rules",
+   "group": "Policies",
+   "label": "How long records are kept",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-rules-sensitive-data-mark-a-sensitive-column",
+   "tab": "Rules",
+   "group": "Sensitive data",
+   "label": "Mark a sensitive column",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Saving is refused, because the form does not know which project it belongs to."
+  },
+  {
+   "id": "ud-ai-administration-rules-sensitive-data-remove-a-mark",
+   "tab": "Rules",
+   "group": "Sensitive data",
+   "label": "Remove a mark",
+   "state": "missing",
+   "complexity": "simple",
+   "note": "None can be added yet."
+  },
+  {
+   "id": "ud-ai-administration-rules-search-index-refresh-the-index",
+   "tab": "Rules",
+   "group": "Search index",
+   "label": "Refresh the index",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it."
+  },
+  {
+   "id": "ud-ai-administration-rules-emergency-stop-ai-changes",
+   "tab": "Rules",
+   "group": "Emergency",
+   "label": "Stop AI changes",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it yet."
+  },
+  {
+   "id": "ud-ai-administration-rules-emergency-stop-ai",
+   "tab": "Rules",
+   "group": "Emergency",
+   "label": "Stop AI",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it yet."
+  },
+  {
+   "id": "ud-ai-administration-rules-emergency-withdraw-approvals",
+   "tab": "Rules",
+   "group": "Emergency",
+   "label": "Withdraw approvals",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The part behind the screen exists and is tested. The screen is not connected to it yet."
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "ud-ai-administration-ai-settings",
+   "title": "AI settings",
+   "parts": [
+    {
+     "id": "ud-ai-administration-ai-settings-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'ai', label: gettext('AI Assistant'), qaKey: 'ddn-tab-ai'}",
+       "hash": "4f415ee9aaceb5b8"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-ai-administration-ai-settings-switch-ai-on-or-off",
+     "label": "Switch AI on or off",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The switch is saved, but nothing reads it. AI is switched on by the administrator of the server."
+    },
+    {
+     "id": "ud-ai-administration-ai-settings-model-address",
+     "label": "Model address",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The choice is saved, but nothing in the program reads it."
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

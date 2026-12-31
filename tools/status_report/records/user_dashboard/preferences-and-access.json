@@ -1,0 +1,580 @@
+{
+ "id": "preferences-and-access",
+ "module": "user_dashboard",
+ "order": 5,
+ "title": "Preferences and access",
+ "purpose": "Settings for engines, queries and designers, and who may use which module.",
+ "placement": "Pages of the Settings window. A dialog has no tabbed icon bar.",
+ "reached": "Top bar, Settings: ScratchPreferencesDialog.jsx with DatabaseEnginesEditor.jsx and SecurityAccessEditor.jsx",
+ "list_from": "the remaining pages of the Settings window.",
+ "bars": [],
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with the main steps tried in a browser"
+ },
+ "controls": [],
+ "dialogs": [
+  {
+   "id": "ud-preferences-and-access-database-engines",
+   "title": "Database engines",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-database-engines-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "title: gettext('Database Engines')",
+       "hash": "f7bd108e063a72ea"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-database-engines-switch-an-engine-on-or-off",
+     "label": "Switch an engine on or off",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/DatabaseEnginesEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`engine-switch-${eng.id}`}",
+       "hash": "6676f68244b55b88"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/engines', methods=['PUT'])",
+       "hash": "0985ac98605a082a"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::toggles Database Engines ON and OFF and syncs with /cdeadmin/api/shell/engines",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-database-engines-quick-choices-for-several-engines",
+     "label": "Quick choices for several engines",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/DatabaseEnginesEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"engines-enable-core\"",
+       "hash": "d69bcc30f81b7452"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/engines', methods=['PUT'])",
+       "hash": "0985ac98605a082a"
+      }
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-database-engines-find-an-engine",
+     "label": "Find an engine",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A filter on the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/DatabaseEnginesEditor.jsx",
+       "text": "aria-label={gettext('Filter engines')}",
+       "hash": "8213c770493b061a"
+      }
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-database-engines-folders-of-client-programs",
+     "label": "Folders of client programs",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The choice is saved, but nothing in the program reads it."
+    }
+   ]
+  },
+  {
+   "id": "ud-preferences-and-access-queries",
+   "title": "Queries",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-queries-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "title: gettext('Queries & Execution')",
+       "hash": "e5c67f3485776c4f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-queries-how-many-rows-to-fetch",
+     "label": "How many rows to fetch",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "label={gettext('Default Max Rows (0 = Unlimited)')}",
+       "hash": "c1e082ae460b5a94"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/preferences', methods=['PUT'])",
+       "hash": "d92386e5e01fac2a"
+      }
+     ],
+     "tests": [
+      "tools/tests/test_shell_authority.py::test_user_preferences_persistence_and_command_line_tabbed_icon_bar"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-queries-commit-automatically-in-new-editors",
+     "label": "Commit automatically in new editors",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The choice is saved, but nothing in the program reads it."
+    },
+    {
+     "id": "ud-preferences-and-access-queries-separator-for-copying-and-csv",
+     "label": "Separator for copying and CSV",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The choice is saved, but nothing in the program reads it."
+    },
+    {
+     "id": "ud-preferences-and-access-queries-ask-before-a-destructive-change",
+     "label": "Ask before a destructive change",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The choice is saved, but nothing in the program reads it. Each dialog decides for itself."
+    },
+    {
+     "id": "ud-preferences-and-access-queries-starting-text-of-a-new-sql-script",
+     "label": "Starting text of a new SQL script",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The choice is saved, but nothing in the program reads it."
+    }
+   ]
+  },
+  {
+   "id": "ud-preferences-and-access-designers",
+   "title": "Designers",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-designers-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "title: gettext('Designers & DDN')",
+       "hash": "d56a7eda94837ae0"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-designers-notation-version",
+     "label": "Notation version",
+     "state": "missing",
+     "complexity": "simple",
+     "note": "The choice is saved, but nothing in the program reads it."
+    },
+    {
+     "id": "ud-preferences-and-access-designers-require-a-git-review-before-a-design-is-accepted",
+     "label": "Require a Git review before a design is accepted",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The choice is saved, but nothing in the program reads it."
+    }
+   ]
+  },
+  {
+   "id": "ud-preferences-and-access-modules-for-everyone",
+   "title": "Modules for everyone",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-modules-for-everyone-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'apps', label: gettext('Applications'), qaKey: 'security-tab-apps'}",
+       "hash": "d9a7f86ee492e8d3"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-modules-for-everyone-switch-a-module-on-or-off-for-the-installation",
+     "label": "Switch a module on or off for the installation",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`security-app-switch-${app.id}`}",
+       "hash": "9f3f94e2c7c94f9f"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/security', methods=['PUT'])",
+       "hash": "6ba98223416dab44"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::configures Security Application Availability, Users, and Groups",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-modules-for-everyone-lock-the-session-after-a-time-without-use",
+     "label": "Lock the session after a time without use",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "The setting can be saved. The rest is not finished yet."
+    }
+   ]
+  },
+  {
+   "id": "ud-preferences-and-access-people",
+   "title": "People",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-people-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'users', label: gettext('Users'), qaKey: 'security-tab-users'}",
+       "hash": "cabcd4b9822634ab"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-people-add-or-change-a-person",
+     "label": "Add or change a person",
+     "state": "partly",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"security-user-save\"",
+       "hash": "aad11856d13488c7"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def save_security_user",
+       "hash": "964db4d2f582097e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::configures Security Application Availability, Users, and Groups",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ],
+     "note": "A person can be added and edited here. A person added here cannot sign in yet."
+    },
+    {
+     "id": "ud-preferences-and-access-people-groups-of-a-person",
+     "label": "Groups of a person",
+     "state": "partly",
+     "complexity": "moderate",
+     "note": "The groups decide which modules a person sees. A group's permissions do not reach the person.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "{gettext('Member of Groups / Roles')}",
+       "hash": "1a086c8d9c3c3ed2"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def save_security_user",
+       "hash": "964db4d2f582097e"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::configures Security Application Availability, Users, and Groups",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-people-modules-a-person-may-use",
+     "label": "Modules a person may use",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "{value: 'revoke', label: gettext('Explicit Revoke')}",
+       "hash": "bffdb35273253475"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def update_user_authorization",
+       "hash": "58a83d11cdbf3cd4"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::configures Security Application Availability, Users, and Groups",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-people-switch-off-or-lock-an-account",
+     "label": "Switch off or lock an account",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "label={gettext('Account Locked')}",
+       "hash": "de60e803f4f0b2d1"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def save_security_user",
+       "hash": "964db4d2f582097e"
+      }
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-people-remove-a-person",
+     "label": "Remove a person",
+     "state": "partly",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "{gettext('Delete')}",
+       "hash": "6458ddb4bb10b5a8"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def delete_security_user",
+       "hash": "d11f2ed97cb4d77d"
+      }
+     ],
+     "note": "The person leaves this list. The rest is not finished yet."
+    }
+   ]
+  },
+  {
+   "id": "ud-preferences-and-access-groups",
+   "title": "Groups",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-groups-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "{id: 'groups', label: gettext('Groups & Permissions'), qaKey: 'security-tab-groups'}",
+       "hash": "fd314ac5b56fb453"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-groups-add-or-remove-a-group",
+     "label": "Add or remove a group",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "data-cdeadmin-qa-key=\"security-group-create\"",
+       "hash": "011c267c96dfc109"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def delete_security_group",
+       "hash": "63324bd43035850f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::configures Security Application Availability, Users, and Groups",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-groups-modules-a-group-may-use",
+     "label": "Modules a group may use",
+     "state": "working",
+     "complexity": "moderate",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/SecurityAccessEditor.jsx",
+       "text": "data-cdeadmin-qa-key={`security-group-app-${app.id}`}",
+       "hash": "8167f3152e226579"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "def save_security_group",
+       "hash": "7a3fbe9307695a13"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::configures Security Application Availability, Users, and Groups",
+      "tools/tests/test_shell_authority.py::test_color_schemes_typography_placements_engines_and_security"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-groups-permissions-of-a-group",
+     "label": "Permissions of a group",
+     "state": "missing",
+     "complexity": "moderate",
+     "note": "They are saved with the group and never given to its members. Only one of the AI permissions is on the list."
+    }
+   ]
+  },
+  {
+   "id": "ud-preferences-and-access-settings-window",
+   "title": "Settings window",
+   "parts": [
+    {
+     "id": "ud-preferences-and-access-settings-window-window",
+     "label": "Opens as a dialog",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "The page is a part of the Settings window and is drawn by it.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "data-cdeadmin-qa-key=\"scratch-preferences-dialog\"",
+       "hash": "7aa0366c674e9772"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-settings-window-search-the-settings",
+     "label": "Search the settings",
+     "state": "working",
+     "complexity": "simple",
+     "client_only": "A filter on the page.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "aria-label={gettext('Search configuration')}",
+       "hash": "7d10b0f1d3179ce0"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::renders left Branched-Menu categories with sidebar search and omits top tabs on single-form pages"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-settings-window-apply-without-closing",
+     "label": "Apply without closing",
+     "state": "working",
+     "complexity": "simple",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "data-cdeadmin-qa-key=\"settings-apply\"",
+       "hash": "f113d38d7b163d1e"
+      },
+      {
+       "side": "host",
+       "file": "web/pgadmin/cdeadmin/workspace/shell_authority.py",
+       "text": "@bp.route('/settings', methods=['PUT'])",
+       "hash": "f9a3b69f206313aa"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    },
+    {
+     "id": "ud-preferences-and-access-settings-window-cancel-leaves-everything-as-it-was",
+     "label": "Cancel leaves everything as it was",
+     "state": "partly",
+     "complexity": "simple",
+     "note": "Fonts and most settings go back. Changes to menus, icon bars, actions and tree lines stay after Cancel.",
+     "client_only": "Cancel sends nothing.",
+     "evidence": [
+      {
+       "side": "screen",
+       "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
+       "text": "data-cdeadmin-qa-key=\"settings-cancel\"",
+       "hash": "129d938e03a22a2f"
+      }
+     ],
+     "tests": [
+      "web/regression/javascript/cdeadmin/SettingsAndSchemes.spec.jsx::consolidates shell entry points and supports Apply, OK, Cancel, and right-pane top tabs"
+     ]
+    }
+   ]
+  }
+ ],
+ "reviews": []
+}

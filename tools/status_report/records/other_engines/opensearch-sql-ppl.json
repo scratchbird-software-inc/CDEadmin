@@ -1,0 +1,400 @@
+{
+ "id": "opensearch-sql-ppl",
+ "order": 18,
+ "title": "OpenSearch SQL and PPL",
+ "purpose": "The SQL and piped query languages of OpenSearch, reached through its web interface as a second kind of connection.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests; no server was started"
+ },
+ "live": "A run of the connection code against version 3.6.0 on one server without encryption is recorded for 9 September 2026. It tested the provider alone, not through the screens.",
+ "not_applicable": {
+  "transactions": "The query languages of OpenSearch have no transactions."
+ },
+ "parts": [
+  {
+   "id": "oe-opensearch-sql-ppl-register",
+   "key": "register",
+   "group": "Basic connection",
+   "label": "Register a server",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "It is a choice on the OpenSearch form. The form also asks for a database name, which OpenSearch does not have.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/endpoints/profiles.py",
+     "text": "def provider_route_options(profile, data, existing=None):",
+     "hash": "71107a835121ef2a"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_ui_descriptor_server_forms.py::test_opensearch_server_form_serves_its_sql_ppl_profile"
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-connect",
+   "key": "connect",
+   "group": "Basic connection",
+   "label": "Connect and sign in",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Works without sign-in or with a password, a token, a key or an AWS signature. The recorded live run used an unencrypted server. The program accepts only server version 3.6.0, and refuses any other, newer or older.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/index.jsx",
+     "text": "export function showEndpointVerification(",
+     "hash": "1aea0b5a6e1d6e70"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "def normalize_http_route(request, *, default_port, default_auth='none',",
+     "hash": "75a3d7115158d3c8"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_http_transport_supports_typed_api_key_and_aws_credentials"
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-tls",
+   "key": "tls",
+   "group": "Basic connection",
+   "label": "Encrypted connection",
+   "state": "working",
+   "complexity": "moderate",
+   "note": "No recorded live run used encryption.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
+     "text": "export default function ServerRegistrationHost({",
+     "hash": "c5967fbb88116b84"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "            context.check_hostname = route['tls_mode'] == 'verify-full'",
+     "hash": "73c0db486630e282"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-version",
+   "key": "version",
+   "group": "Basic connection",
+   "label": "Check the server's version",
+   "state": "working",
+   "complexity": "simple",
+   "note": "The version and the query extension are read and checked. Only version 3.6.0 is accepted.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/opensearch_sql_ppl/client.py",
+     "text": "    def runtime_identity(self, request, handle=None):",
+     "hash": "10bf9d2b55b2a2e3"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_sql_ppl_requires_plugin_identity_and_normalizes_rows"
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-client",
+   "key": "client",
+   "group": "Basic connection",
+   "label": "Client library comes with the program",
+   "state": "working",
+   "complexity": "moderate",
+   "client_only": "The connection uses a general web library that is in the list of installed packages. No separate OpenSearch driver is needed.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "requirements.txt",
+     "text": "urllib3==2.7.*",
+     "hash": "6152f8f51f2d5b91"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "import urllib3",
+     "hash": "de389239b3207d11"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-tree",
+   "key": "tree",
+   "group": "Basic connection",
+   "label": "Show what is on the server in the tree",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/navigation/providerDatabaseTree.js",
+     "text": "export function beforeOpenProviderDatabase(tree, serverNode, item) {",
+     "hash": "ca1ab53c5d72b5f6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/opensearch_sql_ppl/client.py",
+     "text": "    def list_resources(self, request):",
+     "hash": "e03c4df85219da07"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-run",
+   "key": "run",
+   "group": "Basic connection",
+   "label": "Run a statement or command",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "SQL can be run. The editor has no choice for the piped language, which can only be run from a separate form. After any error the editor must be closed and reopened, and the reason for the error is not shown.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/opensearch_sql_ppl/driver.py",
+     "text": "class OpenSearchSQLPPLDriver(RetainedNativeClient):",
+     "hash": "2e1a57added4a416"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_opensearch_driver_lifecycle.py::test_ppl_never_injects_sql_fetch_default"
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-result",
+   "key": "result",
+   "group": "Basic connection",
+   "label": "Show the result with its own types",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Rows are shown in a grid, but every column is labelled as text whatever its real type.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "class SqlSurfaceHostService:",
+     "hash": "7a889837b40c0637"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_opensearch_driver_lifecycle.py::test_sql_cursor_preserves_duplicate_column_ordinals_and_large_rows"
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-properties",
+   "key": "properties",
+   "group": "Everyday work",
+   "label": "Show the properties of an object",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "A sheet shows what the server reports for each kind of object. It is a general sheet, not one made for each kind.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/opensearch_sql_ppl/client.py",
+     "text": "    def inspect_resource(self, request):",
+     "hash": "e3f0a26d46b115b4"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-browse",
+   "key": "browse",
+   "group": "Everyday work",
+   "label": "Browse data in a grid",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "Browse data is in the menu of an index but fails, because the part that reads the rows is not written. A SELECT can be typed in the editor.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-edit",
+   "key": "edit",
+   "group": "Everyday work",
+   "label": "Change data in the grid",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Rows cannot be changed in a grid. Separate forms to add, change and delete one document exist in the menu of an index.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-cancel",
+   "key": "cancel",
+   "group": "Everyday work",
+   "label": "Stop a running statement",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "Stopping takes effect only between pages of a result, so a long single command keeps running. The editor must then be closed and opened again.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "    cancelExecution: async () => {",
+     "hash": "903397446dc258e6"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/retained_native.py",
+     "text": "    def cancel(self, token):",
+     "hash": "e06c6f1e82e16b37"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-editor",
+   "key": "editor",
+   "group": "Everyday work",
+   "label": "Colours, completion and error checks in the editor",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "General SQL colours only. Nothing is specific to OpenSearch, and there are no error checks.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-plan",
+   "key": "plan",
+   "group": "Everyday work",
+   "label": "Show how a query runs",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "The editor's plan command is refused for this engine. A separate form profiles a search written as JSON, but not an SQL or piped statement.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-transfer",
+   "key": "transfer",
+   "group": "Everyday work",
+   "label": "Import and export data",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "The rows of a result can be saved to a file. There is no import.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
+     "text": "export default function SqlEditorSurface({",
+     "hash": "2d8a04e733bb27e2"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sql_surface_host.py",
+     "text": "def export_tabular_dataset(",
+     "hash": "eeb14dc2f1407ef0"
+    }
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-objects",
+   "key": "objects",
+   "group": "Administration",
+   "label": "Create, change and drop objects",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Forms manage indexes, mappings, templates, aliases, pipelines and data sources, often by typing JSON. The first index, template, alias, pipeline or data source cannot be created, because its group is not shown until one exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/context_menu.py",
+     "text": "def resource_context_actions(",
+     "hash": "1d74d2bb86437c86"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/providers/opensearch_sql_ppl/client.py",
+     "text": "    def apply_admin_operation(self, request):",
+     "hash": "6d14b342d69d4a9e"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_cdeadmin_analytic_providers.py::test_sql_ppl_uses_exact_admin_and_prepared_query_endpoints"
+   ]
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-accounts",
+   "key": "accounts",
+   "group": "Administration",
+   "label": "Users, roles and permissions",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Users and roles are not shown on this kind of connection. The other OpenSearch connection shows them.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-monitoring",
+   "key": "monitoring",
+   "group": "Administration",
+   "label": "Show what the server is doing",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Only the shards of an index can be opened. Nodes and cluster health are on the other OpenSearch connection.",
+   "evidence": []
+  },
+  {
+   "id": "oe-opensearch-sql-ppl-backup",
+   "key": "backup",
+   "group": "Administration",
+   "label": "Back up and restore",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Snapshots can be created, restored and deleted with a form. The first repository and the first snapshot cannot be made, because the form is reached only from one that exists.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx",
+     "text": "export function VisualAdministration({catalog, resources, selectedResource, post,",
+     "hash": "4d42ac01bfc82c63"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/search/opensearch.py",
+     "text": "        if kind == 'snapshot' and operation == 'execute':",
+     "hash": "b5218d2b44064da0"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "id": "verifier",
+ "order": 2,
+ "title": "Verifier",
+ "purpose": "Checks a notation file on the host and says what is wrong and where.",
+ "audited": {
+  "date": "2026-12-31",
+  "commit": "5f9308cfd",
+  "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
+ },
+ "depends_on": [],
+ "parts": [
+  {
+   "id": "nt-ver-1",
+   "requirement": "NT-VER-1",
+   "label": "Syntax, with the place",
+   "state": "partly",
+   "complexity": "complex",
+   "note": "Studio's reader accepts almost anything. In a small test a broken document produced no message. It does not say where a fault is.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ddn_render/parse.py",
+     "text": "def parse_tree(",
+     "hash": "3e0ddfd06f74aab5"
+    }
+   ]
+  },
+  {
+   "id": "nt-ver-2",
+   "requirement": "NT-VER-2",
+   "label": "References that lead somewhere",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "A relation to an item that does not exist produced no message in the same test."
+  },
+  {
+   "id": "nt-ver-3",
+   "requirement": "NT-VER-3",
+   "label": "Rules of each diagram type",
+   "state": "partly",
+   "complexity": "major",
+   "note": "Some diagram types report what is wrong with them. The others report nothing, and nobody has counted yet how many of the notation's rules are covered.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ddn_render/review_rules.py",
+     "text": "def diagnostics(",
+     "hash": "bb530c15e37cb819"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_robin_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors"
+   ]
+  },
+  {
+   "id": "nt-ver-4",
+   "requirement": "NT-VER-4",
+   "label": "Stricter during review",
+   "state": "working",
+   "complexity": "moderate",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ddn_render/scene.py",
+     "text": "def apply_review(",
+     "hash": "79afe4bbeb9db923"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_robin_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors"
+   ]
+  },
+  {
+   "id": "nt-ver-5",
+   "requirement": "NT-VER-5",
+   "label": "Check catalogs and data",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "It is done, by the notation project's verifier in a separate Node program on the host. Studio has no check of its own.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/firebird_catalog_import.py",
+     "text": "'ddn/read_catalog.mjs'",
+     "hash": "9fffba5613284133"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_firebird_catalog_import.py::test_malformed_or_inconsistent_documents_are_rejected"
+   ]
+  },
+  {
+   "id": "nt-ver-6",
+   "requirement": "NT-VER-6",
+   "label": "Check dashboards",
+   "state": "missing",
+   "complexity": "moderate",
+   "note": "It is done, by the notation project's verifier, before a dashboard is published.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/dashboard_validation.py",
+     "text": "def validate_dashboard(",
+     "hash": "cfd2808d38e1d469"
+    }
+   ]
+  },
+  {
+   "id": "nt-ver-7",
+   "requirement": "NT-VER-7",
+   "label": "Show faults while editing",
+   "state": "partly",
+   "complexity": "moderate",
+   "note": "The viewer shows how many there are. It does not list them or go to them.",
+   "evidence": [
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "const diagnosticsCount",
+     "hash": "d0eed98565072789"
+    }
+   ]
+  },
+  {
+   "id": "nt-ver-8",
+   "requirement": "NT-VER-8",
+   "label": "Same answers as the reference",
+   "state": "missing",
+   "complexity": "complex",
+   "note": "Studio's checks have not been compared with the notation's own verifier over a common set of right and wrong documents."
+  }
+ ]
+}
