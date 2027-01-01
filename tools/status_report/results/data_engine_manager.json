@@ -1,9 +1,9 @@
 {
  "collected_at": "2027-01-01",
  "revision": {
-  "commit": "4abe7e33e",
+  "commit": "d018032bf",
   "date": "2027-01-01",
-  "uncommitted_code": true
+  "uncommitted_code": false
  },
  "tests": {
   "tools/tests/test_about_and_brand_assets.py::test_resolve_build_metadata_reads_web_and_desktop_build_info": "passed",

@@ -1,7 +1,7 @@
 {
  "collected_at": "2027-01-01",
  "revision": {
-  "commit": "4abe7e33e",
+  "commit": "d018032bf",
   "date": "2027-01-01",
   "uncommitted_code": true
  },
@@ -134,7 +134,7 @@
   "web/regression/javascript/cdeadmin/BIJobModel.spec.js::cross-filters by default, and a second click on the same mark takes the filter off": "passed",
   "web/regression/javascript/cdeadmin/BIJobModel.spec.js::draws every other card with the cross filter but not the card that made it": "passed",
   "web/regression/javascript/cdeadmin/BIJobModel.spec.js::groups the report by level and counts what would be imported": "passed",
-  "web/regression/javascript/cdeadmin/BIJobModel.spec.js::offers the chart types the server draws": "failed",
+  "web/regression/javascript/cdeadmin/BIJobModel.spec.js::offers the chart types the server draws": "passed",
   "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips a scale and a goal, keeping zero": "passed",
   "web/regression/javascript/cdeadmin/BIJobModel.spec.js::round-trips and leaves empty titles out": "passed",
   "web/regression/javascript/cdeadmin/BIJobModel.spec.js::sends numbers as numbers and leaves out a rule that is not complete yet": "passed",

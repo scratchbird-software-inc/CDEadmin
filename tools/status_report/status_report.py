@@ -557,8 +557,8 @@ def _git(*args: str) -> str:
 
 
 def revision() -> dict:
-    """The commit the report is made from, and whether the product's own code (the vendored notation apart) has uncommitted changes."""
-    dirty = [line for line in _git('status', '--porcelain', '--untracked-files=no', '--', 'web', 'tools').split('\n') if line and 'static/vendor/ddn/' not in line]
+    """The commit the report is made from, and whether the product's own code (the vendored notation and this report's own results apart) has uncommitted changes."""
+    dirty = [line for line in _git('status', '--porcelain', '--untracked-files=no', '--', 'web', 'tools').split('\n') if line and 'static/vendor/ddn/' not in line and 'tools/status_report/results/' not in line]
     return {'commit': _git('rev-parse', '--short=9', 'HEAD'), 'date': _git('log', '-1', '--format=%cs'), 'uncommitted_code': bool(dirty)}
 
 
