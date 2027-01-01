@@ -25,6 +25,19 @@ and remove superseded copies after publication. Preserve other teams' working
 files, occupied branch checkouts and database data that is not a disposable
 fixture owned by this task.
 
+### Work area, never `/tmp` (owner direction, 2027-01-01)
+
+Put all notes, builds, test output, logs and temporary files for this project
+in its own work area, the `temp-workarea` directory beside this checkout
+(`../temp-workarea`). **Do not use `/tmp`**, including an agent's default
+scratch directory when that is under `/tmp`. This keeps the project's work
+separate from other agents running in parallel.
+
+Many tools use `/tmp` by default, so before running builds, tests, `mktemp` or
+browsers, set `TMPDIR` to the absolute path of your own subdirectory of the
+work area. If a tool ignores `TMPDIR`, use its own option for the temporary
+location.
+
 ## Firebird feature completion
 
 Owner direction, 2026-10-10: all functionality identified in the FlameRobin
