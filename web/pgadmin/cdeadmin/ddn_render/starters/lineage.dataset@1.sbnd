@@ -1,0 +1,72 @@
+version sbnd_v1.00
+
+element "a" as "dataset"
+    with
+        id "a"
+        title "Orders export"
+        metadata
+            x_lineage
+                kind "source"
+                version "2026-03"
+                owner "Sales operations"
+
+element "b" as "dataset"
+    with
+        id "b"
+        title "Clean orders"
+
+element "c" as "dataset"
+    with
+        id "c"
+        title "Monthly report"
+        metadata
+            x_lineage
+                kind "output"
+                owner "Finance"
+
+relation "r1" as "derives"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "b"
+        metadata
+            x_lineage
+                transform "Remove test orders"
+                confidence "observed"
+
+relation "r2" as "derives"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "c"
+        metadata
+            x_lineage
+                transform "Sum by month"
+                confidence "observed"
+
+view "view" as "lineage.dataset@1"
+    with
+        id "view"
+        title "Dataset lineage"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "r1"
+                item
+                    id "r2"

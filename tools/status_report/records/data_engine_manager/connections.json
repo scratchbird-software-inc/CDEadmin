@@ -184,6 +184,7 @@
    "requirement": "DM-CONN-03",
    "state": "working",
    "complexity": "complex",
+   "note": "It can ask for a password that is not needed, even for a SQLite file. The server opens all the same.",
    "button": [
     "data_engine_manager:navigator",
     "Page",

@@ -5,16 +5,11 @@ import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField} fro
 import getApiInstance from '../api_instance';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
-import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
-import {mysqlDashboardFiles, mysqlFleetFiles, mysqlFleetPublication} from '../cdeadmin_ui/integrations/ddn/mysqlDashboard';
-import {duckdbDashboardFiles, duckdbFleetFiles, duckdbFleetPublication} from '../cdeadmin_ui/integrations/ddn/duckdbDashboard';
-import {sqliteDashboardFiles, sqliteFleetFiles, sqliteFleetPublication} from '../cdeadmin_ui/integrations/ddn/sqliteDashboard';
+import {dashboardPage, monitoringAddress} from '../cdeadmin_ui/integrations/ddn/monitoringDashboard';
 import MySQLTrendView from './MySQLTrendView';
 import AlertRules from './AlertRules';
 import DuckDBTrendView from './DuckDBTrendView';
 import SQLiteTrendView from './SQLiteTrendView';
-export {mysqlDashboardFiles} from '../cdeadmin_ui/integrations/ddn/mysqlDashboard';
 import {compactFormSx} from '../cdeadmin_ui/foundations/compactFormLayout';
 
 const defaults = {interval_seconds: 5, retain_samples: 120, lease_seconds: 3600,
@@ -22,15 +17,11 @@ const defaults = {interval_seconds: 5, retain_samples: 120, lease_seconds: 3600,
 
 export default function MySQLMonitoring({serverId, targetId, policyMode=false, engineMode=false, onNavigate, engine='mysql'}) {
   const embedded = ['duckdb', 'sqlite'].includes(engine);
-  const embeddedDashboard = engine === 'sqlite' ? sqliteDashboardFiles : duckdbDashboardFiles;
-  const embeddedFleetFiles = engine === 'sqlite' ? sqliteFleetFiles : duckdbFleetFiles;
-  const embeddedFleetPublication = engine === 'sqlite' ? sqliteFleetPublication : duckdbFleetPublication;
   const scope = engineMode ? 'engine' : targetId ? 'database' : 'server', showPolicy = policyMode && !engineMode;
   const endpoint = `/cdeadmin/api/monitoring/${engine}${engineMode ? '' : '/' + serverId}${targetId ? '?target_id=' + encodeURIComponent(targetId) : ''}`;
-  const definitionEndpoint = `/cdeadmin/api/monitoring/${engine}/definition?published=1${engineMode ? '' : '&sid=' + serverId}${targetId ? '&target_id=' + encodeURIComponent(targetId) : ''}`;
   const [snapshot, setSnapshot] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
-  const [publishedView, setPublishedView] = useState(null), [display, setDisplay] = useState('dashboard');
-  const [page, setPage] = useState('dashboard');
+  const [dashboard, setDashboard] = useState(null), [display, setDisplay] = useState('dashboard');
+  const [page, setPage] = useState('');
   const [actionError, setActionError] = useState('');
   const [policy, setPolicy] = useState({...defaults, alert_rules: [], interval_seconds: targetId ? 5 : 15});
   const [mode, setMode] = useState('current'), [showPassword, setShowPassword] = useState(false);
@@ -39,8 +30,8 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
   useEffect(() => {
     let active = true, pending = false;
     changing.current = false;
-    setSnapshot(null); setPublishedView(null); setBusy(false); setError(''); setActionError('');
-    setDisplay('dashboard'); setPage('dashboard');
+    setSnapshot(null); setDashboard(null); setBusy(false); setError(''); setActionError('');
+    setDisplay('dashboard'); setPage('');
     setCredentials({username: '', password: '', role: ''}); setShowPassword(false); setMode('current');
     setPolicy({...defaults, alert_rules: [], interval_seconds: targetId ? 5 : 15});
     const read = async () => {
@@ -48,24 +39,17 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
       pending = true;
       const token = ++serial.current;
       try {
-        const response = await getApiInstance().get(endpoint);
-        let publication = null;
-        if(!showPolicy) {
-          const definition = (await getApiInstance().get(definitionEndpoint)).data.data;
-          if(definition?.state === 'published') {
-            const libraries = await loadDDNLibraries();
-            const live = engineMode ? embedded ? embeddedFleetFiles(response.data.data) : mysqlFleetFiles(response.data.data, engine) :
-              embedded ? embeddedDashboard(response.data.data, scope) : mysqlDashboardFiles(response.data.data, scope, engine);
-            publication = await bindPublication(libraries, definition.snapshot, scope, live, engine);
-          }
+        const {data} = (await getApiInstance().get(showPolicy ? endpoint : monitoringAddress(engine, 'dashboard',
+          engineMode ? {} : {serverId, targetId}))).data;
+        if(active && token === serial.current) {
+          setSnapshot(showPolicy ? data : data.observation); setDashboard(showPolicy ? null : data.dashboard); setError('');
         }
-        if(active && token === serial.current) {setSnapshot(response.data.data); setPublishedView(publication); setError('');}
-      } catch(failure) {if(active && token === serial.current) {setSnapshot(null); setPublishedView(null); setError(failure.response?.data?.errormsg || 'Monitoring observation unavailable');}}
+      } catch(failure) {if(active && token === serial.current) {setSnapshot(null); setDashboard(null); setError(failure.response?.data?.errormsg || 'Monitoring observation unavailable');}}
       finally {pending = false;}
     };
     read(); const timer = setInterval(read, 5000);
     return () => {active = false; serial.current++; clearInterval(timer);};
-  }, [endpoint, targetId, definitionEndpoint, showPolicy, scope, engineMode, engine]);
+  }, [endpoint, serverId, targetId, showPolicy, engineMode, engine]);
   useEffect(() => {
     if(!showPolicy || !snapshot?.policy || snapshot.state === 'disabled') return;
     setPolicy(value => ({...value, ...Object.fromEntries([...Object.keys(defaults), 'alert_rules', ...(['mysql', 'mariadb', 'duckdb', 'sqlite'].includes(engine) ? ['history_enabled'] : [])]
@@ -86,10 +70,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
     } catch(failure) {if(token === serial.current) setActionError(failure.response?.data?.errormsg || 'Monitoring policy change failed');}
     finally {if(token === serial.current) {changing.current = false; setBusy(false); setCredentials(value => ({...value, password: ''}));}}
   };
-  const {files, pages} = useMemo(() => engineMode ?
-    embedded ? embeddedFleetPublication(snapshot) : mysqlFleetPublication(snapshot, 128, engine) :
-    {files: embedded ? embeddedDashboard(snapshot, scope) : mysqlDashboardFiles(snapshot, scope, engine),
-      pages: ['dashboard']}, [snapshot, scope, engineMode, engine, embedded]);
+  const pages = dashboard?.pages || [], shown = useMemo(() => dashboardPage(dashboard, page), [dashboard, page]);
   const active = Boolean(snapshot && snapshot.state !== 'disabled');
   const valid = Number.isInteger(policy.interval_seconds) && policy.interval_seconds >= (targetId ? 5 : 15) && policy.interval_seconds <= 300 &&
     Number.isInteger(policy.retain_samples) && policy.retain_samples >= 1 && policy.retain_samples <= 720 &&
@@ -97,7 +78,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
     Number.isInteger(policy.metadata_interval_seconds) && policy.metadata_interval_seconds >= 60 && policy.metadata_interval_seconds <= 3600 &&
     (policy.heartbeat_timeout_seconds === null || (Number.isInteger(policy.heartbeat_timeout_seconds) &&
       policy.heartbeat_timeout_seconds >= policy.interval_seconds + 5 && policy.heartbeat_timeout_seconds <= 3600));
-  return <Box sx={{...compactFormSx, p: 1, height: '100%', overflow: 'auto'}}>
+  return <Box sx={{...compactFormSx, ...(!showPolicy && {gridTemplateColumns: 'minmax(0, 1fr)', '& > .MuiTextField-root': {maxWidth: '24rem'}}), p: 1, height: '100%', overflow: 'auto'}}>
     <FormReference formKey={showPolicy ? `${engine}-monitoring-policy` : `${engine}-dashboard`} />
     {error && <Alert severity="error">{error}</Alert>}
     {actionError && <Alert severity="error">{actionError}</Alert>}
@@ -149,7 +130,8 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
         <MenuItem value="dashboard">Dashboard</MenuItem><MenuItem value="trends">Retained observations</MenuItem>
         {['mysql', 'mariadb', 'duckdb', 'sqlite'].includes(engine) && <MenuItem value="history">Persistent history</MenuItem>}
       </TextField>}
-      {engineMode && pages.length > 1 && !publishedView && <TextField select size="small" label="Dashboard page" value={pages.includes(page) ? page : 'dashboard'} onChange={event => setPage(event.target.value)}>
+      {display === 'dashboard' && pages.length > 1 && <TextField select size="small" label="Dashboard page" value={shown.view} onChange={event => setPage(event.target.value)}>
+        {!pages.includes(shown.view) && <MenuItem value={shown.view}>Published view</MenuItem>}
         {pages.map((item, index) => <MenuItem key={item} value={item}>Page {index + 1}</MenuItem>)}
       </TextField>}
       {engineMode && onNavigate && <TextField select size="small" label="Open registered scope" value="" onChange={event => {
@@ -165,8 +147,7 @@ export default function MySQLMonitoring({serverId, targetId, policyMode=false, e
         <FirebirdHistoryView key={`${serverId}:${targetId || ''}`} serverId={serverId} targetId={targetId} engine={engine} /> :
         display === 'trends' && !engineMode ? engine === 'sqlite' ? <SQLiteTrendView snapshot={snapshot} /> : embedded ? <DuckDBTrendView snapshot={snapshot} /> :
           <MySQLTrendView snapshot={snapshot} scope={scope} engine={engine} /> :
-          <Box sx={{height: 'calc(100% - 76px)', minHeight: 300}}><DDNViewerSurface presentation snapshot={publishedView || {
-            format: 'ddn-source-workspace@1', entry: 'dashboard.ddn', view: pages.includes(page) ? page : 'dashboard', files}} /></Box>}
+          shown && <Box sx={{height: 'calc(100% - 76px)', minHeight: 300}}><DDNViewerSurface presentation snapshot={shown} /></Box>}
     </>}
   </Box>;
 }

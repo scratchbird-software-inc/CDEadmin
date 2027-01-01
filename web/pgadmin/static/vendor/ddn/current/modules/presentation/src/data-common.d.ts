@@ -1,4 +1,4 @@
-import type { Bounds, Diagnostic, Json, ModelSnapshot, Primitive, Ref } from '@ddn/types';
+import type { Bounds, Diagnostic, Json, ModelSnapshot, Primitive, Ref } from '@sbn/types';
 import type { ProjectedRecord, Resolve } from './project.js';
 import { type DataRecord, type LocatedRecord } from './model.js';
 export interface Datum {

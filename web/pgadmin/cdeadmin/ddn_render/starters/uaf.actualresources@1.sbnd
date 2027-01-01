@@ -1,0 +1,106 @@
+version sbnd_v1.00
+
+element "office" as "uaf.actualorganization"
+    with
+        id "office"
+        title "North water office"
+
+element "ann" as "uaf.actualperson"
+    with
+        id "ann"
+        title "Ann"
+
+element "ben" as "uaf.actualperson"
+    with
+        id "ben"
+        title "Ben"
+
+element "mill" as "uaf.actualresource"
+    with
+        id "mill"
+        title "Mill bridge station"
+        metadata
+            x_diagram
+                number "14"
+
+element "lake" as "uaf.actualresource"
+    with
+        id "lake"
+        title "Lake gate station"
+        metadata
+            x_diagram
+                number "15"
+
+relation "link1" as "uaf.owns"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "office"
+            item
+                definition
+                    id "mill"
+
+relation "link2" as "uaf.owns"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "office"
+            item
+                definition
+                    id "lake"
+
+relation "link3" as "uaf.assignedto"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "ann"
+            item
+                definition
+                    id "mill"
+
+relation "link4" as "uaf.assignedto"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "ben"
+            item
+                definition
+                    id "lake"
+
+view "view" as "uaf.actualresources@1"
+    with
+        id "view"
+        title "The stations in use"
+        selection
+            include
+                item
+                    id "office"
+                item
+                    id "ann"
+                item
+                    id "ben"
+                item
+                    id "mill"
+                item
+                    id "lake"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

@@ -1,0 +1,10 @@
+version sbnd_v1.00
+
+view "view" as "canvas.pestle@1"
+    with
+        id "view"
+        title "PESTLE analysis"
+        selection
+            include
+        projection
+            options

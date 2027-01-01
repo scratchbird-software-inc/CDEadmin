@@ -25,7 +25,7 @@ export interface ForceInput {
 }
 /** `incomplete` marks something that is only missing (a side name, a placing or the change): a warning while the file is a draft, an error in a review. */
 export interface ForceIssue {
-    readonly code: 'DDN-FORCE-SIDE' | 'DDN-FORCE-CHANGE' | 'DDN-FORCE-SCORE' | 'DDN-FORCE-EVIDENCE' | 'DDN-FORCE-EMPTY' | 'DDN-FORCE-MIXED';
+    readonly code: 'SBN-FORCE-SIDE' | 'SBN-FORCE-CHANGE' | 'SBN-FORCE-SCORE' | 'SBN-FORCE-EVIDENCE' | 'SBN-FORCE-EMPTY' | 'SBN-FORCE-MIXED';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

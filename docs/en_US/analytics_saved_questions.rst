@@ -257,16 +257,16 @@ function it does not list. Run raw questions through a database principal that o
 has SELECT on what the user may read. Engine-level read-only sessions (for example
 ``BEGIN READ ONLY`` on PostgreSQL) need Data Studio support and are not done.
 
-Unified DDN BI question designer and SBsql query model (2026-11-10)
+Unified SBN BI question designer and SBsql query model (2026-11-10)
 ===================================================================
 
 Owner decisions (2026-11-10) place BI question and dashboard design on the
-unified design store (``designs.db`` SQLite here; ``designs.fdb`` Firebird since the owner amendment of 2026-11-29) and shared DDN libraries
+unified design store (``designs.db`` SQLite here; ``designs.fdb`` Firebird since the owner amendment of 2026-11-29) and shared SBN libraries
 (``pgadmin.cdeadmin.design_store.bi_ddn`` and
 ``cdeadmin_ui/integrations/ddn/BIDesignerSurface.jsx``):
 
-* **Shared DDN rendering**: All twelve BI chart types render through the
-  shared DDN profiles and ``DDNViewerSurface`` (``table.records@1``,
+* **Shared SBN rendering**: All twelve BI chart types render through the
+  shared SBN profiles and ``DDNViewerSurface`` (``table.records@1``,
   ``chart.basic@1`` with ``bar``/``line``/``area``/``point``/``pie`` marks,
   ``chart.gauge@1``, ``chart.histogram@1``, ``timeline.basic@1``,
   ``chart.force@1`` and ``chart.dotplot@1``), alongside query lineage in the

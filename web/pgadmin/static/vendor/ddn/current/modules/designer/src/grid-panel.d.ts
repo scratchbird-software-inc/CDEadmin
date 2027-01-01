@@ -1,6 +1,6 @@
-import type { Json } from '@ddn/types';
+import type { Json } from '@sbn/types';
 import './messages-grid-en.js';
-/** The grid panel (rendering-grid.md): a form over the `grid` settings of a view. It loads on demand; the DDN text stays the source of truth. */
+/** The grid panel (rendering-grid.md): a form over the `grid` settings of a view. It loads on demand; the SBN text stays the source of truth. */
 type Panel = (title: string, build: (body: HTMLElement) => () => Promise<void>) => HTMLElement;
 export interface GridPanelInput {
     readonly document: Document;

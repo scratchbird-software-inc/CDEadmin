@@ -42,13 +42,13 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
     levels = levels_of(levels_text)
     names = [squash_text(n) for n in levels]
     if not clean_text(profile):
-        issues.append(make_issue('DDN-CSF-PROFILE', 'No profile name is written', None, incomplete=True))
+        issues.append(make_issue('SBN-CSF-PROFILE', 'No profile name is written', None, incomplete=True))
     if not levels:
-        issues.append(make_issue('DDN-CSF-LEVELS', 'No levels are written (csf_levels): no state can be read', None, incomplete=True))
+        issues.append(make_issue('SBN-CSF-LEVELS', 'No levels are written (csf_levels): no state can be read', None, incomplete=True))
     elif len(set(names)) < 2:
-        issues.append(make_issue('DDN-CSF-LEVELS', 'csf_levels needs at least two different names', None, error=True))
+        issues.append(make_issue('SBN-CSF-LEVELS', 'csf_levels needs at least two different names', None, error=True))
     elif len(set(names)) < len(names):
-        issues.append(make_issue('DDN-CSF-LEVELS', 'csf_levels names a level twice: the first one is used', None, error=True))
+        issues.append(make_issue('SBN-CSF-LEVELS', 'csf_levels names a level twice: the first one is used', None, error=True))
     seen: dict[str, str] = {}
     rows: list[dict[str, Any]] = []
     below = at = above = unset = 0
@@ -58,7 +58,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
         kind = s_.get('kind')
         kind = kind.strip() if isinstance(kind, str) else kind
         if kind is not None and kind != '' and kind != KIND:
-            issues.append(make_issue('DDN-CSF-KIND', 'The kind of an outcome must be outcome', key, error=True))
+            issues.append(make_issue('SBN-CSF-KIND', 'The kind of an outcome must be outcome', key, error=True))
         current, target = clean_text(s_.get('current')), clean_text(s_.get('target'))
 
         def at_(text: str) -> int:
@@ -67,9 +67,9 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
         cl, tl = at_(current), at_(target)
         for word, text, level in (('current', current, cl), ('target', target, tl)):
             if not text:
-                issues.append(make_issue('DDN-CSF-STATE', 'The %s state is missing' % word, key, incomplete=True))
+                issues.append(make_issue('SBN-CSF-STATE', 'The %s state is missing' % word, key, incomplete=True))
             elif levels and level < 0:
-                issues.append(make_issue('DDN-CSF-STATE', 'The %s state "%s" is not one of the levels' % (word, text), key, error=True))
+                issues.append(make_issue('SBN-CSF-STATE', 'The %s state "%s" is not one of the levels' % (word, text), key, error=True))
         gap = '' if cl < 0 or tl < 0 else 'below target' if cl < tl else 'above target' if cl > tl else 'at target'
         if gap == 'below target':
             below += 1
@@ -81,13 +81,13 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
             unset += 1
         outcome, fn, evidence, action = clean_text(s_.get('outcome')), clean_text(s_.get('function')), clean_text(s_.get('evidence')), clean_text(s_.get('action'))
         if cl > 0 and not evidence:
-            issues.append(make_issue('DDN-CSF-EVIDENCE', 'A state is claimed without evidence', key))
+            issues.append(make_issue('SBN-CSF-EVIDENCE', 'A state is claimed without evidence', key))
         if gap == 'below target' and not action:
-            issues.append(make_issue('DDN-CSF-ACTION', 'This outcome is below target and has no improvement action', key))
+            issues.append(make_issue('SBN-CSF-ACTION', 'This outcome is below target and has no improvement action', key))
         if outcome:
             ident = squash_text(outcome)
             if ident in seen:
-                issues.append(make_issue('DDN-CSF-DUPLICATE', 'The outcome identifier %s is used twice' % outcome, key))
+                issues.append(make_issue('SBN-CSF-DUPLICATE', 'The outcome identifier %s is used twice' % outcome, key))
             else:
                 seen[ident] = key
         f = squash_text(fn)
@@ -96,7 +96,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], profile: Any, levels_text: Any)
         rows.append({'key': key, 'title': s_['title'], 'outcome': outcome, 'function': fn, 'category': clean_text(s_.get('category')), 'note': clean_text(s_.get('note')),
                      'evidence': evidence, 'action': action, 'current': current, 'target': target, 'currentLevel': cl, 'targetLevel': tl, 'gap': gap, 'heading': heading})
     if not rows:
-        issues.append(make_issue('DDN-CSF-EMPTY', 'No outcome is written', None))
+        issues.append(make_issue('SBN-CSF-EMPTY', 'No outcome is written', None))
     return {'levels': levels, 'rows': rows, 'below': below, 'at': at, 'above': above, 'unset': unset, 'issues': issues}
 
 
@@ -268,7 +268,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

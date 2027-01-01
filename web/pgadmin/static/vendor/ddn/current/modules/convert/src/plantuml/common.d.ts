@@ -6,7 +6,7 @@ export interface Context {
     readonly kind: string;
     /** `title …` (single line or block), already unquoted. */
     readonly title?: string;
-    /** `left to right direction` / `top to bottom direction`, as a DDN layout direction. */
+    /** `left to right direction` / `top to bottom direction`, as an SBN layout direction. */
     readonly direction?: 'down' | 'right';
     readonly header?: string;
     readonly footer?: string;
@@ -25,7 +25,7 @@ export interface Block {
 }
 /** Cut a PlantUML file into its diagrams. Text with no @start line is one `@startuml` diagram, as PlantUML's own tools accept. */
 export declare function splitBlocks(text: string): Block[];
-/** Text with PlantUML's creole line breaks and markup turned into plain text for a DDN label. */
+/** Text with PlantUML's creole line breaks and markup turned into plain text for an SBN label. */
 export declare const plain: (value: string) => string;
 export interface Prepared {
     readonly includes?: readonly string[];
@@ -44,7 +44,7 @@ export declare function prepare(block: Block, notes: Notes): Prepared;
 /** The diagram kinds this converter reads. A converter file exists for each. */
 export declare const PLANTUML_KINDS: readonly ["sequence", "class", "object", "activity", "state", "usecase", "component", "deployment", "timing", "er", "c4", "chen", "mindmap", "wbs", "gantt", "json", "yaml", "network", "salt", "ebnf"];
 export type Kind = typeof PLANTUML_KINDS[number];
-/** PlantUML diagram types that have no DDN counterpart; reported, never guessed. */
+/** PlantUML diagram types that have no SBN counterpart; reported, never guessed. */
 export declare const PLANTUML_UNSUPPORTED: readonly ["archimate", "ditaa", "dot", "jcckit", "latex", "math", "regex", "files", "wire", "chronology", "board", "git", "hcl", "creole", "def", "flow", "cmapx", "bpm", "packet", "pie", "quadrant", "kanban"];
 /** Which kind a diagram is: the @start tag names most; @startuml diagrams are told apart by their content. */
 export declare function detectKind(block: Block, lines: readonly Line[]): Kind | undefined;

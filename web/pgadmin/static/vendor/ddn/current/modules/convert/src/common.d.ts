@@ -5,11 +5,11 @@ export interface ConversionNote {
     readonly message: string;
 }
 export interface ConversionResult {
-    /** DDN text, ready to open. Empty when the input could not be converted at all. */
-    readonly ddn: string;
+    /** SBN text, ready to open. Empty when the input could not be converted at all. */
+    readonly sbn: string;
     /** The source diagram type, for example "flowchart" or "erDiagram". */
     readonly diagram: string;
-    /** The DDN diagram type (profile) chosen. */
+    /** The SBN diagram type (profile) chosen. */
     readonly profile?: string;
     readonly report: readonly ConversionNote[];
 }
@@ -24,9 +24,9 @@ export interface Line {
     readonly n: number;
     readonly text: string;
 }
-/** Quote a value for DDN: always quoted, with the delimiter doubled. */
+/** Quote a value for SBN: always quoted, with the delimiter doubled. */
 export declare const q: (value: string) => string;
-/** Give every source name one file-unique DDN name; names are always written quoted. */
+/** Give every source name one file-unique SBN name; names are always written quoted. */
 export declare class Names {
     private readonly used;
     private readonly map;
@@ -35,7 +35,7 @@ export declare class Names {
     /** A fresh name that no source name maps to. */
     fresh(base: string): string;
 }
-/** Indented DDN text. */
+/** Indented SBN text. */
 export declare class Writer {
     private readonly lines;
     line(depth: number, text: string): this;

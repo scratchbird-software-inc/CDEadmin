@@ -113,35 +113,35 @@ def _issue(code: str, message: str, key: str, error: bool = False, incomplete: b
 
 def judge_shape(inputs: Sequence[Mapping[str, Any]], shape: Mapping[str, Any], prefix: str, listing: str, top: str, parent_kinds: Mapping[str, Sequence[str]],
                 wanted: Mapping[str, str], article: Mapping[str, str], issues: list[dict[str, Any]]) -> None:
-    """The kind, parent, orphan and cycle checks the impact map and the experiment record share (``DDN-<prefix>-KIND``, ``-PARENT``, ``-ORPHAN``, ``-CYCLE``)."""
+    """The kind, parent, orphan and cycle checks the impact map and the experiment record share (``SBN-<prefix>-KIND``, ``-PARENT``, ``-ORPHAN``, ``-CYCLE``)."""
     for n in inputs:
         written = clean(n['kind'])
         if not written:
-            issues.append(_issue('DDN-%s-KIND' % prefix, 'This node has no kind: set x_%s.kind to %s (it is drawn plain)' % (prefix.lower(), listing), n['key'], incomplete=True))
+            issues.append(_issue('SBN-%s-KIND' % prefix, 'This node has no kind: set x_%s.kind to %s (it is drawn plain)' % (prefix.lower(), listing), n['key'], incomplete=True))
         elif not shape[n['key']]['kind']:
-            issues.append(_issue('DDN-%s-KIND' % prefix, '"%s" is not a kind: use %s (it is drawn plain)' % (written, listing), n['key'], True))
+            issues.append(_issue('SBN-%s-KIND' % prefix, '"%s" is not a kind: use %s (it is drawn plain)' % (written, listing), n['key'], True))
     for n in inputs:
         s = shape[n['key']]
         kind, parents = s['kind'], s['parents']
         if not kind:
             if not parents:
-                issues.append(_issue('DDN-%s-ORPHAN' % prefix, 'This node has no parent: connect it to the node above it', n['key']))
+                issues.append(_issue('SBN-%s-ORPHAN' % prefix, 'This node has no parent: connect it to the node above it', n['key']))
             continue
         if kind == top:
             if parents:
-                issues.append(_issue('DDN-%s-PARENT' % prefix, 'The goal is at the top of the map and cannot have a parent' if prefix == 'IMPACT'
+                issues.append(_issue('SBN-%s-PARENT' % prefix, 'The goal is at the top of the map and cannot have a parent' if prefix == 'IMPACT'
                                      else 'A hypothesis is at the top of its tree and cannot have a parent', n['key'], True))
             continue
         known = [p for p in parents if shape[p]['kind']]
         if any(shape[p]['kind'] not in parent_kinds[kind] for p in known):
-            issues.append(_issue('DDN-%s-PARENT' % prefix, '%s %s hangs under %s, and this one is linked from something else' % (article[kind], kind, wanted[kind]), n['key'], True))
+            issues.append(_issue('SBN-%s-PARENT' % prefix, '%s %s hangs under %s, and this one is linked from something else' % (article[kind], kind, wanted[kind]), n['key'], True))
         elif len(parents) > 1:
-            issues.append(_issue('DDN-%s-PARENT' % prefix, 'This node has %d parents; it hangs under exactly one' % len(parents), n['key'], True))
+            issues.append(_issue('SBN-%s-PARENT' % prefix, 'This node has %d parents; it hangs under exactly one' % len(parents), n['key'], True))
         elif not parents:
-            issues.append(_issue('DDN-%s-ORPHAN' % prefix, 'This %s has no parent: connect it to %s' % (kind, wanted[kind]), n['key']))
+            issues.append(_issue('SBN-%s-ORPHAN' % prefix, 'This %s has no parent: connect it to %s' % (kind, wanted[kind]), n['key']))
     cyclic = reaching_themselves(inputs, shape)
     if cyclic:
-        issues.append(_issue('DDN-%s-CYCLE' % prefix, 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(cyclic) == 1 else '%d nodes' % len(cyclic)), cyclic[0], True))
+        issues.append(_issue('SBN-%s-CYCLE' % prefix, 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(cyclic) == 1 else '%d nodes' % len(cyclic)), cyclic[0], True))
 
 
 def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[tuple[str, str]]) -> dict[str, Any]:
@@ -154,24 +154,24 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[tuple[str, str]
                 {'goal': 'nothing', 'actor': 'the goal', 'impact': 'an actor', 'deliverable': 'an impact'}, {'actor': 'An', 'impact': 'An', 'deliverable': 'A'}, issues)
     goals = [n for n in nodes if n['kind'] == 'goal']
     if inputs and len(goals) != 1:
-        issues.append(_issue('DDN-IMPACT-GOAL', 'This map has %d goals; it has exactly one' % len(goals) if goals else 'This map has no goal: set x_impact.kind goal on the node at the top',
+        issues.append(_issue('SBN-IMPACT-GOAL', 'This map has %d goals; it has exactly one' % len(goals) if goals else 'This map has no goal: set x_impact.kind goal on the node at the top',
                              goals[0]['key'] if goals else 'view', incomplete=True))
     for n in nodes:
         kind = n['kind']
         if n['status']:
             if kind and kind != 'deliverable':
-                issues.append(_issue('DDN-IMPACT-STATUS', 'A status is written on deliverables only, and this node is %s %s' % ('an' if kind in ('actor', 'impact') else 'a', kind), n['key']))
+                issues.append(_issue('SBN-IMPACT-STATUS', 'A status is written on deliverables only, and this node is %s %s' % ('an' if kind in ('actor', 'impact') else 'a', kind), n['key']))
             elif kind == 'deliverable' and n['status'] not in STATUS:
-                issues.append(_issue('DDN-IMPACT-STATUS', '"%s" is not a status word: use idea, planned, building or shipped (it is drawn as written)' % n['status'], n['key']))
+                issues.append(_issue('SBN-IMPACT-STATUS', '"%s" is not a status word: use idea, planned, building or shipped (it is drawn as written)' % n['status'], n['key']))
         if kind == 'goal' and not n['measure']:
-            issues.append(_issue('DDN-IMPACT-MEASURE', 'This goal has no measure: set x_impact.measure to say how you will know', n['key']))
+            issues.append(_issue('SBN-IMPACT-MEASURE', 'This goal has no measure: set x_impact.measure to say how you will know', n['key']))
         if kind == 'deliverable' and n['status'] == 'shipped' and not n['evidence']:
-            issues.append(_issue('DDN-IMPACT-EVIDENCE', 'This deliverable is shipped, with no recorded evidence of the intended change; this does not claim that the impact was or was not realised: '
+            issues.append(_issue('SBN-IMPACT-EVIDENCE', 'This deliverable is shipped, with no recorded evidence of the intended change; this does not claim that the impact was or was not realised: '
                                  'set x_impact.evidence to say what was observed', n['key']))
         if kind == 'actor' and not any(shape[c]['kind'] == 'impact' for c in n['children']):
-            issues.append(_issue('DDN-IMPACT-EMPTY', 'This actor has no impact: add the change in behaviour you intend under it', n['key']))
+            issues.append(_issue('SBN-IMPACT-EMPTY', 'This actor has no impact: add the change in behaviour you intend under it', n['key']))
         if kind == 'impact' and not any(shape[c]['kind'] == 'deliverable' for c in n['children']):
-            issues.append(_issue('DDN-IMPACT-EMPTY', 'This impact has no deliverable: add what you plan to build to support it', n['key']))
+            issues.append(_issue('SBN-IMPACT-EMPTY', 'This impact has no deliverable: add what you plan to build to support it', n['key']))
 
     def count(kind: str) -> int:
         return sum(1 for n in nodes if n['kind'] == kind)

@@ -18,12 +18,9 @@ import {ProgressOverlay} from '../../feedback/ProgressOverlay';
 import {StatusBadge} from '../../status/StatusBadge';
 import FormReference from '../../navigation/FormReference';
 import {validateDDNFiles, validateDDNSnapshot} from './contracts';
+import {upgradeFileName} from './format';
 import {DesignStoreClient} from './sharedDesignLibrary';
-import {
-  StudioTiledCanvas,
-  buildLocalFallbackScene,
-  serializeStudioSceneToSvg,
-} from './StudioTiledCanvas';
+import {StudioTiledCanvas} from './StudioTiledCanvas';
 
 function discoverFileEntries(sourceFiles, primaryEntry, compiledScene) {
   const names = Object.keys(sourceFiles || {});
@@ -31,29 +28,38 @@ function discoverFileEntries(sourceFiles, primaryEntry, compiledScene) {
     const fallbackViews = compiledScene?.views?.length
       ? compiledScene.views
       : [{id: 'main', name: 'main'}];
-    return [{file: primaryEntry || 'model.ddn', views: fallbackViews}];
+    return [{file: primaryEntry || 'model.sbnd', views: fallbackViews}];
   }
   return names.map((fileName) => {
-    if (fileName === primaryEntry && compiledScene?.views?.length) {
-      return {
-        file: fileName,
-        views: compiledScene.views.map((v) => ({
-          id: v.id,
-          name: v.name || v.id,
-        })),
-      };
-    }
-    const local = buildLocalFallbackScene(sourceFiles[fileName] || '');
-    return {
-      file: fileName,
-      views: local.views.map((v) => ({id: v.id, name: v.name || v.id})),
-    };
+    const views = fileName === primaryEntry ? compiledScene?.views : compiledScene?.file_views?.[fileName];
+    return {file: fileName, views: (views || []).map((v) => ({id: v.id, name: v.name || v.id}))};
   });
+}
+
+// A picture in a narrow panel is scrolled rather than made too small to read.
+const SMALLEST_SCALE = 0.6;
+
+// What a tile takes in the browser: its text, and the page elements made from it.
+const tileSize = (tile) => 8 * (tile.widgets || []).reduce((sum, w) => sum + (w.markup?.length || 4000), 0) +
+  6000 * ((tile.nodes || []).length + (tile.edges || []).length);
+
+// Add new tiles and, over the person's memory setting, let go of the ones that are not in view, those longest here first.
+export function keepTiles(held, added, shown, megabytes) {
+  const tiles = {...held, ...added};
+  let size = Object.values(tiles).reduce((sum, tile) => sum + tileSize(tile), 0);
+  const inView = new Set(shown || []);
+  for (const coord of Object.keys(tiles)) {
+    if (size <= megabytes * 1048576) break;
+    if (inView.has(coord)) continue;
+    size -= tileSize(tiles[coord]);
+    delete tiles[coord];
+  }
+  return tiles;
 }
 
 function chooseEntryAndView(entries, requestedEntry, requestedView) {
   const firstFile = entries[0] || {
-    file: 'model.ddn',
+    file: 'model.sbnd',
     views: [{id: 'main', name: 'main'}],
   };
   const fileObj =
@@ -104,13 +110,7 @@ export function DDNViewerSurface(props) {
   const retained = useRef(null);
   const prevRequested = useRef({entry: '', view: ''});
 
-  const canUseHostHttp =
-    Boolean(suppliedClient) || process.env.NODE_ENV !== 'test';
-  const activeClient = useMemo(
-    () =>
-      suppliedClient || (canUseHostHttp ? new DesignStoreClient() : null),
-    [canUseHostHttp, suppliedClient]
-  );
+  const activeClient = useMemo(() => suppliedClient || new DesignStoreClient(), [suppliedClient]);
 
   const sourceFiles = useMemo(() => {
     try {
@@ -135,7 +135,7 @@ export function DDNViewerSurface(props) {
     );
   }, [sourceFiles, projectId, designId, version, initialScene?.ddn_sha256]);
 
-  const requestedEntry = entry || snapshot?.entry || '';
+  const requestedEntry = upgradeFileName(entry || snapshot?.entry || '');
   const requestedView = view || snapshot?.view || '';
 
   const [entries, setEntries] = useState([]);
@@ -143,8 +143,30 @@ export function DDNViewerSurface(props) {
   const [scene, setScene] = useState(null);
   const [loadedTiles, setLoadedTiles] = useState({});
   const [svgDataUri, setSvgDataUri] = useState('');
+  const [pictureWidth, setPictureWidth] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // The whole diagram as one picture, drawn by the host
+  const hostSvg = useCallback(async (drawn, chosen) => {
+    const ways = [
+      projectId && designId && activeClient.fetchDesignSvg &&
+        (() => activeClient.fetchDesignSvg(projectId, designId, {version, view: chosen?.view || drawn?.view_id})),
+      drawn?.scene && activeClient.compileDdnScene && (() => activeClient.compileDdnScene({scene: drawn.scene, includeSvg: true})),
+      sourceFiles && !sourceFiles.__validationError && activeClient.compileDdnScene &&
+        (() => activeClient.compileDdnScene({files: sourceFiles, entry: chosen?.entry, view: chosen?.view || drawn?.view_id, includeSvg: true})),
+    ].filter(Boolean);
+    let failure = null;
+    for (const way of ways) {
+      try {
+        const svg = (await way())?.svg;
+        if (svg) return svg;
+      } catch (error) {
+        failure = error;
+      }
+    }
+    throw failure || new Error(gettext('The server could not draw this diagram.'));
+  }, [activeClient, designId, projectId, sourceFiles, version]);
 
   const compileAndLoad = useCallback(
     async (targetEntry, targetView, allowInitialScene = false) => {
@@ -157,7 +179,7 @@ export function DDNViewerSurface(props) {
         (targetEntry && fileNames.includes(targetEntry) && targetEntry) ||
         fileNames[0] ||
         targetEntry ||
-        'model.ddn';
+        'model.sbnd';
 
       // Fast Path 1: Pre-compiled host scene arrived with openSession()
       if (
@@ -175,9 +197,7 @@ export function DDNViewerSurface(props) {
           activeEntry,
           initialScene.view_id
         );
-        const svgText = presentation
-          ? serializeStudioSceneToSvg(initialScene, initialScene.loaded_tiles)
-          : '';
+        const svgText = presentation ? await hostSvg(initialScene, chosen) : '';
         return {
           scene: initialScene,
           tiles: initialScene.loaded_tiles || {},
@@ -216,23 +236,7 @@ export function DDNViewerSurface(props) {
               activeEntry,
               hostScene.view_id
             );
-            let svgText = '';
-            if (presentation) {
-              if (typeof activeClient.fetchDesignSvg === 'function') {
-                const svgRes = await activeClient.fetchDesignSvg(
-                  projectId,
-                  designId,
-                  {version, view: chosen.view}
-                );
-                svgText = svgRes?.svg || '';
-              }
-              if (!svgText) {
-                svgText = serializeStudioSceneToSvg(
-                  hostScene,
-                  hostScene.loaded_tiles
-                );
-              }
-            }
+            const svgText = presentation ? await hostSvg(hostScene, chosen) : '';
             return {
               scene: hostScene,
               tiles: hostScene.loaded_tiles || {},
@@ -247,7 +251,6 @@ export function DDNViewerSurface(props) {
       }
 
       // Fast Path 3: Standalone/unsaved SBN workspace compiled on host
-      const ddnText = sourceFiles ? sourceFiles[activeEntry] || '' : '';
       if (
         sourceFiles &&
         typeof activeClient?.compileDdnScene === 'function'
@@ -271,10 +274,7 @@ export function DDNViewerSurface(props) {
               activeEntry,
               hostScene.view_id
             );
-            const svgText = presentation
-              ? hostScene.svg ||
-                serializeStudioSceneToSvg(hostScene, hostScene.loaded_tiles)
-              : '';
+            const svgText = presentation ? hostScene.svg || '' : '';
             return {
               scene: hostScene,
               tiles: hostScene.loaded_tiles || {},
@@ -288,29 +288,13 @@ export function DDNViewerSurface(props) {
         }
       }
 
-      // Path 4: the local fallback draws only where there is no host to ask (unit tests). When the host was asked and failed, say so: a picture drawn in the
-      // browser by other rules would differ from the host's and look like the diagram.
-      if (hostFailure) {
-        throw new Error(`${gettext('The server could not draw this diagram.')} ${hostFailure?.response?.data?.errormsg || hostFailure?.message || ''}`.trim());
-      }
-      const localEntries = discoverFileEntries(sourceFiles, activeEntry, null);
-      const chosen = chooseEntryAndView(localEntries, activeEntry, targetView);
-      const chosenText = sourceFiles ? sourceFiles[chosen.entry] || ddnText : ddnText;
-      const fallbackScene = buildLocalFallbackScene(chosenText, chosen.view);
-      const svgText = presentation
-        ? serializeStudioSceneToSvg(fallbackScene, fallbackScene.loaded_tiles)
-        : '';
-      return {
-        scene: fallbackScene,
-        tiles: fallbackScene.loaded_tiles || {},
-        entries: localEntries,
-        chosen,
-        svgText,
-      };
+      // There is no drawing without the host: a picture made here by other rules would differ from it and look like the diagram
+      throw new Error(`${gettext('The server could not draw this diagram.')} ${hostFailure?.response?.data?.errormsg || hostFailure?.message || ''}`.trim());
     },
     [
       activeClient,
       designId,
+      hostSvg,
       initialScene,
       presentation,
       projectId,
@@ -361,9 +345,7 @@ export function DDNViewerSurface(props) {
         callbacks.current.onReady?.({
           entry: res.chosen.entry,
           view: res.chosen.view,
-          svg:
-            res.svgText ||
-            serializeStudioSceneToSvg(res.scene, res.tiles),
+          svg: res.svgText || '',
           diagnostics: res.scene.diagnostics || [],
           scene: res.scene,
         });
@@ -392,59 +374,37 @@ export function DDNViewerSurface(props) {
   ]);
 
   const handleRequestTiles = useCallback(
-    async (missingCoords) => {
-      if (!missingCoords?.length || !scene) return;
+    async (missingCoords, shown) => {
+      if (!missingCoords?.length || !scene) return true;
+      const view = selection.view || scene.view_id;
+      const ask = async () => {
+        if (projectId && designId && typeof activeClient?.fetchDesignTiles === 'function') {
+          return activeClient.fetchDesignTiles(projectId, designId, {version, view, tileSize: scene.tile_size || 1024, coords: missingCoords});
+        }
+        if (scene.scene) {
+          try {
+            return await activeClient.compileDdnScene({scene: scene.scene, coords: missingCoords});
+          } catch (failure) {
+            if ((failure?.status ?? failure?.response?.status) !== 410) throw failure;     // 410: the host has let go of the scene, so it gets the files again
+          }
+        }
+        if (!sourceFiles || sourceFiles.__validationError) return null;
+        const again = await activeClient.compileDdnScene({
+          files: sourceFiles, entry: selection.entry, view, tileSize: scene.tile_size || 1024, coords: missingCoords,
+        });
+        if (again?.scene) scene.scene = again.scene;
+        return again;
+      };
       try {
-        if (
-          projectId &&
-          designId &&
-          typeof activeClient?.fetchDesignTiles === 'function'
-        ) {
-          const tileBatch = await activeClient.fetchDesignTiles(
-            projectId,
-            designId,
-            {
-              version,
-              view: selection.view || scene.view_id,
-              tileSize: scene.tile_size || 1024,
-              coords: missingCoords,
-            }
-          );
-          if (tileBatch?.loaded_tiles) {
-            setLoadedTiles((prev) => ({...prev, ...tileBatch.loaded_tiles}));
-          }
-          return;
-        }
-        if (
-          sourceFiles &&
-          !sourceFiles.__validationError &&
-          typeof activeClient?.compileDdnScene === 'function'
-        ) {
-          const tileBatch = await activeClient.compileDdnScene({
-            files: sourceFiles,
-            entry: selection.entry,
-            view: selection.view || scene.view_id,
-            tileSize: scene.tile_size || 1024,
-            coords: missingCoords,
-          });
-          if (tileBatch?.loaded_tiles) {
-            setLoadedTiles((prev) => ({...prev, ...tileBatch.loaded_tiles}));
-          }
-        }
+        const batch = await ask();
+        if (!batch?.loaded_tiles) return false;
+        setLoadedTiles((prev) => keepTiles(prev, batch.loaded_tiles, shown, scene.browser_memory || 256));
+        return true;
       } catch {
-        // Keep already loaded tiles visible if background tile fetch is interrupted
+        return false;                                  // what is loaded stays; the canvas asks again when the view moves
       }
     },
-    [
-      activeClient,
-      designId,
-      projectId,
-      scene,
-      selection.entry,
-      selection.view,
-      sourceFiles,
-      version,
-    ]
+    [activeClient, designId, projectId, scene, selection.entry, selection.view, sourceFiles, version]
   );
 
   const chooseView = async (value) => {
@@ -468,7 +428,7 @@ export function DDNViewerSurface(props) {
       callbacks.current.onReady?.({
         entry: res.chosen.entry,
         view: res.chosen.view,
-        svg: res.svgText || serializeStudioSceneToSvg(res.scene, res.tiles),
+        svg: res.svgText || '',
         diagnostics: res.scene.diagnostics || [],
         scene: res.scene,
       });
@@ -491,41 +451,7 @@ export function DDNViewerSurface(props) {
   };
 
   const handleExportSvg = async () => {
-    let svgOut = '';
-    if (
-      projectId &&
-      designId &&
-      typeof activeClient?.fetchDesignSvg === 'function'
-    ) {
-      try {
-        const res = await activeClient.fetchDesignSvg(projectId, designId, {
-          version,
-          view: selection.view || scene?.view_id,
-        });
-        svgOut = res?.svg || '';
-      } catch {
-        svgOut = '';
-      }
-    }
-    if (!svgOut && sourceFiles && typeof activeClient?.compileDdnScene === 'function') {
-      try {
-        const res = await activeClient.compileDdnScene({
-          files: sourceFiles,
-          entry: selection.entry,
-          view: selection.view || scene?.view_id,
-          includeSvg: true,
-        });
-        svgOut = res?.svg || '';
-      } catch {
-        svgOut = '';
-      }
-    }
-    if (!svgOut) {
-      svgOut =
-        canvasApiRef.current?.exportSvg?.() ||
-        serializeStudioSceneToSvg(scene, loadedTiles);
-    }
-    callbacks.current.onExport?.(svgOut, selection);
+    callbacks.current.onExport?.(await hostSvg(scene, selection), selection);
   };
 
   const options = entries.flatMap((file) =>
@@ -637,7 +563,9 @@ export function DDNViewerSurface(props) {
           <img
             alt="SBN diagram"
             src={svgDataUri || undefined}
+            onLoad={(event) => setPictureWidth(event.currentTarget.naturalWidth)}
             style={{
+              minWidth: Math.round(pictureWidth * SMALLEST_SCALE),
               maxWidth: '100%',
               display: error || !svgDataUri ? 'none' : 'block',
             }}

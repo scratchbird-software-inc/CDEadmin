@@ -27,7 +27,7 @@ export interface OooLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type OooCode = 'DDN-OOO-PROMPT' | 'DDN-OOO-STAGE' | 'DDN-OOO-KIND' | 'DDN-OOO-LINK' | 'DDN-OOO-SELF' | 'DDN-OOO-DUPLICATE' | 'DDN-OOO-ORPHAN' | 'DDN-OOO-EMPTY';
+export type OooCode = 'SBN-OOO-PROMPT' | 'SBN-OOO-STAGE' | 'SBN-OOO-KIND' | 'SBN-OOO-LINK' | 'SBN-OOO-SELF' | 'SBN-OOO-DUPLICATE' | 'SBN-OOO-ORPHAN' | 'SBN-OOO-EMPTY';
 /** `incomplete` marks something that is only missing (the prompt, a stage word): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface OooIssue {
     readonly code: OooCode;

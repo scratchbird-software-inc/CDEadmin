@@ -25,7 +25,7 @@ export interface ImpactLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type ImpactCode = 'DDN-IMPACT-KIND' | 'DDN-IMPACT-GOAL' | 'DDN-IMPACT-PARENT' | 'DDN-IMPACT-CYCLE' | 'DDN-IMPACT-STATUS' | 'DDN-IMPACT-MEASURE' | 'DDN-IMPACT-EVIDENCE' | 'DDN-IMPACT-EMPTY' | 'DDN-IMPACT-ORPHAN';
+export type ImpactCode = 'SBN-IMPACT-KIND' | 'SBN-IMPACT-GOAL' | 'SBN-IMPACT-PARENT' | 'SBN-IMPACT-CYCLE' | 'SBN-IMPACT-STATUS' | 'SBN-IMPACT-MEASURE' | 'SBN-IMPACT-EVIDENCE' | 'SBN-IMPACT-EMPTY' | 'SBN-IMPACT-ORPHAN';
 /** `incomplete` marks something that is only missing (a kind, the one goal): a warning while the file is a draft, an error in a review. `error` marks a wrong value or shape: always an error. */
 export interface ImpactIssue {
     readonly code: ImpactCode;

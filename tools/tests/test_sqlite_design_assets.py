@@ -26,12 +26,12 @@ def test_sqlite_design_versions_and_file_scope():
         designs.apply(7, SCOPE, 'save', body)
 
     body['assetRef'] = saved['assetRef']
-    body['snapshot']['files']['catalog.ddn'] += '\n// edited SQLite design'
+    body['snapshot']['files']['catalog.sbnd'] += '\n// edited SQLite design'
     current = designs.apply(7, SCOPE, 'save', body)
     old = designs.apply(7, SCOPE, 'read', {'kind': 'catalog', 'version': 1})
     assert old['snapshot'] == old['baseline'] == SNAPSHOT
     assert current['baseline'] == SNAPSHOT
-    assert 'edited SQLite design' in current['snapshot']['files']['catalog.ddn']
+    assert 'edited SQLite design' in current['snapshot']['files']['catalog.sbnd']
 
     commits = assets.repository.commits
     for owner, scope, engine in (

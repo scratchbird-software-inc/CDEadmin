@@ -22,7 +22,7 @@ export interface QfdLinkInput {
 }
 /** `incomplete` marks something only missing (a weight, a kind, a legend, a correlation word): a warning while the file is a draft, an error in a review. `error` marks a wrong value. */
 export interface QfdIssue {
-    readonly code: 'DDN-QFD-WEIGHT' | 'DDN-QFD-LINKS' | 'DDN-QFD-KIND' | 'DDN-QFD-DIRECTION' | 'DDN-QFD-CORRELATION' | 'DDN-QFD-DUPLICATE' | 'DDN-QFD-EMPTY' | 'DDN-QFD-STRENGTHS';
+    readonly code: 'SBN-QFD-WEIGHT' | 'SBN-QFD-LINKS' | 'SBN-QFD-KIND' | 'SBN-QFD-DIRECTION' | 'SBN-QFD-CORRELATION' | 'SBN-QFD-DUPLICATE' | 'SBN-QFD-EMPTY' | 'SBN-QFD-STRENGTHS';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

@@ -14,7 +14,7 @@ export interface BurndownDayInput {
 }
 /** `incomplete` marks something that is only missing (a day label): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface BurndownIssue {
-    readonly code: 'DDN-BURNDOWN-DAY' | 'DDN-BURNDOWN-NUMBER' | 'DDN-BURNDOWN-EMPTY' | 'DDN-BURNDOWN-DUPLICATE' | 'DDN-BURNDOWN-IDEAL';
+    readonly code: 'SBN-BURNDOWN-DAY' | 'SBN-BURNDOWN-NUMBER' | 'SBN-BURNDOWN-EMPTY' | 'SBN-BURNDOWN-DUPLICATE' | 'SBN-BURNDOWN-IDEAL';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

@@ -16,12 +16,12 @@ Owner goals, 2026-10-28:
 1. MySQL, MariaDB, Firebird, PostgreSQL, SQLite and DuckDB are fully supported:
    every open-source / open-code management, query and special function is usable
    in Studio.
-2. All DDN diagramming is two-way for those six engines.
+2. All SBN diagramming is two-way for those six engines.
 3. A full superset/Metabase-class editor for BI and dashboards is implemented
    inside Studio.
 
-Decisions taken: the DDN foundation is the public repository
-``scratchbird-software-inc/Diagram-Design-Notation`` (``ddn-next-1``); BI starts
+Decisions taken: the SBN foundation is the public repository
+``scratchbird-software-inc/ScratchBird-Notation`` (``sbnd_v1.00``); BI starts
 with query builder, saved questions and dashboards; the three goals run as
 parallel streams with the acceptance gates below. MySQL descriptors stay with the
 MySQL stream. Closed-source features remain post-beta.
@@ -53,7 +53,7 @@ Goal 2
   columns; renames, drops, indexes, constraints, FK actions, views, routines and
   triggers do not flow from the diagram. Only Firebird has per-object plan modules
   and an exchange gate.
-* The DDN repo has no physical-schema vocabulary; native facts ride in
+* The SBN repo has no physical-schema vocabulary; native facts ride in
   ``metadata.x_record`` conventions that DDN-DB-004 says still need agreement.
 * Doc drift: ``ddn_adopted_runtime.rst`` names a sandbox path (now the public repo),
   ``static/vendor/ddn/README.md`` says 0.8.0.
@@ -87,7 +87,7 @@ Stream A: engine completeness (goal 1)
 #. Gate: ``make ui-descriptors-check`` clean, inventory shows zero unowned gaps,
    every closed item has a native receipt.
 
-Stream B: two-way DDN (goal 2)
+Stream B: two-way SBN (goal 2)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #. B1 Contract: a versioned physical-schema vocabulary for ``x_record`` (types,

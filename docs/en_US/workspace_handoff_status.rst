@@ -23,7 +23,7 @@ Implemented in the checkpoint
 * Workspace tabs support human-readable titles and explicit renaming.
 * The visual query builder resolves catalog objects through its host API,
   supports selectable-routine inputs/outputs, suggests FK joins and uses the
-  shared DDN canvas for selection, joins, removal and pinned placement.
+  shared SBN canvas for selection, joins, removal and pinned placement.
 * Native result column metadata distinguishes primary keys from string column
   identifiers and exposes available field lengths.
 
@@ -102,7 +102,7 @@ Continuation checklist
   Current bookmarks use row offsets in local React state, not durable primary
   key identities. Define persistence separately for bookmarks and renamed tabs.
 * Exercise real pointer/keyboard interactions, canvas field-to-field join
-  dragging, pinned routes, large catalogs and all shared DDN canvas consumers.
+  dragging, pinned routes, large catalogs and all shared SBN canvas consumers.
 * Obtain human presentation acceptance and native Windows/macOS evidence from
   the owning teams. Mock-backed regression tests do not qualify those scopes.
 

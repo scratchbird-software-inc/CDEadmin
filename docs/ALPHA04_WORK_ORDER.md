@@ -45,7 +45,7 @@ It does not replace the specifications: each module's own phases and acceptance 
 | Health Reporter | `docs/HEALTH_REPORTER.md` | 57 | Database collectors, and the Nagios configuration parser and resolver (`health_reporter/`, tested, 6 Dec 2026); **no machine monitoring, scheduler, plugin runner or state engine** | **XL** | Clean-room Nagios parity; three platforms |
 | Reporting | `docs/REPORTING.md` | 13 | Template store, designer, generation, report editor, sign-off, sending, schedules and the five standard templates exist; PDF, DOCX, ODT, XLSX, CSV, Markdown and HTML writers exist (`report_engine/`, `report_templates/`; 153 tests, 27 Dec 2026); DOCX and ODT opened in LibreOffice 26.8 on 27 Dec 2026 (ODT table styles fixed), not yet in Word; screens never run in a browser | L | DOCX and ODT writers; five standard templates |
 | Data Developer | `docs/DATA_DEVELOPER.md` | 31 | Back ends exist; front-end frameworks have no engine adapters | **XL** | Seven areas; CDC for six engines; ETL |
-| Design & Planning | `docs/DESIGN_PLANNING.md` | 34 | ERD built (four levels, import, whiteboard promotion, alter plan, drift for deployment diagrams, server layout; reachable from the module Home page with the Cube Designer); documentation, landscape, stand-alone whiteboard, mind maps and the Chen, UML and general notations not found in code (refresh of 6 Dec 2026 in `docs/DESIGN_PLANNING.md`) | L | DDN behaviours still to confirm |
+| Design & Planning | `docs/DESIGN_PLANNING.md` | 34 | ERD built (four levels, import, whiteboard promotion, alter plan, drift for deployment diagrams, server layout; reachable from the module Home page with the Cube Designer); documentation, landscape, stand-alone whiteboard, mind maps and the Chen, UML and general notations not found in code (refresh of 6 Dec 2026 in `docs/DESIGN_PLANNING.md`) | L | SBN behaviours still to confirm |
 | ScratchBird support | `docs/SCRATCHBIRD_SUPPORT.md` | 15 requirements, 10 connector rows | **Not in Alpha 0.4 (owner, 31 December 2026): blocked until ScratchBird is ready.** **No ScratchBird engine support exists** (confirmed 6 Dec 2026: no `ui_descriptors/scratchbird/` and no provider under `providers/`; the engine id `scratchbird` is deferred in the operational workspace audit and its parity-runner scenario raises `disabled pending handoff`); the Firebird provider (133 modules, `ui_descriptors/firebird/`) is the template | L | A moving target; the ScratchBird project's interfaces (section 8 of that document) |
 | Cubes | `docs/CUBES.md` | 31 | First release built; in the designer since: perspectives, translations, semi-additive measures, parent-child (recursive CTE) and SML and Ossie export; partly built: hierarchies, time intelligence, calculated measures (model only, no editor), many-to-many (validates only), security roles; still new: KPIs, explorer, cube datasource, importers and an endpoint (refresh of 6 Dec 2026 in `docs/CUBES.md`) | **XL** | Both endpoint protocols |
 
@@ -95,7 +95,7 @@ Wave 5  acceptance, security review, documentation rewrite, gate ─────
 ### Wave 0: verify and settle (every workstream)
 
 * Live check of every row marked **verify** in each specification, and fill the **limits tables** (Data Developer section 10, Cubes section 9); record results in the documents.
-* Confirm with the DDN team, through the owner, the behaviours listed in `docs/DESIGN_PLANNING.md` section 6.
+* Confirm with the SBN team, through the owner, the behaviours listed in `docs/DESIGN_PLANNING.md` section 6.
 * Confirm the Microsoft, Mondrian, dbt and Cube.js formats and versions from their published specifications (`docs/CUBES.md` CB-IMP-05).
 * Resolve the Nagios parity tension (`docs/HEALTH_REPORTER.md` section 11, decision 2).
 * Settle the questions of section 11 here.
@@ -141,7 +141,7 @@ CDC (PostgreSQL and MySQL/MariaDB first, then SQLite, Firebird and DuckDB with t
 
 | Dependency | Needed for | Owner | Risk |
 | --- | --- | --- | --- |
-| **DDN project** | Mind maps, Chen, UML, general diagrams, DDNN notes, deployment vocabulary, layout and routing procedures, golden measurements | DDN team | Behaviours beyond the profile ids are to be confirmed |
+| **SBN project** | Mind maps, Chen, UML, general diagrams, SBNN notes, deployment vocabulary, layout and routing procedures, golden measurements | SBN team | Behaviours beyond the profile ids are to be confirmed |
 | **Master application** (a separate product) | The Organisation tile, central tokens, shared stores, distributed monitoring | Master team | **No API exists.** Without one the Studio side can show only registration and empty states |
 | **Platform teams** (Windows, macOS) | The check engine, tray and notifications, folder delivery, Git and long-running features, resident behaviour | Platform teams | No claim of Windows or macOS support until their evidence exists |
 | **ScratchBird history** | The permanent history store | ScratchBird team | On hold (owner); F3 is the interim store (6 Dec 2026: the F3 store is not built; only the monitoring archive writer `workspace/monitoring_history.py` exists, off unless `CDEADMIN_MONITORING_HISTORY` is set) |
@@ -164,7 +164,7 @@ Ranked by how likely they are to move the gate. "Candidate cut" is a way to redu
 | 9 | **Interface strings for 15 locales** | New strings are not yet extracted for any locale; each wave adds more | F12 in every wave | |
 | 10 | **Security surface** | Notifications, e-mail, command execution, a passive listener, an endpoint and Git remotes are all outward-facing | Every one off by default and logged (F13); one security review in Wave 5, with early reviews of the command runner and the endpoint | |
 | 11 | **Analytics not yet closed** | P8 and the conversion acceptance are open and other work reads from it | Keep Analytics P8 in Wave 1; owner review of the conversion report | |
-| 12 | **DDN behaviours** | The profile ids exist; behaviours are to confirm | Wave 0 confirmation; fall back to "planned, not offered" (DP-D8) | The notation that is not ready |
+| 12 | **SBN behaviours** | The profile ids exist; behaviours are to confirm | Wave 0 confirmation; fall back to "planned, not offered" (DP-D8) | The notation that is not ready |
 | 13 | **Human review is the bottleneck** | Two AI critics on every change (owner) means the human sees every change's packet; a 24/7 cycle can produce more packets than a person can review | Packets are short and evidence-based; a throttle pauses authors when the review backlog passes a set size (section 9.6); reviewers sample the diff on doubt | |
 | 15 | **ScratchBird is a moving target** *(no longer a risk to 0.4 since 31 December 2026: support is not in 0.4)* | Under heavy development; Studio needs capability reporting, catalogue views and client guidance from the ScratchBird project that may not exist yet | Version gates; ask early (`SCRATCHBIRD_SUPPORT.md` section 8); show unknown, never supported | The distinctive management facilities |
 | 14 | **Correlated errors and licence limits** | Models from one family can share blind spots; subscription licences have usage windows and concurrency limits that a 24/7 plan can exhaust | Critics are from different model families from the author and from each other; evidence of runs is required; streams are sized to the licence limits | |
@@ -261,7 +261,7 @@ A packet states what was *not* checked as plainly as what was.
 
 | Role | What it does | Why separate |
 | --- | --- | --- |
-| **Agent worktrees** | Each agent's isolated checkout, build output, port and demo state | The frontend bundle is built into the tree and overwritten by each build; the demo uses one port and one state directory; the vendored DDN manifest changes on every build and is never committed |
+| **Agent worktrees** | Each agent's isolated checkout, build output, port and demo state | The frontend bundle is built into the tree and overwritten by each build; the demo uses one port and one state directory; the vendored SBN manifest changes on every build and is never committed |
 | **Build runners** | The frontend build (about 8 to 10 minutes and an 8 GB heap) and the Python and interface test suites | A full interface test run takes tens of minutes; it must not block an agent |
 | **Engine host** | The pinned engine containers (29 images) and the demo estate | Tests that change a database use per-agent databases and instances so agents do not overwrite one another |
 | **Resident-run machines** | The seven-day locked and minimised run | Cannot share a workstation |
@@ -287,6 +287,6 @@ A packet states what was *not* checked as plainly as what was.
 2. **Ownership of the three long poles** (Health Reporter engine, draft operations, Data Developer adapters and streams).
 3. **Nothing about dates.** The owner has said the goal is the final product, not a timeframe (2026-12-03). This plan orders work by dependency and value, and measures progress by completeness against the gate, never by calendar.
 4. **The platform teams' schedule** for Windows and macOS.
-5. **Contact and timing for the master team's API** and for the DDN confirmations.
+5. **Contact and timing for the master team's API** and for the SBN confirmations.
 6. **Who decides the cuts** and at which checkpoint.
 7. **The order for the draft operations** (which engine and which operations first).

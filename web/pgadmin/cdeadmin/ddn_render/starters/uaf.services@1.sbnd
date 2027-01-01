@@ -1,0 +1,109 @@
+version sbnd_v1.00
+
+element "alert" as "uaf.servicespec"
+    with
+        id "alert"
+        title "Alert service"
+        description "Sends one message to one area."
+        metadata
+            x_diagram
+                code "S1"
+
+element "map" as "uaf.servicespec"
+    with
+        id "map"
+        title "Area service"
+        description "Finds the homes in an area."
+        metadata
+            x_diagram
+                code "S2"
+
+element "send" as "uaf.servicefunction"
+    with
+        id "send"
+        title "Send message"
+
+element "find" as "uaf.servicefunction"
+    with
+        id "find"
+        title "Find homes"
+
+element "policy" as "uaf.servicepolicy"
+    with
+        id "policy"
+        title "Message rules"
+        description "Short, plain and dated."
+
+relation "link1" as "uaf.supports"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "send"
+            item
+                definition
+                    id "alert"
+
+relation "link2" as "uaf.supports"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "find"
+            item
+                definition
+                    id "map"
+
+relation "link3" as "uaf.supports"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "map"
+            item
+                definition
+                    id "alert"
+
+relation "link4" as "uaf.complieswith"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "alert"
+            item
+                definition
+                    id "policy"
+
+view "view" as "uaf.services@1"
+    with
+        id "view"
+        title "Flood warning services"
+        selection
+            include
+                item
+                    id "alert"
+                item
+                    id "map"
+                item
+                    id "send"
+                item
+                    id "find"
+                item
+                    id "policy"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

@@ -1,4 +1,4 @@
-// PlantUML mindmap diagram → DDN mind map (mindmap.basic@1): one root topic, each branch joined to its parent by an association.
+// PlantUML mindmap diagram → SBN mind map (mindmap.basic@1): one root topic, each branch joined to its parent by an association.
 // The outline reader here is shared with the WBS converter (wbs.ts), which reads the same `*` / `+` / `-` level notation.
 import { Names, q, Writer } from '../common.js';
 import { plain } from './common.js';
@@ -75,7 +75,7 @@ export function readOutline(lines, notes, kind) {
         if (boxless)
             notes.dropped(n, 'Boxless topic (_) is drawn as a normal topic');
         if (dir)
-            kind === 'mindmap' ? notes.dropped(n, `"${dir}" direction mark not carried`) : notes.approximated(n, `"${dir}" direction mark not carried; a DDN work breakdown tree always grows downward`);
+            kind === 'mindmap' ? notes.dropped(n, `"${dir}" direction mark not carried`) : notes.approximated(n, `"${dir}" direction mark not carried; an SBN work breakdown tree always grows downward`);
         if (multi) {
             const parts = [];
             let cur = body, endLine = n;
@@ -114,7 +114,7 @@ export function readOutline(lines, notes, kind) {
             stack.pop();
         const parent = stack[stack.length - 1];
         if (!parent && root) {
-            notes.unsupported(n, `"${text}" is a second root; a DDN ${kind === 'mindmap' ? 'mind map' : 'work breakdown'} has one root, so it and its branches are left out`);
+            notes.unsupported(n, `"${text}" is a second root; an SBN ${kind === 'mindmap' ? 'mind map' : 'work breakdown'} has one root, so it and its branches are left out`);
             skipLevel = level;
             continue;
         }
@@ -145,7 +145,7 @@ export function fromPlantUmlMindmap(lines, context) {
     const notes = context.notes;
     const { nodes, root } = readOutline(lines, notes, 'mindmap');
     if (!root)
-        return { ddn: '', diagram: 'mindmap', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The mindmap has no topics, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'mindmap', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The mindmap has no topics, so there is nothing to draw' }] };
     if (context.header || context.footer)
         notes.dropped(lines[0]?.n ?? 0, 'Header or footer not carried');
     const names = new Names(), out = new Writer();
@@ -170,6 +170,6 @@ export function fromPlantUmlMindmap(lines, context) {
         if (id)
             out.line(1, `use ${q(id)} named ${q('appearance:' + id)}`).line(2, 'with').block(3, { id: 'appearance:' + id, 'route.source_side': t.side === 'left' ? 'west' : 'east' });
     }
-    return { ddn: out.toString(), diagram: 'mindmap', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'mindmap', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=mindmap.js.map

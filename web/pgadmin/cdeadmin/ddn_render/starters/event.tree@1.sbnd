@@ -1,0 +1,55 @@
+version sbnd_v1.00
+
+element "e1" as "tree.event"
+    with
+        id "e1"
+        title "Initiating event"
+
+element "e2" as "tree.event"
+    with
+        id "e2"
+        title "Success"
+
+element "e3" as "tree.event"
+    with
+        id "e3"
+        title "Failure"
+
+relation "r1" as "tree.input"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "e2"
+
+relation "r2" as "tree.input"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "e3"
+
+view "view" as "event.tree@1"
+    with
+        id "view"
+        title "Event tree"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "r1"
+                item
+                    id "r2"

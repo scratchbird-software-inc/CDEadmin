@@ -40,7 +40,7 @@ Checked against the code; no row changed state.
 | AT-06 | **Other file types** are accepted, except a default deny list of programs and scripts that an administrator can change | Reason: an attachment must never be a way to run code |
 | AT-07 | **Replace** an attachment with a newer file keeping the earlier version, and **remove** it (owner or administrator); both are recorded in the activity journal | |
 | AT-08 | **Size limit: 50 MB per attachment** (AT-D5), shown to the user before attaching; an administrator may set a lower limit and a total per item | A higher limit is not offered |
-| AT-09 | **Stored in the design store's content-addressed blob table** (AT-D6; the same file attached twice is kept once), **not in DDN text and not in Git** (AT-D7) | The 16 MiB cap in `AGENTS.md` is for screenshots only (AT-D8); the table must apply the limit by use (screenshot or attachment) |
+| AT-09 | **Stored in the design store's content-addressed blob table** (AT-D6; the same file attached twice is kept once), **not in SBN text and not in Git** (AT-D7) | The 16 MiB cap in `AGENTS.md` is for screenshots only (AT-D8); the table must apply the limit by use (screenshot or attachment) |
 | AT-10 | A **sensitive** flag on any attachment hides it from roles without the permission and leaves it out of reports and exports unless chosen | For example a server-room photo or a screen showing names |
 | AT-11 | Permission to **view**, **attach** and **remove** follows the item's permission, with attach and remove separable | Per module roles (PM-D6, HR-D9) |
 | AT-12 | **Search** attachments by title, note and file name from the module's own search; text inside documents is not searched in 0.4 | |
@@ -58,7 +58,7 @@ Checked against the code; no row changed state.
 | Data Developer | Deployments and environments (for example an approval document) | Proposed |
 | Reporting | Uses attachments as image blocks and as report attachments (AT-13) | Proposed |
 
-Analytics jobs and dashboards are not listed: a job's content is its own DDN, and outward sharing there follows the Analytics delivery rules.
+Analytics jobs and dashboards are not listed: a job's content is its own SBN, and outward sharing there follows the Analytics delivery rules.
 
 ## 4. Example
 

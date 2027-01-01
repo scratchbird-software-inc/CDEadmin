@@ -136,7 +136,7 @@ def capture(provider, route, resource_id, *, endpoint_id, target_id,
                        'label': 'Data page ' + str(number), 'entry': filename}
                       for number, filename in enumerate(snapshot['files'], 1)],
             'sha256': hashlib.sha256(encoded).hexdigest(),
-            'filename': 'sqlite-relation-data.ddn-workspace.json',
+            'filename': 'sqlite-relation-data.sbnd-workspace.json',
             'warnings': ['This is a bounded sample; more rows were observed.']
             if exceeded else []}
     finally:

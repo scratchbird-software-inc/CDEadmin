@@ -225,7 +225,7 @@ def _core_note(spec: Any, x: float, y: float) -> tuple[list[Prim], float, float]
         prims.append({'kind': 'text', 'runs': [{'text': text, 'x': x + 52, 'y': y + 18 + 0.8 * size + 1.25 * size * k, 'fontKey': spec.font,
                                                 'style': {'font-size': size, 'fill': spec.text_colour, 'font-weight': 600, **dict(spec.text_style)}}]})
     prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     return prims, width, height
 
 

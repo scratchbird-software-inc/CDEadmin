@@ -4,8 +4,8 @@
  "title": "Viewer",
  "purpose": "Draws a diagram, chart or dashboard on the host and sends the browser the areas it is showing.",
  "audited": {
-  "date": "2026-12-31",
-  "commit": "5f9308cfd",
+  "date": "2027-01-01",
+  "commit": "4abe7e33e",
   "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
  },
  "depends_on": [],
@@ -21,12 +21,11 @@
      "side": "host",
      "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def compile_studio_scene(",
-     "hash": "18d396901c5f278d"
+     "hash": "0fb19e773efa6192"
     }
    ],
    "tests": [
-    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling",
-    "tools/tests/test_studio_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine"
+    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling"
    ]
   },
   {
@@ -35,17 +34,18 @@
    "label": "Every diagram type",
    "state": "partly",
    "complexity": "major",
-   "note": "Compared on 31 December 2026 with the notation's 2,895 reference drawings: 1,623 match. They cover 125 diagram types, of which 71 match in full, 17 in part and 37 not at all.",
+   "note": "Compared on 1 January 2027 with the 2,895 reference drawings of the notation: 2,894 match. They cover 128 of the 249 diagram types. The other 121 have no reference drawing. Studio draws each from a starting example, and some of their details are left out (findings 363 and 365).",
    "evidence": [
     {
      "side": "host",
      "file": "web/pgadmin/cdeadmin/ddn_render/scene.py",
      "text": "def build_scene(",
-     "hash": "c5a7af6e2369f7f7"
+     "hash": "e215296927760310"
     }
    ],
    "tests": [
-    "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
+    "tools/tests/test_ddn_conformance_set.py::test_every_case_outside_the_known_findings_matches",
+    "tools/tests/test_new_diagram.py::test_every_type_of_the_notation_can_be_started_and_drawn"
    ]
   },
   {
@@ -54,13 +54,13 @@
    "label": "Same drawing rules",
    "state": "partly",
    "complexity": "complex",
-   "note": "Tables, entities and other card diagrams are placed and routed by an older part of Studio that has not been compared with the notation's reference drawings. The newer drawing code is compared, but the viewer does not use it for these.",
+   "note": "Tables, entities and cards are drawn by the code that is compared with the reference drawings. Inside the data model designer they are still placed and joined by an older part of Studio with rules of its own.",
    "evidence": [
     {
      "side": "host",
      "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _host_drawn(",
-     "hash": "3fae72dedfffb531"
+     "hash": "d994300591c987e4"
     }
    ]
   },
@@ -75,13 +75,13 @@
      "side": "host",
      "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _slice_scene_into_tiles(",
-     "hash": "37faeed86c09a1d0"
+     "hash": "e94b1fcf0cd85c14"
     },
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/StudioTiledCanvas.jsx",
      "text": "onRequestTiles(",
-     "hash": "0b3e9afe52016102"
+     "hash": "0430ea8bdc0aebdf"
     }
    ],
    "tests": [
@@ -93,19 +93,25 @@
    "id": "nt-view-5",
    "requirement": "NT-VIEW-5",
    "label": "Tiles for charts",
-   "state": "missing",
+   "state": "working",
    "complexity": "complex",
-   "note": "A chart or process diagram is sent to the browser as one whole drawing, however large it is.",
    "evidence": [
     {
      "side": "host",
      "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _compile_host_drawing(",
      "hash": "eae91fb0f13bee47"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ddn_render/painter.py",
+     "text": "def draw_pieces(",
+     "hash": "ec72d34d74356a09"
     }
    ],
    "tests": [
-    "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
+    "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines",
+    "web/regression/javascript/cdeadmin/StudioHostDrawing.spec.jsx::is drawn in the viewer"
    ]
   },
   {
@@ -114,30 +120,48 @@
    "label": "Very large diagrams",
    "state": "partly",
    "complexity": "major",
-   "note": "Measured on 31 December 2026 with 12 columns in each table: 100 tables took 0.6 seconds, 500 took 8.6 and 1,000 took 34.7. The time grows much faster than the diagram.",
+   "note": "Measured on 1 January 2027: 70 tables took 0.4 seconds, 300 took 5.8, 500 took 13.7 and 1,000 took 4.2. A real model of 76 tables and 163 connectors took 1.6 seconds; the notation's own viewer needed 33.6. Very large or dense diagrams (a real one of 111 tables with 307 connectors) get a simpler way of drawing connectors, as the standard says, and these cross more often.",
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
-     "text": "def _route_orthogonal_edges(",
-     "hash": "b5b2898fcc19ee64"
+     "file": "web/pgadmin/cdeadmin/ddn_render/planner.py",
+     "text": "def route_connectors(",
+     "hash": "9b54cd60d296b2e3"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/ddn_render/kernel.py",
+     "text": "def route(",
+     "hash": "c7166b22331c72de"
     }
+   ],
+   "tests": [
+    "tools/tests/test_ddn_speed.py::test_a_large_diagram_is_drawn_in_seconds",
+    "tools/tests/test_ddn_speed.py::test_the_compiled_code_draws_what_the_python_code_draws"
    ]
   },
   {
    "id": "nt-view-7",
    "requirement": "NT-VIEW-7",
    "label": "Low browser memory",
-   "state": "partly",
+   "state": "working",
    "complexity": "moderate",
-   "note": "The browser fetches tiles as they are needed, and never lets go of the ones it no longer shows.",
    "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
+     "text": "def slice_scene_response(",
+     "hash": "a690609123b31191"
+    },
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
-     "text": "setLoadedTiles((prev)",
-     "hash": "c3e6a100e57769a0"
+     "text": "export function keepTiles(",
+     "hash": "6d068dc2d0e377f6"
     }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/StudioHostDrawing.spec.jsx::lets go of the oldest tiles that are not in view when the setting is passed"
    ]
   },
   {
@@ -180,47 +204,74 @@
    "id": "nt-view-10",
    "requirement": "NT-VIEW-10",
    "label": "Export as SVG",
-   "state": "partly",
+   "state": "working",
    "complexity": "moderate",
-   "note": "Table diagrams export. A chart or process diagram exports as an empty box with a title, because the drawing is left out.",
    "evidence": [
     {
      "side": "host",
      "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def render_scene_to_svg(",
-     "hash": "47af14cb79bedc78"
+     "hash": "3bbe5961d4671140"
     }
+   ],
+   "tests": [
+    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::exports the actual interactive viewer capture"
    ]
   },
   {
    "id": "nt-view-11",
    "requirement": "NT-VIEW-11",
    "label": "Used by every screen",
-   "state": "partly",
+   "state": "working",
    "complexity": "complex",
-   "note": "The MySQL, PostgreSQL and Firebird monitoring screens and the MySQL spatial screen still load the notation project's viewer in the browser.",
    "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/monitoring_dashboards/panels.py",
+     "text": "def files(",
+     "hash": "aec4095a72cc077e"
+    },
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/Dialogs/MySQLMonitoring.jsx",
-     "text": "await loadDDNLibraries(",
-     "hash": "748973c4a055d725"
+     "text": "DDNViewerSurface",
+     "hash": "d7f0b25f4891a159"
     },
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/Dialogs/MySQLSpatial.jsx",
-     "text": "loadDDNGeoLibraries()",
-     "hash": "2ef19bf2254a8311"
+     "text": "DDNViewerSurface",
+     "hash": "9f016331a91b293b"
     }
+   ],
+   "tests": [
+    "tools/tests/test_no_notation_library_in_browser.py::test_no_served_file_loads_the_notation_library"
    ]
   },
   {
    "id": "nt-view-12",
    "requirement": "NT-VIEW-12",
    "label": "Memory setting",
-   "state": "missing",
+   "state": "working",
    "complexity": "complex",
-   "note": "There is no setting for how much memory diagrams may use, on the host or in the browser."
+   "note": "Two settings under Preferences: one for the host and one for the browser.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/design_store/diagram_scenes.py",
+     "text": "def check_memory(",
+     "hash": "7e4b2b3f0d96d268"
+    },
+    {
+     "side": "screen",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNViewerSurface.jsx",
+     "text": "export function keepTiles(",
+     "hash": "6d068dc2d0e377f6"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_studio_scene_host_drawing.py::test_a_diagram_over_the_persons_memory_setting_is_refused_and_one_within_it_is_drawn"
+   ]
   }
  ]
 }

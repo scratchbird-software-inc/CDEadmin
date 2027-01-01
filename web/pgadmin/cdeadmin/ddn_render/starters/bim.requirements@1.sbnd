@@ -1,0 +1,138 @@
+version sbnd_v1.00
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "Walls are classified"
+        metadata
+            x_ids
+                kind "spec"
+                ifc_version "IFC4"
+                identifier "W-1"
+        members
+            item
+                id "s1f0"
+            item
+                id "s1f1"
+            item
+                id "s1f2"
+
+element "s1f0" as "object"
+    with
+        id "s1f0"
+        metadata
+            x_ids
+                kind "facet"
+                side "applicability"
+                facet_type "entity"
+                name "IFCWALL"
+
+element "s1f1" as "object"
+    with
+        id "s1f1"
+        metadata
+            x_ids
+                kind "facet"
+                side "requirement"
+                facet_type "classification"
+                cardinality "required"
+                value "EF_25"
+                system "Uniclass 2015"
+
+element "s1f2" as "object"
+    with
+        id "s1f2"
+        metadata
+            x_ids
+                kind "facet"
+                side "requirement"
+                facet_type "property"
+                cardinality "required"
+                property_set "Pset_WallCommon"
+                name "FireRating"
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "Doors have a name"
+        metadata
+            x_ids
+                kind "spec"
+                ifc_version "IFC4X3"
+        members
+            item
+                id "s2f0"
+            item
+                id "s2f1"
+
+element "s2f0" as "object"
+    with
+        id "s2f0"
+        metadata
+            x_ids
+                kind "facet"
+                side "applicability"
+                facet_type "entity"
+                name "IFCDOOR"
+
+element "s2f1" as "object"
+    with
+        id "s2f1"
+        metadata
+            x_ids
+                kind "facet"
+                side "requirement"
+                facet_type "attribute"
+                cardinality "required"
+                name "Name"
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Model v3"
+        metadata
+            x_ids
+                kind "result"
+                spec "Walls are classified"
+                checker "Solibri"
+                checked 148
+                failed 12
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Model v2"
+        metadata
+            x_ids
+                kind "result"
+                spec "Walls are classified"
+                checker "Own script"
+                checked 140
+                failed 31
+
+view "view" as "bim.requirements@1"
+    with
+        id "view"
+        title "BIM information requirements"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s1f0"
+                item
+                    id "s1f1"
+                item
+                    id "s1f2"
+                item
+                    id "s2"
+                item
+                    id "s2f0"
+                item
+                    id "s2f1"
+                item
+                    id "r1"
+                item
+                    id "r2"
+        projection
+            options

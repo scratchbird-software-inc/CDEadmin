@@ -1,0 +1,153 @@
+version sbnd_v1.00
+
+element "web" as "object"
+    with
+        id "web"
+        title "Web shop"
+
+element "app" as "object"
+    with
+        id "app"
+        title "Phone app"
+
+element "desk" as "object"
+    with
+        id "desk"
+        title "Service desk"
+
+element "services" as "container"
+    with
+        id "services"
+        title "Services"
+        metadata
+            x_grid
+                span 2
+        members
+            item
+                id "orders"
+            item
+                id "payments"
+            item
+                id "stock"
+
+element "orders" as "object"
+    with
+        id "orders"
+        title "Orders"
+
+element "payments" as "object"
+    with
+        id "payments"
+        title "Payments"
+
+element "stock" as "object"
+    with
+        id "stock"
+        title "Stock"
+
+element "mail" as "object"
+    with
+        id "mail"
+        title "Mail sender"
+
+element "bus" as "object"
+    with
+        id "bus"
+        title "Message bus"
+        metadata
+            x_grid
+                span 3
+
+relation "c1" as "assoc"
+    with
+        id "c1"
+        endpoints
+            item
+                definition
+                    id "web"
+            item
+                definition
+                    id "orders"
+
+relation "c2" as "assoc"
+    with
+        id "c2"
+        endpoints
+            item
+                definition
+                    id "app"
+            item
+                definition
+                    id "orders"
+
+relation "c3" as "assoc"
+    with
+        id "c3"
+        endpoints
+            item
+                definition
+                    id "desk"
+            item
+                definition
+                    id "mail"
+
+relation "c4" as "assoc"
+    with
+        id "c4"
+        title "charge"
+        endpoints
+            item
+                definition
+                    id "orders"
+            item
+                definition
+                    id "payments"
+
+relation "c5" as "assoc"
+    with
+        id "c5"
+        title "events"
+        endpoints
+            item
+                definition
+                    id "services"
+            item
+                definition
+                    id "bus"
+
+view "view" as "block.grid@1"
+    with
+        id "view"
+        title "Online shop overview"
+        selection
+            include
+                item
+                    id "web"
+                item
+                    id "app"
+                item
+                    id "desk"
+                item
+                    id "services"
+                item
+                    id "orders"
+                item
+                    id "payments"
+                item
+                    id "stock"
+                item
+                    id "mail"
+                item
+                    id "bus"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "c5"
+        layout
+            columns 3

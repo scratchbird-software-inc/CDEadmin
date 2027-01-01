@@ -1,7 +1,7 @@
-// Mermaid block-beta / block → DDN block grid (block.grid@1): blocks fill a column grid, group blocks hold their own grid, arrows join blocks.
+// Mermaid block-beta / block → SBN block grid (block.grid@1): blocks fill a column grid, group blocks hold their own grid, arrows join blocks.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'block.grid@1';
-// Shape delimiters, longest opener first. All of them are drawn as boxes in DDN.
+// Shape delimiters, longest opener first. All of them are drawn as boxes in SBN.
 const SHAPES = [
     ['(((', ')))', 'double circle'], ['((', '))', 'circle'], ['([', '])', 'stadium'], ['[(', ')]', 'cylinder'], ['[[', ']]', 'subroutine'],
     ['{{', '}}', 'hexagon'], ['[/', '/]', 'parallelogram'], ['[\\', '\\]', 'parallelogram'], ['[/', '\\]', 'trapezoid'], ['[\\', '/]', 'trapezoid'],
@@ -118,7 +118,7 @@ export function block(lines, title, notes) {
         let previous, pending;
         for (const tok of found) {
             if (tok.kind === 'space') {
-                notes.dropped(n, `space${tok.span > 1 ? ':' + tok.span : ''}: DDN has no empty cells; the blocks after it move up`);
+                notes.dropped(n, `space${tok.span > 1 ? ':' + tok.span : ''}: SBN has no empty cells; the blocks after it move up`);
                 continue;
             }
             if (tok.kind === 'arrow') {
@@ -150,7 +150,7 @@ export function block(lines, title, notes) {
     if (stack.length > 1)
         notes.unsupported(0, `The block group "${scope().id}" is not closed with "end"`);
     if (!all.size)
-        return { ddn: '', diagram: 'block-beta', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The block diagram has no blocks to convert' }] };
+        return { sbn: '', diagram: 'block-beta', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The block diagram has no blocks to convert' }] };
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(title ?? 'Blocks');
     const ids = new Map([...all.keys()].map(id => [id, names.name(id)]));
@@ -183,6 +183,6 @@ export function block(lines, title, notes) {
         if (a.text)
             out.line(2, 'with').line(3, `title ${q(a.text)}`);
     }
-    return { ddn: out.toString(), diagram: 'block-beta', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'block-beta', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=block.js.map

@@ -522,7 +522,7 @@ def test_ddn_query_dataflow_admitted_and_stage_preview_executes():
         svc, None, {'operation': 'ddn', 'model': multi_cte_model}
     )
     assert ddn_resp['format'] == 'ddn-source-workspace@1'
-    assert ddn_resp['entry'] == 'query-flow.ddn'
+    assert ddn_resp['entry'] == 'query-flow.sbnd'
     assert ddn_resp['view'] == 'query_flow'
     assert len(ddn_resp['stages']) == 3
     assert [s['name'] for s in ddn_resp['stages']] == [

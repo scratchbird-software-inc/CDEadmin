@@ -1,0 +1,167 @@
+version sbnd_v1.00
+
+element "reader" as "c4.person"
+    with
+        id "reader"
+        title "Reader"
+        description "Borrows books and looks at the list of loans."
+
+element "lib" as "c4.system"
+    with
+        id "lib"
+        title "Library system"
+
+element "web" as "c4.container"
+    with
+        id "web"
+        title "Web pages"
+        description "Shows books and loans."
+        properties
+            platform "Python"
+
+element "jobs" as "c4.container"
+    with
+        id "jobs"
+        title "Nightly jobs"
+        description "Finds late loans."
+        properties
+            platform "Python"
+
+element "db" as "c4.store"
+    with
+        id "db"
+        title "Library data"
+        description "Books, readers, loans."
+        properties
+            platform "Firebird"
+            platform_version "5"
+
+element "q" as "c4.queue"
+    with
+        id "q"
+        title "Reminders"
+        description "Messages to send."
+
+element "mail" as "c4.system"
+    with
+        id "mail"
+        title "Mail service"
+        description "Sends messages to readers."
+
+relation "link1" as "c4.rel"
+    with
+        id "link1"
+        title "uses"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "web"
+        properties
+            transport "HTTPS"
+
+relation "link2" as "c4.rel"
+    with
+        id "link2"
+        title "reads and writes"
+        endpoints
+            item
+                definition
+                    id "web"
+            item
+                definition
+                    id "db"
+        properties
+            transport "SQL"
+
+relation "link3" as "c4.rel"
+    with
+        id "link3"
+        title "reads"
+        endpoints
+            item
+                definition
+                    id "jobs"
+            item
+                definition
+                    id "db"
+        properties
+            transport "SQL"
+
+relation "link4" as "c4.rel"
+    with
+        id "link4"
+        title "adds reminders"
+        endpoints
+            item
+                definition
+                    id "jobs"
+            item
+                definition
+                    id "q"
+
+relation "link5" as "c4.rel"
+    with
+        id "link5"
+        title "is sent by"
+        endpoints
+            item
+                definition
+                    id "q"
+            item
+                definition
+                    id "mail"
+        properties
+            transport "SMTP"
+
+view "view" as "c4.container@1"
+    with
+        id "view"
+        title "Library system containers"
+        selection
+            include
+                item
+                    id "reader"
+                item
+                    id "lib"
+                item
+                    id "web"
+                item
+                    id "jobs"
+                item
+                    id "db"
+                item
+                    id "q"
+                item
+                    id "mail"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 190
+            row_gap 70
+        regions
+            item
+                id "region1"
+                scope
+                    id "lib"
+                members
+                    item
+                        id "web"
+                    item
+                        id "jobs"
+                    item
+                        id "db"
+                    item
+                        id "q"
+        background
+            color "#ffffff"

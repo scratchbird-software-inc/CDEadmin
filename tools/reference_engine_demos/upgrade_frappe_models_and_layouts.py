@@ -585,7 +585,7 @@ def _seed_analytics_project(
         asset_type="cdeadmin.design.erd",
         schema_name="cdeadmin.design.erd",
         name=f"{erd_title} (8 Lakehouse tables)",
-        path="models/analytics.erd.ddn",
+        path="models/analytics.erd.sbnd",
         content_obj={"design_id": did, "project_id": "analytics"},
         metadata_obj={"total_bound_tables": len(lake_tables_meta)},
         rb_json=rb_json,
@@ -669,7 +669,7 @@ def _seed_analytics_project(
         asset_type="cdeadmin.design.screen",
         schema_name="cdeadmin.design.screen",
         name="Lakehouse Analytics Explorer — Screen Mesh",
-        path="screens/analytics-explorer.screen.ddn",
+        path="screens/analytics-explorer.screen.sbnd",
         content_obj={"design_id": mdid, "project_id": "analytics"},
         metadata_obj={"screen_count": 2},
         rb_json=rb_json,
@@ -906,7 +906,7 @@ def upgrade_all_models(
                           design_id, version, base_version, status,
                           ddn_text, ddn_sha256, dialect_version, note,
                           actor_id, saved_at, origin, loss_report
-                        ) VALUES (?, ?, ?, ?, ?, ?, 'ddn-next-1', ?, ?, ?, 'local', NULL)
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'sbnd_v1.00', ?, ?, ?, 'local', NULL)
                         """,
                         (design_id, ver_no, base_v, st_name, ver_ddn, _sha256(ver_ddn), vnote, user_id, now_iso),
                     )
@@ -918,7 +918,7 @@ def upgrade_all_models(
                       design_id, version, base_version, status,
                       ddn_text, ddn_sha256, dialect_version, note,
                       actor_id, saved_at, origin, loss_report
-                    ) VALUES (?, ?, NULL, 'accepted', ?, ?, 'ddn-next-1', ?, ?, ?, 'local', NULL)
+                    ) VALUES (?, ?, NULL, 'accepted', ?, ?, 'sbnd_v1.00', ?, ?, ?, 'local', NULL)
                     """,
                     (
                         design_id,
@@ -1031,7 +1031,7 @@ def upgrade_all_models(
                     asset_type="cdeadmin.design.erd",
                     schema_name="cdeadmin.design.erd",
                     name=f"{part2_title} ({len(overflow_tables)} tables)"[:240],
-                    path=f"models/{pkey}-extended-2.erd.ddn",
+                    path=f"models/{pkey}-extended-2.erd.sbnd",
                     content_obj={"design_id": p2_did, "project_id": pkey, "owned_tables": overflow_tables},
                     metadata_obj={"owned_table_count": len(overflow_tables)},
                     rb_json=p2_rb,
@@ -1111,7 +1111,7 @@ def upgrade_all_models(
                 asset_type="cdeadmin.design.erd",
                 schema_name="cdeadmin.design.erd",
                 name=f"{master_title} (150 tables · Multi-Tile)",
-                path="models/frappe-enterprise-master-150.erd.ddn",
+                path="models/frappe-enterprise-master-150.erd.sbnd",
                 content_obj={"design_id": master_did, "project_id": "frappe-enterprise-suite", "tables": top_150},
                 metadata_obj={"total_bound_tables": 150},
                 rb_json=master_rb,

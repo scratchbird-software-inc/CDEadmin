@@ -48,7 +48,7 @@ def device_box(rack_x: float, rack_y: float, units: float, unit: float) -> tuple
 
 def _dot(x: float, y: float, w: float, spec: CardSpec) -> dict[str, Any]:
     return {'kind': 'ellipse', 'bounds': {'x': x + w - 10, 'y': y - 4, 'width': 8.0, 'height': 8.0},
-            'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}}
+            'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'sbn-design-status': spec.status}}
 
 
 def rack_item(target: str, spec: CardSpec, props: Mapping[str, Any], x: float, y: float) -> dict[str, Any]:

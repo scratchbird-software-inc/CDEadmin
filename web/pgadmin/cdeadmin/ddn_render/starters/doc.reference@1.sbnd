@@ -1,0 +1,107 @@
+version sbnd_v1.00
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "Options"
+        metadata
+            x_refdoc
+                kind "section"
+        members
+            item
+                id "s1e0"
+            item
+                id "s1e1"
+            item
+                id "s1e2"
+
+element "s1e0" as "object"
+    with
+        id "s1e0"
+        title "Zoom"
+        metadata
+            x_refdoc
+                kind "entry"
+                type "number"
+                definition "The size of the page on the screen."
+                default "100"
+                constraint "from 25 to 400"
+                since "1.0"
+
+element "s1e1" as "object"
+    with
+        id "s1e1"
+        title "Colour"
+        metadata
+            x_refdoc
+                kind "entry"
+                type "text"
+                definition "The colour of the page."
+                default "white"
+
+element "s1e2" as "object"
+    with
+        id "s1e2"
+        title "Border"
+        metadata
+            x_refdoc
+                kind "entry"
+                type "switch"
+                definition "Draws a line around the page."
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "Actions"
+        metadata
+            x_refdoc
+                kind "section"
+        members
+            item
+                id "s2e0"
+            item
+                id "s2e1"
+
+element "s2e0" as "object"
+    with
+        id "s2e0"
+        title "Print"
+        metadata
+            x_refdoc
+                kind "entry"
+                type "command"
+                definition "Sends the page to the printer."
+                since "1.1"
+
+element "s2e1" as "object"
+    with
+        id "s2e1"
+        title "Save"
+        metadata
+            x_refdoc
+                kind "entry"
+                type "command"
+                definition "Writes the page to a file."
+
+view "view" as "doc.reference@1"
+    with
+        id "view"
+        title "Reference documentation"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s1e0"
+                item
+                    id "s1e1"
+                item
+                    id "s1e2"
+                item
+                    id "s2"
+                item
+                    id "s2e0"
+                item
+                    id "s2e1"
+        projection
+            options

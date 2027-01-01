@@ -1,0 +1,170 @@
+version sbnd_v1.00
+
+element "cust" as "flow.process"
+    with
+        id "cust"
+        title "Customer"
+
+element "shop" as "flow.process"
+    with
+        id "shop"
+        title "Web shop"
+
+element "car" as "flow.process"
+    with
+        id "car"
+        title "Carrier"
+
+element "c1" as "flow.conversation"
+    with
+        id "c1"
+        title "Order questions"
+
+element "c2" as "flow.subconversation"
+    with
+        id "c2"
+        title "Delivery planning"
+
+element "c3" as "flow.callconversation"
+    with
+        id "c3"
+        title "Payment"
+
+relation "r1" as "bpmn.conversationlink"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "cust"
+            item
+                definition
+                    id "c1"
+
+relation "r2" as "bpmn.conversationlink"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "shop"
+            item
+                definition
+                    id "c1"
+
+relation "r3" as "bpmn.conversationlink"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "shop"
+            item
+                definition
+                    id "c2"
+
+relation "r4" as "bpmn.conversationlink"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "car"
+            item
+                definition
+                    id "c2"
+
+relation "r5" as "bpmn.conversationlink"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "cust"
+            item
+                definition
+                    id "c3"
+
+relation "r6" as "bpmn.conversationlink"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "shop"
+            item
+                definition
+                    id "c3"
+
+view "view" as "bpmn.conversation@1"
+    with
+        id "view"
+        title "Who talks to whom about an order"
+        selection
+            include
+                item
+                    id "cust"
+                item
+                    id "shop"
+                item
+                    id "car"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+
+    use "cust" named "appearance:cust"
+        with
+            id "appearance:cust"
+            position
+                x 60
+                y 160
+
+    use "c1" named "appearance:c1"
+        with
+            id "appearance:c1"
+            position
+                x 330
+                y 80
+
+    use "c3" named "appearance:c3"
+        with
+            id "appearance:c3"
+            position
+                x 330
+                y 240
+
+    use "shop" named "appearance:shop"
+        with
+            id "appearance:shop"
+            position
+                x 570
+                y 160
+
+    use "c2" named "appearance:c2"
+        with
+            id "appearance:c2"
+            position
+                x 840
+                y 152
+
+    use "car" named "appearance:car"
+        with
+            id "appearance:car"
+            position
+                x 1080
+                y 160

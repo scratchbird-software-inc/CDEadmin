@@ -52,11 +52,11 @@ from pgadmin.cdeadmin.design_store import (
 
 
 def _verify_ddn_texts_with_node(documents: dict[str, str]) -> dict[str, dict]:
-    """Run ScratchBird Studio's bundled ddn-verifier.js against generated SBN."""
+    """Run ScratchBird Studio's bundled sbn-verifier.js against generated SBN."""
     repo_root = Path(__file__).resolve().parents[2]
     verifier = (
         repo_root
-        / 'web/pgadmin/static/vendor/ddn/current/complete/ddn-verifier.js'
+        / 'web/pgadmin/static/vendor/ddn/current/complete/sbn-verifier.js'
     )
     script = (
         "import { pathToFileURL } from 'node:url';\n"
@@ -68,7 +68,7 @@ def _verify_ddn_texts_with_node(documents: dict[str, str]) -> dict[str, dict]:
         "const docs = JSON.parse(readFileSync(0, 'utf8'));\n"
         "const out = {};\n"
         "for (const [k, text] of Object.entries(docs)) {\n"
-        "  const res = verifier.verifySources({ 'design.ddn': text });\n"
+        "  const res = verifier.verifySources({ 'design.sbnd': text });\n"
         "  const errs = (res.diagnostics || []).filter(\n"
         "    d => d.severity === 'error'\n"
         "  );\n"
@@ -572,11 +572,11 @@ class BIDesignerBackendTests(unittest.TestCase):
                 ['git', 'init', git_dir], check=True, capture_output=True
             )
             store.link_git(
-                d_id, repository=git_dir, path='bi/exec_dashboard.ddn'
+                d_id, repository=git_dir, path='bi/exec_dashboard.sbnd'
             )
             exp = store.export_to_git(d_id, git_dir, commit=True)
             self.assertEqual(exp['sync_state'], 'synced')
-            git_text = (Path(git_dir) / 'bi/exec_dashboard.ddn').read_text()
+            git_text = (Path(git_dir) / 'bi/exec_dashboard.sbnd').read_text()
             self.assertNotIn('ops@example.com', git_text)
 
     def test_e8_byok_ai_draft_and_agent_boundary(self):
@@ -1324,7 +1324,7 @@ class BIDesignerBackendTests(unittest.TestCase):
             d_id = d_created['design']['id']
             ddn_text = d_created['design']['version']['ddn_text']
 
-            # SBN round-trip & bundled ddn-verifier.js check
+            # SBN round-trip & bundled sbn-verifier.js check
             parsed = ddn_to_dashboard(ddn_text)['dashboard']
             self.assertEqual(
                 parsed['action_buttons'], dash_model['action_buttons']

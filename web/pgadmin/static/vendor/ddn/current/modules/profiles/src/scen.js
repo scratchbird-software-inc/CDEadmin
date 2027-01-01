@@ -39,7 +39,7 @@ export function computeScen(columnsIn, entriesIn) {
         held.set(c.key, mine);
         for (const m of c.members) {
             if (columnKeys.has(m)) {
-                issues.push({ code: 'DDN-SCEN-PARENT', message: 'A column cannot be inside another column: write it at the top level', key: m, error: true });
+                issues.push({ code: 'SBN-SCEN-PARENT', message: 'A column cannot be inside another column: write it at the top level', key: m, error: true });
                 continue;
             }
             if (entryKeys.has(m) && !holder.has(m)) {
@@ -53,22 +53,22 @@ export function computeScen(columnsIn, entriesIn) {
     const judge = (kind, allowed, what, key, wrongPlace) => {
         const written = typeof kind === 'string' ? kind.trim() : kind;
         if (written === undefined || written === null || written === '') {
-            issues.push({ code: 'DDN-SCEN-KIND', message: `This ${what} has no kind: write x_scen.kind ${allowed.join(', ')}`, key, incomplete: true });
+            issues.push({ code: 'SBN-SCEN-KIND', message: `This ${what} has no kind: write x_scen.kind ${allowed.join(', ')}`, key, incomplete: true });
             return;
         }
         if (typeof written === 'string' && allowed.includes(written))
             return;
         if (typeof written === 'string' && wrongPlace.includes(written))
-            issues.push({ code: 'DDN-SCEN-PARENT', message: `${what === 'entry' ? 'An' : 'A'} ${what} cannot be of kind ${written}`, key, error: true });
+            issues.push({ code: 'SBN-SCEN-PARENT', message: `${what === 'entry' ? 'An' : 'A'} ${what} cannot be of kind ${written}`, key, error: true });
         else
-            issues.push({ code: 'DDN-SCEN-KIND', message: `The kind of this ${what} must be ${allowed.join(', ')}`, key, error: true });
+            issues.push({ code: 'SBN-SCEN-KIND', message: `The kind of this ${what} must be ${allowed.join(', ')}`, key, error: true });
     };
     for (const c of columnsIn)
         judge(c.kind, SCEN_COLUMN_KINDS, 'column', c.key, SCEN_ENTRY_KINDS);
     for (const e of entriesIn) {
         judge(e.kind, SCEN_ENTRY_KINDS, 'entry', e.key, SCEN_COLUMN_KINDS);
         if (!holder.has(e.key))
-            issues.push({ code: 'DDN-SCEN-PARENT', message: 'This entry is in no column: put it inside the baseline or a scenario; it is drawn in a column marked No column', key: e.key, error: true });
+            issues.push({ code: 'SBN-SCEN-PARENT', message: 'This entry is in no column: put it inside the baseline or a scenario; it is drawn in a column marked No column', key: e.key, error: true });
     }
     const toEntry = (input) => {
         const group = entryGroup(typeof input.kind === 'string' ? input.kind.trim() : input.kind);
@@ -90,7 +90,7 @@ export function computeScen(columnsIn, entriesIn) {
     // The baseline: the first column of kind baseline. None, or more than one, is an incomplete board.
     const baselines = columns.filter(c => c.kind === 'baseline');
     if (baselines.length !== 1)
-        issues.push({ code: 'DDN-SCEN-BASELINE', message: baselines.length ? 'There is more than one baseline: keep one; the differences are taken from the first' : 'There is no baseline column: add one column of kind baseline; no difference can be worked out without it', incomplete: true });
+        issues.push({ code: 'SBN-SCEN-BASELINE', message: baselines.length ? 'There is more than one baseline: keep one; the differences are taken from the first' : 'There is no baseline column: add one column of kind baseline; no difference can be worked out without it', incomplete: true });
     const base = baselines[0];
     // The rows of each group: the labels in the order of first appearance; the same label twice in one column takes the next row of that label.
     const rowsOf = new Map();
@@ -111,7 +111,7 @@ export function computeScen(columnsIn, entriesIn) {
             }
             row.cells[ci].push(e);
             if (n > 0 && (e.group === 'assumption' || e.group === 'measure'))
-                issues.push({ code: 'DDN-SCEN-DUPLICATE', message: `The label ${label} is written twice in this column: the second one is drawn on its own row`, key: e.key });
+                issues.push({ code: 'SBN-SCEN-DUPLICATE', message: `The label ${label} is written twice in this column: the second one is drawn on its own row`, key: e.key });
         }
     });
     const baseIndex = base ? columns.indexOf(base) : -1;
@@ -143,20 +143,20 @@ export function computeScen(columnsIn, entriesIn) {
             continue;
         const source = byKey.get(e.key);
         if (!finite(source.value))
-            issues.push({ code: 'DDN-SCEN-NUMBER', message: present(source.value) ? `The value of a measure is a finite number, and "${asWritten(source.value)}" is not one` : 'A measure has no value: write a number', key: e.key, error: true });
+            issues.push({ code: 'SBN-SCEN-NUMBER', message: present(source.value) ? `The value of a measure is a finite number, and "${asWritten(source.value)}" is not one` : 'A measure has no value: write a number', key: e.key, error: true });
     }
     for (const row of groups.find(g => g.id === 'measure')?.rows ?? []) {
         const filled = row.cells.flatMap(c => c.entries.slice(0, 1));
         const first = filled[0];
         const other = first && filled.find(e => e.unit !== first.unit);
         if (other)
-            issues.push({ code: 'DDN-SCEN-UNIT', message: `The measure ${row.label} has more than one unit across the columns, so its difference may be meaningless`, key: other.key });
+            issues.push({ code: 'SBN-SCEN-UNIT', message: `The measure ${row.label} has more than one unit across the columns, so its difference may be meaningless`, key: other.key });
     }
     for (const c of columns) {
         if (c.kind !== 'scenario')
             continue;
         if (!c.entries.some(e => e.group === 'narrative' && e.text))
-            issues.push({ code: 'DDN-SCEN-NARRATIVE', message: 'This scenario has no narrative: say in words what the story is', key: c.key });
+            issues.push({ code: 'SBN-SCEN-NARRATIVE', message: 'This scenario has no narrative: say in words what the story is', key: c.key });
         if (base && base !== c) {
             const mineRows = new Map(), baseRows = new Map();
             const collect = (col, into) => { const seen = new Map(); for (const e of col.entries)
@@ -168,7 +168,7 @@ export function computeScen(columnsIn, entriesIn) {
             collect(c, mineRows);
             collect(base, baseRows);
             if (mineRows.size === baseRows.size && [...mineRows].every(([k, v]) => baseRows.get(k) === v))
-                issues.push({ code: 'DDN-SCEN-CHANGE', message: 'Every assumption of this scenario is the same as the baseline\'s, so nothing has changed', key: c.key });
+                issues.push({ code: 'SBN-SCEN-CHANGE', message: 'Every assumption of this scenario is the same as the baseline\'s, so nothing has changed', key: c.key });
         }
     }
     return {

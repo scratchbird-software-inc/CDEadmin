@@ -5,7 +5,7 @@ The Diagrams tool (owner direction 2026-11-06) defaults to crow's foot
 target_mark. The engines' catalog diagram builders write those marks on
 each foreign key, so "To Diagram" can place relations in a crow's-foot
 diagram without engine-specific code in the browser. SBN also draws the
-marks in the ddn@1 views of the catalog diagrams.
+marks in the sbn@1 views of the catalog diagrams.
 
 The referencing side is zero or many; the referenced side is one when every
 foreign-key column is NOT NULL and zero or one otherwise; no marks are
@@ -33,7 +33,7 @@ MARKS = re.compile(r'relation "[^"]+" as "ref"\n    with\n(?:.*\n)*?'
 
 
 def marks(diagram):
-    return MARKS.findall(diagram['snapshot']['files']['relations.ddn'])
+    return MARKS.findall(diagram['snapshot']['files']['relations.sbnd'])
 
 
 def admit(diagram, notation=None):
@@ -42,7 +42,7 @@ def admit(diagram, notation=None):
     if notation:
         for name, source in snapshot['files'].items():
             snapshot['files'][name] = source.replace(
-                ' as "ddn@1"', f' as "{notation}"')
+                ' as "sbn@1"', f' as "{notation}"')
     script = 'import ' + json.dumps(CHECKER.as_uri()) + ';'
     subprocess.run(['node', '--input-type=module', '-e', script],
                    input=json.dumps(snapshot), text=True,
@@ -209,9 +209,9 @@ def test_saved_catalog_designs_take_the_marks_on_their_next_merge():
     # The relation's own title (its mapping record repeats the text).
     relation_title = re.compile(
         r'(as "ref"\n    with\n        id "[^"]+"\n        title )"[^"]+"')
-    source = edited['files']['relations.ddn']
+    source = edited['files']['relations.sbnd']
     assert len(relation_title.findall(source)) == 1
-    edited['files']['relations.ddn'] = relation_title.sub(
+    edited['files']['relations.sbnd'] = relation_title.sub(
         r'\1"orders belong to customers"', source)
     with pytest.raises(ValueError, match='changed on both sides'):
         merge_design({'baseline': baseline, 'draft': edited,

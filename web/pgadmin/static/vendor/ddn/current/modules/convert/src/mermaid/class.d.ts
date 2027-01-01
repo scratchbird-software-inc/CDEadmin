@@ -52,5 +52,5 @@ export interface ClassModel {
     exact?: boolean;
 }
 export declare function classDiagram(lines: Line[], title: string | undefined, notes: Notes): ConversionResult;
-/** Write the DDN for a class model (shared by the Mermaid and PlantUML converters). */
+/** Write the SBN for a class model (shared by the Mermaid and PlantUML converters). */
 export declare function writeClassDiagram(model: ClassModel, title: string | undefined, notes: Notes): ConversionResult;

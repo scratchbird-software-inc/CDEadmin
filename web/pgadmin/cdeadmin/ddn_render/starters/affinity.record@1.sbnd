@@ -1,0 +1,143 @@
+version sbnd_v1.00
+
+element "g1" as "container"
+    with
+        id "g1"
+        title "Reminders"
+        metadata
+            x_affinity
+                kind "group"
+                note "Ways to tell patients before the visit"
+        members
+            item
+                id "n1"
+            item
+                id "n2"
+            item
+                id "n3"
+
+element "n1" as "object"
+    with
+        id "n1"
+        title "Send a text the day before"
+        metadata
+            x_affinity
+                contributor "Ana"
+
+element "n2" as "object"
+    with
+        id "n2"
+        title "Give a printed card at the desk"
+        metadata
+            x_affinity
+                contributor "Sam"
+                also "Easier to change"
+
+element "n3" as "object"
+    with
+        id "n3"
+        title "Fridge magnet with the date"
+        metadata
+            x_affinity
+                pin "Cheap, but does it work?"
+
+element "g2" as "container"
+    with
+        id "g2"
+        title "Easier to change"
+        metadata
+            x_affinity
+                kind "group"
+        members
+            item
+                id "n4"
+            item
+                id "n5"
+            item
+                id "n6"
+
+element "n4" as "object"
+    with
+        id "n4"
+        title "Let patients reply to the text to move the visit"
+        metadata
+            x_affinity
+                contributor "Ana"
+                also "Reminders"
+
+element "n5" as "object"
+    with
+        id "n5"
+        title "Offer a page to book a new time"
+        metadata
+            x_affinity
+                contributor "Lee"
+
+element "n6" as "object"
+    with
+        id "n6"
+        title "Keep one phone line only for changes"
+        metadata
+            x_affinity
+
+element "g3" as "container"
+    with
+        id "g3"
+        title "Getting there"
+        metadata
+            x_affinity
+                kind "group"
+        members
+            item
+                id "n7"
+            item
+                id "n8"
+
+element "n7" as "object"
+    with
+        id "n7"
+        title "Offer a lift for patients who cannot travel"
+        metadata
+            x_affinity
+                contributor "Lee"
+                pin "Ask the transport office"
+
+element "n8" as "object"
+    with
+        id "n8"
+        title "Put a map link in the text"
+        metadata
+            x_affinity
+                contributor "Sam"
+                also "Reminders, Easier to change"
+
+view "view" as "affinity.record@1"
+    with
+        id "view"
+        title "Affinity grouping record"
+        selection
+            include
+                item
+                    id "g1"
+                item
+                    id "n1"
+                item
+                    id "n2"
+                item
+                    id "n3"
+                item
+                    id "g2"
+                item
+                    id "n4"
+                item
+                    id "n5"
+                item
+                    id "n6"
+                item
+                    id "g3"
+                item
+                    id "n7"
+                item
+                    id "n8"
+        projection
+            options

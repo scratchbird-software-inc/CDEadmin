@@ -147,3 +147,17 @@ def test_private_result_is_discarded_when_authorization_changes_and_read_slot_is
     observer.close.assert_called_once()
     assert all(workspace.mysql_spatial_slots.acquire(blocking=False) for _ in range(4))
     assert not workspace.mysql_spatial_slots.acquire(blocking=False)
+
+
+def test_the_maps_are_made_on_the_host_one_of_all_rows_and_one_of_each(monkeypatch):
+    from pgadmin.cdeadmin.workspace import mysql_spatial_service as service
+    row=lambda name,x:{'id':name,'map_geometry':{'type':'Point','coordinates':[x,2]}}
+    report={'map_mode':'native','rows':[row('row-0',1),row('row-1',5),{'id':'row-2','map_geometry':None}]}
+    made=service.with_maps(report)
+    assert 'row-0' in made['map'] and 'row-1' in made['map'] and not made['map_too_large']
+    assert 'row-1' not in made['rows'][0]['map'] and made['rows'][2]['map'] is None
+    assert 'map' not in report and made['rows'][0]['map_geometry']==report['rows'][0]['map_geometry']
+    assert service.with_maps({'map_mode':'native','rows':[]})['map'] is None
+    monkeypatch.setattr(service,'MAPS_TEXT',len(made['rows'][0]['map'])+5)
+    small=service.with_maps(report)
+    assert small['map_too_large'] and small['map'] is None and small['rows'][0]['map_geometry']

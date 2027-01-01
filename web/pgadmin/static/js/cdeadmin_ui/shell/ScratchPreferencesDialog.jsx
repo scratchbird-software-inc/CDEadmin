@@ -75,7 +75,7 @@ export function readDomainPreferences(serverUserPrefs = null) {
     confirmDestructive: srv.confirm_destructive ?? (local.confirmDestructive !== false),
     autoCommit: srv.auto_commit ?? (local.autoCommit !== false),
     csvDelimiter: srv.csv_delimiter || local.csvDelimiter || ',',
-    ddnDialect: srv.ddn_dialect || local.ddnDialect || 'ddn-next-1',
+    ddnDialect: srv.ddn_dialect || local.ddnDialect || 'sbnd_v1.00',
     gitReviewGate: srv.git_review_gate ?? Boolean(local.gitReviewGate),
     aiDraftingEnabled: srv.ai_drafting_enabled ?? Boolean(local.aiDraftingEnabled),
     aiModelEndpoint: srv.ai_model_endpoint ?? local.aiModelEndpoint ?? '',
@@ -341,7 +341,7 @@ export function ScratchPreferencesDialog({
   const [csvDelimiter, setCsvDelimiter] = useState(',');
 
   // Designers, SBN & AI
-  const [ddnDialect, setDdnDialect] = useState('ddn-next-1');
+  const [ddnDialect, setDdnDialect] = useState('sbnd_v1.00');
   const [gitReviewGate, setGitReviewGate] = useState(false);
   const [aiDraftingEnabled, setAiDraftingEnabled] = useState(false);
   const [aiModelEndpoint, setAiModelEndpoint] = useState('');
@@ -380,7 +380,7 @@ export function ScratchPreferencesDialog({
     setConfirmDestructive(hydrated.confirmDestructive !== false);
     setAutoCommit(hydrated.autoCommit !== false);
     setCsvDelimiter(hydrated.csvDelimiter || ',');
-    setDdnDialect(hydrated.ddnDialect || 'ddn-next-1');
+    setDdnDialect(hydrated.ddnDialect || 'sbnd_v1.00');
     setGitReviewGate(Boolean(hydrated.gitReviewGate));
     setAiDraftingEnabled(Boolean(hydrated.aiDraftingEnabled));
     setAiModelEndpoint(hydrated.aiModelEndpoint || '');
@@ -723,7 +723,7 @@ export function ScratchPreferencesDialog({
       confirm_destructive: Boolean(confirmDestructive),
       auto_commit: Boolean(autoCommit),
       csv_delimiter: csvDelimiter || ',',
-      ddn_dialect: ddnDialect || 'ddn-next-1',
+      ddn_dialect: ddnDialect || 'sbnd_v1.00',
       git_review_gate: Boolean(gitReviewGate),
       ai_drafting_enabled: Boolean(aiDraftingEnabled),
       ai_model_endpoint: aiModelEndpoint || '',
@@ -1349,7 +1349,7 @@ export function ScratchPreferencesDialog({
 
               {/* Designers & SBN -> SBN & Version Gates */}
               {selectedPageId === 'ddn' && activeTabId === 'dialect' && (
-                <SettingsGroup title={gettext('Diagram-Design-Notation (SBN) & Acceptance Gate')}>
+                <SettingsGroup title={gettext('ScratchBird Notation (SBN) & Acceptance Gate')}>
                   <Select
                     label={gettext('Canonical SBN Dialect Profile')}
                     value={ddnDialect}
@@ -1358,7 +1358,7 @@ export function ScratchPreferencesDialog({
                       setDdnDialect(val);
                     }}
                     options={[
-                      {value: 'ddn-next-1', label: 'ddn-next-1 (Standalone Open SBN 1.0)'},
+                      {value: 'sbnd_v1.00', label: 'sbnd_v1.00 (Standalone Open SBN 1.0)'},
                     ]}
                   />
                   <Checkbox

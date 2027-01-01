@@ -1,0 +1,101 @@
+version sbnd_v1.00
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "driving"
+        metadata
+            x_force
+                side "driving"
+        members
+            item
+                id "d1"
+            item
+                id "d2"
+            item
+                id "d3"
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "restraining"
+        metadata
+            x_force
+                side "restraining"
+        members
+            item
+                id "r1"
+            item
+                id "r2"
+
+element "d1" as "object"
+    with
+        id "d1"
+        title "Many shoppers come to town on Sundays"
+        metadata
+            x_force
+                score 4
+                evidence "Footfall count, last six Sundays"
+                note "Market day brings visitors"
+
+element "d2" as "object"
+    with
+        id "d2"
+        title "The shop across the road already opens"
+        metadata
+            x_force
+                score 3
+                evidence "Seen on their window sign"
+
+element "d3" as "object"
+    with
+        id "d3"
+        title "Regular customers keep asking for it"
+        metadata
+            x_force
+                score 5
+                evidence "Eleven requests in the suggestion box"
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Staff want their Sundays free"
+        metadata
+            x_force
+                score 4
+                evidence "Survey of the team in October"
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Opening costs extra in wages"
+        metadata
+            x_force
+                score 2
+                evidence "Rota drawn up by the manager"
+                note "More than on a weekday"
+
+view "view" as "force.field@1"
+    with
+        id "view"
+        title "Force-field analysis"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "d3"
+                item
+                    id "r1"
+                item
+                    id "r2"
+        projection
+            options
+                change "Open the shop on Sundays"
+                goal "Raise monthly sales by one tenth"

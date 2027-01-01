@@ -192,13 +192,13 @@ describe('markdown is text, never markup', () => {
 
 describe('monitoring import input', () => {
   it('wraps SBN text in a snapshot and accepts a snapshot file', () => {
-    expect(snapshotFromText('a.ddn', 'dashboard x {}')).toEqual({
-      format: 'ddn-source-workspace@1', entry: 'dashboard.ddn', files: {'dashboard.ddn': 'dashboard x {}'}});
-    const snapshot = {format: 'ddn-source-workspace@1', entry: 'dashboard.ddn', files: {'dashboard.ddn': 'x'}};
+    expect(snapshotFromText('a.sbnd', 'dashboard x {}')).toEqual({
+      format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', files: {'dashboard.sbnd': 'dashboard x {}'}});
+    const snapshot = {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', files: {'dashboard.sbnd': 'x'}};
     expect(snapshotFromText('s.json', JSON.stringify(snapshot))).toEqual(snapshot);
     expect(() => snapshotFromText('s.json', '{nope')).toThrow(/not a valid SBN snapshot/);
     expect(() => snapshotFromText('s.json', '{"a":1}')).toThrow(/not an SBN snapshot/);
-    expect(() => snapshotFromText('a.ddn', '  ')).toThrow(/empty/);
+    expect(() => snapshotFromText('a.sbnd', '  ')).toThrow(/empty/);
   });
 
   it('turns loss entries into report lines', () => {

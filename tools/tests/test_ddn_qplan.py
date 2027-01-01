@@ -24,10 +24,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_quality_plan_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'qplan.sheet@1']
         self.assertEqual(len(names), 26)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -53,30 +53,30 @@ class Checks(unittest.TestCase):
 
     def test_missing_pieces(self):
         r = q.analyse([step('a', characteristics='x; y', methods='m', criteria='c; d')], [], '')
-        self.assertEqual(found(r), [('DDN-QPLAN-METHOD', 'warning', 'a'), ('DDN-QPLAN-OWNER', 'warning', 'a'), ('DDN-QPLAN-PLAN', 'warning', None)])
+        self.assertEqual(found(r), [('SBN-QPLAN-METHOD', 'warning', 'a'), ('SBN-QPLAN-OWNER', 'warning', 'a'), ('SBN-QPLAN-PLAN', 'warning', None)])
 
     def test_longer_lists_and_unknown_kind_are_errors(self):
         r = q.analyse([step('a', kind='gate', owner='o', characteristics='x', methods='m; n', criteria='c')], [], 'p')
-        self.assertIn(('DDN-QPLAN-KIND', 'error', 'a'), found(r))
-        self.assertIn(('DDN-QPLAN-LISTS', 'error', 'a'), found(r))
+        self.assertIn(('SBN-QPLAN-KIND', 'error', 'a'), found(r))
+        self.assertIn(('SBN-QPLAN-LISTS', 'error', 'a'), found(r))
         self.assertEqual(len(r['steps'][0]['rows']), 2)
 
     def test_links_must_go_forward_and_are_counted_once(self):
         steps = [step('a'), step('b')]
         r = q.analyse(steps, [{'key': 'l1', 'from': 'b', 'to': 'a'}, {'key': 'l2', 'from': 'a', 'to': 'a'}, {'key': 'l3', 'from': 'a', 'to': 'b'}, {'key': 'l4', 'from': 'a', 'to': 'b'}], 'p')
-        self.assertEqual([(i['code'], i['target']) for i in r['issues']], [('DDN-QPLAN-LINK', 'l1'), ('DDN-QPLAN-LINK', 'l2'), ('DDN-QPLAN-DUPLICATE', 'l4')])
+        self.assertEqual([(i['code'], i['target']) for i in r['issues']], [('SBN-QPLAN-LINK', 'l1'), ('SBN-QPLAN-LINK', 'l2'), ('SBN-QPLAN-DUPLICATE', 'l4')])
         self.assertEqual(len(r['links']), 1)
 
     def test_duplicate_numbers_and_empty_plan(self):
         r = q.analyse([step('a', number='A 1'), step('b', number='a  1')], [], 'p')
-        self.assertEqual(found(r), [('DDN-QPLAN-DUPLICATE', 'warning', 'b')])
-        self.assertEqual(found(q.analyse([], [], 'p')), [('DDN-QPLAN-EMPTY', 'warning', None)])
+        self.assertEqual(found(r), [('SBN-QPLAN-DUPLICATE', 'warning', 'b')])
+        self.assertEqual(found(q.analyse([], [], 'p')), [('SBN-QPLAN-EMPTY', 'warning', None)])
 
     def test_a_link_to_a_note_is_reported_by_the_whole_scene(self):
         """The reference passes every selected node as ``known``, so a link from a step to a note is an error (it is neither drawn nor counted)."""
         from pgadmin.cdeadmin.ddn_render import scene
-        text = (conformance.CONFORMANCE / 'ddn' / '1310-qplan-link-to-note.ddn').read_text()
-        self.assertEqual([(d['code'], d['severity']) for d in scene.build_scene(text)['diagnostics'] if d['code'].startswith('DDN-Q')], [('DDN-QPLAN-LINK', 'error')])
+        text = (conformance.CONFORMANCE / 'sbn' / '1310-qplan-link-to-note.sbnd').read_text()
+        self.assertEqual([(d['code'], d['severity']) for d in scene.build_scene(text)['diagnostics'] if d['code'].startswith('SBN-Q')], [('SBN-QPLAN-LINK', 'error')])
 
 
 if __name__ == '__main__':

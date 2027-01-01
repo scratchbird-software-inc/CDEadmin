@@ -45,7 +45,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
     evidence: list[dict[str, Any]] = []
     counts = {w: 0 for w in REVIEWS}
     if not clean_text(name):
-        issues.append(_issue('DDN-CTE-MAP', 'No map name is written (cte_map)', None, incomplete=True))
+        issues.append(_issue('SBN-CTE-MAP', 'No map name is written (cte_map)', None, incomplete=True))
     for node in inputs:
         kind = clean_text(node.get('kind'))
         item = {'key': node['key'], 'title': clean_text(node.get('title')), 'id': clean_text(node.get('id')), 'version': clean_text(node.get('version')),
@@ -54,11 +54,11 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
             evidence.append({**item, 'date': clean_text(node.get('date')), 'source': clean_text(node.get('source'))})
             continue
         if kind and kind != 'control':
-            issues.append(_issue('DDN-CTE-KIND', 'The kind of an object must be control or evidence', node['key'], error=True))
+            issues.append(_issue('SBN-CTE-KIND', 'The kind of an object must be control or evidence', node['key'], error=True))
         review = clean_text(node.get('review'))
         ok = review in REVIEWS
         if review and not ok:
-            issues.append(_issue('DDN-CTE-REVIEW', 'The review word "%s" is not one of draft, in review, reviewed, rejected' % review, node['key'], error=True))
+            issues.append(_issue('SBN-CTE-REVIEW', 'The review word "%s" is not one of draft, in review, reviewed, rejected' % review, node['key'], error=True))
         if ok:
             counts[review] += 1
         controls.append({**item, 'scope': clean_text(node.get('scope')), 'review': review, 'known': ok})
@@ -69,7 +69,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
             if not same:
                 continue
             if same in seen:
-                issues.append(_issue('DDN-CTE-DUPLICATE', 'Two %s have the same id: %s' % (what, x['id']), x['key']))
+                issues.append(_issue('SBN-CTE-DUPLICATE', 'Two %s have the same id: %s' % (what, x['id']), x['key']))
             else:
                 seen.add(same)
     is_control = {c['key'] for c in controls}
@@ -83,16 +83,16 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
         yours = z in is_control or z in is_evidence
         if not mine or not yours:
             if a in known and z in known:
-                issues.append(_issue('DDN-CTE-LINK', 'A mapping must join a control to an evidence item: this mapping is not drawn and not counted', at, error=True))
+                issues.append(_issue('SBN-CTE-LINK', 'A mapping must join a control to an evidence item: this mapping is not drawn and not counted', at, error=True))
             continue
         if a == z:
-            issues.append(_issue('DDN-CTE-LINK', 'An element cannot be mapped to itself: this mapping is not drawn and not counted', at, error=True))
+            issues.append(_issue('SBN-CTE-LINK', 'An element cannot be mapped to itself: this mapping is not drawn and not counted', at, error=True))
             continue
         if a not in is_control or z not in is_evidence:
-            issues.append(_issue('DDN-CTE-LINK', 'A mapping must go from a control to an evidence item: this mapping is not drawn and not counted', at, error=True))
+            issues.append(_issue('SBN-CTE-LINK', 'A mapping must go from a control to an evidence item: this mapping is not drawn and not counted', at, error=True))
             continue
         if (a, z) in seen_pair:
-            issues.append(_issue('DDN-CTE-DUPLICATE', 'This mapping is written twice; it is drawn and counted once', at))
+            issues.append(_issue('SBN-CTE-DUPLICATE', 'This mapping is written twice; it is drawn and counted once', at))
             continue
         seen_pair.add((a, z))
         kept.append({'key': link.get('key') or a + '\u0000' + z, 'from': a, 'to': z, 'number': len(kept) + 1, 'coverage': clean_text(link.get('coverage'))})
@@ -100,14 +100,14 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
     used = {lk['to'] for lk in kept}
     for c in controls:
         if c['key'] not in mapped:
-            issues.append(_issue('DDN-CTE-UNMAPPED', 'Control without evidence: no evidence item is mapped to this control', c['key']))
+            issues.append(_issue('SBN-CTE-UNMAPPED', 'Control without evidence: no evidence item is mapped to this control', c['key']))
             if c['review'] == 'reviewed':
-                issues.append(_issue('DDN-CTE-REVIEWED', 'Reviewed without evidence: this control has the review word reviewed and no evidence item', c['key']))
+                issues.append(_issue('SBN-CTE-REVIEWED', 'Reviewed without evidence: this control has the review word reviewed and no evidence item', c['key']))
     for e in evidence:
         if e['key'] not in used:
-            issues.append(_issue('DDN-CTE-UNUSED', 'This evidence item is mapped to no control', e['key']))
+            issues.append(_issue('SBN-CTE-UNUSED', 'This evidence item is mapped to no control', e['key']))
     if not controls:
-        issues.append(_issue('DDN-CTE-EMPTY', 'No control is written', None))
+        issues.append(_issue('SBN-CTE-EMPTY', 'No control is written', None))
     return {'controls': controls, 'evidence': evidence, 'links': kept, 'counts': counts, 'issues': issues}
 
 

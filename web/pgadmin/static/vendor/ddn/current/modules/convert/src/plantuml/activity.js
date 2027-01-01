@@ -1,10 +1,10 @@
-// PlantUML activity diagram → DDN UML activity (uml.activity@2). Reads the current ("beta") syntax: start/stop/end, :action;,
+// PlantUML activity diagram → SBN UML activity (uml.activity@2). Reads the current ("beta") syntax: start/stop/end, :action;,
 // if/elseif/else, while, repeat, switch, fork/split, partitions and swimlanes, notes, detach/kill, connectors, backward; and, as
 // far as it reasonably can, the legacy `(*) --> "x"` syntax. The flow is built as nodes and edges, the way the diagram reads.
 import { Names, q, Writer } from '../common.js';
 import { plain } from './common.js';
 const PROFILE = 'uml.activity@2';
-/** `:text;` and its relatives: the closing character picks the DDN role. */
+/** `:text;` and its relatives: the closing character picks the SBN role. */
 const TERMINATORS = {
     ';': { role: 'flow.process' },
     '|': { role: 'flow.process', note: 'the "|" action ending is drawn as an ordinary action' },
@@ -204,7 +204,7 @@ export function fromPlantUmlActivity(lines, context) {
         }
         if (/^detach$/i.test(t)) {
             if (front.length)
-                notes.approximated(n, 'detach: the flow stops here with no end marker; DDN\'s review check asks every step to reach an end');
+                notes.approximated(n, 'detach: the flow stops here with no end marker; SBN\'s review check asks every step to reach an end');
             front = [];
             return;
         }
@@ -522,13 +522,13 @@ export function fromPlantUmlActivity(lines, context) {
     for (const f of frames)
         notes.unsupported(f.line, `"${f.type}" is not closed`);
     if (!nodes.length)
-        return { ddn: '', diagram: 'activity', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The activity diagram has no steps' }] };
+        return { sbn: '', diagram: 'activity', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The activity diagram has no steps' }] };
     return write(nodes, edges, context, notes);
 }
 function write(nodes, edges, context, notes) {
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(context.title ?? 'Activity');
-    // DDN asks a decision for two or more distinct, labelled branches. Where PlantUML leaves a branch unlabelled, name it by its
+    // SBN asks a decision for two or more distinct, labelled branches. Where PlantUML leaves a branch unlabelled, name it by its
     // keyword (then, else, loop, exit, repeat, case); a decision with a single way out is drawn as an ordinary step.
     for (const node of nodes.filter(x => x.role === 'flow.decision')) {
         const outs = edges.filter(e => e.from === node.id);
@@ -544,7 +544,7 @@ function write(nodes, edges, context, notes) {
             continue;
         outs.forEach((e, i) => { if (!e.text)
             e.text = labels[i]; });
-        notes.approximated(node.line, `"${node.text}": branch${outs.filter(e => e.fb).length === 1 ? '' : 'es'} PlantUML leaves unlabelled named by keyword (${outs.filter(e => e.fb).map(e => e.fb).join(', ')}), because DDN asks every decision branch for a label`);
+        notes.approximated(node.line, `"${node.text}": branch${outs.filter(e => e.fb).length === 1 ? '' : 'es'} PlantUML leaves unlabelled named by keyword (${outs.filter(e => e.fb).map(e => e.fb).join(', ')}), because SBN asks every decision branch for a label`);
     }
     const incoming = new Map(), outgoing = new Map();
     for (const e of edges) {
@@ -587,17 +587,17 @@ function write(nodes, edges, context, notes) {
         const props = { ...(inRegion.has(node.id) ? { id: name } : {}), ...(node.note ? { description: node.note } : {}) };
         if (Object.keys(props).length)
             out.line(2, 'with').block(3, props);
-        // DDN's review check asks more of a finished activity than PlantUML does; say where this one falls short.
+        // SBN's review check asks more of a finished activity than PlantUML does; say where this one falls short.
         const label = node.text ?? name, outs = outgoing.get(node.id) ?? [];
         if (node.role !== 'flow.end' && node.role !== 'flow.flowfinal' && !outs.length)
-            notes.approximated(node.line, `"${label}" leads nowhere; DDN's review check asks every step to reach an end`);
+            notes.approximated(node.line, `"${label}" leads nowhere; SBN's review check asks every step to reach an end`);
         if (node.role !== 'flow.start' && !incoming.get(node.id))
-            notes.approximated(node.line, `Nothing leads to "${label}"; DDN's review check asks every step to be reachable from a start`);
+            notes.approximated(node.line, `Nothing leads to "${label}"; SBN's review check asks every step to be reachable from a start`);
         if (node.role === 'flow.decision' && (outs.length < 2 || outs.some(e => !e.text)))
-            notes.approximated(node.line, `"${label}": DDN's review check asks a decision for two or more labelled branches`);
+            notes.approximated(node.line, `"${label}": SBN's review check asks a decision for two or more labelled branches`);
     }
     for (const edge of edges)
         out.line(1, `connect ${q(ids.get(edge.from))} to ${q(ids.get(edge.to))} as uml.flow` + (edge.text ? ' : ' + q(edge.text) : ''));
-    return { ddn: out.toString(), diagram: 'activity', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'activity', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=activity.js.map

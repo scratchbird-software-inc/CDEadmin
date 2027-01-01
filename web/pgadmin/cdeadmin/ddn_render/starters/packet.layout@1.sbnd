@@ -1,0 +1,203 @@
+version sbnd_v1.00
+
+element "p1" as "record"
+    with
+        id "p1"
+        title "Reading"
+        content
+            shape "record"
+        members
+            item
+                id "p1_1"
+            item
+                id "p1_2"
+            item
+                id "p1_3"
+            item
+                id "p1_4"
+            item
+                id "p1_5"
+            item
+                id "p1_6"
+            item
+                id "p1_7"
+        data
+            columns
+                item
+                    id "field"
+                    label "Field"
+                    type "text"
+                item
+                    id "bits"
+                    label "Bits"
+                    type "integer"
+                item
+                    id "variable"
+                    label "Variable"
+                    type "boolean"
+            rows
+                item
+                    item "Version"
+                    item 4
+                    item false
+                item
+                    item "Kind"
+                    item 4
+                    item false
+                item
+                    item "Sensor number"
+                    item 16
+                    item false
+                item
+                    item "Battery"
+                    item 8
+                    item false
+                item
+                    item "Time of the reading"
+                    item 48
+                    item false
+                item
+                    item "Temperature"
+                    item 16
+                    item false
+                item
+                    item "Comment"
+                    item 64
+                    item true
+
+element "p1_1" as "field"
+    with
+        id "p1_1"
+        title "Version"
+
+element "p1_2" as "field"
+    with
+        id "p1_2"
+        title "Kind"
+
+element "p1_3" as "field"
+    with
+        id "p1_3"
+        title "Sensor number"
+
+element "p1_4" as "field"
+    with
+        id "p1_4"
+        title "Battery"
+
+element "p1_5" as "field"
+    with
+        id "p1_5"
+        title "Time of the reading"
+
+element "p1_6" as "field"
+    with
+        id "p1_6"
+        title "Temperature"
+
+element "p1_7" as "field"
+    with
+        id "p1_7"
+        title "Comment"
+
+element "p2" as "record"
+    with
+        id "p2"
+        title "Acknowledgement"
+        content
+            shape "record"
+        members
+            item
+                id "p2_1"
+            item
+                id "p2_2"
+            item
+                id "p2_3"
+            item
+                id "p2_4"
+        data
+            columns
+                item
+                    id "field"
+                    label "Field"
+                    type "text"
+                item
+                    id "bits"
+                    label "Bits"
+                    type "integer"
+            rows
+                item
+                    item "Version"
+                    item 4
+                item
+                    item "Kind"
+                    item 4
+                item
+                    item "Sensor number"
+                    item 16
+                item
+                    item "Result"
+                    item 8
+
+element "p2_1" as "field"
+    with
+        id "p2_1"
+        title "Version"
+
+element "p2_2" as "field"
+    with
+        id "p2_2"
+        title "Kind"
+
+element "p2_3" as "field"
+    with
+        id "p2_3"
+        title "Sensor number"
+
+element "p2_4" as "field"
+    with
+        id "p2_4"
+        title "Result"
+
+element "n1" as "note"
+    with
+        id "n1"
+        title "The comment may be shorter or longer than drawn"
+
+view "view" as "packet.layout@1"
+    with
+        id "view"
+        title "Greenhouse sensor messages"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p1_1"
+                item
+                    id "p1_2"
+                item
+                    id "p1_3"
+                item
+                    id "p1_4"
+                item
+                    id "p1_5"
+                item
+                    id "p1_6"
+                item
+                    id "p1_7"
+                item
+                    id "p2"
+                item
+                    id "p2_1"
+                item
+                    id "p2_2"
+                item
+                    id "p2_3"
+                item
+                    id "p2_4"
+                item
+                    id "n1"
+        projection
+            options
+                row_bits 32

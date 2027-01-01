@@ -31,7 +31,7 @@ class LineageRelation(Relation):
     detail: str = ''                                              # the smaller second block of the label: the extraction day and the source
 
 
-def draw_lineage_relations(nodes: Sequence[Node], rels: Sequence[LineageRelation], *, profile: str = 'ddn@1', view: Mapping[str, Any] | None = None, page: str = '#ffffff',
+def draw_lineage_relations(nodes: Sequence[Node], rels: Sequence[LineageRelation], *, profile: str = 'sbn@1', view: Mapping[str, Any] | None = None, page: str = '#ffffff',
                    root: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The scene items of the relations (diagram coordinates) and their diagnostics."""
     view = view or {}

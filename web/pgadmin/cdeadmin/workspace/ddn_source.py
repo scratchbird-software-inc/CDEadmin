@@ -9,7 +9,7 @@ import os
 import subprocess
 import threading
 
-CONTRACT = 'ddn-next-1'
+CONTRACT = 'sbnd_v1.00'
 FORMAT = 'ddn-source-workspace@1'
 # The adopted verifier's source/model records require a larger bounded worker
 # heap than the former parser. The web process and input limits are unchanged.
@@ -104,7 +104,7 @@ def validate_workspace(value, label='SBN source'):
             value['entry'] not in value['files'] or not isinstance(value['view'], str) or not value['view']):
         raise ValueError('Invalid ' + label + ' workspace')
     for name, source in value['files'].items():
-        if (not isinstance(name, str) or len(name) > 1024 or not name.endswith('.ddn') or
+        if (not isinstance(name, str) or len(name) > 1024 or not name.endswith('.sbnd') or
                 any(part in {'', '.', '..'} for part in name.split('/')) or
                 any(char in name for char in '\\:\0') or not isinstance(source, str) or
                 len(source.encode('utf-16-le')) // 2 > 2000000):
@@ -241,7 +241,7 @@ def crowfoot_marks(nullable_columns):
 def relation_edge(identity, title, source, target, uid, native, module,
                   physical_values=None, marks=None):
     # Marks are relation properties; SBN draws them in every ERD notation,
-    # including the ddn@1 views of the catalog diagrams (2026-11-08).
+    # including the sbn@1 views of the catalog diagrams (2026-11-08).
     return declaration('relation', identity, 'ref', {'title': title,
         'properties': {**(marks or {}), 'enforcement': 'database'},
         'endpoints': [{'definition': ref(source)}, {'definition': ref(target)}]}) + annotation(
@@ -252,7 +252,7 @@ def graph_view(identity, title, selected, edges=()):
     edge_ids = sorted(edge for edge, source, target in edges
                       if source in selected and target in selected)
     included = list(selected) + edge_ids
-    result = declaration('view', identity, 'ddn@1', {'title': title,
+    result = declaration('view', identity, 'sbn@1', {'title': title,
         'selection': {'include': [ref(item) for item in included]},
         'layout': {'algorithm': 'layered', 'gap': 240},
         'legend': {'mode': 'numbers', 'placement': 'bottom',

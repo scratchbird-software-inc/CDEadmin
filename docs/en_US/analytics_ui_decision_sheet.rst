@@ -77,7 +77,7 @@ Answer: ____________________
 D6. First-release chart catalogue
 ---------------------------------
 
-Affects: viewer profiles, chart-type picker, DDN dialect work.
+Affects: viewer profiles, chart-type picker, SBN dialect work.
 
 Proposed set (19): table, pivot, number, trend, progress, gauge, bar, line,
 area, combo, scatter, waterfall, pie, donut, funnel, treemap, heatmap, box plot,

@@ -1,0 +1,66 @@
+version sbnd_v1.00
+
+element "j1" as "container"
+    with
+        id "j1"
+        title "Order"
+        metadata
+            x_attribution
+                kind "journey"
+                value 70
+        members
+            item
+                id "j1t0"
+            item
+                id "j1t1"
+            item
+                id "j1t2"
+
+element "j1t0" as "object"
+    with
+        id "j1t0"
+        metadata
+            x_attribution
+                kind "touch"
+                channel "Display ad"
+                day 14
+
+element "j1t1" as "object"
+    with
+        id "j1t1"
+        metadata
+            x_attribution
+                kind "touch"
+                channel "Email"
+                day 7
+
+element "j1t2" as "object"
+    with
+        id "j1t2"
+        metadata
+            x_attribution
+                kind "touch"
+                channel "Paid search"
+                day 0
+
+view "view" as "attribution.record@1"
+    with
+        id "view"
+        title "Multi-touch attribution record"
+        selection
+            include
+                item
+                    id "j1"
+                item
+                    id "j1t0"
+                item
+                    id "j1t1"
+                item
+                    id "j1t2"
+        projection
+            options
+                attribution_models "linear, position, decay"
+                position_first 40
+                position_last 20
+                decay_half_life 7
+                value_unit "USD"

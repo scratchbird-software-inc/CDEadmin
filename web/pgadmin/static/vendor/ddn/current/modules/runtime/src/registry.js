@@ -5,7 +5,7 @@ export function registryPacks(registry) { return packData.get(registry)?.() ?? [
 export function registrations(registry) {
     const read = registryData.get(registry);
     if (!read)
-        throw new Error('Registry does not belong to this DDN implementation');
+        throw new Error('Registry does not belong to this SBN implementation');
     return read();
 }
 export function createRegistry(versions, onChange = () => { }) {

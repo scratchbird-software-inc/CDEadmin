@@ -113,7 +113,7 @@ export function attachModularRuntime(runtime, drawing = true) {
             return transition(input, request, remainingTask(budget, started, scanUnits(input)));
         }
         catch (error) {
-            return { allowed: false, diagnostics: [loadingDiagnostic(error, 'DDN-PROFILE-LOAD')] };
+            return { allowed: false, diagnostics: [loadingDiagnostic(error, 'SBN-PROFILE-LOAD')] };
         }
     };
     runtime.destroy = () => { if (state.disposed)

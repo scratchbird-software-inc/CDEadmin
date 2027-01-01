@@ -111,7 +111,7 @@ export default function MySQLServerCatalog({post, engine='mysql'}) {
       </TextField>}
       <Alert severity="info">Author explicit {engine}_change instructions in the server SBN. Missing selections never remove objects.
         Server operations have independent native effects. Use an exclusive administration window; automatic retry is disabled.</Alert>
-      <Button component="label" disabled={busy}>Read desired server SBN<input hidden type="file" accept=".json,.ddn" onChange={async event => {
+      <Button component="label" disabled={busy}>Read desired server SBN<input hidden type="file" accept=".json,.sbnd,.ddn" onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; if(!file) return;
         const token = serial.current;
         try {if(file.size > 8 * 1024 * 1024) throw new Error('Server SBN exceeds 8 MiB');

@@ -28,10 +28,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_multivote_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*mvote-*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*mvote-*.sbnd')))
         self.assertEqual(len(names), 24)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
@@ -62,23 +62,23 @@ class Checks(unittest.TestCase):
         self.assertEqual([i['total'] for i in round_['items']], [3.0, 3.0])
         self.assertEqual([x['text'] for x in round_['extras']], ['Fridge'])
         self.assertEqual([b['used'] for b in round_['ballots']], [4.0, 3.0])
-        self.assertEqual(found(r), [('DDN-MVOTE-VOTES', 'error', 'p')])
+        self.assertEqual(found(r), [('SBN-MVOTE-VOTES', 'error', 'p')])
 
     def test_over_allowance_missing_question_and_allowance(self):
         r = mv.analyse([rnd(members=['a', 'p'])], [obj('a'), obj('p', voter='Ana', votes='a:9')], '', '3 votes')
-        self.assertEqual(found(r), [('DDN-MVOTE-OVER', 'warning', 'p'), ('DDN-MVOTE-QUESTION', 'warning', 'view')])
+        self.assertEqual(found(r), [('SBN-MVOTE-OVER', 'warning', 'p'), ('SBN-MVOTE-QUESTION', 'warning', 'view')])
         r = mv.analyse([rnd(members=['a', 'p'])], [obj('a'), obj('p', voter='Ana', votes='a:1')], 'Q', '')
-        self.assertEqual(found(r), [('DDN-MVOTE-ALLOWANCE', 'warning', 'view')])
+        self.assertEqual(found(r), [('SBN-MVOTE-ALLOWANCE', 'warning', 'view')])
 
     def test_kind_nesting_duplicates_and_empty(self):
         r = mv.analyse([rnd('r1', ['r2', 'a'], kind='x'), rnd('r2')], [obj('a', 'T', members=['b']), obj('b', 'T', kind='thing')], 'Q', 'x')
         codes = found(r)
-        self.assertIn(('DDN-MVOTE-KIND', 'error', 'r1'), codes)
-        self.assertIn(('DDN-MVOTE-KIND', 'error', 'b'), codes)
-        self.assertIn(('DDN-MVOTE-NEST', 'error', 'r2'), codes)
-        self.assertIn(('DDN-MVOTE-NEST', 'error', 'b'), codes)
-        self.assertIn(('DDN-MVOTE-DUPLICATE', 'warning', 'b'), codes)
-        self.assertIn(('DDN-MVOTE-EMPTY', 'warning', 'r1'), codes)
+        self.assertIn(('SBN-MVOTE-KIND', 'error', 'r1'), codes)
+        self.assertIn(('SBN-MVOTE-KIND', 'error', 'b'), codes)
+        self.assertIn(('SBN-MVOTE-NEST', 'error', 'r2'), codes)
+        self.assertIn(('SBN-MVOTE-NEST', 'error', 'b'), codes)
+        self.assertIn(('SBN-MVOTE-DUPLICATE', 'warning', 'b'), codes)
+        self.assertIn(('SBN-MVOTE-EMPTY', 'warning', 'r1'), codes)
 
     def test_unnamed_round_is_first_and_inner_object_follows_holder(self):
         r = mv.analyse([rnd('r', ['a', 'p'])], [obj('x'), obj('a', members=['b']), obj('b'), obj('p', voter='V')], 'Q', 'x')
@@ -86,7 +86,7 @@ class Checks(unittest.TestCase):
         self.assertEqual([i['key'] for i in r['rounds'][1]['items']], ['a', 'b'])
 
     def test_empty_view_reports_no_round(self):
-        self.assertEqual(found(mv.analyse([], [], 'Q', 'x')), [('DDN-MVOTE-EMPTY', 'warning', 'view')])
+        self.assertEqual(found(mv.analyse([], [], 'Q', 'x')), [('SBN-MVOTE-EMPTY', 'warning', 'view')])
 
 
 if __name__ == '__main__':

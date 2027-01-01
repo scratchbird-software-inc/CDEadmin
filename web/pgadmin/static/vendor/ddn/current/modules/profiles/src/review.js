@@ -20,7 +20,7 @@ export function computeReview(inputs, links, sprintGoal, sprint) {
     const issues = [];
     const goal = clean(sprintGoal);
     if (!goal)
-        issues.push({ code: 'DDN-REVIEW-GOAL', message: 'A review sheet needs a sprint goal: set the view option sprint_goal', incomplete: true });
+        issues.push({ code: 'SBN-REVIEW-GOAL', message: 'A review sheet needs a sprint goal: set the view option sprint_goal', incomplete: true });
     const entries = inputs.map(n => {
         const k = clean(n.kind), kind = REVIEW_KINDS.includes(k) ? k : '', s = clean(n.status);
         return { key: n.key, title: n.title, kind, note: clean(n.note), source: kind === 'evidence' || kind === 'feedback' ? clean(n.source) : '', status: kind === 'change' && REVIEW_STATUSES.includes(s) ? s : '' };
@@ -29,14 +29,14 @@ export function computeReview(inputs, links, sprintGoal, sprint) {
     inputs.forEach((n, i) => {
         const written = clean(n.kind), e = entries[i], status = clean(n.status);
         if (!written)
-            issues.push({ code: 'DDN-REVIEW-KIND', message: 'This entry has no kind: set x_review.kind to evidence, outcome, feedback or change', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-REVIEW-KIND', message: 'This entry has no kind: set x_review.kind to evidence, outcome, feedback or change', key: n.key, incomplete: true });
         else if (!e.kind)
-            issues.push({ code: 'DDN-REVIEW-KIND', message: `kind is evidence, outcome, feedback or change, and "${written}" is none of them`, key: n.key, error: true });
+            issues.push({ code: 'SBN-REVIEW-KIND', message: `kind is evidence, outcome, feedback or change, and "${written}" is none of them`, key: n.key, error: true });
         if (status) {
             if (e.kind && e.kind !== 'change')
-                issues.push({ code: 'DDN-REVIEW-STATUS', message: 'A status is read on a proposed backlog change only', key: n.key });
+                issues.push({ code: 'SBN-REVIEW-STATUS', message: 'A status is read on a proposed backlog change only', key: n.key });
             else if (!REVIEW_STATUSES.includes(status))
-                issues.push({ code: 'DDN-REVIEW-STATUS', message: 'status is proposed, accepted or declined; any other word is not drawn', key: n.key });
+                issues.push({ code: 'SBN-REVIEW-STATUS', message: 'status is proposed, accepted or declined; any other word is not drawn', key: n.key });
         }
     });
     // A link is written from evidence to the outcome it supports, or from feedback to the change it prompted. A repeated link is checked once.
@@ -51,11 +51,11 @@ export function computeReview(inputs, links, sprintGoal, sprint) {
                 supported.add(z.key);
             continue;
         }
-        issues.push({ code: 'DDN-REVIEW-LINK', message: 'A link goes from evidence to an outcome or from feedback to a change, and this one joins another pair', key: link.from, error: true });
+        issues.push({ code: 'SBN-REVIEW-LINK', message: 'A link goes from evidence to an outcome or from feedback to a change, and this one joins another pair', key: link.from, error: true });
     }
     for (const e of entries)
         if (e.kind === 'outcome' && !supported.has(e.key))
-            issues.push({ code: 'DDN-REVIEW-EVIDENCE', message: 'Outcome claimed without linked evidence: link evidence to this outcome', key: e.key });
+            issues.push({ code: 'SBN-REVIEW-EVIDENCE', message: 'Outcome claimed without linked evidence: link evidence to this outcome', key: e.key });
     const columns = REVIEW_KINDS.map(kind => ({ kind, heading: REVIEW_HEADINGS[kind], entries: entries.filter(e => e.kind === kind) }));
     const unsorted = entries.filter(e => !e.kind);
     if (unsorted.length)

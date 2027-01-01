@@ -13,7 +13,7 @@ jest.mock('sources/cdeadmin_ui/primitives/Choice', () => ({
 }));
 jest.mock('sources/cdeadmin_ui/integrations/ddn/DDNViewerSurface', () => ({
   __esModule: true,
-  DDNViewerSurface: ({files, view}) => <pre data-testid="viewer" data-view={view}>{files['plan.ddn']}</pre>,
+  DDNViewerSurface: ({files, view}) => <pre data-testid="viewer" data-view={view}>{files['plan.sbnd']}</pre>,
 }));
 
 const Panel = withTheme(PlanPanel);

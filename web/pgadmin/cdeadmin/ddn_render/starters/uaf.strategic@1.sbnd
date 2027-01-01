@@ -1,0 +1,135 @@
+version sbnd_v1.00
+
+element "vision" as "uaf.enterprisevision"
+    with
+        id "vision"
+        title "No one is surprised by a flood"
+        description "Every household hears in time."
+
+element "goal" as "uaf.enterprisegoal"
+    with
+        id "goal"
+        title "Warn within ten minutes"
+        description "From reading to message."
+
+element "phase" as "uaf.strategicphase"
+    with
+        id "phase"
+        title "First two years"
+        description "Rivers only."
+
+element "warn" as "uaf.capability"
+    with
+        id "warn"
+        title "Warn the public"
+        description "Send a message to an area."
+        metadata
+            x_diagram
+                code "C1"
+
+element "watch" as "uaf.capability"
+    with
+        id "watch"
+        title "Watch the rivers"
+        description "Read water levels all day."
+        metadata
+            x_diagram
+                code "C2"
+
+element "judge" as "uaf.capability"
+    with
+        id "judge"
+        title "Judge the danger"
+        description "Decide which areas are at risk."
+        metadata
+            x_diagram
+                code "C3"
+
+relation "link1" as "uaf.supports"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "goal"
+            item
+                definition
+                    id "vision"
+
+relation "link2" as "uaf.supports"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "warn"
+            item
+                definition
+                    id "goal"
+
+relation "link3" as "uaf.capabilitydependency"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "warn"
+            item
+                definition
+                    id "judge"
+
+relation "link4" as "uaf.capabilitydependency"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "judge"
+            item
+                definition
+                    id "watch"
+
+relation "link5" as "uaf.forecast"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "phase"
+            item
+                definition
+                    id "watch"
+
+view "view" as "uaf.strategic@1"
+    with
+        id "view"
+        title "Flood warning: what the region wants"
+        selection
+            include
+                item
+                    id "vision"
+                item
+                    id "goal"
+                item
+                    id "phase"
+                item
+                    id "warn"
+                item
+                    id "watch"
+                item
+                    id "judge"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

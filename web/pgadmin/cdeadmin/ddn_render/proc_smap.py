@@ -47,14 +47,14 @@ def _judge(kind: Any, want: str, what: str, key: str, out: list[dict[str, Any]])
     """A missing kind is only incomplete (a warning while drafting), an unknown one is an error, a known kind in the wrong place is a perspective error."""
     written = kind.strip() if isinstance(kind, str) else kind
     if written is None or written == '':
-        out.append({'code': 'DDN-SMAP-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_smap.kind %s' % (what, want), 'target': key,
+        out.append({'code': 'SBN-SMAP-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_smap.kind %s' % (what, want), 'target': key,
                     'incomplete': True})
     elif written == want:
         return
     elif written in ('perspective', 'objective'):
-        out.append({'code': 'DDN-SMAP-PERSPECTIVE', 'severity': 'error', 'message': '%s %s must be of kind %s, not %s' % ('An' if what == 'objective' else 'A', what, want, written), 'target': key})
+        out.append({'code': 'SBN-SMAP-PERSPECTIVE', 'severity': 'error', 'message': '%s %s must be of kind %s, not %s' % ('An' if what == 'objective' else 'A', what, want, written), 'target': key})
     else:
-        out.append({'code': 'DDN-SMAP-KIND', 'severity': 'error', 'message': 'The kind of this %s must be perspective or objective' % what, 'target': key})
+        out.append({'code': 'SBN-SMAP-KIND', 'severity': 'error', 'message': 'The kind of this %s must be perspective or objective' % what, 'target': key})
 
 
 def analyse(bands: list[dict[str, Any]], objectives: list[dict[str, Any]], links: list[dict[str, Any]]) -> dict[str, Any]:
@@ -72,33 +72,33 @@ def analyse(bands: list[dict[str, Any]], objectives: list[dict[str, Any]], links
                 holder[member] = band['key']
                 mine.append(member)
         if not mine:
-            issues.append({'code': 'DDN-SMAP-EMPTY', 'severity': 'warning', 'message': 'This perspective has no objectives', 'target': band['key']})
+            issues.append({'code': 'SBN-SMAP-EMPTY', 'severity': 'warning', 'message': 'This perspective has no objectives', 'target': band['key']})
     for o in objectives:
         _judge(o['kind'], 'objective', 'objective', o['key'], issues)
         if o['key'] not in holder:
-            issues.append({'code': 'DDN-SMAP-PERSPECTIVE', 'severity': 'error', 'message': 'This objective is in no perspective: put it inside one; it is drawn under the map', 'target': o['key']})
+            issues.append({'code': 'SBN-SMAP-PERSPECTIVE', 'severity': 'error', 'message': 'This objective is in no perspective: put it inside one; it is drawn under the map', 'target': o['key']})
     seen: set[tuple[str, str]] = set()
     kept: list[dict[str, Any]] = []
     for link in links:
         if link['from'] not in keys or link['to'] not in keys:
             continue
         if link['from'] == link['to']:
-            issues.append({'code': 'DDN-SMAP-SELF', 'severity': 'error', 'message': 'An objective cannot be a hypothesis for itself: this link is not drawn and not counted', 'target': link['key']})
+            issues.append({'code': 'SBN-SMAP-SELF', 'severity': 'error', 'message': 'An objective cannot be a hypothesis for itself: this link is not drawn and not counted', 'target': link['key']})
             continue
         pair = (link['from'], link['to'])
         if pair in seen:
-            issues.append({'code': 'DDN-SMAP-DUPLICATE', 'severity': 'warning', 'message': 'This hypothesis is written twice; it is drawn and counted once', 'target': link['key']})
+            issues.append({'code': 'SBN-SMAP-DUPLICATE', 'severity': 'warning', 'message': 'This hypothesis is written twice; it is drawn and counted once', 'target': link['key']})
             continue
         seen.add(pair)
         kept.append(link)
         if not _clean(link['hypothesis']):
-            issues.append({'code': 'DDN-SMAP-HYPOTHESIS', 'severity': 'warning', 'target': link['key'], 'incomplete': True,
+            issues.append({'code': 'SBN-SMAP-HYPOTHESIS', 'severity': 'warning', 'target': link['key'], 'incomplete': True,
                            'message': 'This link has no hypothesis text: say in words what you believe, because a bare arrow can be read as proven'})
     touched = {k for link in kept for k in (link['from'], link['to'])}
     if len(objectives) >= 2:
         for o in objectives:
             if o['key'] not in touched:
-                issues.append({'code': 'DDN-SMAP-ORPHAN', 'severity': 'warning', 'message': 'This objective has no hypothesis in or out: link it to another objective or remove it', 'target': o['key']})
+                issues.append({'code': 'SBN-SMAP-ORPHAN', 'severity': 'warning', 'message': 'This objective has no hypothesis in or out: link it to another objective or remove it', 'target': o['key']})
     result = [{**link, 'hypothesis': _clean(link['hypothesis']), 'strength': _clean(link['strength']), 'opposite': (link['to'], link['from']) in seen} for link in kept]
     return {'bands': [{**b, 'objectives': held.get(b['key'], [])} for b in bands], 'loose': [o['key'] for o in objectives if o['key'] not in holder], 'links': result, 'issues': issues}
 

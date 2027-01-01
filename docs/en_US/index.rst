@@ -17,8 +17,10 @@ The product was named **ScratchRobin** (Robin for short) until 31 December 2026,
 some settings and saved-file formats keep that name. ``CDEadmin`` remains the name of the
 repository, and ``cdeadmin`` the name of the application's directories and code.
 
-The diagram format these pages call **DDN** is now named **ScratchBird Notation (SBN)**.
-Its files still end in ``.ddn``.
+Diagrams use `ScratchBird Notation (SBN)
+<https://scratchbird-software-inc.github.io/ScratchBird-Notation/>`_, which was named Diagram
+Design Notation (DDN) until the same day. Its files end in ``.sbnd``, ``.sbna`` and ``.sbnn``;
+designs saved as ``.ddn`` still open.
 
 The inherited PostgreSQL administration chapters remain useful for the
 PostgreSQL provider. Other providers expose their own objects, forms, query

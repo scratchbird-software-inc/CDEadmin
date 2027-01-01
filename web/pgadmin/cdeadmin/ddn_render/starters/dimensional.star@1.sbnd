@@ -1,0 +1,597 @@
+version sbnd_v1.00
+
+element "sales" as "fact"
+    with
+        id "sales"
+        title "Sales"
+        members
+            item
+                id "sales_amount"
+            item
+                id "sales_quantity"
+            item
+                id "sales_unit_price"
+            item
+                id "sales_order_date"
+            item
+                id "sales_ship_date"
+            item
+                id "sales_product"
+            item
+                id "sales_store"
+            item
+                id "sales_order_number"
+        metadata
+            x_dim
+                grain "one row per order line"
+
+element "sales_amount" as "field"
+    with
+        id "sales_amount"
+        title "amount"
+        content
+            parent "sales"
+            ordinal 0
+        metadata
+            x_dim
+                kind "measure"
+                additivity "additive"
+
+element "sales_quantity" as "field"
+    with
+        id "sales_quantity"
+        title "quantity"
+        content
+            parent "sales"
+            ordinal 1
+        metadata
+            x_dim
+                kind "measure"
+                additivity "additive"
+
+element "sales_unit_price" as "field"
+    with
+        id "sales_unit_price"
+        title "unit price"
+        content
+            parent "sales"
+            ordinal 2
+        metadata
+            x_dim
+                kind "measure"
+                additivity "non"
+
+element "sales_order_date" as "field"
+    with
+        id "sales_order_date"
+        title "order date"
+        content
+            parent "sales"
+            ordinal 3
+        metadata
+            x_dim
+                kind "key"
+
+element "sales_ship_date" as "field"
+    with
+        id "sales_ship_date"
+        title "ship date"
+        content
+            parent "sales"
+            ordinal 4
+        metadata
+            x_dim
+                kind "key"
+
+element "sales_product" as "field"
+    with
+        id "sales_product"
+        title "product"
+        content
+            parent "sales"
+            ordinal 5
+        metadata
+            x_dim
+                kind "key"
+
+element "sales_store" as "field"
+    with
+        id "sales_store"
+        title "store"
+        content
+            parent "sales"
+            ordinal 6
+        metadata
+            x_dim
+                kind "key"
+
+element "sales_order_number" as "field"
+    with
+        id "sales_order_number"
+        title "order number"
+        content
+            parent "sales"
+            ordinal 7
+        metadata
+            x_dim
+                kind "degenerate"
+
+element "date" as "dimension"
+    with
+        id "date"
+        title "Date"
+        members
+            item
+                id "date_date_key"
+            item
+                id "date_day"
+            item
+                id "date_week"
+            item
+                id "date_month"
+            item
+                id "date_quarter"
+            item
+                id "date_year"
+            item
+                id "date_holiday"
+        metadata
+            x_dim
+                grain "one row per day"
+
+element "date_date_key" as "field"
+    with
+        id "date_date_key"
+        title "date key"
+        content
+            parent "date"
+            ordinal 0
+        metadata
+            x_dim
+                kind "key"
+
+element "date_day" as "field"
+    with
+        id "date_day"
+        title "day"
+        content
+            parent "date"
+            ordinal 1
+        metadata
+            x_dim
+                kind "level"
+
+element "date_week" as "field"
+    with
+        id "date_week"
+        title "week"
+        content
+            parent "date"
+            ordinal 2
+        metadata
+            x_dim
+                kind "level"
+
+element "date_month" as "field"
+    with
+        id "date_month"
+        title "month"
+        content
+            parent "date"
+            ordinal 3
+        metadata
+            x_dim
+                kind "level"
+
+element "date_quarter" as "field"
+    with
+        id "date_quarter"
+        title "quarter"
+        content
+            parent "date"
+            ordinal 4
+        metadata
+            x_dim
+                kind "level"
+
+element "date_year" as "field"
+    with
+        id "date_year"
+        title "year"
+        content
+            parent "date"
+            ordinal 5
+        metadata
+            x_dim
+                kind "level"
+
+element "date_holiday" as "field"
+    with
+        id "date_holiday"
+        title "holiday"
+        content
+            parent "date"
+            ordinal 6
+        metadata
+            x_dim
+                kind "attribute"
+
+element "product" as "dimension"
+    with
+        id "product"
+        title "Product"
+        members
+            item
+                id "product_product_key"
+            item
+                id "product_name"
+            item
+                id "product_colour"
+            item
+                id "product_list_price"
+
+element "product_product_key" as "field"
+    with
+        id "product_product_key"
+        title "product key"
+        content
+            parent "product"
+            ordinal 0
+        metadata
+            x_dim
+                kind "key"
+
+element "product_name" as "field"
+    with
+        id "product_name"
+        title "name"
+        content
+            parent "product"
+            ordinal 1
+        metadata
+            x_dim
+                kind "attribute"
+
+element "product_colour" as "field"
+    with
+        id "product_colour"
+        title "colour"
+        content
+            parent "product"
+            ordinal 2
+        metadata
+            x_dim
+                kind "attribute"
+                scd 1
+
+element "product_list_price" as "field"
+    with
+        id "product_list_price"
+        title "list price"
+        content
+            parent "product"
+            ordinal 3
+        metadata
+            x_dim
+                kind "attribute"
+                scd 2
+
+element "category" as "dimension"
+    with
+        id "category"
+        title "Category"
+        members
+            item
+                id "category_category_key"
+            item
+                id "category_category"
+            item
+                id "category_department"
+
+element "category_category_key" as "field"
+    with
+        id "category_category_key"
+        title "category key"
+        content
+            parent "category"
+            ordinal 0
+        metadata
+            x_dim
+                kind "key"
+
+element "category_category" as "field"
+    with
+        id "category_category"
+        title "category"
+        content
+            parent "category"
+            ordinal 1
+        metadata
+            x_dim
+                kind "attribute"
+
+element "category_department" as "field"
+    with
+        id "category_department"
+        title "department"
+        content
+            parent "category"
+            ordinal 2
+        metadata
+            x_dim
+                kind "attribute"
+
+element "store" as "dimension"
+    with
+        id "store"
+        title "Store"
+        members
+            item
+                id "store_store_key"
+            item
+                id "store_shop"
+            item
+                id "store_city"
+            item
+                id "store_country"
+            item
+                id "store_manager"
+
+element "store_store_key" as "field"
+    with
+        id "store_store_key"
+        title "store key"
+        content
+            parent "store"
+            ordinal 0
+        metadata
+            x_dim
+                kind "key"
+
+element "store_shop" as "field"
+    with
+        id "store_shop"
+        title "shop"
+        content
+            parent "store"
+            ordinal 1
+        metadata
+            x_dim
+                kind "level"
+
+element "store_city" as "field"
+    with
+        id "store_city"
+        title "city"
+        content
+            parent "store"
+            ordinal 2
+        metadata
+            x_dim
+                kind "level"
+
+element "store_country" as "field"
+    with
+        id "store_country"
+        title "country"
+        content
+            parent "store"
+            ordinal 3
+        metadata
+            x_dim
+                kind "level"
+
+element "store_manager" as "field"
+    with
+        id "store_manager"
+        title "manager"
+        content
+            parent "store"
+            ordinal 4
+        metadata
+            x_dim
+                kind "attribute"
+                scd 2
+
+relation "r1" as "ref"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "sales"
+            item
+                definition
+                    id "date"
+        title "order date"
+
+relation "r2" as "ref"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "sales"
+            item
+                definition
+                    id "date"
+        title "ship date"
+
+relation "r3" as "ref"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "sales"
+            item
+                definition
+                    id "product"
+
+relation "r4" as "ref"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "sales"
+            item
+                definition
+                    id "store"
+
+relation "r5" as "ref"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "product"
+            item
+                definition
+                    id "category"
+
+relation "p1" as "part"
+    with
+        id "p1"
+        endpoints
+            item
+                definition
+                    id "date"
+                member
+                    id "date_day"
+            item
+                definition
+                    id "date"
+                member
+                    id "date_week"
+
+relation "p2" as "part"
+    with
+        id "p2"
+        endpoints
+            item
+                definition
+                    id "date"
+                member
+                    id "date_week"
+            item
+                definition
+                    id "date"
+                member
+                    id "date_year"
+
+relation "p3" as "part"
+    with
+        id "p3"
+        endpoints
+            item
+                definition
+                    id "date"
+                member
+                    id "date_day"
+            item
+                definition
+                    id "date"
+                member
+                    id "date_month"
+
+relation "p4" as "part"
+    with
+        id "p4"
+        endpoints
+            item
+                definition
+                    id "date"
+                member
+                    id "date_month"
+            item
+                definition
+                    id "date"
+                member
+                    id "date_quarter"
+
+relation "p5" as "part"
+    with
+        id "p5"
+        endpoints
+            item
+                definition
+                    id "date"
+                member
+                    id "date_quarter"
+            item
+                definition
+                    id "date"
+                member
+                    id "date_year"
+
+relation "p6" as "part"
+    with
+        id "p6"
+        endpoints
+            item
+                definition
+                    id "store"
+                member
+                    id "store_shop"
+            item
+                definition
+                    id "store"
+                member
+                    id "store_city"
+
+relation "p7" as "part"
+    with
+        id "p7"
+        endpoints
+            item
+                definition
+                    id "store"
+                member
+                    id "store_city"
+            item
+                definition
+                    id "store"
+                member
+                    id "store_country"
+
+view "view" as "dimensional.star@1"
+    with
+        id "view"
+        title "Sales star"
+        selection
+            include
+                item
+                    id "sales"
+                item
+                    id "date"
+                item
+                    id "product"
+                item
+                    id "category"
+                item
+                    id "store"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "p4"
+                item
+                    id "p5"
+                item
+                    id "p6"
+                item
+                    id "p7"

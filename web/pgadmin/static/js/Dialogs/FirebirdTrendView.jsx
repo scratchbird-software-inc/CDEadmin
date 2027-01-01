@@ -1,16 +1,16 @@
 import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, MenuItem, TextField} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {FIREBIRD_TREND_METRICS, firebirdTrendFiles} from '../cdeadmin_ui/integrations/ddn/firebirdTrends';
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
+import {FIREBIRD_TREND_METRICS, latest} from '../cdeadmin_ui/integrations/ddn/figureChoices';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
 export default function FirebirdTrendView({snapshot, scope}) {
   const choices = FIREBIRD_TREND_METRICS.filter((item) => item.scope === scope);
   const [metric, setMetric] = useState(choices[0].id);
   const [limit, setLimit] = useState(120);
-  const files = useMemo(() => firebirdTrendFiles(snapshot, metric, limit), [snapshot, metric, limit]);
-  return <Box sx={{minHeight: 450}}>
+  const data = useMemo(() => ({snapshot: latest(snapshot, limit), metric, limit}), [snapshot, metric, limit]);
+  return <Box sx={{minHeight: 450, flexShrink: 0}}>
     <FormReference formKey="firebird-recent-observations" />
     <Alert severity="info">{['local', 'scratchbird'].includes(snapshot.history) ? 'Archived observations.' : 'Past observations from this process only.'} Collection: {snapshot.state}.
       Retained: {snapshot.samples?.length || 0}. Evicted: {snapshot.retention_evictions || 0}.
@@ -24,7 +24,7 @@ export default function FirebirdTrendView({snapshot, scope}) {
         {[30, 120, 720].map((count) => <MenuItem key={count} value={count}>Last {count} samples</MenuItem>)}
       </TextField>
     </Box>
-    <DDNViewerSurface files={files} entry="trends.ddn" view="trends" presentation />
+    <HostFigure name="firebird.trends" data={data} />
   </Box>;
 }
 FirebirdTrendView.propTypes = {snapshot: PropTypes.object.isRequired,

@@ -38,7 +38,7 @@ export interface ScenEntryInput {
     readonly note?: unknown;
     readonly owner?: unknown;
 }
-export type ScenCode = 'DDN-SCEN-BASELINE' | 'DDN-SCEN-KIND' | 'DDN-SCEN-PARENT' | 'DDN-SCEN-NUMBER' | 'DDN-SCEN-UNIT' | 'DDN-SCEN-DUPLICATE' | 'DDN-SCEN-NARRATIVE' | 'DDN-SCEN-CHANGE';
+export type ScenCode = 'SBN-SCEN-BASELINE' | 'SBN-SCEN-KIND' | 'SBN-SCEN-PARENT' | 'SBN-SCEN-NUMBER' | 'SBN-SCEN-UNIT' | 'SBN-SCEN-DUPLICATE' | 'SBN-SCEN-NARRATIVE' | 'SBN-SCEN-CHANGE';
 /** `incomplete` marks something that is only missing (a kind, the baseline): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface ScenIssue {
     readonly code: ScenCode;

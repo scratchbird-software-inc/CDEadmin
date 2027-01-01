@@ -18,7 +18,7 @@ export interface ChgInput {
     readonly result?: unknown;
     readonly note?: unknown;
 }
-export type ChgCode = 'DDN-CHG-LOG' | 'DDN-CHG-KIND' | 'DDN-CHG-STATUS' | 'DDN-CHG-OUTCOME' | 'DDN-CHG-APPROVAL' | 'DDN-CHG-MET' | 'DDN-CHG-NOAPPROVAL' | 'DDN-CHG-REJECTED' | 'DDN-CHG-OUTCOMEEARLY' | 'DDN-CHG-CLOSED' | 'DDN-CHG-PLAN' | 'DDN-CHG-AFFECTED' | 'DDN-CHG-DUPLICATE' | 'DDN-CHG-EMPTY';
+export type ChgCode = 'SBN-CHG-LOG' | 'SBN-CHG-KIND' | 'SBN-CHG-STATUS' | 'SBN-CHG-OUTCOME' | 'SBN-CHG-APPROVAL' | 'SBN-CHG-MET' | 'SBN-CHG-NOAPPROVAL' | 'SBN-CHG-REJECTED' | 'SBN-CHG-OUTCOMEEARLY' | 'SBN-CHG-CLOSED' | 'SBN-CHG-PLAN' | 'SBN-CHG-AFFECTED' | 'SBN-CHG-DUPLICATE' | 'SBN-CHG-EMPTY';
 /** `incomplete` marks something that is only missing (the log name): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface ChgIssue {
     readonly code: ChgCode;

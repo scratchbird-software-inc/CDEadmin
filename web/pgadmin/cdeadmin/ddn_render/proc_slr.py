@@ -51,7 +51,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], review: Any) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     seen: set[str] = set()
     if not clean_text(review):
-        issues.append(make_issue('DDN-SLR-REVIEW', 'No review name is written (slr_review)', None, incomplete=True))
+        issues.append(make_issue('SBN-SLR-REVIEW', 'No review name is written (slr_review)', None, incomplete=True))
     rows: list[dict[str, Any]] = []
     for i, node in enumerate(inputs):
         key = node['key']
@@ -62,14 +62,14 @@ def analyse(inputs: Sequence[Mapping[str, Any]], review: Any) -> dict[str, Any]:
         kind, goal, ident = clean_text(node.get('kind')), clean_text(node.get('goal')), clean_text(node.get('id'))
         goal_known = goal in GOALS
         if kind and kind != KIND:
-            bad('DDN-SLR-KIND', 'The kind of an objective must be objective')
+            bad('SBN-SLR-KIND', 'The kind of an objective must be objective')
 
         def numeric(name: str, v: Any) -> float | None:
             if not _given(v):
                 return None
             n = _num(v)
             if n is None:
-                bad('DDN-SLR-VALUE', '%s must be a finite number, and "%s" is not one' % (name, js_text(v)))
+                bad('SBN-SLR-VALUE', '%s must be a finite number, and "%s" is not one' % (name, js_text(v)))
             return n
 
         target, observed = numeric('target', node.get('target')), numeric('observed', node.get('observed'))
@@ -77,39 +77,39 @@ def analyse(inputs: Sequence[Mapping[str, Any]], review: Any) -> dict[str, Any]:
         lo, hi = numeric('min', node.get('min')), numeric('max', node.get('max'))
         usable = True
         if good is not None and good < 0:
-            bad('DDN-SLR-VALUE', 'good must not be negative')
+            bad('SBN-SLR-VALUE', 'good must not be negative')
             usable = False
         if total is not None and total <= 0:
-            bad('DDN-SLR-VALUE', 'total must be greater than 0')
+            bad('SBN-SLR-VALUE', 'total must be greater than 0')
             usable = False
         raw = [node.get('observed'), node.get('good'), node.get('total')]
         written = any(_given(v) for v in raw)
         bad_number = any(_given(w) and n is None for w, n in ((node.get('observed'), observed), (node.get('good'), good), (node.get('total'), total)))
         if _given(node.get('observed')) and (_given(node.get('good')) or _given(node.get('total'))):
-            bad('DDN-SLR-OBSERVATION', 'observed is written together with good or total: write only one of the two ways')
+            bad('SBN-SLR-OBSERVATION', 'observed is written together with good or total: write only one of the two ways')
             usable = False
         elif _given(node.get('good')) != _given(node.get('total')):
-            bad('DDN-SLR-OBSERVATION', 'good and total must be written together')
+            bad('SBN-SLR-OBSERVATION', 'good and total must be written together')
             usable = False
         elif good is not None and total is not None and usable and good > total:
-            bad('DDN-SLR-GOOD', 'good (%s) is greater than total (%s)' % (shown_number(good), shown_number(total)))
+            bad('SBN-SLR-GOOD', 'good (%s) is greater than total (%s)' % (shown_number(good), shown_number(total)))
             usable = False
         if bad_number:
             usable = False
         computed = usable and observed is None and good is not None and total is not None
         observation = None if not usable else round12(round12(good) / round12(total) * 100) if computed else observed
         if goal and not goal_known:
-            bad('DDN-SLR-GOAL', 'The goal "%s" is not atleast or atmost' % goal)
+            bad('SBN-SLR-GOAL', 'The goal "%s" is not atleast or atmost' % goal)
         elif not goal and _given(node.get('target')):
-            issues.append(make_issue('DDN-SLR-GOAL', 'This objective has a target and no goal (atleast or atmost)', key))
+            issues.append(make_issue('SBN-SLR-GOAL', 'This objective has a target and no goal (atleast or atmost)', key))
         if _given(node.get('target')) and not written:
-            issues.append(make_issue('DDN-SLR-OBSERVATION', 'This objective has a target and no observation', key))
+            issues.append(make_issue('SBN-SLR-OBSERVATION', 'This objective has a target and no observation', key))
         if not clean_text(node.get('window')):
-            issues.append(make_issue('DDN-SLR-WINDOW', 'This objective has no measurement window', key))
+            issues.append(make_issue('SBN-SLR-WINDOW', 'This objective has no measurement window', key))
         if ident:
             k = ident.strip().lower()
             if k in seen:
-                issues.append(make_issue('DDN-SLR-DUPLICATE', 'The objective identifier %s is used twice' % ident, key))
+                issues.append(make_issue('SBN-SLR-DUPLICATE', 'The objective identifier %s is used twice' % ident, key))
             else:
                 seen.add(k)
         largest = max([0, *[v for v in (target, observation) if v is not None]])
@@ -119,7 +119,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], review: Any) -> dict[str, Any]:
         if round12(lo) < round12(hi):
             rng = {'min': lo, 'max': hi}
         elif _given(node.get('min')) or _given(node.get('max')):
-            bad('DDN-SLR-RANGE', 'min (%s) must be less than max (%s)' % (shown_number(lo), shown_number(hi)))
+            bad('SBN-SLR-RANGE', 'min (%s) must be less than max (%s)' % (shown_number(lo), shown_number(hi)))
         off = '' if observation is None or rng is None else 'low' if round12(observation) < round12(rng['min']) else 'high' if round12(observation) > round12(rng['max']) else ''
         result = '' if target is None or not goal_known or observation is None else 'met' if (round12(observation) >= round12(target) if goal == 'atleast' else round12(observation) <= round12(target)) else 'missed'
         margin = None if target is None or observation is None else round12(round12(observation) - round12(target))
@@ -136,7 +136,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], review: Any) -> dict[str, Any]:
                      'good_written': kept(node.get('good')), 'total_written': kept(node.get('total')), 'computed': computed, 'good': good if computed else None, 'total': total if computed else None,
                      'result': result, 'margin': margin, 'range': rng, 'off': off, 'scale': any(_given(node.get(n)) for n in ('target', 'observed', 'good', 'min', 'max'))})
     if not rows:
-        issues.append(make_issue('DDN-SLR-EMPTY', 'No objective is written', None))
+        issues.append(make_issue('SBN-SLR-EMPTY', 'No objective is written', None))
     return {'rows': rows, 'met': sum(1 for r in rows if r['result'] == 'met'), 'missed': sum(1 for r in rows if r['result'] == 'missed'), 'issues': issues}
 
 

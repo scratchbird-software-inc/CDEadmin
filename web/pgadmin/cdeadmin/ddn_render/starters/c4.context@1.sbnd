@@ -1,0 +1,95 @@
+version sbnd_v1.00
+
+element "reader" as "c4.person"
+    with
+        id "reader"
+        title "Reader"
+        description "Borrows books and looks at the list of loans."
+
+element "lib" as "c4.system"
+    with
+        id "lib"
+        title "Library system"
+        description "Keeps the books, the readers and the loans."
+        metadata
+            x_c4tag
+                tags
+                    item "own"
+
+element "mail" as "c4.system"
+    with
+        id "mail"
+        title "Mail service"
+        description "Sends messages to readers."
+        metadata
+            x_c4tag
+                tags
+                    item "external"
+
+element "staff" as "c4.person"
+    with
+        id "staff"
+        title "Librarian"
+        description "Adds books and handles late loans."
+
+relation "link1" as "c4.rel"
+    with
+        id "link1"
+        title "looks up and borrows books"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "lib"
+
+relation "link2" as "c4.rel"
+    with
+        id "link2"
+        title "manages books"
+        endpoints
+            item
+                definition
+                    id "staff"
+            item
+                definition
+                    id "lib"
+
+relation "link3" as "c4.rel"
+    with
+        id "link3"
+        title "sends reminders with"
+        endpoints
+            item
+                definition
+                    id "lib"
+            item
+                definition
+                    id "mail"
+
+view "view" as "c4.context@1"
+    with
+        id "view"
+        title "Library system in its surroundings"
+        selection
+            include
+                item
+                    id "reader"
+                item
+                    id "lib"
+                item
+                    id "mail"
+                item
+                    id "staff"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            gap 190
+            row_gap 70
+        background
+            color "#ffffff"

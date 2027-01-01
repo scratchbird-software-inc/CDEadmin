@@ -1,0 +1,463 @@
+version sbnd_v1.00
+
+element "item" as "uml.class"
+    with
+        id "item"
+        title "Loan item"
+        members
+            item
+                id "item-title"
+            item
+                id "item-shelf"
+            item
+                id "item-due"
+            item
+                id "item-count"
+
+element "item-title" as "field"
+    with
+        id "item-title"
+        title "title"
+        content
+            parent
+                id "item"
+            ordinal 0
+            datatype "Text"
+        metadata
+            x_member
+                visibility "public"
+
+element "item-shelf" as "field"
+    with
+        id "item-shelf"
+        title "shelf"
+        content
+            parent
+                id "item"
+            ordinal 1
+            datatype "Text"
+        metadata
+            x_member
+                visibility "protected"
+
+element "item-due" as "field"
+    with
+        id "item-due"
+        title "dueDate()"
+        content
+            parent
+                id "item"
+            ordinal 2
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+                abstract true
+
+element "book" as "uml.class"
+    with
+        id "book"
+        title "Book"
+        members
+            item
+                id "book-pages"
+            item
+                id "book-due"
+
+element "book-pages" as "field"
+    with
+        id "book-pages"
+        title "pages"
+        content
+            parent
+                id "book"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_member
+                visibility "private"
+
+element "book-due" as "field"
+    with
+        id "book-due"
+        title "dueDate()"
+        content
+            parent
+                id "book"
+            ordinal 1
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "film" as "uml.class"
+    with
+        id "film"
+        title "Film"
+        members
+            item
+                id "film-len"
+            item
+                id "film-due"
+
+element "film-len" as "field"
+    with
+        id "film-len"
+        title "minutes"
+        content
+            parent
+                id "film"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_member
+                visibility "private"
+
+element "film-due" as "field"
+    with
+        id "film-due"
+        title "dueDate()"
+        content
+            parent
+                id "film"
+            ordinal 1
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "reader" as "uml.class"
+    with
+        id "reader"
+        title "Reader"
+        members
+            item
+                id "reader-name"
+            item
+                id "reader-borrow"
+
+element "reader-name" as "field"
+    with
+        id "reader-name"
+        title "name"
+        content
+            parent
+                id "reader"
+            ordinal 0
+            datatype "Text"
+        metadata
+            x_member
+                visibility "public"
+
+element "reader-borrow" as "field"
+    with
+        id "reader-borrow"
+        title "borrow(item)"
+        content
+            parent
+                id "reader"
+            ordinal 1
+            datatype "Loan"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "remind" as "uml.interface"
+    with
+        id "remind"
+        title "Reminder"
+        members
+            item
+                id "remind-send"
+
+element "remind-send" as "field"
+    with
+        id "remind-send"
+        title "send(reader)"
+        content
+            parent
+                id "remind"
+            ordinal 0
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "item-count" as "field"
+    with
+        id "item-count"
+        title "count"
+        content
+            parent
+                id "item"
+            ordinal 3
+            datatype "Number"
+        metadata
+            x_member
+                visibility "public"
+                static true
+                derived true
+                modifiers
+                    item "readOnly"
+
+element "status" as "uml.enumeration"
+    with
+        id "status"
+        title "Loan status"
+        members
+            item
+                id "status-0"
+            item
+                id "status-1"
+            item
+                id "status-2"
+
+element "status-0" as "field"
+    with
+        id "status-0"
+        title "open"
+        content
+            parent
+                id "status"
+            ordinal 0
+        metadata
+            x_member
+                kind "literal"
+
+element "status-1" as "field"
+    with
+        id "status-1"
+        title "returned"
+        content
+            parent
+                id "status"
+            ordinal 1
+        metadata
+            x_member
+                kind "literal"
+
+element "status-2" as "field"
+    with
+        id "status-2"
+        title "late"
+        content
+            parent
+                id "status"
+            ordinal 2
+        metadata
+            x_member
+                kind "literal"
+
+element "loan" as "uml.class"
+    with
+        id "loan"
+        title "Loan"
+        members
+            item
+                id "loan-start"
+            item
+                id "loan-status"
+
+element "loan-start" as "field"
+    with
+        id "loan-start"
+        title "start"
+        content
+            parent
+                id "loan"
+            ordinal 0
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+
+element "loan-status" as "field"
+    with
+        id "loan-status"
+        title "status"
+        content
+            parent
+                id "loan"
+            ordinal 1
+            datatype "Loan status"
+        metadata
+            x_member
+                visibility "public"
+
+element "shelf" as "uml.class"
+    with
+        id "shelf"
+        title "Shelf"
+        metadata
+            x_template
+                parameters
+                    item "T : Loan item"
+        members
+            item
+                id "shelf-items"
+
+element "shelf-items" as "field"
+    with
+        id "shelf-items"
+        title "items"
+        content
+            parent
+                id "shelf"
+            ordinal 0
+            datatype "T"
+        metadata
+            x_member
+                visibility "private"
+                multiplicity "0..*"
+                modifiers
+                    item "ordered"
+
+element "branch" as "uml.class"
+    with
+        id "branch"
+        title "Branch"
+
+relation "link1" as "uml.generalization"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "book"
+            item
+                definition
+                    id "item"
+        metadata
+            x_genset
+                name "kind"
+                disjoint true
+                complete false
+
+relation "link2" as "uml.generalization"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "film"
+            item
+                definition
+                    id "item"
+        metadata
+            x_genset
+                name "kind"
+                disjoint true
+                complete false
+
+relation "link3" as "uml.association"
+    with
+        id "link3"
+        title "borrows"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "item"
+        metadata
+            x_endlabels
+                source
+                    role "borrower"
+                    multiplicity "0..1"
+                target
+                    role "items"
+                    multiplicity "0..5"
+            x_association_class
+                class
+                    id "loan"
+
+relation "link4" as "uml.association"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "branch"
+            item
+                definition
+                    id "shelf"
+        qualifiers
+            source
+                mark "filled-diamond"
+        metadata
+            x_endlabels
+                target
+                    role "shelves"
+                    multiplicity "1..*"
+                    qualifier "number"
+
+relation "link5" as "uml.association"
+    with
+        id "link5"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "loan"
+            item
+                definition
+                    id "status"
+
+relation "link6" as "uml.required"
+    with
+        id "link6"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "remind"
+
+view "view" as "uml.structure@2"
+    with
+        id "view"
+        title "Library classes in detail"
+        selection
+            include
+                item
+                    id "item"
+                item
+                    id "book"
+                item
+                    id "film"
+                item
+                    id "reader"
+                item
+                    id "remind"
+                item
+                    id "status"
+                item
+                    id "loan"
+                item
+                    id "shelf"
+                item
+                    id "branch"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+        layout
+            direction "up"
+            gap 150
+            row_gap 90
+        background
+            color "#ffffff"

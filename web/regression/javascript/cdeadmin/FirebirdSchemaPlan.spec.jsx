@@ -11,9 +11,9 @@ describe('Firebird structured schema preview', () => {
   afterEach(() => {global.TextDecoder = decoder;});
   const read = async () => {
     fireEvent.change(screen.getByLabelText('Desired SBN file'), {target: {files: [
-      {name: 'desired.ddn', size: 7, arrayBuffer: async () => Buffer.from('desired')},
+      {name: 'desired.sbnd', size: 7, arrayBuffer: async () => Buffer.from('desired')},
     ]}});
-    await screen.findByText('desired.ddn');
+    await screen.findByText('desired.sbnd');
   };
   it('retains the relational original baseline for the ordinary explicit preview path', async () => {
     const post = jest.fn().mockResolvedValue({status: 'no-op', blockers: [], operations: [], warnings: [], statistics: {}});

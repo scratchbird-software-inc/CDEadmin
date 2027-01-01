@@ -31,7 +31,7 @@ export interface SmapLinkInput {
     readonly hypothesis?: unknown;
     readonly strength?: unknown;
 }
-export type SmapCode = 'DDN-SMAP-KIND' | 'DDN-SMAP-PERSPECTIVE' | 'DDN-SMAP-SELF' | 'DDN-SMAP-DUPLICATE' | 'DDN-SMAP-HYPOTHESIS' | 'DDN-SMAP-EMPTY' | 'DDN-SMAP-ORPHAN';
+export type SmapCode = 'SBN-SMAP-KIND' | 'SBN-SMAP-PERSPECTIVE' | 'SBN-SMAP-SELF' | 'SBN-SMAP-DUPLICATE' | 'SBN-SMAP-HYPOTHESIS' | 'SBN-SMAP-EMPTY' | 'SBN-SMAP-ORPHAN';
 /** `incomplete` marks something that is only missing (a kind, a hypothesis text): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface SmapIssue {
     readonly code: SmapCode;

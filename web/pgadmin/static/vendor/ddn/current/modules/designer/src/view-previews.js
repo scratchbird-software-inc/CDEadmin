@@ -7,7 +7,7 @@ import './messages-parts-en.js';
 import { methodLabels } from '../../defaults/src/method-names.js';
 export { profileLabel } from './view-labels.js';
 const profiles = {
-    'ddn@1': ['erd'],
+    'sbn@1': ['erd'],
     'flow.basic@1': ['flow'],
     'dfd.gane_sarson@1': ['dfd', 1],
     'dfd.yourdon@1': ['dfd'],
@@ -102,6 +102,7 @@ const profiles = {
     'okr.tree@1': ['okr'],
     'ost.tree@1': ['ost'],
     'impact.map@1': ['impact'],
+    'stock.flow@1': ['stockflow'],
     'exp.record@1': ['exp'],
     'brain.record@1': ['brain'],
     'affinity.record@1': ['affinity'],
@@ -121,6 +122,8 @@ const profiles = {
     'chg.log@1': ['chg'],
     'slr.review@1': ['slr'],
     'sup.record@1': ['sup'],
+    'doc.publish@1': ['publish'],
+    'procurement.flow@1': ['procurement'],
     'val.plan@1': ['val'],
     'rbac.record@1': ['rbac'],
     'runlin.record@1': ['runlin'],
@@ -129,7 +132,32 @@ const profiles = {
     'check.sheet@1': ['check'],
     'qfd.house@1': ['qfd'],
     'kano.model@1': ['kano'],
+    'process.discovery@1': ['pdiscovery'],
+    'role.resp@1': ['roleresp'],
+    'calendar.events@1': ['calevents'],
+    'emissions.inventory@1': ['emissions'],
+    'doc.tutorial@1': ['tutorial'],
     'cohort.retention@1': ['cohort'],
+    'scenario.calc@1': ['scnc'],
+    'process.conformance@1': ['pconformance'],
+    'capability.plan@1': ['capability'],
+    'doc.howto@1': ['howto'],
+    'attribution.record@1': ['attribution'],
+    'decision.history@1': ['decisionhistory'],
+    'production.flow@1': ['production'],
+    'circular.returns@1': ['returns'],
+    'process.performance@1': ['pperf'],
+    'org.change@1': ['orgchange'],
+    'doc.reference@1': ['docref'],
+    'olap.cube@1': ['olap'],
+    'bim.issues@1': ['bcf'],
+    'stakeholder.map@1': ['stakeholder'],
+    'doc.explain@1': ['explain'],
+    'causal.loop@1': ['causal'],
+    'bim.requirements@1': ['idsreq'],
+    'wardley.map@1': ['wardley'],
+    'doc.topicmap@1': ['topicmap'],
+    'scor.map@1': ['scor'],
     'spag.diagram@1': ['spag'],
     'a3.sheet@1': ['a3'],
     'force.field@1': ['forcefield'],
@@ -232,7 +260,7 @@ const profiles = {
     'ladder.basic@1': ['ladder'],
 };
 const methods = {
-    MT01: ['DDN', 'erd'], MT02: ['UML', 'class'], MT03: ['Chen', 'chen'],
+    MT01: ['SBN', 'erd'], MT02: ['UML', 'class'], MT03: ['Chen', 'chen'],
     MT04: ['Flowchart', 'flow'], MT05: ['BPMN', 'bpmn', 1], MT06: ['CMMN', 'case'],
     MT07: ['DMN', 'decision'], MT08: ['C4', 'c4', 1], MT09: ['DFD', 'dfd'],
     MT10: ['SysML', 'parametric'], MT11: ['ArchiMate', 'architecture'], MT12: ['EPC', 'epc'],
@@ -242,7 +270,7 @@ const methods = {
 };
 export const methodLabel = (id) => methodLabels[id] ?? id;
 const NS = 'http://www.w3.org/2000/svg';
-const ink = 'var(--ddn-ui-text, #334155)', muted = 'var(--ddn-ui-muted, #64748b)';
+const ink = 'var(--sbn-ui-text, #334155)', muted = 'var(--sbn-ui-muted, #64748b)';
 const colours = ['#639cea', '#38b5a1', '#bf8bea', '#dba34c'];
 function preview(document, example) {
     const svg = document.createElementNS(NS, 'svg');
@@ -314,7 +342,7 @@ function preview(document, example) {
             box(102, 58, 49, 31, colours[2], 2);
             path('M34,58V48H126V58M80,48V38', muted);
             if (kind === 'class')
-                path('M75,44L80,38L85,44Z', ink, 1.2, 'var(--ddn-ui-surface,#fff)');
+                path('M75,44L80,38L85,44Z', ink, 1.2, 'var(--sbn-ui-surface,#fff)');
             if (kind === 'blocks') {
                 text(80, 16, '«block»', 7);
                 rect(7, 67, 4, 6, colours[1], 0);
@@ -697,6 +725,13 @@ function preview(document, example) {
             [8, 44, 80].forEach((x, i) => { rect(x, 26, 32, 12, colours[(i + 1) % 4], 3); line(60, 14, x + 16, 26, muted, 1); rect(x, 50, 32, 12, colours[2], 3); line(x + 16, 38, x + 16, 50, muted, 1); rect(x, 74, 32, 12, colours[3], 3); line(x + 16, 62, x + 16, 74, muted, 1); });
             break;
         }
+        case 'stockflow': {
+            rect(4, 16, 30, 24, colours[1], 3);
+            rect(80, 16, 30, 24, colours[2], 3);
+            rect(34, 26, 46, 4, colours[0], 1);
+            rect(52, 20, 10, 16, colours[3], 1);
+            break;
+        }
         case 'impact': {
             rect(40, 2, 40, 12, colours[0], 3);
             [8, 44, 80].forEach((x, i) => { rect(x, 26, 32, 12, colours[(i + 1) % 4], 3); line(60, 14, x + 16, 26, muted, 1); rect(x, 50, 32, 12, colours[2], 3); line(x + 16, 38, x + 16, 50, muted, 1); rect(x, 74, 32, 12, colours[3], 3); line(x + 16, 62, x + 16, 74, muted, 1); });
@@ -763,6 +798,41 @@ function preview(document, example) {
             line(41, 16, 41, 20, colours[3], 1.5);
             break;
         }
+        case 'bcf': {
+            [0, 1, 2].forEach(c => rect(4 + c * 34, 4, 32, 14, colours[c === 1 ? 2 : 1], 2));
+            [0, 1, 2, 3].forEach(r => { rect(4, 24 + r * 8, 24, 6, colours[3], 1); rect(32, 24 + r * 8, 72, 6, colours[0], 1); });
+            break;
+        }
+        case 'stakeholder': {
+            rect(6, 4, 52, 52, colours[1], 2);
+            line(32, 4, 32, 56, muted, 1);
+            line(6, 30, 58, 30, muted, 1);
+            rect(40, 10, 10, 10, colours[2], 5);
+            rect(14, 36, 10, 10, colours[3], 5);
+            rect(40, 36, 10, 10, colours[0], 5);
+            line(76, 8, 100, 20, muted, 1);
+            line(100, 20, 88, 50, muted, 1);
+            rect(70, 2, 12, 12, colours[2], 6);
+            rect(94, 14, 12, 12, colours[3], 6);
+            rect(82, 44, 12, 12, colours[0], 6);
+            break;
+        }
+        case 'explain': {
+            rect(4, 2, 52, 14, colours[1], 2);
+            rect(4, 19, 52, 14, colours[2], 2);
+            rect(4, 36, 52, 14, colours[3], 2);
+            [0, 1, 2].forEach(r => rect(62, 2 + r * 17, 22, 12, colours[0], 2));
+            break;
+        }
+        case 'causal': {
+            rect(4, 2, 28, 14, colours[1], 3);
+            rect(84, 2, 28, 14, colours[2], 3);
+            rect(44, 60, 28, 14, colours[3], 3);
+            arrow(32, 9, 84, 9, colours[0]);
+            arrow(98, 16, 64, 60, colours[0]);
+            arrow(44, 66, 12, 16, muted);
+            break;
+        }
         case 'spag': {
             rect(2, 2, 78, 60, colours[1], 3);
             rect(8, 8, 18, 12, colours[2], 2);
@@ -786,10 +856,148 @@ function preview(document, example) {
             rect(22, 52, 34, 8, colours[1], 1);
             break;
         }
+        case 'pdiscovery': {
+            [[4, 4], [30, 4], [17, 22], [4, 40], [30, 40]].forEach(([x, y]) => rect(x, y, 22, 10, colours[2], 3));
+            line(15, 14, 26, 22, muted, 1);
+            line(41, 14, 30, 22, muted, 1);
+            line(26, 32, 15, 40, muted, 1);
+            line(30, 32, 41, 40, muted, 1);
+            arrow(48, 45, 72, 45, muted);
+            break;
+        }
+        case 'roleresp': {
+            [0, 1, 2].forEach(c => { rect(4 + c * 26, 4, 22, 10, colours[1], 1); [0, 1].forEach(r => rect(4 + c * 26, 18 + r * 12, 22, 10, colours[2], 1)); });
+            rect(4, 46, 76, 3, muted, 1);
+            break;
+        }
+        case 'calevents': {
+            rect(4, 4, 100, 10, colours[2], 1);
+            [0, 1, 2, 3, 4].forEach(c => { rect(4 + c * 21, 18, 19, 16, colours[2], 1); rect(4 + c * 21, 36, 19, 16, colours[2], 1); });
+            rect(6, 22, 40, 5, colours[1], 1);
+            rect(48, 40, 36, 5, colours[3], 1);
+            break;
+        }
+        case 'emissions': {
+            rect(4, 4, 100, 14, colours[1], 2);
+            rect(4, 22, 100, 10, colours[2], 1);
+            rect(4, 34, 100, 10, colours[2], 1);
+            rect(4, 46, 100, 10, colours[2], 1);
+            line(36, 22, 36, 56, muted, 1);
+            line(70, 22, 70, 56, muted, 1);
+            rect(74, 48, 30, 8, colours[3], 1);
+            break;
+        }
+        case 'tutorial': {
+            [0, 1, 2].forEach(r => { ellipse(14, 16 + r * 28, 8, 8, colours[1]); rect(30, 8 + r * 28, 120, 16, colours[2], 3); if (r < 2)
+                line(14, 24 + r * 28, 14, 36 + r * 28, muted, 1); });
+            break;
+        }
         case 'cohort': {
             [0, 1, 2, 3, 4].forEach(r => [0, 1, 2, 3, 4].forEach(c => { if (c < 5 - r)
                 rect(4 + c * 15, 4 + r * 11, 13, 9, colours[(c + r) % 2 === 0 ? 1 : 2], 1); }));
             rect(4, 60, 73, 3, muted, 1);
+            break;
+        }
+        case 'scnc': {
+            [0, 1].forEach(r => [0, 1, 2].forEach(c => rect(4 + c * 26, 4 + r * 10, 24, 8, colours[(r + c) % 2 ? 1 : 2], 1)));
+            line(6, 46, 26, 36, muted, 1.5);
+            line(26, 36, 46, 40, muted, 1.5);
+            line(46, 40, 72, 28, muted, 1.5);
+            break;
+        }
+        case 'pconformance': {
+            [0, 1, 2].forEach(c => rect(4 + c * 28, 10, 20, 12, colours[c === 2 ? 3 : 1], 1));
+            [0, 1].forEach(c => line(24 + c * 28, 16, 32 + c * 28, 16, muted, 1));
+            [0, 1, 2].forEach(r => rect(4, 32 + r * 9, 74, 7, colours[r === 1 ? 2 : 3], 1));
+            break;
+        }
+        case 'capability': {
+            rect(4, 4, 80, 8, colours[1], 1);
+            [0, 1, 2, 3].forEach(c => rect(4 + c * 21, 16, 19, 10, colours[c > 0 && c < 3 ? 2 : 3], 1));
+            [0, 1].forEach(c => rect(4 + c * 41, 30, 39, 12, colours[3], 1));
+            break;
+        }
+        case 'howto': {
+            rect(4, 4, 80, 8, colours[1], 1);
+            [0, 1, 2].forEach(r => { rect(4, 16 + r * 14, 10, 10, colours[2], 5); rect(18, 16 + r * 14, 40, 10, colours[2], 1); });
+            rect(64, 30, 20, 10, colours[3], 1);
+            break;
+        }
+        case 'attribution': {
+            [0, 1].forEach(r => [0, 1, 2].forEach(c => { rect(4 + c * 26, 4 + r * 14, 18, 10, colours[(c + r) % 2 === 0 ? 1 : 2], 1); if (c < 2)
+                line(22 + c * 26, 9 + r * 14, 30 + c * 26, 9 + r * 14, muted, 1); }));
+            [0, 1, 2].forEach(r => [0, 1, 2].forEach(c => rect(4 + c * 26, 36 + r * 10, 24, 8, colours[3], 1)));
+            break;
+        }
+        case 'pperf': {
+            [0, 1, 2].forEach(r => { [0, 1, 2, 3].forEach(c => rect(4 + c * 20, 4 + r * 14, 18, 10, colours[r === 0 ? 1 : 2], 1)); });
+            rect(4, 48, 78, 6, colours[3], 1);
+            break;
+        }
+        case 'orgchange': {
+            [0, 1, 2].forEach(c => { rect(4 + c * 26, 4, 22, 8, colours[1], 1); rect(4 + c * 26, 16, 22, 10, colours[2], 1); });
+            rect(4, 32, 74, 8, colours[0], 1);
+            rect(4, 44, 34, 8, colours[3], 1);
+            break;
+        }
+        case 'docref': {
+            rect(4, 4, 80, 8, colours[1], 1);
+            [0, 1, 2].forEach(r => { rect(4, 16 + r * 12, 22, 10, colours[2], 1); rect(28, 16 + r * 12, 56, 10, colours[2], 1); });
+            break;
+        }
+        case 'olap': {
+            [0, 1, 2].forEach(r => [0, 1, 2].forEach(c => rect(4 + c * 26, 4 + r * 12, 24, 10, colours[r * c === 0 ? 1 : 2], 1)));
+            break;
+        }
+        case 'idsreq': {
+            [0, 1, 2].forEach(r => { rect(4, 4 + r * 20, 80, 6, colours[1], 1); rect(4, 12 + r * 20, 38, 10, colours[2], 1); rect(46, 12 + r * 20, 38, 10, colours[2], 1); });
+            break;
+        }
+        case 'wardley': {
+            rect(4, 4, 80, 8, colours[1], 1);
+            [[14, 28], [44, 28], [22, 44], [62, 44], [40, 58]].forEach(([x, y]) => rect(x, y, 8, 8, colours[2], 4));
+            line(18, 12, 26, 28, muted, 1);
+            line(48, 12, 48, 28, muted, 1);
+            line(26, 36, 26, 44, muted, 1);
+            arrow(40, 60, 70, 60, muted);
+            break;
+        }
+        case 'topicmap': {
+            rect(4, 4, 80, 10, colours[1], 1);
+            [0, 1].forEach(r => { rect(14, 17 + r * 20, 70, 9, colours[2], 1); rect(24, 28 + r * 20, 60, 7, colours[3], 1); });
+            line(8, 14, 8, 55, muted, 1);
+            break;
+        }
+        case 'scor': {
+            rect(4, 4, 80, 10, colours[1], 1);
+            rect(4, 17, 80, 10, colours[1], 1);
+            [0, 1, 2, 3].forEach(c => rect(4 + c * 21, 30, 17, 16, colours[2], 1));
+            rect(4, 49, 80, 10, colours[3], 1);
+            break;
+        }
+        case 'publish': {
+            rect(4, 4, 80, 8, colours[1], 1);
+            [0, 1, 2].forEach(r => [0, 1, 2].forEach(c => rect(4 + c * 27, 16 + r * 11, 24, 9, colours[(r + c) % 2 === 0 ? 2 : 3], 1)));
+            break;
+        }
+        case 'procurement': {
+            [0, 1, 2, 3].forEach(c => rect(2 + c * 21, 4 + (c % 2) * 4, 17, 10, colours[1 + c % 3], 2));
+            [0, 1, 2].forEach(c => line(19 + c * 21, 9, 23 + c * 21, 9, muted, 1));
+            [0, 1, 2].forEach(r => [0, 1, 2].forEach(c => rect(24 + c * 18, 22 + r * 10, 16, 8, colours[r === 2 ? 3 : 2], 1)));
+            break;
+        }
+        case 'decisionhistory': {
+            [0, 1, 2].forEach(r => { rect(4, 4 + r * 15, 60, 12, colours[1], 1); rect(68, 6 + r * 15, 12, 8, colours[2], 1); });
+            break;
+        }
+        case 'production': {
+            [0, 1, 2].forEach(c => { rect(4 + c * 26, 4, 22, 8, colours[1], 1); [0, 1].forEach(r => rect(4 + c * 26, 16 + r * 12, 22, 10, colours[2], 1)); });
+            break;
+        }
+        case 'returns': {
+            [0, 1, 2, 3, 4].forEach(c => { rect(2 + c * 16, 4, 13, 12, colours[c % 2 === 0 ? 1 : 2], 1); if (c < 4)
+                line(15 + c * 16, 10, 18 + c * 16, 10, muted, 1); });
+            line(8, 26, 74, 26, muted, 1);
             break;
         }
         case 'qplan': {

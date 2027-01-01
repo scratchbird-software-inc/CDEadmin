@@ -28,10 +28,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_spaghetti_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'spag.diagram@1']
         self.assertEqual(len(names), 30)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -66,36 +66,36 @@ class Checks(unittest.TestCase):
         self.assertEqual(proc_spag.length_text(r['alternatives'][0], r['scale']), '5 drawing units (uncalibrated) (1 step not measured)')
 
     def test_scale_checks(self):
-        self.assertIn(('DDN-SPAG-SCALE', 'error', 'view'), found(proc_spag.analyse([], [], 0, 'm')))
-        self.assertIn(('DDN-SPAG-SCALE', 'warning', 'view'), found(proc_spag.analyse([], [], 2, None)))
-        self.assertIn(('DDN-SPAG-SCALE', 'warning', 'view'), found(proc_spag.analyse([], [], None, 'm')))
+        self.assertIn(('SBN-SPAG-SCALE', 'error', 'view'), found(proc_spag.analyse([], [], 0, 'm')))
+        self.assertIn(('SBN-SPAG-SCALE', 'warning', 'view'), found(proc_spag.analyse([], [], 2, None)))
+        self.assertIn(('SBN-SPAG-SCALE', 'warning', 'view'), found(proc_spag.analyse([], [], None, 'm')))
 
     def test_kind_step_and_order_checks(self):
         r = proc_spag.analyse([place('a'), place('b'), place('n', kind='note')],
                               [step('k', 'a', 'b', kind='move'), step('e', 'a', 'n'), step('self', 'a', 'a'), step('o', 'a', 'b', order='1.5')])
         codes = found(r)
-        self.assertIn(('DDN-SPAG-KIND', 'error', 'n'), codes)
-        self.assertIn(('DDN-SPAG-KIND', 'error', 'k'), codes)
-        self.assertIn(('DDN-SPAG-STEP', 'error', 'e'), codes)
-        self.assertIn(('DDN-SPAG-STEP', 'error', 'self'), codes)
-        self.assertIn(('DDN-SPAG-STEP', 'error', 'o'), codes)
+        self.assertIn(('SBN-SPAG-KIND', 'error', 'n'), codes)
+        self.assertIn(('SBN-SPAG-KIND', 'error', 'k'), codes)
+        self.assertIn(('SBN-SPAG-STEP', 'error', 'e'), codes)
+        self.assertIn(('SBN-SPAG-STEP', 'error', 'self'), codes)
+        self.assertIn(('SBN-SPAG-STEP', 'error', 'o'), codes)
         self.assertEqual([u['why'] for u in r['unread']], ['kind move', 'an end is not a place', 'from a place to itself'])
 
     def test_order_duplicate_and_broken_path(self):
         r = proc_spag.analyse([place('a'), place('b'), place('c'), place('a2', title='A')],
                               [step('s1', 'a', 'b', order=1), step('s2', 'a', 'b', order=1), step('s3', 'c', 'a', order=2)])
         codes = found(r)
-        self.assertIn(('DDN-SPAG-ORDER', 'warning', 's2'), codes)
-        self.assertIn(('DDN-SPAG-DUPLICATE', 'warning', 's2'), codes)
-        self.assertIn(('DDN-SPAG-ORDER', 'warning', 's3'), codes)
+        self.assertIn(('SBN-SPAG-ORDER', 'warning', 's2'), codes)
+        self.assertIn(('SBN-SPAG-DUPLICATE', 'warning', 's2'), codes)
+        self.assertIn(('SBN-SPAG-ORDER', 'warning', 's3'), codes)
 
     def test_empty_messages(self):
-        self.assertEqual(found(proc_spag.analyse([], [])), [('DDN-SPAG-EMPTY', 'warning', 'view')])
+        self.assertEqual(found(proc_spag.analyse([], [])), [('SBN-SPAG-EMPTY', 'warning', 'view')])
         self.assertEqual(proc_spag.analyse([place('a')], [])['issues'][0]['message'], 'No step is written')
 
     def test_duplicate_titles(self):
         r = proc_spag.analyse([place('a', title='Dock'), place('b', title=' dock')], [])
-        self.assertIn(('DDN-SPAG-DUPLICATE', 'warning', 'b'), found(r))
+        self.assertIn(('SBN-SPAG-DUPLICATE', 'warning', 'b'), found(r))
 
 
 if __name__ == '__main__':

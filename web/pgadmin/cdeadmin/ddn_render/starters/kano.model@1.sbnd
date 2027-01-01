@@ -1,0 +1,774 @@
+version sbnd_v1.00
+
+element "f1" as "container"
+    with
+        id "f1"
+        title "Works without a connection"
+        metadata
+            x_kano
+                kind "feature"
+                note "Reading and ticking items on a train"
+        members
+            item
+                id "f1r1"
+            item
+                id "f1r2"
+            item
+                id "f1r3"
+            item
+                id "f1r4"
+            item
+                id "f1r5"
+            item
+                id "f1r6"
+            item
+                id "f1r7"
+            item
+                id "f1r8"
+            item
+                id "f1r9"
+            item
+                id "f1r10"
+            item
+                id "f1r11"
+            item
+                id "f1r12"
+
+element "f1r1" as "object"
+    with
+        id "f1r1"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "neutral"
+                who "Ana"
+
+element "f1r2" as "object"
+    with
+        id "f1r2"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "tolerate"
+
+element "f1r3" as "object"
+    with
+        id "f1r3"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "expect"
+
+element "f1r4" as "object"
+    with
+        id "f1r4"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "neutral"
+
+element "f1r5" as "object"
+    with
+        id "f1r5"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+                who "Ben"
+                note "Every day on the train"
+
+element "f1r6" as "object"
+    with
+        id "f1r6"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f1r7" as "object"
+    with
+        id "f1r7"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f1r8" as "object"
+    with
+        id "f1r8"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "dislike"
+
+element "f1r9" as "object"
+    with
+        id "f1r9"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "dislike"
+
+element "f1r10" as "object"
+    with
+        id "f1r10"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f1r11" as "object"
+    with
+        id "f1r11"
+        metadata
+            x_kano
+                kind "response"
+                functional "dislike"
+                dysfunctional "like"
+
+element "f1r12" as "object"
+    with
+        id "f1r12"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "like"
+
+element "f2" as "container"
+    with
+        id "f2"
+        title "Password reset by email"
+        metadata
+            x_kano
+                kind "feature"
+        members
+            item
+                id "f2r1"
+            item
+                id "f2r2"
+            item
+                id "f2r3"
+            item
+                id "f2r4"
+            item
+                id "f2r5"
+            item
+                id "f2r6"
+            item
+                id "f2r7"
+            item
+                id "f2r8"
+            item
+                id "f2r9"
+            item
+                id "f2r10"
+            item
+                id "f2r11"
+            item
+                id "f2r12"
+            item
+                id "f2r13"
+            item
+                id "f2r14"
+            item
+                id "f2r15"
+
+element "f2r1" as "object"
+    with
+        id "f2r1"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "neutral"
+
+element "f2r2" as "object"
+    with
+        id "f2r2"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f2r3" as "object"
+    with
+        id "f2r3"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f2r4" as "object"
+    with
+        id "f2r4"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "dislike"
+
+element "f2r5" as "object"
+    with
+        id "f2r5"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "dislike"
+
+element "f2r6" as "object"
+    with
+        id "f2r6"
+        metadata
+            x_kano
+                kind "response"
+                functional "tolerate"
+                dysfunctional "dislike"
+
+element "f2r7" as "object"
+    with
+        id "f2r7"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "dislike"
+
+element "f2r8" as "object"
+    with
+        id "f2r8"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "dislike"
+
+element "f2r9" as "object"
+    with
+        id "f2r9"
+        metadata
+            x_kano
+                kind "response"
+                functional "tolerate"
+                dysfunctional "dislike"
+
+element "f2r10" as "object"
+    with
+        id "f2r10"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "dislike"
+
+element "f2r11" as "object"
+    with
+        id "f2r11"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "dislike"
+
+element "f2r12" as "object"
+    with
+        id "f2r12"
+        metadata
+            x_kano
+                kind "response"
+                functional "tolerate"
+                dysfunctional "dislike"
+
+element "f2r13" as "object"
+    with
+        id "f2r13"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f2r14" as "object"
+    with
+        id "f2r14"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "neutral"
+
+element "f2r15" as "object"
+    with
+        id "f2r15"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "like"
+
+element "f3" as "container"
+    with
+        id "f3"
+        title "Dark theme"
+        metadata
+            x_kano
+                kind "feature"
+        members
+            item
+                id "f3r1"
+            item
+                id "f3r2"
+            item
+                id "f3r3"
+            item
+                id "f3r4"
+            item
+                id "f3r5"
+            item
+                id "f3r6"
+            item
+                id "f3r7"
+            item
+                id "f3r8"
+            item
+                id "f3r9"
+            item
+                id "f3r10"
+            item
+                id "f3r11"
+            item
+                id "f3r12"
+            item
+                id "f3r13"
+            item
+                id "f3r14"
+            item
+                id "f3r15"
+            item
+                id "f3r16"
+            item
+                id "f3r17"
+            item
+                id "f3r18"
+            item
+                id "f3r19"
+            item
+                id "f3r20"
+
+element "f3r1" as "object"
+    with
+        id "f3r1"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "neutral"
+
+element "f3r2" as "object"
+    with
+        id "f3r2"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "tolerate"
+
+element "f3r3" as "object"
+    with
+        id "f3r3"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "expect"
+
+element "f3r4" as "object"
+    with
+        id "f3r4"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f3r5" as "object"
+    with
+        id "f3r5"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f3r6" as "object"
+    with
+        id "f3r6"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "neutral"
+
+element "f3r7" as "object"
+    with
+        id "f3r7"
+        metadata
+            x_kano
+                kind "response"
+                functional "tolerate"
+                dysfunctional "expect"
+
+element "f3r8" as "object"
+    with
+        id "f3r8"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f3r9" as "object"
+    with
+        id "f3r9"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "neutral"
+
+element "f3r10" as "object"
+    with
+        id "f3r10"
+        metadata
+            x_kano
+                kind "response"
+                functional "tolerate"
+                dysfunctional "expect"
+
+element "f3r11" as "object"
+    with
+        id "f3r11"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f3r12" as "object"
+    with
+        id "f3r12"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "neutral"
+
+element "f3r13" as "object"
+    with
+        id "f3r13"
+        metadata
+            x_kano
+                kind "response"
+                functional "tolerate"
+                dysfunctional "expect"
+
+element "f3r14" as "object"
+    with
+        id "f3r14"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f3r15" as "object"
+    with
+        id "f3r15"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "neutral"
+
+element "f3r16" as "object"
+    with
+        id "f3r16"
+        metadata
+            x_kano
+                kind "response"
+                functional "dislike"
+                dysfunctional "like"
+
+element "f3r17" as "object"
+    with
+        id "f3r17"
+        metadata
+            x_kano
+                kind "response"
+                functional "expect"
+                dysfunctional "like"
+
+element "f3r18" as "object"
+    with
+        id "f3r18"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "like"
+
+element "f3r19" as "object"
+    with
+        id "f3r19"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "like"
+
+element "f3r20" as "object"
+    with
+        id "f3r20"
+        metadata
+            x_kano
+                kind "response"
+                functional "dislike"
+                dysfunctional "dislike"
+
+element "f4" as "container"
+    with
+        id "f4"
+        title "Share a list with a friend"
+        metadata
+            x_kano
+                kind "feature"
+        members
+            item
+                id "f4r1"
+            item
+                id "f4r2"
+            item
+                id "f4r3"
+            item
+                id "f4r4"
+            item
+                id "f4r5"
+            item
+                id "f4r6"
+            item
+                id "f4r7"
+            item
+                id "f4r8"
+
+element "f4r1" as "object"
+    with
+        id "f4r1"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "neutral"
+
+element "f4r2" as "object"
+    with
+        id "f4r2"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "tolerate"
+
+element "f4r3" as "object"
+    with
+        id "f4r3"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "expect"
+
+element "f4r4" as "object"
+    with
+        id "f4r4"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "neutral"
+
+element "f4r5" as "object"
+    with
+        id "f4r5"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f4r6" as "object"
+    with
+        id "f4r6"
+        metadata
+            x_kano
+                kind "response"
+                functional "like"
+                dysfunctional "dislike"
+
+element "f4r7" as "object"
+    with
+        id "f4r7"
+        metadata
+            x_kano
+                kind "response"
+                functional "neutral"
+                dysfunctional "neutral"
+
+element "f4r8" as "object"
+    with
+        id "f4r8"
+        metadata
+            x_kano
+                kind "response"
+                functional "dislike"
+                dysfunctional "like"
+
+view "view" as "kano.model@1"
+    with
+        id "view"
+        title "Kano model"
+        selection
+            include
+                item
+                    id "f1"
+                item
+                    id "f1r1"
+                item
+                    id "f1r2"
+                item
+                    id "f1r3"
+                item
+                    id "f1r4"
+                item
+                    id "f1r5"
+                item
+                    id "f1r6"
+                item
+                    id "f1r7"
+                item
+                    id "f1r8"
+                item
+                    id "f1r9"
+                item
+                    id "f1r10"
+                item
+                    id "f1r11"
+                item
+                    id "f1r12"
+                item
+                    id "f2"
+                item
+                    id "f2r1"
+                item
+                    id "f2r2"
+                item
+                    id "f2r3"
+                item
+                    id "f2r4"
+                item
+                    id "f2r5"
+                item
+                    id "f2r6"
+                item
+                    id "f2r7"
+                item
+                    id "f2r8"
+                item
+                    id "f2r9"
+                item
+                    id "f2r10"
+                item
+                    id "f2r11"
+                item
+                    id "f2r12"
+                item
+                    id "f2r13"
+                item
+                    id "f2r14"
+                item
+                    id "f2r15"
+                item
+                    id "f3"
+                item
+                    id "f3r1"
+                item
+                    id "f3r2"
+                item
+                    id "f3r3"
+                item
+                    id "f3r4"
+                item
+                    id "f3r5"
+                item
+                    id "f3r6"
+                item
+                    id "f3r7"
+                item
+                    id "f3r8"
+                item
+                    id "f3r9"
+                item
+                    id "f3r10"
+                item
+                    id "f3r11"
+                item
+                    id "f3r12"
+                item
+                    id "f3r13"
+                item
+                    id "f3r14"
+                item
+                    id "f3r15"
+                item
+                    id "f3r16"
+                item
+                    id "f3r17"
+                item
+                    id "f3r18"
+                item
+                    id "f3r19"
+                item
+                    id "f3r20"
+                item
+                    id "f4"
+                item
+                    id "f4r1"
+                item
+                    id "f4r2"
+                item
+                    id "f4r3"
+                item
+                    id "f4r4"
+                item
+                    id "f4r5"
+                item
+                    id "f4r6"
+                item
+                    id "f4r7"
+                item
+                    id "f4r8"
+        projection
+            options
+                kano_table "like/like=questionable, like/expect=attractive, like/neutral=attractive, like/tolerate=attractive, like/dislike=one-dimensional, expect/like=reverse, expect/expect=indifferent, expect/neutral=indifferent, expect/tolerate=indifferent, expect/dislike=must-be, neutral/like=reverse, neutral/expect=indifferent, neutral/neutral=indifferent, neutral/tolerate=indifferent, neutral/dislike=must-be, tolerate/like=reverse, tolerate/expect=indifferent, tolerate/neutral=indifferent, tolerate/tolerate=indifferent, tolerate/dislike=must-be, dislike/like=reverse, dislike/expect=reverse, dislike/neutral=reverse, dislike/tolerate=reverse, dislike/dislike=questionable"

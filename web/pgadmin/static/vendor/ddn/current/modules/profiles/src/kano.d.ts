@@ -25,7 +25,7 @@ export interface KanoResponseInput {
     readonly note?: unknown;
     readonly members?: readonly string[];
 }
-export type KanoCode = 'DDN-KANO-TABLE' | 'DDN-KANO-ANSWER' | 'DDN-KANO-CELL' | 'DDN-KANO-KIND' | 'DDN-KANO-OUTSIDE' | 'DDN-KANO-DUPLICATE' | 'DDN-KANO-EMPTY';
+export type KanoCode = 'SBN-KANO-TABLE' | 'SBN-KANO-ANSWER' | 'SBN-KANO-CELL' | 'SBN-KANO-KIND' | 'SBN-KANO-OUTSIDE' | 'SBN-KANO-DUPLICATE' | 'SBN-KANO-EMPTY';
 /** `incomplete` marks something only missing (the table): a warning while the file is a draft, an error in a review. `error` marks a wrong value. An issue with no key belongs to the whole view. */
 export interface KanoIssue {
     readonly code: KanoCode;

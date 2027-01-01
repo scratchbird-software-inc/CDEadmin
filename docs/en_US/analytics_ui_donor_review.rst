@@ -49,7 +49,7 @@ it is enterprise-only). **Disp.** is the proposed disposition:
 ``X``  Exclude: not appropriate for ScratchBird Studio (reason stated).
 
 Dispositions are proposals for the owner. They apply the recorded owner decisions
-(designs stored as DDN with versions and acceptance, no write-back in the first
+(designs stored as SBN with versions and acceptance, no write-back in the first
 release, display-only dashboard server, BYOK AI drafting only, importers for
 Superset then Metabase bundles, one structured query model shared with the visual
 SQL builder).
@@ -215,7 +215,7 @@ SQL builder).
      - ✓
      - ✓
      - A
-     - Duplicate is a copy of the DDN item as a new Draft.
+     - Duplicate is a copy of the SBN item as a new Draft.
    * - B07
      - Trash with restore and permanent delete
      - ✓
@@ -274,7 +274,7 @@ SQL builder).
      - -
      - ✓
      - A
-     - DDN is the exchange format (design store import/export). Superset ZIP then
+     - SBN is the exchange format (design store import/export). Superset ZIP then
        Metabase bundle importers are separate owner-approved items (section 9).
 
 2.3 Data sources and the semantic layer
@@ -666,7 +666,7 @@ SQL builder).
      - ✓
      - ✓
      - A
-     - Opens from the viewer's authorised menu item; same DDN designer libraries.
+     - Opens from the viewer's authorised menu item; same SBN designer libraries.
    * - G03
      - Card types: chart, text/markdown, heading, link, iframe, divider, section templates
      - ✓
@@ -739,7 +739,7 @@ SQL builder).
      - ✓
      - ✓
      - R
-     - Owner rule: no concurrent editing; changes are detected on save and merged through a DDN diff.
+     - Owner rule: no concurrent editing; changes are detected on save and merged through an SBN diff.
    * - G15
      - Per-card visualisation overrides and extra series
      - ✓
@@ -1178,7 +1178,7 @@ when built; those marked **reuse** already exist.
    * - FM36
      - Save conflict / overwrite
      - Save with a newer accepted version
-     - DDN diff of base vs active; take theirs, keep mine, record in notes.
+     - SBN diff of base vs active; take theirs, keep mine, record in notes.
      - reuse (design store)
    * - FM37
      - Drill to detail
@@ -1233,12 +1233,12 @@ when built; those marked **reuse** already exist.
    * - FM47
      - Import bundle
      - Navigator, File menu
-     - File (Superset ZIP, Metabase export, DDN), target collection, mapping of sources, loss report. Import as Draft.
+     - File (Superset ZIP, Metabase export, SBN), target collection, mapping of sources, loss report. Import as Draft.
      - new
    * - FM48
      - Export bundle
      - Item menu
-     - Items and dependencies, format DDN.
+     - Items and dependencies, format SBN.
      - reuse (design store)
    * - FM49
      - Source picker

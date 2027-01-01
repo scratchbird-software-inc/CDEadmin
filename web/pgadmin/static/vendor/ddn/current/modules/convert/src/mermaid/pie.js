@@ -1,4 +1,4 @@
-// Mermaid pie → DDN chart.basic@1 with the pie mark. Each slice is a data record; the view binds label and value.
+// Mermaid pie → SBN chart.basic@1 with the pie mark. Each slice is a data record; the view binds label and value.
 import { label, Names, Notes, q, Writer } from '../common.js';
 /** Write the data records and the chart view that selects them. `options` are the view's projection options. */
 export function writeChart(out, names, spec) {
@@ -102,17 +102,17 @@ export function pie(lines, title, notes) {
     }
     if (!slices.size) {
         notes.unsupported(first, 'The pie has no slices to draw');
-        return { ddn: '', diagram: 'pie', report: notes.list };
+        return { sbn: '', diagram: 'pie', report: notes.list };
     }
     if (!showData)
-        notes.approximated(first, 'DDN lists each slice with its value in the legend; Mermaid shows values only with showData');
+        notes.approximated(first, 'SBN lists each slice with its value in the legend; Mermaid shows values only with showData');
     const names = new Names(), out = new Writer();
-    out.line(0, 'version ddn-next-1').blank();
+    out.line(0, 'version sbnd_v1.00').blank();
     writeChart(out, names, {
         profile: 'chart.basic@1', viewName: names.fresh(heading ?? 'Pie'), ...(heading ? { title: heading } : {}),
         rows: [...slices].map(([name, s]) => ({ title: name, fields: { category: name, value: s.value } })),
         options: { mark: 'pie', x: 'metadata.x_record.category', y: 'metadata.x_record.value' },
     });
-    return { ddn: out.toString(), diagram: 'pie', profile: 'chart.basic@1', report: notes.list };
+    return { sbn: out.toString(), diagram: 'pie', profile: 'chart.basic@1', report: notes.list };
 }
 //# sourceMappingURL=pie.js.map

@@ -1,0 +1,152 @@
+version sbnd_v1.00
+
+element "pm::item-004" as "record"
+    with
+        id "pm::item-004"
+        title "Kick-off"
+        metadata
+            x_record
+                id "item-004"
+                label "Kick-off"
+                start "2026-10-05"
+                end "2026-10-05"
+
+element "pm::item-002" as "record"
+    with
+        id "pm::item-002"
+        title "Define metrics"
+        metadata
+            x_record
+                id "item-002"
+                label "Define metrics"
+                start "2026-10-05"
+                end "2026-10-09"
+                parent "item-001"
+                progress 100
+
+element "pm::item-001" as "record"
+    with
+        id "pm::item-001"
+        title "Analytics ""alpha"""
+        metadata
+            x_record
+                id "item-001"
+                label "Analytics ""alpha"""
+                start "2026-10-05"
+                end "2026-10-30"
+                progress 0
+
+element "pm::item-003" as "record"
+    with
+        id "pm::item-003"
+        title "Build charts"
+        metadata
+            x_record
+                id "item-003"
+                label "Build charts"
+                start "2026-10-08"
+                end "2026-10-23"
+                parent "item-001"
+                progress 60
+
+element "pm::item-006" as "record"
+    with
+        id "pm::item-006"
+        title "Database upgrade"
+        metadata
+            x_record
+                id "item-006"
+                label "Database upgrade"
+                start "2026-10-24"
+                end "2026-10-25"
+
+element "pm::item-005" as "record"
+    with
+        id "pm::item-005"
+        title "1.0"
+        metadata
+            x_record
+                id "item-005"
+                label "1.0"
+                start "2026-10-30"
+                end "2026-10-30"
+
+relation "pm::dep::item-007" as "depends"
+    with
+        id "pm::dep::item-007"
+        title "Depends"
+        endpoints
+            item
+                definition
+                    id "pm::item-002"
+            item
+                definition
+                    id "pm::item-003"
+
+relation "pm::dep::item-008" as "depends"
+    with
+        id "pm::dep::item-008"
+        title "Depends"
+        endpoints
+            item
+                definition
+                    id "pm::item-003"
+            item
+                definition
+                    id "pm::item-005"
+
+view "plan" as "timeline.gantt@1"
+    with
+        id "plan"
+        title "A plan"
+        selection
+            include
+                item
+                    id "pm::item-004"
+                item
+                    id "pm::item-002"
+                item
+                    id "pm::item-001"
+                item
+                    id "pm::item-003"
+                item
+                    id "pm::item-006"
+                item
+                    id "pm::item-005"
+        projection
+            options
+                records
+                    item
+                        id "pm::item-004"
+                    item
+                        id "pm::item-002"
+                    item
+                        id "pm::item-001"
+                    item
+                        id "pm::item-003"
+                    item
+                        id "pm::item-006"
+                    item
+                        id "pm::item-005"
+                progress "progress"
+                critical_path true
+                grid
+                    columns
+                        item
+                            field "label"
+                            title "Plan"
+                            kind "hierarchy"
+                            max_width 260
+                        item
+                            field "progress"
+                            title "Progress"
+                            kind "progress_ring"
+                    hierarchy
+                        parent "parent"
+                dependencies
+                    item
+                        id "pm::dep::item-007"
+                    item
+                        id "pm::dep::item-008"
+        background
+            color "#ffffff"

@@ -1,0 +1,165 @@
+version sbnd_v1.00
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Browser"
+        metadata
+            x_tm
+                kind "asset"
+                type "external"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Server"
+        metadata
+            x_tm
+                kind "asset"
+                type "process"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Database"
+        metadata
+            x_tm
+                kind "asset"
+                type "store"
+
+element "b1" as "container"
+    with
+        id "b1"
+        title "Data centre"
+        metadata
+            x_tm
+                kind "boundary"
+        members
+            item
+                id "a2"
+            item
+                id "a3"
+
+element "t1" as "object"
+    with
+        id "t1"
+        title "Passwords are guessed"
+        metadata
+            x_tm
+                kind "threat"
+                category "Spoofing"
+                target "login"
+                status "open"
+
+element "t2" as "object"
+    with
+        id "t2"
+        title "The building loses power"
+        metadata
+            x_tm
+                kind "threat"
+                category "Denial of service"
+                target "Data centre"
+                status "mitigated"
+                mitigations "Backup power; Second site"
+                evidence "Failover test 7"
+
+element "t3" as "object"
+    with
+        id "t3"
+        title "A user denies an action"
+        metadata
+            x_tm
+                kind "threat"
+                category "Repudiation"
+                target "Server"
+                status "accepted"
+                evidence "Owner signed"
+
+relation "f1" as "assoc"
+    with
+        id "f1"
+        endpoints
+            item
+                definition
+                    id "a1"
+            item
+                definition
+                    id "a2"
+        metadata
+            x_tm
+                kind "flow"
+                name "login"
+                data "password"
+                protocol "HTTPS"
+
+relation "f2" as "assoc"
+    with
+        id "f2"
+        endpoints
+            item
+                definition
+                    id "a2"
+            item
+                definition
+                    id "a3"
+        metadata
+            x_tm
+                kind "flow"
+                name "query"
+                data "rows"
+                protocol "SQL"
+
+view "view" as "tm.model@1"
+    with
+        id "view"
+        title "Threat model"
+        selection
+            include
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "b1"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+                item
+                    id "f1"
+                item
+                    id "f2"
+        projection
+            options
+                tm_checklist "STRIDE"
+                tm_scope "Checkout, payment and order storage"
+                tm_review "Priya Nair, 2026-11-20"
+
+    use "a1" named "appearance:a1"
+        with
+            id "appearance:a1"
+            position
+                x 20
+                y 100
+            pinned true
+
+    use "a2" named "appearance:a2"
+        with
+            id "appearance:a2"
+            position
+                x 380
+                y 100
+            pinned true
+
+    use "a3" named "appearance:a3"
+        with
+            id "appearance:a3"
+            position
+                x 380
+                y 260
+            pinned true

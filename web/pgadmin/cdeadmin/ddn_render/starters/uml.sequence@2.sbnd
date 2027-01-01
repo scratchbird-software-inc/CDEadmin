@@ -1,0 +1,37 @@
+version sbnd_v1.00
+
+element "p1" as "application"
+    with
+        id "p1"
+        title "Customer"
+
+element "p2" as "service"
+    with
+        id "p2"
+        title "Checkout"
+
+relation "m1" as "uml.message"
+    with
+        id "m1"
+        title "Submit order"
+        endpoints
+            item
+                definition
+                    id "p1"
+            item
+                definition
+                    id "p2"
+        metadata
+
+view "view" as "uml.sequence@2"
+    with
+        id "view"
+        title "Sequence diagram — detailed"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "m1"

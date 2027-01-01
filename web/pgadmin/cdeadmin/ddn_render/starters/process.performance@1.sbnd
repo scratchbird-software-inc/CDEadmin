@@ -1,0 +1,145 @@
+version sbnd_v1.00
+
+element "e1" as "object"
+    with
+        id "e1"
+        metadata
+            x_pperformance
+                kind "event"
+                case "A"
+                activity "Register"
+                at "2026-03-02T09:00"
+
+element "e2" as "object"
+    with
+        id "e2"
+        metadata
+            x_pperformance
+                kind "event"
+                case "A"
+                activity "Check"
+                at "2026-03-02T10:00"
+                start "2026-03-02T09:30"
+
+element "e3" as "object"
+    with
+        id "e3"
+        metadata
+            x_pperformance
+                kind "event"
+                case "A"
+                activity "Approve"
+                at "2026-03-02T11:00"
+
+element "e4" as "object"
+    with
+        id "e4"
+        metadata
+            x_pperformance
+                kind "event"
+                case "B"
+                activity "Register"
+                at "2026-03-02T10:00"
+
+element "e5" as "object"
+    with
+        id "e5"
+        metadata
+            x_pperformance
+                kind "event"
+                case "B"
+                activity "Check"
+                at "2026-03-02T11:30"
+                start "2026-03-02T10:30"
+
+element "e6" as "object"
+    with
+        id "e6"
+        metadata
+            x_pperformance
+                kind "event"
+                case "B"
+                activity "Approve"
+                at "2026-03-02T12:00"
+
+element "e7" as "object"
+    with
+        id "e7"
+        metadata
+            x_pperformance
+                kind "event"
+                case "C"
+                activity "Register"
+                at "2026-03-03T09:00"
+
+element "e8" as "object"
+    with
+        id "e8"
+        metadata
+            x_pperformance
+                kind "event"
+                case "C"
+                activity "Reject"
+                at "2026-03-03T09:10"
+
+element "e9" as "object"
+    with
+        id "e9"
+        metadata
+            x_pperformance
+                kind "event"
+                case "D"
+                activity "Register"
+                at "2026-03-03T10:00"
+
+element "e10" as "object"
+    with
+        id "e10"
+        metadata
+            x_pperformance
+                kind "event"
+                case "D"
+                activity "Check"
+                at "2026-03-03T10:45"
+                start "2026-03-03T10:30"
+
+element "e11" as "object"
+    with
+        id "e11"
+        metadata
+            x_pperformance
+                kind "event"
+                case "D"
+                activity "Approve"
+                at "2026-03-04T10:00"
+
+view "view" as "process.performance@1"
+    with
+        id "view"
+        title "Process performance"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "e4"
+                item
+                    id "e5"
+                item
+                    id "e6"
+                item
+                    id "e7"
+                item
+                    id "e8"
+                item
+                    id "e9"
+                item
+                    id "e10"
+                item
+                    id "e11"
+        projection
+            options

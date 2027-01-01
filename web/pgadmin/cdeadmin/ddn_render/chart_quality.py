@@ -1,6 +1,6 @@
 """The retained quality transforms (histogram, pareto, waterfall) of chart.quality@1.
 
-ScratchBird Studio's own implementation of the transforms the DDN reference tool draws from raw measurements and an explicit, bounded transform."""
+ScratchBird Studio's own implementation of the transforms the SBN reference tool draws from raw measurements and an explicit, bounded transform."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

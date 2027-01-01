@@ -1,5 +1,6 @@
 """Read and compare documentary native metadata without granting execution."""
 from . import ddn_source as ddn
+from .sbn_format import upgrade_workspace
 from decimal import Decimal
 import hashlib
 import json
@@ -65,8 +66,9 @@ def _read_catalog(source, node, *, engine, verify):
     if not isinstance(source, str) or not source or len(source.encode('utf-8')) > MAX_BYTES:
         raise ValueError('Catalog document must be nonempty UTF-8 text within 8 MiB')
     snapshot = (_decode(source) if source.lstrip().startswith('{') else
-                {'format': 'ddn-source-workspace@1', 'entry': 'catalog.ddn',
-                 'view': 'inventory_1', 'files': {'catalog.ddn': source}})
+                {'format': 'ddn-source-workspace@1', 'entry': 'catalog.sbnd',
+                 'view': 'inventory_1', 'files': {'catalog.sbnd': source}})
+    snapshot = upgrade_workspace(snapshot)
     if isinstance(snapshot, dict) and isinstance(snapshot.get('files'), dict):
         for content in snapshot['files'].values():
             if isinstance(content, str) and len(content.encode('utf-16-le')) // 2 > MAX_DDN_UNITS:

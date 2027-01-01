@@ -3,7 +3,7 @@
 // Chromium qualification separately proves real font/worker/browser behavior.
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import * as api from '../web/pgadmin/static/vendor/ddn/current/complete/ddn-viewer.js';
+import * as api from '../web/pgadmin/static/vendor/ddn/current/complete/sbn-viewer.js';
 import {listRecords} from '../web/pgadmin/static/vendor/ddn/current/modules/model/src/index.js';
 import {admitWorkspace,sourceSet,mapping} from '../web/pgadmin/cdeadmin/workspace/ddn/workspace_admission.mjs';
 const require=createRequire(new URL('../web/package.json',import.meta.url));
@@ -28,7 +28,7 @@ export async function renderWorkspace(snapshot) {
       views.push({entry:row.file,id:row.ref.id,svg:await capture.artifacts[0].blob.text()});
     }
     const records=[...documents.values()].flatMap(doc=>doc.records.map(row=>({file:row.file,id:row.ref.id,kind:row.kind,facts:mapping(row.record)})));
-    return {contract:'ddn-next-1',views,records,measurement:'SDK fallback; browser evidence is separate'};
+    return {contract:'sbnd_v1.00',views,records,measurement:'SDK fallback; browser evidence is separate'};
   } finally {viewer?.destroy();runtime.destroy();dom.window.close();for(const [key,descriptor] of globals) {if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {

@@ -1,0 +1,122 @@
+version sbnd_v1.00
+
+element "t1" as "container"
+    with
+        id "t1"
+        title "Your first board"
+        metadata
+            x_tutorial
+                kind "tutorial"
+                audience "People who have never used a board before"
+                note "Examples are shown, never run: follow each step on your own board."
+        members
+            item
+                id "t1s0"
+            item
+                id "t1s1"
+            item
+                id "t1s2"
+            item
+                id "t1s3"
+            item
+                id "t1s4"
+            item
+                id "t1s5"
+
+element "t1s0" as "object"
+    with
+        id "t1s0"
+        title "Open a blank board"
+        metadata
+            x_tutorial
+                kind "step"
+                order 1
+                action "Create a new board and name it Welcome."
+                outcome "You see a blank board with three empty columns: To do, Doing and Done."
+                state "The board is empty."
+                diagram "board-empty"
+                note "Takes about a minute."
+
+element "t1s1" as "object"
+    with
+        id "t1s1"
+        title "Add your first card"
+        metadata
+            x_tutorial
+                kind "step"
+                order 2
+                action "Click the plus in the To do column and type a short title for a task."
+                outcome "The new card sits at the top of the To do column."
+                state "After step 2 the board has one card."
+                diagram "board-one-card.sbnd"
+
+element "t1s2" as "object"
+    with
+        id "t1s2"
+        title "Add two more cards"
+        metadata
+            x_tutorial
+                kind "step"
+                order 3
+                action "Repeat the last step twice with a different title each time."
+                outcome "All three cards are listed in the To do column, newest first."
+                state "After step 3 the board has three cards."
+                diagram "board-three-cards"
+
+element "t1s3" as "object"
+    with
+        id "t1s3"
+        title "Move a card to Doing"
+        metadata
+            x_tutorial
+                kind "step"
+                order 4
+                action "Drag one card from the To do column and drop it on the Doing column."
+                outcome "The card is in the Doing column and To do shows two cards."
+                state "After step 4 two cards wait and one is in progress."
+                diagram "board-in-progress"
+                note "Drop the card inside the column, not on the border."
+
+element "t1s4" as "object"
+    with
+        id "t1s4"
+        title "Finish a card"
+        metadata
+            x_tutorial
+                kind "step"
+                order 5
+                action "Drag the card in the Doing column to the Done column."
+                outcome "The card is in the Done column and the other columns are unchanged."
+                diagram "board-done"
+
+element "t1s5" as "object"
+    with
+        id "t1s5"
+        title "Name the board owner"
+        metadata
+            x_tutorial
+                kind "step"
+                order 6
+                action "Open the board menu and type your name as the owner."
+                outcome "Your name is shown under the board title."
+
+view "view" as "doc.tutorial@1"
+    with
+        id "view"
+        title "Tutorial"
+        selection
+            include
+                item
+                    id "t1"
+                item
+                    id "t1s0"
+                item
+                    id "t1s1"
+                item
+                    id "t1s2"
+                item
+                    id "t1s3"
+                item
+                    id "t1s4"
+                item
+                    id "t1s5"

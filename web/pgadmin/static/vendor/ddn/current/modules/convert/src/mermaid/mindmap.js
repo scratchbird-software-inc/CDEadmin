@@ -1,4 +1,4 @@
-// Mermaid mindmap → DDN mind map (mindmap.basic@1): one root topic, each indented topic joined to its parent by an association.
+// Mermaid mindmap → SBN mind map (mindmap.basic@1): one root topic, each indented topic joined to its parent by an association.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'mindmap.basic@1';
 /** Mermaid node shapes: opening and closing delimiters, longest first. */
@@ -49,12 +49,12 @@ export function mindmap(lines, title, notes) {
             continue;
         }
         if (node.shape)
-            notes.dropped(n, `${node.text}: ${node.shape} shape not carried (DDN draws every topic alike)`);
+            notes.dropped(n, `${node.text}: ${node.shape} shape not carried (SBN draws every topic alike)`);
         while (stack.length && stack[stack.length - 1].indent >= indent)
             stack.pop();
         const parent = stack[stack.length - 1]?.topic;
         if (!parent && root) {
-            notes.unsupported(n, `"${node.text}" is a second root; a DDN mind map has one root topic, so it and its branches are left out`);
+            notes.unsupported(n, `"${node.text}" is a second root; an SBN mind map has one root topic, so it and its branches are left out`);
             skipIndent = indent;
             continue;
         }
@@ -65,7 +65,7 @@ export function mindmap(lines, title, notes) {
         stack.push({ indent, topic });
     }
     if (!root)
-        return { ddn: '', diagram: 'mindmap', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The mindmap has no topics, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'mindmap', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The mindmap has no topics, so there is nothing to draw' }] };
     const names = new Names(), out = new Writer();
     const ids = new Map(topics.map(t => [t, names.fresh(t.title)]));
     const viewName = names.fresh(title ?? 'Mind map');
@@ -75,6 +75,6 @@ export function mindmap(lines, title, notes) {
     for (const t of topics)
         if (t.parent)
             out.line(1, `connect ${q(ids.get(t.parent))} to ${q(ids.get(t))} as assoc`);
-    return { ddn: out.toString(), diagram: 'mindmap', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'mindmap', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=mindmap.js.map

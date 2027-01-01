@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 from . import ddn_source as ddn
+from .sbn_format import upgrade_workspace
 
 from .firebird_catalog_export import MAX_BYTES, MAX_DDN_UNITS, MAX_FILES, _json, _units
 
@@ -38,7 +39,7 @@ def build(document):
         pages = [[]]
     files, parts, views = {}, [header_source], []
     def flush():
-        name = 'data.ddn' if not files else 'data-' + str(len(files)+1) + '.ddn'
+        name = 'data.sbnd' if not files else 'data-' + str(len(files)+1) + '.sbnd'
         files[name] = prefix + '\n'.join(parts)
         return name
     pending = []
@@ -69,7 +70,7 @@ def build(document):
     text = _json(snapshot)
     if len(text.encode()) > MAX_BYTES:
         raise ValueError('Static data SBN exceeds 8 MiB; choose a smaller data scope')
-    return {'snapshot': snapshot, 'views': views, 'filename': 'firebird-data.ddn-workspace.json',
+    return {'snapshot': snapshot, 'views': views, 'filename': 'firebird-data.sbnd-workspace.json',
             'download_text': text, 'sha256': hashlib.sha256(text.encode()).hexdigest(),
             'binding': 'static-export', 'row_identity': 'export ordinal, not a native key',
             'row_count': document['row_count']}
@@ -80,7 +81,8 @@ def read(source):
         raise ValueError('Static data source exceeds its limit')
     from .firebird_catalog_import import _decode, _SLOTS
     snapshot = _decode(source) if source.lstrip().startswith('{') else {
-        'format': 'ddn-source-workspace@1', 'entry': 'data.ddn', 'view': 'data_1', 'files': {'data.ddn': source}}
+        'format': 'ddn-source-workspace@1', 'entry': 'data.sbnd', 'view': 'data_1', 'files': {'data.sbnd': source}}
+    snapshot = upgrade_workspace(snapshot)
     ddn.validate_workspace(snapshot)
     if not _SLOTS.acquire(timeout=1):
         raise ValueError('Data reader is busy; retry shortly')

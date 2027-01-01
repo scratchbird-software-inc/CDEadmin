@@ -1,0 +1,281 @@
+version sbnd_v1.00
+
+element "emp" as "orm.entitytype"
+    with
+        id "emp"
+        title "Employee"
+
+element "dep" as "orm.entitytype"
+    with
+        id "dep"
+        title "Department"
+
+element "lang" as "orm.entitytype"
+    with
+        id "lang"
+        title "Language"
+
+element "g" as "orm.valuetype"
+    with
+        id "g"
+        title "Grade"
+        metadata
+            x_values
+                values
+                    item "A"
+                    item "B"
+                    item "C"
+
+element "works" as "orm.facttype"
+    with
+        id "works"
+        title "works for / employs"
+        members
+            item
+                id "works.p"
+            item
+                id "works.d"
+
+element "speaks" as "orm.facttype"
+    with
+        id "speaks"
+        title "speaks / is spoken by"
+        members
+            item
+                id "speaks.p"
+            item
+                id "speaks.l"
+        metadata
+            x_objectified
+                name "Language skill"
+
+element "grade" as "orm.facttype"
+    with
+        id "grade"
+        title "has / is of"
+        members
+            item
+                id "grade.p"
+            item
+                id "grade.g"
+
+element "works.p" as "field"
+    with
+        id "works.p"
+        title "works for"
+        content
+            parent
+                id "works"
+        metadata
+            x_role
+                uniqueness true
+                mandatory true
+
+element "works.d" as "field"
+    with
+        id "works.d"
+        title "employs"
+        content
+            parent
+                id "works"
+
+element "speaks.p" as "field"
+    with
+        id "speaks.p"
+        title "speaks"
+        content
+            parent
+                id "speaks"
+        metadata
+            x_role
+                uniqueness true
+
+element "speaks.l" as "field"
+    with
+        id "speaks.l"
+        title "is spoken by"
+        content
+            parent
+                id "speaks"
+        metadata
+            x_role
+                uniqueness true
+
+element "grade.p" as "field"
+    with
+        id "grade.p"
+        title "has"
+        content
+            parent
+                id "grade"
+        metadata
+            x_role
+                uniqueness true
+
+element "grade.g" as "field"
+    with
+        id "grade.g"
+        title "is of"
+        content
+            parent
+                id "grade"
+
+relation "r1" as "orm.plays"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "works"
+                member
+                    id "works.p"
+            item
+                definition
+                    id "emp"
+
+relation "r2" as "orm.plays"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "works"
+                member
+                    id "works.d"
+            item
+                definition
+                    id "dep"
+
+relation "r3" as "orm.plays"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "speaks"
+                member
+                    id "speaks.p"
+            item
+                definition
+                    id "emp"
+
+relation "r4" as "orm.plays"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "speaks"
+                member
+                    id "speaks.l"
+            item
+                definition
+                    id "lang"
+
+relation "r5" as "orm.plays"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "grade"
+                member
+                    id "grade.p"
+            item
+                definition
+                    id "emp"
+
+relation "r6" as "orm.plays"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "grade"
+                member
+                    id "grade.g"
+            item
+                definition
+                    id "g"
+
+view "view" as "orm.basic@1"
+    with
+        id "view"
+        title "Employees and departments"
+        selection
+            include
+                item
+                    id "emp"
+                item
+                    id "dep"
+                item
+                    id "lang"
+                item
+                    id "g"
+                item
+                    id "works"
+                item
+                    id "speaks"
+                item
+                    id "grade"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+
+    use "emp" named "appearance:emp"
+        with
+            id "appearance:emp"
+            position
+                x 60
+                y 250
+
+    use "works" named "appearance:works"
+        with
+            id "appearance:works"
+            position
+                x 330
+                y 110
+
+    use "dep" named "appearance:dep"
+        with
+            id "appearance:dep"
+            position
+                x 560
+                y 95
+
+    use "speaks" named "appearance:speaks"
+        with
+            id "appearance:speaks"
+            position
+                x 330
+                y 265
+
+    use "lang" named "appearance:lang"
+        with
+            id "appearance:lang"
+            position
+                x 560
+                y 250
+
+    use "grade" named "appearance:grade"
+        with
+            id "appearance:grade"
+            position
+                x 330
+                y 420
+
+    use "g" named "appearance:g"
+        with
+            id "appearance:g"
+            position
+                x 560
+                y 405

@@ -67,21 +67,21 @@ def compute(inputs: Sequence[Mapping[str, Any]], unit: Any, baseline_option: Any
         if label:
             low = label.lower()
             if low in seen:
-                issues.append(_issue('DDN-SPC-DUPLICATE', 'Two points are labelled "%s"' % label, n['key']))
+                issues.append(_issue('SBN-SPC-DUPLICATE', 'Two points are labelled "%s"' % label, n['key']))
             else:
                 seen.add(low)
         value, written = None, ''
         if v is None:
-            issues.append(_issue('DDN-SPC-VALUE', 'This point has no value: set x_spc.value (it is not plotted)', n['key']))
+            issues.append(_issue('SBN-SPC-VALUE', 'This point has no value: set x_spc.value (it is not plotted)', n['key']))
         elif P.num(v) is not None:
             value = P.num(v)
         else:
             written = _written(v)
             shown = js_number(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else '"%s"' % written
-            issues.append(_issue('DDN-SPC-VALUE', 'value must be a finite number, and %s is not one (the point is not plotted)' % shown, n['key'], 'error'))
+            issues.append(_issue('SBN-SPC-VALUE', 'value must be a finite number, and %s is not one (the point is not plotted)' % shown, n['key'], 'error'))
         rows.append({'key': n['key'], 'label': label, 'note': _clean(n.get('note')), 'value': value, 'written': written})
     if not inputs:
-        issues.append(_issue('DDN-SPC-EMPTY', 'This chart has no points: add one element for each measurement with x_spc.value', None))
+        issues.append(_issue('SBN-SPC-EMPTY', 'This chart has no points: add one element for each measurement with x_spc.value', None))
     valid = sum(1 for r in rows if r['value'] is not None)
     size, usable, bad = valid, True, ''
     if baseline_option is not None:
@@ -90,11 +90,11 @@ def compute(inputs: Sequence[Mapping[str, Any]], unit: Any, baseline_option: Any
         else:
             usable, bad = False, _written(baseline_option)
             shown = js_number(baseline_option) if isinstance(baseline_option, (int, float)) and not isinstance(baseline_option, bool) else '"%s"' % bad
-            issues.append(_issue('DDN-SPC-BASELINE', 'spc_baseline must be a whole number from 2 to the number of valid points (%d), and %s is not one: no limits are computed' % (valid, shown), None, 'error'))
+            issues.append(_issue('SBN-SPC-BASELINE', 'spc_baseline must be a whole number from 2 to the number of valid points (%d), and %s is not one: no limits are computed' % (valid, shown), None, 'error'))
     elif valid < 2:
         usable = False
         if inputs:
-            issues.append(_issue('DDN-SPC-BASELINE', 'The baseline has %d valid point%s; at least 2 are needed to compute the limits' % (valid, '' if valid == 1 else 's'), None, incomplete=True))
+            issues.append(_issue('SBN-SPC-BASELINE', 'The baseline has %d valid point%s; at least 2 are needed to compute the limits' % (valid, '' if valid == 1 else 's'), None, incomplete=True))
     previous, count = None, 0
     with_mr = []
     for r in rows:

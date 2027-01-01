@@ -1,4 +1,4 @@
-// API stability (see docs/DDN/MODULAR-DISTRIBUTION.md): createViewer, createRuntime, createBrowserRuntimeOptions, createSourceSet and
+// API stability (see docs/SBN/MODULAR-DISTRIBUTION.md): createViewer, createRuntime, createBrowserRuntimeOptions, createSourceSet and
 // verifyText are @stable; createModularRuntimeOptions, createVerifier and verifySourcesWithModel are @experimental; getViewerHandle is @internal.
 export { createViewer, getViewerHandle } from './modular-viewer.js';
 export { createModularRuntime as createRuntime } from './modular-runtime.js';

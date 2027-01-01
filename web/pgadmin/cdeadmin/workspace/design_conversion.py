@@ -1,5 +1,6 @@
 """Bounded engine-independent SBN source conversion; never executes native SQL."""
 from . import ddn_source as ddn
+from .sbn_format import upgrade_workspace
 import json
 from pathlib import Path
 import subprocess
@@ -13,6 +14,7 @@ def merge_design(request):
     if not isinstance(request, dict) or set(request) != {'baseline', 'draft', 'incoming'}:
         raise ValueError('Original, authored and incoming SBN workspaces are required')
     try:
+        request = {name: upgrade_workspace(value) for name, value in request.items()}
         for value in request.values():
             ddn.validate_workspace(value)
         encoded = json.dumps(request, ensure_ascii=False)

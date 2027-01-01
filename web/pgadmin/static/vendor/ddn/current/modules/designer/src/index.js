@@ -76,22 +76,22 @@ export function createDesigner(viewer, options) {
     const panels = new Set();
     const panelClosers = new Map();
     const toolbar = document.createElement('div');
-    toolbar.className = 'ddn-viewer-toolbar ddn-designer-toolbar';
+    toolbar.className = 'sbn-viewer-toolbar sbn-designer-toolbar';
     toolbar.setAttribute('role', 'toolbar');
     i18nLabel(toolbar, 'designer.toolbar', 'aria-label');
-    toolbar.dataset.ddnDesigner = '';
-    handle.container.setAttribute('data-ddn-editing', '');
+    toolbar.dataset.sbnDesigner = '';
+    handle.container.setAttribute('data-sbn-editing', '');
     const css = document.createElement('style');
-    css.textContent = `.ddn-designer-toolbar{grid-row:2;row-gap:2px}.ddn-viewer .ddn-designer-toolbar .ddn-toolbar-group[hidden],.ddn-viewer .ddn-designer-toolbar button[hidden]{display:none}.ddn-viewer .ddn-designer-toolbar button[data-primary]{background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);border-color:transparent;font-weight:650}.ddn-viewer .ddn-designer-toolbar button[data-primary]:hover{filter:brightness(1.08);color:var(--ddn-ui-accent-text)}.ddn-viewer .ddn-designer-toolbar button[data-primary][aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ddn-ui-accent-text) 55%,transparent)}.ddn-designer-toolbar button[aria-pressed=true]{background:color-mix(in srgb,var(--ddn-ui-accent) 18%,var(--ddn-ui-surface));color:var(--ddn-ui-accent);border-color:color-mix(in srgb,var(--ddn-ui-accent) 50%,transparent)}.ddn-designer-toolbar .ddn-selection-name{font-size:11px;color:var(--ddn-ui-muted);padding:0 6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:32px}.ddn-designer-toolbar .ddn-toolbar-group[data-empty=true]{flex-basis:100%;border-right:0}.ddn-designer-toolbar .ddn-toolbar-group[data-empty=true] button{display:none}.ddn-designer-toolbar .ddn-toolbar-group[data-empty=true] .ddn-selection-name{max-width:none}.ddn-designer-toolbar .ddn-toolbar-group[data-empty=false]{flex-basis:100%;border-right:0}.ddn-designer-toolbar .ddn-toolbar-group[data-empty=false] .ddn-selection-name{color:var(--ddn-ui-text);font-weight:600}.ddn-viewer .ddn-designer-toolbar button[data-in-menu]{display:none}.ddn-designer-toolbar button:disabled{opacity:.4}
-.ddn-viewer[data-ddn-dock-left] .ddn-viewer-outline{display:none}.ddn-viewer[data-ddn-dock-left]{grid-template-columns:320px minmax(0,1fr)}.ddn-viewer[data-ddn-dock-left] .ddn-designer-dock-left{grid-column:1;grid-row:3}.ddn-viewer[data-ddn-dock-right]{grid-template-columns:250px minmax(0,1fr) 320px}.ddn-viewer[data-ddn-dock-left][data-ddn-dock-right]{grid-template-columns:320px minmax(0,1fr) 320px}.ddn-viewer[data-ddn-dock-right] .ddn-designer-dock-right{grid-column:3;grid-row:3}.ddn-viewer[data-ddn-dock-right] .ddn-viewer-toolbar,.ddn-viewer[data-ddn-dock-right] .ddn-viewer-status{grid-column:1/-1}
-.ddn-designer-source{display:flex;flex-direction:column;gap:6px;min-height:0;background:var(--ddn-ui-surface);color:var(--ddn-ui-text)}.ddn-designer-source-head{display:flex;align-items:center;justify-content:flex-end;gap:8px}.ddn-designer-source-text{flex:1;min-height:220px;width:100%;box-sizing:border-box;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;background:var(--ddn-ui-input,var(--ddn-ui-bg));color:var(--ddn-ui-text);border:1px solid var(--ddn-ui-border);border-radius:6px;padding:8px}.ddn-designer-source-diagnostics p{margin:2px 0;font-size:12px}.ddn-designer-source-diagnostics p[data-severity=error]{color:var(--ddn-ui-danger,#b91c1c)}.ddn-designer-source[data-ddn-drawer-mode=docked]{position:absolute;left:0;right:0;bottom:0;height:min(40%,340px);z-index:6;padding:8px;border-top:1px solid var(--ddn-ui-border)}
-.ddn-designer-dock{min-height:0;overflow:auto;background:color-mix(in srgb,var(--ddn-ui-surface) 70%,var(--ddn-ui-bg));font-size:12px;scrollbar-width:thin;scrollbar-color:var(--ddn-ui-border) transparent}.ddn-designer-dock-left{border-right:1px solid var(--ddn-ui-border)}.ddn-designer-dock-right{border-left:1px solid var(--ddn-ui-border)}.ddn-dock-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--ddn-ui-surface);border-bottom:1px solid var(--ddn-ui-border);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--ddn-ui-muted)}.ddn-dock-head button{margin-left:auto;min-height:24px;padding:2px 6px;font-size:14px;line-height:1}.ddn-dock-body{padding:8px 10px}.ddn-dock-body label{display:block;margin:6px 0 8px;font-size:11px;color:var(--ddn-ui-muted)}.ddn-dock-body label>input:not([type=checkbox]),.ddn-dock-body label>select,.ddn-dock-body label>textarea{display:block;width:100%;margin-top:3px;min-height:30px;padding:4px 7px;border:1px solid var(--ddn-ui-border);border-radius:8px;background:var(--ddn-ui-input);color:var(--ddn-ui-text);font:inherit}.ddn-dock-body textarea{min-height:56px;resize:vertical}.ddn-dock-body input[type=color]{width:100%;height:30px;padding:2px}.ddn-dock-body .ddn-dock-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ddn-dock-row>.ddn-ui-number-field{grid-column:1/-1}.ddn-dock-body .ddn-dock-help{font-size:11px;color:var(--ddn-ui-muted);margin:0 0 8px;line-height:1.45}.ddn-dock-body .ddn-dock-actions{display:grid;gap:4px;margin-top:8px}.ddn-dock-body .ddn-dock-actions button{justify-content:flex-start;font-size:12px;padding:6px 8px;min-height:30px}.ddn-dock-body .ddn-dock-actions button[data-danger]{color:var(--ddn-ui-danger)}.ddn-dock-body .ddn-dock-kind{display:flex;align-items:center;gap:8px;padding:6px 0 2px;font-size:12px}.ddn-dock-body .ddn-dock-kind .ddn-dock-swatch{width:14px;height:14px;border-radius:4px;border:1px solid var(--ddn-ui-border);flex:none}.ddn-dock-body .ddn-dock-kind small{color:var(--ddn-ui-muted);font-size:10px}
-.ddn-palette-search{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:0 8px;border:1px solid var(--ddn-ui-border);border-radius:8px;background:var(--ddn-ui-input)}.ddn-palette-search[hidden]{display:none}.ddn-palette-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ddn-ui-text);padding:7px 0;font-size:12px;outline-offset:1px}.ddn-palette-group{margin:6px 0 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ddn-ui-muted)}.ddn-palette-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:6px}.ddn-viewer .ddn-palette-grid button{min-width:0;display:grid;grid-template-rows:auto auto;justify-items:center;gap:3px;padding:7px 4px 6px;min-height:0;border:1px solid var(--ddn-ui-border);border-radius:9px;background:var(--ddn-ui-surface);color:var(--ddn-ui-text);text-align:center;font-size:11px;line-height:1.25;cursor:grab}.ddn-viewer .ddn-palette-grid button:hover,.ddn-viewer .ddn-palette-grid button:focus-visible{border-color:var(--ddn-ui-accent);color:var(--ddn-ui-text)}.ddn-viewer .ddn-palette-grid button[aria-pressed=true]{border-color:var(--ddn-ui-accent);box-shadow:inset 0 0 0 1px var(--ddn-ui-accent)}.ddn-palette-grid svg{width:54px;height:34px;display:block}.ddn-palette-grid .ddn-palette-id{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;color:var(--ddn-ui-muted);font-family:ui-monospace,monospace}.ddn-palette-empty{font-size:11px;color:var(--ddn-ui-muted);padding:6px 2px}
-.ddn-port{fill:#ffffff;stroke:#2563eb;stroke-width:1.5;cursor:crosshair}.ddn-port:hover{fill:#2563eb}.ddn-connect-line{fill:none;stroke:#2563eb;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}.ddn-connect-target{filter:drop-shadow(0 0 4px #2563eb)}.ddn-placing .ddn-viewer-stage>svg{cursor:crosshair}
-.ddn-inline-rename{position:absolute;z-index:30;min-width:120px;padding:4px 8px;border:2px solid var(--ddn-ui-accent);border-radius:8px;background:var(--ddn-ui-surface);color:var(--ddn-ui-text);font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px color-mix(in srgb,var(--ddn-ui-shadow) 60%,transparent)}
-.ddn-verb-list{display:grid;gap:4px;margin:4px 0 8px}.ddn-viewer .ddn-verb-list button,.ddn-ui-dialog .ddn-verb-list button{justify-content:flex-start;text-align:left;font-size:12px;padding:6px 9px}.ddn-verb-list button b{font-weight:650;color:var(--ddn-ui-accent)}.ddn-verb-list small{margin-left:auto;color:var(--ddn-ui-muted);font:10px ui-monospace,monospace}.ddn-viewer:has(.ddn-designer-toolbar) .ddn-viewer-outline,.ddn-viewer:has(.ddn-designer-toolbar) .ddn-viewer-stage{grid-row:3}.ddn-viewer:has(.ddn-designer-toolbar){grid-template-rows:auto auto minmax(200px,1fr) auto}.ddn-appearance-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}.ddn-appearance-grid>label{min-width:0}.ddn-appearance-grid>.ddn-ui-number-field{grid-column:1/-1}.ddn-appearance-tabs{display:flex;gap:4px;margin:10px 0}.ddn-appearance-tabs [aria-selected=true]{background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text)}.ddn-appearance-message{font-size:12px;color:var(--ddn-ui-muted)}.ddn-designer-menu{position:absolute;z-index:25;display:grid;gap:3px;padding:6px;background:var(--ddn-ui-surface);color:var(--ddn-ui-text);border:1px solid var(--ddn-ui-border);border-radius:6px;box-shadow:0 6px 20px #14243633}.ddn-designer-menu button{text-align:left}.ddn-designer-preview{fill:#3b82f622;stroke:#2563eb;stroke-width:2;stroke-dasharray:4 3;pointer-events:none}@media(max-width:480px){.ddn-appearance-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.ddn-viewer:has(.ddn-designer-toolbar){grid-template-rows:auto auto auto minmax(340px,1fr) auto}.ddn-viewer:has(.ddn-designer-toolbar) .ddn-viewer-outline{grid-row:3}.ddn-viewer:has(.ddn-designer-toolbar) .ddn-viewer-stage{grid-row:4}.ddn-viewer:has(.ddn-designer-toolbar) .ddn-viewer-status{grid-row:5}}`;
-    css.textContent += `@media(max-width:760px){.ddn-viewer[data-ddn-dock-left],.ddn-viewer[data-ddn-dock-right],.ddn-viewer[data-ddn-dock-left][data-ddn-dock-right]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(340px,1fr) auto auto}.ddn-viewer[data-ddn-dock-left] .ddn-designer-dock-left{grid-column:1;grid-row:3;min-height:180px;max-height:240px}.ddn-viewer[data-ddn-dock-right] .ddn-designer-dock-right{grid-column:1;grid-row:5;min-height:200px;max-height:300px}.ddn-viewer[data-ddn-dock-left] .ddn-viewer-stage,.ddn-viewer[data-ddn-dock-right] .ddn-viewer-stage{grid-column:1;grid-row:4}.ddn-viewer[data-ddn-dock-left] .ddn-viewer-status,.ddn-viewer[data-ddn-dock-right] .ddn-viewer-status{grid-row:6}.ddn-designer-toolbar .ddn-toolbar-group{flex-wrap:wrap}}.ddn-designer-menu{max-height:calc(100% - 8px);overflow:auto}.ddn-designer-toolbar .ddn-toolbar-group{border-right:1px solid var(--ddn-ui-border);padding-right:8px}`;
-    css.textContent += `@media(min-width:761px){.ddn-designer-dock-left{display:flex;flex-direction:column;overflow:hidden}.ddn-designer-dock-left>.ddn-dock-head{flex:none}.ddn-designer-dock-left>.ddn-dock-body{display:flex;flex-direction:column;flex:1;min-height:0}.ddn-designer-dock-left .ddn-panel-sections{flex:1;min-height:0;overflow:hidden}.ddn-designer-dock-left .ddn-side-tabs{position:static;max-height:100%;overflow:auto;scrollbar-width:thin}.ddn-designer-dock-left .ddn-panel-section{overflow:auto;min-height:0}.ddn-designer-dock-left .ddn-palette-search{flex:none}}`;
+    css.textContent = `.sbn-designer-toolbar{grid-row:2;row-gap:2px}.sbn-viewer .sbn-designer-toolbar .sbn-toolbar-group[hidden],.sbn-viewer .sbn-designer-toolbar button[hidden]{display:none}.sbn-viewer .sbn-designer-toolbar button[data-primary]{background:var(--sbn-ui-accent);color:var(--sbn-ui-accent-text);border-color:transparent;font-weight:650}.sbn-viewer .sbn-designer-toolbar button[data-primary]:hover{filter:brightness(1.08);color:var(--sbn-ui-accent-text)}.sbn-viewer .sbn-designer-toolbar button[data-primary][aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sbn-ui-accent-text) 55%,transparent)}.sbn-designer-toolbar button[aria-pressed=true]{background:color-mix(in srgb,var(--sbn-ui-accent) 18%,var(--sbn-ui-surface));color:var(--sbn-ui-accent);border-color:color-mix(in srgb,var(--sbn-ui-accent) 50%,transparent)}.sbn-designer-toolbar .sbn-selection-name{font-size:11px;color:var(--sbn-ui-muted);padding:0 6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:32px}.sbn-designer-toolbar .sbn-toolbar-group[data-empty=true]{flex-basis:100%;border-right:0}.sbn-designer-toolbar .sbn-toolbar-group[data-empty=true] button{display:none}.sbn-designer-toolbar .sbn-toolbar-group[data-empty=true] .sbn-selection-name{max-width:none}.sbn-designer-toolbar .sbn-toolbar-group[data-empty=false]{flex-basis:100%;border-right:0}.sbn-designer-toolbar .sbn-toolbar-group[data-empty=false] .sbn-selection-name{color:var(--sbn-ui-text);font-weight:600}.sbn-viewer .sbn-designer-toolbar button[data-in-menu]{display:none}.sbn-designer-toolbar button:disabled{opacity:.4}
+.sbn-viewer[data-sbn-dock-left] .sbn-viewer-outline{display:none}.sbn-viewer[data-sbn-dock-left]{grid-template-columns:320px minmax(0,1fr)}.sbn-viewer[data-sbn-dock-left] .sbn-designer-dock-left{grid-column:1;grid-row:3}.sbn-viewer[data-sbn-dock-right]{grid-template-columns:250px minmax(0,1fr) 320px}.sbn-viewer[data-sbn-dock-left][data-sbn-dock-right]{grid-template-columns:320px minmax(0,1fr) 320px}.sbn-viewer[data-sbn-dock-right] .sbn-designer-dock-right{grid-column:3;grid-row:3}.sbn-viewer[data-sbn-dock-right] .sbn-viewer-toolbar,.sbn-viewer[data-sbn-dock-right] .sbn-viewer-status{grid-column:1/-1}
+.sbn-designer-source{display:flex;flex-direction:column;gap:6px;min-height:0;background:var(--sbn-ui-surface);color:var(--sbn-ui-text)}.sbn-designer-source-head{display:flex;align-items:center;justify-content:flex-end;gap:8px}.sbn-designer-source-text{flex:1;min-height:220px;width:100%;box-sizing:border-box;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;background:var(--sbn-ui-input,var(--sbn-ui-bg));color:var(--sbn-ui-text);border:1px solid var(--sbn-ui-border);border-radius:6px;padding:8px}.sbn-designer-source-diagnostics p{margin:2px 0;font-size:12px}.sbn-designer-source-diagnostics p[data-severity=error]{color:var(--sbn-ui-danger,#b91c1c)}.sbn-designer-source[data-sbn-drawer-mode=docked]{position:absolute;left:0;right:0;bottom:0;height:min(40%,340px);z-index:6;padding:8px;border-top:1px solid var(--sbn-ui-border)}
+.sbn-designer-dock{min-height:0;overflow:auto;background:color-mix(in srgb,var(--sbn-ui-surface) 70%,var(--sbn-ui-bg));font-size:12px;scrollbar-width:thin;scrollbar-color:var(--sbn-ui-border) transparent}.sbn-designer-dock-left{border-right:1px solid var(--sbn-ui-border)}.sbn-designer-dock-right{border-left:1px solid var(--sbn-ui-border)}.sbn-dock-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--sbn-ui-surface);border-bottom:1px solid var(--sbn-ui-border);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--sbn-ui-muted)}.sbn-dock-head button{margin-left:auto;min-height:24px;padding:2px 6px;font-size:14px;line-height:1}.sbn-dock-body{padding:8px 10px}.sbn-dock-body label{display:block;margin:6px 0 8px;font-size:11px;color:var(--sbn-ui-muted)}.sbn-dock-body label>input:not([type=checkbox]),.sbn-dock-body label>select,.sbn-dock-body label>textarea{display:block;width:100%;margin-top:3px;min-height:30px;padding:4px 7px;border:1px solid var(--sbn-ui-border);border-radius:8px;background:var(--sbn-ui-input);color:var(--sbn-ui-text);font:inherit}.sbn-dock-body textarea{min-height:56px;resize:vertical}.sbn-dock-body input[type=color]{width:100%;height:30px;padding:2px}.sbn-dock-body .sbn-dock-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sbn-dock-row>.sbn-ui-number-field{grid-column:1/-1}.sbn-dock-body .sbn-dock-help{font-size:11px;color:var(--sbn-ui-muted);margin:0 0 8px;line-height:1.45}.sbn-dock-body .sbn-dock-actions{display:grid;gap:4px;margin-top:8px}.sbn-dock-body .sbn-dock-actions button{justify-content:flex-start;font-size:12px;padding:6px 8px;min-height:30px}.sbn-dock-body .sbn-dock-actions button[data-danger]{color:var(--sbn-ui-danger)}.sbn-dock-body .sbn-dock-kind{display:flex;align-items:center;gap:8px;padding:6px 0 2px;font-size:12px}.sbn-dock-body .sbn-dock-kind .sbn-dock-swatch{width:14px;height:14px;border-radius:4px;border:1px solid var(--sbn-ui-border);flex:none}.sbn-dock-body .sbn-dock-kind small{color:var(--sbn-ui-muted);font-size:10px}
+.sbn-palette-search{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:0 8px;border:1px solid var(--sbn-ui-border);border-radius:8px;background:var(--sbn-ui-input)}.sbn-palette-search[hidden]{display:none}.sbn-palette-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--sbn-ui-text);padding:7px 0;font-size:12px;outline-offset:1px}.sbn-palette-group{margin:6px 0 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sbn-ui-muted)}.sbn-palette-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:6px}.sbn-viewer .sbn-palette-grid button{min-width:0;display:grid;grid-template-rows:auto auto;justify-items:center;gap:3px;padding:7px 4px 6px;min-height:0;border:1px solid var(--sbn-ui-border);border-radius:9px;background:var(--sbn-ui-surface);color:var(--sbn-ui-text);text-align:center;font-size:11px;line-height:1.25;cursor:grab}.sbn-viewer .sbn-palette-grid button:hover,.sbn-viewer .sbn-palette-grid button:focus-visible{border-color:var(--sbn-ui-accent);color:var(--sbn-ui-text)}.sbn-viewer .sbn-palette-grid button[aria-pressed=true]{border-color:var(--sbn-ui-accent);box-shadow:inset 0 0 0 1px var(--sbn-ui-accent)}.sbn-palette-grid svg{width:54px;height:34px;display:block}.sbn-palette-grid .sbn-palette-id{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;color:var(--sbn-ui-muted);font-family:ui-monospace,monospace}.sbn-palette-empty{font-size:11px;color:var(--sbn-ui-muted);padding:6px 2px}
+.sbn-port{fill:#ffffff;stroke:#2563eb;stroke-width:1.5;cursor:crosshair}.sbn-port:hover{fill:#2563eb}.sbn-connect-line{fill:none;stroke:#2563eb;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}.sbn-connect-target{filter:drop-shadow(0 0 4px #2563eb)}.sbn-placing .sbn-viewer-stage>svg{cursor:crosshair}
+.sbn-inline-rename{position:absolute;z-index:30;min-width:120px;padding:4px 8px;border:2px solid var(--sbn-ui-accent);border-radius:8px;background:var(--sbn-ui-surface);color:var(--sbn-ui-text);font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px color-mix(in srgb,var(--sbn-ui-shadow) 60%,transparent)}
+.sbn-verb-list{display:grid;gap:4px;margin:4px 0 8px}.sbn-viewer .sbn-verb-list button,.sbn-ui-dialog .sbn-verb-list button{justify-content:flex-start;text-align:left;font-size:12px;padding:6px 9px}.sbn-verb-list button b{font-weight:650;color:var(--sbn-ui-accent)}.sbn-verb-list small{margin-left:auto;color:var(--sbn-ui-muted);font:10px ui-monospace,monospace}.sbn-viewer:has(.sbn-designer-toolbar) .sbn-viewer-outline,.sbn-viewer:has(.sbn-designer-toolbar) .sbn-viewer-stage{grid-row:3}.sbn-viewer:has(.sbn-designer-toolbar){grid-template-rows:auto auto minmax(200px,1fr) auto}.sbn-appearance-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}.sbn-appearance-grid>label{min-width:0}.sbn-appearance-grid>.sbn-ui-number-field{grid-column:1/-1}.sbn-appearance-tabs{display:flex;gap:4px;margin:10px 0}.sbn-appearance-tabs [aria-selected=true]{background:var(--sbn-ui-accent);color:var(--sbn-ui-accent-text)}.sbn-appearance-message{font-size:12px;color:var(--sbn-ui-muted)}.sbn-designer-menu{position:absolute;z-index:25;display:grid;gap:3px;padding:6px;background:var(--sbn-ui-surface);color:var(--sbn-ui-text);border:1px solid var(--sbn-ui-border);border-radius:6px;box-shadow:0 6px 20px #14243633}.sbn-designer-menu button{text-align:left}.sbn-designer-preview{fill:#3b82f622;stroke:#2563eb;stroke-width:2;stroke-dasharray:4 3;pointer-events:none}@media(max-width:480px){.sbn-appearance-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.sbn-viewer:has(.sbn-designer-toolbar){grid-template-rows:auto auto auto minmax(340px,1fr) auto}.sbn-viewer:has(.sbn-designer-toolbar) .sbn-viewer-outline{grid-row:3}.sbn-viewer:has(.sbn-designer-toolbar) .sbn-viewer-stage{grid-row:4}.sbn-viewer:has(.sbn-designer-toolbar) .sbn-viewer-status{grid-row:5}}`;
+    css.textContent += `@media(max-width:760px){.sbn-viewer[data-sbn-dock-left],.sbn-viewer[data-sbn-dock-right],.sbn-viewer[data-sbn-dock-left][data-sbn-dock-right]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(340px,1fr) auto auto}.sbn-viewer[data-sbn-dock-left] .sbn-designer-dock-left{grid-column:1;grid-row:3;min-height:180px;max-height:240px}.sbn-viewer[data-sbn-dock-right] .sbn-designer-dock-right{grid-column:1;grid-row:5;min-height:200px;max-height:300px}.sbn-viewer[data-sbn-dock-left] .sbn-viewer-stage,.sbn-viewer[data-sbn-dock-right] .sbn-viewer-stage{grid-column:1;grid-row:4}.sbn-viewer[data-sbn-dock-left] .sbn-viewer-status,.sbn-viewer[data-sbn-dock-right] .sbn-viewer-status{grid-row:6}.sbn-designer-toolbar .sbn-toolbar-group{flex-wrap:wrap}}.sbn-designer-menu{max-height:calc(100% - 8px);overflow:auto}.sbn-designer-toolbar .sbn-toolbar-group{border-right:1px solid var(--sbn-ui-border);padding-right:8px}`;
+    css.textContent += `@media(min-width:761px){.sbn-designer-dock-left{display:flex;flex-direction:column;overflow:hidden}.sbn-designer-dock-left>.sbn-dock-head{flex:none}.sbn-designer-dock-left>.sbn-dock-body{display:flex;flex-direction:column;flex:1;min-height:0}.sbn-designer-dock-left .sbn-panel-sections{flex:1;min-height:0;overflow:hidden}.sbn-designer-dock-left .sbn-side-tabs{position:static;max-height:100%;overflow:auto;scrollbar-width:thin}.sbn-designer-dock-left .sbn-panel-section{overflow:auto;min-height:0}.sbn-designer-dock-left .sbn-palette-search{flex:none}}`;
     handle.container.append(css);
     if (options.controls !== 'host')
         handle.container.insertBefore(toolbar, handle.container.children[2] ?? null);
@@ -148,7 +148,7 @@ export function createDesigner(viewer, options) {
     }
     function run(action) { void action().catch(notifyError); }
     function set(target, path, value) { return apply({ kind: 'set-property', target, path, value: jsonValue(value) }); }
-    function nativeCommand(command, target, args, profile) { const entry = selected(); return apply({ kind: 'profile-command', profile: profile ?? str(entry?.view.record.profile, 'ddn@1'), command, target, arguments: jsonValue(args) }); }
+    function nativeCommand(command, target, args, profile) { const entry = selected(); return apply({ kind: 'profile-command', profile: profile ?? str(entry?.view.record.profile, 'sbn@1'), command, target, arguments: jsonValue(args) }); }
     const toolbarGroups = new Map();
     // The English names are internal ids for buttons[...] and has(...); the visible text and tooltips come from the catalogue.
     const toolKeys = { 'Add view': 'designer.tool.addView', 'Add entity': 'designer.tool.addEntity', 'Add element': 'designer.tool.addElement', 'Add existing element': 'designer.tool.addExisting', 'Connect': 'designer.tool.connect', 'Reflow': 'designer.tool.reflow', 'Appearance & presets': 'designer.tool.appearance', 'Properties': 'designer.tool.properties', 'Rename': 'designer.tool.rename', 'Undo': 'designer.tool.undo', 'Redo': 'designer.tool.redo', 'Delete': 'designer.tool.delete', 'Workarea': 'designer.tool.workarea', 'Draft': 'designer.tool.draft', 'Columns': 'designer.tool.columns', 'Table': 'designer.tool.table', 'Details': 'designer.tool.details', 'Paper & attachments': 'designer.tool.paper', 'Symbol & label': 'designer.tool.symbol', 'Profile details': 'designer.tool.profileDetails', 'Projection': 'designer.tool.projection', 'Grid': 'designer.tool.grid', 'Status': 'designer.tool.status', 'Remove from view': 'designer.tool.removeFromView', 'Datasets': 'designer.tool.datasets', 'Source': 'designer.tool.source' };
@@ -167,7 +167,7 @@ export function createDesigner(viewer, options) {
         let group = toolbarGroups.get(groupName);
         if (!group) {
             group = document.createElement('div');
-            group.className = 'ddn-toolbar-group';
+            group.className = 'sbn-toolbar-group';
             group.setAttribute('role', 'group');
             i18nLabel(group, groupKeys[groupName], 'aria-label');
             toolbarGroups.set(groupName, group);
@@ -202,19 +202,19 @@ export function createDesigner(viewer, options) {
                 } } }),
             onClose() { panels.delete(dialog.element); panelClosers.delete(dialog.element); session?.dispose(); },
         });
-        dialog.element.classList.add('ddn-designer-panel');
+        dialog.element.classList.add('sbn-designer-panel');
         if (dialog.applyButton)
-            dialog.applyButton.dataset.ddnApply = '';
+            dialog.applyButton.dataset.sbnApply = '';
         panels.add(dialog.element);
         panelClosers.set(dialog.element, () => { session?.dispose(); dialog.close(); });
         try {
             submit = build(dialog.body, dialog.applyButton ?? document.createElement('button'));
             if (live) {
-                dialog.element.dataset.ddnLiveSettings = '';
+                dialog.element.dataset.sbnLiveSettings = '';
                 const status = document.createElement('span');
-                status.className = 'ddn-live-settings-status';
+                status.className = 'sbn-live-settings-status';
                 status.setAttribute('role', 'status');
-                status.style.cssText = 'font-size:11px;margin-right:auto;color:var(--ddn-ui-muted)';
+                status.style.cssText = 'font-size:11px;margin-right:auto;color:var(--sbn-ui-muted)';
                 const revert = document.createElement('button');
                 revert.type = 'button';
                 revert.textContent = t('designer.live.revert');
@@ -267,7 +267,7 @@ export function createDesigner(viewer, options) {
         }
         panel(t('designer.panel.editTitle'), body => { const input = field(body, t('designer.field.displayTitle'), str(entry.definition.record.title) || str(entry.definition.record.name)); return async () => { await set(entry.definition.ref, 'title', input.value); }; });
     }
-    function editDraft(entry = requireSelection()) { panel(t('designer.panel.draft'), body => { const input = field(body, t('designer.field.freeText'), draftFromFields(entry) ?? str(pathValue(entry.definition.record, 'draft.text')), true); const note = document.createElement('p'); note.textContent = t('designer.draft.note'); body.append(note); return async () => { await nativeCommand('ddn.set-draft', entry.definition.ref, { text: input.value, format: str(pathValue(entry.definition.record, 'draft.format'), 'text') }); }; }); }
+    function editDraft(entry = requireSelection()) { panel(t('designer.panel.draft'), body => { const input = field(body, t('designer.field.freeText'), draftFromFields(entry) ?? str(pathValue(entry.definition.record, 'draft.text')), true); const note = document.createElement('p'); note.textContent = t('designer.draft.note'); body.append(note); return async () => { await nativeCommand('sbn.set-draft', entry.definition.ref, { text: input.value, format: str(pathValue(entry.definition.record, 'draft.format'), 'text') }); }; }); }
     /** Switching back to Draft starts from the current fields, one per line, so the two never disagree (item 1.16). */
     function draftFromFields(entry) {
         const data = object(entry.definition.record.data), columns = array(data.columns), at = columns.findIndex(c => object(c).id === 'field');
@@ -329,14 +329,14 @@ export function createDesigner(viewer, options) {
             add.textContent = t('designer.rows.add');
             add.addEventListener('click', () => { const tr = document.createElement('tr'); inputs.push(data.columns.map(column => { const td = document.createElement('td'), input = document.createElement('input'); input.setAttribute('aria-label', str(column.id)); td.append(input); tr.append(td); return input; })); table.append(tr); notifyLiveSettings(body); });
             body.append(add);
-            return async () => { const columns = data.columns; const rows = inputs.map((row, ri) => row.map((input, ci) => { const previous = data.rows[ri]?.[ci]; return input.value === '' ? previous === null || previous === undefined ? null : '' : typeof previous === 'number' && Number.isFinite(Number(input.value)) ? Number(input.value) : input.value; })); await nativeCommand('ddn.set-table', entry.definition.ref, { columns, rows }); };
+            return async () => { const columns = data.columns; const rows = inputs.map((row, ri) => row.map((input, ci) => { const previous = data.rows[ri]?.[ci]; return input.value === '' ? previous === null || previous === undefined ? null : '' : typeof previous === 'number' && Number.isFinite(Number(input.value)) ? Number(input.value) : input.value; })); await nativeCommand('sbn.set-table', entry.definition.ref, { columns, rows }); };
         });
     }
     function notes(entry = requireSelection(), topic = false) {
         panel(t(topic ? 'designer.panel.topicNotes' : 'designer.panel.comments'), body => {
             const choice = document.createElement('select');
             choice.setAttribute('aria-label', t(topic ? 'designer.notes.topicNote' : 'designer.notes.note'));
-            choice.dataset.ddnLiveIgnore = '';
+            choice.dataset.sbnLiveIgnore = '';
             body.append(choice);
             const input = field(body, t(topic ? 'designer.notes.topicMarkdown' : 'designer.notes.markdown'), '', true);
             let selectedId = '', known = [];
@@ -391,11 +391,11 @@ export function createDesigner(viewer, options) {
                     await commitMindmap(draft);
                 }
                 else if (selected === 'new')
-                    await nativeCommand('ddn.add-note', entry.definition.ref, { text }, str(entry.view.record.profile));
+                    await nativeCommand('sbn.add-note', entry.definition.ref, { text }, str(entry.view.record.profile));
                 else {
                     const decoded = runtimeState(handle.runtime).decoded, target = { file: entry.definition.file, id: selected };
                     if (decoded && findNode(decoded, target))
-                        await nativeCommand('ddn.set-note', target, { text }, str(entry.view.record.profile));
+                        await nativeCommand('sbn.set-note', target, { text }, str(entry.view.record.profile));
                     else
                         await applyProperties(entry.definition.ref, { notes: existing.map(note => note.id === selected ? { ...note, text } : note) });
                 }
@@ -436,7 +436,7 @@ export function createDesigner(viewer, options) {
         panel(t('designer.panel.paper'), body => {
             const scope = document.createElement('select');
             scope.setAttribute('aria-label', t('designer.paper.applyTo'));
-            scope.dataset.ddnLiveIgnore = '';
+            scope.dataset.sbnLiveIgnore = '';
             scopes.forEach(({ label }, index) => { const option = document.createElement('option'); option.value = String(index); option.textContent = label; scope.append(option); });
             const targetLabel = document.createElement('p');
             targetLabel.textContent = t('designer.paper.editing', { name: titleOf(entry.definition.record) });
@@ -672,7 +672,7 @@ export function createDesigner(viewer, options) {
             const sectionSchema = (key) => core && key === (core.category === 'relation' ? 'qualifiers' : 'content') ? core.schema : childSchema(role?.schema, key) ?? childSchema(codex.roots.definition, key);
             const choices = document.createElement('select'), controls = document.createElement('div');
             choices.setAttribute('aria-label', t('designer.details.section'));
-            choices.dataset.ddnLiveIgnore = '';
+            choices.dataset.sbnLiveIgnore = '';
             for (const key of ['metadata', 'properties', 'content', 'qualifiers', 'endpoints', 'members']) {
                 if ((sectionSchema(key)) === undefined)
                     continue;
@@ -704,7 +704,7 @@ export function createDesigner(viewer, options) {
         panel(t('designer.panel.datasets'), body => {
             const choice = document.createElement('select');
             choice.setAttribute('aria-label', t('designer.datasets.aria'));
-            choice.dataset.ddnLiveIgnore = '';
+            choice.dataset.sbnLiveIgnore = '';
             const available = () => records(handle.runtime.snapshot()).filter(record => record.owner === 'data');
             const updateChoices = (selected) => { choice.replaceChildren(new Option(t('designer.datasets.new'), 'new')); available().forEach(record => choice.add(new Option(titleOf(record.record), refKey(record.ref)))); choice.value = selected; };
             let selected = 'new', creating = false;
@@ -725,11 +725,11 @@ export function createDesigner(viewer, options) {
                 const record = available().find(record => refKey(record.ref) === selected);
                 const initial = record ? { columns: (Array.isArray(record.record.columns) ? record.record.columns : []).map(c => ({ id: str(c.id), type: str(c.type) === 'number' ? 'number' : 'text' })), rows: (Array.isArray(record.record.rows) ? record.record.rows : []) } : undefined;
                 openDataGrid(handle.overlays, { title: record ? t('designer.datasets.gridEdit') : t('designer.datasets.gridNew'), name: record ? str(record.record.name) : name.value, ...(initial ? { initial } : {}), async done(data) {
-                        const profile = str(view?.record.profile, 'ddn@1');
+                        const profile = str(view?.record.profile, 'sbn@1');
                         if (record)
-                            await nativeCommand('ddn.set-records', record.ref, { columns: data.columns, rows: data.rows }, profile);
+                            await nativeCommand('sbn.set-records', record.ref, { columns: data.columns, rows: data.rows }, profile);
                         else
-                            await nativeCommand('ddn.add-dataset', view?.ref ?? { file: snapshot.rootFile, id: '' }, { name: data.name, columns: data.columns, rows: data.rows }, profile);
+                            await nativeCommand('sbn.add-dataset', view?.ref ?? { file: snapshot.rootFile, id: '' }, { name: data.name, columns: data.columns, rows: data.rows }, profile);
                         updateChoices(selected);
                         render();
                     } });
@@ -761,9 +761,9 @@ export function createDesigner(viewer, options) {
                 if (isNew && !creating)
                     return;
                 creating = false;
-                const record = available().find(record => refKey(record.ref) === selected), label = name.value, profile = str(view?.record.profile, 'ddn@1');
+                const record = available().find(record => refKey(record.ref) === selected), label = name.value, profile = str(view?.record.profile, 'sbn@1');
                 const target = isNew ? view?.ref ?? { file: snapshot.rootFile, id: '' } : record.ref;
-                await nativeCommand(isNew ? 'ddn.add-dataset' : 'ddn.set-records', target, { ...(isNew ? { name: label } : {}), columns: columns.read(), rows: rows.read() }, profile);
+                await nativeCommand(isNew ? 'sbn.add-dataset' : 'sbn.set-records', target, { ...(isNew ? { name: label } : {}), columns: columns.read(), rows: rows.read() }, profile);
                 if (isNew) {
                     const created = available().find(record => record.record.name === label);
                     if (created) {
@@ -808,7 +808,7 @@ export function createDesigner(viewer, options) {
             await commitMindmap(draft);
         }
         else
-            await nativeCommand('ddn.set-size', target.ref, size);
+            await nativeCommand('sbn.set-size', target.ref, size);
     }
     async function statusChange(next, entry = requireSelection()) {
         const snapshot = handle.runtime.snapshot();
@@ -842,7 +842,7 @@ export function createDesigner(viewer, options) {
     function allowedViewProfiles() {
         const snapshot = handle.runtime.snapshot();
         const workarea = snapshot && records(snapshot).find(record => record.owner === 'workarea' && record.file === snapshot.rootFile)?.record;
-        const rootMethod = str(workarea?.method, 'ddn'), foreign = workarea?.allow_foreign_views ?? rootMethod === 'ddn';
+        const rootMethod = str(workarea?.method, 'sbn'), foreign = workarea?.allow_foreign_views ?? rootMethod === 'sbn';
         const allowed = array(workarea?.allowed_profiles);
         return (profileLoadingHost(handle.runtime)?.profiles ?? registrations(handle.runtime.registry).profiles ?? []).filter(profile => (foreign || methodNames[profile.method] === rootMethod) && (!allowed.length || allowed.includes(profile.id)));
     }
@@ -862,7 +862,7 @@ export function createDesigner(viewer, options) {
         closePaletteDock();
         paletteSearchValue = '';
         openPaletteDock();
-        handle.container.dispatchEvent(new CustomEvent('ddn:view-type-chosen', { detail: { view: view.ref } }));
+        handle.container.dispatchEvent(new CustomEvent('sbn:view-type-chosen', { detail: { view: view.ref } }));
     }
     async function createView(name, profile, layout = 'dynamic') {
         if (standalone() && handle.scene()?.views.length)
@@ -915,7 +915,7 @@ export function createDesigner(viewer, options) {
                     const settings = viewTypeSettings(body, type, applyButton);
                     const name = field(settings, t(chooseType ? 'designer.addView.viewName' : 'designer.addView.uniqueName'), initialName);
                     const note = document.createElement('p');
-                    note.className = 'ddn-appearance-message';
+                    note.className = 'sbn-appearance-message';
                     note.textContent = t('designer.addView.note');
                     settings.append(note);
                     return async () => {
@@ -933,7 +933,7 @@ export function createDesigner(viewer, options) {
     }
     function viewTypeSettings(body, type, applyButton) {
         const settings = document.createElement('div');
-        settings.className = 'ddn-view-type-settings';
+        settings.className = 'sbn-view-type-settings';
         body.append(settings);
         const update = () => {
             settings.hidden = !type.value;
@@ -980,7 +980,7 @@ export function createDesigner(viewer, options) {
                 const type = viewTypePicker(body, profiles, t('designer.addView.diagramType'), str(view.record.profile));
                 const settings = viewTypeSettings(body, type, applyButton);
                 const note = document.createElement('p');
-                note.className = 'ddn-appearance-message';
+                note.className = 'sbn-appearance-message';
                 note.textContent = t('designer.chooseType.note', { name: titleOf(view.record) });
                 settings.append(note);
                 return async () => {
@@ -1026,7 +1026,7 @@ export function createDesigner(viewer, options) {
     let paletteDrag;
     let renderPalette;
     function palette() { openPaletteDock(); }
-    function closePaletteDock() { paletteDrag = undefined; drawerFor(handle.container, 'palette')?.destroy(); paletteDock?.remove(); paletteDock = undefined; renderPalette = undefined; handle.container.removeAttribute('data-ddn-dock-left'); buttons['Add element']?.setAttribute('aria-pressed', 'false'); cancelPlacing(); }
+    function closePaletteDock() { paletteDrag = undefined; drawerFor(handle.container, 'palette')?.destroy(); paletteDock?.remove(); paletteDock = undefined; renderPalette = undefined; handle.container.removeAttribute('data-sbn-dock-left'); buttons['Add element']?.setAttribute('aria-pressed', 'false'); cancelPlacing(); }
     function currentView() { const activeView = handle.viewport().activeView; return (activeView ? handle.scene()?.views.find(v => refKey(v.ref) === refKey(activeView)) : undefined) ?? selected()?.view ?? handle.scene()?.views[0]; }
     function roleLabel(role, category = 'element') { const descriptor = roleDescriptor(role, category); return str(descriptor?.render?.text_label) || role.replace(/[._]/g, ' '); }
     function openPaletteDock(reuse) {
@@ -1051,18 +1051,18 @@ export function createDesigner(viewer, options) {
         const roles = profile && !dataBound ? [...profile.primary_palette] : [];
         const dock = reuse ?? document.createElement('section');
         dock.replaceChildren();
-        dock.className = 'ddn-designer-dock ddn-designer-dock-left';
+        dock.className = 'sbn-designer-dock sbn-designer-dock-left';
         dock.setAttribute('aria-label', t('designer.palette'));
         const head = document.createElement('div');
-        head.className = 'ddn-dock-head';
+        head.className = 'sbn-dock-head';
         head.append(uiIcon(document, 'grid'), document.createTextNode(t(dataBound ? 'designer.palette.viewData' : 'designer.tool.addElement')));
         const body = document.createElement('div');
-        body.className = 'ddn-dock-body';
+        body.className = 'sbn-dock-body';
         const help = document.createElement('p');
-        help.className = 'ddn-dock-help';
+        help.className = 'sbn-dock-help';
         help.textContent = t(dataBound ? 'designer.palette.helpData' : roles.length ? 'designer.palette.helpDrag' : 'designer.palette.helpNone');
         const searchWrap = document.createElement('div');
-        searchWrap.className = 'ddn-palette-search';
+        searchWrap.className = 'sbn-palette-search';
         const search = document.createElement('input');
         search.type = 'search';
         search.placeholder = t('designer.palette.find');
@@ -1070,9 +1070,9 @@ export function createDesigner(viewer, options) {
         search.value = paletteSearchValue;
         searchWrap.append(uiIcon(document, 'search'), search);
         const sections = document.createElement('div');
-        sections.className = 'ddn-panel-sections';
+        sections.className = 'sbn-panel-sections';
         const list = document.createElement('div');
-        list.className = 'ddn-panel-section';
+        list.className = 'sbn-panel-section';
         const allGroups = [...new Set(roles.map(paletteGroup))].sort((a, b) => (paletteGroupOrder.indexOf(a) < 0 ? paletteGroupOrder.length : paletteGroupOrder.indexOf(a)) - (paletteGroupOrder.indexOf(b) < 0 ? paletteGroupOrder.length : paletteGroupOrder.indexOf(b)));
         if (!['All elements', 'Recently used', ...allGroups].includes(paletteSection))
             paletteSection = 'All elements';
@@ -1085,7 +1085,7 @@ export function createDesigner(viewer, options) {
         if (dataBound) {
             searchWrap.hidden = true;
             const actions = document.createElement('div');
-            actions.className = 'ddn-dock-actions';
+            actions.className = 'sbn-dock-actions';
             const dockActions = [[t('designer.palette.dataSources'), () => datasets()], [t('designer.palette.projection'), () => profileEditor(true)]];
             if (hasGrid({ view }))
                 dockActions.push([t('designer.palette.grid'), () => gridPanel()]);
@@ -1108,7 +1108,7 @@ export function createDesigner(viewer, options) {
             const name = document.createElement('span');
             name.textContent = roleLabel(role);
             const id = document.createElement('span');
-            id.className = 'ddn-palette-id';
+            id.className = 'sbn-palette-id';
             id.textContent = role;
             item.append(elementPreview(document, role, str(view.record.profile)), name, id);
             item.title = t('designer.palette.tile', { name: roleLabel(role), role });
@@ -1121,7 +1121,7 @@ export function createDesigner(viewer, options) {
                 cancelPlacing();
                 paletteDrag = { role, view, revision: revision() };
                 event.dataTransfer.effectAllowed = 'copy';
-                event.dataTransfer.setData('application/x-ddn-element', role);
+                event.dataTransfer.setData('application/x-sbn-element', role);
                 handle.announce(t('designer.status.dropHere', { name: roleLabel(role) }));
             });
             item.addEventListener('dragend', () => { paletteDrag = undefined; });
@@ -1140,7 +1140,7 @@ export function createDesigner(viewer, options) {
             list.setAttribute('aria-label', q ? t('designer.palette.searchResults') : paletteSection === 'All elements' ? t('designer.palette.all') : paletteSection);
             if (!matches.length) {
                 const empty = document.createElement('p');
-                empty.className = 'ddn-palette-empty';
+                empty.className = 'sbn-palette-empty';
                 empty.textContent = t(roles.length ? 'designer.palette.noMatch' : 'designer.palette.noTypes');
                 list.append(empty);
                 return;
@@ -1157,10 +1157,10 @@ export function createDesigner(viewer, options) {
             }
             for (const [group, members] of groups) {
                 const heading = document.createElement('div');
-                heading.className = 'ddn-palette-group';
+                heading.className = 'sbn-palette-group';
                 heading.textContent = t('designer.palette.group', { group, count: String(members.length) });
                 const grid = document.createElement('div');
-                grid.className = 'ddn-palette-grid';
+                grid.className = 'sbn-palette-grid';
                 for (const role of members)
                     grid.append(tile(role));
                 list.append(heading, grid);
@@ -1187,7 +1187,7 @@ export function createDesigner(viewer, options) {
             existingDrawer.setHeader(head);
         else
             createDrawer(dock, { id: 'palette', title: t('designer.palette'), container: handle.container, header: head, closeLabel: t('designer.palette.close'), width: 400,
-                onMode(mode) { handle.container.toggleAttribute('data-ddn-dock-left', mode === 'docked'); buttons['Add element']?.setAttribute('aria-pressed', String(mode !== 'hidden')); },
+                onMode(mode) { handle.container.toggleAttribute('data-sbn-dock-left', mode === 'docked'); buttons['Add element']?.setAttribute('aria-pressed', String(mode !== 'hidden')); },
                 onHide() { paletteDrag = undefined; cancelPlacing(); } });
         if (!reuse)
             search.focus();
@@ -1237,15 +1237,15 @@ export function createDesigner(viewer, options) {
     }
     function startPlacing(role, view) {
         placing = { role, view };
-        handle.container.classList.add('ddn-placing');
+        handle.container.classList.add('sbn-placing');
         handle.announce(t('designer.status.placeHere', { name: roleLabel(role) }));
     }
     function cancelPlacing() {
         if (!placing)
             return;
         placing = undefined;
-        handle.container.classList.remove('ddn-placing');
-        for (const other of paletteDock?.querySelectorAll('.ddn-palette-grid button') ?? [])
+        handle.container.classList.remove('sbn-placing');
+        for (const other of paletteDock?.querySelectorAll('.sbn-palette-grid button') ?? [])
             other.setAttribute('aria-pressed', 'false');
     }
     async function createElementAt(view, role, point) {
@@ -1258,7 +1258,7 @@ export function createDesigner(viewer, options) {
         const position = { x: Math.max(0, Math.round(local.x - origin.x)), y: Math.max(0, Math.round(local.y - origin.y)) };
         const before = new Set((handle.scene()?.entries ?? []).map(e => e.item.occurrence));
         // Creation and placement share one authorized command and one undo entry.
-        const receipt = await apply({ kind: 'profile-command', profile, command: 'ddn.create-element', target: view.ref, arguments: jsonValue({ view: view.ref, role, position }) });
+        const receipt = await apply({ kind: 'profile-command', profile, command: 'sbn.create-element', target: view.ref, arguments: jsonValue({ view: view.ref, role, position }) });
         recentRoles = [role, ...recentRoles.filter(r => r !== role)].slice(0, 6);
         renderPalette?.();
         const changed = new Set(receipt.changed.map(refKey));
@@ -1320,7 +1320,7 @@ export function createDesigner(viewer, options) {
         panel(t('designer.panel.workarea'), body => {
             const choice = document.createElement('select');
             choice.setAttribute('aria-label', t('designer.workarea.property'));
-            choice.dataset.ddnLiveIgnore = '';
+            choice.dataset.sbnLiveIgnore = '';
             for (const key of ['background', 'grid', 'viewport', 'method', 'allowed_profiles', 'allow_foreign_views', 'style', 'size'])
                 if (childSchema(codex.roots.workarea, key) !== undefined) {
                     const option = document.createElement('option');
@@ -1351,14 +1351,14 @@ export function createDesigner(viewer, options) {
             return;
         }
         const profile = str(view.record.profile);
-        const role = profile === 'mindmap.basic@1' || profile === 'concept.map@1' ? 'object' : profile === 'table.records@1' ? 'dataset' : profile === 'ddn@1' ? 'entity' : getProfile(profile)?.primary_palette[0];
+        const role = profile === 'mindmap.basic@1' || profile === 'concept.map@1' ? 'object' : profile === 'table.records@1' ? 'dataset' : profile === 'sbn@1' ? 'entity' : getProfile(profile)?.primary_palette[0];
         if (!role) {
             handle.announce(t('designer.status.noElementToAdd'));
             return;
         }
         run(() => createElementAt(view, role, visibleCentre(view)));
     }
-    function isErdView(view = currentView()) { return !!view && str(view.record.profile) === 'ddn@1' && array(view.record.subtype).includes('erd'); }
+    function isErdView(view = currentView()) { return !!view && str(view.record.profile) === 'sbn@1' && array(view.record.subtype).includes('erd'); }
     let renameBox, cancelRename = () => { };
     function inlineRename(entry = requireSelection(), isNew = false) {
         cancelRename();
@@ -1372,7 +1372,7 @@ export function createDesigner(viewer, options) {
             return;
         }
         const input = document.createElement('input');
-        input.className = 'ddn-inline-rename';
+        input.className = 'sbn-inline-rename';
         input.setAttribute('aria-label', t('designer.rename.aria'));
         const current = str(entry.definition.record.title) || str(entry.definition.record.name);
         input.value = isNew && /^<.*>$/.test(current) ? '' : current;
@@ -1414,7 +1414,7 @@ export function createDesigner(viewer, options) {
         handle.announce(t(isNew ? 'designer.status.typeNameNew' : 'designer.status.typeNameExisting'));
     }
     /**
-     * The "DDN source" drawer, a live text area for designers embedded without the
+     * The "SBN source" drawer, a live text area for designers embedded without the
      * standalone shell (which has its own panel on the same live-source core). It replaces the former modal
      * Source dialog: valid text applies after a pause, invalid text shows diagnostics, diagram edits rewrite it.
      */
@@ -1430,10 +1430,10 @@ export function createDesigner(viewer, options) {
             return;
         let file = (input.files.find(f => f.id === input.entry) ?? input.files[0]).id;
         const dock = document.createElement('section');
-        dock.className = 'ddn-designer-source';
+        dock.className = 'sbn-designer-source';
         i18nLabel(dock, 'designer.source.region', 'aria-label');
         const head = document.createElement('div');
-        head.className = 'ddn-designer-source-head';
+        head.className = 'sbn-designer-source-head';
         const select = document.createElement('select');
         i18nLabel(select, 'designer.source.file', 'aria-label');
         for (const f of input.files)
@@ -1446,12 +1446,12 @@ export function createDesigner(viewer, options) {
         i18nLabel(copy, 'designer.source.copy.title', 'title');
         head.append(select, copy);
         const editor = document.createElement('textarea');
-        editor.className = 'ddn-designer-source-text';
+        editor.className = 'sbn-designer-source-text';
         i18nLabel(editor, 'designer.source.region', 'aria-label');
         editor.spellcheck = false;
         editor.value = input.files.find(f => f.id === file).text;
         const diagnostics = document.createElement('div');
-        diagnostics.className = 'ddn-designer-source-diagnostics';
+        diagnostics.className = 'sbn-designer-source-diagnostics';
         diagnostics.setAttribute('role', 'status');
         dock.append(head, editor, diagnostics);
         liveSource = createLiveSource({
@@ -1504,7 +1504,7 @@ export function createDesigner(viewer, options) {
         }
         const name = titleOf(entry.definition.record);
         panel(t('designer.panel.removeFromView'), body => {
-            body.closest('.ddn-ui-dialog')?.querySelector('[data-ddn-apply]')?.replaceChildren(t('designer.remove.apply'));
+            body.closest('.sbn-ui-dialog')?.querySelector('[data-sbn-apply]')?.replaceChildren(t('designer.remove.apply'));
             const text = document.createElement('p');
             text.textContent = t('designer.remove.text', { name });
             body.append(text);
@@ -1528,7 +1528,7 @@ export function createDesigner(viewer, options) {
         })).length;
         const name = titleOf(entry.definition.record);
         return panel(t(isRelation ? 'designer.panel.deleteConnection' : 'designer.panel.deleteElement'), body => {
-            body.closest('.ddn-ui-dialog')?.querySelector('[data-ddn-apply]')?.replaceChildren(t('designer.delete.apply'));
+            body.closest('.sbn-ui-dialog')?.querySelector('[data-sbn-apply]')?.replaceChildren(t('designer.delete.apply'));
             const text = document.createElement('p');
             text.textContent = isRelation ? t('designer.delete.connection', { name }) : connections ? t('designer.delete.withConnections', { name, count: connections }) : t('designer.delete.element', { name });
             const advanced = document.createElement('details'), summary = document.createElement('summary');
@@ -1717,7 +1717,7 @@ export function createDesigner(viewer, options) {
         await handle.refresh();
     }));
     const selectionName = document.createElement('span');
-    selectionName.className = 'ddn-selection-name';
+    selectionName.className = 'sbn-selection-name';
     toolbarGroups.get('Selection')?.prepend(selectionName);
     // Row 1: create · document · history. Row 2: the selection's own actions.
     for (const name of ['Document', 'History', 'Selection'])
@@ -1741,7 +1741,7 @@ export function createDesigner(viewer, options) {
             return;
         }
         menu = document.createElement('div');
-        menu.className = 'ddn-designer-menu';
+        menu.className = 'sbn-designer-menu';
         menu.setAttribute('role', 'menu');
         for (const label of moreLabels) {
             const source = buttons[label];
@@ -1818,7 +1818,7 @@ export function createDesigner(viewer, options) {
         if (inspectorDock && event.kind === 'ready')
             renderInspector();
     } }));
-    on(handle.container, 'ddn:action', event => {
+    on(handle.container, 'sbn:action', event => {
         const action = event.detail?.action;
         if (action === 'palette')
             openPaletteDock();
@@ -1840,10 +1840,10 @@ export function createDesigner(viewer, options) {
             throw new Error('Select an element first.');
         if (!inspectorDock) {
             inspectorDock = document.createElement('section');
-            inspectorDock.className = 'ddn-designer-dock ddn-designer-dock-right';
+            inspectorDock.className = 'sbn-designer-dock sbn-designer-dock-right';
             i18nLabel(inspectorDock, 'designer.inspector', 'aria-label');
             handle.container.append(inspectorDock);
-            handle.container.setAttribute('data-ddn-dock-right', '');
+            handle.container.setAttribute('data-sbn-dock-right', '');
         }
         const drawer = drawerFor(handle.container, 'inspector');
         if (drawer?.mode === 'hidden')
@@ -1851,7 +1851,7 @@ export function createDesigner(viewer, options) {
         drawer?.detached?.focus();
         renderInspector();
     }
-    function closeInspectorDock() { inspectorLive?.dispose(); inspectorLive = undefined; inspectorToken++; drawerFor(handle.container, 'inspector')?.destroy(); inspectorDock?.remove(); inspectorDock = undefined; handle.container.removeAttribute('data-ddn-dock-right'); }
+    function closeInspectorDock() { inspectorLive?.dispose(); inspectorLive = undefined; inspectorToken++; drawerFor(handle.container, 'inspector')?.destroy(); inspectorDock?.remove(); inspectorDock = undefined; handle.container.removeAttribute('data-sbn-dock-right'); }
     async function renderInspector() {
         if (!inspectorDock)
             return;
@@ -1869,14 +1869,14 @@ export function createDesigner(viewer, options) {
         const dock = inspectorDock;
         dock.replaceChildren();
         const head = document.createElement('div');
-        head.className = 'ddn-dock-head';
+        head.className = 'sbn-dock-head';
         head.append(uiIcon(document, 'settings'), document.createTextNode(t('designer.inspector')));
         const body = document.createElement('div');
-        body.className = 'ddn-dock-body';
+        body.className = 'sbn-dock-body';
         const sectionLayout = document.createElement('div');
-        sectionLayout.className = 'ddn-panel-sections';
+        sectionLayout.className = 'sbn-panel-sections';
         const content = document.createElement('div');
-        content.className = 'ddn-panel-section';
+        content.className = 'sbn-panel-section';
         const tabs = sideTabs(sectionLayout, { key: 'designer.inspector.sections' }, [{ id: 'all', key: 'designer.inspector.all', icon: 'settings' }, { id: 'identity', key: 'designer.inspector.identity', icon: 'type' }, { id: 'appearance', key: 'designer.inspector.appearance', icon: 'palette' }, { id: 'actions', key: 'designer.inspector.actions', icon: 'layers' }], inspectorSection, id => { inspectorSection = id; filterSections(); });
         tabs.connect(content);
         sectionLayout.append(content);
@@ -1887,7 +1887,7 @@ export function createDesigner(viewer, options) {
             drawer.setHeader(head);
         else
             drawer = createDrawer(dock, { id: 'inspector', title: t('designer.inspector'), container: handle.container, header: head, side: 'right', closeLabel: t('designer.inspector.close'), width: 420,
-                onMode(mode) { handle.container.toggleAttribute('data-ddn-dock-right', mode === 'docked'); },
+                onMode(mode) { handle.container.toggleAttribute('data-sbn-dock-right', mode === 'docked'); },
                 onHide() { void inspectorLive?.flush().catch(notifyError); } });
         function filterSections() { for (const child of content.children) {
             const section = child;
@@ -1895,7 +1895,7 @@ export function createDesigner(viewer, options) {
         } tabs.label(content); }
         if (!entry) {
             const empty = document.createElement('p');
-            empty.className = 'ddn-dock-help';
+            empty.className = 'sbn-dock-help';
             empty.textContent = t('designer.inspector.empty');
             content.append(empty);
             return;
@@ -1905,13 +1905,13 @@ export function createDesigner(viewer, options) {
         const role = str(entry.definition.record.role);
         const descriptor = role ? roleDescriptor(role, isRelation ? 'relation' : 'element') : undefined;
         const kind = document.createElement('div');
-        kind.className = 'ddn-dock-kind';
+        kind.className = 'sbn-dock-kind';
         const swatch = document.createElement('span');
-        swatch.className = 'ddn-dock-swatch';
+        swatch.className = 'sbn-dock-swatch';
         swatch.style.background = str(descriptor?.render?.fill, str(descriptor?.render?.colour, 'transparent'));
         swatch.style.borderColor = str(descriptor?.render?.colour, '');
         const kindText = document.createElement('span');
-        kindText.textContent = isView ? t('designer.inspector.view', { profile: profileDisplayName(str(entry.definition.record.profile, 'ddn@1')) }) : role ? roleLabel(role, isRelation ? 'relation' : 'element') : t('designer.inspector.element');
+        kindText.textContent = isView ? t('designer.inspector.view', { profile: profileDisplayName(str(entry.definition.record.profile, 'sbn@1')) }) : role ? roleLabel(role, isRelation ? 'relation' : 'element') : t('designer.inspector.element');
         const kindId = document.createElement('small');
         kindId.textContent = role ? ` ${role}` : '';
         kind.append(swatch, kindText, kindId);
@@ -1919,7 +1919,7 @@ export function createDesigner(viewer, options) {
         if (!isRelation && !isView) {
             const state = str(pathValue(entry.definition.record, 'design.state'), 'draft');
             const statusLine = document.createElement('p');
-            statusLine.className = 'ddn-dock-help';
+            statusLine.className = 'sbn-dock-help';
             const stateKey = { draft: 'designer.inspector.state.draft', 'in-progress': 'designer.inspector.state.inProgress', 'in-review': 'designer.inspector.state.inReview', accepted: 'designer.inspector.state.accepted' }[state];
             statusLine.textContent = t('designer.inspector.status', { state: stateKey ? t(stateKey) : state });
             content.append(statusLine);
@@ -1936,7 +1936,7 @@ export function createDesigner(viewer, options) {
             const snapshot = handle.runtime.snapshot(), all = snapshot ? records(snapshot) : [];
             const ends = array(entry.definition.record.endpoints).map(end => { const record = resolveRecord(all, object(end).definition, entry.definition.file); return record ? titleOf(record.record) : '?'; });
             const info = document.createElement('p');
-            info.className = 'ddn-dock-help';
+            info.className = 'sbn-dock-help';
             info.textContent = ends.length ? `${ends[0]} → ${ends.slice(1).join(', ')}` : '';
             content.append(info);
         }
@@ -1960,10 +1960,10 @@ export function createDesigner(viewer, options) {
             scopeWrap.append(scope);
             content.append(scopeWrap);
             const scopeHelp = document.createElement('p');
-            scopeHelp.className = 'ddn-dock-help';
+            scopeHelp.className = 'sbn-dock-help';
             scopeHelp.textContent = scopes[0].help;
             content.append(scopeHelp);
-            scope.dataset.ddnLiveIgnore = '';
+            scope.dataset.sbnLiveIgnore = '';
             let chosenScope = 0, scopeLoading = true;
             scope.addEventListener('change', () => {
                 const next = Number(scope.value), live = inspectorLive;
@@ -1985,7 +1985,7 @@ export function createDesigner(viewer, options) {
                 } });
             });
             const row = document.createElement('div');
-            row.className = 'ddn-dock-row';
+            row.className = 'sbn-dock-row';
             content.append(row);
             const colour = (label, path) => { const wrap = document.createElement('label'); wrap.append(document.createTextNode(label)); const input = document.createElement('input'); input.type = 'color'; wrap.append(input); row.append(wrap); input.addEventListener('input', () => { if (scopeLoading)
                 return; const target = scopes[chosenScope].ref, value = input.value; edit(path, () => applyProperties(target, { [path]: value })); }); return input; };
@@ -2012,7 +2012,7 @@ export function createDesigner(viewer, options) {
                         return;
                     const get = (path) => inspected.properties.find(p => p.path === path)?.effective;
                     const supported = inspected.properties.some(p => p.path === 'opacity');
-                    for (const input of opacity.closest('.ddn-ui-number-field').querySelectorAll('input')) {
+                    for (const input of opacity.closest('.sbn-ui-number-field').querySelectorAll('input')) {
                         input.disabled = !supported;
                         input.title = supported ? '' : t('designer.inspector.opacityUnavailable');
                     }
@@ -2053,7 +2053,7 @@ export function createDesigner(viewer, options) {
         }
         const appearanceChildren = [...content.children].filter(child => !identityChildren.includes(child));
         const actions = document.createElement('div');
-        actions.className = 'ddn-dock-actions';
+        actions.className = 'sbn-dock-actions';
         const action = (label, fn, danger = false) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (danger)
             b.dataset.danger = ''; b.addEventListener('click', () => run(async () => { const live = inspectorLive; await live?.flush(); if (token === inspectorToken && dock.isConnected)
             guarded(fn)(); })); actions.append(b); };
@@ -2077,7 +2077,7 @@ export function createDesigner(viewer, options) {
         actions.dataset.inspectorSection = 'actions';
         filterSections();
         const error = document.createElement('p');
-        error.className = 'ddn-dock-help';
+        error.className = 'sbn-dock-help';
         error.setAttribute('role', 'status');
         body.append(error);
         inspectorLive = createLiveSettings({ body, commands, async submit() { const jobs = [...pendingEdits.values()]; pendingEdits.clear(); for (const action of jobs) {
@@ -2103,11 +2103,11 @@ export function createDesigner(viewer, options) {
         const scale = rect.width > 0 && rect.height > 0 ? Math.min(rect.width / (vb.bounds.width / vb.zoom), rect.height / (vb.bounds.height / vb.zoom)) : 1;
         const r = Math.max(5, 7 / scale);
         portGroup = document.createElementNS(NS, 'g');
-        portGroup.setAttribute('class', 'ddn-ports');
+        portGroup.setAttribute('class', 'sbn-ports');
         portGroup.setAttribute('aria-hidden', 'true');
         for (const [px, py] of [[b.x + b.width, b.y + b.height / 2], [b.x + b.width / 2, b.y + b.height], [b.x, b.y + b.height / 2], [b.x + b.width / 2, b.y]]) {
             const port = document.createElementNS(NS, 'circle');
-            port.setAttribute('class', 'ddn-port');
+            port.setAttribute('class', 'sbn-port');
             port.setAttribute('cx', String(px));
             port.setAttribute('cy', String(py));
             port.setAttribute('r', String(r));
@@ -2121,7 +2121,7 @@ export function createDesigner(viewer, options) {
                 // Bubble so the viewer tracks this pointer and a second touch can start a pinch.
                 event.preventDefault();
                 const line = document.createElementNS(NS, 'path');
-                line.setAttribute('class', 'ddn-connect-line');
+                line.setAttribute('class', 'sbn-connect-line');
                 handle.surface.append(line);
                 connectDrag = { id: event.pointerId, from: entry, start: { x: px, y: py }, line, revision: JSON.stringify(handle.runtime.snapshot()?.revision) };
                 try {
@@ -2140,10 +2140,10 @@ export function createDesigner(viewer, options) {
         const point = handle.toWorld(event.clientX, event.clientY);
         connectDrag.line.setAttribute('d', `M${connectDrag.start.x},${connectDrag.start.y}L${point.x},${point.y}`);
         const over = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-occurrence]');
-        for (const group of handle.surface.querySelectorAll('.ddn-connect-target'))
-            group.classList.remove('ddn-connect-target');
+        for (const group of handle.surface.querySelectorAll('.sbn-connect-target'))
+            group.classList.remove('sbn-connect-target');
         if (over && over.getAttribute('data-occurrence') !== connectDrag.from.item.occurrence)
-            over.classList.add('ddn-connect-target');
+            over.classList.add('sbn-connect-target');
     });
     const finishConnectDrag = (event, commit) => {
         if (!connectDrag || (event && connectDrag.id !== event.pointerId))
@@ -2153,8 +2153,8 @@ export function createDesigner(viewer, options) {
         current.line.remove();
         if (handle.surface.hasPointerCapture(current.id))
             handle.surface.releasePointerCapture(current.id);
-        for (const group of handle.surface.querySelectorAll('.ddn-connect-target'))
-            group.classList.remove('ddn-connect-target');
+        for (const group of handle.surface.querySelectorAll('.sbn-connect-target'))
+            group.classList.remove('sbn-connect-target');
         if (!commit || !event)
             return;
         if (current.revision !== revision()) {
@@ -2193,15 +2193,15 @@ export function createDesigner(viewer, options) {
         }
         panel(t('designer.panel.connect'), body => {
             const intro = document.createElement('p');
-            intro.className = 'ddn-appearance-message';
+            intro.className = 'sbn-appearance-message';
             intro.textContent = t('designer.verb.intro', { from: fromName, to: toName });
             body.append(intro);
             let chosen = verbs.includes('assoc') ? 'assoc' : verbs[0];
             const list = document.createElement('div');
-            list.className = 'ddn-verb-list';
+            list.className = 'sbn-verb-list';
             const common = commonVerbs.filter(v => verbs.includes(v)).slice(0, 8);
             const shown = (common.length ? common : verbs.slice(0, 8));
-            queueMicrotask(() => { const applyButton = body.closest('.ddn-ui-dialog')?.querySelector('[data-ddn-apply]'); if (applyButton)
+            queueMicrotask(() => { const applyButton = body.closest('.sbn-ui-dialog')?.querySelector('[data-sbn-apply]'); if (applyButton)
                 applyButton.textContent = t('designer.verb.apply'); });
             const renderList = (items) => {
                 list.replaceChildren();
@@ -2215,7 +2215,7 @@ export function createDesigner(viewer, options) {
                     small.textContent = verb;
                     b.append(document.createTextNode(fromName + ' '), strong, document.createTextNode(' ' + toName), small);
                     b.addEventListener('click', () => { chosen = verb; renderList(items); more.value = verb; });
-                    b.addEventListener('dblclick', () => { chosen = verb; body.closest('.ddn-ui-dialog')?.querySelector('[data-ddn-apply]')?.click(); });
+                    b.addEventListener('dblclick', () => { chosen = verb; body.closest('.sbn-ui-dialog')?.querySelector('[data-sbn-apply]')?.click(); });
                     list.append(b);
                 }
             };
@@ -2265,7 +2265,7 @@ export function createDesigner(viewer, options) {
     on(handle.surface, 'click', event => {
         if (!placing)
             return;
-        if (event.target.closest('.ddn-ports') || event.target.closest('.ddn-inline-rename'))
+        if (event.target.closest('.sbn-ports') || event.target.closest('.sbn-inline-rename'))
             return;
         const role = placing.role, view = placing.view;
         const point = handle.toWorld(event.clientX, event.clientY);
@@ -2332,7 +2332,7 @@ export function createDesigner(viewer, options) {
             handle.select(JSON.parse(target.getAttribute('data-ref') ?? 'null'), target.getAttribute('data-occurrence') ?? undefined);
         menu?.remove();
         menu = document.createElement('div');
-        menu.className = 'ddn-designer-menu';
+        menu.className = 'sbn-designer-menu';
         menu.setAttribute('role', 'menu');
         const isRelation = !!entry && (entry.definition.record.category === 'relation' || Array.isArray(entry.definition.record.endpoints));
         const isView = !!entry && entry.definition.owner === 'view';
@@ -2413,7 +2413,7 @@ export function createDesigner(viewer, options) {
     } });
     let longPress, pressOrigin, pinching = false;
     const cancelPress = () => { clearTimeout(longPress); longPress = undefined; pressOrigin = undefined; };
-    on(handle.container, 'ddn:gesture', event => {
+    on(handle.container, 'sbn:gesture', event => {
         const kind = event.detail?.gesture;
         if (kind === 'pinch-start') {
             pinching = true;
@@ -2426,7 +2426,7 @@ export function createDesigner(viewer, options) {
             pinching = false;
     });
     on(handle.surface, 'pointerdown', event => {
-        if (pinching || event.button !== 0 || placing || connectDrag || event.target.closest('.ddn-element-resize') || (event.pointerType !== 'touch' && event.pointerType !== 'pen'))
+        if (pinching || event.button !== 0 || placing || connectDrag || event.target.closest('.sbn-element-resize') || (event.pointerType !== 'touch' && event.pointerType !== 'pen'))
             return;
         cancelPress();
         const { clientX, clientY } = event, target = event.target.closest('[data-ref]');
@@ -2439,7 +2439,7 @@ export function createDesigner(viewer, options) {
     // Single-key shortcuts also work when nothing in the diagram has focus (e.g. right after the page loads).
     on(document, 'keydown', event => {
         const target = event.target;
-        if (document.querySelectorAll('[data-ddn-editing]').length !== 1 || !(target instanceof Element) || target.closest('.ddn-viewer') || handle.container.contains(target) || target.closest('input,textarea,select,[contenteditable=true],.ddn-ui-dialog') || document.querySelector('.ddn-ui-dialog'))
+        if (document.querySelectorAll('[data-sbn-editing]').length !== 1 || !(target instanceof Element) || target.closest('.sbn-viewer') || handle.container.contains(target) || target.closest('input,textarea,select,[contenteditable=true],.sbn-ui-dialog') || document.querySelector('.sbn-ui-dialog'))
             return;
         if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
             return;
@@ -2475,7 +2475,7 @@ export function createDesigner(viewer, options) {
             finishConnectDrag(undefined, false);
             updateToolbar();
         }
-        if (target.closest('.ddn-ui-dialog') || target.matches('input,textarea,select') || target.isContentEditable)
+        if (target.closest('.sbn-ui-dialog') || target.matches('input,textarea,select') || target.isContentEditable)
             return;
         if (key.key === 'F2' && selected()) {
             key.preventDefault();
@@ -2520,7 +2520,7 @@ export function createDesigner(viewer, options) {
             const local = entry.appearance ? logicalPoint(entry, bounds) : bounds;
             const snapping = snapStep(), amount = key.shiftKey && !snapping ? 1 : snapping || 16;
             const nextX = num(position.x, local.x - frameBounds.x) - Number(key.key === 'ArrowLeft') * amount + Number(key.key === 'ArrowRight') * amount, nextY = num(position.y, local.y - frameBounds.y) - Number(key.key === 'ArrowUp') * amount + Number(key.key === 'ArrowDown') * amount;
-            run(() => nativeCommand('ddn.set-position', movable.ref, { x: snap(nextX), y: snap(nextY) }));
+            run(() => nativeCommand('sbn.set-position', movable.ref, { x: snap(nextX), y: snap(nextY) }));
         }
     });
     let gesture;
@@ -2546,7 +2546,7 @@ export function createDesigner(viewer, options) {
         const scale = surfaceScale(current.entry), local = current.entry.appearance ? logicalPoint(current.entry, initial) : initial;
         // Retain authored coordinates when chrome/paper shifts the displayed
         // content origin. A drag is a delta, not a new page-space coordinate.
-        run(() => current.resizing ? resizeElement(current.entry, width / scale, height / scale) : nativeCommand('ddn.set-position', movable.ref, { x: snap(num(position.x, local.x - frameBounds.x) + (x - initial.x) / scale), y: snap(num(position.y, local.y - frameBounds.y) + (y - initial.y) / scale) }));
+        run(() => current.resizing ? resizeElement(current.entry, width / scale, height / scale) : nativeCommand('sbn.set-position', movable.ref, { x: snap(num(position.x, local.x - frameBounds.x) + (x - initial.x) / scale), y: snap(num(position.y, local.y - frameBounds.y) + (y - initial.y) / scale) }));
     };
     /** Snap applies only while the host's View › Snap to grid is on; the step is the workarea grid. */
     function snapStep() { return viewSetting(handle.container, 'snap') === 'on' ? gridStep(handle.runtime.snapshot()) : 0; }
@@ -2557,7 +2557,7 @@ export function createDesigner(viewer, options) {
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         for (const [key, value] of Object.entries(semanticBounds(entry)))
             rect.setAttribute(key, String(value));
-        rect.setAttribute('class', 'ddn-designer-preview');
+        rect.setAttribute('class', 'sbn-designer-preview');
         gesture = { id: pointer.pointerId, start: position, entry, rect, resizing, moved: false, revision: revision() };
         if (resizing && pointer.pointerType !== 'mouse')
             try {
@@ -2567,7 +2567,7 @@ export function createDesigner(viewer, options) {
     }
     on(handle.surface, 'pointerdown', event => {
         const pointer = event;
-        if (pointer.button !== 0 || pinching || placing || connectDrag || pointer.target.closest('.ddn-ports,.ddn-element-resize'))
+        if (pointer.button !== 0 || pinching || placing || connectDrag || pointer.target.closest('.sbn-ports,.sbn-element-resize'))
             return;
         const group = pointer.target.closest('[data-occurrence]');
         if (!group)
@@ -2636,7 +2636,7 @@ export function createDesigner(viewer, options) {
             run(async () => {
                 await resizeElement(entry, b.width / scale + dx, b.height / scale + dy);
                 if (document.activeElement === document.body || document.activeElement === handle.surface)
-                    handle.surface.querySelector(`[data-occurrence="${CSS.escape(entry.item.occurrence)}"] > .ddn-element-resize`)?.focus();
+                    handle.surface.querySelector(`[data-occurrence="${CSS.escape(entry.item.occurrence)}"] > .sbn-element-resize`)?.focus();
             });
         },
     }));
@@ -2728,7 +2728,7 @@ export function createDesigner(viewer, options) {
             include.disabled = !source || str(source.record.kind) === 'document';
             body.append(includeLabel);
             const note = document.createElement('p');
-            note.className = 'ddn-dock-help';
+            note.className = 'sbn-dock-help';
             note.textContent = t('designer.doc.note');
             body.append(note);
             return async () => {
@@ -2755,7 +2755,7 @@ export function createDesigner(viewer, options) {
         const snapshot = handle.runtime.snapshot(), references = records(snapshot).map(record => ({ ref: record.ref, label: `${titleOf(record.record)} (${record.owner})` }));
         panel(t(key === 'page' ? 'designer.panel.pageSetup' : key === 'header' ? 'designer.panel.header' : 'designer.panel.footer'), body => {
             const help = document.createElement('p');
-            help.className = 'ddn-dock-help';
+            help.className = 'sbn-dock-help';
             help.textContent = t('designer.doc.help');
             body.append(help);
             const editor = createFieldEditor(body, childSchema(codex.roots.document, key), jsonValue(view.record[key]), references, t(key === 'page' ? 'designer.doc.page' : key === 'header' ? 'designer.doc.header' : 'designer.doc.footer'));
@@ -2797,7 +2797,7 @@ export function createDesigner(viewer, options) {
                 name = 'Data_' + name;
             for (let index = 2; taken.has(name); index++)
                 name = name.replace(/_\d+$/, '') + '_' + index;
-            await nativeCommand('ddn.add-dataset', view?.ref ?? { file: snapshot.rootFile, id: '' }, { name, columns: table.columns.map(column => ({ id: column.id, type: column.type, ...(column.label !== column.id ? { label: column.label } : {}) })), rows: table.rows }, str(view?.record.profile, 'ddn@1'));
+            await nativeCommand('sbn.add-dataset', view?.ref ?? { file: snapshot.rootFile, id: '' }, { name, columns: table.columns.map(column => ({ id: column.id, type: column.type, ...(column.label !== column.id ? { label: column.label } : {}) })), rows: table.rows }, str(view?.record.profile, 'sbn@1'));
             handle.announce(t('designer.status.imported', { rows: String(table.rows.length), name }));
         }));
         input.click();
@@ -2868,7 +2868,7 @@ export function createDesigner(viewer, options) {
                 await inspector?.flush();
                 assertDocument();
                 for (const dialog of editors) {
-                    const body = dialog.querySelector('.ddn-ui-dialog-body');
+                    const body = dialog.querySelector('.sbn-ui-dialog-body');
                     if (body)
                         await flushLiveSettings(body);
                     assertDocument();
@@ -2899,7 +2899,7 @@ export function createDesigner(viewer, options) {
             clearTimeout(longPress);
             portGroup?.remove();
             cancelRename();
-            handle.container.removeAttribute('data-ddn-editing');
+            handle.container.removeAttribute('data-sbn-editing');
             toolbar.remove();
             css.remove();
             active.delete(viewer);

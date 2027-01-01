@@ -99,31 +99,31 @@ def analyse(inputs: list[dict[str, Any]], links: list[dict[str, Any]]) -> dict[s
     for n in inputs:
         w = written[n['key']]
         if not w:
-            issue('DDN-OST-KIND', 'This node has no kind: set x_ost.kind to outcome, opportunity, solution, assumption or test (it is drawn plain)', n['key'], 'warning', True)
+            issue('SBN-OST-KIND', 'This node has no kind: set x_ost.kind to outcome, opportunity, solution, assumption or test (it is drawn plain)', n['key'], 'warning', True)
         elif not kinds[n['key']]:
-            issue('DDN-OST-KIND', '"%s" is not a kind: use outcome, opportunity, solution, assumption or test (it is drawn plain)' % w, n['key'], 'error')
+            issue('SBN-OST-KIND', '"%s" is not a kind: use outcome, opportunity, solution, assumption or test (it is drawn plain)' % w, n['key'], 'error')
     outcomes = [n for n in nodes if n['kind'] == 'outcome']
     if inputs and len(outcomes) != 1:
-        issue('DDN-OST-OUTCOME', 'This tree has %d outcomes; it has exactly one' % len(outcomes) if outcomes else 'This tree has no outcome: set x_ost.kind outcome on the node at the top',
+        issue('SBN-OST-OUTCOME', 'This tree has %d outcomes; it has exactly one' % len(outcomes) if outcomes else 'This tree has no outcome: set x_ost.kind outcome on the node at the top',
               outcomes[0]['key'] if outcomes else 'view', 'warning', True)
     wanted = {'outcome': 'nothing', 'opportunity': 'the outcome or an opportunity', 'solution': 'an opportunity', 'assumption': 'a solution', 'test': 'an assumption'}
     for n in nodes:
         if not n['kind']:
             if not n['parents']:
-                issue('DDN-OST-ORPHAN', 'This node has no parent: connect it to the node above it', n['key'], 'warning')
+                issue('SBN-OST-ORPHAN', 'This node has no parent: connect it to the node above it', n['key'], 'warning')
             continue
         allowed = PARENT_KINDS[n['kind']]
         if n['kind'] == 'outcome':
             if n['parents']:
-                issue('DDN-OST-PARENT', 'The outcome is at the top of the tree and cannot have a parent', n['key'], 'error')
+                issue('SBN-OST-PARENT', 'The outcome is at the top of the tree and cannot have a parent', n['key'], 'error')
             continue
         known = [p for p in n['parents'] if kinds[p]]
         if any(kinds[p] not in allowed for p in known):
-            issue('DDN-OST-PARENT', 'A %s hangs under %s, and this one is linked from something else' % (n['kind'], wanted[n['kind']]), n['key'], 'error')
+            issue('SBN-OST-PARENT', 'A %s hangs under %s, and this one is linked from something else' % (n['kind'], wanted[n['kind']]), n['key'], 'error')
         elif len(n['parents']) > 1:
-            issue('DDN-OST-PARENT', 'This node has %d parents; it hangs under exactly one' % len(n['parents']), n['key'], 'error')
+            issue('SBN-OST-PARENT', 'This node has %d parents; it hangs under exactly one' % len(n['parents']), n['key'], 'error')
         elif not n['parents']:
-            issue('DDN-OST-ORPHAN', 'This %s has no parent: connect it to %s' % (n['kind'], wanted[n['kind']]), n['key'], 'warning')
+            issue('SBN-OST-ORPHAN', 'This %s has no parent: connect it to %s' % (n['kind'], wanted[n['kind']]), n['key'], 'warning')
 
     def reaches(start: str, target: str) -> bool:
         seen: set[str] = set()
@@ -140,23 +140,23 @@ def analyse(inputs: list[dict[str, Any]], links: list[dict[str, Any]]) -> dict[s
 
     in_cycle = [n for n in inputs if reaches(n['key'], n['key'])]
     if in_cycle:
-        issue('DDN-OST-CYCLE', 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(in_cycle) == 1 else '%d nodes' % len(in_cycle)), in_cycle[0]['key'], 'error')
+        issue('SBN-OST-CYCLE', 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(in_cycle) == 1 else '%d nodes' % len(in_cycle)), in_cycle[0]['key'], 'error')
     for n in nodes:
         article = 'an' if n['kind'] == 'assumption' else 'a'
         if n['evidence']:
             if n['kind'] and n['kind'] != 'opportunity':
-                issue('DDN-OST-EVIDENCE', 'Evidence is written on opportunities only, and this node is %s %s' % (article, n['kind']), n['key'], 'warning')
+                issue('SBN-OST-EVIDENCE', 'Evidence is written on opportunities only, and this node is %s %s' % (article, n['kind']), n['key'], 'warning')
             elif n['kind'] == 'opportunity' and n['evidence'] not in EVIDENCE:
-                issue('DDN-OST-EVIDENCE', '"%s" is not an evidence word: use customer (observed from customers directly) or inferred (inferred or machine suggested), or leave evidence out' % n['evidence'], n['key'], 'warning')
+                issue('SBN-OST-EVIDENCE', '"%s" is not an evidence word: use customer (observed from customers directly) or inferred (inferred or machine suggested), or leave evidence out' % n['evidence'], n['key'], 'warning')
         if n['kind'] == 'opportunity' and n['evidence'] == 'customer' and not n['source']:
-            issue('DDN-OST-SOURCE', 'This opportunity claims customer evidence but records no source: set x_ost.source, for example "interview 4"', n['key'], 'warning')
+            issue('SBN-OST-SOURCE', 'This opportunity claims customer evidence but records no source: set x_ost.source, for example "interview 4"', n['key'], 'warning')
         if n['status']:
             if n['kind'] and n['kind'] != 'test':
-                issue('DDN-OST-STATUS', 'A status is written on tests only, and this node is %s %s' % (article, n['kind']), n['key'], 'warning')
+                issue('SBN-OST-STATUS', 'A status is written on tests only, and this node is %s %s' % (article, n['kind']), n['key'], 'warning')
             elif n['kind'] == 'test' and n['status'] not in STATUSES:
-                issue('DDN-OST-STATUS', '"%s" is not a status: use planned, running or done' % n['status'], n['key'], 'warning')
+                issue('SBN-OST-STATUS', '"%s" is not a status: use planned, running or done' % n['status'], n['key'], 'warning')
         if n['kind'] == 'assumption' and not any(kinds[c] == 'test' for c in n['children']):
-            issue('DDN-OST-UNTESTED', 'This assumption has no test: add a test under it', n['key'], 'warning')
+            issue('SBN-OST-UNTESTED', 'This assumption has no test: add a test under it', n['key'], 'warning')
     count = lambda kind: sum(1 for n in nodes if n['kind'] == kind)
     return {'nodes': nodes, 'opportunities': count('opportunity'), 'solutions': count('solution'), 'assumptions': count('assumption'), 'tests': count('test'),
             'done': sum(1 for n in nodes if n['kind'] == 'test' and n['status'] == 'done'), 'issues': issues}

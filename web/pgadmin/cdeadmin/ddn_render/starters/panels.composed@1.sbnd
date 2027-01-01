@@ -1,0 +1,110 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "Orders"
+        metadata
+            x_record
+                id "chart"
+                row 0
+                column 0
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Notes"
+        metadata
+            x_record
+                id "note"
+                row 0
+                column 1
+                items
+                    item
+                        id "c2_1"
+
+element "c2_1" as "note"
+    with
+        id "c2_1"
+        title "Reading"
+        content
+            text "Tuesday is the peak."
+
+element "q1" as "record"
+    with
+        id "q1"
+        title "Mon"
+        metadata
+            x_record
+                label "Mon"
+                value 3
+
+element "q2" as "record"
+    with
+        id "q2"
+        title "Tue"
+        metadata
+            x_record
+                label "Tue"
+                value 7
+
+element "q3" as "record"
+    with
+        id "q3"
+        title "Wed"
+        metadata
+            x_record
+                label "Wed"
+                value 5
+
+view "view" as "panels.composed@1"
+    with
+        id "view"
+        title "Composed dashboard"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "c2_1"
+                item
+                    id "q1"
+                item
+                    id "q2"
+                item
+                    id "q3"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "child"
+                        kind "view"
+                        title "Orders"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Notes"
+                columns 2
+
+view "child" as "chart.basic@1"
+    with
+        id "child"
+        title "Orders"
+        selection
+            include empty list
+        projection
+            options
+                records
+                    item
+                        id "q1"
+                    item
+                        id "q2"
+                    item
+                        id "q3"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"

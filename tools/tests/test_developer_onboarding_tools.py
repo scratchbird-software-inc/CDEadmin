@@ -98,7 +98,7 @@ class DeveloperOnboardingToolsTestCase(unittest.TestCase):
                     guide_text,
                     f"{relative} missing Docker image {entry['image']}",
                 )
-            self.assertIn("Diagram-Design-Notation.git", guide_text)
+            self.assertIn("ScratchBird-Notation.git", guide_text)
             self.assertIn("dev.sh create-db", guide_text)
             self.assertIn("chrome-sandbox", guide_text)
 

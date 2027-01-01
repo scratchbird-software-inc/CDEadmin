@@ -1,0 +1,58 @@
+version sbnd_v1.00
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "Roles are named"
+        metadata
+            x_csf
+                kind "outcome"
+                outcome "A-1"
+                function "Govern"
+                current "some"
+                target "full"
+                evidence "Role table"
+                action "Name the deputy"
+
+element "o2" as "object"
+    with
+        id "o2"
+        title "Suppliers are listed"
+        metadata
+            x_csf
+                kind "outcome"
+                outcome "A-2"
+                function "Govern"
+                current "full"
+                target "full"
+                evidence "Supplier sheet"
+
+element "o3" as "object"
+    with
+        id "o3"
+        title "Access is checked"
+        metadata
+            x_csf
+                kind "outcome"
+                outcome "B-1"
+                function "Protect"
+                current "full"
+                target "some"
+                evidence "Access review"
+
+view "view" as "csf.profile@1"
+    with
+        id "view"
+        title "Cybersecurity profile"
+        selection
+            include
+                item
+                    id "o1"
+                item
+                    id "o2"
+                item
+                    id "o3"
+        projection
+            options
+                csf_profile "Demo"
+                csf_levels "none; some; full"

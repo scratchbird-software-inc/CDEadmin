@@ -1,0 +1,114 @@
+version sbnd_v1.00
+
+element "p1" as "container"
+    with
+        id "p1"
+        title "Web"
+        metadata
+            x_publish
+                kind "profile"
+                audiences "customers"
+                variants "web"
+                policy "omit"
+
+element "p2" as "container"
+    with
+        id "p2"
+        title "Print"
+        metadata
+            x_publish
+                kind "profile"
+                audiences "customers; installers"
+                variants "print"
+                policy "fail"
+
+element "t1" as "object"
+    with
+        id "t1"
+        title "Safety notes"
+        metadata
+            x_publish
+                kind "topic"
+                required "yes"
+
+element "t2" as "object"
+    with
+        id "t2"
+        title "Getting started"
+        metadata
+            x_publish
+                kind "topic"
+                for "customers"
+
+element "t3" as "object"
+    with
+        id "t3"
+        title "Video walkthrough"
+        metadata
+            x_publish
+                kind "topic"
+                for "customers"
+                variant "web"
+
+element "t4" as "object"
+    with
+        id "t4"
+        title "Torque table"
+        metadata
+            x_publish
+                kind "topic"
+                for "installers"
+                variant "print"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "t2"
+            item
+                definition
+                    id "t1"
+        metadata
+            x_publish
+                kind "ref"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "t3"
+            item
+                definition
+                    id "t2"
+        metadata
+            x_publish
+                kind "ref"
+
+view "view" as "doc.publish@1"
+    with
+        id "view"
+        title "Conditional publication"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+                item
+                    id "t4"
+                item
+                    id "l1"
+                item
+                    id "l2"
+        projection
+            options

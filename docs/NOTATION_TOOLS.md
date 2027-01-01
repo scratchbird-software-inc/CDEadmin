@@ -4,7 +4,7 @@
 
 ## 1. Direction (owner, 31 December 2026)
 
-ScratchBird Notation (SBN, still written as DDN) is a separate project: a file format and a data exchange format. Its tools are standalone proofs of concept, for checking diagrams and graphs that other projects generate in the format.
+ScratchBird Notation (SBN) is a separate project: a file format and a data exchange format. Its tools are standalone proofs of concept, for checking diagrams and graphs that other projects generate in the format.
 
 Studio makes its own viewer, designer, verifier and converter. The host does most of the work and the browser receives tiled areas. Diagrams can then be far more complex than the proof-of-concept tools allow, while the browser needs less memory and processing.
 
@@ -63,18 +63,42 @@ Two earlier rules point the same way. All calculations stay in the host (EC-3). 
 
 ## 4. What was measured
 
-On 31 December 2026, on the owner's computer while other work was running:
+On 1 January 2027, on the owner's computer with little other work. With the computer fully loaded, every figure was two to three times as long. The diagram is a generated data model with 1.3 connectors for each table, laid out and drawn for the first time. A diagram that was drawn before is kept in memory and answers at once.
 
-* A generated data model, 12 columns in each table, uncached: 100 tables took 0.6 seconds, 500 took 8.6 and 1,000 took 34.7. For 1,000 tables the tiles come to about 42 MB in total, and the largest single tile is about half a megabyte.
-* Studio's newer drawing code against the notation's 2,895 reference drawings, in their version of 31 December: 1,623 match. The drawings cover 125 diagram types: 71 match in full, 17 in part and 37 not at all. The notation has gained many types since the drawing code was last extended.
-* Seven of those drawings did not finish within a limit of 6 to 12 seconds each, and are counted as not matching: 2214, 2244, 2247, 2345, 2382, 2762 and 2819. Two groups that contained some of them had run for more than eight minutes before they were stopped, so at least one drawing may never finish. The cause has not been looked for.
-* A chart or process diagram is sent whole, and its SVG export is an empty box with a title.
-* A broken document, and a relation to an item that does not exist, produced no message.
-* Saving an edited data model lost a comment, a note and a hand-made view.
+| Tables | Compiled search | Python only | In the data model designer |
+| --- | --- | --- | --- |
+| 70 | 0.4 seconds | 3.2 seconds | 0.3 seconds |
+| 200 | 3.5 seconds | 43 seconds | 0.2 seconds |
+| 300 | 5.8 seconds | not measured | not measured |
+| 500 | 13.7 seconds | not measured | 0.6 seconds |
+| 1,000 | 4.2 seconds, with simpler connectors | not measured | 2.1 seconds |
+
+**A real model.** The Loan Management part of a Frappe application has 76 tables and 163 connectors. The notation's viewer needed 431 seconds for it, and 33.6 seconds after its connector search was improved on 30 December 2026. Studio draws it in 1.6 seconds on the same computer, with the same placing in layers; a part of 12 tables was compared side by side with the viewer's picture, and tables and connectors lie in the same places. The whole application has 111 tables and 307 connectors and takes 0.7 seconds, with the simpler connectors described below.
+
+The data model designer places tables and routes connectors by its own simpler rules, which are faster and have not been compared with the notation's reference drawings.
+
+* **Connectors take most of the time.** Each connector looks for the cheapest way around the boxes and the other connectors. This search exists twice, in C++ and in Python, and the two give the same routes: tested on 224 random sets of boxes and on three models (`tools/tests/test_ddn_speed.py`). The program works without the compiled part, more slowly.
+* **Above about 40,000 grid points** (roughly 700 tables in the generated model, but already 111 tables in the real one, where each table has more connectors) the connectors are routed one by one by a simpler rule. The limit is the notation standard's. They go around boxes but cross each other more often.
+* **The notation project's own drawings:** 2,894 of 2,895 match (finding 359).
+* **Tiles:** the browser receives the tiles in view and lets go of others when they pass the memory setting. An item that touches more than 64 tiles is sent once.
+
+Measure the same models again after any change to layout or routing.
 
 ## 5. Order of work
 
 Each step ends with its tests, a new check of the affected records, and a comparison with the reference tools.
+
+**Where it stands on 1 January 2027.** The owner asked for the viewer first: every diagram type, all calculation on the host, large diagrams in tiles, and speed.
+
+| Step | State |
+| --- | --- |
+| 0. Three repairs | Two are done. Saving an edited data model can still lose the author's comments. |
+| 1. The viewer | Done for every diagram type, with the gaps in findings 363 and 365. The data model designer still has its own way of placing tables. There is no simplified tile for a view from far out. |
+| 2. The verifier | Started. Mistakes in the short form are reported with their line, and dashboards are checked by Studio's own code. Catalogs and data are still checked by the notation project's code, in Node on the host. |
+| 3. The remaining screens | Done. No screen loads the notation project's tools. |
+| 4. The designer | Started. The host moves items, adds objects from a database, and lets dashboard panels change places. |
+| 5. The converter | Not started. |
+| 6. Taking the tools out | Done for the browser. Five small Node programs on the host still use them (Steps 2 and 5). |
 
 **Step 0. Three repairs.** They can affect people's work today, so they come first: export the drawing itself (NT-VIEW-10), find why some drawings do not finish and put a time limit on every drawing (NT-VIEW-6), and stop an edit from losing the author's text (NT-DES-2). The last one needs a reader that knows where each piece of text begins and ends. The verifier and converter need the same reader, so it is built once, here.
 

@@ -1,0 +1,76 @@
+version sbnd_v1.00
+
+element "light" as "application"
+    with
+        id "light"
+        title "Light"
+        metadata
+            x_states
+                item
+                    at 0
+                    state "green"
+                    duration "{30 s}"
+                item
+                    at 30
+                    state "amber"
+                    slew "fades"
+                item
+                    at 34
+                    state "red"
+                item
+                    at 60
+                    state "green"
+            x_timeconstraint
+                item "amber no longer than 5"
+            x_duration
+                item
+                    from 30
+                    to 34
+                    label "{4 s}"
+
+element "walk" as "service"
+    with
+        id "walk"
+        title "Crossing"
+        metadata
+            x_states
+                item
+                    at 0
+                    state "wait"
+                item
+                    at 36
+                    state "walk"
+                    duration "{20 s}"
+                item
+                    at 56
+                    state "wait"
+
+relation "link1" as "uml.message"
+    with
+        id "link1"
+        title "go"
+        endpoints
+            item
+                definition
+                    id "light"
+            item
+                definition
+                    id "walk"
+        metadata
+            x_message
+                at 35
+
+view "view" as "uml.timing@2"
+    with
+        id "view"
+        title "Traffic light and crossing"
+        selection
+            include
+                item
+                    id "light"
+                item
+                    id "walk"
+                item
+                    id "link1"
+        background
+            color "#ffffff"

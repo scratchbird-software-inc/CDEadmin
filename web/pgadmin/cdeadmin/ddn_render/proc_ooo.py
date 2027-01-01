@@ -59,7 +59,7 @@ def analyse(stages: Sequence[Mapping[str, Any]], inputs: Sequence[Mapping[str, A
         kind = stage.get('kind')
         kind = kind.strip() if isinstance(kind, str) else kind
         if kind is not None and kind != '' and kind != KIND:
-            issues.append(_issue('DDN-OOO-KIND', 'The kind of a stage must be stage', stage['key'], error=True))
+            issues.append(_issue('SBN-OOO-KIND', 'The kind of a stage must be stage', stage['key'], error=True))
         mine: list[str] = []
         for member in stage['members']:
             if member not in key_set or member in taken:
@@ -70,13 +70,13 @@ def analyse(stages: Sequence[Mapping[str, Any]], inputs: Sequence[Mapping[str, A
         known_word = word if word in STAGES else None
         if not known_word:
             if word:
-                issues.append(_issue('DDN-OOO-STAGE', 'The stage word "%s" is not solo, pairs, fours or all: this stage is drawn after the four' % word, stage['key'], error=True))
+                issues.append(_issue('SBN-OOO-STAGE', 'The stage word "%s" is not solo, pairs, fours or all: this stage is drawn after the four' % word, stage['key'], error=True))
             else:
-                issues.append(_issue('DDN-OOO-STAGE', 'This stage has no x_ooo.stage: write solo, pairs, fours or all; it is drawn after the four', stage['key'], incomplete=True))
+                issues.append(_issue('SBN-OOO-STAGE', 'This stage has no x_ooo.stage: write solo, pairs, fours or all; it is drawn after the four', stage['key'], incomplete=True))
             extras.append({'input': stage, 'role': 'unknown', 'stage': None, 'entries': mine})
             continue
         if known_word in fixed:
-            issues.append(_issue('DDN-OOO-STAGE', 'The stage %s is written twice: the second one is drawn after the four' % known_word, stage['key'], error=True))
+            issues.append(_issue('SBN-OOO-STAGE', 'The stage %s is written twice: the second one is drawn after the four' % known_word, stage['key'], error=True))
             extras.append({'input': stage, 'role': 'repeat', 'stage': known_word, 'entries': mine})
             continue
         fixed[known_word] = {'input': stage, 'entries': mine}
@@ -103,7 +103,7 @@ def analyse(stages: Sequence[Mapping[str, Any]], inputs: Sequence[Mapping[str, A
                         'rank': STAGES.index(stage) if stage else None, 'index': index})
     for n in inputs:
         if n['key'] not in taken:
-            issues.append(_issue('DDN-OOO-STAGE', 'This entry is in no stage: put it inside one; it is drawn in a column marked No stage', n['key'], error=True))
+            issues.append(_issue('SBN-OOO-STAGE', 'This entry is in no stage: put it inside one; it is drawn in a column marked No stage', n['key'], error=True))
     rank_of = {e['key']: e['rank'] for e in entries}
     seen: set[tuple[str, str]] = set()
     kept: list[dict[str, Any]] = []
@@ -111,28 +111,28 @@ def analyse(stages: Sequence[Mapping[str, Any]], inputs: Sequence[Mapping[str, A
         at = link.get('key') or link['from']
         if link['from'] not in key_set or link['to'] not in key_set:
             if link['from'] in known and link['to'] in known:
-                issues.append(_issue('DDN-OOO-LINK', 'A link must join two entries: this link is not drawn and not counted', at, error=True))
+                issues.append(_issue('SBN-OOO-LINK', 'A link must join two entries: this link is not drawn and not counted', at, error=True))
             continue
         if link['from'] == link['to']:
-            issues.append(_issue('DDN-OOO-SELF', 'An entry cannot feed itself: this link is not drawn and not counted', at, error=True))
+            issues.append(_issue('SBN-OOO-SELF', 'An entry cannot feed itself: this link is not drawn and not counted', at, error=True))
             continue
         pair = (link['from'], link['to'])
         if pair in seen:
-            issues.append(_issue('DDN-OOO-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
+            issues.append(_issue('SBN-OOO-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
             continue
         seen.add(pair)
         a, z = rank_of.get(link['from']), rank_of.get(link['to'])
         if a is not None and z is not None and a >= z:
-            issues.append(_issue('DDN-OOO-LINK', 'A link must go from an earlier stage to a later one: this one goes to the same stage or back', at, error=True))
+            issues.append(_issue('SBN-OOO-LINK', 'A link must go from an earlier stage to a later one: this one goes to the same stage or back', at, error=True))
         kept.append({'key': link.get('key') or link['from'] + '\u0000' + link['to'], 'from': link['from'], 'to': link['to'], 'number': len(kept) + 1})
     fed = {l['to'] for l in kept}
     for e in entries:
         if e['rank'] is not None and e['rank'] > 0 and e['key'] not in fed:
-            issues.append(_issue('DDN-OOO-ORPHAN', 'Output with no recorded input: no link comes into this entry', e['key']))
+            issues.append(_issue('SBN-OOO-ORPHAN', 'Output with no recorded input: no link comes into this entry', e['key']))
     if not inputs:
-        issues.append(_issue('DDN-OOO-EMPTY', 'No entry is written'))
+        issues.append(_issue('SBN-OOO-EMPTY', 'No entry is written'))
     if not clean(prompt):
-        issues.append(_issue('DDN-OOO-PROMPT', 'No prompt is written', incomplete=True))
+        issues.append(_issue('SBN-OOO-PROMPT', 'No prompt is written', incomplete=True))
     return {'columns': columns, 'entries': entries, 'links': kept, 'issues': issues}
 
 

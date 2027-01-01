@@ -353,7 +353,7 @@ def validate_dashboard(value: Mapping[str, Any]) -> dict[str, Any]:
                              256),
             'columns': _int(monitoring.get('columns', 2),
                             'monitoring.columns', 1, 4),
-            'entry': _text(monitoring.get('entry', 'dashboard.ddn'),
+            'entry': _text(monitoring.get('entry', 'dashboard.sbnd'),
                            'monitoring.entry', 256),
             'view': _text(monitoring.get('view', 'dashboard'),
                           'monitoring.view', 256),

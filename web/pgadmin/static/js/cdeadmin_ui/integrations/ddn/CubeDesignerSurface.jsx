@@ -5114,7 +5114,7 @@ export function CubeDesignerSurface({
               }
             />
             <TextField
-              label={gettext('Relative SBN file path (e.g. cubes/sales.ddn)')}
+              label={gettext('Relative SBN file path (e.g. cubes/sales.sbnd)')}
               required
               value={gitDraft.path}
               onChange={(e) =>

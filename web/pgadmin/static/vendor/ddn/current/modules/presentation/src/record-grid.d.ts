@@ -1,4 +1,4 @@
-import type { Json, Primitive } from '@ddn/types';
+import type { Json, Primitive } from '@sbn/types';
 import { type DataRecord } from './model.js';
 import type { TableColumn } from './table.js';
 /** The two primitives the table view draws with (the view's own font): a rectangle and a text. */

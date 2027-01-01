@@ -13,7 +13,7 @@ export interface ValInput {
     readonly result?: unknown;
     readonly note?: unknown;
 }
-export type ValCode = 'DDN-VAL-PLAN' | 'DDN-VAL-KIND' | 'DDN-VAL-RESULT' | 'DDN-VAL-STAKEHOLDER' | 'DDN-VAL-MET' | 'DDN-VAL-PASSED' | 'DDN-VAL-CRITERIA' | 'DDN-VAL-UNUSED' | 'DDN-VAL-DUPLICATE' | 'DDN-VAL-EMPTY';
+export type ValCode = 'SBN-VAL-PLAN' | 'SBN-VAL-KIND' | 'SBN-VAL-RESULT' | 'SBN-VAL-STAKEHOLDER' | 'SBN-VAL-MET' | 'SBN-VAL-PASSED' | 'SBN-VAL-CRITERIA' | 'SBN-VAL-UNUSED' | 'SBN-VAL-DUPLICATE' | 'SBN-VAL-EMPTY';
 /** `incomplete` marks something that is only missing (the plan name, the intended use, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface ValIssue {
     readonly code: ValCode;

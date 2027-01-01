@@ -1,0 +1,99 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "Speed"
+        metadata
+            x_record
+                label "Speed"
+                value 4
+                series "A"
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "Power"
+        metadata
+            x_record
+                label "Power"
+                value 8
+                series "A"
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "Range"
+        metadata
+            x_record
+                label "Range"
+                value 6
+                series "A"
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "Speed"
+        metadata
+            x_record
+                label "Speed"
+                value 7
+                series "B"
+
+element "r5" as "record"
+    with
+        id "r5"
+        title "Power"
+        metadata
+            x_record
+                label "Power"
+                value 3
+                series "B"
+
+element "r6" as "record"
+    with
+        id "r6"
+        title "Range"
+        metadata
+            x_record
+                label "Range"
+                value 5
+                series "B"
+
+view "view" as "chart.parallelcoords@1"
+    with
+        id "view"
+        title "Parallel coordinates"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                    item
+                        id "r5"
+                    item
+                        id "r6"
+                mark "parallelcoords"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"

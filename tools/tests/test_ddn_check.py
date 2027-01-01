@@ -24,10 +24,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_check_sheet_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'check.sheet@1']
         self.assertEqual(len(names), 21)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -48,7 +48,7 @@ class Counts(unittest.TestCase):
     def test_a_column_written_twice_in_a_row_is_added_and_noted(self):
         r = proc_check.analyse([row('a', 'Mon:1, mon:2')])
         self.assertEqual(r['rows'][0]['cells'], [3])
-        self.assertEqual(found(r), [('DDN-CHECK-DUPLICATE', 'warning', 'a')])
+        self.assertEqual(found(r), [('SBN-CHECK-DUPLICATE', 'warning', 'a')])
 
     def test_zero_counts_make_a_zero_total_and_no_counts_make_none(self):
         r = proc_check.analyse([row('a', 'Mon:0'), row('b')])
@@ -62,12 +62,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(r['repeated'], ['mon'])
         self.assertEqual(r['rows'][0]['off_sheet'], ['Fri:2'])
         self.assertEqual(r['rows'][0]['not_read'], ['x'])
-        self.assertEqual(found(r), [('DDN-CHECK-COUNTS', 'error', 'a'), ('DDN-CHECK-COUNTS', 'error', 'a'), ('DDN-CHECK-DUPLICATE', 'warning', None)])
+        self.assertEqual(found(r), [('SBN-CHECK-COUNTS', 'error', 'a'), ('SBN-CHECK-COUNTS', 'error', 'a'), ('SBN-CHECK-DUPLICATE', 'warning', None)])
 
     def test_kind_duplicate_category_empty_and_missing_columns(self):
         r = proc_check.analyse([row('a', kind='tally'), row('b', title='a')])
-        self.assertEqual(found(r), [('DDN-CHECK-COLUMNS', 'warning', None), ('DDN-CHECK-DUPLICATE', 'warning', 'b'), ('DDN-CHECK-KIND', 'error', 'a')])
-        self.assertEqual(found(proc_check.analyse([], 'Mon')), [('DDN-CHECK-EMPTY', 'warning', None)])
+        self.assertEqual(found(r), [('SBN-CHECK-COLUMNS', 'warning', None), ('SBN-CHECK-DUPLICATE', 'warning', 'b'), ('SBN-CHECK-KIND', 'error', 'a')])
+        self.assertEqual(found(proc_check.analyse([], 'Mon')), [('SBN-CHECK-EMPTY', 'warning', None)])
 
     def test_caption(self):
         self.assertEqual(proc_check.caption(1, 1, 1), '1 category, 1 column, 1 observation')
@@ -83,7 +83,7 @@ class Tally(unittest.TestCase):
 
 class Drawing(unittest.TestCase):
     def test_the_full_sheet_arithmetic(self):
-        text = ('version ddn-next-1\n\nelement "r" as "object"\n    with\n        id "r"\n        title "Label jam"\n        metadata\n            x_check\n'
+        text = ('version sbnd_v1.00\n\nelement "r" as "object"\n    with\n        id "r"\n        title "Label jam"\n        metadata\n            x_check\n'
                 '                counts "Mon:1"\n\nview "v" as "check.sheet@1"\n    with\n        id "v"\n        projection\n            options\n                sheet "S"\n')
         items = scene_module.build_scene(text)['items']
         row_item = next(i for i in items if i['target'] == 'r')

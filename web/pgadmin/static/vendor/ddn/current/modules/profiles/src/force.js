@@ -22,11 +22,11 @@ export function computeForce(containers, entries, change, viewKey) {
         const written = clean(container.side);
         let side;
         if (!written)
-            issues.push({ code: 'DDN-FORCE-SIDE', message: 'A side needs x_force.side: driving or restraining', key: container.key, incomplete: true });
+            issues.push({ code: 'SBN-FORCE-SIDE', message: 'A side needs x_force.side: driving or restraining', key: container.key, incomplete: true });
         else if (!known(written))
-            issues.push({ code: 'DDN-FORCE-SIDE', message: `"${written}" is not a side: use driving or restraining`, key: container.key });
+            issues.push({ code: 'SBN-FORCE-SIDE', message: `"${written}" is not a side: use driving or restraining`, key: container.key });
         else if (claimed.has(written)) {
-            issues.push({ code: 'DDN-FORCE-SIDE', message: `Two containers are the ${written} side; their forces are drawn together on it`, key: container.key });
+            issues.push({ code: 'SBN-FORCE-SIDE', message: `Two containers are the ${written} side; their forces are drawn together on it`, key: container.key });
             side = written;
         }
         else {
@@ -38,7 +38,7 @@ export function computeForce(containers, entries, change, viewKey) {
             if (!input)
                 continue;
             if (inContainer.has(member)) {
-                issues.push({ code: 'DDN-FORCE-SIDE', message: 'A force can be on only one side', key: container.key });
+                issues.push({ code: 'SBN-FORCE-SIDE', message: 'A force can be on only one side', key: container.key });
                 continue;
             }
             inContainer.add(member);
@@ -58,27 +58,27 @@ export function computeForce(containers, entries, change, viewKey) {
         unplaced.push(force);
         // A force inside a container that could not be placed is already reported through that container.
         if (!inContainer.has(input.key))
-            issues.push({ code: 'DDN-FORCE-SIDE', message: 'This force is on no side; it is listed under the picture', key: input.key, incomplete: true });
+            issues.push({ code: 'SBN-FORCE-SIDE', message: 'This force is on no side; it is listed under the picture', key: input.key, incomplete: true });
     }
     const sides = FORCE_SIDES.map(side => ({ side, forces: held.get(side), claimed: claimed.has(side) }));
     if (!clean(change))
-        issues.push({ code: 'DDN-FORCE-CHANGE', message: 'The view has no change option: say which change is being considered', ...(viewKey ? { key: viewKey } : {}), incomplete: true });
+        issues.push({ code: 'SBN-FORCE-CHANGE', message: 'The view has no change option: say which change is being considered', ...(viewKey ? { key: viewKey } : {}), incomplete: true });
     for (const { side, forces, claimed: has } of sides) {
         if (!forces.length)
-            issues.push({ code: 'DDN-FORCE-EMPTY', message: `The ${side} side has no forces`, ...(has ? { key: claimed.get(side).key } : {}) });
+            issues.push({ code: 'SBN-FORCE-EMPTY', message: `The ${side} side has no forces`, ...(has ? { key: claimed.get(side).key } : {}) });
         const scored = forces.filter(f => f.score !== undefined).length;
         if (scored > 0 && scored < forces.length)
-            issues.push({ code: 'DDN-FORCE-MIXED', message: `On the ${side} side some forces have a score and some do not: an unscored force looks weaker`, ...(has ? { key: claimed.get(side).key } : {}) });
+            issues.push({ code: 'SBN-FORCE-MIXED', message: `On the ${side} side some forces have a score and some do not: an unscored force looks weaker`, ...(has ? { key: claimed.get(side).key } : {}) });
     }
     for (const f of [...sides.flatMap(s => s.forces), ...unplaced])
         if (!f.evidence)
-            issues.push({ code: 'DDN-FORCE-EVIDENCE', message: `The force "${f.title}" has no evidence`, key: f.key });
+            issues.push({ code: 'SBN-FORCE-EVIDENCE', message: `The force "${f.title}" has no evidence`, key: f.key });
     return { sides, unplaced, issues };
 }
 function buildForce(input, issues) {
     const score = forceScore(input.score);
     if (given(input.score) && score === undefined)
-        issues.push({ code: 'DDN-FORCE-SCORE', message: `${input.title}: the score must be a whole number from 1 to 5`, key: input.key });
+        issues.push({ code: 'SBN-FORCE-SCORE', message: `${input.title}: the score must be a whole number from 1 to 5`, key: input.key });
     return { key: input.key, title: input.title, note: clean(input.note), evidence: clean(input.evidence), ...(score !== undefined ? { score } : {}) };
 }
 //# sourceMappingURL=force.js.map

@@ -1,13 +1,12 @@
 import {act,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import Spatial from 'sources/Dialogs/MySQLSpatial';
 import {withTheme} from '../fake_theme';
-jest.mock('sources/cdeadmin_ui/integrations/ddn',() => ({DDNViewerSurface:() => <div data-testid="native-map" />}));
-jest.mock('sources/cdeadmin_ui/integrations/ddn/library',() => ({loadDDNGeoLibraries:jest.fn(async () => ({}))}));
+jest.mock('sources/cdeadmin_ui/integrations/ddn',() => ({DDNViewerSurface:props => <div data-testid="native-map">{props.files[props.entry]}</div>}));
 const Component=withTheme(Spatial);
 const report={coverage:'bounded independent snapshot page',consistent_snapshot:true,identity:{server_uuid:'native'},rows:[
   {id:'row-0',state:'inspected',srid:'4326',validity:'valid',format:'mysql',raw_hex:'e610000001',raw_bytes:5,
     wkt_srs:'POINT(43 -79)',wkt_xy:'POINT(-79 43)',geojson:{type:'Point',coordinates:[-79,43]},
-    map_geometry:{type:'Point',coordinates:[-79,43]},map_status:'native-X/Y'}],srs:{},tiles:'none',map_mode:'native',next_offset:null};
+    map_geometry:{type:'Point',coordinates:[-79,43]},map_status:'native-X/Y',map:'one row'}],map:'all rows',srs:{},tiles:'none',map_mode:'native',next_offset:null};
 let height;
 beforeEach(() => {height=window.innerHeight;window.innerHeight=2200;});
 afterEach(() => {window.innerHeight=height;});
@@ -28,11 +27,12 @@ it('requires observed identity and private consent, then shows native axis text 
   expect(screen.getByRole('button',{name:'Inspect native geometry'})).toBeDisabled();
   fireEvent.click(screen.getByRole('checkbox',{name:'Allow private geometry inspection'}));
   fireEvent.click(screen.getByRole('button',{name:'Inspect native geometry'}));
-  await screen.findByTestId('native-map');
+  expect(await screen.findByTestId('native-map')).toHaveTextContent('all rows');
   expect(post).toHaveBeenCalledWith({action:'mysql_spatial_read',request:expect.objectContaining({database_target_id:'registered',confirmed:true,fingerprint:'native-fingerprint',
     options:{format:'mysql',srid:'0',axis_order:'long-lat',map:'native',limit:25,offset:0,seconds:10}})});
   fireEvent.mouseDown(screen.getByRole('combobox',{name:'Inspect spatial row'}));
   fireEvent.click(await screen.findByRole('option',{name:'row-0: inspected / native-X/Y'}));
+  expect(screen.getByTestId('native-map')).toHaveTextContent('one row');
   expect(screen.getByLabelText('WKT in native SRS order')).toHaveValue('POINT(43 -79)');
   expect(screen.getByLabelText('WKT X/Y (longitude/latitude for geographic SRS)')).toHaveValue('POINT(-79 43)');
   expect(screen.getByLabelText('Original native bytes (hex)')).toHaveValue('e610000001');
@@ -53,4 +53,15 @@ it('shows native errors without fabricating an empty successful map',async () =>
   render(<Component post={post} />);await select(post);fireEvent.click(screen.getByRole('checkbox',{name:'Allow private geometry inspection'}));
   fireEvent.click(screen.getByRole('button',{name:'Inspect native geometry'}));await screen.findByText('Native read denied (1143)');
   expect(screen.queryByTestId('native-map')).toBeNull();
+});
+
+it('says so when the rows are too large for one map, and still draws a single row',async () => {
+  const base=response(),post=jest.fn(payload => payload.action==='mysql_spatial_read' ? Promise.resolve({...report,map:null,map_too_large:true}) : base(payload));
+  render(<Component post={post} />);await select(post);
+  fireEvent.click(screen.getByRole('checkbox',{name:'Allow private geometry inspection'}));
+  fireEvent.click(screen.getByRole('button',{name:'Inspect native geometry'}));
+  await screen.findByText(/too large to draw as one map/);
+  fireEvent.mouseDown(screen.getByRole('combobox',{name:'Inspect spatial row'}));
+  fireEvent.click(await screen.findByRole('option',{name:/row-0/}));
+  expect(screen.getByTestId('native-map')).toHaveTextContent('one row');
 });

@@ -49,7 +49,7 @@ def test_the_most_specific_scope_wins_key_by_key():
 
 
 def test_a_job_file_has_a_stable_path_from_its_identity_only():
-    assert g.job_path({'directory': 'jobs'}, JOB) == f'jobs/{JOB}.ddn' and g.job_path({'directory': ''}, JOB) == f'{JOB}.ddn'
+    assert g.job_path({'directory': 'jobs'}, JOB) == f'jobs/{JOB}.sbnd' and g.job_path({'directory': ''}, JOB) == f'{JOB}.sbnd'
     for bad in ('', '../x', 'a b', 'x' * 100):
         with pytest.raises(BIJobError, match='usable identity'):
             g.job_path({'directory': 'jobs'}, bad)
@@ -86,13 +86,13 @@ def test_the_managed_repository_is_per_project_or_per_user(tmp_path):
 # ---- committing ----------------------------------------------------------------------------------------------------------
 def test_a_job_file_is_committed_then_reported_unchanged_then_committed_again(repo):
     rel = g.job_path({'directory': 'jobs'}, JOB)
-    first = g.commit_file(repo, rel, b'version ddn-next-1\n', subject='job(Sales): manual [WIP]',
+    first = g.commit_file(repo, rel, b'version sbnd_v1.00\n', subject='job(Sales): manual [WIP]',
                           trailers={'Job-Id': JOB, 'Job-Status': 'WIP', 'Job-Revision': '1'}, author='dalton')
     assert first['state'] == 'committed' and first['path'] == rel and re.fullmatch(r'[0-9a-f]{40}', first['commit'])
-    assert (repo / rel).read_bytes() == b'version ddn-next-1\n'
-    again = g.commit_file(repo, rel, b'version ddn-next-1\n', subject='x', trailers={}, author='dalton')
+    assert (repo / rel).read_bytes() == b'version sbnd_v1.00\n'
+    again = g.commit_file(repo, rel, b'version sbnd_v1.00\n', subject='x', trailers={}, author='dalton')
     assert again == {'state': 'unchanged', 'commit': first['commit'], 'path': rel}
-    second = g.commit_file(repo, rel, b'version ddn-next-1\n// changed\n', subject='job(Sales): status DRAFT [DRAFT]',
+    second = g.commit_file(repo, rel, b'version sbnd_v1.00\n// changed\n', subject='job(Sales): status DRAFT [DRAFT]',
                            trailers={'Job-Id': JOB, 'Job-Status': 'DRAFT', 'Job-Revision': '1', 'Approved-By': 'dalton'}, author='dalton')
     assert second['state'] == 'committed' and second['commit'] != first['commit']
     assert run(repo, 'log', '--format=%an|%ae', '-1') == 'dalton|scratchrobin@localhost'
@@ -108,7 +108,7 @@ def test_history_lists_the_commits_of_that_job_file_with_status_and_revision(rep
     assert [r['subject'] for r in rows] == ['job(S): two', 'job(S): one']                           # the other job's commit is not in it
     assert rows[0]['status'] == 'APPROVED' and rows[0]['approved_by'] == 'dalton' and rows[0]['revision'] == '1' and rows[0]['author'] == 'dalton'
     assert g.history(repo, rel, limit=1)[0]['subject'] == 'job(S): two' and len(g.history(repo, rel, limit=1)) == 1
-    assert g.history(repo, 'jobs/never.ddn') == []
+    assert g.history(repo, 'jobs/never.sbnd') == []
 
 
 def test_only_the_job_file_is_committed_even_when_the_repository_has_other_changes(repo):
@@ -129,8 +129,8 @@ def test_repository_hooks_never_run_and_a_job_file_cannot_leave_the_repository(r
     assert g.commit_file(repo, rel, b'x\n', subject='s', trailers={}, author='a')['state'] == 'committed'
     assert not (repo / 'hook-marker').exists()
     with pytest.raises(BIJobError, match='escapes the repository'):
-        g.commit_file(repo, '../outside.ddn', b'x', subject='s', trailers={}, author='a')
-    assert not (repo.parent / 'outside.ddn').exists()
+        g.commit_file(repo, '../outside.sbnd', b'x', subject='s', trailers={}, author='a')
+    assert not (repo.parent / 'outside.sbnd').exists()
 
 
 def test_an_author_or_subject_cannot_inject_headers_or_trailers(repo):

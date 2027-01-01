@@ -1,0 +1,10 @@
+version sbnd_v1.00
+
+view "view" as "canvas.lean@1"
+    with
+        id "view"
+        title "Lean canvas"
+        selection
+            include
+        projection
+            options

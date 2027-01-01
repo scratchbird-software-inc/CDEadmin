@@ -1,0 +1,91 @@
+version sbnd_v1.00
+
+element "guest" as "application"
+    with
+        id "guest"
+        title "Customer"
+
+element "shop" as "service"
+    with
+        id "shop"
+        title "Web shop"
+
+element "bank" as "service"
+    with
+        id "bank"
+        title "Card bank"
+
+relation "link1" as "uml.message"
+    with
+        id "link1"
+        title "place order"
+        endpoints
+            item
+                definition
+                    id "guest"
+            item
+                definition
+                    id "shop"
+
+relation "link2" as "uml.message"
+    with
+        id "link2"
+        title "charge card"
+        endpoints
+            item
+                definition
+                    id "shop"
+            item
+                definition
+                    id "bank"
+
+relation "link3" as "uml.message"
+    with
+        id "link3"
+        title "accepted"
+        endpoints
+            item
+                definition
+                    id "bank"
+            item
+                definition
+                    id "shop"
+        metadata
+            x_return true
+
+relation "link4" as "uml.message"
+    with
+        id "link4"
+        title "order number"
+        endpoints
+            item
+                definition
+                    id "shop"
+            item
+                definition
+                    id "guest"
+        metadata
+            x_return true
+
+view "view" as "uml.sequence@1"
+    with
+        id "view"
+        title "Paying for an order"
+        selection
+            include
+                item
+                    id "guest"
+                item
+                    id "shop"
+                item
+                    id "bank"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        background
+            color "#ffffff"

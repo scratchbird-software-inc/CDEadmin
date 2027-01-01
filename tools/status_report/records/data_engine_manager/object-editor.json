@@ -762,7 +762,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/ToDiagram.spec.jsx::adds one table, then its database, in nested regions that SBN verifies"
+    "tools/tests/test_diagram_edit.py::test_one_table_then_its_database_go_in_nested_regions"
    ]
   },
   {

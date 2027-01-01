@@ -37,7 +37,7 @@ export function createRuntime(inputOptions) {
     let verifier;
     let overlays = new Map();
     let pendingSourceDiagnostics = [];
-    const sessionId = 'ddn-runtime-' + (++sessionSequence);
+    const sessionId = 'sbn-runtime-' + (++sessionSequence);
     let jobSequence = 0;
     const state = { options, diagnostics: [], disposed: false, generation: 0, counter: 0, emit, materialize, async commitSources(source, task, expected, boundary) {
             let committed = false;
@@ -126,7 +126,7 @@ export function createRuntime(inputOptions) {
             throw Error('Executor verification evidence does not match the requested snapshot.');
         return freeze(report);
     }
-    function supported() { return options.versions.api === '1.0' && options.versions.language === 'ddn-next-1' && options.versions.defaults === 'ddn-next-1'; }
+    function supported() { return options.versions.api === '1.0' && options.versions.language === 'sbnd_v1.00' && options.versions.defaults === 'sbnd_v1.00'; }
     async function openSources(input, task = {}, retainBrokenBuffer = true, preserveData = false, expectedFingerprint, boundary) {
         if (state.disposed)
             return failure([diagnostic('runtime.disposed', 'Runtime is disposed')]);
@@ -155,7 +155,7 @@ export function createRuntime(inputOptions) {
             }
             const digest = fingerprint(parsed.normalized);
             const modelRevision = state.current?.semanticFingerprint === digest ? state.current.revision.model : String(state.counter + 1);
-            const candidate = freeze({ contract: 'ddn-next-1', rootFile: parsed.normalized.entry, normalized: parsed.normalized, versions: options.versions, semanticFingerprint: digest, revision: { model: modelRevision, sources: Object.fromEntries(source.files.map(f => [f.id, f.revision])), data: preserveData ? state.current?.revision.data ?? {} : {} }, coverage: parsed.coverage });
+            const candidate = freeze({ contract: 'sbnd_v1.00', rootFile: parsed.normalized.entry, normalized: parsed.normalized, versions: options.versions, semanticFingerprint: digest, revision: { model: modelRevision, sources: Object.fromEntries(source.files.map(f => [f.id, f.revision])), data: preserveData ? state.current?.revision.data ?? {} : {} }, coverage: parsed.coverage });
             if (expectedFingerprint && candidate.semanticFingerprint !== expectedFingerprint)
                 return failure([diagnostic('runtime.prepared-mismatch', 'Prepared model differs from the candidate; no edit was committed.')]);
             const report = await verify(candidate, { scope: { kind: 'workarea' }, purpose: 'design', level: 'structural', ...effectiveTask(task) });
@@ -205,7 +205,7 @@ export function createRuntime(inputOptions) {
                 return failure([diagnostic('runtime.disposed', 'Runtime is disposed')]);
             const generation = ++state.generation;
             try {
-                if (!supported() || input.contract !== 'ddn-next-1' || input.versions.language !== options.versions.language || input.versions.defaults !== options.versions.defaults)
+                if (!supported() || input.contract !== 'sbnd_v1.00' || input.versions.language !== options.versions.language || input.versions.defaults !== options.versions.defaults)
                     return failure([diagnostic('runtime.contract', 'Snapshot version is unsupported')]);
                 const context = createContext(options.versions, effectiveTask(task));
                 context.check();

@@ -2,7 +2,7 @@
 import { registerCatalogue } from './i18n.js';
 export const viewerMessages = {
     'tabs.available': '{name} · {count} available',
-    'viewer.region': 'DDN diagram viewer',
+    'viewer.region': 'SBN diagram viewer',
     'viewer.toolbar': 'Diagram navigation',
     'viewer.outline': 'Semantic outline',
     'viewer.search.placeholder': 'Find a view or element',
@@ -102,7 +102,7 @@ export const viewerMessages = {
     'viewer.hint.openFiles': 'Open files…',
     'viewer.hint.small.method': 'Choose a diagram method and type to load its defaults and design tools.',
     'viewer.hint.small.organize': 'Choose how to organize your design, then pick a diagram method and type.',
-    'viewer.hint.small.drop': 'You can also drop a .ddn file here.',
+    'viewer.hint.small.drop': 'You can also drop a .sbnd file here.',
 };
 registerCatalogue('en', viewerMessages);
 //# sourceMappingURL=messages-en.js.map

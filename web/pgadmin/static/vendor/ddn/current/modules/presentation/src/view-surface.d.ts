@@ -1,4 +1,4 @@
-import type { Bounds, Matrix, Primitive } from '@ddn/types';
+import type { Bounds, Matrix, Primitive } from '@sbn/types';
 import type { ProjectedRecord } from './project-core.js';
 import { type DataRecord } from './model.js';
 export interface FixedViewSurface {
@@ -27,11 +27,11 @@ export declare function fitSurfaceContent(entries: readonly ProjectedRecord[], a
             hitTargets: {
                 bounds: Bounds;
                 id: string;
-                target: import("@ddn/types").Ref;
+                target: import("@sbn/types").Ref;
             }[];
             occurrence: string;
-            target: import("@ddn/types").Ref;
-            view: import("@ddn/types").Ref;
+            target: import("@sbn/types").Ref;
+            view: import("@sbn/types").Ref;
             layer: string;
             primitives: readonly Primitive[];
             accessible: {
@@ -53,12 +53,12 @@ export declare function fitSurfaceContent(entries: readonly ProjectedRecord[], a
         wireWithoutLabel?: boolean;
         relationLabelAllowed?: boolean;
         relationNumber?: string;
-        continueTo?: import("@ddn/types").Ref;
+        continueTo?: import("@sbn/types").Ref;
     }[];
     annotations: ({
         readonly kind: "path";
         readonly d: string;
-        readonly paint: Readonly<Record<string, import("@ddn/types").Json>>;
+        readonly paint: Readonly<Record<string, import("@sbn/types").Json>>;
     } | {
         runs: {
             x: number;
@@ -73,7 +73,7 @@ export declare function fitSurfaceContent(entries: readonly ProjectedRecord[], a
     } | {
         bounds: Bounds;
         kind: "rect" | "ellipse";
-        paint: Readonly<Record<string, import("@ddn/types").Json>>;
+        paint: Readonly<Record<string, import("@sbn/types").Json>>;
     } | {
         bounds: Bounds;
         kind: "image";

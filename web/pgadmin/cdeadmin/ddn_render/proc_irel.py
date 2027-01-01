@@ -143,7 +143,7 @@ def note_items(view: parse.Record, document: Mapping[str, Any], notes: Sequence[
             prims.append({'kind': 'text', 'runs': [{'text': row, 'x': gx + 52, 'y': gy + 18 + 0.8 * n['size'] + 1.25 * n['size'] * i, 'fontKey': spec.font,
                                                     'style': {'font-size': n['size'], 'fill': spec.text_colour, 'font-weight': 600}}]})
         prims.append({'kind': 'ellipse', 'bounds': {'x': gx + w - 17, 'y': gy + 9, 'width': 7, 'height': 7},
-                      'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                      'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
         out.append(item(note.id, 'content', {'x': right + 24, 'y': y, 'width': 220.0, 'height': h}, prims))
         y += h + 20
     return out
@@ -167,8 +167,8 @@ def _plural(n: int, one: str, many: str) -> str:
 
 
 def _issue(code: str, message: str, key: str | None) -> dict[str, Any]:
-    """``completeProfileDiagnostics``: DDN-IREL-SELF is an error, the others are warnings; nothing is only missing, so nothing is marked ``incomplete``."""
-    return {'code': code, 'severity': 'error' if code == 'DDN-IREL-SELF' else 'warning', 'message': message, 'target': key}
+    """``completeProfileDiagnostics``: SBN-IREL-SELF is an error, the others are warnings; nothing is only missing, so nothing is marked ``incomplete``."""
+    return {'code': code, 'severity': 'error' if code == 'SBN-IREL-SELF' else 'warning', 'message': message, 'target': key}
 
 
 def _diagnose(view: parse.Record, issues: list[parse.Record], relation_records: list[parse.Record], diagnostics: list[dict[str, Any]]) -> None:
@@ -185,22 +185,22 @@ def _diagnose(view: parse.Record, issues: list[parse.Record], relation_records: 
         if a not in known or z not in known:
             continue
         if a == z:
-            out.append(_issue('DDN-IREL-SELF', 'An issue cannot influence itself: this influence is not drawn and not counted', rel.id))
+            out.append(_issue('SBN-IREL-SELF', 'An issue cannot influence itself: this influence is not drawn and not counted', rel.id))
             continue
         if (a, z) in seen:
-            out.append(_issue('DDN-IREL-DUPLICATE', 'This influence is written twice; it is drawn and counted once', rel.id))
+            out.append(_issue('SBN-IREL-DUPLICATE', 'This influence is written twice; it is drawn and counted once', rel.id))
             continue
         seen.add((a, z))
         degree[a] += 1
         degree[z] += 1
     if len(keys) < 2:
-        out.append(_issue('DDN-IREL-SMALL', 'An interrelationship diagram needs at least two issues', keys[0] if keys else None))
+        out.append(_issue('SBN-IREL-SMALL', 'An interrelationship diagram needs at least two issues', keys[0] if keys else None))
     if len(keys) > 12:
-        out.append(_issue('DDN-IREL-LARGE', 'A circle of %d issues is hard to read; 12 or fewer read well' % len(keys), keys[12]))
+        out.append(_issue('SBN-IREL-LARGE', 'A circle of %d issues is hard to read; 12 or fewer read well' % len(keys), keys[12]))
     if len(keys) >= 2:
         for k in keys:
             if not degree[k]:
-                out.append(_issue('DDN-IREL-ORPHAN', 'This issue has no influence at all: connect it to another issue or remove it', k))
+                out.append(_issue('SBN-IREL-ORPHAN', 'This issue has no influence at all: connect it to another issue or remove it', k))
     for issue in out:
         diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
 

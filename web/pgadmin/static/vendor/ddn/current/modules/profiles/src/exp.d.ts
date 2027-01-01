@@ -28,7 +28,7 @@ export interface ExpLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type ExpCode = 'DDN-EXP-KIND' | 'DDN-EXP-PARENT' | 'DDN-EXP-CYCLE' | 'DDN-EXP-DECISION' | 'DDN-EXP-STATUS' | 'DDN-EXP-OBSERVATION' | 'DDN-EXP-CRITERION' | 'DDN-EXP-REASON' | 'DDN-EXP-EMPTY' | 'DDN-EXP-ORPHAN';
+export type ExpCode = 'SBN-EXP-KIND' | 'SBN-EXP-PARENT' | 'SBN-EXP-CYCLE' | 'SBN-EXP-DECISION' | 'SBN-EXP-STATUS' | 'SBN-EXP-OBSERVATION' | 'SBN-EXP-CRITERION' | 'SBN-EXP-REASON' | 'SBN-EXP-EMPTY' | 'SBN-EXP-ORPHAN';
 /** `incomplete` marks something that is only missing (a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value or shape: always an error. */
 export interface ExpIssue {
     readonly code: ExpCode;

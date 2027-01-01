@@ -7,16 +7,16 @@
 #
 ##########################################################################
 
-"""From DDN text to a scene, for views of cards.
+"""From SBN text to a scene, for views of cards.
 
-``build_scene(text)`` reads a DDN document, takes the view's selected elements, resolves each element's role and properties into a card (``card``, ``roles``,
+``build_scene(text)`` reads an SBN document, takes the view's selected elements, resolves each element's role and properties into a card (``card``, ``roles``,
 ``table``) and places it where the view's appearance records say. The result is a scene that :func:`painter.draw_scene` draws.
 
 What this covers, and what it does not (each gap is reported in the scene's ``diagnostics`` so a caller never mistakes it for a complete rendering):
 the roles drawn as cards (shape ``card``, ``activity``, ``note``), tables, notes (plain text), sizes, positions, colours, fonts and the type label switch.
 Relations are drawn by :mod:`edges` (planned orthogonal routes, authored and curved routes, end marks, captions, numbered and end labels, crossings). Not yet: roles
-drawn by the shape function (``profile`` shapes are drawn as a card), the view frame (DDN's rendering chapters do not
-describe it; only its title band is honoured for labels), and a layout for elements that have no position (they are placed in rows, which is not one of DDN's
+drawn by the shape function (``profile`` shapes are drawn as a card), the view frame (SBN's rendering chapters do not
+describe it; only its title band is honoured for labels), and a layout for elements that have no position (they are placed in rows, which is not one of SBN's
 layouts).
 """
 
@@ -29,11 +29,19 @@ from typing import Any, Mapping, Sequence
 
 from .layout import LayoutLink, LayoutNode, Settings, graph_layout
 from . import proc_kit_quality, fonts, vision, attachment, chart, chart_geo, data_surfaces, record_table, mindmap, profileshape, rack, card as card_module, chen, edges, eventmodel, fishbone, frame, glyph, groups, painter, parse, railroad, roles, sequence, shapes, symbol, timing
-from . import review_rules
+from . import graph_view, hand_style, review_rules
 from . import relations as relations_module
+from . import selection as selection_module
 from .card import CardSpec, card_item, layout
 from .table import Column, TableSpec
 
+SELECTION_FAULTS = {
+    'SBN-SELECTION-RULE': 'The selection rule of this view is not complete or names a rule that is not there',
+    'SBN-SELECTION-KEY': 'The selection rule of this view filters on a property that does not exist',
+    'SBN-SELECTION-SEED': 'The selection rule of this view starts from something that is not an element',
+    'SBN-SELECTION-ENDS': 'The selection rule of this view does not follow connectors with more than two ends',
+    'SBN-SELECTION-LIMIT': 'The selection rule of this view reaches more than 10,000 items',
+    'SBN-SELECTION-EMPTY': 'The selection rule of this view matches nothing'}
 MARGIN = 0.0               # positions are in diagram coordinates; the frame shifts the content into place
 DRAWN_SHAPES = ('card', 'activity', 'note', 'frame')
 
@@ -125,6 +133,41 @@ def _card_spec(record: parse.Record, appearance: Mapping[str, Any], view_props: 
     return spec
 
 
+# What a card's table can show of a field (rendering-tables.md section 1): the heading, and where the value is.
+FIELD_COLUMNS = {'field': ('Field', None), 'type': ('Type', ('content', 'datatype')), 'domain': ('Domain', ('content', 'domain')), 'key': ('Key', ('content', 'key')),
+                 'comment': ('Comment', ('description',))}
+
+
+def _field_name(record: parse.Record, depth: int) -> str:
+    """The name of a field with its depth and marks."""
+    content = record.props.get('content') if isinstance(record.props.get('content'), Mapping) else {}
+    nullable = content.get('nullable')
+    return ('  ' * depth + ('\u21b3 ' if depth else '') + ('\u26bf ' if content.get('key') else '') + str(record.props.get('title') or record.id)
+            + (' ?' if nullable is True else ' !' if nullable is False else ''))
+
+
+def _member_table(record: parse.Record, elements: Mapping[str, parse.Record], appearance: Mapping[str, Any]) -> TableSpec | None:
+    """The table of an element's fields, when it has any. Only the field's name is shown unless the view or the element lists its ``columns``."""
+    found: list[tuple[int, parse.Record]] = []
+
+    def walk(owner: parse.Record, depth: int, above: frozenset[str]) -> None:
+        for item in _path(owner.props, 'members', 'items') or []:
+            member = elements.get(str(item.get('id') if isinstance(item, Mapping) else item))
+            if member is not None and member.role == 'field' and member.id not in above:
+                found.append((depth, member))
+                walk(member, depth + 1, above | {member.id})
+
+    walk(record, 0, frozenset((record.id,)))
+    if not found:
+        return None
+    listed = [c for c in (_path(appearance, 'columns', 'items') or _path(record.props, 'columns', 'items') or []) if isinstance(c, Mapping)]
+    chosen = [c for c in listed if c.get('id') in FIELD_COLUMNS] or [{'id': 'field'}]
+    columns = [Column(str(c['id']), str(c.get('label') or FIELD_COLUMNS[c['id']][0]), _num(c.get('percentage')), c.get('min_chars'), c.get('max_chars'), c.get('max_lines'),
+                      str(c.get('alignment') or 'lt')) for c in chosen]
+    rows = [[_field_name(member, depth) if c['id'] == 'field' else _path(member.props, *FIELD_COLUMNS[c['id']][1]) for c in chosen] for depth, member in found]
+    return TableSpec(columns, rows)
+
+
 def _symbol_shape(record: parse.Record, appearance: Mapping[str, Any]) -> str | None:
     for source in (appearance, record.props):
         value = _path(source, 'symbol', 'shape')
@@ -182,7 +225,7 @@ def _core_card_item(target: str, role: str, spec: CardSpec, x: float, y: float, 
     code = {'application': 'APP', 'service': 'SRV', 'object': 'OBJ', 'record': 'REC', 'entity': 'ENT', 'table': 'TBL', 'term': 'TERM'}.get(role) or (str(row['name']).upper() if row else spec.code)
     prims = glyph.core_card(dataclasses.replace(spec, code=code), 0.0, 0.0, w, h)
     prims.append({'kind': 'ellipse', 'bounds': {'x': w - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
-                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
 
 
@@ -214,7 +257,7 @@ def _activity_item(target: str, spec: CardSpec, x: float, y: float, w: float = 2
     prims = [{'kind': 'path', 'd': d, 'paint': {'fill': spec.fill, 'stroke': spec.border or spec.symbol, 'stroke-width': 1.5}},
              {'kind': 'text', 'runs': [{'text': spec.title, 'x': w / 2, 'y': h / 2 + 5, 'fontKey': 'sans', 'style': {'font-size': 15, 'fill': '#1f2933', 'text-anchor': 'middle', 'font-weight': 600}}]},
              {'kind': 'ellipse', 'bounds': {'x': w - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
-              'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}}]
+              'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'sbn-design-status': spec.status}}]
     return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
 
 
@@ -225,7 +268,7 @@ def _circle_item(target: str, spec: CardSpec, x: float, y: float, size: float) -
              'style': {'font-size': 15, 'fill': '#1f2933', 'text-anchor': 'middle', 'font-weight': 600}} for i, t in enumerate(lines)]
     prims += [{'kind': 'text', 'runs': [r]} for r in runs[:1]] if len(runs) == 1 else [{'kind': 'text', 'runs': runs}]
     prims.append({'kind': 'ellipse', 'bounds': {'x': size - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
-                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     return {'target': target, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': size, 'height': size}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
 
 
@@ -267,7 +310,7 @@ def _gate_item(record: parse.Record, spec: CardSpec, x: float, y: float, w: floa
     label = lambda text, ty, size: {'kind': 'text', 'runs': [{'text': text, 'x': w / 2, 'y': ty, 'fontKey': 'sans', 'style': {'font-size': size, 'fill': '#1f2933', 'text-anchor': 'middle'}}]}
     prims = [{'kind': 'path', 'd': d, 'paint': {'fill': spec.fill, 'stroke': stroke, 'stroke-width': 1.5}}, label(kind.upper(), h / 2 + 6, 12), label(spec.title, h + 18, 13),
              {'kind': 'ellipse', 'bounds': {'x': w - 10, 'y': -4.0, 'width': 8.0, 'height': 8.0},
-              'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': spec.status}}]
+              'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#fff', 'stroke-width': 1, 'sbn-design-status': spec.status}}]
     return {'target': record.id, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, x, y], 'primitives': prims}
 
 
@@ -286,6 +329,13 @@ def _square_outline(item: dict[str, Any], role: str) -> dict[str, Any]:
     return item
 
 
+def _shape_size(record: Any, appearance: Mapping[str, Any], spec: CardSpec, usual: tuple[float, float] | None = None) -> tuple[float, float]:
+    """The author's size for the element, else the usual one of its role."""
+    given = [next((_num(_path(src, 'size', k)) for src in (appearance, record.props) if _num(_path(src, 'size', k)) is not None), None) for k in ('width', 'height')]
+    usual = usual or graph_view.size(record.role, len(graph_view.wrap(spec.title, 224.0)))
+    return float(given[0] or usual[0]), float(given[1] or usual[1])
+
+
 TREE_PROFILES = ('org.tree@1', 'wbs.tree@1', 'family.tree@1', 'fault.tree@1', 'event.tree@1')
 
 
@@ -298,12 +348,15 @@ def _layout_settings(props: Mapping[str, Any], profile: str = '') -> Settings:
     tree = (profile or str(props.get('profile') or '')) in TREE_PROFILES
     profile = profile or str(props.get('profile') or '')
     mind = profile in mindmap.PROFILES
-    algorithm = str(block.get('algorithm') or ('tree' if tree else 'mindmap' if mind else 'grid'))
+    shaped = graph_view.is_shaped(profile)
+    algorithm = str(block.get('algorithm') or ('tree' if tree else 'mindmap' if mind else (graph_view.default(profile, 'layout.algorithm') or 'auto') if shaped else 'grid'))
+    if shaped and algorithm == 'auto':
+        algorithm = 'layered'
     if mind and algorithm == 'auto':
         algorithm = 'mindmap'
     if tree and algorithm == 'auto':
         algorithm = 'tree'
-    direction = block.get('direction') if isinstance(block.get('direction'), str) else ('down' if tree else None)
+    direction = block.get('direction') if isinstance(block.get('direction'), str) else ('down' if tree else graph_view.default(profile, 'layout.direction') if shaped else None)
     return Settings(algorithm=algorithm, gap=num('gap', 64.0), row_gap=num('row_gap', 64.0), columns=int(num('columns', 1 if profile in rack.PROFILES else 3)),
                     direction=direction, root=block.get('root') if isinstance(block.get('root'), str) else None,
                     hubs=[h for h in hubs if isinstance(h, str)], compound=bool(block.get('compound')), group_gap=num('group_gap', 100.0),
@@ -342,8 +395,8 @@ def _sequence_scene(document: Mapping[str, Any], view: parse.Record, chosen: Seq
         items = sequence.build(chosen, messages, card_for, diagnostics)
     diagnostics.append({'code': 'view-frame-inferred'})
     paper = _path(view.props, 'background', 'color')
-    framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
-                                  version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+    framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'sbn@1'),
+                                  version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff')
     scene: dict[str, Any] = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
     if isinstance(paper, str):
         scene['paper'] = paper
@@ -386,7 +439,7 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
     return project
 
 
-# The diagram types DDN added from 2026-12-12 that no ScratchBird Studio tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
+# The diagram types SBN added from 2026-12-12 that no ScratchBird Studio tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
 # of them is refused with a message rather than drawn as cards, which would be a wrong picture.
 NOT_DRAWN: frozenset[str] = frozenset()
 
@@ -394,6 +447,10 @@ NOT_DRAWN: frozenset[str] = frozenset()
 # The process and Agile diagram types, each drawn by its own module with ``build(view, document, diagnostics) -> (items, size) | None`` (``size`` is the fixed size of the
 # view, or None to take the extent of the items as the graph diagrams do). A profile whose module does not exist yet is refused (NOT_DRAWN).
 PROCESS_MODULES = {
+    # Types without reference drawings, written from their rules documents.
+    'quadrant.chart@1': 'proc_quadrant_chart', 'cynefin.domains@1': 'proc_cynefin_domains', 'packet.layout@1': 'proc_packet_layout', 'block.grid@1': 'proc_block_grid',
+    'git.history@1': 'proc_git_history', 'wireframe.ui@1': 'proc_wireframe', 'wireframe.ui@2': 'proc_wireframe', 'wireframe.flow@1': 'proc_wireframe',
+    'dimensional.star@1': 'proc_dimensional_star',
     'kanban.board@1': 'proc_kanban', 'flow.metrics@1': 'proc_flow', 'resource.load@1': 'proc_load', 'lineage.dataset@1': 'proc_lineage',
     'incident.timeline@1': 'proc_incident', 'sipoc.table@1': 'proc_sipoc', 'pdca.cycle@1': 'proc_pdca', 'dmaic.project@1': 'proc_dmaic', 'eightd.report@1': 'proc_eightd',
     'whys.tree@1': 'proc_whys', 'a3.sheet@1': 'proc_a3', 'force.field@1': 'proc_force', 'irel.diagram@1': 'proc_irel', 'pdpc.chart@1': 'proc_pdpc',
@@ -401,32 +458,70 @@ PROCESS_MODULES = {
     'burndown.chart@1': 'proc_burndown', 'okr.tree@1': 'proc_okr',
     'smap.map@1': 'proc_smap', 'scen.board@1': 'proc_scen',
     'dd.diamond@1': 'proc_dd', 'ost.tree@1': 'proc_ost', 'impact.map@1': 'proc_impact', 'exp.record@1': 'proc_exp',
-    # DDN revision 588b47742 (2026-12-20): eleven more; each module is written to the conformance cases 1072 to 1326 and is refused (NOT_DRAWN) until it exists.
+    # SBN revision 588b47742 (2026-12-20): eleven more; each module is written to the conformance cases 1072 to 1326 and is refused (NOT_DRAWN) until it exists.
     'brain.record@1': 'proc_brain', 'affinity.record@1': 'proc_affinity', 'ngt.record@1': 'proc_ngt', 'mvote.record@1': 'proc_mvote', 'ooo.record@1': 'proc_ooo',
     'check.sheet@1': 'proc_check', 'spc.chart@1': 'proc_spc', 'qfd.house@1': 'proc_qfd', 'kano.model@1': 'proc_kano', 'spag.diagram@1': 'proc_spag',
     'qplan.sheet@1': 'proc_qplan',
-    # DDN revision 2c1554e6d (2026-12-21): the architecture decision log, cases 1327 to 1351.
+    # SBN revision 2c1554e6d (2026-12-21): the architecture decision log, cases 1327 to 1351.
     'adr.log@1': 'proc_adr',
-    # DDN revision 2c1554e6d: the threat model, cases 1352 to 1383.
+    # SBN revision 2c1554e6d: the threat model, cases 1352 to 1383.
     'tm.model@1': 'proc_tm',
-    # DDN revision 2c1554e6d: the control-to-evidence map, cases 1437 to 1460.
+    # SBN revision 2c1554e6d: the control-to-evidence map, cases 1437 to 1460.
     'cte.map@1': 'proc_cte',
-    # DDN revision 2c1554e6d: the AI risk assessment record, cases 1411 to 1436.
+    # SBN revision 2c1554e6d: the AI risk assessment record, cases 1411 to 1436.
     'air.risk@1': 'proc_air',
-    # DDN revision 2c1554e6d: the risk response plan, cases 1461 to 1488.
+    # SBN revision 2c1554e6d: the risk response plan, cases 1461 to 1488.
     'rrp.plan@1': 'proc_rrp',
-    # DDN revision 2c1554e6d: the cybersecurity current and target profile, cases 1384 to 1410.
+    # SBN revision 2c1554e6d: the cybersecurity current and target profile, cases 1384 to 1410.
     'csf.profile@1': 'proc_csf',
-    # DDN revision eaa8f8930: the change record log, cases 1570 to 1597.
+    # SBN revision eaa8f8930: the change record log, cases 1570 to 1597.
     'chg.log@1': 'proc_chg',
-    # DDN revision eaa8f8930: the monitoring snapshot, cases 1539 to 1569.
+    # SBN revision eaa8f8930: the monitoring snapshot, cases 1539 to 1569.
     'mon.board@1': 'proc_mon',
-    # DDN revision eaa8f8930: the postmortem record, cases 1489 to 1513.
+    # SBN revision eaa8f8930: the postmortem record, cases 1489 to 1513.
     'pm.record@1': 'proc_pm',
-    # DDN revision eaa8f8930: the service request record, cases 1514 to 1538.
+    # SBN revision eaa8f8930: the service request record, cases 1514 to 1538.
     'req.board@1': 'proc_req',
-    # DDN revision cf2f2c8b7: the service-level review, cases 1598 to 1623.
-    'slr.review@1': 'proc_slr'}
+    # SBN revision cf2f2c8b7: the service-level review, cases 1598 to 1623.
+    'slr.review@1': 'proc_slr',
+    # SBN revision 6d7d3b87c and the eight left from earlier ones: one module each, named after the type.
+    'attribution.record@1': 'proc_attribution_record',
+    'bim.issues@1': 'proc_bim_issues',
+    'bim.requirements@1': 'proc_bim_requirements',
+    'calendar.events@1': 'proc_calendar_events',
+    'capability.plan@1': 'proc_capability_plan',
+    'causal.loop@1': 'proc_causal_loop',
+    'circular.returns@1': 'proc_circular_returns',
+    'cohort.retention@1': 'proc_cohort_retention',
+    'decision.history@1': 'proc_decision_history',
+    'doc.explain@1': 'proc_doc_explain',
+    'doc.howto@1': 'proc_doc_howto',
+    'doc.publish@1': 'proc_doc_publish',
+    'doc.reference@1': 'proc_doc_reference',
+    'doc.topicmap@1': 'proc_doc_topicmap',
+    'doc.tutorial@1': 'proc_doc_tutorial',
+    'emissions.inventory@1': 'proc_emissions_inventory',
+    'olap.cube@1': 'proc_olap_cube',
+    'org.change@1': 'proc_org_change',
+    'process.conformance@1': 'proc_process_conformance',
+    'process.discovery@1': 'proc_process_discovery',
+    'process.performance@1': 'proc_process_performance',
+    'procurement.flow@1': 'proc_procurement_flow',
+    'production.flow@1': 'proc_production_flow',
+    'role.resp@1': 'proc_role_resp',
+    'scenario.calc@1': 'proc_scenario_calc',
+    'scor.map@1': 'proc_scor_map',
+    'stakeholder.map@1': 'proc_stakeholder_map',
+    'stock.flow@1': 'proc_stock_flow',
+    'wardley.map@1': 'proc_wardley_map',
+    'sup.record@1': 'proc_sup_record',
+    'val.plan@1': 'proc_val_plan',
+    'prov.record@1': 'proc_prov_record',
+    'rbac.record@1': 'proc_rbac_record',
+    'term.glossary@1': 'proc_term_glossary',
+    'runlin.record@1': 'proc_runlin_record',
+    'chebotko.conceptual@1': 'proc_chebotko_conceptual',
+    'chebotko.logical@1': 'proc_chebotko_logical'}
 
 
 def _with_cards(items: list[dict[str, Any]], cards: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:
@@ -476,14 +571,31 @@ def build_scene(text: str, view_id: str | None = None, *, reference_root: Path |
                 geography: Mapping[str, Any] | None = None, review: bool = False) -> dict[str, Any]:
     """The scene of a view. ``review`` is True when the document is being reviewed (the status In-review or a check before it): the diagnostics marked ``incomplete``
     are then errors instead of warnings (:func:`apply_review`)."""
+    with parse.remembered():
+        return _finished_scene(text, view_id, reference_root, _inclusion_path, _panel_depth, geography, review)
+
+
+def _finished_scene(text: str, view_id: str | None, reference_root: Path | None, _inclusion_path: Sequence[str], _panel_depth: int,
+                    geography: Mapping[str, Any] | None, review: bool) -> dict[str, Any]:
     scene = _build_scene(text, view_id, reference_root=reference_root, _inclusion_path=_inclusion_path, _panel_depth=_panel_depth, geography=geography)
     apply_review(scene.get('diagnostics') or (), review)
     review_rules.apply(scene, text, review)                                    # the structural rules that depend on the review flag (semantic.ts completeProfileDiagnostics)
     scene = _view_target(scene, scene['view'])
-    own = next((r for r in parse.read_document(text)['records'] if r.kind == 'view' and r.id == scene['view']), None)
+    records = parse.read_document(text)['records']
+    own = next((r for r in records if r.kind == 'view' and r.id == scene['view']), None)
     theme = _path(own.props, 'style', 'theme') if own is not None else None
     if vision.theme_info(theme):                                               # a dark or high-contrast theme repaints the drawing (vision-aids.ts)
         scene['items'] = vision.apply(scene['items'], theme, own.props)
+    if own is not None:                                                        # the hand-drawn look, once, on the finished drawing (rendering-handdrawn.md)
+        view_look = hand_style.own_look(own.props)
+        looks = {r.id: look for r in records if r.kind in ('element', 'relation') and (look := hand_style.own_look(r.props))}
+        for use in own.uses:
+            if look := hand_style.own_look(use['props']):
+                looks[use['target']] = {**looks.get(use['target'], {}), **look}
+        if _panel_depth:
+            scene['items'] = hand_style.mark(scene['items'], view_look, looks)
+        elif view_look or looks or any('look' in item for item in scene['items']):
+            scene['items'] = hand_style.apply(scene['items'], view_look, looks)
     return scene
 
 
@@ -496,12 +608,18 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
     if not views:
         raise parse.DDNParseError('the document has no view')
     view = next((v for v in views if v.id == view_id), views[0]) if view_id else views[0]
+    whole, (view, unselected) = view, selection_module.explicit(view, document['records'])
+    document = {**document, 'records': [view if r is whole else r for r in document['records']]}
+    views = [r for r in document['records'] if r.kind == 'view']
     elements = {r.id: r for r in document['records'] if r.kind == 'element'}
     selected = [i.get('id') for i in (_path(view.props, 'selection', 'include', 'items') or []) if isinstance(i, Mapping)]
-    chosen = [elements[i] for i in selected if i in elements] if selected else list(elements.values())
+    # a view that lists nothing shows everything; one whose list is written empty (a new diagram) shows nothing
+    listed = isinstance(_path(view.props, 'selection', 'include'), Mapping)
+    chosen = [elements[i] for i in selected if i in elements] if listed else list(elements.values())
     appearance = {u['target']: u['props'] for u in view.uses}
-    diagnostics: list[dict[str, Any]] = []
-    relation_records = [r for r in document['records'] if r.kind == 'relation' and (not selected or r.id in selected)]
+    diagnostics: list[dict[str, Any]] = [{'message': SELECTION_FAULTS.get(d['code'], 'The selection rule of this view is not right'), **d} for d in unselected]
+    wanted = set(selected)
+    relation_records = [r for r in document['records'] if r.kind == 'relation' and (not listed or r.id in wanted)]
     diagnostics.append({'code': 'view-frame-inferred'})
     items: list[dict[str, Any]] = []
     data_records = {r.id: r for r in document['records'] if r.kind == 'data'}
@@ -512,27 +630,29 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             items, size = drawn
             paper = _path(view.props, 'background', 'color')
             title = str(view.props.get('title') or '')
-            framed, bounds = frame.finish(items, title=title, profile=str(view.props.get('profile') or view.role), version=document['version'] or 'ddn-next-1',
+            framed, bounds = frame.finish(items, title=title, profile=str(view.props.get('profile') or view.role), version=document['version'] or 'sbnd_v1.00',
                                           paper=paper if isinstance(paper, str) else '#ffffff', fixed=None if size is None else _title_wide(size, title))
             scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+            if getattr(process, 'MOVABLE', False):                            # the module places its elements where ``position`` says, so a person can move them
+                scene['origins'] = {i['target']: (i['bounds']['x'], i['bounds']['y']) for i in reversed(items) if i.get('target') in elements}
             if isinstance(paper, str):
                 scene['paper'] = paper
             return scene
     if str(view.props.get('profile') or view.role) in NOT_DRAWN:
         profile = str(view.props.get('profile') or view.role)
         message = 'The %s diagram is not drawn by this version; no ScratchBird Studio tool uses it yet.' % profile
-        diagnostics.append({'code': 'DDN-PROFILE-NOT-DRAWN', 'severity': 'error', 'message': message, 'target': view.id})
+        diagnostics.append({'code': 'SBN-PROFILE-NOT-DRAWN', 'severity': 'error', 'message': message, 'target': view.id})
         text = {'kind': 'text', 'runs': [{'text': message, 'x': 40.0, 'y': 82.0, 'fontKey': 'sans', 'style': {'font-size': 12, 'fill': '#1f2933'}}]}
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish([{'target': view.id, 'layer': 'content', 'bounds': {'x': 32.0, 'y': 58.0, 'width': 896.0, 'height': 40.0}, 'transform': [1, 0, 0, 1, 0, 0],
-                                        'primitives': [text]}], title=str(view.props.get('title') or ''), profile=profile, version=document['version'] or 'ddn-next-1',
+                                        'primitives': [text]}], title=str(view.props.get('title') or ''), profile=profile, version=document['version'] or 'sbnd_v1.00',
                                       paper=paper if isinstance(paper, str) else '#ffffff', fixed=_title_wide((960.0, 160.0), str(view.props.get('title') or '')))
         return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
     if str(view.props.get('profile') or view.role) == 'table.records@1':
         table_items, table_size = record_table.build(view.props, view.id, list(document['records']), diagnostics)
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(table_items, title=str(view.props.get('title') or ''), profile='table.records@1',
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff',
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff',
                                       fixed=_title_wide(table_size, str(view.props.get('title') or '')))
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
@@ -542,7 +662,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         chart_items, chart_size = chart.build(view.props, {**data_records, **elements}, diagnostics)
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(chart_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=chart_size)
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff', fixed=chart_size)
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
             scene['paper'] = paper
@@ -551,7 +671,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         geo_items, geo_size = chart_geo.build({**view.props, 'profile': str(view.props.get('profile') or view.role)}, {**data_records, **elements}, diagnostics, geography)
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(geo_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', fixed=geo_size)
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff', fixed=geo_size)
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
             scene['paper'] = paper
@@ -564,7 +684,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
                                                          {r.id: r for r in document['records'] if r.kind == 'selection'})
         paper = _path(view.props, 'background', 'color')
         framed, bounds = frame.finish(surface_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff',
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff',
                                       fixed=_title_wide(surface_size, str(view.props.get('title') or '')))
         scene = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
         if isinstance(paper, str):
@@ -582,8 +702,8 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             items = [frame._shift(i, 32.0 - left, 0.0) for i in items]
         diagnostics.append({'code': 'view-frame-inferred'})
         paper = _path(view.props, 'background', 'color')
-        framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+        framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'sbn@1'),
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff')
         return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
     if str(view.props.get('profile') or view.role) in eventmodel.PROFILES:
         plan = eventmodel.plan(chosen, relation_records)
@@ -606,8 +726,8 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         em_items = [eventmodel.backdrop(plan, owner), *drawn, *placed_items, *_with_cards(eventmodel.note_items(plan, heights), cards)]
         diagnostics.append({'code': 'view-frame-inferred'})
         paper = _path(view.props, 'background', 'color')
-        framed, bounds = frame.finish(em_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+        framed, bounds = frame.finish(em_items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'sbn@1'),
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff')
         return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
     if str(view.props.get('profile') or view.role) in fishbone.PROFILES:
         spec = next((_card_spec(r, appearance.get(r.id, {}), view.props, reference_root) for r in chosen if r.role == 'quality.effect'), None)
@@ -620,8 +740,8 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         if bones is not None:
             diagnostics.append({'code': 'view-frame-inferred'})
             paper = _path(view.props, 'background', 'color')
-            framed, bounds = frame.finish(bones, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
-                                          version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+            framed, bounds = frame.finish(bones, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'sbn@1'),
+                                          version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff')
             return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
     if str(view.props.get('profile') or view.role) in railroad.PROFILES:
         rules = [r for r in chosen if r.role == 'rr.rule']
@@ -631,15 +751,30 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         items = _with_cards(railroad.build(rules, notes, heights), cards)
         diagnostics.append({'code': 'view-frame-inferred'})
         paper = _path(view.props, 'background', 'color')
-        framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'ddn@1'),
-                                      version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff')
+        framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=str(view.props.get('profile') or view.role or 'sbn@1'),
+                                      version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff')
         return {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''), **({'paper': paper} if isinstance(paper, str) else {})}
     if str(view.props.get('profile') or view.role) in sequence.PROFILES + timing.PROFILES:
         return _sequence_scene(document, view, chosen, relation_records, appearance, diagnostics, reference_root, selected)
-    rack_mode = str(view.props.get('profile') or view.role) in rack.PROFILES
+    profile_id = str(view.props.get('profile') or view.role)
+    rack_mode = profile_id in rack.PROFILES
     nodes: list[edges.Node] = []
     pinned_devices: dict[str, tuple[float, float, float, float]] = {}
     specs = {record.id: _card_spec(record, appearance.get(record.id, {}), view.props, reference_root) for record in chosen}
+    fish_graph = str(view.props.get('profile') or view.role) in fishbone.PROFILES          # a fishbone without an effect is laid out as an ordinary graph (rendering-fishbone.md section 2)
+    if fish_graph:
+        for record in chosen:
+            if record.role in fishbone.ROLES:
+                specs[record.id] = dataclasses.replace(specs[record.id], native=False, show_type=False, role_label=record.role, icon=())
+    for record in chosen:
+        if specs[record.id].table is None:
+            specs[record.id].table = _member_table(record, elements, appearance.get(record.id, {}))
+    # the elements drawn in the shape of their role: all of a graph type's, but for the ones that list fields, which are cards with a table
+    details = graph_view.module(profile_id)
+    if hasattr(details, 'plan') and graph_view.is_shaped(profile_id):
+        appearance = details.plan(chosen, relation_records, appearance, view, document, diagnostics)
+    shaped = {r.id: _shape_size(r, appearance.get(r.id, {}), specs[r.id], getattr(details, 'size', None) and details.size(r, specs[r.id], view))
+              for r in chosen if hasattr(details, 'element') or (specs[r.id].table is None and '.' in r.role)} if graph_view.is_shaped(profile_id) else {}
     placed: dict[str, tuple[float, float]] = {}
     free: list[Any] = []
     for record in chosen:
@@ -654,6 +789,8 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
         sizes = {r.id: ({'width': 248.0, 'height': 99.0 if _dates(r) is not None else 72.0} if graph_profile and r.role == 'family.person' else {'width': CIRCLE_SIZES.get(r.role, 110.0), 'height': CIRCLE_SIZES.get(r.role, 110.0)} if graph_profile and _graph_kind(r.role, view) == 'circle'
                   else {'width': 248.0, 'height': 72.0} if graph_profile and _graph_kind(r.role, view) else layout(specs[r.id])) for r in chosen}
         for r in chosen:
+            if r.id in shaped:
+                sizes[r.id] = {'width': shaped[r.id][0], 'height': shaped[r.id][1]}
             if rack_mode and r.role == 'network.rack':
                 sizes[r.id] = {'width': rack.RACK_WIDTH, 'height': rack.RACK_HEIGHT}
         lnodes = [LayoutNode(r.id, (placed[r.id][0], placed[r.id][1], sizes[r.id]['width'], sizes[r.id]['height']) if r.id in placed
@@ -696,7 +833,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
     for record in chosen:
         spec = specs[record.id]
         row = roles.element_role(record.role, reference_root)
-        if row is not None and row['shape'] not in DRAWN_SHAPES:
+        if row is not None and row['shape'] not in DRAWN_SHAPES and record.id not in shaped:
             diagnostics.append({'code': 'shape-drawn-as-card', 'target': record.id, 'role': record.role, 'shape': row['shape']})
         x, y = placed[record.id]
         if rack_mode and record.role == 'network.rack':
@@ -717,7 +854,14 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             nodes.append(edges.Node(record.id, record.role, (x, y, 248.0, 72.0)))
             continue
         sym = _symbol(record, appearance.get(record.id, {}), spec, x, y, diagnostics, reference_root)
-        if sym is None and record.role in profileshape.ROLES:
+        own = None
+        if sym is None and record.id in shaped:
+            own = details.element(record, spec, x, y, *shaped[record.id], view) if hasattr(details, 'element') else None
+            if own is None and specs[record.id].table is None and '.' in record.role:
+                own = graph_view.element(record.id, record.role, spec, x, y, *shaped[record.id])
+        if own is not None:
+            item = own
+        elif sym is None and record.role in profileshape.ROLES:
             given = {k: _num(_path(src, 'size', k)) for k in ('width', 'height') for src in (appearance.get(record.id, {}), record.props) if _num(_path(src, 'size', k)) is not None}
             item = profileshape.draw(spec, record.role, x, y, float(given.get('width', profileshape.WIDTH)), float(given.get('height', profileshape.HEIGHT)))
             item['target'] = record.id
@@ -734,14 +878,19 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             item = _circle_item(record.id, spec, x, y, CIRCLE_SIZES.get(record.role, 110.0))
         else:
             item = sym if sym is not None else card_item(spec, x, y)
+            if sym is None and fish_graph and record.role in fishbone.ROLES:
+                size = {k: item['bounds'][k] for k in ('width', 'height')}
+                item['primitives'][0] = {'kind': 'rect', 'bounds': {'x': 0.0, 'y': 0.0, **size}, 'paint': item['primitives'][0]['paint']}
             if sym is None and record.role in SQUARE_CARDS:
                 item = _square_outline(item, record.role)
                 diagnostics.append({'code': 'profile-role-drawing-inferred', 'target': record.id, 'role': record.role})
         items.append(item)
         shape_name = _symbol_shape(record, appearance.get(record.id, {}))
         b = item['bounds']
+        ellipse = (shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle'
+                   or attachment.draws_ellipse(item, (b['x'], b['y'], b['width'], b['height'])))
         nodes.append(edges.Node(record.id, record.role, (b['x'] - MARGIN, b['y'] - MARGIN, b['width'], b['height']),
-                                plain=shape_name in (None, 'rectangle', 'rounded') and _graph_kind(record.role, view) != 'circle', ellipse=shape_name in ('ellipse', 'circle') or _graph_kind(record.role, view) == 'circle', item=item))
+                                plain=shape_name in (None, 'rectangle', 'rounded') and not ellipse, item=item, ellipse=ellipse))
     mind_rels: list[Any] = []
     branch_items: list[dict[str, Any]] = []
     if str(view.props.get('profile') or view.role) in mindmap.PROFILES and relation_records:
@@ -790,14 +939,21 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             item['transform'] = [1, 0, 0, 1, MARGIN, MARGIN]
         at = len(branch_items) + len(mind_rels)
         items[at:at] = drawn
+    if hasattr(details, 'finish'):
+        items.extend(details.finish(nodes, relation_records, document, view))
     frames: list[dict[str, Any]] = []
     boxes = {n.id: n.box for n in nodes}
-    for group in (_path(view.props, 'regions', 'items') or []):
+    regions = _path(view.props, 'regions', 'items') or []
+    region_side, region_profile = _path(view.props, 'region', 'title', 'side'), str(view.props.get('profile') or view.role or '')
+    edges_by_group = groups.band_edges(regions, boxes, region_side, region_profile)
+    frame_boxes = groups.nested_bounds(regions, boxes)
+    for group_at, group in enumerate(regions):
         if not isinstance(group, Mapping):
             continue
-        box = groups.frame_bounds(group, boxes)
+        box = frame_boxes.get(group_at)
         if box is not None:
-            gi = groups.group_item(group, box, _path(view.props, 'region', 'title', 'side'), _path(view.props, 'region', 'title', 'align'), group.get('role'))
+            gi = groups.group_item(group, groups.with_edge(box, edges_by_group.get(group_at)), region_side, _path(view.props, 'region', 'title', 'align'), group.get('role'),
+                                   region_profile)
             if isinstance(group.get('scope'), Mapping) and isinstance(group['scope'].get('id'), str):
                 gi['target'] = group['scope']['id']
                 for prim in gi['primitives']:                                   # the reference inks the title of a scoped region like a label (finding)
@@ -805,21 +961,26 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
                         run['style']['fill'] = '#1f2933'
             frames.append(gi)
     items[0:0] = frames
+    if fish_graph:
+        fish_note = fishbone.note(items)
+        if fish_note:
+            items.append(fish_note)
     paper = _path(view.props, 'background', 'color')
     legend_rows: list[tuple[str, str]] = []
     legend_width = _num(_path(view.props, 'legend', 'width'))
-    profile_name = str(view.props.get('profile') or view.role or 'ddn@1')
+    profile_name = str(view.props.get('profile') or view.role or 'sbn@1')
     if (_path(view.props, 'legend', 'mode') == 'numbers' and _path(view.props, 'legend', 'placement') != 'none' and _path(view.props, 'chrome', 'legend') != 'off'
-            and profile_name in ('ddn@1', 'mindmap.basic@1', 'concept.map@1')):
+            and profile_name in ('sbn@1', 'mindmap.basic@1', 'concept.map@1')):
         titles = {r.id: str(r.props.get('title') or r.id) for r in chosen}
         for number, rel in enumerate([r for r in relation_records if len(r.endpoints) >= 2 and r.endpoints[0] in titles and r.endpoints[1] in titles], 1):
             semantic = str(rel.props.get('title') or rel.props.get('description') or rel.role)
             colour = relations_module.style(rel.role, root=reference_root)['stroke']
             legend_rows.append(('%d  %s \u2192 %s: %s' % (number, titles[rel.endpoints[0]], titles[rel.endpoints[1]], semantic), colour))
     framed, bounds = frame.finish(items, title=str(view.props.get('title') or ''), profile=profile_name,
-                                  version=document['version'] or 'ddn-next-1', paper=paper if isinstance(paper, str) else '#ffffff', legend=legend_rows,
+                                  version=document['version'] or 'sbnd_v1.00', paper=paper if isinstance(paper, str) else '#ffffff', legend=legend_rows,
                                   legend_width=float(legend_width) if legend_width else 310.0)
-    scene: dict[str, Any] = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', '')}
+    scene: dict[str, Any] = {'bounds': bounds, 'items': framed, 'diagnostics': diagnostics, 'view': view.id, 'title': view.props.get('title', ''),
+                             'origins': placed}                            # where each element stands in the diagram's own coordinates, which ``position`` uses
     if isinstance(paper, str):
         scene['paper'] = paper
     return scene

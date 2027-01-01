@@ -484,7 +484,7 @@ Moving data and structure per engine.
 
 **State (audit of 2026-12-28): Partly built.** Test data is owned by Data Developer (decision 4). Not seen running.
 
-Works now: Import wizard (Dialogs/NativeDataImport.jsx, per-engine data import modules, workspace/transfer.py); Export wizard (SurfaceExportDialog.jsx, FirebirdExport.jsx); DDN-based transfer between targets (workspace/transfer.py per doc DM-OPS-02); Test-data generation openers for all six engines (NativeTestDataRecipeView.jsx, FirebirdTestData.jsx).
+Works now: Import wizard (Dialogs/NativeDataImport.jsx, per-engine data import modules, workspace/transfer.py); Export wizard (SurfaceExportDialog.jsx, FirebirdExport.jsx); SBN-based transfer between targets (workspace/transfer.py per doc DM-OPS-02); Test-data generation openers for all six engines (NativeTestDataRecipeView.jsx, FirebirdTestData.jsx).
 
 Specified but not built: Masked copy; Single shared Import/Export surface (per-engine dialogs instead); Jest spec for NativeDataImport (none found).
 
@@ -496,7 +496,7 @@ Window: icon bar above; Data Navigator on the left; the work in the middle; a dr
 
 * Import (shared section *Import*): Import wizard `DM-OPS-02`
 * Export (shared section *Export*): Export
-* Between: Transfer between targets `DM-OPS-02`, Through DDN
+* Between: Transfer between targets `DM-OPS-02`, Through SBN
 
 **Test data**
 

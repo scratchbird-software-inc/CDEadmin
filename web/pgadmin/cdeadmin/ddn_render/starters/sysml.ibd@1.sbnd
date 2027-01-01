@@ -1,0 +1,164 @@
+version sbnd_v1.00
+
+element "lamp" as "sysml.block"
+    with
+        id "lamp"
+        title "Bicycle lamp"
+        members
+            item
+                id "lamp-in"
+
+element "lamp-in" as "core::Port"
+    with
+        id "lamp-in"
+        title "pedal force"
+        content
+            owner
+                id "lamp"
+            direction "input"
+
+element "dyn" as "sysml.block"
+    with
+        id "dyn"
+        title "Dynamo"
+        members
+            item
+                id "dyn-in"
+            item
+                id "dyn-out"
+
+element "dyn-in" as "core::Port"
+    with
+        id "dyn-in"
+        title "force"
+        content
+            owner
+                id "dyn"
+            direction "input"
+
+element "dyn-out" as "core::Port"
+    with
+        id "dyn-out"
+        title "power"
+        content
+            owner
+                id "dyn"
+            direction "output"
+
+element "bulb" as "sysml.block"
+    with
+        id "bulb"
+        title "Front light"
+        members
+            item
+                id "bulb-in"
+
+element "bulb-in" as "core::Port"
+    with
+        id "bulb-in"
+        title "power"
+        content
+            owner
+                id "bulb"
+            direction "input"
+
+element "rear" as "sysml.block"
+    with
+        id "rear"
+        title "Rear light"
+        members
+            item
+                id "rear-in"
+
+element "rear-in" as "core::Port"
+    with
+        id "rear-in"
+        title "power"
+        content
+            owner
+                id "rear"
+            direction "input"
+
+relation "link1" as "assoc"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "lamp"
+                member
+                    id "lamp-in"
+            item
+                definition
+                    id "dyn"
+                member
+                    id "dyn-in"
+
+relation "link2" as "sysml.flow"
+    with
+        id "link2"
+        title "6 V"
+        endpoints
+            item
+                definition
+                    id "dyn"
+                member
+                    id "dyn-out"
+            item
+                definition
+                    id "bulb"
+                member
+                    id "bulb-in"
+
+relation "link3" as "sysml.flow"
+    with
+        id "link3"
+        title "6 V"
+        endpoints
+            item
+                definition
+                    id "dyn"
+                member
+                    id "dyn-out"
+            item
+                definition
+                    id "rear"
+                member
+                    id "rear-in"
+
+view "view" as "sysml.ibd@1"
+    with
+        id "view"
+        title "Inside a bicycle lamp"
+        selection
+            include
+                item
+                    id "lamp"
+                item
+                    id "dyn"
+                item
+                    id "bulb"
+                item
+                    id "rear"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            gap 130
+        regions
+            item
+                id "region1"
+                scope
+                    id "lamp"
+                members
+                    item
+                        id "dyn"
+                    item
+                        id "bulb"
+                    item
+                        id "rear"
+        background
+            color "#ffffff"

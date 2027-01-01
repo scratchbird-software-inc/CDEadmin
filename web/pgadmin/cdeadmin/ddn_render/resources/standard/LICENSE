@@ -1,6 +1,6 @@
-DDN standard: PostgreSQL License
+SBN standard: PostgreSQL License
 
-This licence covers everything in the standard/ directory of the Diagram Design
+This licence covers everything in the standard/ directory of the ScratchBird
 Notation repository: the language, the codex, the profile contracts, the
 presentation and layout rules, the utility contracts and the conformance set.
 The same licence covers the how-to-build and how-to-use documentation elsewhere
@@ -9,22 +9,22 @@ in the repository (see docs/LICENSE and NOTICE.md). The rest of the repository
 and the examples) is under GPL-2.0-or-later; see the LICENSE file at the root of
 the repository.
 
-Copyright (c) 2026, ScratchBird Software Inc. and DDN contributors
+Copyright (c) 2026, ScratchBird Software Inc. and SBN contributors
 
 Permission to use, copy, modify, and distribute this software and its
 documentation for any purpose, without fee, and without a written agreement is
 hereby granted, provided that the above copyright notice and this paragraph and
 the following two paragraphs appear in all copies.
 
-IN NO EVENT SHALL SCRATCHBIRD SOFTWARE INC. OR DDN CONTRIBUTORS BE LIABLE TO ANY
+IN NO EVENT SHALL SCRATCHBIRD SOFTWARE INC. OR SBN CONTRIBUTORS BE LIABLE TO ANY
 PARTY FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
 INCLUDING LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS
-DOCUMENTATION, EVEN IF SCRATCHBIRD SOFTWARE INC. OR DDN CONTRIBUTORS HAVE BEEN
+DOCUMENTATION, EVEN IF SCRATCHBIRD SOFTWARE INC. OR SBN CONTRIBUTORS HAVE BEEN
 ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-SCRATCHBIRD SOFTWARE INC. AND DDN CONTRIBUTORS SPECIFICALLY DISCLAIM ANY
+SCRATCHBIRD SOFTWARE INC. AND SBN CONTRIBUTORS SPECIFICALLY DISCLAIM ANY
 WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
 MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED
-HEREUNDER IS ON AN "AS IS" BASIS, AND SCRATCHBIRD SOFTWARE INC. AND DDN
+HEREUNDER IS ON AN "AS IS" BASIS, AND SCRATCHBIRD SOFTWARE INC. AND SBN
 CONTRIBUTORS HAVE NO OBLIGATIONS TO PROVIDE MAINTENANCE, SUPPORT, UPDATES,
 ENHANCEMENTS, OR MODIFICATIONS.

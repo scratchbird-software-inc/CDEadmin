@@ -1,0 +1,102 @@
+version sbnd_v1.00
+
+element "stage" as "cmmn.stage"
+    with
+        id "stage"
+        title "Assess the claim"
+
+element "read" as "cmmn.task"
+    with
+        id "read"
+        title "Read the claim"
+
+element "visit" as "cmmn.task"
+    with
+        id "visit"
+        title "Visit the site"
+
+element "enter" as "cmmn.sentry"
+    with
+        id "enter"
+        title "Claim read"
+        metadata
+            x_sentry
+                on "entry"
+                attach
+                    id "visit"
+
+element "known" as "cmmn.milestone"
+    with
+        id "known"
+        title "Damage known"
+
+element "leave" as "cmmn.sentry"
+    with
+        id "leave"
+        title "Visit done"
+        metadata
+            x_sentry
+                on "exit"
+                attach
+                    id "visit"
+
+relation "r1" as "analysis.precedes"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "read"
+            item
+                definition
+                    id "visit"
+
+relation "r2" as "analysis.precedes"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "visit"
+            item
+                definition
+                    id "known"
+
+view "view" as "cmmn.basic@1"
+    with
+        id "view"
+        title "Treating a claim"
+        selection
+            include
+                item
+                    id "stage"
+                item
+                    id "read"
+                item
+                    id "visit"
+                item
+                    id "enter"
+                item
+                    id "known"
+                item
+                    id "leave"
+                item
+                    id "r1"
+                item
+                    id "r2"
+        regions
+            item
+                id "g"
+                scope
+                    id "stage"
+                members
+                    item
+                        id "read"
+                    item
+                        id "visit"
+                    item
+                        id "enter"
+                    item
+                        id "known"
+                    item
+                        id "leave"

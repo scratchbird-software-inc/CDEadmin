@@ -156,10 +156,10 @@ release acceptance; native driver defects they find remain backend work.
 Native catalog declaration generation
 -------------------------------------
 
-DDN creation and replacement accept SQLite's stored declaration spellings,
+SBN creation and replacement accept SQLite's stored declaration spellings,
 including bare, bracketed, backtick and quoted identifiers. Native compilation
 governs optional trigger timing and comments/spacing between header tokens.
-Generation binds the created name to the exact DDN namespace and uses the
+Generation binds the created name to the exact SBN namespace and uses the
 engine's identifier quoting. Identifier generation uses the statement byte budget;
 native names longer than 256 bytes remain supported. Keywords follow SQLite's
 ASCII case rules, preserving distinct Unicode identifier names.
@@ -172,7 +172,7 @@ reviewed generation creates the object explicitly and checks native outcomes.
 The declaration helper can bind TEMP and attached namespaces, with an explicit
 observed owner for TEMP triggers. This does not authorize an independent file
 migration from retained-session observations. That migration path continues
-requiring its registered main file, while original-session DDN application
+requiring its registered main file, while original-session SBN application
 remains a separate implementation requirement. Native SQL compilation and
 authorization own grammar, extension/function/collation binding and execution.
 
@@ -208,7 +208,7 @@ constraint facts are checked before commit and after independent rediscovery.
 This workflow retains the independent main-file scope boundary described above.
 
 The catalog dialog's ``Native column additions`` controls generate the desired
-DDN from structured properties. Several columns can be designed together without
+SBN from structured properties. Several columns can be designed together without
 writing a CREATE/ALTER command or constructing native_json. Fields preserve a
 blank declared type, nullability, default and generated expressions/storage,
 collation, CHECK expressions, named constraints and REFERENCES targets/actions,
@@ -226,12 +226,12 @@ declarations; it refuses an unknown module rather than invoking its arbitrary
 creation callback during schema-only generation. This is an explicit preview
 implementation boundary, not a declaration that the native module is absent.
 
-Original query-connection DDN
+Original query-connection SBN
 ----------------------------
 
 ``Original-session SQLite design`` in the Query Tool's engine controls captures
 TEMP, attached and pending schema definitions from the existing query connection.
-Its DDN preview, review and application use that same handle. Begin a transaction
+Its SBN preview, review and application use that same handle. Begin a transaction
 with the Query Tool controls before preparing a review. No file reopening or
 namespace projection grants authority over these definitions. The independent
 registered-file migration continues refusing retained-session provenance.
@@ -239,7 +239,7 @@ registered-file migration continues refusing retained-session provenance.
 Native table/view/index/trigger creation, explicit removal, view/index/trigger
 replacement and ordinary-table column additions use ordered native stages.
 Structured column properties support main, TEMP and attached tables, including
-same-named relations in different namespaces. The DDN designer is the paired
+same-named relations in different namespaces. The SBN designer is the paired
 sister-project editor. An empty owned schema establishes native grammar and
 resulting facts without copying user rows or executing mutations on the query
 connection during preview. Native callbacks and actual write-time checks remain
@@ -269,7 +269,7 @@ classification. No name-suffix guess establishes module ownership.
 Original-session native ALTER TABLE
 ----------------------------------
 
-The original-session design controls generate desired DDN for ordinary native
+The original-session design controls generate desired SBN for ordinary native
 table/column renames, column removal, named constraint removal, SET/DROP NOT
 NULL and named/unnamed CHECK additions. Native constraint conflict policies are
 preserved. The selected table and its namespace come from the captured original

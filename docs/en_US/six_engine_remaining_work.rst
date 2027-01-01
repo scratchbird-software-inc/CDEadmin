@@ -121,7 +121,7 @@ statistics, character-set/collation and MERGE options, with exact integer text
 and bound native values. FEDERATED uses the existing native foreign-server
 workflow and its own sensitive table connection field. Native 9.7 qualification
 through both connectors verifies remote reads/writes, unsigned 64-bit, Unicode
-and binary values, catalog/DDN preservation, and native InnoDB table options
+and binary values, catalog/SBN preservation, and native InnoDB table options
 with an auto-increment value beyond JavaScript's exact integer range.
 
 Physical backup admits FEDERATED definitions without asserting remote-row
@@ -415,10 +415,10 @@ one implementation scope and must not be counted as independent completion.
   including SESSION_ONLY definitions and installed component variables. Native
   editor completion uses those definitions without variable values, separates
   global/session assignment/reference scopes and preserves quoted component
-  identities. Explicit DOUBLE/NULL assignments and native runtime NULL DDN
+  identities. Explicit DOUBLE/NULL assignments and native runtime NULL SBN
   checks are implemented. Native metadata does not expose sensitivity or
   mutability. Persisted NULL and empty values now carry an explicit ambiguous
-  catalog state; native pure/C SET PERSIST/PERSIST_ONLY and DDN qualification
+  catalog state; native pure/C SET PERSIST/PERSIST_ONLY and SBN qualification
   preserve ACK and presence without claiming typed identity from P_S text. These additions
   do not close the wider installed-capability/editor inventory.
   Installed native Rewriter rules now have dedicated inspect/create/edit/delete
@@ -518,7 +518,7 @@ plugins have no production implementor in the acquired Community source and are
 not emulated. These scoped receipts do not close the independent inventory.
 
 Native spatial-reference catalog, typed management and bounded selected-SRID
-server DDN exchange/migration are implemented. Captured SRID scope is explicit;
+server SBN exchange/migration are implemented. Captured SRID scope is explicit;
 large catalogs use separate selected batches under the existing byte bounds.
 Full native column facts and reviewed column policy assignment/removal are
 implemented and tested against community MySQL's native reference handling.
@@ -526,10 +526,10 @@ Those receipts do not qualify working masking. Global policy installation,
 definition management and functioning masking depend on the closed source
 Enterprise component and are deferred as ``MY-POST-BETA-MASKING`` below.
 Foreign-server catalog, typed native
-management and credential-free server DDN migration generation/application are
+management and credential-free server SBN migration generation/application are
 implemented. Server capture now includes every visible global variable and its native
 provenance. Persisted-only settings for unloaded components now retain their
-native identities and presence in navigation and server DDN, with withheld
+native identities and presence in navigation and server SBN, with withheld
 values and verified exact-name RESET PERSIST. Arbitrary installed components'
 runtime sensitivity classification and wider capability reconciliation remain
 open.
@@ -645,7 +645,7 @@ DuckDB
 ------
 
 * DU-DESIGN: Close remaining native schema/dependency transformations and their
-  complete DDN generation, reviewed application and postcondition workflows.
+  complete SBN generation, reviewed application and postcondition workflows.
 * DU-EDITOR: Close computed/contextual member and projection binding cases,
   preserving exact nested types, names and native positioned diagnostics.
   Observed unshadowed core aggregate result shapes now preserve exact members,
@@ -706,7 +706,7 @@ secret workflow does not establish independent INV-DUCKDB completeness.
 SQLite
 ------
 
-* SQ-TRANSIENT-DESIGN: Generate and apply native DDN migrations on the original
+* SQ-TRANSIENT-DESIGN: Generate and apply native SBN migrations on the original
   authorized temporary/attached/uncommitted schema. Original-connection native
   creation/removal, view/index/trigger replacement and structured column append
   now have a separate reviewed workflow and durable receipts. Remaining
@@ -715,7 +715,7 @@ SQLite
   independent file migration must continue refusing retained-session provenance.
   Native ordinary-table and column renames, column removal, named constraint
   removal, NOT NULL changes and CHECK additions now also have property-driven
-  original-session DDN generation and reviewed native application. Native
+  original-session SBN generation and reviewed native application. Native
   dependency rewriting and existing-data refusal retain the original caller
   transaction. External-content FTS identity/projection transformations still
   require their preservation adapter; native pinned-runtime refusals for quoted
@@ -732,7 +732,7 @@ preserving the original connection's authorization policy. The owning relation
 and navigator destination retain that observed database. An unqualified owner
 with multiple visible candidates remains explicitly unavailable; a same-named
 TEMP table never supplies an invented parent. This is declaration binding, not
-proof that the existing trigger ran, and does not close retained DDN application.
+proof that the existing trigger ran, and does not close retained SBN application.
 Retained Data Studio operations also require the original complete provider
 scope, including the selected registration target. A different target pointing
 to the same file cannot inspect, execute, roll back or close that session.
@@ -748,9 +748,9 @@ Catalog-derived native main-file column additions now generate their own
 reviewed stages, preserving untyped/generated columns and dependencies. Native
 write-time checks distinguish empty and populated table capabilities; refusal
 rolls back earlier stages and is retained without replay. This closes that
-specific declaration-generation gap. It does not close original-session DDN
+specific declaration-generation gap. It does not close original-session SBN
 application, broader module transformations or the independent SQLite inventory.
-Structured column-property controls now generate those DDN additions without
+Structured column-property controls now generate those SBN additions without
 requiring hand-written CREATE/ALTER commands. Installed custom module/function/
 collation preview adapters remain part of SQ-MODULES; unsupported reproduction
 is explicit and does not suppress the native capability from the denominator.
@@ -759,7 +759,7 @@ Firebird network and embedded
 -----------------------------
 
 * FB-NATIVE: Implement and qualify findings from INV-FIREBIRD independently for
-  network and embedded modes. Preserve completed native administration, DDN,
+  network and embedded modes. Preserve completed native administration, SBN,
   data, diagnostics, collector/dashboard and desktop/lifecycle workflows.
 * FB-EVIDENCE: Reconcile the expanded native capability evidence with current
   source. Existing FlameRobin parity/driver receipts retain their own scope.
@@ -813,7 +813,7 @@ MY-POST-BETA-MLE: MySQL JavaScript execution and language validation
   management cannot establish JavaScript validity or functioning imports,
   execution or MLE runtime diagnostics and metrics.
 * Beta scope retained: native community library catalog, CREATE, comment-only
-  ALTER, DROP, exact text/binary DDN exchange, SQL framing/formatting and existing
+  ALTER, DROP, exact text/binary SBN exchange, SQL framing/formatting and existing
   nonexecuting MySQL grammar checks. In this pinned source, library creation
   warns when its external-library services are absent and still stores the
   declaration; this does not prove the missing services work. Preserve those
@@ -829,7 +829,7 @@ Shared acceptance
 
 * ALL-EVIDENCE: Reconcile current-source catalog, editor and complete operational
   workflow receipts for the expanded native inventories. Record exact source,
-  refreshed paired DDN artifacts, engine/tool identities and platform scope.
+  refreshed paired SBN artifacts, engine/tool identities and platform scope.
 * HISTORY-QUALIFICATION: Owner-deferred. ScratchBird drivers and history
   integrations remain wired. Do not run history tests or start/build ScratchBird
   for history acceptance until the owner resumes qualification.

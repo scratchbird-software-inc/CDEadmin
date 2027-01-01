@@ -25,7 +25,7 @@ export interface IncidentEntryInput {
 }
 /** `incomplete` marks something that is only missing (a time, a kind): a warning while the file is a draft, an error in a review. */
 export interface IncidentIssue {
-    readonly code: 'DDN-INCIDENT-TIME' | 'DDN-INCIDENT-ORDER' | 'DDN-INCIDENT-KIND' | 'DDN-INCIDENT-STATE' | 'DDN-INCIDENT-NOBEGIN';
+    readonly code: 'SBN-INCIDENT-TIME' | 'SBN-INCIDENT-ORDER' | 'SBN-INCIDENT-KIND' | 'SBN-INCIDENT-STATE' | 'SBN-INCIDENT-NOBEGIN';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

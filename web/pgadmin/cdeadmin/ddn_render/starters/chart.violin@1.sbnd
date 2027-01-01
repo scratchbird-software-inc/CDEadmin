@@ -1,0 +1,170 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "A"
+        metadata
+            x_record
+                label "A"
+                value 2
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "A"
+        metadata
+            x_record
+                label "A"
+                value 4
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "A"
+        metadata
+            x_record
+                label "A"
+                value 5
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "A"
+        metadata
+            x_record
+                label "A"
+                value 6
+
+element "r5" as "record"
+    with
+        id "r5"
+        title "A"
+        metadata
+            x_record
+                label "A"
+                value 9
+
+element "r6" as "record"
+    with
+        id "r6"
+        title "A"
+        metadata
+            x_record
+                label "A"
+                value 10
+
+element "r7" as "record"
+    with
+        id "r7"
+        title "B"
+        metadata
+            x_record
+                label "B"
+                value 1
+
+element "r8" as "record"
+    with
+        id "r8"
+        title "B"
+        metadata
+            x_record
+                label "B"
+                value 2
+
+element "r9" as "record"
+    with
+        id "r9"
+        title "B"
+        metadata
+            x_record
+                label "B"
+                value 3
+
+element "r10" as "record"
+    with
+        id "r10"
+        title "B"
+        metadata
+            x_record
+                label "B"
+                value 4
+
+element "r11" as "record"
+    with
+        id "r11"
+        title "B"
+        metadata
+            x_record
+                label "B"
+                value 5
+
+element "r12" as "record"
+    with
+        id "r12"
+        title "B"
+        metadata
+            x_record
+                label "B"
+                value 5
+
+view "view" as "chart.violin@1"
+    with
+        id "view"
+        title "Violin plot"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+                item
+                    id "r11"
+                item
+                    id "r12"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                    item
+                        id "r5"
+                    item
+                        id "r6"
+                    item
+                        id "r7"
+                    item
+                        id "r8"
+                    item
+                        id "r9"
+                    item
+                        id "r10"
+                    item
+                        id "r11"
+                    item
+                        id "r12"
+                mark "violin"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"

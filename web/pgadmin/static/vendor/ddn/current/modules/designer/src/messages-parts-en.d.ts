@@ -33,7 +33,7 @@ export declare const designerPartMessages: {
     readonly 'appearance.fontLoaded': "Local font loaded for this page. Export its resources to keep it with your document.";
     readonly 'appearance.importFonts': "Import font resources";
     readonly 'appearance.error.fontPackSize': "Font resource packs are limited to 32 MiB.";
-    readonly 'appearance.error.fontPack': "Expected a DDN font resource pack.";
+    readonly 'appearance.error.fontPack': "Expected an SBN font resource pack.";
     readonly 'appearance.fontsLoaded': "Local font resources loaded.";
     readonly 'appearance.exportFonts': "Export font resources";
     readonly 'appearance.fontNote': "Bundled fonts work offline. Custom font files stay local; text uses a fallback when their resources are unavailable.";
@@ -219,7 +219,7 @@ export declare const designerPartMessages: {
     readonly 'dataGrid.addColumn': "Add column";
     readonly 'dataGrid.removeRow': "Remove last row";
     readonly 'dataGrid.removeColumn': "Remove last column";
-    readonly 'schema.deep': "Deeply nested value retained. Use the DDN source editor to change this section.";
+    readonly 'schema.deep': "Deeply nested value retained. Use the SBN source editor to change this section.";
     readonly 'schema.scalarType': "{label} scalar type";
     readonly 'schema.reference': "{label} reference";
     readonly 'schema.unresolved': "{file} :: {id} (unresolved)";

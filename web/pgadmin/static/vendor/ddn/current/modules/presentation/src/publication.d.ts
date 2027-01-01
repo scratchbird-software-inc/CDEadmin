@@ -1,4 +1,4 @@
-import type { Bounds, Diagnostic, SceneItem } from '@ddn/types';
+import type { Bounds, Diagnostic, SceneItem } from '@sbn/types';
 import { type LocatedRecord, type DataRecord } from './model.js';
 export declare function publicationPageSize(page: DataRecord, content: Pick<Bounds, 'width' | 'height'>): readonly [number, number];
 /** Page composition is independent of DOM, capture format and diagram method. */

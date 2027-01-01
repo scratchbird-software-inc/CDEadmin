@@ -23,7 +23,7 @@ export interface QplanLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type QplanCode = 'DDN-QPLAN-PLAN' | 'DDN-QPLAN-KIND' | 'DDN-QPLAN-LISTS' | 'DDN-QPLAN-CRITERION' | 'DDN-QPLAN-METHOD' | 'DDN-QPLAN-OWNER' | 'DDN-QPLAN-LINK' | 'DDN-QPLAN-DUPLICATE' | 'DDN-QPLAN-EMPTY';
+export type QplanCode = 'SBN-QPLAN-PLAN' | 'SBN-QPLAN-KIND' | 'SBN-QPLAN-LISTS' | 'SBN-QPLAN-CRITERION' | 'SBN-QPLAN-METHOD' | 'SBN-QPLAN-OWNER' | 'SBN-QPLAN-LINK' | 'SBN-QPLAN-DUPLICATE' | 'SBN-QPLAN-EMPTY';
 /** `incomplete` marks something that is only missing (the plan name): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface QplanIssue {
     readonly code: QplanCode;

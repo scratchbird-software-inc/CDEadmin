@@ -1,0 +1,365 @@
+version sbnd_v1.00
+
+element "b" as "container"
+    with
+        id "b"
+        title "Today"
+        metadata
+            x_scen
+                kind "baseline"
+        members
+            item
+                id "b1"
+            item
+                id "b2"
+            item
+                id "b3"
+            item
+                id "b4"
+            item
+                id "b5"
+            item
+                id "b6"
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "Second shop"
+        metadata
+            x_scen
+                kind "scenario"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+            item
+                id "a3"
+            item
+                id "a4"
+            item
+                id "a5"
+            item
+                id "a6"
+            item
+                id "a7"
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "Online orders"
+        metadata
+            x_scen
+                kind "scenario"
+        members
+            item
+                id "c1"
+            item
+                id "c2"
+            item
+                id "c3"
+            item
+                id "c4"
+            item
+                id "c5"
+            item
+                id "c6"
+
+element "s3" as "container"
+    with
+        id "s3"
+        title "Quiet year"
+        metadata
+            x_scen
+                kind "scenario"
+        members
+            item
+                id "d1"
+            item
+                id "d2"
+            item
+                id "d3"
+
+element "b1" as "object"
+    with
+        id "b1"
+        title "Rent"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Rent"
+                value "One shop on Main Street"
+
+element "b2" as "object"
+    with
+        id "b2"
+        title "Staff"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Staff"
+                value "4 bakers"
+
+element "b3" as "object"
+    with
+        id "b3"
+        title "Monthly sales"
+        metadata
+            x_scen
+                kind "measure"
+                label "Monthly sales"
+                value 42000
+                unit "euros"
+
+element "b4" as "object"
+    with
+        id "b4"
+        title "Bread thrown away"
+        metadata
+            x_scen
+                kind "measure"
+                label "Bread thrown away"
+                value 6.5
+                unit "percent"
+
+element "b5" as "object"
+    with
+        id "b5"
+        title "Orders a month"
+        metadata
+            x_scen
+                kind "measure"
+                label "Orders a month"
+                value 1200
+
+element "b6" as "object"
+    with
+        id "b6"
+        title "Story"
+        metadata
+            x_scen
+                kind "narrative"
+                text "We bake for one street and sell out most days."
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Rent"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Rent"
+                value "Two shops, the new one by the station"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Staff"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Staff"
+                value "6 bakers"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Delivery"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Delivery"
+                value "A van and a part-time driver"
+
+element "a4" as "object"
+    with
+        id "a4"
+        title "Monthly sales"
+        metadata
+            x_scen
+                kind "measure"
+                label "Monthly sales"
+                value 58500
+                unit "euros"
+
+element "a5" as "object"
+    with
+        id "a5"
+        title "Bread thrown away"
+        metadata
+            x_scen
+                kind "measure"
+                label "Bread thrown away"
+                value 8.25
+                unit "percent"
+
+element "a6" as "object"
+    with
+        id "a6"
+        title "Orders a month"
+        metadata
+            x_scen
+                kind "measure"
+                label "Orders a month"
+                value 1190
+
+element "a7" as "object"
+    with
+        id "a7"
+        title "Story"
+        metadata
+            x_scen
+                kind "narrative"
+                text "Commuters buy breakfast on the way to the train."
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Rent"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Rent"
+                value "One shop on Main Street"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Staff"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Staff"
+                value "5 bakers"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Monthly sales"
+        metadata
+            x_scen
+                kind "measure"
+                label "Monthly sales"
+                value 45300
+                unit "euros"
+
+element "c4" as "object"
+    with
+        id "c4"
+        title "Bread thrown away"
+        metadata
+            x_scen
+                kind "measure"
+                label "Bread thrown away"
+                value 6.5
+                unit "percent"
+
+element "c5" as "object"
+    with
+        id "c5"
+        title "Orders a month"
+        metadata
+            x_scen
+                kind "measure"
+                label "Orders a month"
+                value 1200
+
+element "c6" as "object"
+    with
+        id "c6"
+        title "Story"
+        metadata
+            x_scen
+                kind "narrative"
+                text "Orders are placed the night before, so we bake only what is ordered."
+
+element "d1" as "object"
+    with
+        id "d1"
+        title "Staff"
+        metadata
+            x_scen
+                kind "assumption"
+                label "Staff"
+                value "3 bakers"
+
+element "d2" as "object"
+    with
+        id "d2"
+        title "Monthly sales"
+        metadata
+            x_scen
+                kind "measure"
+                label "Monthly sales"
+                value 37800
+                unit "euros"
+
+element "d3" as "object"
+    with
+        id "d3"
+        title "Story"
+        metadata
+            x_scen
+                kind "narrative"
+                text "Fewer people walk past because of the road works."
+
+view "view" as "scen.board@1"
+    with
+        id "view"
+        title "Scenario board"
+        selection
+            include
+                item
+                    id "b"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "b1"
+                item
+                    id "b2"
+                item
+                    id "b3"
+                item
+                    id "b4"
+                item
+                    id "b5"
+                item
+                    id "b6"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "a4"
+                item
+                    id "a5"
+                item
+                    id "a6"
+                item
+                    id "a7"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "c5"
+                item
+                    id "c6"
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "d3"
+        projection
+            options

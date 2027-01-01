@@ -312,18 +312,12 @@ New public widgets require:
 
 ## SBN libraries
 
-The versioned distributions under `static/vendor/ddn` are independently
-reusable SBN libraries. Product code consumes them only through
-`cdeadmin_ui/integrations/ddn`. The adapter validates the exact viewer and
-Designer versions, validates source workspaces and snapshots, preserves SBN
-session/change-plan authority, and binds persistence to an explicit AssetRef
-save authority.
-
-The browser loader fetches the byte-identical global distributions as ordered,
-same-origin static assets using the application's generated-resource base. It
-therefore works below a mounted application path without asking webpack to
-interpret SBN's optional Node/source-module branches; concurrent requests are
-deduplicated and failed loads are removed so a subsequent request can retry.
+The browser loads no SBN library. The host reads, checks, lays out and draws SBN;
+`DDNViewerSurface` displays what the host drew and `DDNDesignerSurface` sends the
+person's changes back. `cdeadmin_ui/integrations/ddn` validates source workspaces and
+snapshots and binds persistence to an explicit AssetRef save authority. The
+distributions under `static/vendor/ddn` are kept for comparison in tests and tools only;
+`tools/tests/test_no_notation_library_in_browser.py` checks that no served file loads them.
 
 SBN source/workspace state is authoritative. Rendered SVG, scene geometry,
 selection decoration, and source maps are projections and navigation evidence;

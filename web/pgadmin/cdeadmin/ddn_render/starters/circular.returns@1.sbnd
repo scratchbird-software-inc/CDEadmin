@@ -1,0 +1,120 @@
+version sbnd_v1.00
+
+element "r1" as "container"
+    with
+        id "r1"
+        title "Faulty"
+        metadata
+            x_returns
+                kind "reason"
+        members
+            item
+                id "r1p0"
+            item
+                id "r1p1"
+
+element "r1p0" as "object"
+    with
+        id "r1p0"
+        title "Kettle"
+        metadata
+            x_returns
+                kind "product"
+                quantity 30
+                unit "pcs"
+                disposition "repair"
+                assessment "Element failed after two months"
+                recovered 20
+                recovered_unit "pcs"
+                evidence "Repair log R-17"
+
+element "r1p1" as "object"
+    with
+        id "r1p1"
+        title "Toaster"
+        metadata
+            x_returns
+                kind "product"
+                quantity 20
+                unit "pcs"
+                disposition "recycle"
+
+element "r2" as "container"
+    with
+        id "r2"
+        title "Wrong size"
+        metadata
+            x_returns
+                kind "reason"
+        members
+            item
+                id "r2p0"
+            item
+                id "r2p1"
+
+element "r2p0" as "object"
+    with
+        id "r2p0"
+        title "Cotton jacket"
+        metadata
+            x_returns
+                kind "product"
+                quantity 12
+                unit "pcs"
+                disposition "resell"
+
+element "r2p1" as "object"
+    with
+        id "r2p1"
+        title "Fabric offcuts"
+        metadata
+            x_returns
+                kind "product"
+                quantity 8.5
+                unit "kg"
+                disposition "recycle"
+
+element "r3" as "container"
+    with
+        id "r3"
+        title "Changed mind"
+        metadata
+            x_returns
+                kind "reason"
+        members
+            item
+                id "r3p0"
+
+element "r3p0" as "object"
+    with
+        id "r3p0"
+        title "Blender"
+        metadata
+            x_returns
+                kind "product"
+                quantity 38
+                unit "pcs"
+                disposition "resell"
+
+view "view" as "circular.returns@1"
+    with
+        id "view"
+        title "Returns and circular flows"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r1p0"
+                item
+                    id "r1p1"
+                item
+                    id "r2"
+                item
+                    id "r2p0"
+                item
+                    id "r2p1"
+                item
+                    id "r3"
+                item
+                    id "r3p0"

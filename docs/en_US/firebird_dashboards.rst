@@ -8,7 +8,7 @@ Scope and evidence
 
 Proposal, 2026-10-10. This is the Firebird dashboard family in ScratchBird Studio:
 engine-type root -> registered server endpoint -> database. Server means the
-registered endpoint including port. DDN supplies read-only dashboard display and
+registered endpoint including port. SBN supplies read-only dashboard display and
 a separate dashboard editor; ScratchBird Studio supplies scoped authorized data and
 native object links. The viewer cannot change layout, bindings or displayed data.
 A ScratchBird endpoint exposing Firebird compatibility may reuse these layouts
@@ -56,7 +56,7 @@ Clicking any server/database opens its dashboard, not an unrelated generic form.
 
    * - ID / measure
      - Source and aggregation
-     - DDN display
+     - SBN display
    * - E01 Endpoint reachability
      - Application connection/service observations; registered, reachable,
        failed, not checked and permission-limited are distinct states.
@@ -99,7 +99,7 @@ operations/logs. Show enabled versus unavailable collectors.
 
    * - ID / measure
      - Native source and meaning
-     - DDN display
+     - SBN display
    * - S01 Server identity/capabilities
      - Service manager version, engine_version, architecture, manager_version,
        capabilities; installation/lock/message/security DB locations as permitted.
@@ -156,7 +156,7 @@ identities/diagnostics. Avoid circular gauges without a meaningful capacity limi
 
    * - ID / measure
      - Source / calculation
-     - DDN display and interpretation
+     - SBN display and interpretation
    * - D01 Identity/state
      - MON$DATABASE name, GUID, file ID, owner, ODS, page size, SQL dialect,
        creation time, shutdown mode, read-only and forced-writes flags.
@@ -241,7 +241,7 @@ identities/diagnostics. Avoid circular gauges without a meaningful capacity limi
    * - D18 Encryption and replication
      - MON$CRYPT_STATE/CRYPT_PAGE and native crypt identity; MON$REPLICA_MODE,
        RDB$PUBLICATIONS/PUBLICATION_TABLES and configuration observations.
-     - State cards, publication coverage table and DDN relationship view.
+     - State cards, publication coverage table and SBN relationship view.
        Crypt page is a progress marker, not a verified completion percentage;
        replica mode/publication membership is not replication health or lag.
 
@@ -295,7 +295,7 @@ ScratchBird is the intended persistent history database, separate from monitored
 source databases. Store authorized observations and catalog/configuration snapshots
 with source identity, observation/ingestion times, scope, coverage and revision;
 apply configurable retention/downsampling. History storage is future implementation
-work, not an existing capability. DDN reads authorized current/historical records
+work, not an existing capability. SBN reads authorized current/historical records
 through stable bindings and renders the selected published dashboard revision.
 Saved definitions must not embed credentials, unrestricted context-variable
 values or raw SQL text.
@@ -336,13 +336,13 @@ Implementation order
 ====================
 
 1. Qualify the independent snapshot collector, visibility/counter-epoch model and
-   DDN refresh/integration boundary. Keep descriptor inventory distinct from data.
+   SBN refresh/integration boundary. Keep descriptor inventory distinct from data.
 2. Deliver E01-E03, S01-S03 and database D01-D06/D10/D14 with real drill-down.
 3. Add record contention/cleanup, busy tables, query inspection, security,
    schema and protection panels with clear source/coverage semantics.
 4. Add historical roll-ups, alerts and optional trace/profiler/host telemetry
    only after their data sources are admitted. Layout editing is available solely
-   through the separate DDN dashboard-editor context-menu destination.
+   through the separate SBN dashboard-editor context-menu destination.
 
 This proposal extends FB-COMP-18 and follows ddn_database_roundtrip.rst. It does
 not claim the current project already collects or renders all proposed widgets.
@@ -459,13 +459,13 @@ layouts directly within dashboards.
 * Engine, server and database dashboards are display-only. No drag/reorder/resize,
   widget addition/removal, inline data editing, source editing, binding changes,
   save-layout controls or database administration controls are present. Disable
-  editor capability in the mounted DDN viewer, not just visible toolbar buttons.
+  editor capability in the mounted SBN viewer, not just visible toolbar buttons.
 * Read-only inspection, drill-down, refresh and time-range/series selection may
   change the temporary view, but cannot modify the saved layout, stored samples,
   bindings or database state. A displayed historical value cannot be edited.
 * Add a distinct **Edit dashboard...** context-menu item at the engine, server
   and database nodes for authorized dashboard designers. Pass dashboard identity,
-  scope and definition revision to the separate DDN editor. Preserve the viewer
+  scope and definition revision to the separate SBN editor. Preserve the viewer
   and editor as separately referenced forms using the existing form-ID registry.
 * Editor save/publish changes a versioned dashboard definition, never telemetry
   records or monitored database metadata. Validate bindings and capabilities;
@@ -548,9 +548,9 @@ source/runtime qualification. Subsequent host qualification covers explicit
 volatile credential delegation. Multi-process scheduler ownership, dashboard
 editor publishing and historical storage remain open.
 
-The server and registered-database context menus now route to a passive DDN
+The server and registered-database context menus now route to a passive SBN
 dashboard (SR-F-001351) and a separate collection-policy form (SR-F-001352).
-Dashboard reads cannot start/stop collection or alter layouts. The initial DDN
+Dashboard reads cannot start/stop collection or alter layouts. The initial SBN
 panels show exact textual observations and rates with coverage, source state and
 units; integer counters are never converted to JavaScript floating-point numbers.
 An unavailable latest sample does not display earlier successful values as
@@ -563,7 +563,7 @@ Engine overview admission and freshness
 The initial engine overview reads only the current owner's registered native
 Firebird endpoints and already admitted collector snapshots. GET never opens a
 native connection, starts a policy, or probes an unmonitored registration. A
-separate engine-root context action opens this passive DDN view. Embedded profiles
+separate engine-root context action opens this passive SBN view. Embedded profiles
 are excluded from the network service-manager inventory.
 
 Each endpoint reports collection state, monotonic sample age, freshness, probe
@@ -586,7 +586,7 @@ returns another owner's policies or credentials. Empty inventories are valid.
 Scoped dashboard drafts
 ------------------------
 
-Dashboard editing first persists an authored DDN draft through the existing
+Dashboard editing first persists an authored SBN draft through the existing
 project-asset revision store. Draft identity binds the authenticated owner,
 engine and endpoint registration UUID (plus registered target UUID for database
 scope); a recreated registration must not inherit another endpoint's definition.
@@ -599,12 +599,12 @@ owner; project sharing alone grants no native monitoring rights.
 
 The context action **Edit dashboard...** (``tools.json`` commands
 ``connector.firebird.dashboard_editor``, ``endpoint.firebird.dashboard_editor`` and
-``database.firebird.dashboard_editor``) opens the separate DDN unified
+``database.firebird.dashboard_editor``) opens the separate SBN unified
 editor with its static form reference. Standard templates have unavailable
 metric values and never receive live telemetry. Saving a draft cannot change
 collection policy, native metadata, or the dashboard currently being displayed.
 The editor provides syntax/layout validation; the backend validates the bounded
-DDN asset envelope and scope. A saved draft is explicitly not a semantically
+SBN asset envelope and scope. A saved draft is explicitly not a semantically
 qualified published definition. Binding admission, server-side publication
 validation, published revision selection and viewer binding are a separate
 unfinished step; do not silently display unqualified drafts as live dashboards.
@@ -627,13 +627,13 @@ team.
 
 Everything else remains in scope: published dashboard definitions and authorized
 live bindings, standard metrics, trends and drill-downs using available samples,
-metadata/data-to-DDN, DDN-to-native schema and semantic diff/apply, all remaining
+metadata/data-to-SBN, SBN-to-native schema and semantic diff/apply, all remaining
 FlameRobin parity workflows, compact native forms and end-to-end qualification
 on the available local platform. A bounded volatile sample window must display
 its gaps and retention limits; it must not imply durable historical coverage.
 
 Persistent searchable SQL history (FB-COMP-05), saved dashboard definitions,
-DDN design assets and saved test-data recipes also remain in scope. Completing
+SBN design assets and saved test-data recipes also remain in scope. Completing
 a draft editor alone does not complete dashboard publication or FB-COMP-18.
 
 
@@ -642,9 +642,9 @@ Qualified definition publication
 
 Publishing is a separate explicit operation from draft save. It names the saved
 source version and expected current publication version. The server validates
-that saved source with the paired DDN runtime, checks the selected view and every
+that saved source itself, checks the selected view and every
 other view, and admits only fixed observation bindings for its scope. The
-published asset is a separate immutable DDN revision. Saving later drafts does
+published asset is a separate immutable SBN revision. Saving later drafts does
 not change it. A stale publication version conflicts. Collection permissions,
 policies and native state are unaffected by publication.
 
@@ -656,17 +656,20 @@ database details, scoped aggregates/findings, service metrics or database metric
 Dynamic bindings use registered identities rather than list order or labels. Arbitrary queries, routes and new data blocks are not bindings.
 Unbound source record values are replaced with unavailable placeholders before
 publication. Live values come only from the authorized current snapshot, replace
-records by stable key using DDN's public replaceData API, and never enter the
+records by stable key when the server answers a viewer, and never enter the
 saved publication. Invalid layouts or refreshes show an error, not old telemetry.
 Engine and server customization includes registered database detail panels and
 scoped endpoint aggregates. These dynamic bindings use registration identities
 and become unavailable when the identity is absent from the authorized snapshot.
 
-A host Node.js executable (configured with CDEADMIN_DDN_NODE, default node) runs
-the shipped validator against the vendored paired DDN library. No browser-supplied
-executable, command or script is executed. Validation is bounded to 512 KiB of
-source, 128 MiB JavaScript heap, eight seconds and two simultaneous validators, with a bounded cache of
-validated snapshots. Missing runtime or invalid DDN fails publication closed.
+The check is Python in ``cdeadmin/workspace/monitoring_dashboards/publication.py``.
+It needs no Node.js and runs no library of the notation project. Source is
+limited to 512 KiB, recent results are kept in a bounded cache, and a source that
+cannot be read is never published.
+One request, ``/cdeadmin/api/monitoring/<engine>/dashboard``, returns the
+authorized observation with the finished dashboard. The browser draws it and
+builds or checks nothing. A draft that cannot be published yet is still saved, and
+the editor shows the reason.
 The live definition endpoint revalidates stored publication content, including
 writes through generic project-asset APIs. Viewers fetch a coherent published
 revision during refresh and remain passive; first-time scopes without a published
@@ -690,7 +693,7 @@ samples; these controls change only the view. The host stamps accepted samples
 with elapsed monotonic time within the collection revision; connection epochs
 identify source reconnects. Samples are plotted as individual observations,
 never interpolating across unavailable periods. Exact native decimal text,
-receipt timestamp, coverage, epoch and gap reason remain available in a DDN
+receipt timestamp, coverage, epoch and gap reason remain available in an SBN
 table. Large values outside JavaScript's safe numeric range stay in the table
 and are explicitly excluded from approximate chart geometry. Counter rates use
 the provider's comparable-epoch deltas, never differences recomputed by viewers.
@@ -743,7 +746,7 @@ category reports its own availability and limit. These lists are not a complete
 inventory when truncated or permission-limited. They use the same snapshot and
 coverage as the overview and do not execute additional queries when opened.
 
-The passive DDN activity form selects a category and displays native IDs, states,
+The passive SBN activity form selects a category and displays native IDs, states,
 user/role, timing and transaction properties. State 2 for a statement is stalled,
 not evidence of a lock wait. Native timestamps are shown as returned by Firebird,
 without inventing timezone information. SQL text, plans, context variables and
@@ -779,7 +782,7 @@ shows the observed identity, inspection time, availability and truncation. It ha
 no execute, cancel-statement or connection-administration controls. Inspection
 does not count as a scheduled availability heartbeat.
 
-Passive DDN sections retain their rendered content height inside the dashboard's
+Passive SBN sections retain their rendered content height inside the dashboard's
 scrolling container. Activity, statement inspection and the standard metrics
 must remain separate, reachable sections when all are open; a fixed editor-sized
 viewer must not overlap or obscure another section. The standalone interactive
@@ -875,7 +878,7 @@ Ranked charts use only the bounded observations actually captured. Table ranking
 must say when the native name-ordered capture was truncated; they cannot claim
 to identify the busiest table outside that coverage. Sort exact decimal values
 before choosing the top20, preserve exact values in the accompanying table, and
-omit numeric geometry outside the renderer's safe range. The current paired DDN
+omit numeric geometry outside the renderer's safe range. The current paired SBN
 chart renderer supplies its standard categorical bar orientation; ScratchBird Studio
 uses that public projection rather than implementing a separate chart renderer.
 
@@ -901,7 +904,7 @@ The engine viewer includes registered-endpoint version/architecture distribution
 exact-ranked observed database allocation/workload, and an explicit database
 selector for retained workload trends. The selector reads existing authorized
 buffers only; it never starts a collector or mixes independent transaction
-windows into a synthetic history. Publication detail includes a DDN relationship
+windows into a synthetic history. Publication detail includes an SBN relationship
 view of captured native publication/table membership, with independent truncation
 and unavailable-attribute indications. It does not invent replica endpoints.
 
@@ -911,7 +914,7 @@ Persistent archive implementation (2026-10-14)
 
 The Firebird network collector now supports an explicit ScratchBird history
 policy, independent destination transactions, exact sample storage, retention,
-reset-aware downsampling, bounded authorized history queries and historical DDN
+reset-aware downsampling, bounded authorized history queries and historical SBN
 trend browsing. See :doc:`monitoring_history` for configuration, explicit schema
 initialization, scheduled maintenance, failure semantics and qualification limits.
 Earlier references to future history describe the previous volatile-only release.

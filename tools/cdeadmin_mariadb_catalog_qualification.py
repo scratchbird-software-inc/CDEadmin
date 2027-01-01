@@ -96,7 +96,7 @@ def qualify(route, evidence, *, password=None):
         native = build_export(result['resources'], **options, native_model=True)
         assert not compare_catalogs(decoded, native)['changes']
         assert decoded['provenance']['mapping'] == 'scratchrobin.mariadb.catalog@1'
-        assert 'scratchrobin.mariadb.relations' in exported['diagram']['snapshot']['files']['relations.ddn']
+        assert 'scratchrobin.mariadb.relations' in exported['diagram']['snapshot']['files']['relations.sbnd']
         proof['checks'].append('native_ddn_catalog_roundtrip_preserves_all_native_facts')
         oracle = provider.capture_catalog({**native_route, 'database': schema,
             'init_command': "SET SESSION sql_mode='ORACLE'"})

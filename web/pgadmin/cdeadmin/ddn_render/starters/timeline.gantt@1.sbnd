@@ -1,0 +1,147 @@
+version sbnd_v1.00
+
+element "t1" as "record"
+    with
+        id "t1"
+        title "Analytics dashboard"
+        metadata
+            x_record
+                id "g1"
+                label "Analytics dashboard"
+                start "2026-10-05"
+                end "2026-10-30"
+
+element "t2" as "record"
+    with
+        id "t2"
+        title "Define the metrics"
+        metadata
+            x_record
+                id "a1"
+                label "Define the metrics"
+                start "2026-10-05"
+                end "2026-10-09"
+                parent "g1"
+                progress 100
+
+element "t3" as "record"
+    with
+        id "t3"
+        title "Build the charts"
+        metadata
+            x_record
+                id "a2"
+                label "Build the charts"
+                start "2026-10-08"
+                end "2026-10-23"
+                parent "g1"
+                progress 60
+
+element "t4" as "record"
+    with
+        id "t4"
+        title "Review with the pilot team"
+        metadata
+            x_record
+                id "a3"
+                label "Review with the pilot team"
+                start "2026-10-21"
+                end "2026-10-30"
+                parent "g1"
+                progress 0
+
+element "t5" as "record"
+    with
+        id "t5"
+        title "Billing export"
+        metadata
+            x_record
+                id "g2"
+                label "Billing export"
+                start "2026-10-12"
+                end "2026-11-06"
+
+element "t6" as "record"
+    with
+        id "t6"
+        title "Design the file format"
+        metadata
+            x_record
+                id "b1"
+                label "Design the file format"
+                start "2026-10-12"
+                end "2026-10-16"
+                parent "g2"
+                progress 100
+
+element "t7" as "record"
+    with
+        id "t7"
+        title "Write the exporter"
+        metadata
+            x_record
+                id "b2"
+                label "Write the exporter"
+                start "2026-10-15"
+                end "2026-10-30"
+                parent "g2"
+                progress 45
+
+element "t8" as "record"
+    with
+        id "t8"
+        title "Ledger tests"
+        metadata
+            x_record
+                id "b3"
+                label "Ledger tests"
+                start "2026-10-28"
+                end "2026-11-06"
+                parent "g2"
+                progress 10
+
+view "view" as "timeline.gantt@1"
+    with
+        id "view"
+        title "Timeline"
+        selection
+            include
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+                item
+                    id "t4"
+                item
+                    id "t5"
+                item
+                    id "t6"
+                item
+                    id "t7"
+                item
+                    id "t8"
+        projection
+            options
+                records
+                    item
+                        id "t1"
+                    item
+                        id "t2"
+                    item
+                        id "t3"
+                    item
+                        id "t4"
+                    item
+                        id "t5"
+                    item
+                        id "t6"
+                    item
+                        id "t7"
+                    item
+                        id "t8"
+                progress "progress"
+                grid
+                    hierarchy
+                        parent "parent"

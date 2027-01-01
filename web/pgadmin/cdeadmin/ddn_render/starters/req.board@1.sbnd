@@ -1,0 +1,59 @@
+version sbnd_v1.00
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Change the door code"
+        metadata
+            x_req
+                kind "request"
+                id "R-1"
+                requester "Ana"
+                owner "Ben"
+                needs "Old code; New code"
+                provided "old code"
+                stage "working"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "Order paper"
+        metadata
+            x_req
+                kind "request"
+                id "R-2"
+                requester "Cleo"
+                owner "Dan"
+                stage "new"
+
+element "p3" as "object"
+    with
+        id "p3"
+        title "Fix the tap"
+        metadata
+            x_req
+                kind "request"
+                id "R-3"
+                requester "Eve"
+                owner "Dan"
+                needs "Room"
+                provided "Room"
+                stage "done"
+                evidence "Photo"
+
+view "view" as "req.board@1"
+    with
+        id "view"
+        title "Request management"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+        projection
+            options
+                req_board "Demo"
+                req_stages "new; working; done"

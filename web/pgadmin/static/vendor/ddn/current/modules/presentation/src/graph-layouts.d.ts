@@ -1,4 +1,4 @@
-import type { Bounds } from '@ddn/types';
+import type { Bounds } from '@sbn/types';
 export interface LayoutNode {
     readonly id: string;
     readonly bounds: Bounds;

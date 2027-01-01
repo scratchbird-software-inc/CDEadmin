@@ -57,12 +57,12 @@ from .shared_ddn import StoreDDNProcess
 
 SCREEN_MESH_MODULE = 'scratchrobin.screen.mesh@1'
 # SBN profiles (retired our consumer patch 2026-12-09): screens and controls are drawn in wireframe.ui@2 (twelve controls, image regions), the screen flow in
-# wireframe.flow@1 (navigation), and the catalog bindings (context elements and binds relations) in a view of the general ddn@1 profile, because a wireframe view
+# wireframe.flow@1 (navigation), and the catalog bindings (context elements and binds relations) in a view of the general sbn@1 profile, because a wireframe view
 # holds drawn content only. What SBN has no property for (form_reference, the screenshot asset, access_mode, a column's binding_id) is carried losslessly in the
 # companion envelope record, not in a drawn property.
 WIREFRAME_PROFILE = 'wireframe.ui@2'
 FLOW_PROFILE = 'wireframe.flow@1'
-BINDING_PROFILE = 'ddn@1'
+BINDING_PROFILE = 'sbn@1'
 
 UI_CONTROL_ROLES = frozenset({
     'ui.button',
@@ -991,7 +991,7 @@ def screen_mesh_to_ddn(
     element_ids: Mapping[str, str] | None = None,
     layout_positions: Mapping[str, Mapping[str, float]] | None = None,
 ) -> tuple[str, dict[str, str]]:
-    """Serialize a validated Screen Mesh losslessly into ``ddn-next-1``."""
+    """Serialize a validated Screen Mesh losslessly into ``sbnd_v1.00``."""
     mesh = validate_screen_mesh(mesh_raw)
     id_map: dict[str, str] = dict(element_ids or {})
     pos_map = dict(layout_positions or {})

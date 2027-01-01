@@ -1,6 +1,6 @@
 import type { SceneItem, ScenePatch } from './scene.js';
-/** DDN utility ABI candidate 1.0; declarations only, no implementation.
- * Normalized records and property paths MUST conform to ddn-next-1/ddn.schema.json.
+/** SBN utility ABI candidate 1.0; declarations only, no implementation.
+ * Normalized records and property paths MUST conform to sbnd_v1.00/sbn.schema.json.
  * This API transport declaration is not a second language schema. */
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
 export type FileId = string;
@@ -28,7 +28,7 @@ export interface VersionSet {
 }
 /** Opaque validated normalized envelope; exact payload definition is the property-codex schema. */
 export interface ModelSnapshot {
-  readonly contract: 'ddn-next-1'; readonly rootFile: FileId;
+  readonly contract: 'sbnd_v1.00'; readonly rootFile: FileId;
   readonly revision: RevisionVector; readonly versions: VersionSet;
   readonly semanticFingerprint: Fingerprint; readonly normalized: Json;
   readonly coverage: Coverage;
@@ -87,7 +87,7 @@ export interface PackManifest {
   readonly profiles: readonly ProfileId[]; readonly dependencies: readonly string[];
   readonly capabilities: readonly string[];
 }
-/** Trusted host-supplied code, never executable payload from a DDN source. */
+/** Trusted host-supplied code, never executable payload from an SBN source. */
 export interface Pack { readonly manifest: PackManifest; readonly registrations: PackRegistrations }
 export interface Registry {
   install(pack: Pack): void;
@@ -154,31 +154,31 @@ export declare function verifySourcesWithModel(verifier: Verifier, input: Source
 export declare function verifyDecodedSources(verifier: Verifier, input: SourceSet, decoded: VerifiedModel, options: VerifyOptions): Promise<VerificationReport>;
 /** @experimental verifyModel for a snapshot whose decode diagnostics the caller already holds. */
 export declare function verifyDecoded(verifier: Verifier, input: ModelSnapshot, options: VerifyOptions, diagnostics: readonly Diagnostic[]): Promise<VerificationReport>;
-/** @stable A source set from one DDN text (named main.ddn) or from file names mapped to texts; the entry defaults to the first DDN file that is not a DDNA or DDNN companion. */
+/** @stable A source set from one SBN text (named main.sbnd) or from file names mapped to texts; the entry defaults to the first SBN file that is not an SBNA or SBNN companion. */
 export declare function createSourceSet(input: string | Readonly<Record<string, string>>, entry?: FileId): SourceSet;
 export interface VerifyTextOptions extends Partial<VerifyOptions> { readonly verifier?: Verifier }
-/** @stable Verifies DDN text in one call: workarea scope, review level and design purpose unless given; the edition's profile packs unless a verifier is given. */
+/** @stable Verifies SBN text in one call: workarea scope, review level and design purpose unless given; the edition's profile packs unless a verifier is given. */
 export declare function verifyText(input: string | Readonly<Record<string, string>>, options?: VerifyTextOptions): Promise<VerificationReport>;
 /** One thing a converter approximated or left out, with its 1-based source line. */
 export interface ConversionNote { readonly line: number; readonly kind: 'approximated' | 'dropped' | 'unsupported'; readonly message: string }
-/** DDN text converted from another notation, the chosen DDN diagram type, and a report of what was not carried exactly. */
-export interface ConversionResult { readonly ddn: string; readonly diagram: string; readonly profile?: string; readonly report: readonly ConversionNote[] }
+/** SBN text converted from another notation, the chosen SBN diagram type, and a report of what was not carried exactly. */
+export interface ConversionResult { readonly sbn: string; readonly diagram: string; readonly profile?: string; readonly report: readonly ConversionNote[] }
 /**
- * @experimental Converts one Mermaid diagram to DDN. Meaning is carried; DDN does the layout. Converters are an optional pack beside the
- * tool page (ddn-convert.js), loaded on first use; without it the result says nothing was converted.
+ * @experimental Converts one Mermaid diagram to SBN. Meaning is carried; SBN does the layout. Converters are an optional pack beside the
+ * tool page (sbn-convert.js), loaded on first use; without it the result says nothing was converted.
  */
 export declare function fromMermaid(text: string): Promise<ConversionResult>;
-/** @experimental Converts Graphviz DOT text to DDN. Same pack, result and missing-pack behaviour as fromMermaid. */
+/** @experimental Converts Graphviz DOT text to SBN. Same pack, result and missing-pack behaviour as fromMermaid. */
 export declare function fromDot(text: string): Promise<ConversionResult>;
-/** @experimental Converts one PlantUML diagram to DDN; `options.diagram` picks which one, counting from 1. */
+/** @experimental Converts one PlantUML diagram to SBN; `options.diagram` picks which one, counting from 1. */
 export declare function fromPlantUml(text: string, options?: { readonly diagram?: number }): Promise<ConversionResult>;
-/** @experimental Converts one Structurizr DSL view to DDN; `options.view` is its number (from 1) or its key. */
+/** @experimental Converts one Structurizr DSL view to SBN; `options.view` is its number (from 1) or its key. */
 export declare function fromStructurizr(text: string, options?: { readonly view?: number | string }): Promise<ConversionResult>;
-/** @experimental Converts one BPMN 2.0 XML process or collaboration to DDN; `options.diagram` is its number (from 1) or its id. */
+/** @experimental Converts one BPMN 2.0 XML process or collaboration to SBN; `options.diagram` is its number (from 1) or its id. */
 export declare function fromBpmn(text: string, options?: { readonly diagram?: number | string }): Promise<ConversionResult>;
-/** @experimental Converts one GraphML graph to DDN; `options.graph` is its number (from 1) or its id. */
+/** @experimental Converts one GraphML graph to SBN; `options.graph` is its number (from 1) or its id. */
 export declare function fromGraphMl(text: string, options?: { readonly graph?: number | string }): Promise<ConversionResult>;
-/** @experimental Converts one draw.io page to DDN; `options.diagram` is its number (from 1), name or id. */
+/** @experimental Converts one draw.io page to SBN; `options.diagram` is its number (from 1), name or id. */
 export declare function fromDrawio(text: string, options?: { readonly diagram?: number | string }): Promise<ConversionResult>;
 /** @experimental Profile and command packs shipped by the native and complete editions. */
 export declare function createNativePack(registrations?: PackRegistrations): Pack;
@@ -198,7 +198,7 @@ export interface AppearancePreset {
   id: string; name: string; scope: 'user' | 'company'; target: PresetTarget;
   profile?: string; properties: Record<string, Json>;
 }
-export interface PresetPack { format: 'ddn-appearance-presets'; version: 1; presets: AppearancePreset[] }
+export interface PresetPack { format: 'sbn-appearance-presets'; version: 1; presets: AppearancePreset[] }
 export declare function parsePresetPack(text: string): PresetPack;
 export declare function serializePresetPack(presets: readonly AppearancePreset[]): string;
 

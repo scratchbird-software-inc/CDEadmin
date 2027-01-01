@@ -60,6 +60,8 @@ auditpy.txt
 /.devstate/
 /.env.dev
 /.native/
+# The compiled part of the diagram drawing (tools/development/drawing_kernel.py)
+/web/pgadmin/cdeadmin/ddn_render/native/
 .scannerwork/
 web/coverage/
 web/.coverage

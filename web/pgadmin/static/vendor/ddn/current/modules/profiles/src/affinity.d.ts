@@ -27,7 +27,7 @@ export interface AffinityNoteInput {
     readonly contributor?: unknown;
     readonly members?: readonly string[];
 }
-export type AffinityCode = 'DDN-AFFINITY-KIND' | 'DDN-AFFINITY-ALSO' | 'DDN-AFFINITY-NEST' | 'DDN-AFFINITY-DUPLICATE' | 'DDN-AFFINITY-EMPTY' | 'DDN-AFFINITY-UNGROUPED';
+export type AffinityCode = 'SBN-AFFINITY-KIND' | 'SBN-AFFINITY-ALSO' | 'SBN-AFFINITY-NEST' | 'SBN-AFFINITY-DUPLICATE' | 'SBN-AFFINITY-EMPTY' | 'SBN-AFFINITY-UNGROUPED';
 /** `incomplete` marks something that is only missing (a note with no group): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface AffinityIssue {
     readonly code: AffinityCode;

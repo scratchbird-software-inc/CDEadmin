@@ -83,7 +83,7 @@ acceptance across every type, delete and authenticated retained-session case.
 DU-AUD-43's richer new-value input/inverse codecs remain outstanding; exact
 output and private original binding do not implement those codecs.
 
-MariaDB: scope, FLAGSET and server-DDN dependency
+MariaDB: scope, FLAGSET and server-SBN dependency
 ------------------------------------------------
 
 For the existing ``system-variable.set_global`` operation, native
@@ -132,12 +132,12 @@ The repeatable runner is ``tools/cdeadmin_mariadb_variables_qualification.py
 --output <work-area>``. Broader restricted-role, authenticated HTTP,
 original-session assignment and full FLAGSET qualification remain outstanding.
 
-Server-DDN preview/application now imports the actual MariaDB provider from
+Server-SBN preview/application now imports the actual MariaDB provider from
 ``providers.mysql_family.provider``. The exact MariaDB registration, provider
-instance and owner/permission guards are preserved. Existing server-DDN
+instance and owner/permission guards are preserved. Existing server-SBN
 preview, review, apply and receipt contracts are unchanged. The regression
 checks dependency resolution and wrong-engine/provider refusal; authenticated
-server-DDN lifecycle and native effect acceptance remain outstanding.
+server-SBN lifecycle and native effect acceptance remain outstanding.
 
 MariaDB: automatic completion and diagnostic preservation
 --------------------------------------------------------
@@ -488,7 +488,7 @@ Verification limits and retained work
 The descriptor gate still fails on the same 18 baseline descriptor/schema/lint
 errors. Its separately executed family tests pass with native-environment
 skips. Do not report the full gate as passed. Source hashes, commands, native
-versions, DDN revision and individual receipts are recorded in the work area.
+versions, SBN revision and individual receipts are recorded in the work area.
 The remaining MySQL and Firebird audit work is not completed by these changes.
 No Windows/macOS or human presentation acceptance is claimed. ScratchBird
 monitoring-history qualification remains deferred by owner direction.
@@ -572,7 +572,7 @@ below; this does not close the other engine, UI presentation or platform queues.
   coverage; their absence is not an engine impossibility. Native tests qualify
   descriptor/facade review/apply, mixed ordered expressions and columns,
   unique-expression enforcement, missing-column refusal, parse-only planning,
-  query correctness and preservation through the existing DDN index replay
+  query correctness and preservation through the existing SBN index replay
   validator. Native index creation does not promise an optimizer index scan
   for an expression predicate. Full rebuild/dependency/extension-index and
   frontend presentation acceptance remain separate work.
@@ -1412,7 +1412,7 @@ returned; an unconfirmed setter outcome requires closing the original session,
 with no automatic replay or rollback-restoration claim.
 
 Linux developers install with ``bash tools/development/dev.sh sqlite-config``.
-This performs the DDN refresh, builds an isolated source capture, probes an
+This performs the SBN refresh, builds an isolated source capture, probes an
 actual target-interpreter connection and records source/core/interpreter/ABI and
 binary provenance. ``SCRATCHROBIN_NATIVE_CONFIG_WORK`` selects disposable build
 storage and ``SCRATCHROBIN_NATIVE_CONFIG_PREFIX`` selects the installation
@@ -1549,14 +1549,14 @@ Inspect uses the exact native OID and returns source relation OID, owner OID,
 keys, kinds and native definition; it does not expose collected data values.
 Drop requires the exact statistics name and has explicit CASCADE intent.
 
-The existing DDN native catalog already captured this kind. New
+The existing SBN native catalog already captured this kind. New
 ``postgresql:new:<uuid>`` creation drafts now accept the same typed operands
 and kinds, with explicit source relation dependencies. The retained
 capture/plan/review/apply path guards/revalidates dependencies and checks the
 rediscovered statistics OID, source relation OID and statistics namespace before
 commit. Schema namespace collision checks remain separate from source-table
 identity; statistics names are schema-scoped, not table-scoped. This adds native
-DDN creation, not an ANALYZE or statistics-data import service. Ordinary
+SBN creation, not an ANALYZE or statistics-data import service. Ordinary
 administration retains its existing review lifecycle; the separately recorded
 cross-family retained-administration audit is not waived by these tests.
 
@@ -1803,7 +1803,7 @@ fields have the native undefined cases documented in every descriptor. Clearing
 or stopping does not settle a transaction. There is no asynchronous job or
 cancel endpoint; stop is explicit hook control, not rollback.
 
-SQ-DESC-05: original-session DDN generation, apply and receipts
+SQ-DESC-05: original-session SBN generation, apply and receipts
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The ``editor_schema_`` prefix provides:
@@ -2316,7 +2316,7 @@ refusal or uncertainty can therefore leave bindings conservatively suspect
 until confirmed. A UUIDv7 ``catalog_binding_notice`` runtime row deduplicates
 the native review ID durably; receipt reads, replay and process recreation
 cannot undo a later explicit binding confirmation. This notice does not create
-or alter DDN design versions or silently reassign target references.
+or alter SBN design versions or silently reassign target references.
 ``binding_notice`` reports its recorded ID and affected-binding count. The UI
 uses the existing explicit binding-confirmation workflow to choose the desired
 new reference; native acknowledgement, binding notice and rediscovery remain
@@ -2414,7 +2414,7 @@ admission decisions. In the reference runtime, ALTER AS BIGINT UNSIGNED followed
 by NO MAXVALUE reads back 9223372036854775806; creating an unsigned BIGINT with
 an explicit bound supports 18446744073709551614. Do not infer a reset bound
 from SHOW CREATE's type spelling or emulate a different default: show the native
-readback. No NEXTVAL is used for discovery or verification. DDN
+readback. No NEXTVAL is used for discovery or verification. SBN
 ``mariadb_change`` sequence alters use the same option compiler while retaining
 the unchanged native definition/context precondition; old minvalue/maxvalue
 intent keys remain accepted there. Native DDL has independent commit effects.
@@ -2886,7 +2886,7 @@ mutation variants still require their native race matrix. A SNAPSHOT catalog
 read is not a universal lock on unrelated catalog writes. User administration
 and global authentication mappings act through external/security-database
 interfaces, so this catalog binding is not represented as their native identity
-protocol. DDN schema application retains its separate review/precondition path.
+protocol. SBN schema application retains its separate review/precondition path.
 Full task completion must retain these limits rather than extrapolate from the
 successful table/drop or selector checks. Human form acceptance and other
 platform qualification remain external.
@@ -3808,8 +3808,8 @@ active Firebird audit items on the merged ``master`` baseline:
   metadata codec (including ``GB18030`` and ``OCTETS``), multi-megabyte BLOB
   streaming, custom BLOB subtype ``-7`` and filters, stream lease expiry/cancel,
   and authenticated HTTP ``query_stream``.
-* ``FB-Q04`` (Whole native DDN/schema/data round trips): executed all ``19``
-  process-isolated DDN exchange scenarios (graphical, embedded, Dialect 1,
+* ``FB-Q04`` (Whole native SBN/schema/data round trips): executed all ``19``
+  process-isolated SBN exchange scenarios (graphical, embedded, Dialect 1,
   typed data, SQL replay, unknown commit, column, table, view, package,
   routine, trigger, constraint, lifecycle, grant, external function, import
   order, ERD, physical) plus explicit ``filter-not-delete`` sibling
@@ -3868,7 +3868,7 @@ qualification items are closed on ``master`` with declarative UI descriptors
 (``mysql`` ``36`` kinds / ``121`` operations; ``mariadb`` ``36`` kinds / ``90``
 operations) and zero UI lint count increases:
 
-* **Diagnostics, variable scope, completion & server-DDN facade**
+* **Diagnostics, variable scope, completion & server-SBN facade**
   (``MY-AUDIT-SHOW_ENGINE_STATUS``, ``MY-AUDIT-SHOW_ENGINE_LOGS``,
   ``MY-AUDIT-SHOW_ENGINE_MUTEX``, ``MA-AUDIT-VARIABLE-SCOPE``,
   ``MA-AUDIT-COMPLETION-DIAGNOSTICS``, ``MA-AUDIT-INSTALLED-COMPLETION``,
@@ -3892,7 +3892,7 @@ operations) and zero UI lint count increases:
   ``table.flush`` (``mysql_flush.py``, ``mariadb_flush.py``); added dedicated
   observer ``EXPLAIN FORMAT={TRADITIONAL|JSON|TREE} FOR CONNECTION``
   (``mysql_live_plans.py``); integrated ``replication_applier_metrics`` and
-  ``Gr_flow_control_throttle_*`` collectors and DDN bindings; exposed distinct
+  ``Gr_flow_control_throttle_*`` collectors and SBN bindings; exposed distinct
   non-executing ``grammar_valid``, ``context_mode``, ``catalog_binding_status``,
   ``privilege_evaluation``, and ``execution_verified`` fields; implemented a
   pure-Python MySQL X Protocol client on port ``33060`` and ``x-collection``
@@ -3912,18 +3912,18 @@ operations) and zero UI lint count increases:
   checks, ``0600`` backup staging and zero-wiped credential files, bounded
   cancellation, and post-restart SQL verification against real MySQL ``9.7.0``
   and MariaDB ``12.2.2`` binaries.
-* **MariaDB temporary shadowing, VECTOR indexes/DDN, table fields, temporal
+* **MariaDB temporary shadowing, VECTOR indexes/SBN, table fields, temporal
   lifecycle, object editors, ALL_PLUGINS & Aria/wsrep monitoring**
   (``MA-AUDIT-TEMPORARY``, ``MA-AUDIT-NATIVE-INDEXES``,
   ``MA-AUDIT-TABLE-FIELDS``, ``MA-AUDIT-TEMPORAL-LIFECYCLE``,
   ``MA-AUDIT-OBJECT-EDITOR-PARITY``, ``MA-AUDIT-AVAILABLE-PLUGINS``,
   ``MA-AUDIT-MARIA-MONITORING``): separated ``temporary-table`` identities and
   session shadowing plus ``table.drop_temporary``; added ``VECTOR KEY`` /
-  ``VECTOR INDEX`` DDN parsing/round-trip and full MariaDB index/table forms;
+  ``VECTOR INDEX`` SBN parsing/round-trip and full MariaDB index/table forms;
   added reviewed ``SYSTEM VERSIONING`` and ``PERIOD FOR`` lifecycle operations;
   surfaced standalone ``view``/``procedure``/``function``/``trigger``
   ``alter`` and ``create_or_replace``; added ``information_schema.ALL_PLUGINS``
-  ``available-plugin`` discovery; and expanded ``MariaDBMonitor`` + DDN
+  ``available-plugin`` discovery; and expanded ``MariaDBMonitor`` + SBN
   bindings for ``Aria_pagecache_*``, ``Key_*``, and ``wsrep`` status.
 * **MariaDB continuity, physical backup/prepare/cutover, archive retention,
   host config/service, upgrade & Galera** (``MA-AUDIT-PHYSICAL-BACKUP``,
@@ -3935,17 +3935,17 @@ operations) and zero UI lint count increases:
   ``mariadb_galera.py``, qualified natively and over HTTP including a live
   ``11.8 -> 12.2.2`` system-table/datadir upgrade and a live 2-node
   ``libgalera_smm.so`` Galera cluster.
-* **MySQL & MariaDB proof provenance, DDN load gate & full current-source
+* **MySQL & MariaDB proof provenance, SBN load gate & full current-source
   qualification matrices** (``MY-AUDIT-PROOF-PROVENANCE``, ``8``
   ``MY-AUDIT-QUAL-*`` items, ``MA-AUDIT-PROOF-PROVENANCE``,
   ``MA-AUDIT-DDN-TIMEOUT``, and ``4`` ``MA-AUDIT-QUAL-*`` items): resolved
   ``81/81`` (``100%``) MySQL ``9.7.0`` proof declarations and ``129/129``
   (``100%``) MariaDB ``12.2.2`` SQL task proof declarations to exact current-source
-  SHA-256 matches; verified ``2,075``-resource / ``3.77 MB`` MariaDB server-DDN
+  SHA-256 matches; verified ``2,075``-resource / ``3.77 MB`` MariaDB server-SBN
   reads in ``~2.24s`` within the unmodified ``15s`` / 2-slot backpressure
   contract; and qualified connections/TLS/mTLS/failover, runtime & persisted
   variables, all declared descriptor operations, typed/spatial/vector/temporal/
-  LOB/binlog data encodings, DDN ``filter-not-delete`` & drift gates, MySQL
+  LOB/binlog data encodings, SBN ``filter-not-delete`` & drift gates, MySQL
   XtraBackup/InnoDB Cluster/Router/host recovery lifecycles, editor diagnostics
   & query attributes, and monitoring/alert workflows. Persistent ScratchBird
   monitoring history (``MY-AUDIT-HISTORY``, ``MA-AUDIT-HISTORY``) remains
@@ -3989,10 +3989,10 @@ PostgreSQL remaining 30-item backend & UI completion
   single-use ``review_digest`` start gates, and live execution across all 8
   binaries including cross-major ``pg_upgrade`` (``17 -> 18``),
   ``pg_createsubscriber``, and ``pg_rewind``.
-* **Extension-owned catalog ACL preservation, full-kind DDN schema planning &
+* **Extension-owned catalog ACL preservation, full-kind SBN schema planning &
   original retained-session DDL/DML administration** (``PG-AUDIT-EXTACL-01``,
   ``PG-AUDIT-DDN-01``, ``PG-AUDIT-RETAINEDADMIN-01``): added ``pg_init_privs``
-  capture and ``extension_acls.py`` delta planning; expanded DDN planning across
+  capture and ``extension_acls.py`` delta planning; expanded SBN planning across
   constraints, indexes, views/materialized views, routines, triggers, policies,
   domains/types, sequences, FDWs/foreign servers/foreign tables, publications,
   and ``REPLICA IDENTITY`` while preserving ``filter-not-delete``; and added
@@ -4019,7 +4019,7 @@ PostgreSQL remaining 30-item backend & UI completion
   (``kerberos_delegation.py``), ``POSTGRESQL_NATIVE`` connection capability set,
   version-gated PG 15–18 catalog/grammar/capability rules, lossless ``SQL_ASCII``
   raw-byte envelopes, ``psycopg_pool.ConnectionPool`` generation retirement and
-  session reset, 111-check ``postgres:18.3`` catalog/DDN driver gate, and
+  session reset, 111-check ``postgres:18.3`` catalog/SBN driver gate, and
   regenerated ``postgresql_dialect_18_3.json`` (``197`` live-proven provider-native
   SQL compiler tasks) and ``postgresql_metrics_18_3.json`` (``52`` families /
   ``604`` observations) with exact SHA-256 provenance in ``provider_manifest.json``.
@@ -4099,7 +4099,7 @@ SQLite remaining 26-item backend, UI & multi-runtime qualification completion
   remains ``owner_deferred`` and was not run, while native Windows/macOS and
   human UI acceptance (``SQ-OWN-02``) remain ``external_acceptance_pending``.
 
-DuckDB remaining 34-item backend, DDN, continuity/storage, UI & 1.5.2 qualification completion
+DuckDB remaining 34-item backend, SBN, continuity/storage, UI & 1.5.2 qualification completion
 ----------------------------------------------------------------------------------------------
 
 * **Race-safe destructive target identity guard, lossless Arrow row/write codecs &
@@ -4133,7 +4133,7 @@ DuckDB remaining 34-item backend, DDN, continuity/storage, UI & 1.5.2 qualificat
   ``duckdb_monitoring_host.py`` across all ``12`` authoritative metrics and all
   ``58`` declared observations across ``15`` endpoints on dedicated policy
   connections.
-* **General DDN table rebuilds, macro default preservation, retained-session DDN,
+* **General SBN table rebuilds, macro default preservation, retained-session SBN,
   supervised shell runner, single-stream SQL dump, physical continuity & storage
   lifecycle** (``DU-AUD-09`` .. ``DU-AUD-21``): implemented
   ``duckdb_general_rebuild.py`` supporting combined column type conversions,
@@ -4145,7 +4145,7 @@ DuckDB remaining 34-item backend, DDN, continuity/storage, UI & 1.5.2 qualificat
   ``replace-macro-preserve-defaults`` via ``source_ddl`` parsing; implemented
   ``duckdb_retained_schema.py``, ``duckdb_retained_applications.py``, and
   ``duckdb_retained_service.py`` for original-session TEMP/attached/uncommitted
-  DDN observe/preview/review/apply without issuing ``COMMIT`` or ``ROLLBACK``;
+  SBN observe/preview/review/apply without issuing ``COMMIT`` or ``ROLLBACK``;
   and implemented ``shell_tool.py``, ``sql_dump.py``, ``physical_continuity.py``,
   ``storage_lifecycle.py``, and ``duckdb_operations_hub.py`` covering provenance
   verification, supervised dot-directives, single-stream dependency-ordered
@@ -4200,7 +4200,7 @@ SQLite and DuckDB) are surfaced end to end without cross-commit regressions:
   ``INSERT``, ``UPSERT``, ``REPLACE``, ``UPDATE``, ``DELETE`` and ``COPY`` row
   SQL and bound parameter arrays are compiled on the Python host alongside
   host-owned connection pooling, retained sessions, result-set buffering,
-  local/server sort & filter and server-side DDN layout/tiling; and wrapped all
+  local/server sort & filter and server-side SBN layout/tiling; and wrapped all
   ``34`` engine administration workspaces (``*_admin/index.js``) plus ``74``
   workspace and dialog panels (``ProviderWorkspaceContent.jsx`` and
   ``Dialogs/index.jsx``) in ``lazySurface`` (``React.lazy`` + ``<Suspense>``) so

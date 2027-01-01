@@ -1,0 +1,131 @@
+version sbnd_v1.00
+
+element "mclass" as "uml.metaclass"
+    with
+        id "mclass"
+        title "Class"
+
+element "mop" as "uml.metaclass"
+    with
+        id "mop"
+        title "Operation"
+
+element "aud" as "uml.stereotype"
+    with
+        id "aud"
+        title "Audited"
+        members
+            item
+                id "aud-by"
+            item
+                id "aud-days"
+
+element "aud-by" as "field"
+    with
+        id "aud-by"
+        title "owner"
+        content
+            parent
+                id "aud"
+            ordinal 0
+            datatype "Text"
+
+element "aud-days" as "field"
+    with
+        id "aud-days"
+        title "keepDays"
+        content
+            parent
+                id "aud"
+            ordinal 1
+            datatype "Number"
+
+element "timed" as "uml.stereotype"
+    with
+        id "timed"
+        title "Timed"
+        members
+            item
+                id "timed-max"
+
+element "timed-max" as "field"
+    with
+        id "timed-max"
+        title "maxSeconds"
+        content
+            parent
+                id "timed"
+            ordinal 0
+            datatype "Number"
+
+element "prof" as "uml.package"
+    with
+        id "prof"
+        title "Audit profile"
+
+element "app" as "uml.package"
+    with
+        id "app"
+        title "Payroll model"
+
+relation "link1" as "uml.extension"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "aud"
+            item
+                definition
+                    id "mclass"
+
+relation "link2" as "uml.extension"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "timed"
+            item
+                definition
+                    id "mop"
+
+relation "link3" as "uml.application"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "app"
+            item
+                definition
+                    id "prof"
+
+view "view" as "uml.profile@1"
+    with
+        id "view"
+        title "A profile for audited classes"
+        selection
+            include
+                item
+                    id "mclass"
+                item
+                    id "mop"
+                item
+                    id "aud"
+                item
+                    id "timed"
+                item
+                    id "prof"
+                item
+                    id "app"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            gap 110
+        background
+            color "#ffffff"

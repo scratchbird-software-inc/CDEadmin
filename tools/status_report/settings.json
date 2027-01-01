@@ -15,7 +15,7 @@
     ["SBSec", "The security utility."],
     ["SBMgr", "The instance manager on each node."],
     ["SBcMgr", "The cluster version of SBMgr."],
-    ["SBN", "ScratchBird Notation, formerly Diagram Design Notation (DDN). Its files will end in .sbn, .sbna and .sbnn. They stay .ddn until the notation's own tools accept the new endings."]
+    ["SBN", "ScratchBird Notation, formerly Diagram Design Notation (DDN). Its files end in .sbnd, .sbna and .sbnn. Studio writes these and still opens files saved as .ddn."]
   ],
   "stages": [
     {"id": "complete", "word": "Complete", "symbol": [4], "tone": "success", "meaning": "Reviewed and accepted by a person."},

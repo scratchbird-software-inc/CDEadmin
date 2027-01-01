@@ -307,7 +307,7 @@ def test_user_preferences_persistence_and_command_line_tabbed_icon_bar(tmp_path)
     assert by_id['command-line']['supports_tabbed_icon_bar'] is True
     assert 'user_preferences' in authz
     assert authz['user_preferences']['query_limits'] == 1000
-    assert authz['user_preferences']['ddn_dialect'] == 'ddn-next-1'
+    assert authz['user_preferences']['ddn_dialect'] == 'sbnd_v1.00'
 
     get0 = client.get('/cdeadmin/api/shell/preferences')
     assert get0.status_code == 200

@@ -45,13 +45,13 @@ export default function NativeDataImport({post, databaseTargetId, engine, object
   };
   let snapshot;
   try {snapshot = source.trim().startsWith('{') ? JSON.parse(source) :
-    {format: 'ddn-source-workspace@1', entry: 'result-1.ddn', view: 'result_1', files: {'result-1.ddn': source}};} catch {snapshot = null;}
+    {format: 'ddn-source-workspace@1', entry: 'result-1.sbnd', view: 'result_1', files: {'result-1.sbnd': source}};} catch {snapshot = null;}
   return <Box component="details" sx={{my: 1}}>
     <summary>Import native data SBN</summary>
     <Alert severity="info">Select a native table, read the data capture and review its exact typed values before importing.
       The import inserts and commits once. Native constraints and triggers remain active.</Alert>
     {error && <Alert severity="error">{error}</Alert>}
-    <Button disabled={busy} component="label">Read native data SBN<input hidden type="file" accept=".ddn,.json"
+    <Button disabled={busy} component="label">Read native data SBN<input hidden type="file" accept=".sbnd,.ddn,.json"
       aria-label={`${engine} native data SBN`} onChange={read} /></Button>
     <TextField select size="small" label="Native destination table" value={destination} disabled={busy}
       onChange={event => {setDestination(event.target.value); invalidate();}}>

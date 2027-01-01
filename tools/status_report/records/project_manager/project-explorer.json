@@ -4,7 +4,7 @@
  "order": 15,
  "title": "Project Explorer",
  "purpose": "The tree of projects and of everything kept in them.",
- "placement": "The tab has a bar with three buttons: New Project / Asset, Import DDN Snapshot and Export DDN Snapshot. The rest is in the tree, its menu and the page. The approved list of this bar also has Git, review, version and search buttons, which are not there.",
+ "placement": "The tab has a bar with three buttons: New Project / Asset, Import SBN Snapshot and Export SBN Snapshot. The rest is in the tree, its menu and the page. The approved list of this bar also has Git, review, version and search buttons, which are not there.",
  "reached": "Applications menu, Project Manager, Project Explorer: BrowserComponent.jsx mounts ProjectExplorer.jsx as the tree on the left and as the page.",
  "depends_on": [
   {

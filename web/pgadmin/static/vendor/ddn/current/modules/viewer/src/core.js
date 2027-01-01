@@ -31,7 +31,7 @@ export function getViewerHandle(viewer) {
     return handle;
 }
 function cssPaint(value) { const valueString = String(value); return /url\s*\(|expression\s*\(|[<>]/i.test(valueString) ? 'none' : valueString; }
-function backgroundPrimitive(bounds, fill, texture) { return { kind: 'path', d: `M${bounds.x},${bounds.y}h${bounds.width}v${bounds.height}h${-bounds.width}Z`, paint: { fill: cssPaint(fill), ...(texture ? { 'ddn-texture': texture } : {}) } }; }
+function backgroundPrimitive(bounds, fill, texture) { return { kind: 'path', d: `M${bounds.x},${bounds.y}h${bounds.width}v${bounds.height}h${-bounds.width}Z`, paint: { fill: cssPaint(fill), ...(texture ? { 'sbn-texture': texture } : {}) } }; }
 function svgElement(document, name, attrs = {}) {
     const element = document.createElementNS(NS, name);
     for (const [key, value] of Object.entries(attrs))
@@ -51,7 +51,7 @@ function realize(document, primitive, assets, effect) {
     else if (primitive.kind === 'text') {
         // Every run is its own `text` element with its own x and y (not a `tspan` with x and y): programs that read SVG through a
         // reduced text model (Qt's, in Gwenview and other KDE tools) ignore the position written on a `tspan` and pile the text up.
-        // A run with DDNN line breaks (U+2028) that no layout split is drawn one line per element. A single run is the element itself;
+        // A run with SBNN line breaks (U+2028) that no layout split is drawn one line per element. A single run is the element itself;
         // several runs are wrapped in a group.
         const texts = primitive.runs.flatMap(run => run.text.includes('\u2028') ? run.text.split('\u2028').map((text, i) => ({ ...run, text, y: run.y + i * Number(run.style['font-size'] ?? 16) * 1.25 })) : [run]).map(run => {
             const element = svgElement(document, 'text', { x: run.x, y: run.y, 'font-family': fontFamily(run.fontKey) });
@@ -86,15 +86,15 @@ function realize(document, primitive, assets, effect) {
         for (const [key, value] of Object.entries(primitive.paint))
             if (['fill', 'fill-rule', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'rx', 'ry'].includes(key))
                 result.setAttribute(key, cssPaint(value));
-    if (primitive.kind === 'path' && primitive.paint['ddn-motion'] !== undefined) {
+    if (primitive.kind === 'path' && primitive.paint['sbn-motion'] !== undefined) {
         // Connector motion; the route keeps its own attributes and hit testing.
         const group = svgElement(document, 'g');
         group.append(result);
-        appendMotion(document, group, result, primitive.d, primitive.paint['ddn-motion']);
+        appendMotion(document, group, result, primitive.d, primitive.paint['sbn-motion']);
         return group;
     }
     if ('paint' in primitive) {
-        const state = primitive.paint['ddn-design-status'];
+        const state = primitive.paint['sbn-design-status'];
         if (typeof state === 'string') {
             const title = svgElement(document, 'title');
             title.textContent = statusHint(state);
@@ -103,7 +103,7 @@ function realize(document, primitive, assets, effect) {
             result.setAttribute('aria-label', title.textContent);
             result.setAttribute('role', 'img');
         }
-        const pattern = createTexturePattern(document, effect.id + '-texture', primitive.paint['ddn-texture'], cssPaint(primitive.paint.fill ?? 'transparent'));
+        const pattern = createTexturePattern(document, effect.id + '-texture', primitive.paint['sbn-texture'], cssPaint(primitive.paint.fill ?? 'transparent'));
         if (pattern) {
             const group = svgElement(document, 'g'), defs = svgElement(document, 'defs');
             defs.append(pattern);
@@ -111,7 +111,7 @@ function realize(document, primitive, assets, effect) {
             group.append(defs, result);
             return group;
         }
-        const decoration = primitive.paint['ddn-decoration'];
+        const decoration = primitive.paint['sbn-decoration'];
         if (decoration === 'shadow' || decoration === 'attachment') {
             result.setAttribute('pointer-events', 'none');
             result.setAttribute('aria-hidden', 'true');
@@ -137,7 +137,7 @@ export function renderPreviewPrimitives(document, primitives, bounds) {
     const group = svgElement(document, 'g');
     const assets = new Map();
     for (const primitive of primitives)
-        group.append(realize(document, primitive, assets, { id: 'ddn-glyph-preview', bounds }));
+        group.append(realize(document, primitive, assets, { id: 'sbn-glyph-preview', bounds }));
     return group;
 }
 /**
@@ -148,7 +148,7 @@ function sceneSummary(items) {
     const labels = (filter) => items.filter(filter).map(item => item.accessible.label.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b, 'en'));
     const views = labels(item => item.layer === 'views'), relations = labels(item => item.layer === 'relations'), elements = labels(item => item.layer !== 'views' && item.layer !== 'relations');
     const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    const title = views.length ? views.join(' · ') : 'DDN diagram';
+    const title = views.length ? views.join(' · ') : 'SBN diagram';
     const parts = [`${count(elements.length, 'item', 'items')} and ${count(relations.length, 'connection', 'connections')}.`];
     if (elements.length)
         parts.push('Items: ' + elements.join('; ') + '.');
@@ -157,9 +157,9 @@ function sceneSummary(items) {
     return { title, description: parts.join(' ') };
 }
 function serializeScene(document, items, bounds, assets = new Map(), background = 'transparent', texture) {
-    const svg = svgElement(document, 'svg', { viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`, width: bounds.width, height: bounds.height, role: 'img', 'aria-labelledby': 'ddn-title', 'aria-describedby': 'ddn-desc' });
+    const svg = svgElement(document, 'svg', { viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`, width: bounds.width, height: bounds.height, role: 'img', 'aria-labelledby': 'sbn-title', 'aria-describedby': 'sbn-desc' });
     // Screen readers (vision aids): the whole picture has a title (its views) and a text summary of what it shows.
-    const summary = sceneSummary(items), title = svgElement(document, 'title', { id: 'ddn-title' }), desc = svgElement(document, 'desc', { id: 'ddn-desc' });
+    const summary = sceneSummary(items), title = svgElement(document, 'title', { id: 'sbn-title' }), desc = svgElement(document, 'desc', { id: 'sbn-desc' });
     title.textContent = summary.title;
     desc.textContent = summary.description;
     svg.append(title, desc);
@@ -170,7 +170,7 @@ function serializeScene(document, items, bounds, assets = new Map(), background 
         svg.append(style);
     }
     svg.append(texture
-        ? realize(document, backgroundPrimitive(bounds, background, texture), assets, { id: 'ddn-export-background', bounds })
+        ? realize(document, backgroundPrimitive(bounds, background, texture), assets, { id: 'sbn-export-background', bounds })
         : svgElement(document, 'rect', { ...bounds, fill: cssPaint(background) }));
     for (const item of items) {
         const group = svgElement(document, 'g', { 'data-occurrence': item.occurrence });
@@ -183,10 +183,10 @@ function serializeScene(document, items, bounds, assets = new Map(), background 
     const Serializer = document.defaultView?.XMLSerializer ?? XMLSerializer;
     return new Serializer().serializeToString(svg);
 }
-function appendItem(document, group, item, assets, clipPrefix = 'ddn-export') {
+function appendItem(document, group, item, assets, clipPrefix = 'sbn-export') {
     const content = svgElement(document, 'g', { transform: `matrix(${item.transform.join(' ')})` });
     const hasBlur = item.primitives.some(p => 'paint' in p && typeof p.paint.blur === 'number' && p.paint.blur > 0);
-    const encoded = item.clip || hasBlur || item.primitives.some(p => 'paint' in p && p.paint['ddn-texture']) ? Array.from(item.occurrence).map(c => c.codePointAt(0).toString(16)).join('-') : '';
+    const encoded = item.clip || hasBlur || item.primitives.some(p => 'paint' in p && p.paint['sbn-texture']) ? Array.from(item.occurrence).map(c => c.codePointAt(0).toString(16)).join('-') : '';
     const localBounds = hasBlur ? localPaintBounds(item) : item.bounds;
     for (const [index, primitive] of item.primitives.entries())
         content.append(realize(document, primitive, assets, { id: `${clipPrefix}-blur-${encoded}-${index}`, bounds: localBounds }));
@@ -217,11 +217,11 @@ export function createViewer(element, options) {
     const document = element.ownerDocument, win = document.defaultView;
     if (!win)
         throw new Error('Viewer needs a browser document');
-    const clipPrefix = 'ddn-viewer-' + (win.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const clipPrefix = 'sbn-viewer-' + (win.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
     const ownsRuntime = !options.runtime;
     const runtime = options.runtime ?? createRuntime(options.runtimeOptions);
     let disposed = false, projection, currentSnapshot, selection, selectedOccurrence;
-    // The DDNA animation being played, if any (the module is loaded on demand).
+    // The SBNA animation being played, if any (the module is loaded on demand).
     let playback;
     const drawnItems = (items) => { const plan = playback?.plans[playback.index]; return playback && plan && playback.step > 0 ? playback.module.applyStep(items, plan, playback.step) : items; };
     let viewport = { bounds: { x: 0, y: 0, width: 1280, height: 800 }, zoom: 1 };
@@ -262,37 +262,37 @@ export function createViewer(element, options) {
     let gestureStart;
     const LOD_SCALE = 0.32;
     const container = document.createElement('section');
-    container.className = 'ddn-viewer';
+    container.className = 'sbn-viewer';
     installUITheme(container);
     container.style.height = element.clientHeight > 0 ? '100%' : '600px';
     label(container, 'viewer.region', 'aria-label');
     container.tabIndex = -1;
     const style = document.createElement('style');
     style.textContent = `
-.ddn-viewer{font:var(--ddn-ui-font-size) Inter,system-ui,sans-serif;color:var(--ddn-ui-text);display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(200px,1fr) auto;min-height:420px;position:relative;overflow:hidden;background:var(--ddn-ui-bg);border:1px solid var(--ddn-ui-border);border-radius:12px}
-.ddn-viewer *{box-sizing:border-box}.ddn-viewer button,.ddn-viewer input,.ddn-viewer select,.ddn-viewer textarea{font:inherit}
-.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;padding:6px 8px;min-height:32px;cursor:pointer;font-size:12px;font-weight:500}
-.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button:hover{background:color-mix(in srgb,var(--ddn-ui-accent) 10%,var(--ddn-ui-surface));color:var(--ddn-ui-accent)}.ddn-viewer :is(.ddn-viewer-toolbar,.ddn-viewer-outline,.ddn-designer-menu) button:disabled{opacity:.45;cursor:default}.ddn-viewer button:focus-visible,.ddn-viewer [tabindex]:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:2px}
-.ddn-viewer-toolbar{grid-column:1/-1;display:flex;gap:4px;align-items:center;padding:8px 10px;background:var(--ddn-ui-surface);border-bottom:1px solid var(--ddn-ui-border);flex-wrap:wrap}
-.ddn-viewer .ddn-viewer-toolbar button[hidden]{display:none}
-.ddn-viewer .ddn-viewer-toolbar [data-primary]{background:color-mix(in srgb,var(--ddn-ui-accent) 15%,var(--ddn-ui-surface));color:var(--ddn-ui-accent);font-weight:650}
-.ddn-toolbar-group{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding-right:7px;margin-right:3px;border-right:1px solid var(--ddn-ui-border)}.ddn-toolbar-group:last-child{border-right:0;margin-right:0;padding-right:0}.ddn-toolbar-group[hidden]{display:none}
-.ddn-viewer-outline{grid-column:1;overflow:auto;padding:14px 10px;border-right:1px solid var(--ddn-ui-border);background:color-mix(in srgb,var(--ddn-ui-surface) 70%,var(--ddn-ui-bg));scrollbar-width:thin;scrollbar-color:var(--ddn-ui-border) transparent}
-.ddn-outline-heading{font-size:10px;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:var(--ddn-ui-muted);margin:0 0 12px 4px}.ddn-outline-search{display:flex;align-items:center;gap:6px;background:var(--ddn-ui-input);border:1px solid var(--ddn-ui-border);border-radius:8px;padding:0 8px;color:var(--ddn-ui-muted);margin-bottom:10px}
-.ddn-viewer-outline input{min-width:0;width:100%;padding:8px 0;border:0;background:transparent;color:var(--ddn-ui-text);font-size:12px;outline-offset:1px}.ddn-viewer .ddn-viewer-outline .ddn-panel-section>button{display:block;text-align:left;width:100%;margin-top:4px;font-size:12px;overflow-wrap:anywhere;padding:8px 10px;line-height:1.4;color:var(--ddn-ui-muted)}.ddn-viewer-outline button[aria-current=true]{background:color-mix(in srgb,var(--ddn-ui-accent) 13%,var(--ddn-ui-surface));color:var(--ddn-ui-accent);font-weight:650}
-.ddn-viewer-stage{grid-column:2;position:relative;min-width:0;min-height:300px;overflow:hidden;background:#ffffff}.ddn-viewer-stage>svg{display:block;width:100%;height:100%;min-height:300px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.ddn-viewer-stage>svg.ddn-panning{cursor:grabbing}.ddn-viewer-stage>svg [data-ref]{cursor:pointer}.ddn-viewer:not([data-ddn-editing]) .ddn-viewer-stage>svg [data-view-frame=true]{cursor:grab}.ddn-viewer[data-ddn-editing] .ddn-viewer-stage>svg [data-ref][data-movable=true]{cursor:move}.ddn-viewer-stage [data-selected=true]{filter:drop-shadow(0 0 3px #2563eb)}.ddn-viewer-stage>svg .ddn-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}.ddn-viewer-stage>svg[data-expanded] g[data-occurrence]:not([data-in-expanded=true]){display:none}.ddn-viewer-stage>svg[data-lod=mini] g[data-occurrence]:not([data-view-frame=true]){display:none}.ddn-viewer-stage>svg[data-lod=mini] g[data-view-frame=true]>g{display:none}.ddn-mini-card{cursor:pointer}.ddn-mini-card .ddn-mini-paper{fill:#ffffff;stroke:#94a3b8;stroke-width:1}.ddn-mini-card[data-active=true] .ddn-mini-paper{stroke:#2563eb;stroke-width:2}.ddn-mini-card text{fill:#1f2933;font-family:Inter,system-ui,sans-serif;font-weight:600}.ddn-mini-card .ddn-mini-meta{fill:#64748b;font-weight:400}.ddn-toolbar-group[aria-label=Zoom]{flex-wrap:nowrap;flex:none}.ddn-zoom-readout{min-width:48px;font-variant-numeric:tabular-nums;color:var(--ddn-ui-muted);font-size:11px;justify-content:center}.ddn-viewer-hint{width:min(420px,calc(100% - 32px));position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,calc(100% - 32px));padding:16px 18px;border-radius:12px;background:color-mix(in srgb,var(--ddn-ui-surface) 94%,transparent);color:var(--ddn-ui-text);border:1px solid var(--ddn-ui-border);box-shadow:0 10px 30px color-mix(in srgb,var(--ddn-ui-shadow) 55%,transparent);font-size:13px;line-height:1.5;text-align:center;pointer-events:none}.ddn-viewer-hint button{pointer-events:auto}.ddn-placing .ddn-viewer-hint{width:min(420px,calc(100% - 32px));display:none}.ddn-viewer-hint p{margin:0 0 10px}.ddn-viewer-hint .ddn-hint-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ddn-viewer-hint button{border:1px solid var(--ddn-ui-border);background:var(--ddn-ui-input);color:var(--ddn-ui-text);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}.ddn-viewer-hint button[data-primary]{background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);border-color:transparent;font-weight:650}.ddn-viewer-hint small{display:block;margin-top:8px;color:var(--ddn-ui-muted);font-size:11px}
-.ddn-viewer-inspector{overflow-wrap:anywhere}.ddn-viewer-inspector>h3{margin:0 0 6px}.ddn-viewer-inspector details{margin-top:12px}.ddn-viewer-inspector summary{cursor:pointer;font-weight:600}.ddn-viewer-inspector dt{font-weight:600;margin-top:8px}.ddn-viewer-inspector dd{margin:2px 0 8px;font:12px 'JetBrains Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.ddn-viewer-status{grid-column:1/-1;padding:8px 12px;border-top:1px solid var(--ddn-ui-border);white-space:pre-wrap;font-size:11px;color:var(--ddn-ui-muted);background:var(--ddn-ui-surface)}.ddn-viewer-overlays{position:absolute;inset:0;pointer-events:none}.ddn-viewer-overlays>*:not(.ddn-ui-layer):not(.ddn-viewer-hint){pointer-events:auto}
-.ddn-viewer[data-controls=host]{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}.ddn-viewer[data-controls=host] .ddn-viewer-stage{grid-column:1}.ddn-viewer[data-controls=host]>.ddn-viewer-toolbar,.ddn-viewer[data-controls=host]>.ddn-viewer-outline{display:none}
-.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left]){grid-template-columns:minmax(0,1fr)}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])>.ddn-viewer-stage{grid-column:1}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]{grid-template-columns:minmax(0,1fr) 320px}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]>.ddn-designer-dock-right{grid-column:2}
-@media(max-width:760px){.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]{grid-template-columns:minmax(0,1fr)}.ddn-viewer[data-ddn-navigator]:not([data-ddn-navigator=docked]):not([data-ddn-dock-left])[data-ddn-dock-right]>.ddn-designer-dock-right{grid-column:1}.ddn-viewer{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(340px,1fr) auto;overflow:auto}.ddn-viewer-outline{grid-column:1;grid-row:2;max-height:120px;padding:10px;border-right:0;border-bottom:1px solid var(--ddn-ui-border)}.ddn-outline-heading{display:none}.ddn-viewer-stage{grid-column:1;grid-row:3;min-height:340px}.ddn-viewer-status{grid-row:4}.ddn-viewer-toolbar{padding:6px;gap:3px;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ddn-viewer-toolbar button{white-space:nowrap;flex:none}.ddn-toolbar-group{padding-right:4px;margin-right:0;flex-wrap:nowrap;flex:none}}
+.sbn-viewer{font:var(--sbn-ui-font-size) Inter,system-ui,sans-serif;color:var(--sbn-ui-text);display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(200px,1fr) auto;min-height:420px;position:relative;overflow:hidden;background:var(--sbn-ui-bg);border:1px solid var(--sbn-ui-border);border-radius:12px}
+.sbn-viewer *{box-sizing:border-box}.sbn-viewer button,.sbn-viewer input,.sbn-viewer select,.sbn-viewer textarea{font:inherit}
+.sbn-viewer :is(.sbn-viewer-toolbar,.sbn-viewer-outline,.sbn-designer-menu) button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;padding:6px 8px;min-height:32px;cursor:pointer;font-size:12px;font-weight:500}
+.sbn-viewer :is(.sbn-viewer-toolbar,.sbn-viewer-outline,.sbn-designer-menu) button:hover{background:color-mix(in srgb,var(--sbn-ui-accent) 10%,var(--sbn-ui-surface));color:var(--sbn-ui-accent)}.sbn-viewer :is(.sbn-viewer-toolbar,.sbn-viewer-outline,.sbn-designer-menu) button:disabled{opacity:.45;cursor:default}.sbn-viewer button:focus-visible,.sbn-viewer [tabindex]:focus-visible{outline:var(--sbn-ui-focus-width,2px) solid var(--sbn-ui-accent);outline-offset:2px}
+.sbn-viewer-toolbar{grid-column:1/-1;display:flex;gap:4px;align-items:center;padding:8px 10px;background:var(--sbn-ui-surface);border-bottom:1px solid var(--sbn-ui-border);flex-wrap:wrap}
+.sbn-viewer .sbn-viewer-toolbar button[hidden]{display:none}
+.sbn-viewer .sbn-viewer-toolbar [data-primary]{background:color-mix(in srgb,var(--sbn-ui-accent) 15%,var(--sbn-ui-surface));color:var(--sbn-ui-accent);font-weight:650}
+.sbn-toolbar-group{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding-right:7px;margin-right:3px;border-right:1px solid var(--sbn-ui-border)}.sbn-toolbar-group:last-child{border-right:0;margin-right:0;padding-right:0}.sbn-toolbar-group[hidden]{display:none}
+.sbn-viewer-outline{grid-column:1;overflow:auto;padding:14px 10px;border-right:1px solid var(--sbn-ui-border);background:color-mix(in srgb,var(--sbn-ui-surface) 70%,var(--sbn-ui-bg));scrollbar-width:thin;scrollbar-color:var(--sbn-ui-border) transparent}
+.sbn-outline-heading{font-size:10px;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:var(--sbn-ui-muted);margin:0 0 12px 4px}.sbn-outline-search{display:flex;align-items:center;gap:6px;background:var(--sbn-ui-input);border:1px solid var(--sbn-ui-border);border-radius:8px;padding:0 8px;color:var(--sbn-ui-muted);margin-bottom:10px}
+.sbn-viewer-outline input{min-width:0;width:100%;padding:8px 0;border:0;background:transparent;color:var(--sbn-ui-text);font-size:12px;outline-offset:1px}.sbn-viewer .sbn-viewer-outline .sbn-panel-section>button{display:block;text-align:left;width:100%;margin-top:4px;font-size:12px;overflow-wrap:anywhere;padding:8px 10px;line-height:1.4;color:var(--sbn-ui-muted)}.sbn-viewer-outline button[aria-current=true]{background:color-mix(in srgb,var(--sbn-ui-accent) 13%,var(--sbn-ui-surface));color:var(--sbn-ui-accent);font-weight:650}
+.sbn-viewer-stage{grid-column:2;position:relative;min-width:0;min-height:300px;overflow:hidden;background:#ffffff}.sbn-viewer-stage>svg{display:block;width:100%;height:100%;min-height:300px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.sbn-viewer-stage>svg.sbn-panning{cursor:grabbing}.sbn-viewer-stage>svg [data-ref]{cursor:pointer}.sbn-viewer:not([data-sbn-editing]) .sbn-viewer-stage>svg [data-view-frame=true]{cursor:grab}.sbn-viewer[data-sbn-editing] .sbn-viewer-stage>svg [data-ref][data-movable=true]{cursor:move}.sbn-viewer-stage [data-selected=true]{filter:drop-shadow(0 0 3px #2563eb)}.sbn-viewer-stage>svg .sbn-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}.sbn-viewer-stage>svg[data-expanded] g[data-occurrence]:not([data-in-expanded=true]){display:none}.sbn-viewer-stage>svg[data-lod=mini] g[data-occurrence]:not([data-view-frame=true]){display:none}.sbn-viewer-stage>svg[data-lod=mini] g[data-view-frame=true]>g{display:none}.sbn-mini-card{cursor:pointer}.sbn-mini-card .sbn-mini-paper{fill:#ffffff;stroke:#94a3b8;stroke-width:1}.sbn-mini-card[data-active=true] .sbn-mini-paper{stroke:#2563eb;stroke-width:2}.sbn-mini-card text{fill:#1f2933;font-family:Inter,system-ui,sans-serif;font-weight:600}.sbn-mini-card .sbn-mini-meta{fill:#64748b;font-weight:400}.sbn-toolbar-group[aria-label=Zoom]{flex-wrap:nowrap;flex:none}.sbn-zoom-readout{min-width:48px;font-variant-numeric:tabular-nums;color:var(--sbn-ui-muted);font-size:11px;justify-content:center}.sbn-viewer-hint{width:min(420px,calc(100% - 32px));position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,calc(100% - 32px));padding:16px 18px;border-radius:12px;background:color-mix(in srgb,var(--sbn-ui-surface) 94%,transparent);color:var(--sbn-ui-text);border:1px solid var(--sbn-ui-border);box-shadow:0 10px 30px color-mix(in srgb,var(--sbn-ui-shadow) 55%,transparent);font-size:13px;line-height:1.5;text-align:center;pointer-events:none}.sbn-viewer-hint button{pointer-events:auto}.sbn-placing .sbn-viewer-hint{width:min(420px,calc(100% - 32px));display:none}.sbn-viewer-hint p{margin:0 0 10px}.sbn-viewer-hint .sbn-hint-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.sbn-viewer-hint button{border:1px solid var(--sbn-ui-border);background:var(--sbn-ui-input);color:var(--sbn-ui-text);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}.sbn-viewer-hint button[data-primary]{background:var(--sbn-ui-accent);color:var(--sbn-ui-accent-text);border-color:transparent;font-weight:650}.sbn-viewer-hint small{display:block;margin-top:8px;color:var(--sbn-ui-muted);font-size:11px}
+.sbn-viewer-inspector{overflow-wrap:anywhere}.sbn-viewer-inspector>h3{margin:0 0 6px}.sbn-viewer-inspector details{margin-top:12px}.sbn-viewer-inspector summary{cursor:pointer;font-weight:600}.sbn-viewer-inspector dt{font-weight:600;margin-top:8px}.sbn-viewer-inspector dd{margin:2px 0 8px;font:12px 'JetBrains Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.sbn-viewer-status{grid-column:1/-1;padding:8px 12px;border-top:1px solid var(--sbn-ui-border);white-space:pre-wrap;font-size:11px;color:var(--sbn-ui-muted);background:var(--sbn-ui-surface)}.sbn-viewer-overlays{position:absolute;inset:0;pointer-events:none}.sbn-viewer-overlays>*:not(.sbn-ui-layer):not(.sbn-viewer-hint){pointer-events:auto}
+.sbn-viewer[data-controls=host]{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}.sbn-viewer[data-controls=host] .sbn-viewer-stage{grid-column:1}.sbn-viewer[data-controls=host]>.sbn-viewer-toolbar,.sbn-viewer[data-controls=host]>.sbn-viewer-outline{display:none}
+.sbn-viewer[data-sbn-navigator]:not([data-sbn-navigator=docked]):not([data-sbn-dock-left]){grid-template-columns:minmax(0,1fr)}.sbn-viewer[data-sbn-navigator]:not([data-sbn-navigator=docked]):not([data-sbn-dock-left])>.sbn-viewer-stage{grid-column:1}.sbn-viewer[data-sbn-navigator]:not([data-sbn-navigator=docked]):not([data-sbn-dock-left])[data-sbn-dock-right]{grid-template-columns:minmax(0,1fr) 320px}.sbn-viewer[data-sbn-navigator]:not([data-sbn-navigator=docked]):not([data-sbn-dock-left])[data-sbn-dock-right]>.sbn-designer-dock-right{grid-column:2}
+@media(max-width:760px){.sbn-viewer[data-sbn-navigator]:not([data-sbn-navigator=docked]):not([data-sbn-dock-left])[data-sbn-dock-right]{grid-template-columns:minmax(0,1fr)}.sbn-viewer[data-sbn-navigator]:not([data-sbn-navigator=docked]):not([data-sbn-dock-left])[data-sbn-dock-right]>.sbn-designer-dock-right{grid-column:1}.sbn-viewer{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(340px,1fr) auto;overflow:auto}.sbn-viewer-outline{grid-column:1;grid-row:2;max-height:120px;padding:10px;border-right:0;border-bottom:1px solid var(--sbn-ui-border)}.sbn-outline-heading{display:none}.sbn-viewer-stage{grid-column:1;grid-row:3;min-height:340px}.sbn-viewer-status{grid-row:4}.sbn-viewer-toolbar{padding:6px;gap:3px;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.sbn-viewer-toolbar button{white-space:nowrap;flex:none}.sbn-toolbar-group{padding-right:4px;margin-right:0;flex-wrap:nowrap;flex:none}}
 `;
     const toolbar = document.createElement('div');
-    toolbar.className = 'ddn-viewer-toolbar';
+    toolbar.className = 'sbn-viewer-toolbar';
     toolbar.setAttribute('role', 'toolbar');
     label(toolbar, 'viewer.toolbar', 'aria-label');
     const outline = document.createElement('nav');
-    outline.className = 'ddn-viewer-outline';
+    outline.className = 'sbn-viewer-outline';
     label(outline, 'viewer.outline', 'aria-label');
     const search = document.createElement('input');
     search.type = 'search';
@@ -300,43 +300,43 @@ export function createViewer(element, options) {
     label(search, 'viewer.search.label', 'aria-label');
     const outlineList = document.createElement('div');
     const outlineHeading = document.createElement('div');
-    outlineHeading.className = 'ddn-outline-heading';
+    outlineHeading.className = 'sbn-outline-heading';
     label(outlineHeading, 'viewer.navigator');
     outlineHeading.style.cssText = 'display:flex;align-items:center;gap:4px;letter-spacing:normal';
     const searchGroup = document.createElement('div');
-    searchGroup.className = 'ddn-outline-search';
+    searchGroup.className = 'sbn-outline-search';
     searchGroup.append(uiIcon(document, 'search'), search);
     const outlineSections = document.createElement('div');
-    outlineSections.className = 'ddn-panel-sections';
-    outlineList.className = 'ddn-panel-section';
+    outlineSections.className = 'sbn-panel-sections';
+    outlineList.className = 'sbn-panel-section';
     let outlineSection = 'all';
     const outlineTabs = sideTabs(outlineSections, { key: 'viewer.navigator.sections' }, [{ id: 'all', key: 'viewer.navigator.all', icon: 'layers' }, { id: 'views', key: 'viewer.navigator.views', icon: 'grid' }, { id: 'elements', key: 'viewer.navigator.elements', icon: 'table' }, { id: 'relations', key: 'viewer.navigator.relations', icon: 'link' }], outlineSection, id => { outlineSection = id; outlineTabs.label(outlineList); renderOutline(); });
     outlineTabs.connect(outlineList);
     outlineSections.append(outlineList);
     outline.append(outlineHeading, searchGroup, outlineSections);
     const stage = document.createElement('div');
-    stage.className = 'ddn-viewer-stage';
+    stage.className = 'sbn-viewer-stage';
     // The diagram keeps its own geometry and reading order in a right-to-left interface.
     stage.dir = 'ltr';
     const svg = svgElement(document, 'svg', { role: 'graphics-document', 'aria-label': t('viewer.workarea'), tabindex: 0 });
     stage.append(svg);
     const overlays = document.createElement('div');
-    overlays.className = 'ddn-viewer-overlays';
+    overlays.className = 'sbn-viewer-overlays';
     stage.append(overlays);
     const statusTooltip = installStatusHint(svg, overlays, clipPrefix + '-status-hint');
     cleanups.push(statusTooltip.destroy);
     const inspector = document.createElement('section');
     let inspectionDialog;
-    inspector.className = 'ddn-viewer-inspector';
+    inspector.className = 'sbn-viewer-inspector';
     label(inspector, 'viewer.inspection', 'aria-label');
     const status = document.createElement('div');
-    status.className = 'ddn-viewer-status';
+    status.className = 'sbn-viewer-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     container.dataset.controls = options.controls ?? 'standard';
     container.append(style, toolbar, outline, stage, status);
     element.append(container);
-    const navigatorDrawer = createDrawer(outline, { id: 'navigator', title: t('viewer.navigator'), container, header: outlineHeading, width: 380, onMode(mode) { container.dataset.ddnNavigator = mode; } });
+    const navigatorDrawer = createDrawer(outline, { id: 'navigator', title: t('viewer.navigator'), container, header: outlineHeading, width: 380, onMode(mode) { container.dataset.sbnNavigator = mode; } });
     cleanups.push(() => navigatorDrawer.destroy());
     // Interface language (part C): relabel keyed elements at once, then redraw the parts built from text.
     cleanups.push(onLocaleChange(() => { relabel(container); styleGeneration++; schedule(); }));
@@ -390,10 +390,10 @@ export function createViewer(element, options) {
             return;
         const visible = viewBox();
         svg.setAttribute('viewBox', `${visible.x} ${visible.y} ${visible.width} ${visible.height}`);
-        svg.querySelector('[data-ddn-background]')?.remove();
+        svg.querySelector('[data-sbn-background]')?.remove();
         updatePaper();
         if (workareaTexture && !expandedView) {
-            const background = svgElement(document, 'g', { 'data-ddn-background': '', 'pointer-events': 'none', 'aria-hidden': 'true' });
+            const background = svgElement(document, 'g', { 'data-sbn-background': '', 'pointer-events': 'none', 'aria-hidden': 'true' });
             background.append(realize(document, backgroundPrimitive(visible, workareaBackground, workareaTexture), assets, { id: clipPrefix + '-background', bounds: visible }));
             svg.prepend(background);
         }
@@ -451,7 +451,7 @@ export function createViewer(element, options) {
                     for (const path of Array.from(content.querySelectorAll('path'))) {
                         if (path.closest('defs'))
                             continue;
-                        const hit = svgElement(document, 'path', { d: path.getAttribute('d') ?? '', class: 'ddn-hit', 'aria-hidden': 'true', 'vector-effect': 'non-scaling-stroke' });
+                        const hit = svgElement(document, 'path', { d: path.getAttribute('d') ?? '', class: 'sbn-hit', 'aria-hidden': 'true', 'vector-effect': 'non-scaling-stroke' });
                         path.parentElement?.append(hit);
                     }
             }
@@ -460,7 +460,7 @@ export function createViewer(element, options) {
             child.remove();
         drawMiniCards(mini, scale);
         // Connector motion stops at its first frame when the reader asks for reduced motion.
-        const reduced = !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !!svg.closest('[data-ddn-motion=reduced]');
+        const reduced = !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !!svg.closest('[data-sbn-motion=reduced]');
         if (reduced) {
             svg.pauseAnimations?.();
             svg.setCurrentTime?.(0);
@@ -470,7 +470,7 @@ export function createViewer(element, options) {
     }
     /** A session-only alignment grid; it is never part of captures or the source. */
     function drawGrid(visible, scale) {
-        svg.querySelector('[data-ddn-grid-lines]')?.remove();
+        svg.querySelector('[data-sbn-grid-lines]')?.remove();
         if (viewSetting(container, 'grid') !== 'on')
             return;
         let step = gridStep(currentSnapshot);
@@ -494,9 +494,9 @@ export function createViewer(element, options) {
             d += `M${x} ${visible.y}V${visible.y + visible.height}`;
         for (let y = y0; y <= visible.y + visible.height; y += step)
             d += `M${visible.x} ${y}H${visible.x + visible.width}`;
-        const group = svgElement(document, 'g', { 'data-ddn-grid-lines': '', 'pointer-events': 'none', 'aria-hidden': 'true' });
+        const group = svgElement(document, 'g', { 'data-sbn-grid-lines': '', 'pointer-events': 'none', 'aria-hidden': 'true' });
         group.append(svgElement(document, 'path', { d, fill: 'none', stroke: '#94a3b8', 'stroke-opacity': .35, 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }));
-        const background = svg.querySelector('[data-ddn-background]');
+        const background = svg.querySelector('[data-sbn-background]');
         if (background)
             background.after(group);
         else
@@ -507,7 +507,7 @@ export function createViewer(element, options) {
         miniCards = undefined;
         if (!mini || !projection)
             return;
-        miniCards = svgElement(document, 'g', { 'data-ddn-mini': '' });
+        miniCards = svgElement(document, 'g', { 'data-sbn-mini': '' });
         const activeKey = viewport.activeView ? refKey(viewport.activeView) : undefined;
         for (const view of projection.views) {
             const frame = viewFrame(view.ref);
@@ -515,8 +515,8 @@ export function createViewer(element, options) {
             if (!b || !frame)
                 continue;
             const count = projection.entries.filter(e => e.definition.owner !== 'view' && refKey(e.view.ref) === refKey(view.ref)).length;
-            const card = svgElement(document, 'g', { class: 'ddn-mini-card', role: 'button', tabindex: 0, 'aria-label': t('viewer.card.label', { title: titleOf(view.record), count }), 'data-ref': JSON.stringify(view.ref), 'data-occurrence-ref': frame.item.occurrence, 'data-active': String(activeKey === refKey(view.ref)) });
-            card.append(svgElement(document, 'rect', { x: b.x, y: b.y, width: b.width, height: b.height, rx: Math.min(24, 12 / scale), class: 'ddn-mini-paper' }));
+            const card = svgElement(document, 'g', { class: 'sbn-mini-card', role: 'button', tabindex: 0, 'aria-label': t('viewer.card.label', { title: titleOf(view.record), count }), 'data-ref': JSON.stringify(view.ref), 'data-occurrence-ref': frame.item.occurrence, 'data-active': String(activeKey === refKey(view.ref)) });
+            card.append(svgElement(document, 'rect', { x: b.x, y: b.y, width: b.width, height: b.height, rx: Math.min(24, 12 / scale), class: 'sbn-mini-paper' }));
             const size = Math.min(b.height / 10, b.width / 16, Math.max(14, 22 / scale)), glyph = Math.min(b.width / 3, size * 1.6);
             const gx = b.x + b.width / 2 - glyph / 2, gy = b.y + b.height * 0.22;
             const sw = Math.max(1.5, 2.5 / scale);
@@ -529,7 +529,7 @@ export function createViewer(element, options) {
             const title = svgElement(document, 'text', { x: b.x + b.width / 2, y: gy + glyph * 1.3 + size * 1.2, 'text-anchor': 'middle', 'font-size': size });
             title.textContent = label.length > 28 ? label.slice(0, 27) + '…' : label;
             card.append(title);
-            const meta = svgElement(document, 'text', { x: b.x + b.width / 2, y: gy + glyph * 1.3 + size * 2.4, 'text-anchor': 'middle', 'font-size': size * 0.7, class: 'ddn-mini-meta' });
+            const meta = svgElement(document, 'text', { x: b.x + b.width / 2, y: gy + glyph * 1.3 + size * 2.4, 'text-anchor': 'middle', 'font-size': size * 0.7, class: 'sbn-mini-meta' });
             meta.textContent = t('viewer.card.meta', { count });
             card.append(meta);
             card.addEventListener('dblclick', () => { void viewer.navigate({ kind: 'expand-view', target: view.ref }); });
@@ -558,7 +558,7 @@ export function createViewer(element, options) {
                 return `${names[0]} → ${names.slice(1).join(', ')}`;
         }
         const generic = titleOf(record);
-        return /^ddn-[0-9a-f]{12,}$/.test(generic) ? `${str(record.role, 'connection')} (unnamed)` : generic;
+        return /^sbn-[0-9a-f]{12,}$/.test(generic) ? `${str(record.role, 'connection')} (unnamed)` : generic;
     }
     function renderOutline() {
         const q = search.value.toLocaleLowerCase();
@@ -1023,7 +1023,7 @@ export function createViewer(element, options) {
         projection = nextProjection;
         refreshPlayback();
         standalone = nextStandalone;
-        container.dataset.ddnDocumentMode = standalone ? 'standalone' : 'workarea';
+        container.dataset.sbnDocumentMode = standalone ? 'standalone' : 'workarea';
         svg.setAttribute('aria-label', t(standalone ? 'viewer.standalone' : 'viewer.workarea'));
         if (modeChanged || viewChanged) {
             history.length = 0;
@@ -1080,7 +1080,7 @@ export function createViewer(element, options) {
             schedule();
     });
     cleanups.push(unsubscribe);
-    const toolbarGroup = (key) => { const group = document.createElement('div'); group.className = 'ddn-toolbar-group'; group.setAttribute('role', 'group'); label(group, key, 'aria-label'); toolbar.append(group); return group; };
+    const toolbarGroup = (key) => { const group = document.createElement('div'); group.className = 'sbn-toolbar-group'; group.setAttribute('role', 'group'); label(group, key, 'aria-label'); toolbar.append(group); return group; };
     const navGroups = { details: toolbarGroup('viewer.group.details'), fit: toolbarGroup('viewer.group.fit'), history: toolbarGroup('viewer.group.history'), zoom: toolbarGroup('viewer.group.zoom') };
     // Toolbar buttons take catalogue keys; the text sits in its own span so a live relabel keeps the icon.
     const button = (key, action, group, titleKey) => {
@@ -1096,14 +1096,14 @@ export function createViewer(element, options) {
         (group ?? toolbar).append(item);
         return item;
     };
-    // ----- DDNA playback (play, pause, step, restart). The player module loads only when
+    // ----- SBNA playback (play, pause, step, restart). The player module loads only when
     // the workarea has an animation; a step changes the drawn scene, never the model.
     const playGroup = toolbarGroup('viewer.group.animation');
     playGroup.hidden = true;
     const playSelect = document.createElement('select');
     label(playSelect, 'viewer.animation', 'aria-label');
     const playStatus = document.createElement('span');
-    playStatus.className = 'ddn-play-status';
+    playStatus.className = 'sbn-play-status';
     playStatus.setAttribute('aria-live', 'polite');
     const showStep = () => {
         if (!playback)
@@ -1111,7 +1111,7 @@ export function createViewer(element, options) {
         const plan = playback.plans[playback.index];
         const step = plan && playback.step > 0 ? plan.steps[playback.step - 1] : undefined;
         playStatus.textContent = !plan ? '' : playback.step === 0 ? t('viewer.animation.start', { total: plan.steps.length }) : step?.caption ? t('viewer.animation.stepCaption', { step: playback.step, total: plan.steps.length, caption: step.caption }) : t('viewer.animation.step', { step: playback.step, total: plan.steps.length });
-        container.dataset.ddnAnimationStep = String(playback.step);
+        container.dataset.sbnAnimationStep = String(playback.step);
         draw();
     };
     const advance = () => {
@@ -1174,7 +1174,7 @@ export function createViewer(element, options) {
             if (playback) {
                 stopTimer();
                 playback = undefined;
-                delete container.dataset.ddnAnimationStep;
+                delete container.dataset.sbnAnimationStep;
             }
             playGroup.hidden = true;
             return;
@@ -1217,7 +1217,7 @@ export function createViewer(element, options) {
     button('−', () => { const rect = svg.getBoundingClientRect(); zoomAt(1 / 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2, true); }, navGroups.zoom, 'viewer.button.zoomOut.title');
     const zoomReadout = document.createElement('button');
     zoomReadout.type = 'button';
-    zoomReadout.className = 'ddn-zoom-readout';
+    zoomReadout.className = 'sbn-zoom-readout';
     label(zoomReadout, 'viewer.zoom.fitAll', 'title');
     zoomReadout.textContent = '100%';
     zoomReadout.addEventListener('click', () => void viewer.navigate({ kind: 'fit-workarea' }));
@@ -1295,14 +1295,14 @@ export function createViewer(element, options) {
             configuredEmptyViews.set(refKey(view.ref), str(view.record.profile));
         renderHint();
     };
-    container.addEventListener('ddn:view-type-chosen', viewTypeChosen);
-    cleanups.push(() => container.removeEventListener('ddn:view-type-chosen', viewTypeChosen));
+    container.addEventListener('sbn:view-type-chosen', viewTypeChosen);
+    cleanups.push(() => container.removeEventListener('sbn:view-type-chosen', viewTypeChosen));
     function renderHint() {
         hintElement?.remove();
         hintElement = undefined;
         if (!projection || container.dataset.controls === 'host')
             return;
-        const editing = container.hasAttribute('data-ddn-editing');
+        const editing = container.hasAttribute('data-sbn-editing');
         const views = projection.views.length;
         const activeRef = currentViewRef();
         const active = activeRef ? projection.views.find(view => refKey(view.ref) === refKey(activeRef)) : undefined;
@@ -1315,13 +1315,13 @@ export function createViewer(element, options) {
         if (views > 0 && (elements > 0 || !expandedView && !viewport.activeView && projection.entries.some(entry => entry.definition.owner !== 'view')))
             return;
         hintElement = document.createElement('div');
-        hintElement.className = 'ddn-viewer-hint';
+        hintElement.className = 'sbn-viewer-hint';
         hintElement.setAttribute('role', 'note');
         const text = document.createElement('p');
         const actions = document.createElement('div');
-        actions.className = 'ddn-hint-actions';
+        actions.className = 'sbn-hint-actions';
         const action = (label, detail, primary = false) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (primary)
-            b.dataset.primary = ''; b.addEventListener('click', () => container.dispatchEvent(new CustomEvent('ddn:action', { detail, bubbles: true }))); actions.append(b); return b; };
+            b.dataset.primary = ''; b.addEventListener('click', () => container.dispatchEvent(new CustomEvent('sbn:action', { detail, bubbles: true }))); actions.append(b); return b; };
         if (editing) {
             const newDocument = !views && !runtime.sources()?.files.some(file => file.text.trim());
             text.textContent = t(newDocument ? 'viewer.hint.newDocument' : 'viewer.hint.chooseType');
@@ -1337,15 +1337,15 @@ export function createViewer(element, options) {
         hintElement.append(text, actions, small);
         overlays.append(hintElement);
     }
-    container.addEventListener('ddn:action', event => {
+    container.addEventListener('sbn:action', event => {
         const detail = object(event.detail);
         if (detail.action === 'open-sample')
-            document.dispatchEvent(new CustomEvent('ddn:open-sample'));
+            document.dispatchEvent(new CustomEvent('sbn:open-sample'));
         else if (detail.action === 'open-files')
-            document.dispatchEvent(new CustomEvent('ddn:open-files'));
+            document.dispatchEvent(new CustomEvent('sbn:open-files'));
     });
     const hintObserver = new MutationObserver(renderHint);
-    hintObserver.observe(container, { attributes: true, attributeFilter: ['data-ddn-editing', 'data-controls'] });
+    hintObserver.observe(container, { attributes: true, attributeFilter: ['data-sbn-editing', 'data-controls'] });
     cleanups.push(() => hintObserver.disconnect());
     updateToolbarState();
     on(search, 'input', renderOutline);
@@ -1409,7 +1409,7 @@ export function createViewer(element, options) {
         if (pointers.size === 2) {
             drag = undefined;
             dragMoved = true;
-            svg.classList.remove('ddn-panning');
+            svg.classList.remove('sbn-panning');
             const state = pinchState();
             if (!state)
                 return;
@@ -1420,13 +1420,13 @@ export function createViewer(element, options) {
                         svg.setPointerCapture(id);
                 }
                 catch { /* Synthetic pointers have no capture. */ }
-            container.dispatchEvent(new CustomEvent('ddn:gesture', { detail: { gesture: 'pinch-start' }, bubbles: true }));
+            container.dispatchEvent(new CustomEvent('sbn:gesture', { detail: { gesture: 'pinch-start' }, bubbles: true }));
             return;
         }
-        if (event.target.closest('.ddn-ports'))
+        if (event.target.closest('.sbn-ports'))
             return;
         const group = event.target.closest('[data-ref]');
-        const readingPan = !container.hasAttribute('data-ddn-editing') && (event.pointerType === 'touch' || group?.getAttribute('data-view-frame') === 'true');
+        const readingPan = !container.hasAttribute('data-sbn-editing') && (event.pointerType === 'touch' || group?.getAttribute('data-view-frame') === 'true');
         if (pointers.size > 2 || group && !readingPan && event.button !== 1)
             return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, view: viewport };
@@ -1435,7 +1435,7 @@ export function createViewer(element, options) {
                 svg.setPointerCapture(event.pointerId);
             }
             catch { /* Synthetic pointers have no capture. */ }
-        svg.classList.add('ddn-panning');
+        svg.classList.add('sbn-panning');
     });
     on(svg, 'pointermove', event => {
         const tracked = pointers.get(event.pointerId);
@@ -1480,11 +1480,11 @@ export function createViewer(element, options) {
         }
         if (pinch && pointers.size < 2) {
             pinch = undefined;
-            container.dispatchEvent(new CustomEvent('ddn:gesture', { detail: { gesture: 'pinch-end' }, bubbles: true }));
+            container.dispatchEvent(new CustomEvent('sbn:gesture', { detail: { gesture: 'pinch-end' }, bubbles: true }));
         }
         if (drag && (!event || drag.id === event.pointerId)) {
             drag = undefined;
-            svg.classList.remove('ddn-panning');
+            svg.classList.remove('sbn-panning');
         }
         if (!pinch && !drag && gestureStart) {
             if (dragMoved && gestureStart.viewport !== viewport)
@@ -1501,7 +1501,7 @@ export function createViewer(element, options) {
         if (event.key === 'Escape') {
             const wasGesture = !!drag || !!pinch;
             endDrag();
-            if (!wasGesture && !container.hasAttribute('data-ddn-editing'))
+            if (!wasGesture && !container.hasAttribute('data-sbn-editing'))
                 clearSelection();
             return;
         }
@@ -1527,8 +1527,8 @@ export function createViewer(element, options) {
         cleanups.push(() => observer.disconnect());
     }
     const resourcesChanged = () => { fontGeneration++; schedule(); };
-    document.addEventListener('ddn:font-resources', resourcesChanged);
-    cleanups.push(() => document.removeEventListener('ddn:font-resources', resourcesChanged));
+    document.addEventListener('sbn:font-resources', resourcesChanged);
+    cleanups.push(() => document.removeEventListener('sbn:font-resources', resourcesChanged));
     const fonts = document.fonts;
     if (fonts) {
         const changed = () => { fontGeneration++; schedule(); };
@@ -1635,7 +1635,7 @@ export function createViewer(element, options) {
         setReaderTheme(name) {
             ensure();
             if (name !== undefined && !themeInfo(name))
-                throw new Error('Unknown DDN theme "' + name + '"');
+                throw new Error('Unknown SBN theme "' + name + '"');
             if (readerTheme === name)
                 return;
             readerTheme = name;
@@ -1669,7 +1669,7 @@ export function createViewer(element, options) {
                 await loadHanddrawn();
                 scene = captured();
             }
-            // An export shows the current DDNA step, as the canvas does.
+            // An export shows the current SBNA step, as the canvas does.
             let items = [...drawnItems(scene.items)];
             if (request.scope.kind !== 'workarea') {
                 const scope = request.scope;

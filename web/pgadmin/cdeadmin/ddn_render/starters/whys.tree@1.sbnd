@@ -1,0 +1,112 @@
+version sbnd_v1.00
+
+element "p" as "object"
+    with
+        id "p"
+        title "Trucks leave the yard late"
+        metadata
+            x_whys
+                kind "problem"
+
+element "w1" as "object"
+    with
+        id "w1"
+        title "Loading takes too long"
+        metadata
+            x_whys
+                kind "why"
+
+element "w2" as "object"
+    with
+        id "w2"
+        title "Orders are picked in the wrong order"
+        metadata
+            x_whys
+                kind "why"
+
+element "w3" as "object"
+    with
+        id "w3"
+        title "The pick sheet lists items by product code"
+        metadata
+            x_whys
+                kind "why"
+
+element "w4" as "object"
+    with
+        id "w4"
+        title "Nobody has looked at the sheet since the move"
+        metadata
+            x_whys
+                kind "why"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "p"
+            item
+                definition
+                    id "w1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "w1"
+            item
+                definition
+                    id "w2"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "w2"
+            item
+                definition
+                    id "w3"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "w3"
+            item
+                definition
+                    id "w4"
+
+view "view" as "whys.tree@1"
+    with
+        id "view"
+        title "Five whys"
+        selection
+            include
+                item
+                    id "p"
+                item
+                    id "w1"
+                item
+                    id "w2"
+                item
+                    id "w3"
+                item
+                    id "w4"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+        projection
+            options

@@ -215,7 +215,9 @@ def init_app(app, shared_host, host_class=MySQLMonitoringHost):
     from flask import Blueprint, jsonify, request
     from flask_security import current_user
     from pgadmin.user_login_check import pga_login_required
+    from .monitoring_dashboards import host as dashboards
     api = Blueprint(f'cdeadmin_{engine}_monitoring', __name__)
+    dashboards.add_dashboard_route(api, app, host, engine)
 
     @api.after_request
     def no_cache(response):
@@ -255,25 +257,21 @@ def init_app(app, shared_host, host_class=MySQLMonitoringHost):
     @api.route(f'/cdeadmin/api/monitoring/{engine}/definition', methods=['GET', 'PUT', 'POST'])
     @pga_login_required
     def definition():
-        from .assets import service_for_app, ProjectAssetError, ProjectAssetConflict, ProjectAssetForbidden
-        from .dashboard_definitions import DashboardDefinitions
-        from .dashboard_validation import validate_dashboard
+        from .assets import ProjectAssetError, ProjectAssetConflict, ProjectAssetForbidden
         try:
             text = request.args.get('sid')
             sid = int(text) if text is not None else None
             target = request.args.get('target_id')
             if target == '' or (target is not None and len(target) > 255):
                 raise ValueError('Invalid target')
-            definitions = DashboardDefinitions(service_for_app(app), host.definition_scope,
-                lambda snapshot, scope: validate_dashboard(snapshot, scope,
-                    app.config.get('CDEADMIN_DDN_NODE', 'node'), engine=engine))
+            definitions = dashboards.definitions(app, host, engine)
             if request.method == 'GET':
                 data = (definitions.published(current_user.id, sid, target) if request.args.get('published') == '1'
                     else definitions.read(current_user.id, sid, target))
             elif request.method == 'POST':
                 data = definitions.publish(current_user.id, sid, target, request.get_json(silent=True))
             else:
-                data = definitions.save(current_user.id, sid, target, request.get_json(silent=True))
+                data = dashboards.with_problem(definitions.save(current_user.id, sid, target, request.get_json(silent=True)), engine)
             response = jsonify(success=1, data=data)
             response.headers['Cache-Control'] = 'no-store'
             return response

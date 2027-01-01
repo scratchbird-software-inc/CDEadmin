@@ -1,0 +1,212 @@
+version sbnd_v1.00
+
+element "on" as "state.initial"
+    with
+        id "on"
+        title ""
+
+element "idle" as "state.state"
+    with
+        id "idle"
+        title "Idle"
+
+element "wash" as "state.state"
+    with
+        id "wash"
+        title "Washing"
+
+element "w0" as "state.initial"
+    with
+        id "w0"
+        title ""
+
+element "fill" as "state.state"
+    with
+        id "fill"
+        title "Filling"
+
+element "spin" as "state.state"
+    with
+        id "spin"
+        title "Turning"
+
+element "d0" as "state.initial"
+    with
+        id "d0"
+        title ""
+
+element "lock" as "state.state"
+    with
+        id "lock"
+        title "Door locked"
+
+element "open" as "state.state"
+    with
+        id "open"
+        title "Door free"
+
+element "end" as "state.final"
+    with
+        id "end"
+        title ""
+
+relation "link1" as "state.transition"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "on"
+            item
+                definition
+                    id "idle"
+
+relation "link2" as "state.transition"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "idle"
+            item
+                definition
+                    id "wash"
+        metadata
+            x_transition
+                event "start"
+                guard "door shut"
+
+relation "link3" as "state.transition"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "w0"
+            item
+                definition
+                    id "fill"
+
+relation "link4" as "state.transition"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "fill"
+            item
+                definition
+                    id "spin"
+        metadata
+            x_transition
+                event "water level reached"
+
+relation "link5" as "state.transition"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "d0"
+            item
+                definition
+                    id "lock"
+
+relation "link6" as "state.transition"
+    with
+        id "link6"
+        endpoints
+            item
+                definition
+                    id "lock"
+            item
+                definition
+                    id "open"
+        metadata
+            x_transition
+                event "drum stopped"
+
+relation "link7" as "state.transition"
+    with
+        id "link7"
+        endpoints
+            item
+                definition
+                    id "wash"
+            item
+                definition
+                    id "end"
+        metadata
+            x_transition
+                event "finished"
+
+view "view" as "state.composite@1"
+    with
+        id "view"
+        title "Washing machine"
+        selection
+            include
+                item
+                    id "on"
+                item
+                    id "idle"
+                item
+                    id "wash"
+                item
+                    id "w0"
+                item
+                    id "fill"
+                item
+                    id "spin"
+                item
+                    id "d0"
+                item
+                    id "lock"
+                item
+                    id "open"
+                item
+                    id "end"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+                item
+                    id "link7"
+        layout
+            gap 110
+        regions
+            item
+                id "region1"
+                name "Drum"
+                scope
+                    id "wash"
+                members
+                    item
+                        id "w0"
+                    item
+                        id "fill"
+                    item
+                        id "spin"
+            item
+                id "region2"
+                name "Door"
+                role "parallel"
+                scope
+                    id "wash"
+                members
+                    item
+                        id "d0"
+                    item
+                        id "lock"
+                    item
+                        id "open"
+        background
+            color "#ffffff"

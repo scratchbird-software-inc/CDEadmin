@@ -311,10 +311,10 @@ def test_draft_validation_refuses_unknown_columns_duplicates_and_bad_combination
         # An unannotated-identity draft is rejected rather than guessed.
         from physical_roundtrip import _run
         snapshot = env.draft('child', 'index', 'draft_idx', {'physical_kind': 'index', 'physical_name': 'draft_idx', 'columns_json': '["note"]'})
-        text = snapshot['files']['relations.ddn']
+        text = snapshot['files']['relations.sbnd']
         import re
         broken = re.sub(r':new:[0-9a-f-]{36}', ':new:not-a-uuid', text)
-        env.handoff_only({**snapshot, 'files': {'relations.ddn': broken}})
+        env.handoff_only({**snapshot, 'files': {'relations.sbnd': broken}})
 
 
 # ------------------------------------------------------------------ UNIQUE

@@ -245,7 +245,7 @@ Windows/macOS acceptance remains with platform teams.
 Provide statement-digest ranking by total/mean latency, execution count,
 examined rows and temporary work; drill into waits, indexes and native plan
 capture; support scoped slow-log analysis and explicit instrumentation
-coverage/reset epochs. Use dedicated observers and existing DDN dashboard
+coverage/reset epochs. Use dedicated observers and existing SBN dashboard
 displays. Private SQL text access and redaction remain explicit. Persistent
 ScratchBird qualification stays owner-deferred.
 
@@ -277,7 +277,7 @@ CMP-MY-05: Controlled online schema change
 
 Status: **implemented and Linux-qualified**. Priority: **P1**.
 
-The native DDN workflow now binds exact ALGORITHM/LOCK, deadlines and native
+The native SBN workflow now binds exact ALGORITHM/LOCK, deadlines and native
 refusals, with independent execution, progress, cancellation and current-state
 observation. Pinned Percona Toolkit 3.7.2 provides the admitted InnoDB copy
 workflow, including registered asynchronous replica gates, source load limits,
@@ -291,7 +291,7 @@ Expose native ALGORITHM/LOCK expectations and engine refusals first. For cases
 needing an admitted source-available utility, bind its exact version, execution
 host, table identity and plan; retain copy/lag/load/cutover and cleanup
 observations; qualify foreign keys, triggers and interrupted outcomes on Oracle
-MySQL 9.7. Keep implementation in the native DDN migration/apply workflow.
+MySQL 9.7. Keep implementation in the native SBN migration/apply workflow.
 
 Comparison evidence: `Percona online schema change <https://docs.percona.com/percona-toolkit/pt-online-schema-change.html>`_;
 `Skeema native and external online schema changes <https://www.skeema.io/docs/features/osc/>`_;
@@ -333,7 +333,7 @@ or denied groups and stale sources stay explicit; scheduled failure backoff is
 included in outage-duration continuity. Configured owner-authorized JSON SMTP
 routes use authenticated TLS, bounded independent delivery and durable outcome
 receipts without automatic retries. Rule/silence administration is in collection
-policy; DDN dashboards display read-only findings with current binding checks.
+policy; SBN dashboards display read-only findings with current binding checks.
 See :doc:`mysql_alerts` for setup and process/lease limits.
 
 MySQL 9.7.0 pure/C native/API and built-desktop acceptance covers actual SMTP
@@ -375,7 +375,7 @@ CMP-MY-10: Versioned schema deployment automation
 Status: **implemented and Linux-qualified**. Priority: **P2**.
 
 The supported local operator/CI CLI now captures exact native environments,
-packages versioned DDN artifacts, plans and validates native changes, prepares
+packages versioned SBN artifacts, plans and validates native changes, prepares
 durable review tickets, applies an explicitly approved ticket and retrieves its
 original receipt. Exact artifact/environment/native bindings prevent cross-target
 reuse and relabelled-review authority. JSON reports and documented exit codes
@@ -392,9 +392,9 @@ acceptance remains with the Windows/macOS teams; history stays owner-deferred.
 
 
 Qualify a headless invocation and CI-friendly report/exit contract over
-existing DDN desired/live/baseline plans, explicit environment bindings and
+existing SBN desired/live/baseline plans, explicit environment bindings and
 reviewed apply. Support reusable exact artifacts without broadening deletion
-authority. Existing APIs, DDN persistence and native diff/apply are
+authority. Existing APIs, SBN persistence and native diff/apply are
 implementation inputs, not missing diff engines. Full automation parity remains
 unverified.
 
@@ -438,12 +438,12 @@ The current provider already has native JSON/analyze plan commands, predictive
 completion and native grammar checks. The shared provider supplies MySQL semantic
 query compilation; a missing MySQL override does not imply missing compilation.
 Shared result exports and retained-result comparison also exist, with their
-recorded policy/bounds. Preserve the native DDN capture/diff/apply workflows,
+recorded policy/bounds. Preserve the native SBN capture/diff/apply workflows,
 logical backup/load/acceptance, managed archive dependencies, scoped topology
 operations, Router metadata/guidelines, local sandboxes and administrator setup.
 
 Qualify ad hoc visual-query usability and reuse existing analysis, chart and
-project-asset infrastructure before proposing another builder. DDN continues to
+project-asset infrastructure before proposing another builder. SBN continues to
 own ERD/dashboard rendering and editing; dashboard viewers remain display-only.
 The native source-available utility may be integrated, but requiring users to
 operate another administration application does not close a workflow.

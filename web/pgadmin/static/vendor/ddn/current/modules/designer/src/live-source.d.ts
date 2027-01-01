@@ -1,5 +1,5 @@
-import type { Diagnostic, Runtime, SourceSet, TaskOptions } from '@ddn/types';
-import type { Designer } from '@ddn/types/browser';
+import type { Diagnostic, Runtime, SourceSet, TaskOptions } from '@sbn/types';
+import type { Designer } from '@sbn/types/browser';
 export { replaceKeepingCaret } from '../../viewer/src/text-area.js';
 import './messages-parts-en.js';
 /** The working source set: the runtime's files with one file's text replaced. */

@@ -1,4 +1,4 @@
-import type { Json, Ref } from '@ddn/types';
+import type { Json, Ref } from '@sbn/types';
 import { quoteText } from '../../language/src/index.js';
 type RecordValue = Record<string, Json>;
 /** One copied element: its authored definition (without identity) and where it sat in its view. */
@@ -12,9 +12,9 @@ export interface ClipItem {
     readonly source?: Ref;
 }
 export declare function clipRecord(record: Readonly<Record<string, unknown>>): RecordValue;
-/** DDN text for the system clipboard; it pastes into the source panel, a text file, or another designer. */
+/** SBN text for the system clipboard; it pastes into the source panel, a text file, or another designer. */
 export declare function clipboardText(items: readonly ClipItem[]): string;
-/** Reads DDN element declarations copied as text (from another tab or a file). */
+/** Reads SBN element declarations copied as text (from another tab or a file). */
 export declare function parseClipboardText(text: string): ClipItem[];
 /** A name not yet used in the file: "Order", then "Order 2", "Order 3", … */
 export declare function uniqueName(name: string, taken: ReadonlySet<string>): string;

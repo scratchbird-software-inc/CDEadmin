@@ -1141,7 +1141,7 @@ export function ScreenMeshDesignerSurface({
         exportedText = viewerSnapshot?.files?.[viewerSnapshot?.entry] || '';
       }
       triggerBrowserDownload(
-        `${sessionState.design?.key || designId}.ddn`,
+        `${sessionState.design?.key || designId}.sbnd`,
         exportedText,
         'text/plain'
       );
@@ -1733,7 +1733,7 @@ export function ScreenMeshDesignerSurface({
       await controller.gitOperation({
         action: gitForm.action,
         repoRoot: gitForm.repoRoot.trim(),
-        path: gitForm.path.trim() || `${designId}.ddn`,
+        path: gitForm.path.trim() || `${designId}.sbnd`,
         branch: gitForm.branch.trim() || 'main',
         note: gitForm.note.trim(),
       });

@@ -15,7 +15,7 @@ FB-COMP-03: Metadata and data exchange
 ------------------------------------
 
 Object, branch and database catalog capture supports native SQL and documentary
-DDN, with metadata, data or both selection. Native metadata SQL preserves
+SBN, with metadata, data or both selection. Native metadata SQL preserves
 complete statements, dependencies, comments, grants and creating-user/external
 prerequisites. Tables/keys precede deferred foreign keys; routine and package
 signatures precede bodies. Explicit download does not connect, commit or apply
@@ -25,7 +25,7 @@ Data capture uses one dedicated read-only SNAPSHOT attachment/transaction,
 retains lossless native typed values and excludes nonpersistent/external tables
 explicitly. Limits are 100,000 rows, 8 MiB and 120 seconds; empty-table metadata
 and the final page also obey the limits. Success and failures release owned
-cursors and sessions. JSON and static DDN carry the captured values and scope.
+cursors and sessions. JSON and static SBN carry the captured values and scope.
 
 Import review binds exact destination-native table/column types and identities,
 then stages bound inserts in a separate non-autocommitting session. Identity
@@ -87,7 +87,7 @@ Native verification
 ===================
 
 ``tools/firebird_data_export_native.py`` exercises a 205-row snapshot with a
-concurrent excluded commit, lossless numeric/BLOB/array values, static DDN and
+concurrent excluded commit, lossless numeric/BLOB/array values, static SBN and
 independent native import with explicit rollback then commit and preserved
 identities. ``firebird_ddn_sql_native.py`` replays dependency-rich SQL using
 native ISQL and checks comments, grants, routines, packages and enforced FKs.

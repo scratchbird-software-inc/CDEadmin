@@ -13,11 +13,18 @@ export interface LoadResourceInput {
     readonly title: string;
     readonly capacity?: unknown;
     readonly unit?: unknown;
+    readonly daysOff?: unknown;
+    readonly weekdays?: unknown;
     readonly assignments: readonly LoadAssignmentInput[];
+}
+/** The options `count` (`full` or `prorate`) and `calendar` (`none` or `business`), as written. */
+export interface LoadMode {
+    readonly count?: unknown;
+    readonly calendar?: unknown;
 }
 /** `incomplete` marks something that is only missing (a capacity, a date, an amount, a resource): a warning while the file is a draft, an error in a review. */
 export interface LoadIssue {
-    readonly code: 'DDN-LOAD-OVER' | 'DDN-LOAD-DATES' | 'DDN-LOAD-RANGE';
+    readonly code: 'SBN-LOAD-OVER' | 'SBN-LOAD-DATES' | 'SBN-LOAD-RANGE';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;
@@ -45,6 +52,10 @@ export interface LoadResource {
     readonly assignments: readonly LoadAssignment[];
     /** The load of each bucket, in hundredths. */
     readonly loads: readonly number[];
+    /** The capacity of each bucket in hundredths: the capacity, or less on a calendar; empty without a capacity. */
+    readonly capacities: readonly number[];
+    /** On a calendar: the buckets with no working day for this resource. */
+    readonly off: readonly boolean[];
     readonly lanes: number;
 }
 export interface LoadBucketSpan {
@@ -54,6 +65,8 @@ export interface LoadBucketSpan {
 export interface LoadResult {
     readonly issues: readonly LoadIssue[];
     readonly bucket: LoadBucket;
+    readonly count: 'full' | 'prorate';
+    readonly calendar: 'none' | 'business';
     readonly buckets: readonly LoadBucketSpan[];
     readonly resources: readonly LoadResource[];
     /** Assignments that are under no resource. */
@@ -76,4 +89,4 @@ export declare function formatUnits(h: number): string;
 export declare function computeLoad(resourceInputs: readonly LoadResourceInput[], looseInputs: readonly {
     readonly key: string;
     readonly title: string;
-}[], bucketText: unknown, startText: unknown, endText: unknown): LoadResult;
+}[], bucketText: unknown, startText: unknown, endText: unknown, mode?: LoadMode): LoadResult;

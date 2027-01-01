@@ -50,11 +50,11 @@ def analyse(inputs: Sequence[Mapping[str, Any]], system: Any, purpose: Any, stag
     stages = items_of(stages_text)
     names = [same(n) for n in stages]
     if not clean_text(system):
-        issues.append(make_issue('DDN-AIR-SYSTEM', 'No system name is written (air_system)', None, incomplete=True))
+        issues.append(make_issue('SBN-AIR-SYSTEM', 'No system name is written (air_system)', None, incomplete=True))
     if not clean_text(purpose):
-        issues.append(make_issue('DDN-AIR-SYSTEM', 'No purpose is written (air_purpose)', None, incomplete=True))
+        issues.append(make_issue('SBN-AIR-SYSTEM', 'No purpose is written (air_purpose)', None, incomplete=True))
     if len(set(names)) < len(names):
-        issues.append(make_issue('DDN-AIR-STAGES', 'air_stages names a stage twice', None, error=True))
+        issues.append(make_issue('SBN-AIR-STAGES', 'air_stages names a stage twice', None, error=True))
     stakeholders: list[dict[str, Any]] = []
     risks_in: list[Mapping[str, Any]] = []
     for node in inputs:
@@ -63,7 +63,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], system: Any, purpose: Any, stag
             stakeholders.append({'key': node['key'], 'title': clean_text(node.get('title')), 'interest': clean_text(node.get('interest'))})
         else:
             if kind and kind != 'risk':
-                issues.append(make_issue('DDN-AIR-KIND', 'The kind of an object must be stakeholder or risk', node['key'], error=True))
+                issues.append(make_issue('SBN-AIR-KIND', 'The kind of an object must be stakeholder or risk', node['key'], error=True))
             risks_in.append(node)
     lookup = lambda text: text.strip().lower()
     known = {lookup(st['title']) for st in stakeholders if lookup(st['title'])}
@@ -74,7 +74,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], system: Any, purpose: Any, stag
         ident = same(st['title'])
         if ident:
             if ident in seen_s:
-                issues.append(make_issue('DDN-AIR-DUPLICATE', 'Two stakeholders have the same title: %s' % st['title'], st['key']))
+                issues.append(make_issue('SBN-AIR-DUPLICATE', 'Two stakeholders have the same title: %s' % st['title'], st['key']))
             else:
                 seen_s.add(ident)
     risks: list[dict[str, Any]] = []
@@ -84,36 +84,36 @@ def analyse(inputs: Sequence[Mapping[str, Any]], system: Any, purpose: Any, stag
         evaluation, action, title = clean_text(node.get('evaluation')), clean_text(node.get('action')), clean_text(node.get('title'))
         ok = response in RESPONSES
         if not listed:
-            issues.append(make_issue('DDN-AIR-STAKEHOLDER', 'This risk names no stakeholder', key))
+            issues.append(make_issue('SBN-AIR-STAKEHOLDER', 'This risk names no stakeholder', key))
         for n in listed:
             if lookup(n) not in known:
-                issues.append(make_issue('DDN-AIR-STAKEHOLDER', 'The stakeholder "%s" is not a stakeholder of this view' % n, key, error=True))
+                issues.append(make_issue('SBN-AIR-STAKEHOLDER', 'The stakeholder "%s" is not a stakeholder of this view' % n, key, error=True))
         if not stage:
-            issues.append(make_issue('DDN-AIR-STAGE', 'This risk has no stage', key))
+            issues.append(make_issue('SBN-AIR-STAGE', 'This risk has no stage', key))
         elif stages and same(stage) not in names:
-            issues.append(make_issue('DDN-AIR-STAGE', 'The stage "%s" is not one of air_stages' % stage, key, error=True))
+            issues.append(make_issue('SBN-AIR-STAGE', 'The stage "%s" is not one of air_stages' % stage, key, error=True))
         if not response:
-            issues.append(make_issue('DDN-AIR-RESPONSE', 'This risk has no response', key, incomplete=True))
+            issues.append(make_issue('SBN-AIR-RESPONSE', 'This risk has no response', key, incomplete=True))
         elif not ok:
-            issues.append(make_issue('DDN-AIR-RESPONSE', 'The response "%s" is not one of mitigate, accept, transfer, avoid, monitor' % response, key, error=True))
+            issues.append(make_issue('SBN-AIR-RESPONSE', 'The response "%s" is not one of mitigate, accept, transfer, avoid, monitor' % response, key, error=True))
         else:
             counts[response] += 1
         if response in ('accept', 'monitor') and not evaluation:
-            issues.append(make_issue('DDN-AIR-EVALUATION', 'A response was chosen without an evaluation', key))
+            issues.append(make_issue('SBN-AIR-EVALUATION', 'A response was chosen without an evaluation', key))
         if response in ('mitigate', 'transfer', 'avoid') and not action:
-            issues.append(make_issue('DDN-AIR-ACTION', 'The response %s has no action' % response, key))
+            issues.append(make_issue('SBN-AIR-ACTION', 'The response %s has no action' % response, key))
         if status and status not in STATUSES:
-            issues.append(make_issue('DDN-AIR-STATUS', 'The status "%s" is not one of open, in progress, done' % status, key, error=True))
+            issues.append(make_issue('SBN-AIR-STATUS', 'The status "%s" is not one of open, in progress, done' % status, key, error=True))
         ident = same(title)
         if ident:
             if ident in seen_r:
-                issues.append(make_issue('DDN-AIR-DUPLICATE', 'Two risks have the same title: %s' % title, key))
+                issues.append(make_issue('SBN-AIR-DUPLICATE', 'Two risks have the same title: %s' % title, key))
             else:
                 seen_r.add(ident)
         risks.append({'key': key, 'number': i + 1, 'title': title, 'stakeholders': listed, 'stage': stage, 'framework': clean_text(node.get('framework')), 'evaluation': evaluation,
                       'response': response, 'known': ok, 'action': action, 'status': status, 'note': clean_text(node.get('note'))})
     if not risks:
-        issues.append(make_issue('DDN-AIR-EMPTY', 'No risk is written', None))
+        issues.append(make_issue('SBN-AIR-EMPTY', 'No risk is written', None))
     return {'stages': stages, 'stakeholders': stakeholders, 'risks': risks, 'counts': counts, 'issues': issues}
 
 

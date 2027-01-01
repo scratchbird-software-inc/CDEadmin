@@ -25,7 +25,7 @@ databases.
      - Holds
      - Notes
    * - ``designs.fdb``
-     - DDN designs, versions, save points, acceptance, elements, bindings,
+     - SBN designs, versions, save points, acceptance, elements, bindings,
        resource identities, assets, Git links, the BI library (collections,
        placement, tags, trash), reviewed outward effects and device tokens
      - The versioned, authoritative design store. Replaces SQLite ``designs.db``.
@@ -116,7 +116,7 @@ trash with a typed permanent delete; the hierarchy lives in the design store.
        item listings report ``bookmarked`` for the calling user only.
 
 Library state is not design state. Filing, tagging, pinning and trashing never
-create a design version and never change DDN. Only the permanent delete reaches
+create a design version and never change SBN. Only the permanent delete reaches
 the design, through ``DesignStore.delete_design``, which already removes its
 versions, bindings and unreferenced blobs.
 
@@ -192,7 +192,7 @@ credentials; access control stays with the design and the viewer.
   processes).
 * **Search.** SQLite FTS5 has no Firebird equivalent. ``DesignStore.search`` now
   matches every word, case-insensitively, against the design title, key, element
-  names, and the note and DDN text of the head version (``CONTAINING``). Older
+  names, and the note and SBN text of the head version (``CONTAINING``). Older
   versions are no longer searched, and matching is by substring rather than by
   word prefix.
 * Column size limits now exist (for example ``endpoint_id`` 100 characters,

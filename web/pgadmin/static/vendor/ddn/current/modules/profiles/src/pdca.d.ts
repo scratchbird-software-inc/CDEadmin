@@ -27,7 +27,7 @@ export interface PdcaEntryInput {
 }
 /** `incomplete` marks something that is only missing (a stage name): a warning while the file is a draft, an error in a review. */
 export interface PdcaIssue {
-    readonly code: 'DDN-PDCA-STAGE' | 'DDN-PDCA-EMPTY' | 'DDN-PDCA-MEASURE' | 'DDN-PDCA-NUMBER' | 'DDN-PDCA-DECISION';
+    readonly code: 'SBN-PDCA-STAGE' | 'SBN-PDCA-EMPTY' | 'SBN-PDCA-MEASURE' | 'SBN-PDCA-NUMBER' | 'SBN-PDCA-DECISION';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

@@ -1,4 +1,4 @@
-"""The scene of a data view (``chart.*`` and the other profiles that draw numbers): ScratchBird Studio's own implementation of DDN's
+"""The scene of a data view (``chart.*`` and the other profiles that draw numbers): ScratchBird Studio's own implementation of SBN's
 ``rendering-chart-common.md``. It collects the records, keeps the diagnostics and builds the items a mark adds (axes, legend,
 caption, marks), so that every chart kind draws through one set of rules."""
 from __future__ import annotations
@@ -85,7 +85,7 @@ def js_number(value: Any) -> str:
 
 
 def number_label(value: float) -> str:
-    """DDN's ``numberLabel``: ``Number(n.toPrecision(5)).toString()`` -- five significant digits (ties away from zero), then JavaScript's number
+    """SBN's ``numberLabel``: ``Number(n.toPrecision(5)).toString()`` -- five significant digits (ties away from zero), then JavaScript's number
     text, which writes an exponent below 1e-6 and from 1e21."""
     if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
         return js_number(value)
@@ -257,7 +257,7 @@ class DataScene:
         self.extrusion_depths: dict[int, float] = {}          # entry index -> the extrusion depth of its record
 
     # -- diagnostics -------------------------------------------------------------------------------------------------
-    def issue(self, message: str, code: str = 'DDN-DATA-PROJECTION', severity: str = 'error', target: str = 'view') -> None:
+    def issue(self, message: str, code: str = 'SBN-DATA-PROJECTION', severity: str = 'error', target: str = 'view') -> None:
         self.diagnostics.append({'code': code, 'severity': severity, 'message': message, 'target': target})
         if severity == 'error':
             self.unavailable.append('%s:%s' % (code, target))
@@ -294,7 +294,7 @@ class DataScene:
         if not valid(bounds) or any(('nan' in q['d'].lower() or 'inf' in q['d'].lower()) if q['kind'] == 'path'
                                     else any(not finite(r['x']) or not finite(r['y']) for r in q['runs']) if q['kind'] == 'text'
                                     else not valid(q['bounds']) for q in out):
-            self.issue('Projection calculations exceeded finite geometry bounds.', 'DDN-PROJECTION-RANGE', 'error', source)
+            self.issue('Projection calculations exceeded finite geometry bounds.', 'SBN-PROJECTION-RANGE', 'error', source)
             return
         item = {'target': source, 'layer': 'content', 'bounds': {k: _round(v) for k, v in b.items()}, 'transform': [1, 0, 0, 1, 0, 0], 'primitives': out,
                 'name': name, 'contributors': list(contributors) if contributors is not None else [source]}

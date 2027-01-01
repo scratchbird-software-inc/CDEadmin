@@ -1,4 +1,4 @@
-// Mermaid packet-beta / packet → DDN packet layout (packet.layout@1): one record whose data table lists the fields in bit order.
+// Mermaid packet-beta / packet → SBN packet layout (packet.layout@1): one record whose data table lists the fields in bit order.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'packet.layout@1';
 export function packet(lines, title, notes) {
@@ -48,13 +48,13 @@ export function packet(lines, title, notes) {
     for (const f of [...fields].sort((a, b) => a.start - b.start || a.line - b.line)) {
         const last = kept[kept.length - 1];
         if (last && f.start < last.start + last.bits) {
-            notes.unsupported(f.line, `Field "${f.name}" overlaps "${last.name}"; DDN does not allow overlapping fields`);
+            notes.unsupported(f.line, `Field "${f.name}" overlaps "${last.name}"; SBN does not allow overlapping fields`);
             continue;
         }
         kept.push(f);
     }
     if (!kept.length)
-        return { ddn: '', diagram: 'packet-beta', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The packet diagram has no fields to convert' }] };
+        return { sbn: '', diagram: 'packet-beta', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The packet diagram has no fields to convert' }] };
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(heading ?? 'Packet');
     const recordName = names.fresh(heading ? heading + ' fields' : 'Packet fields');
@@ -77,6 +77,6 @@ export function packet(lines, title, notes) {
         used.add(name);
         out.line(3, `${q(name)}.${f.bits}` + (gaps ? `.${f.start}` : ''));
     }
-    return { ddn: out.toString(), diagram: 'packet-beta', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'packet-beta', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=packet.js.map

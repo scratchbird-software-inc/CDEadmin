@@ -54,20 +54,20 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
              'decision': clean_text(node.get('decision')), 'alternatives': items_of(node.get('alternatives')), 'rationale': clean_text(node.get('rationale')),
              'consequences': clean_text(node.get('consequences')), 'name': number or node['title']}
         if not status:
-            issues.append(make_issue('DDN-ADR-STATUS', 'This record has no status', key, incomplete=True))
+            issues.append(make_issue('SBN-ADR-STATUS', 'This record has no status', key, incomplete=True))
         elif status not in STATUSES:
-            issues.append(make_issue('DDN-ADR-STATUS', 'The status "%s" is not one of proposed, accepted, rejected, deprecated, superseded' % status, key, error=True))
+            issues.append(make_issue('SBN-ADR-STATUS', 'The status "%s" is not one of proposed, accepted, rejected, deprecated, superseded' % status, key, error=True))
         if status in ('accepted', 'rejected', 'deprecated', 'superseded') and not r['decision']:
-            issues.append(make_issue('DDN-ADR-FIELD', 'A %s record with no decision text' % status, key))
+            issues.append(make_issue('SBN-ADR-FIELD', 'A %s record with no decision text' % status, key))
         if not r['context']:
-            issues.append(make_issue('DDN-ADR-FIELD', 'A record with no context', key))
+            issues.append(make_issue('SBN-ADR-FIELD', 'A record with no context', key))
         records.append(r)
     seen: dict[str, str] = {}
     for r in records:
         if r['number']:
             n = _same(r['number'])
             if n in seen:
-                issues.append(make_issue('DDN-ADR-DUPLICATE', 'The record number %s is used twice' % r['number'], r['key']))
+                issues.append(make_issue('SBN-ADR-DUPLICATE', 'The record number %s is used twice' % r['number'], r['key']))
             else:
                 seen[n] = r['key']
     ids = {r['key'] for r in records}
@@ -92,7 +92,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
         a, z = link['from'], link['to']
 
         def bad(message: str) -> None:
-            issues.append(make_issue('DDN-ADR-SUPERSEDE', message + ': this link is not drawn and not counted', at, error=True))
+            issues.append(make_issue('SBN-ADR-SUPERSEDE', message + ': this link is not drawn and not counted', at, error=True))
 
         if a not in ids or z not in ids:
             if a in known and z in known:
@@ -102,7 +102,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
             bad('A record cannot supersede itself')
             continue
         if (a, z) in pairs:
-            issues.append(make_issue('DDN-ADR-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
+            issues.append(make_issue('SBN-ADR-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
             continue
         if reaches(z, a):
             bad('This link closes a cycle of supersessions')
@@ -113,13 +113,13 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
     old = {link['to'] for link in kept}
     for r in records:
         if r['key'] in old and r['status'] and r['status'] != 'superseded':
-            issues.append(make_issue('DDN-ADR-SUPERSEDE', 'This record is superseded by a link but its status is %s, not superseded' % r['status'], r['key']))
+            issues.append(make_issue('SBN-ADR-SUPERSEDE', 'This record is superseded by a link but its status is %s, not superseded' % r['status'], r['key']))
         if r['status'] == 'superseded' and r['key'] not in old:
-            issues.append(make_issue('DDN-ADR-SUPERSEDE', 'The status is superseded but no link supersedes this record', r['key']))
+            issues.append(make_issue('SBN-ADR-SUPERSEDE', 'The status is superseded but no link supersedes this record', r['key']))
     if not records:
-        issues.append(make_issue('DDN-ADR-EMPTY', 'No record is written', None))
+        issues.append(make_issue('SBN-ADR-EMPTY', 'No record is written', None))
     if not clean_text(log):
-        issues.append(make_issue('DDN-ADR-LOG', 'No log name is written', None, incomplete=True))
+        issues.append(make_issue('SBN-ADR-LOG', 'No log name is written', None, incomplete=True))
     return {'records': records, 'links': kept, 'issues': issues}
 
 
@@ -284,7 +284,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

@@ -1,0 +1,143 @@
+version sbnd_v1.00
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Text them"
+        metadata
+            x_brain
+                contributor "Ana"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Ask at the desk"
+        metadata
+            x_brain
+                contributor "Sam"
+                note "Quick to try"
+
+element "r1" as "container"
+    with
+        id "r1"
+        title "Round 1: first ideas"
+        metadata
+            x_brain
+                kind "round"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+            item
+                id "a3"
+            item
+                id "a4"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Send a text the day before"
+        metadata
+            x_brain
+                contributor "Ana"
+                status "kept"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Give a printed card at the desk"
+        metadata
+            x_brain
+                contributor "Sam"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Phone every patient"
+        metadata
+            x_brain
+                contributor "Lee"
+                note "Takes a lot of staff time"
+                status "parked"
+
+element "a4" as "object"
+    with
+        id "a4"
+        title "Fridge magnet with the date"
+        metadata
+            x_brain
+                contributor "anonymous"
+
+element "r2" as "container"
+    with
+        id "r2"
+        title "Round 2: building on round 1"
+        metadata
+            x_brain
+                kind "round"
+        members
+            item
+                id "b1"
+            item
+                id "b2"
+            item
+                id "b3"
+
+element "b1" as "object"
+    with
+        id "b1"
+        title "Let patients reply to the text to move the visit"
+        metadata
+            x_brain
+                contributor "Ana"
+                status "kept"
+
+element "b2" as "object"
+    with
+        id "b2"
+        title "Put a map link in the text"
+        metadata
+            x_brain
+                contributor "Sam"
+
+element "b3" as "object"
+    with
+        id "b3"
+        title "Offer a lift for patients who cannot travel"
+        metadata
+            x_brain
+                contributor "Lee"
+                status "parked"
+
+view "view" as "brain.record@1"
+    with
+        id "view"
+        title "Brainstorm record"
+        selection
+            include
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "r1"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "a4"
+                item
+                    id "r2"
+                item
+                    id "b1"
+                item
+                    id "b2"
+                item
+                    id "b3"
+        projection
+            options
+                prompt "How might we help patients remember their appointments?"

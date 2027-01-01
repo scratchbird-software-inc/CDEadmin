@@ -162,7 +162,7 @@ export function BILibrarySurface({
   const exportChosen = () => run(async () => {
     for(const item of chosen) {
       const out = await designClient.exportDDN(projectId, item.id);
-      download(`${item.key || item.id}.ddn`, typeof out === 'string' ? out : (out?.ddn_text ?? JSON.stringify(out)));
+      download(`${item.key || item.id}.sbnd`, typeof out === 'string' ? out : (out?.ddn_text ?? JSON.stringify(out)));
     }
   }, false);
 

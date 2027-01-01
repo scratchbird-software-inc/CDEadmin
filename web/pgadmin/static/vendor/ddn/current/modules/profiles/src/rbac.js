@@ -11,7 +11,7 @@ export const RBAC_EFFECTS = ['allow', 'deny'];
 export function computeRbac(inputs, options) {
     const problems = [], record = clean(options.record), scope = clean(options.scope), others = [], rs = [], ss = [], gs = [];
     if (!record)
-        problems.push({ code: 'DDN-RBAC-RECORD', message: 'No record name is written (rbac_record)', incomplete: true });
+        problems.push({ code: 'SBN-RBAC-RECORD', message: 'No record name is written (rbac_record)', incomplete: true });
     for (const s of inputs) {
         const k = clean(s.kind);
         if (k === 'role')
@@ -21,28 +21,28 @@ export function computeRbac(inputs, options) {
         else if (k === 'grant')
             gs.push(s);
         else {
-            problems.push({ code: 'DDN-RBAC-KIND', message: k ? `The kind "${k}" is not one of role, resource, grant` : 'This element has no kind: write x_rbac.kind role, resource or grant', key: s.key, ...(k ? { error: true } : { incomplete: true }) });
+            problems.push({ code: 'SBN-RBAC-KIND', message: k ? `The kind "${k}" is not one of role, resource, grant` : 'This element has no kind: write x_rbac.kind role, resource or grant', key: s.key, ...(k ? { error: true } : { incomplete: true }) });
             others.push({ key: s.key, title: clean(s.title), kind: k });
         }
     }
     const names = rs.map(s => pmSame(clean(s.title))), things = ss.map(s => pmSame(clean(s.title))), at = (list, text) => text ? list.indexOf(pmSame(text)) : -1;
     const dup = (list, items, what) => list.forEach((n, i) => { if (n && list.indexOf(n) < i)
-        problems.push({ code: 'DDN-RBAC-DUPLICATE', message: `Two ${what}s have the title "${clean(items[i].title)}"`, key: items[i].key }); });
+        problems.push({ code: 'SBN-RBAC-DUPLICATE', message: `Two ${what}s have the title "${clean(items[i].title)}"`, key: items[i].key }); });
     dup(names, rs, 'role');
     dup(things, ss, 'resource');
     const edges = rs.map(() => new Set());
     const roles = rs.map((s, i) => {
         const holders = pmList(s.holders), title = clean(s.title);
         if (!holders.length)
-            problems.push({ code: 'DDN-RBAC-HOLDERS', message: `The role "${title}" has no holders`, key: s.key });
+            problems.push({ code: 'SBN-RBAC-HOLDERS', message: `The role "${title}" has no holders`, key: s.key });
         const inherits = pmList(s.inherits).map(t => {
             const j = at(names, t);
             if (j < 0) {
-                problems.push({ code: 'DDN-RBAC-INHERIT', message: `The inherited role "${t}" matches no role`, key: s.key });
+                problems.push({ code: 'SBN-RBAC-INHERIT', message: `The inherited role "${t}" matches no role`, key: s.key });
                 return t;
             }
             if (j === i)
-                problems.push({ code: 'DDN-RBAC-INHERIT', message: `The role "${title}" inherits from itself`, key: s.key });
+                problems.push({ code: 'SBN-RBAC-INHERIT', message: `The role "${title}" inherits from itself`, key: s.key });
             else
                 edges[i].add(j);
             return clean(rs[j].title);
@@ -63,7 +63,7 @@ export function computeRbac(inputs, options) {
             return;
         const group = rs.map((_, j) => j).filter(j => j === i || (reach[i].has(j) && reach[j].has(i)));
         group.forEach(j => done.add(j));
-        problems.push({ code: 'DDN-RBAC-INHERIT', message: `These roles inherit from each other in a cycle: ${group.map(j => clean(rs[j].title)).join(', ')}`, key: rs[i].key });
+        problems.push({ code: 'SBN-RBAC-INHERIT', message: `These roles inherit from each other in a cycle: ${group.map(j => clean(rs[j].title)).join(', ')}`, key: rs[i].key });
     });
     const resources = ss.map((s, i) => ({ key: s.key, number: i + 1, title: clean(s.title), id: clean(s.id), note: clean(s.note) }));
     const seen = new Map();
@@ -72,34 +72,34 @@ export function computeRbac(inputs, options) {
         const p = (code, message, extra = {}) => problems.push({ code, message, key: s.key, ...extra });
         const role = clean(s.role), resource = clean(s.resource), actions = pmList(s.actions), effect = clean(s.effect) || 'allow', roleAt = at(names, role), resourceAt = at(things, resource);
         if (!RBAC_EFFECTS.includes(effect))
-            p('DDN-RBAC-EFFECT', `The effect "${effect}" is not one of ${RBAC_EFFECTS.join(', ')}`, { error: true });
+            p('SBN-RBAC-EFFECT', `The effect "${effect}" is not one of ${RBAC_EFFECTS.join(', ')}`, { error: true });
         else if (effect === 'deny')
             deny++;
         else
             allow++;
         for (const a of actions)
             if (!RBAC_ACTIONS.includes(a))
-                p('DDN-RBAC-ACTION', `The action "${a}" is not one of ${RBAC_ACTIONS.join(', ')}`, { error: true });
+                p('SBN-RBAC-ACTION', `The action "${a}" is not one of ${RBAC_ACTIONS.join(', ')}`, { error: true });
         if (!actions.length)
-            p('DDN-RBAC-ACTION', 'This grant has no action');
+            p('SBN-RBAC-ACTION', 'This grant has no action');
         else if (actions.includes('none') && actions.length > 1)
-            p('DDN-RBAC-ACTION', 'The action none is written with another action');
+            p('SBN-RBAC-ACTION', 'The action none is written with another action');
         if (roleAt < 0)
-            p('DDN-RBAC-ROLE', role ? `The role "${role}" matches no role` : 'This grant names no role');
+            p('SBN-RBAC-ROLE', role ? `The role "${role}" matches no role` : 'This grant names no role');
         if (resourceAt < 0)
-            p('DDN-RBAC-RESOURCE', resource ? `The resource "${resource}" matches no resource` : 'This grant names no resource');
+            p('SBN-RBAC-RESOURCE', resource ? `The resource "${resource}" matches no resource` : 'This grant names no resource');
         if (roleAt >= 0 && resourceAt >= 0 && (effect === 'allow' || effect === 'deny'))
             for (const a of new Set(actions)) {
                 const id = `${roleAt}:${resourceAt}:${a}`, have = seen.get(id) ?? new Set(), other = effect === 'allow' ? 'deny' : 'allow';
                 if (have.has(other) && !have.has(effect))
-                    p('DDN-RBAC-CONFLICT', `The role "${clean(rs[roleAt].title)}" on "${clean(ss[resourceAt].title)}" is recorded both allow and deny for ${a}`);
+                    p('SBN-RBAC-CONFLICT', `The role "${clean(rs[roleAt].title)}" on "${clean(ss[resourceAt].title)}" is recorded both allow and deny for ${a}`);
                 have.add(effect);
                 seen.set(id, have);
             }
         return { key: s.key, title: clean(s.title), role, resource, actions, effect, note: clean(s.note), roleAt, resourceAt };
     });
     if (!roles.length)
-        problems.push({ code: 'DDN-RBAC-EMPTY', message: 'No role is written' });
+        problems.push({ code: 'SBN-RBAC-EMPTY', message: 'No role is written' });
     return { record, scope, roles, resources, grants, others, allow, deny, holders: roles.reduce((n, r) => n + r.holders.length, 0), problems };
 }
 /** "5 roles, 5 resources, 12 grants: 9 allow, 3 deny; 7 holders written": the singular words for one ("1 role", "1 resource", "1 grant", "1 holder written"); both counts of the effects are always written. */

@@ -1,14 +1,12 @@
 import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, MenuItem, TextField} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {RANK_FIELDS, firebirdRankingFiles, fleetRankingSample, fleetVersionSample} from '../cdeadmin_ui/integrations/ddn/firebirdRanking';
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
+import {RANK_FIELDS} from '../cdeadmin_ui/integrations/ddn/figureChoices';
 
 export default function FirebirdDatabaseRanking({snapshot, engineMode=false}) {
   const [metric, setMetric] = useState('allocated_bytes');
-  const files = useMemo(() => metric === 'version_distribution' ?
-    firebirdRankingFiles(fleetVersionSample(snapshot), 'version_distribution', 'count') :
-    firebirdRankingFiles(fleetRankingSample(snapshot, engineMode), 'endpoint_databases', metric), [snapshot, engineMode, metric]);
+  const data = useMemo(() => ({snapshot: snapshot || null, engine_mode: engineMode, metric}), [snapshot, engineMode, metric]);
   return <Box sx={{flexShrink: 0}}>
     <Alert severity="info">Rankings cover current identified database observations. Aliases are deduplicated within each
       registered endpoint; different endpoints may still reach the same physical database. Rates have independent
@@ -18,7 +16,7 @@ export default function FirebirdDatabaseRanking({snapshot, engineMode=false}) {
       {RANK_FIELDS.endpoint_databases.map((field) => <MenuItem key={field} value={field}>{field.replaceAll('_', ' ')}</MenuItem>)}
       {engineMode && <MenuItem value="version_distribution">Registered endpoint version / architecture distribution</MenuItem>}
     </TextField>
-    <DDNViewerSurface files={files} entry="ranking.ddn" view="ranking" presentation />
+    <HostFigure name="firebird.fleet_ranking" data={data} />
   </Box>;
 }
 FirebirdDatabaseRanking.propTypes = {snapshot: PropTypes.object, engineMode: PropTypes.bool};

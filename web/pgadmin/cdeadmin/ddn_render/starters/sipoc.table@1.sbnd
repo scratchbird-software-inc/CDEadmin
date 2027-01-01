@@ -1,0 +1,161 @@
+version sbnd_v1.00
+
+element "cs" as "container"
+    with
+        id "cs"
+        title "supplier"
+        metadata
+            x_sipoc
+                column "supplier"
+        members
+            item
+                id "s1"
+            item
+                id "s2"
+
+element "ci" as "container"
+    with
+        id "ci"
+        title "input"
+        metadata
+            x_sipoc
+                column "input"
+        members
+            item
+                id "i1"
+            item
+                id "i2"
+
+element "cp" as "container"
+    with
+        id "cp"
+        title "process"
+        metadata
+            x_sipoc
+                column "process"
+        members
+            item
+                id "p1"
+            item
+                id "p2"
+            item
+                id "p3"
+            item
+                id "p4"
+
+element "co" as "container"
+    with
+        id "co"
+        title "output"
+        metadata
+            x_sipoc
+                column "output"
+        members
+            item
+                id "o1"
+
+element "cc" as "container"
+    with
+        id "cc"
+        title "customer"
+        metadata
+            x_sipoc
+                column "customer"
+        members
+            item
+                id "c1"
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Warehouse team"
+        metadata
+            x_sipoc
+                note "Stock and packing materials"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Courier company"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Customer order"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Items in stock"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Check the order"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "Pick the items"
+
+element "p3" as "object"
+    with
+        id "p3"
+        title "Pack the parcel"
+
+element "p4" as "object"
+    with
+        id "p4"
+        title "Hand over to the courier"
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "Packed parcel"
+        metadata
+            x_sipoc
+                note "With a packing slip"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "The customer"
+
+view "view" as "sipoc.table@1"
+    with
+        id "view"
+        title "SIPOC table"
+        selection
+            include
+                item
+                    id "cs"
+                item
+                    id "ci"
+                item
+                    id "cp"
+                item
+                    id "co"
+                item
+                    id "cc"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "p4"
+                item
+                    id "o1"
+                item
+                    id "c1"
+        projection
+            options

@@ -20,7 +20,7 @@ export interface UICommand {
     /** A live display value, such as the zoom percentage. */
     value?(): string;
 }
-export declare const UI_COMMANDS_CHANGED = "ddn:commands-changed";
+export declare const UI_COMMANDS_CHANGED = "sbn:commands-changed";
 /** Registers commands on a host element; returns a function that removes them. */
 export declare function registerUICommands(host: Element, commands: readonly UICommand[]): () => void;
 /** Finds a command registered on the host or on any registered descendant. */

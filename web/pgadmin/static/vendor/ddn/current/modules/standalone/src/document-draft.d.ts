@@ -9,7 +9,7 @@ export interface DocumentDraft extends SourceSet {
     savedAt: string;
     assets: readonly DraftAsset[];
 }
-export declare const DRAFT_KEY = "ddn.designer.draft.v1";
+export declare const DRAFT_KEY = "sbn.designer.draft.v1";
 export declare function encodeDraftAsset(id: string, mime: string, bytes: Uint8Array): DraftAsset;
 export declare function restoreDraftAssets(draft: DocumentDraft): Map<string, File>;
 export declare function readDocumentDraft(text: string | null): DocumentDraft | undefined;

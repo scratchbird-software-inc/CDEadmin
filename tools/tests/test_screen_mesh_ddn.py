@@ -11,7 +11,7 @@
 
 Covers:
 1. ``look_handdrawn`` ("Sketch look") SBN round-trip & 0-diagnostic validation
-   in ``ddn-next-1`` (both companion envelope and hand-written SBN fallback).
+   in ``sbnd_v1.00`` (both companion envelope and hand-written SBN fallback).
 2. ``trace_screenshot_regions_to_mesh`` ("Trace as mesh", SR-F-030021):
    control role inference (checkbox, dropdown, grid with inferred columns,
    button, tabs, input, explicit kind_hint), exact ``(x, y, width, height)``
@@ -65,7 +65,7 @@ def _verify_ddn_with_runtime(documents: dict[str, str]) -> dict[str, dict]:
     repo_root = Path(__file__).resolve().parents[2]
     viewer_bundle = (
         repo_root
-        / 'web/pgadmin/static/vendor/ddn/current/complete/ddn-viewer.js'
+        / 'web/pgadmin/static/vendor/ddn/current/complete/sbn-viewer.js'
     )
     script = (
         "import { pathToFileURL } from 'node:url';\n"
@@ -77,9 +77,9 @@ def _verify_ddn_with_runtime(documents: dict[str, str]) -> dict[str, dict]:
         "const out = {};\n"
         "for (const [k, text] of Object.entries(docs)) {\n"
         "  const src = {\n"
-        "    entry: 'design.ddn',\n"
+        "    entry: 'design.sbnd',\n"
         "    files: [{\n"
-        "      id: 'design.ddn',\n"
+        "      id: 'design.sbnd',\n"
         "      text,\n"
         "      revision: 'v1',\n"
         "      encoding: 'utf-8',\n"
@@ -239,7 +239,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
         self.assertAlmostEqual(hb['width'] / hs['width'], 260 / 1024, delta=0.001)
         self.assertAlmostEqual(hb['height'] / hs['height'], 36 / 720, delta=0.002)
 
-        # Validate both documents with the real bundled ddn-next-1 runtime
+        # Validate both documents with the real bundled sbnd_v1.00 runtime
         verified = _verify_ddn_with_runtime(
             {'sketch': ddn_sketch, 'crisp': ddn_crisp}
         )
@@ -473,7 +473,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
                 },
             )
 
-            # Saved SBN validates with 0 diagnostics in real ddn-next-1 runtime
+            # Saved SBN validates with 0 diagnostics in real sbnd_v1.00 runtime
             saved_ddn = traced['design']['version']['ddn_text']
             verified = _verify_ddn_with_runtime({'traced': saved_ddn})
             self.assertTrue(verified['traced']['ok'], verified['traced'])

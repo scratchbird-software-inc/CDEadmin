@@ -6,7 +6,7 @@ SQLite engine functional completion
 The native reference target is SQLite 3.53.0, and any runtime from the declared
 floor (3.35.0, see the note below) is admitted, through the application's Python
 SQLite binding. This contract supplements ``sqlite_driver_development.rst``, the
-shared SQL editor, compact forms, navigation and DDN roundtrip contracts.
+shared SQL editor, compact forms, navigation and SBN roundtrip contracts.
 Driver qualification alone does not establish management-workflow completion.
 
 .. note::
@@ -90,7 +90,7 @@ SQLITE-COMP-01: File and catalog identity
   An unloaded virtual-table module or unavailable column/binding observation
   does not erase its native object or block the healthy catalog. Keep the exact
   definition and navigator destination, report native refusal and incomplete
-  capture explicitly, and preserve those facts in DDN. Module declaration and
+  capture explicitly, and preserve those facts in SBN. Module declaration and
   registration in the inspecting session are separate observations. Native
   module installation/loading remains a separate management requirement.
 
@@ -131,7 +131,7 @@ SQLITE-COMP-03: Shared SQL editor
   Native table-valued functions include the lazily registered JSON/JSONB,
   compiled array/storage functions and result-producing PRAGMA wrappers.
   Their native columns and hidden arguments are observed without executing
-  the result-producing function or wrapped PRAGMA. Catalog and DDN retain
+  the result-producing function or wrapped PRAGMA. Catalog and SBN retain
   those observations and denied scopes. Completion resolves function aliases
   and projected columns, with hidden arguments excluded from star projections.
   Native temp/main/attachment lookup and real-table name masking are distinct
@@ -156,7 +156,7 @@ SQLITE-COMP-04: Data and file workflows
   generate bounded SQLite ``INSERT`` SQL without executing it; exact signed
   64-bit integers and BLOBs use explicit envelopes. Generated SQL is reviewed
   and executed only through the shared Query Tool, which owns its transaction.
-  Registered-file endpoint DDN export captures selected files independently;
+  Registered-file endpoint SBN export captures selected files independently;
   an unavailable file is reported without substituting another registration.
   A user table can also be exported as a bounded native ``INSERT`` script on
   an independent read handle. The exporter retains signed 64-bit integers,
@@ -178,13 +178,13 @@ SQLITE-COMP-04: Data and file workflows
   receipt. Original files and interactive transactions are not modified.
   See ``tools/development/NATIVE.md`` for the native dependency and host policy.
 
-SQLITE-COMP-05: DDN design exchange
+SQLITE-COMP-05: SBN design exchange
   Capture one selected registered file's visible catalog and selected data in
-  public DDN views, with exact endpoint/file provenance and capture bounds.
+  public SBN views, with exact endpoint/file provenance and capture bounds.
   Separately captured files form a bundle, not an atomic server snapshot.
   Preserve native SQL, types, defaults, generated expressions, constraints,
   indexes, triggers, virtual-table definitions and dependency evidence.
-  Explicitly report facts SQLite cannot reconstruct. Read edited DDN into a
+  Explicitly report facts SQLite cannot reconstruct. Read edited SBN into a
   native model, compare saved baseline, desired and freshly captured live
   metadata, and produce reviewed SQLite migration statements only for qualified
   operations. A view filter or absent object never authorizes deletion. Apply
@@ -198,7 +198,7 @@ SQLITE-COMP-05: DDN design exchange
   COLUMN`` for exact main-file identities. Explicit, individually selected
   ``DROP TABLE`` operations are reviewed separately from additions; selected
   view/index/trigger removals can share an admitted atomic migration. A missing
-  DDN row never implies deletion. New ordinary tables and views can be created
+  SBN row never implies deletion. New ordinary tables and views can be created
   with their explicit indexes and triggers in the same review. Child grammar
   and ownership are compiled in a separate empty native database containing the
   desired owner; preview executes no CREATE or DML on the registered file.
@@ -207,7 +207,7 @@ SQLITE-COMP-05: DDN design exchange
   before dispatch, applies the batch in one SQLite transaction and rediscovers
   the committed definitions or absence. Ordinary-table rebuilds support admitted
   column/type/key changes and coordinated index/trigger definitions. The desired
-  DDN must carry matching table, column and child facts and explicit child-removal
+  SBN must carry matching table, column and child facts and explicit child-removal
   intent. Native constraints, retained views/trigger bindings and unchanged
   inbound/outbound foreign keys are checked before commit. Row IDs are preserved
   when the native key and storage identity permit that preservation.
@@ -225,13 +225,13 @@ SQLITE-COMP-05: DDN design exchange
   separate qualification. The rebuild follows SQLite's documented
   `generalized ALTER TABLE procedure <https://www.sqlite.org/lang_altertable.html#otheralter>`_
   within its admitted dependency scope. This bounded operation set is the
-  current native DDN application contract. Unsupported transformations remain
-  implementation gaps; a DDN preview never guesses a data conversion or treats
+  current native SBN application contract. Unsupported transformations remain
+  implementation gaps; an SBN preview never guesses a data conversion or treats
   a missing object as deletion intent.
 
   The native rename controls generate desired table/column names and rewritten
   references through SQLite itself in an independent empty schema. The generated
-  DDN is then previewed and reviewed before applying modern native ALTER TABLE
+  SBN is then previewed and reviewed before applying modern native ALTER TABLE
   statements on the registered file. Complete original and resulting schema
   facts, native bindings, file identity and mapped foreign-key violations are
   verified. The operation copies no rows and preserves native row IDs and
@@ -242,7 +242,7 @@ SQLITE-COMP-05: DDN design exchange
   remains open.
 
   Virtual-table catalog families and module identities are resolved with the
-  native compiler/authorizer, including quoted module names. DDN creation checks
+  native compiler/authorizer, including quoted module names. SBN creation checks
   actual installed module availability and native ownership rather than a fixed
   list of module spellings. Native creation/query acceptance includes FTS3/4/5,
   RTree, Geopoly, fts3tokenize, dbstat, fts4aux and fts5vocab. An external-content
@@ -288,7 +288,7 @@ SQLITE-COMP-05: DDN design exchange
   definitions; fresh post-state checks compare native definitions and columns.
   External-content population and synchronization remain explicit operations.
 
-  Native FTS configuration controls generate normalized desired DDN through
+  Native FTS configuration controls generate normalized desired SBN through
   SQLite's public setting commands in an empty private module. Configuration-
   only application preserves the table definition and content, rechecks the
   original settings, verifies native results before commit and retains a durable
@@ -328,7 +328,7 @@ SQLITE-COMP-05: DDN design exchange
   build prerequisite; Windows/macOS qualification remains platform-team work.
 
 SQLITE-COMP-06: Monitoring and dashboards
-  Provide display-only DDN engine, registered-file aggregate and database
+  Provide display-only SBN engine, registered-file aggregate and database
   dashboards with a separately authorized dashboard editor. An independently
   owned collector reads native PRAGMA and status values for one registered
   file, with sampling interval, bounded volatile retention, lease and optional
@@ -343,8 +343,8 @@ SQLITE-COMP-07: Contextual forms and qualification
   stable reusable form references, compact selectors and navigable grids.
   Qualified native forms must link from their exact file/object context and
   make unsupported operations visibly unavailable. Validate the driver,
-  catalog/tree, SQL, transactions, row/file workflows, DDN capture/diff/apply,
-  monitoring and forms on an immutable refreshed DDN snapshot. Preserve
+  catalog/tree, SQL, transactions, row/file workflows, SBN capture/diff/apply,
+  monitoring and forms on an immutable refreshed SBN snapshot. Preserve
   independent observations and failure evidence. Static forms or a driver
   receipt alone cannot close this contract.
 
@@ -356,7 +356,7 @@ ScratchBird backend. SQLite archive integration is wired. The owner
 correction of October 16 defers ScratchBird history testing until explicitly
 resumed; the remaining product work continues independently. Windows/macOS development and platform UX
 qualification belong to their teams, and their evidence is required for a
-cross-platform completion claim. Persistent SQL history, DDN design/dashboard
+cross-platform completion claim. Persistent SQL history, SBN design/dashboard
 definitions and recipes remain in scope. The additional catalog, language and
 complete management-workflow requirements and current gaps are recorded in
 :doc:`six_engine_completion`.
@@ -728,7 +728,7 @@ uncommitted-main and attached-memory schema defaults, then independently apply
 the output and compare values. Authenticated HTTP checks cover target/schema
 refusal, preserved savepoints and offline artifact verification; browser controls
 select a retained basis, merge, download and independently apply its output.
-Separate transient DDN coverage, managed long-running diff controls and remaining
+Separate transient SBN coverage, managed long-running diff controls and remaining
 installed-module/product workflows stay open. History testing is deferred and
 platform qualification remains with the Windows/macOS teams.
 
@@ -761,6 +761,6 @@ Native checks cover changesets/patchsets, main/temp/attached schemas, exact
 independent application, cancellation during comparison, preserved capture bytes,
 SQL/savepoint ownership, stale source schema and cleanup failures. Authenticated
 HTTP/browser qualification exercises comparison/export/download, native typed
-inspection and independently verified apply. Transient DDN, installed-module and
+inspection and independently verified apply. Transient SBN, installed-module and
 other product gaps remain open. History tests stay deferred and platform teams
 retain Windows/macOS qualification.

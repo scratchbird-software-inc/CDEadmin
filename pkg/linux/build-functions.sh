@@ -312,6 +312,9 @@ _copy_code() {
         yarn run bundle
     popd > /dev/null || exit
 
+    # the compiled part of the diagram drawing; without it diagrams are drawn by the slower Python code
+    python3 "${SOURCEDIR}/tools/development/drawing_kernel.py" "${BUILDROOT}/drawing" || echo "WARNING: diagrams will be drawn by the slower Python code"
+
     # copy the web directory to the bundle as it is required by runtime
     cp -r "${SOURCEDIR}/web" "${SERVERROOT}/usr/${APP_NAME}/web/"
     cp "${SOURCEDIR}/pkg/linux/config_distro.py" "${SERVERROOT}/usr/${APP_NAME}/web/"

@@ -17,18 +17,18 @@ export const monFraction = (v, range) => Math.min(1, Math.max(0, (r12(v) - r12(r
 export function computeMon(inputs, board, asof, staleOption) {
     const issues = [], seen = new Set(), sources = [], events = [], others = [];
     if (!clean(board))
-        issues.push({ code: 'DDN-MON-BOARD', message: 'No snapshot name is written (mon_board)', incomplete: true });
+        issues.push({ code: 'SBN-MON-BOARD', message: 'No snapshot name is written (mon_board)', incomplete: true });
     if (!clean(asof))
-        issues.push({ code: 'DDN-MON-BOARD', message: 'No as-of moment is written (mon_asof)', incomplete: true });
+        issues.push({ code: 'SBN-MON-BOARD', message: 'No as-of moment is written (mon_asof)', incomplete: true });
     let stale;
     if (staleOption !== undefined && staleOption !== null) {
         stale = num(staleOption);
         if (stale === undefined || stale <= 0) {
-            issues.push({ code: 'DDN-MON-VALUE', message: `mon_stale must be a finite number above 0 (minutes), and ${String(staleOption)} is not one`, error: true });
+            issues.push({ code: 'SBN-MON-VALUE', message: `mon_stale must be a finite number above 0 (minutes), and ${String(staleOption)} is not one`, error: true });
             stale = undefined;
         }
     }
-    const bad = (key, message) => issues.push({ code: 'DDN-MON-VALUE', message, key, error: true });
+    const bad = (key, message) => issues.push({ code: 'SBN-MON-VALUE', message, key, error: true });
     const numeric = (key, name, v) => { if (v === undefined || v === null)
         return undefined; const n = num(v); if (n === undefined)
         bad(key, `${name} must be a finite number, and "${String(v)}" is not one`); return n; };
@@ -38,14 +38,14 @@ export function computeMon(inputs, board, asof, staleOption) {
         if (kind === 'event') {
             const severity = clean(s.severity), source = clean(s.source);
             if (severity && !MON_SEVERITIES.includes(severity))
-                issues.push({ code: 'DDN-MON-SEVERITY', message: `The severity "${severity}" is not info, warning or critical`, key: s.key, error: true });
+                issues.push({ code: 'SBN-MON-SEVERITY', message: `The severity "${severity}" is not info, warning or critical`, key: s.key, error: true });
             if (source && !titles.has(pmSame(source)))
-                issues.push({ code: 'DDN-MON-SOURCE', message: `The source "${source}" matches no source title`, key: s.key });
+                issues.push({ code: 'SBN-MON-SOURCE', message: `The source "${source}" matches no source title`, key: s.key });
             events.push({ key: s.key, title: clean(s.title), time: clean(s.time), source, severity, note: clean(s.note) });
             continue;
         }
         if (kind && kind !== 'source') {
-            issues.push({ code: 'DDN-MON-KIND', message: 'The kind must be source or event', key: s.key, error: true });
+            issues.push({ code: 'SBN-MON-KIND', message: 'The kind must be source or event', key: s.key, error: true });
             others.push({ key: s.key, title: clean(s.title), kind });
             continue;
         }
@@ -56,18 +56,18 @@ export function computeMon(inputs, board, asof, staleOption) {
         }
         const badWord = clean(s.bad), direction = badWord === 'below' ? 'below' : 'above', badOk = !badWord || badWord === 'above' || badWord === 'below';
         if (!badOk)
-            issues.push({ code: 'DDN-MON-THRESHOLD', message: `bad must be above or below, and "${badWord}" is neither`, key: s.key, error: true });
+            issues.push({ code: 'SBN-MON-THRESHOLD', message: `bad must be above or below, and "${badWord}" is neither`, key: s.key, error: true });
         if (warn !== undefined && crit !== undefined && (direction === 'above' ? r12(warn) > r12(crit) : r12(warn) < r12(crit)))
-            issues.push({ code: 'DDN-MON-THRESHOLD', message: direction === 'above' ? 'With bad above, warn must not be greater than crit' : 'With bad below, warn must not be less than crit', key: s.key, error: true });
+            issues.push({ code: 'SBN-MON-THRESHOLD', message: direction === 'above' ? 'With bad above, warn must not be greater than crit' : 'With bad below, warn must not be less than crit', key: s.key, error: true });
         if (title) {
             const k = pmSame(title);
             if (seen.has(k))
-                issues.push({ code: 'DDN-MON-DUPLICATE', message: `Two sources are called "${title}"`, key: s.key });
+                issues.push({ code: 'SBN-MON-DUPLICATE', message: `Two sources are called "${title}"`, key: s.key });
             else
                 seen.add(k);
         }
         if (s.value === undefined || s.value === null)
-            issues.push({ code: 'DDN-MON-VALUE', message: 'This source has no value', key: s.key });
+            issues.push({ code: 'SBN-MON-VALUE', message: 'This source has no value', key: s.key });
         const hit = (t, v) => direction === 'above' ? r12(v) >= r12(t) : r12(v) <= r12(t);
         const state = value === undefined || !badOk || (warn === undefined && crit === undefined) ? '' : crit !== undefined && hit(crit, value) ? 'critical' : warn !== undefined && hit(warn, value) ? 'warning' : 'ok';
         const usable = age !== undefined && age >= 0, fresh = stale === undefined || !usable ? '' : r12(age) > r12(stale) ? 'stale' : 'fresh';
@@ -78,12 +78,12 @@ export function computeMon(inputs, board, asof, staleOption) {
         if (r12(min) < r12(max))
             range = { min, max };
         else if (s.min !== undefined || s.max !== undefined)
-            issues.push({ code: 'DDN-MON-RANGE', message: `min (${monNumber(min)}) must be less than max (${monNumber(max)})`, key: s.key, error: true });
+            issues.push({ code: 'SBN-MON-RANGE', message: `min (${monNumber(min)}) must be less than max (${monNumber(max)})`, key: s.key, error: true });
         const off = value === undefined || !range ? '' : r12(value) < r12(range.min) ? 'low' : r12(value) > r12(range.max) ? 'high' : '';
         sources.push({ key: s.key, title, unit: clean(s.unit), observed: clean(s.observed), note: clean(s.note), value, written: value === undefined && s.value !== undefined && s.value !== null ? String(s.value) : '', age, ageWritten: age === undefined && s.age !== undefined && s.age !== null ? String(s.age) : '', warn, crit, bad: direction, state, fresh, range, off, scale: [s.value, s.warn, s.crit, s.min, s.max].some(v => v !== undefined && v !== null) });
     }
     if (!sources.length && !events.length && !others.length)
-        issues.push({ code: 'DDN-MON-EMPTY', message: 'No source and no event is written' });
+        issues.push({ code: 'SBN-MON-EMPTY', message: 'No source and no event is written' });
     const count = (f) => sources.filter(f).length;
     return { sources, events, others, stale, counts: { ok: count(s => s.state === 'ok'), warning: count(s => s.state === 'warning'), critical: count(s => s.state === 'critical'), stale: count(s => s.fresh === 'stale') }, issues };
 }

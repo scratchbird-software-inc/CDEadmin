@@ -22,7 +22,7 @@ Browsing and organising jobs and collections.
 
 **State (audit of 2026-12-28): Partly built.** Search, filter and sort exist server-side but no control calls them (matches ANALYTICS_MODULE.md 6 Dec note on AN-LIB-02..08). Left drawer: BrowserComponent sets supportsLeftDrawer:false for 'analytics'; the navigator is drawn inside the surface, not in the shell drawer the mock-up names 'Analytics Navigator'.
 
-Works now: Create: New job, New collection, Duplicate job; Open: navigator tree (My jobs by type, Collections, Favourites, Recents, Shared with me, Trash) and AnalyticsHome; Organise: Move to collection, Rename, Rename or move collection, Tags (add/remove/rename/delete across library), Pin, Bookmark; Trash: Move to trash, Restore, Delete permanently (typed name), Empty trash (typed EMPTY), Trash allowance dialog; Exchange: Import dashboards (Superset, Metabase, job DDN), Export dashboards, Open earlier designs; Share: Share dialog (grants, inherit, owner transfer, audit).
+Works now: Create: New job, New collection, Duplicate job; Open: navigator tree (My jobs by type, Collections, Favourites, Recents, Shared with me, Trash) and AnalyticsHome; Organise: Move to collection, Rename, Rename or move collection, Tags (add/remove/rename/delete across library), Pin, Bookmark; Trash: Move to trash, Restore, Delete permanently (typed name), Empty trash (typed EMPTY), Trash allowance dialog; Exchange: Import dashboards (Superset, Metabase, job SBN), Export dashboards, Open earlier designs; Share: Share dialog (grants, inherit, owner transfer, audit).
 
 Specified but not built: Open recent [NEW] as a control (Recents exist only as a navigator node); New from template [NEW]; Import from Power BI [NEW]; View tab entirely: Table/Cards/Thumbnails, Search, Filters, Clear filters, Sort, Properties, Columns, Usage view; Public link / Permissions as separate controls [NEW]; Discover: Featured, Certified, Recommendations [NEW].
 
@@ -154,7 +154,7 @@ Existing dialogs and panels found in the source for this area (16): Dialogs (`st
 
 One chart, table or KPI: data, query, format and policy.
 
-**State (audit of 2026-12-28): Partly built.** Whether the DDN renderer draws all 25 types was not verified.
+**State (audit of 2026-12-28): Partly built.** Whether the SBN renderer draws all 25 types was not verified.
 
 Works now: DisplayDialog: Datasource, Display as (25 chart types), Sort, Top N, Colour, Series stacking, Legend, Axis titles, Scale min/max, Goal line, Currency/decimals/prefix/suffix, Date grain, Conditional formatting rules, Result policy (redact columns, export formats, cache time, page size), click behaviour, aggregate/group/series mapping, Undo/Redo; Draft with AI (opens the same dialog in draft mode); DisplayView: live rows, stale banner, data table toggle.
 
@@ -521,7 +521,7 @@ Code read by four reviewers against the specification data, with a sample of fin
 ### Not checked
 
 * Anything running in a browser (all UI claims are from source).
-* That the DDN renderer draws all 25 chart types.
+* That the SBN renderer draws all 25 chart types.
 * That the real Metabase/Superset bundles import (AN-IMP-03) and the multi-process embed limiter (AN-DLV-10).
 * Contents of docs/ANALYTICS_CONVERSION_REPORT.md and the equivalence proof (not read).
 * Whether modules/bi/module.js passes the wrong props to the legacy designer (AN-NAV-08); not traced.
@@ -557,7 +557,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `AN-LIB-21` Library state never creates a design version
 * `AN-LIB-22` Role gating: owner, manager, editor, viewer; delete needs owner or manager
 * `AN-LIB-23` "Shared with me" root; owned/shared split; collection search; include archived
-* `AN-LIB-24` Export DDN per chosen item; import DDN, Superset ZIP, Metabase export
+* `AN-LIB-24` Export SBN per chosen item; import SBN, Superset ZIP, Metabase export
 * `AN-LIB-25` Sibling-name uniqueness in a collection
 * `AN-JOB-01` Create, edit, delete job; type; description; tags; collection
 * `AN-JOB-02` Status WIP/DRAFT/PENDING/APPROVED with checks; approved job frozen; approval record (who, when, comment)
@@ -565,7 +565,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `AN-JOB-04` Run-as: current user, or a registered service account once approved and attached to an approved project
 * `AN-JOB-05` Project attachment with access checks; a project reads only identity and status
 * `AN-JOB-06` Git history: commit on status change, history, restore as new job, remote clone/pull/push, per-user credentials, project and override scopes
-* `AN-JOB-07` Job file: DDN export and import, additive, credential-free
+* `AN-JOB-07` Job file: SBN export and import, additive, credential-free
 * `AN-JOB-08` Conversion of the earlier BI designs into a job
 * `AN-DS-01` Connections chosen from the connections open in the Data Navigator
 * `AN-DS-02` Datasource modes live, cached, local (editable), joined (local FirebirdSQL join, fan-out warnings)
@@ -614,7 +614,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `AN-DASH-12` Action buttons: update/insert/delete row, provider operation, through native-operation review, never direct
 * `AN-DASH-13` Import a monitoring dashboard
 * `AN-DASH-14` Filter-to-parameter mapping diagnostics
-* `AN-DASH-15` Dashboard export (DDN, Superset, Metabase)
+* `AN-DASH-15` Dashboard export (SBN, Superset, Metabase)
 * `AN-DASH-16` Dashboard comparison/where-used
 * `AN-EXEC-01` Execute with bound parameters only, under the runner's own connection and security context
 * `AN-EXEC-02` Result cache keyed by question, revision, parameters, principal, endpoint; TTL default 300, max 86400; 64 entries; lease 10 minutes; bypass
@@ -628,7 +628,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `AN-IMP-02` Metabase serialization and API JSON import with loss report
 * `AN-IMP-03` Superset and Metabase export
 * `AN-IMP-04` Legacy BI store import (earlier SQLite designs)
-* `AN-IMP-05` DDN import and export
+* `AN-IMP-05` SBN import and export
 * `AN-IMP-06` Loss reports are explicit; credentials stripped
 * `AN-IMP-07` Semantic-model migration of embedded charts and dashboards into BI content
 * `AN-IMP-08` Donor fixtures from local Metabase and Superset runs
@@ -667,7 +667,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `AN-DLV-14` Convert a model's scheduled report to a subscription
 * `AN-DLV-15` "Subscriptions & Alerts" in the designer as a config-only switch
 * `AN-MDL-01` Models view: model, dimensions, measures, parameters and filters, security, materializations, try it, charts and reports, lineage, revisions
-* `AN-MDL-02` Cube designer (DDN designer, accept pushes the cube into the semantic store, SML and Ossie export, try-query)
+* `AN-MDL-02` Cube designer (SBN designer, accept pushes the cube into the semantic store, SML and Ossie export, try-query)
 * `AN-MDL-03` Semantic compile, cellset, capabilities service
 * `AN-MDL-04` Cube explorer: pivot, slice, drill, time intelligence as an Analytics display or view
 * `AN-MDL-05` Cube datasource: choose measures and dimensions of a published model

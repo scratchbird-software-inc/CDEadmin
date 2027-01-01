@@ -1,4 +1,4 @@
-import type { Bounds } from '@ddn/types';
+import type { Bounds } from '@sbn/types';
 import { DataScene, type Datum } from './data-common.js';
 interface Tree {
     key: string;

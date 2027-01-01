@@ -160,7 +160,7 @@ def test_catalog_diagram_returns_the_relations_and_their_regions(tmp_path):
     assert result['engine'] == 'sqlite'
     assert result['database'] == {'id': 't1', 'name': 'shop.sqlite'}
     assert result['file'].startswith('objects/sqlite-')
-    assert result['file'].endswith('.ddn')
+    assert result['file'].endswith('.sbnd')
     assert [item['name'] for item in result['relations']] == [
         'customer', 'purchase']
     schema = next(item for item in result['regions']
@@ -170,7 +170,7 @@ def test_catalog_diagram_returns_the_relations_and_their_regions(tmp_path):
     assert [item['role'] for item in result['regions']] == [
         'host', 'server', 'database', 'schema']
     assert result['regions'][1]['name'] == 'Local SQLite'
-    assert 'relations.ddn' in result['snapshot']['files']
+    assert 'relations.sbnd' in result['snapshot']['files']
 
 
 def test_firebird_reads_the_cached_generation_first(tmp_path):

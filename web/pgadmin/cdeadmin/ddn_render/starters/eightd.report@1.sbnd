@@ -1,0 +1,206 @@
+version sbnd_v1.00
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "d1"
+        metadata
+            x_eightd
+                discipline "d1"
+                status "done"
+        members
+            item
+                id "m1"
+            item
+                id "m2"
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "d2"
+        metadata
+            x_eightd
+                discipline "d2"
+                status "done"
+        members
+            item
+                id "f1"
+
+element "s3" as "container"
+    with
+        id "s3"
+        title "d3"
+        metadata
+            x_eightd
+                discipline "d3"
+                status "done"
+        members
+            item
+                id "c1"
+
+element "s4" as "container"
+    with
+        id "s4"
+        title "d4"
+        metadata
+            x_eightd
+                discipline "d4"
+                status "active"
+        members
+            item
+                id "k1"
+            item
+                id "k2"
+
+element "s5" as "container"
+    with
+        id "s5"
+        title "d5"
+        metadata
+            x_eightd
+                discipline "d5"
+                status "active"
+        members
+            item
+                id "a1"
+
+element "s6" as "container"
+    with
+        id "s6"
+        title "d6"
+        metadata
+            x_eightd
+                discipline "d6"
+        members
+
+element "s7" as "container"
+    with
+        id "s7"
+        title "d7"
+        metadata
+            x_eightd
+                discipline "d7"
+        members
+            item
+                id "p1"
+
+element "s8" as "container"
+    with
+        id "s8"
+        title "d8"
+        metadata
+            x_eightd
+                discipline "d8"
+        members
+
+element "m1" as "object"
+    with
+        id "m1"
+        title "Dana Reyes, quality lead"
+        metadata
+            x_eightd
+                kind "member"
+                owner "Dana"
+
+element "m2" as "object"
+    with
+        id "m2"
+        title "Omar Haddad, line supervisor"
+        metadata
+            x_eightd
+                kind "member"
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "Housings cracked at the side screw"
+        metadata
+            x_eightd
+                kind "fact"
+                note "14 of 600 units in one week"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Sort the stock in the warehouse"
+        metadata
+            x_eightd
+                kind "containment"
+                owner "Omar"
+
+element "k1" as "object"
+    with
+        id "k1"
+        title "Screw torque set too high"
+        metadata
+            x_eightd
+                kind "cause"
+                verified "yes"
+                note "Tested at three settings"
+
+element "k2" as "object"
+    with
+        id "k2"
+        title "Mould temperature drifts"
+        metadata
+            x_eightd
+                kind "cause"
+                verified "no"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Lower the torque limit"
+        metadata
+            x_eightd
+                kind "action"
+                owner "Dana"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Add a torque check to the work sheet"
+        metadata
+            x_eightd
+                kind "prevention"
+
+view "view" as "eightd.report@1"
+    with
+        id "view"
+        title "Eight disciplines report"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "s4"
+                item
+                    id "s5"
+                item
+                    id "s6"
+                item
+                    id "s7"
+                item
+                    id "s8"
+                item
+                    id "m1"
+                item
+                    id "m2"
+                item
+                    id "f1"
+                item
+                    id "c1"
+                item
+                    id "k1"
+                item
+                    id "k2"
+                item
+                    id "a1"
+                item
+                    id "p1"
+        projection
+            options

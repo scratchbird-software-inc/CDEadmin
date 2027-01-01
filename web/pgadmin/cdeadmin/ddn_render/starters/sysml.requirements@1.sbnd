@@ -1,0 +1,131 @@
+version sbnd_v1.00
+
+element "safe" as "req.requirement"
+    with
+        id "safe"
+        title "Safe ride"
+        metadata
+            x_diagram
+                code "R1"
+                text "The seat keeps a child of up to 22 kg safe on the road."
+
+element "belt" as "req.requirement"
+    with
+        id "belt"
+        title "Belt"
+        metadata
+            x_diagram
+                code "R1.1"
+                text "A belt with five points holds the child."
+
+element "open" as "req.requirement"
+    with
+        id "open"
+        title "Quick release"
+        metadata
+            x_diagram
+                code "R2"
+                text "An adult opens the belt with one hand."
+
+element "buckle" as "req.implementation"
+    with
+        id "buckle"
+        title "Buckle"
+
+element "pull" as "sysml.testcase"
+    with
+        id "pull"
+        title "Pull test"
+
+element "part" as "req.implementation"
+    with
+        id "part"
+        title "Belt set"
+
+relation "link1" as "sysml.composition"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "safe"
+            item
+                definition
+                    id "belt"
+
+relation "link2" as "sysml.derive"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "open"
+            item
+                definition
+                    id "belt"
+
+relation "link3" as "sysml.satisfy"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "part"
+            item
+                definition
+                    id "belt"
+
+relation "link4" as "sysml.satisfy"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "buckle"
+            item
+                definition
+                    id "open"
+
+relation "link5" as "sysml.verify"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "pull"
+            item
+                definition
+                    id "belt"
+
+view "view" as "sysml.requirements@1"
+    with
+        id "view"
+        title "Requirements of a child seat"
+        selection
+            include
+                item
+                    id "safe"
+                item
+                    id "belt"
+                item
+                    id "open"
+                item
+                    id "buckle"
+                item
+                    id "pull"
+                item
+                    id "part"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 150
+        background
+            color "#ffffff"

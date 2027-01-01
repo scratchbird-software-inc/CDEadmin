@@ -37,7 +37,7 @@ export declare function ensureFontResources(document: Document, requests: readon
     family: string;
     style?: FontStyle;
 }[]): Promise<boolean>;
-/** Install an explicit local resource pack (or the page's DDN_FONT_RESOURCES) without fetching. */
+/** Install an explicit local resource pack (or the page's SBN_FONT_RESOURCES) without fetching. */
 export declare function installFontResources(document: Document, resources?: readonly FontResource[]): Promise<readonly FontOption[]>;
 /** Register a user-selected local binary; no file upload, storage or source-document mutation occurs. */
 export declare function loadFontFile(document: Document, file: File, options?: LocalFontOptions): Promise<FontOption>;

@@ -1,0 +1,105 @@
+version sbnd_v1.00
+
+element "level" as "uaf.dictionaryentry"
+    with
+        id "level"
+        title "Water level"
+        description "Height of the water above the gauge zero."
+
+element "limit" as "uaf.dictionaryentry"
+    with
+        id "limit"
+        title "Warning limit"
+        description "Water level at which people are warned."
+
+element "area" as "uaf.dictionaryentry"
+    with
+        id "area"
+        title "Warning area"
+        description "Homes that get the same message."
+
+element "warning" as "uaf.dictionaryentry"
+    with
+        id "warning"
+        title "Warning"
+        description "A message sent to a warning area."
+
+element "gauge" as "uaf.dictionaryentry"
+    with
+        id "gauge"
+        title "Gauge"
+        description "The instrument that reads the water level."
+
+relation "link1" as "uaf.mapsto"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "limit"
+            item
+                definition
+                    id "level"
+
+relation "link2" as "uaf.mapsto"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "warning"
+            item
+                definition
+                    id "area"
+
+relation "link3" as "uaf.mapsto"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "warning"
+            item
+                definition
+                    id "limit"
+
+relation "link4" as "uaf.mapsto"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "gauge"
+            item
+                definition
+                    id "level"
+
+view "view" as "uaf.dictionary@1"
+    with
+        id "view"
+        title "Words we use"
+        selection
+            include
+                item
+                    id "level"
+                item
+                    id "limit"
+                item
+                    id "area"
+                item
+                    id "warning"
+                item
+                    id "gauge"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

@@ -19,6 +19,7 @@ import re
 from typing import Any
 
 from pgadmin.cdeadmin.workspace import ddn_source as ddn
+from pgadmin.cdeadmin.workspace.sbn_format import upgrade, upgrade_workspace
 from .identifiers import is_uuid7, uuid7
 
 DEFAULT_DIALECT = ddn.CONTRACT
@@ -299,6 +300,7 @@ def assign_uuid7_element_ids(
     existing_by_resource = existing_by_resource or {}
     name_mapping = name_mapping or {}
 
+    ddn_text = upgrade(ddn_text)
     info = inspect_ddn_text(ddn_text)
     id_map: dict[str, str] = {}
     used_ids: set[str] = set()
@@ -395,10 +397,11 @@ def _rewrite_ddn_ids(ddn_text: str, id_map: dict[str, str]) -> str:
 def ddn_text_to_workspace(
     ddn_text: str,
     *,
-    entry: str = 'design.ddn',
+    entry: str = 'design.sbnd',
     view: str | None = None,
 ) -> dict[str, Any]:
     """Wrap a single-file SBN text document in ``ddn-source-workspace@1``."""
+    ddn_text = upgrade(ddn_text)
     info = inspect_ddn_text(ddn_text)
     selected_view = view
     if not selected_view:
@@ -413,7 +416,7 @@ def ddn_text_to_workspace(
             + ddn.declaration(
                 'view',
                 selected_view,
-                'ddn@1',
+                'sbn@1',
                 {
                     'title': 'Design',
                     'selection': {'include': elem_refs},
@@ -430,10 +433,12 @@ def workspace_to_ddn_text(
 ) -> tuple[str, str, str]:
     """Extract (ddn_text, entry_file, view_id) from text or workspace dict."""
     if isinstance(ddn_or_workspace, str):
+        ddn_or_workspace = upgrade(ddn_or_workspace)
         info = inspect_ddn_text(ddn_or_workspace)
         view_id = info['views'][0]['id'] if info['views'] else 'main'
-        return ddn_or_workspace, 'design.ddn', view_id
+        return ddn_or_workspace, 'design.sbnd', view_id
     if isinstance(ddn_or_workspace, dict):
+        ddn_or_workspace = upgrade_workspace(ddn_or_workspace)
         ddn.validate_workspace(ddn_or_workspace)
         entry = ddn_or_workspace['entry']
         view_id = ddn_or_workspace['view']

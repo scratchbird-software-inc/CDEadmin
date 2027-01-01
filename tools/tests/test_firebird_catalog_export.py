@@ -25,7 +25,7 @@ def test_metadata_exactness_and_coverage_survive_documentary_mapping():
         {'section': 'tables', 'available': True}, {'section': 'users', 'available': False}],
         catalog_warnings=['Users unavailable']), resource('"T ü', ddl='CREATE TABLE "T ü" (V INT128)',
         sequence_value=2**100)])
-    source = result['snapshot']['files']['catalog.ddn']
+    source = result['snapshot']['files']['catalog.sbnd']
     assert str(2**100) in source
     assert 'CREATE TABLE' in source
     assert result['provenance']['coverage'] == 'partial'
@@ -52,7 +52,7 @@ def test_branch_uses_native_parent_identity_not_ambiguous_names():
 def test_view_bound_does_not_drop_source_objects_and_large_export_fails(monkeypatch):
     rows = [resource(str(i)) for i in range(205)]
     result = export(rows)
-    source = result['snapshot']['files']['catalog.ddn']
+    source = result['snapshot']['files']['catalog.sbnd']
     assert source.count('element "catalog_') == 205
     assert len(result['views']) == 3
     assert source.count('id "catalog_1.o_') == 300
@@ -140,8 +140,8 @@ def test_default_target_provenance_matches_captured_route_not_changed_active_tar
 def test_visual_identity_includes_registered_database_not_just_endpoint():
     one = build_export([resource('table')], endpoint_id='server', target_id='db-one', generation='g')
     two = build_export([resource('table')], endpoint_id='server', target_id='db-two', generation='g')
-    assert 'firebird:server:db-one:table' in one['snapshot']['files']['catalog.ddn']
-    assert 'firebird:server:db-two:table' in two['snapshot']['files']['catalog.ddn']
+    assert 'firebird:server:db-one:table' in one['snapshot']['files']['catalog.sbnd']
+    assert 'firebird:server:db-two:table' in two['snapshot']['files']['catalog.sbnd']
 
 
 def test_host_native_capture_does_not_require_a_large_visual_document():
@@ -155,7 +155,7 @@ def test_host_native_capture_does_not_require_a_large_visual_document():
     assert captured['rows']['large']['native']['decimal'] == Decimal('0.125')
     assert captured['format'] == 'scratchrobin.firebird.native-capture@1'
     small = [resource('ordinary', exact=2**100, decimal=0.125)]
-    source = export(small)['snapshot']['files']['catalog.ddn']
+    source = export(small)['snapshot']['files']['catalog.sbnd']
     compared = compare_catalogs(read_catalog(source), export(small, native_model=True))
     assert compared['counts']['equal'] == 1
     assert compared['current_hash_format'] == captured['format']
@@ -169,7 +169,7 @@ def test_multifile_workspace_roundtrip_and_every_view():
     rows = [resource(str(i), definition='ü😀' * 18000, exact=2**100) for i in range(42)]
     result = export(rows)
     assert len(result['snapshot']['files']) > 1
-    assert result['filename'].endswith('.ddn-workspace.json')
+    assert result['filename'].endswith('.sbnd-workspace.json')
     source = result['download_text']
     assert result['sha256'] == hashlib.sha256(source.encode()).hexdigest()
     parsed = read_catalog(source)
@@ -194,16 +194,16 @@ def test_workspace_rejects_ambiguous_or_unsupported_envelopes(mutation):
         source = json.dumps(snapshot).replace('"format":', '"format":"duplicate","format":', 1)
     else:
         if mutation == 'path':
-            snapshot['files']['../catalog.ddn'] = snapshot['files'].pop('catalog.ddn')
-            snapshot['entry'] = '../catalog.ddn'
+            snapshot['files']['../catalog.sbnd'] = snapshot['files'].pop('catalog.sbnd')
+            snapshot['entry'] = '../catalog.sbnd'
         elif mutation == 'entry':
-            snapshot['entry'] = 'missing.ddn'
+            snapshot['entry'] = 'missing.sbnd'
         elif mutation == 'view':
             snapshot['view'] = 'missing'
         elif mutation == 'extra':
             snapshot['url'] = 'https://example.invalid/'
         elif mutation == 'provenance':
-            snapshot['files']['catalog-2.ddn'] = snapshot['files']['catalog.ddn']
+            snapshot['files']['catalog-2.sbnd'] = snapshot['files']['catalog.sbnd']
         source = json.dumps(snapshot)
     with pytest.raises(ValueError):
         read_catalog(source)

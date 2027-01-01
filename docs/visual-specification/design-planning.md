@@ -22,9 +22,9 @@ Text form of the visual specification for **Design & Planning** (navigator: Desi
 
 Conceptual, logical, physical and deployment models of the data.
 
-**State (audit of 2026-12-28): Partly built.** Client calls checked against design_store/routes.py: every ${ROOT} URL in sharedDesignLibrary.js has a matching route. Nothing seen in a browser. DDN rendering goes through DDNViewerSurface (host tiles).
+**State (audit of 2026-12-28): Partly built.** Client calls checked against design_store/routes.py: every ${ROOT} URL in sharedDesignLibrary.js has a matching route. Nothing seen in a browser. SBN rendering goes through DDNViewerSurface (host tiles).
 
-Works now: Four levels (all/conceptual/logical/physical/deployment) switch; Add logical entity, physical table, deployment node, conceptual box, connector, note; Whiteboard promote to typed design; Save checkpoint/draft, advance status, accept, branch draft, checkpoints and diff, Git sync, Export DDN, Where used; Naming standards and waiver inspector; Engine conversion with custom type overrides and loss choices; Alter plan and migration preview (plain SQL, Flyway, Liquibase, Atlas); Deploy of a reviewed plan (erd/deploy route); Layered layout recompute and pinning; Element inspector: attributes, columns, indexes, domain, subject area, deployment host/rack; Import SQL DDL, DBML, live catalog; Environment matrix, system diagram drift.
+Works now: Four levels (all/conceptual/logical/physical/deployment) switch; Add logical entity, physical table, deployment node, conceptual box, connector, note; Whiteboard promote to typed design; Save checkpoint/draft, advance status, accept, branch draft, checkpoints and diff, Git sync, Export SBN, Where used; Naming standards and waiver inspector; Engine conversion with custom type overrides and loss choices; Alter plan and migration preview (plain SQL, Flyway, Liquibase, Atlas); Deploy of a reviewed plan (erd/deploy route); Layered layout recompute and pinning; Element inspector: attributes, columns, indexes, domain, subject area, deployment host/rack; Import SQL DDL, DBML, live catalog; Environment matrix, system diagram drift.
 
 Specified but not built: Notation switch (IDEF1X, UML, Chen; Crow foot is the only one); Export PNG, Export DBML (import DBML exists); Distribute, Tidy as a named control, Show keys/types/compact; Sensitivity attribute in the element inspector (held in Data dictionary instead); Data type map as a saved reusable map (overrides are per conversion); Constraint editor as separate control.
 
@@ -141,9 +141,9 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 Any diagram: flowcharts, C4, BPMN, UML, network, org charts, swimlanes, timelines and Gantt charts.
 
-**State (audit of 2026-12-28): Partly built.** DDNDesignerSurface edits DDN as text (TextArea) beside the viewer; it is not a shape-palette designer. Opening a diagram dispatches the cdeadmin:open-project-asset event (toDiagramMenu.js:24); the handler is in BrowserComponent.jsx, not opened. DesignPlanningSurface only hosts erd and cube items, so a diagram opens outside the module tab.
+**State (audit of 2026-12-28): Partly built.** DDNDesignerSurface edits SBN as text (TextArea) beside the viewer; it is not a shape-palette designer. Opening a diagram dispatches the cdeadmin:open-project-asset event (toDiagramMenu.js:24); the handler is in BrowserComponent.jsx, not opened. DesignPlanningSurface only hosts erd and cube items, so a diagram opens outside the module tab.
 
-Works now: Create a named diagram asset with notation Crow foot ERD or DDN relations graph (DiagramsNavigator New diagram); A DDN text editor and viewer for it with pinning of positions, save, export (DDNDesignerSurface).
+Works now: Create a named diagram asset with notation Crow foot ERD or SBN relations graph (DiagramsNavigator New diagram); An SBN text editor and viewer for it with pinning of positions, save, export (DDNDesignerSurface).
 
 Specified but not built: Shape libraries, connectors, notations other than the two (Chen, UML, flowchart, C4, BPMN all marked available:false); Formatting, connector routing, arrange, data binding, review/present, import draw.io/Visio, Add to report.
 
@@ -277,7 +277,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 Hosts, databases and links with live status; racks and cloud.
 
-**State (audit of 2026-12-28): Planned.** Waiting on the DDN team: no designer, no generator, no surface code. The only related code is a generic server-side rack renderer in ddn_render and drift computation for ERD deployment diagrams. Not built.
+**State (audit of 2026-12-28): Planned.** Waiting on the SBN team: no designer, no generator, no surface code. The only related code is a generic server-side rack renderer in ddn_render and drift computation for ERD deployment diagrams. Not built.
 
 Works now: nothing.
 
@@ -332,7 +332,7 @@ Window: icon bar above; Design Navigator on the left; the work in the middle; a 
 
 Free-form drafting before everything is known.
 
-**State (audit of 2026-12-28): Planned.** Waiting on DDN. No stand-alone whiteboard code exists; do not count the ERD conceptual level as the Whiteboard surface.
+**State (audit of 2026-12-28): Planned.** Waiting on SBN. No stand-alone whiteboard code exists; do not count the ERD conceptual level as the Whiteboard surface.
 
 Works now: Conceptual level of a data model is a whiteboard (boxes, connectors, notes, Sketch look) inside the Model designer, with promote to a typed design.
 
@@ -386,7 +386,7 @@ No planned dialog recorded for this area.
 
 Branches that link to work, assets, tables and tickets.
 
-**State (audit of 2026-12-28): Planned.** Waiting on DDN. Only a generic server-side branch renderer exists; no designer, store, links or export.
+**State (audit of 2026-12-28): Planned.** Waiting on SBN. Only a generic server-side branch renderer exists; no designer, store, links or export.
 
 Works now: nothing.
 
@@ -540,7 +540,7 @@ Wireframes of forms and screens, linked to data and to each other.
 
 **State (audit of 2026-12-28): Partly built.** Substantial code. It is registered as a member of the data-developer module in moduleCatalog.js, not design-planning, and DesignNavigator has no Screen meshes entry.
 
-Works now: Add screen, control (button, field, grid, dropdown, tabs, ...), region, navigation, binding; Upload screenshot, draw/edit regions, redact sensitive regions, trace as mesh, compare newer screenshot; Import SR-F form, export spec Markdown/CSV/HTML; Views: wireframe, screen flow, field specification table; Checkpoint, status, accept, branch, Git sync, Export DDN, Where used.
+Works now: Add screen, control (button, field, grid, dropdown, tabs, ...), region, navigation, binding; Upload screenshot, draw/edit regions, redact sensitive regions, trace as mesh, compare newer screenshot; Import SR-F form, export spec Markdown/CSV/HTML; Views: wireframe, screen flow, field specification table; Checkpoint, status, accept, branch, Git sync, Export SBN, Where used.
 
 Specified but not built: Radio, checkbox, chart, image, menu stencil buttons beyond Grid/Dropdown/Tabs shortcuts (possible via Add Control, not verified); Device frames, responsive breakpoints, click-through prototype, comments, PNG/PDF export, auto-layout, align/distribute.
 
@@ -632,7 +632,7 @@ Dimensions, measures and aggregations.
 
 **State (audit of 2026-12-28): Partly built.** grep for "open in analytics" found nothing in CubeDesignerSurface/CubeAdvancedDialogs.
 
-Works now: Dimension, measure, hierarchy, perspectives and translations, KPIs, calculated measures, many-to-many bridges; Dimension usage matrix (interactive), role-playing, filtered-measure predicates; Aggregation grid, combinatorial rule reducer, materialization DDL plan, check against connection; Try a query, validate; Save point, status, accept (with database-change review), leave accepted, sync active, Git, Export DDN, SML/Ossie export.
+Works now: Dimension, measure, hierarchy, perspectives and translations, KPIs, calculated measures, many-to-many bridges; Dimension usage matrix (interactive), role-playing, filtered-measure predicates; Aggregation grid, combinatorial rule reducer, materialization DDL plan, check against connection; Try a query, validate; Save point, status, accept (with database-change review), leave accepted, sync active, Git, Export SBN, SML/Ossie export.
 
 Specified but not built: Open in Analytics (no code found); Compare of versions as a distinct control beyond Checkpoints & Diff.
 
@@ -707,7 +707,7 @@ Code read by four reviewers against the specification data, with a sample of fin
 
 * Nothing seen running in a browser.
 * Whether each stencil control (radio, checkbox, chart, image, menu) is reachable through Add Control in the Screen mesh designer.
-* DDN Diagram notation list beyond two available entries at runtime.
+* SBN Diagram notation list beyond two available entries at runtime.
 * BrowserComponent handler for cdeadmin:open-project-asset.
 * Whether ERD import/export buttons for PNG exist in DesignerChrome.jsx (not opened).
 

@@ -1,14 +1,14 @@
 import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, MenuItem, TextField} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {MYSQL_TREND_METRICS, mysqlTrendFiles} from '../cdeadmin_ui/integrations/ddn/mysqlTrends';
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
+import {MYSQL_TREND_METRICS, latest} from '../cdeadmin_ui/integrations/ddn/figureChoices';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
 export default function MySQLTrendView({snapshot, scope, engine='mysql'}) {
   const [metric, setMetric] = useState('Questions'), [limit, setLimit] = useState(120);
-  const files = useMemo(() => mysqlTrendFiles(snapshot, scope, metric, limit, engine), [snapshot, scope, metric, limit, engine]);
-  return <Box sx={{minHeight: 450}}>
+  const data = useMemo(() => ({snapshot: latest(snapshot, limit), scope, metric, limit, engine}), [snapshot, scope, metric, limit, engine]);
+  return <Box sx={{minHeight: 450, flexShrink: 0}}>
     <FormReference formKey={`${engine}-recent-observations`} />
     <Alert severity="info">Past observations from this process only. Collection: {snapshot?.state || 'Unknown'}.
       Retained: {snapshot?.samples?.length || 0}. Evicted: {snapshot?.retention_evictions || 0}.
@@ -22,7 +22,7 @@ export default function MySQLTrendView({snapshot, scope, engine='mysql'}) {
         {[30, 120, 720].map(count => <MenuItem key={count} value={count}>Last {count} samples</MenuItem>)}
       </TextField>
     </Box>
-    <DDNViewerSurface files={files} entry="trends.ddn" view="trends" presentation />
+    <HostFigure name="mysql.trends" data={data} />
   </Box>;
 }
 MySQLTrendView.propTypes = {snapshot: PropTypes.object, engine: PropTypes.oneOf(['mysql', 'mariadb']), scope: PropTypes.oneOf(['server', 'database']).isRequired};

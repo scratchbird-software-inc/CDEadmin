@@ -22,7 +22,7 @@ export interface ProvInput {
     readonly time?: unknown;
     readonly note?: unknown;
 }
-export type ProvCode = 'DDN-PROV-RECORD' | 'DDN-PROV-KIND' | 'DDN-PROV-TYPE' | 'DDN-PROV-END' | 'DDN-PROV-KINDS' | 'DDN-PROV-SELF' | 'DDN-PROV-CYCLE' | 'DDN-PROV-DUPLICATE' | 'DDN-PROV-UNUSED' | 'DDN-PROV-EMPTY';
+export type ProvCode = 'SBN-PROV-RECORD' | 'SBN-PROV-KIND' | 'SBN-PROV-TYPE' | 'SBN-PROV-END' | 'SBN-PROV-KINDS' | 'SBN-PROV-SELF' | 'SBN-PROV-CYCLE' | 'SBN-PROV-DUPLICATE' | 'SBN-PROV-UNUSED' | 'SBN-PROV-EMPTY';
 /** `incomplete` marks something that is only missing (the record name, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface ProvIssue {
     readonly code: ProvCode;

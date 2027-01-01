@@ -1,7 +1,7 @@
-import type { CommandService, TaskOptions } from '@ddn/types';
+import type { CommandService, TaskOptions } from '@sbn/types';
 import { type CommandHistoryGroup } from '../../runtime/src/commands.js';
 import './messages-parts-en.js';
-export declare const LIVE_SETTINGS_CHANGE = "ddn-settings-change";
+export declare const LIVE_SETTINGS_CHANGE = "sbn-settings-change";
 export interface LiveSettingsState {
     readonly busy: boolean;
     readonly changed: boolean;

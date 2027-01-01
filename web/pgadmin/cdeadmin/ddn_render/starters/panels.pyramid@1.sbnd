@@ -1,0 +1,127 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "One"
+        metadata
+            x_record
+                id "b0"
+                row 0
+                column 0
+                items
+                    item
+                        id "c1_1"
+
+element "c1_1" as "note"
+    with
+        id "c1_1"
+        title "One"
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Two"
+        metadata
+            x_record
+                id "b1"
+                row 1
+                column 0
+
+element "p3" as "note"
+    with
+        id "p3"
+        title "Three"
+        metadata
+            x_record
+                id "b2"
+                row 2
+                column 0
+                items
+                    item
+                        id "c3_1"
+
+element "c3_1" as "note"
+    with
+        id "c3_1"
+        title "Three"
+
+element "p4" as "note"
+    with
+        id "p4"
+        title "Four"
+        metadata
+            x_record
+                id "b3"
+                row 3
+                column 0
+
+element "p5" as "note"
+    with
+        id "p5"
+        title "Five"
+        metadata
+            x_record
+                id "b4"
+                row 4
+                column 0
+                items
+                    item
+                        id "c5_1"
+
+element "c5_1" as "note"
+    with
+        id "c5_1"
+        title "Five"
+
+view "view" as "panels.pyramid@1"
+    with
+        id "view"
+        title "Pyramid"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "c1_1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "c3_1"
+                item
+                    id "p4"
+                item
+                    id "p5"
+                item
+                    id "c5_1"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "p1"
+                        kind "text"
+                        title "One"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Two"
+                    item
+                        target
+                            id "p3"
+                        kind "text"
+                        title "Three"
+                    item
+                        target
+                            id "p4"
+                        kind "text"
+                        title "Four"
+                    item
+                        target
+                            id "p5"
+                        kind "text"
+                        title "Five"
+                columns 1

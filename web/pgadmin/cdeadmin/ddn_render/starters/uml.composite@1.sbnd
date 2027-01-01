@@ -1,0 +1,244 @@
+version sbnd_v1.00
+
+element "machine" as "uml.component"
+    with
+        id "machine"
+        title "Coffee machine"
+        members
+            item
+                id "m-power"
+            item
+                id "m-cup"
+
+element "m-power" as "core::Port"
+    with
+        id "m-power"
+        title "power"
+        content
+            owner
+                id "machine"
+            direction "input"
+        metadata
+            x_port
+                type "full"
+
+element "m-cup" as "core::Port"
+    with
+        id "m-cup"
+        title "cup"
+        content
+            owner
+                id "machine"
+            direction "output"
+
+element "boiler" as "uml.component"
+    with
+        id "boiler"
+        title "Boiler"
+        members
+            item
+                id "b-in"
+            item
+                id "b-hot"
+            item
+                id "b-coil"
+            item
+                id "b-probe"
+
+element "b-in" as "core::Port"
+    with
+        id "b-in"
+        title "supply"
+        content
+            owner
+                id "boiler"
+            direction "input"
+
+element "b-hot" as "core::Port"
+    with
+        id "b-hot"
+        title "hot water"
+        content
+            owner
+                id "boiler"
+            direction "output"
+
+element "b-coil" as "field"
+    with
+        id "b-coil"
+        title "coil"
+        content
+            parent
+                id "boiler"
+            ordinal 0
+        metadata
+            x_part
+                classifier "Heating coil"
+                multiplicity "2"
+
+element "b-probe" as "field"
+    with
+        id "b-probe"
+        title "probe"
+        content
+            parent
+                id "boiler"
+            ordinal 1
+        metadata
+            x_part
+                classifier "Thermometer"
+                multiplicity "1"
+
+element "brewer" as "uml.component"
+    with
+        id "brewer"
+        title "Brewer"
+        members
+            item
+                id "w-hot"
+            item
+                id "w-out"
+
+element "w-hot" as "core::Port"
+    with
+        id "w-hot"
+        title "hot water"
+        content
+            owner
+                id "brewer"
+            direction "input"
+
+element "w-out" as "core::Port"
+    with
+        id "w-out"
+        title "coffee"
+        content
+            owner
+                id "brewer"
+            direction "output"
+
+element "grinder" as "uml.component"
+    with
+        id "grinder"
+        title "Grinder"
+        metadata
+            x_interfaces
+                provides
+                    item
+                        id "grounds"
+
+element "grounds" as "uml.interface"
+    with
+        id "grounds"
+        title "Ground beans"
+
+element "brewing" as "uml.collaboration"
+    with
+        id "brewing"
+        title "Brewing"
+
+relation "link1" as "uml.delegation"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "machine"
+                member
+                    id "m-power"
+            item
+                definition
+                    id "boiler"
+                member
+                    id "b-in"
+
+relation "link2" as "uml.assembly"
+    with
+        id "link2"
+        title "Hot water"
+        endpoints
+            item
+                definition
+                    id "boiler"
+                member
+                    id "b-hot"
+            item
+                definition
+                    id "brewer"
+                member
+                    id "w-hot"
+
+relation "link3" as "uml.connector"
+    with
+        id "link3"
+        title "feeds"
+        endpoints
+            item
+                definition
+                    id "grinder"
+            item
+                definition
+                    id "brewer"
+        metadata
+            x_endlabels
+                source
+                    multiplicity "1"
+                target
+                    role "basket"
+                    multiplicity "1"
+
+relation "link4" as "uml.delegation"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "brewer"
+                member
+                    id "w-out"
+            item
+                definition
+                    id "machine"
+                member
+                    id "m-cup"
+
+view "view" as "uml.composite@1"
+    with
+        id "view"
+        title "Coffee machine"
+        selection
+            include
+                item
+                    id "machine"
+                item
+                    id "boiler"
+                item
+                    id "brewer"
+                item
+                    id "grinder"
+                item
+                    id "brewing"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 130
+        regions
+            item
+                id "region1"
+                scope
+                    id "machine"
+                members
+                    item
+                        id "boiler"
+                    item
+                        id "brewer"
+                    item
+                        id "grinder"
+        background
+            color "#ffffff"

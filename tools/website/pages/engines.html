@@ -4,20 +4,18 @@ description: The databases ScratchBird Studio works with: six that come first, a
 layout: learning
 -->
 <p class="place" t>Explore</p><h1 t>The databases</h1>
-<p class="lead" t>Six databases come first. We have worked on them the longest and tested them the most. They are not finished either.</p>
-<div class="note"><p t>There is no installer yet. The list of packages that an installer would use does not contain the client libraries for MySQL, MariaDB and DuckDB, so today you need the developer setup to connect to them.</p></div>
+<p class="lead" t>Six databases come first. We have worked on them the longest and tested them the most. <a href="status/data-engine-manager.html">The status report</a> says how far each part is.</p>
 <section><h2 t>The first six</h2><div class="cards">
-<div><h3>PostgreSQL</h3><p t>Any version that the PostgreSQL project still supports. It opens the older tree and menu, and is being moved to the new ones.</p><p><a href="@@WIKI@@/Engine-PostgreSQL" t>What works, and what does not</a></p></div>
-<div><h3>MySQL</h3><p t>Versions 8.4 and 9.7. Some backup work still needs MySQL's own tools.</p><p><a href="@@WIKI@@/Engine-MySQL" t>What works, and what does not</a></p></div>
-<div><h3>MariaDB</h3><p t>The maintained versions from 10.11 on. Most testing used 12.2.2.</p><p><a href="@@WIKI@@/Engine-MariaDB" t>What works, and what does not</a></p></div>
-<div><h3>Firebird</h3><p t>Tested with 5.0.4, as a server and as a file on your own computer. Versions 3.0 and 4.0 are accepted.</p><p><a href="@@WIKI@@/Engine-Firebird" t>What works, and what does not</a></p></div>
-<div><h3>SQLite</h3><p t>Version 3.35.0 and later. Some of its screens cannot be opened at the moment.</p><p><a href="@@WIKI@@/Engine-SQLite" t>What works, and what does not</a></p></div>
-<div><h3>DuckDB</h3><p t>Versions 1.5.2 and 2.0.1 have been tested.</p><p><a href="@@WIKI@@/Engine-DuckDB" t>What works, and what does not</a></p></div>
-</div><p t>There is also <a href="@@WIKI@@/Engine-Status-Matrix">a page with the six side by side</a>.</p></section>
+<div><h3>PostgreSQL</h3><p t>Any version that the PostgreSQL project still supports.</p></div>
+<div><h3>MySQL</h3><p t>Versions 8.4 and 9.7.</p></div>
+<div><h3>MariaDB</h3><p t>The maintained versions from 10.11 on.</p></div>
+<div><h3>Firebird</h3><p t>Tested with 5.0.4, as a server and as a file on your own computer. Versions 3.0 and 4.0 are accepted.</p></div>
+<div><h3>SQLite</h3><p t>Version 3.35.0 and later.</p></div>
+<div><h3>DuckDB</h3><p t>Versions 1.5.2 and 2.0.1 have been tested.</p></div>
+</div><p t>There is also <a href="status/data-engine-manager.html#engines">a page with the six side by side</a>.</p></section>
 <section><h2 t>The next eighteen</h2>
-<p t>These can be registered today, and for most of them the basic connection is the part that is furthest along. We will finish one at a time, until it meets what the first six have to meet.</p>
-<p t>The percentages count twenty jobs for each connection, from signing in to backup. Two of the eighteen have a second connection for another query language. We read the code and started no servers for this count.</p>
-@@status_engines@@
-<ul><li t>All but one accept only one exact server version.</li><li t>For several of them the SQL editor refuses every statement or does not show the answer yet.</li></ul></section>
+<p t>These can be registered today. We will finish one at a time, until it meets what the first six have to meet.</p>
+<ul class="areas"><li><span>Apache Cassandra</span></li><li><span>Apache Ignite</span></li><li><span>ClickHouse</span></li><li><span>CockroachDB</span></li><li><span>Dolt</span></li><li><span>FoundationDB</span></li><li><span>immudb</span></li><li><span>InfluxDB</span></li><li><span>Milvus</span></li><li><span>MongoDB</span></li><li><span>Neo4j</span></li><li><span>OpenSearch</span></li><li><span>OpenSearch SQL and PPL</span></li><li><span>Redis</span></li><li><span>TiDB</span></li><li><span>TiKV</span></li><li><span>Vitess</span></li><li><span>XTDB</span></li><li><span>YugabyteDB</span></li><li><span>YugabyteDB YCQL</span></li></ul>
+<p><a href="status/other-engines.html" t>How far each of them is</a></p></section>
 <section><h2 t>Commercial databases</h2><p t>We started with open-source databases. Commercial ones may follow during the beta period, also one at a time.</p></section>
 <section><h2>ScratchBird</h2><p t>Studio is meant to become the management program for ScratchBird. That support is not in Studio, and it has no date: it waits until ScratchBird is ready.</p></section>

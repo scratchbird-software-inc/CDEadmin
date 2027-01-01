@@ -1,4 +1,4 @@
-import type { Bounds, ModelSnapshot, Json, Ref } from '@ddn/types';
+import type { Bounds, ModelSnapshot, Json, Ref } from '@sbn/types';
 import type { LocatedRecord, DataRecord } from './model.js';
 import type { ProjectedRecord } from './project-core.js';
 import type { GraphProjectionOptions, GraphProjectionResult } from './graph-common.js';
@@ -12,7 +12,7 @@ export type ProfileAnalyzer = (normalized: Json, target: Ref, values?: Record<st
 export interface PresentationFamily {
     readonly id: PresentationFamilyId;
     readonly version: '1.0.0';
-    readonly language: 'ddn-next-1';
+    readonly language: 'sbnd_v1.00';
     readonly profiles: readonly string[];
     readonly kind: 'graph' | 'data';
     readonly graph?: GraphProjector;

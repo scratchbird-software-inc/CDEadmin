@@ -11,35 +11,35 @@ export const SUP_AGREED = ['both', 'buyer', 'supplier', 'none'];
 export function computeSup(inputs, options) {
     const problems = [], record = clean(options.record), buyer = clean(options.buyer), supplier = clean(options.supplier), lists = { commitment: [], issue: [], handoff: [], '': [] };
     if (!record)
-        problems.push({ code: 'DDN-SUP-RECORD', message: 'No record name is written (sup_record)', incomplete: true });
+        problems.push({ code: 'SBN-SUP-RECORD', message: 'No record name is written (sup_record)', incomplete: true });
     for (const [name, text] of [['sup_buyer', buyer], ['sup_supplier', supplier]])
         if (!text)
-            problems.push({ code: 'DDN-SUP-RECORD', message: `No party name is written (${name})`, incomplete: true });
+            problems.push({ code: 'SBN-SUP-RECORD', message: `No party name is written (${name})`, incomplete: true });
     const parties = [buyer, supplier].filter(Boolean).map(pmSame), raw = inputs.filter(s => clean(s.kind) === 'commitment').map(s => clean(s.id)), ids = raw.map(pmSame);
     const counts = {};
     let both = 0;
     for (const s of inputs) {
         const k = clean(s.kind), key = s.key, p = (code, message, extra = {}) => problems.push({ code, message, key, ...extra });
         if (!SUP_KINDS.includes(k)) {
-            p('DDN-SUP-KIND', k ? `The kind "${k}" is not one of commitment, issue, handoff` : 'This element has no kind: write x_sup.kind commitment, issue or handoff', k ? { error: true } : { incomplete: true });
+            p('SBN-SUP-KIND', k ? `The kind "${k}" is not one of commitment, issue, handoff` : 'This element has no kind: write x_sup.kind commitment, issue or handoff', k ? { error: true } : { incomplete: true });
         }
         const status = clean(s.status), agreed = clean(s.agreed), who = (k === 'issue' ? [s.raised] : k === 'handoff' ? [s.from, s.to] : [s.party]).map(clean), text = clean(s.commitment), at = text ? ids.indexOf(pmSame(text)) : -1;
         const words = SUP_STATUSES[k];
         if (status && words && !words.includes(status))
-            p('DDN-SUP-STATUS', `The status "${status}" is not one of ${words.join(', ')}`, { error: true });
+            p('SBN-SUP-STATUS', `The status "${status}" is not one of ${words.join(', ')}`, { error: true });
         if (agreed && !SUP_AGREED.includes(agreed))
-            p('DDN-SUP-AGREED', `The agreed word "${agreed}" is not one of ${SUP_AGREED.join(', ')}`, { error: true });
+            p('SBN-SUP-AGREED', `The agreed word "${agreed}" is not one of ${SUP_AGREED.join(', ')}`, { error: true });
         for (const w of who)
             if (w && !parties.includes(pmSame(w)))
-                p('DDN-SUP-PARTY', `"${w}" matches neither party`);
+                p('SBN-SUP-PARTY', `"${w}" matches neither party`);
         if (k === 'handoff' && who[0] && pmSame(who[0]) === pmSame(who[1]))
-            p('DDN-SUP-PARTY', 'A handoff goes from a party to itself');
+            p('SBN-SUP-PARTY', 'A handoff goes from a party to itself');
         if ((k === 'issue' || k === 'handoff') && text && at < 0)
-            p('DDN-SUP-COMMITMENT', `The commitment "${text}" matches no commitment id`);
+            p('SBN-SUP-COMMITMENT', `The commitment "${text}" matches no commitment id`);
         if (k === 'commitment' && status === 'disputed' && agreed === 'both')
-            p('DDN-SUP-DISPUTED', 'Disputed but confirmed by both');
+            p('SBN-SUP-DISPUTED', 'Disputed but confirmed by both');
         if (k === 'commitment' && (status === 'delivered' || status === 'accepted') && !clean(s.evidence))
-            p('DDN-SUP-EVIDENCE', 'Delivered or accepted with no evidence');
+            p('SBN-SUP-EVIDENCE', 'Delivered or accepted with no evidence');
         const ok = SUP_AGREED.includes(agreed), list = lists[SUP_KINDS.includes(k) ? k : ''];
         if (words?.includes(status))
             counts[(k === 'issue' ? 'issue ' : '') + status] = (counts[(k === 'issue' ? 'issue ' : '') + status] ?? 0) + 1;
@@ -54,13 +54,13 @@ export function computeSup(inputs, options) {
             if (!id)
                 continue;
             if (seen.has(id))
-                problems.push({ code: 'DDN-SUP-DUPLICATE', message: `Two ${word} have the id "${x.id}"`, key: x.key });
+                problems.push({ code: 'SBN-SUP-DUPLICATE', message: `Two ${word} have the id "${x.id}"`, key: x.key });
             else
                 seen.add(id);
         }
     }
     if (!lists.commitment.length && !lists.issue.length && !lists.handoff.length)
-        problems.push({ code: 'DDN-SUP-EMPTY', message: 'No commitment, issue or handoff is written' });
+        problems.push({ code: 'SBN-SUP-EMPTY', message: 'No commitment, issue or handoff is written' });
     const order = [...SUP_STATUSES.commitment, ...SUP_STATUSES.issue.map(w => 'issue ' + w)];
     return { record, buyer, supplier, commitments: lists.commitment, issues: lists.issue, handoffs: lists.handoff, others: lists[''], counts: order.filter(w => counts[w]).map(w => [w, counts[w]]), both, problems };
 }

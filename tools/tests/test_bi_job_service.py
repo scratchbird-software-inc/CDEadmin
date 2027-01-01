@@ -382,7 +382,7 @@ def test_a_job_file_goes_out_and_comes_back_through_the_service(env):
     service.set_display(user, jid, {'name': 'Orders', 'chart_type': 'table', 'datasources': ['orders']})
     out = service.export_bundle(user, jid, 'ddn')
     data = base64.b64decode(out['content_b64'])
-    assert out['filename'].endswith('.ddn') and out['media_type'] == 'text/plain' and data.startswith(b'version ddn-next-1')
+    assert out['filename'].endswith('.sbnd') and out['media_type'] == 'text/plain' and data.startswith(b'version sbnd_v1.00')
     assert b'pg-prod' in data and b'sales_ro' not in data                                         # the connection label, never its account
     other = service.create(user, name='Copy')['job_id']
     service.set_connections(user, other, [dict(CONN, connection_ref='8:main', label='another')])
@@ -449,8 +449,8 @@ def test_a_job_is_committed_to_its_repository_with_status_and_approver_and_liste
     repo = _git_repo(tmp_path / 'sales-repo')
     service.set_git_settings('application', '', {'enabled': True, 'repository': str(repo), 'commit_on_status': False})
     first = service.commit_to_git(user, jid, message='first save')
-    assert first['state'] == 'committed' and first['path'] == f'jobs/{jid}.ddn' and first['repository'] == str(repo)
-    assert (repo / first['path']).read_text().startswith('version ddn-next-1')
+    assert first['state'] == 'committed' and first['path'] == f'jobs/{jid}.sbnd' and first['repository'] == str(repo)
+    assert (repo / first['path']).read_text().startswith('version sbnd_v1.00')
     assert service.commit_to_git(user, jid)['state'] == 'unchanged'
     service.update(user, jid, {'description': 'changed'})
     for target in ('DRAFT', 'PENDING'):
@@ -494,8 +494,8 @@ def test_without_a_repository_the_product_keeps_one_per_project_or_a_personal_on
     service.attach_project(user, other, 'regional-sales')
     service.commit_to_git(user, other)                                                           # a project keeps its components in one repository
     assert len(service.git_history(user, attached)['commits']) == 1 and len(service.git_history(user, other)['commits']) == 1
-    assert (tmp_path / 'managed' / 'project-regional-sales' / 'jobs' / f'{attached}.ddn').exists()
-    assert (tmp_path / 'managed' / 'project-regional-sales' / 'jobs' / f'{other}.ddn').exists()
+    assert (tmp_path / 'managed' / 'project-regional-sales' / 'jobs' / f'{attached}.sbnd').exists()
+    assert (tmp_path / 'managed' / 'project-regional-sales' / 'jobs' / f'{other}.sbnd').exists()
     service.git_root = None
     with pytest.raises(BIJobError, match='no managed repository location'):
         service.commit_to_git(user, alone)
@@ -578,7 +578,7 @@ def test_a_job_repository_is_pulled_and_pushed_only_on_request_and_never_by_a_st
     assert service.git_push(user, jid)['state'] == 'current'
     other = tmp_path / 'other'
     cloned = service.clone_repository(user, str(remote), str(other))
-    assert cloned['branch'] == 'main' and (other / 'jobs' / f'{jid}.ddn').exists()
+    assert cloned['branch'] == 'main' and (other / 'jobs' / f'{jid}.sbnd').exists()
     service.set_git_settings('application', '', {'enabled': True, 'repository': str(other), 'remote': str(remote)})
     assert service.git_pull(user, jid)['state'] == 'current'
 

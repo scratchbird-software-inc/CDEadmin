@@ -1,4 +1,4 @@
-import type { Json, Primitive } from '@ddn/types';
+import type { Json, Primitive } from '@sbn/types';
 export declare const motionDefaults: {
     readonly marker: "circle";
     readonly size: 8;

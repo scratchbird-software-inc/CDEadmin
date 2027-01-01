@@ -16,13 +16,13 @@ export function computeAdr(inputs, links, log, known = new Set()) {
     const records = inputs.map(s => {
         const number = clean(s.number), status = clean(s.status), r = { key: s.key, title: s.title, number, status, date: clean(s.date), context: clean(s.context), decision: clean(s.decision), alternatives: adrItems(s.alternatives), rationale: clean(s.rationale), consequences: clean(s.consequences), name: number || s.title };
         if (!status)
-            issues.push({ code: 'DDN-ADR-STATUS', message: 'This record has no status', key: s.key, incomplete: true });
+            issues.push({ code: 'SBN-ADR-STATUS', message: 'This record has no status', key: s.key, incomplete: true });
         else if (!ADR_STATUSES.includes(status))
-            issues.push({ code: 'DDN-ADR-STATUS', message: `The status "${status}" is not one of proposed, accepted, rejected, deprecated, superseded`, key: s.key, error: true });
+            issues.push({ code: 'SBN-ADR-STATUS', message: `The status "${status}" is not one of proposed, accepted, rejected, deprecated, superseded`, key: s.key, error: true });
         if (['accepted', 'rejected', 'deprecated', 'superseded'].includes(status) && !r.decision)
-            issues.push({ code: 'DDN-ADR-FIELD', message: `A ${status} record with no decision text`, key: s.key });
+            issues.push({ code: 'SBN-ADR-FIELD', message: `A ${status} record with no decision text`, key: s.key });
         if (!r.context)
-            issues.push({ code: 'DDN-ADR-FIELD', message: 'A record with no context', key: s.key });
+            issues.push({ code: 'SBN-ADR-FIELD', message: 'A record with no context', key: s.key });
         return r;
     });
     const seen = new Map();
@@ -30,7 +30,7 @@ export function computeAdr(inputs, links, log, known = new Set()) {
         if (r.number) {
             const n = same(r.number);
             if (seen.has(n))
-                issues.push({ code: 'DDN-ADR-DUPLICATE', message: `The record number ${r.number} is used twice`, key: r.key });
+                issues.push({ code: 'SBN-ADR-DUPLICATE', message: `The record number ${r.number} is used twice`, key: r.key });
             else
                 seen.set(n, r.key);
         }
@@ -45,7 +45,7 @@ export function computeAdr(inputs, links, log, known = new Set()) {
         todo.push(...(next.get(x) ?? []));
     } return false; };
     for (const link of links) {
-        const at = link.key ?? link.from, bad = (message) => issues.push({ code: 'DDN-ADR-SUPERSEDE', message: message + ': this link is not drawn and not counted', key: at, error: true });
+        const at = link.key ?? link.from, bad = (message) => issues.push({ code: 'SBN-ADR-SUPERSEDE', message: message + ': this link is not drawn and not counted', key: at, error: true });
         if (!ids.has(link.from) || !ids.has(link.to)) {
             if (known.has(link.from) && known.has(link.to))
                 bad('A supersession link must join two records');
@@ -57,7 +57,7 @@ export function computeAdr(inputs, links, log, known = new Set()) {
         }
         const id = link.from + '\u0000' + link.to;
         if (pairs.has(id)) {
-            issues.push({ code: 'DDN-ADR-DUPLICATE', message: 'This link is written twice; it is drawn and counted once', key: at });
+            issues.push({ code: 'SBN-ADR-DUPLICATE', message: 'This link is written twice; it is drawn and counted once', key: at });
             continue;
         }
         if (reaches(link.to, link.from)) {
@@ -71,14 +71,14 @@ export function computeAdr(inputs, links, log, known = new Set()) {
     const old = new Set(kept.map(l => l.to));
     for (const r of records) {
         if (old.has(r.key) && r.status && r.status !== 'superseded')
-            issues.push({ code: 'DDN-ADR-SUPERSEDE', message: `This record is superseded by a link but its status is ${r.status}, not superseded`, key: r.key });
+            issues.push({ code: 'SBN-ADR-SUPERSEDE', message: `This record is superseded by a link but its status is ${r.status}, not superseded`, key: r.key });
         if (r.status === 'superseded' && !old.has(r.key))
-            issues.push({ code: 'DDN-ADR-SUPERSEDE', message: 'The status is superseded but no link supersedes this record', key: r.key });
+            issues.push({ code: 'SBN-ADR-SUPERSEDE', message: 'The status is superseded but no link supersedes this record', key: r.key });
     }
     if (!records.length)
-        issues.push({ code: 'DDN-ADR-EMPTY', message: 'No record is written' });
+        issues.push({ code: 'SBN-ADR-EMPTY', message: 'No record is written' });
     if (!clean(log))
-        issues.push({ code: 'DDN-ADR-LOG', message: 'No log name is written', incomplete: true });
+        issues.push({ code: 'SBN-ADR-LOG', message: 'No log name is written', incomplete: true });
     return { records, links: kept, issues };
 }
 /** "6 records: 3 accepted, 1 proposed" ("1 record"); a count of zero is left out and a record with another or no status is in the first number only. */

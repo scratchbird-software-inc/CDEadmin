@@ -1,0 +1,115 @@
+version sbnd_v1.00
+
+element "row1" as "record"
+    with
+        id "row1"
+        title "Billing"
+
+element "row2" as "record"
+    with
+        id "row2"
+        title "Orders"
+
+element "col1" as "record"
+    with
+        id "col1"
+        title "Ledger"
+
+element "col2" as "record"
+    with
+        id "col2"
+        title "Stock"
+
+relation "cell1" as "assoc"
+    with
+        id "cell1"
+        title "a"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value "uses"
+
+relation "cell2" as "assoc"
+    with
+        id "cell2"
+        title "b"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_record
+                value 3
+
+relation "cell3" as "assoc"
+    with
+        id "cell3"
+        title "c"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_record
+                value "feeds"
+
+view "view" as "matrix.relations@1"
+    with
+        id "view"
+        title "Relationship matrix"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                relation "assoc"
+                grid
+                    columns
+                        item
+                            index 0
+                            background "#fef9c3"
+                    rows
+                        item
+                            index 1
+                            background "#dcfce7"
+                    cells
+                        item
+                            row 0
+                            column 1
+                            background "#fee2e2"
+                            color "#7f1d1d"

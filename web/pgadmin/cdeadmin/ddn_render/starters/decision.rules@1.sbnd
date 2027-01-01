@@ -1,0 +1,99 @@
+version sbnd_v1.00
+
+element "regular" as "entity"
+    with
+        id "regular"
+        title "Regular customer"
+        name "regular"
+        content
+            allowed_values
+                type "boolean"
+
+element "total" as "entity"
+    with
+        id "total"
+        title "Order total"
+        name "total"
+        content
+            allowed_values
+                type "number"
+                min 0
+                max 5000
+
+element "discount" as "entity"
+    with
+        id "discount"
+        title "Discount"
+        name "discount"
+
+element "n" as "rule.row"
+    with
+        id "n"
+        title "New customer"
+        metadata
+            x_rule
+                inputs
+                    regular
+                        op "eq"
+                        value false
+                    total
+                        op "gte"
+                        value 0
+                outputs
+                    discount "none"
+
+element "rs" as "rule.row"
+    with
+        id "rs"
+        title "Regular, small order"
+        metadata
+            x_rule
+                inputs
+                    regular
+                        op "eq"
+                        value true
+                    total
+                        op "lt"
+                        value 500
+                outputs
+                    discount "2 %"
+
+element "rb" as "rule.row"
+    with
+        id "rb"
+        title "Regular, large order"
+        metadata
+            x_rule
+                inputs
+                    regular
+                        op "eq"
+                        value true
+                    total
+                        op "gte"
+                        value 500
+                outputs
+                    discount "5 %"
+
+view "view" as "decision.rules@1"
+    with
+        id "view"
+        title "Discount on an order"
+        selection
+            include
+                item
+                    id "n"
+                item
+                    id "rs"
+                item
+                    id "rb"
+        projection
+            options
+                inputs
+                    item
+                        id "regular"
+                    item
+                        id "total"
+                outputs
+                    item "discount"
+                hit_policy "unique"
+                coverage "complete"

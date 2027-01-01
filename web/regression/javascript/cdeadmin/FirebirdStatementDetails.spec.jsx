@@ -1,12 +1,11 @@
-import {libraries} from './ddnTestRuntime';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import FirebirdStatementDetails, {statementFiles} from 'sources/Dialogs/FirebirdStatementDetails';
+import FirebirdStatementDetails from 'sources/Dialogs/FirebirdStatementDetails';
 import getApiInstance from 'sources/api_instance';
 import {withTheme} from '../fake_theme';
 
 jest.mock('sources/api_instance', () => ({__esModule: true, default: jest.fn()}));
 jest.mock('sources/url_for', () => ({__esModule: true, default: () => '/monitor/statement'}));
-jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: ({files}) => <pre>{files['statement.ddn']}</pre>}));
+jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({HostFigure: ({name, data}) => <pre>{name} {JSON.stringify(data)}</pre>}));
 
 describe('Firebird statement inspection', () => {
   const Component = withTheme(FirebirdStatementDetails);
@@ -26,18 +25,7 @@ describe('Firebird statement inspection', () => {
     fireEvent.click(await screen.findByRole('option', {name: '17 (attachment 19)'}));
     fireEvent.click(screen.getByRole('button', {name: 'Inspect SQL and plan'}));
     await waitFor(() => expect(post).toHaveBeenCalledWith('/monitor/statement?target_id=registered%20db', {...row, sample_id: 'sample'}));
-    expect(await screen.findByText(/Native statement inspection/)).toHaveTextContent('native plan');
+    expect(await screen.findByText(/firebird.statement/)).toHaveTextContent('native plan');
     expect(screen.queryByRole('button', {name: /execute|cancel statement/i})).toBeNull();
-  });
-  it('keeps native text as quoted SBN data, including multiline delimiters', () => {
-    const text = 'quote " }\nview injected { /*';
-    const files = statementFiles({sql_text: {value: text, truncated: true}, explained_plan: {value: null}});
-    const parsed=libraries.language.decodeSources({entry:'statement.ddn',files:[{id:'statement.ddn',text:files['statement.ddn'],revision:'test',encoding:'utf-8',writable:true}]});
-    expect(parsed.syntaxValid).toBe(true);
-    const records=libraries.model.listRecords(parsed.normalized);
-    expect(records.filter(row=>row.kind==='view')).toHaveLength(1);
-    const record=records.find(row=>row.ref.id==='r0').record.metadata.x_record;
-    expect(JSON.parse(record.native_json).text).toBe(text);
-    expect(record.truncated).toBe('Yes');
   });
 });

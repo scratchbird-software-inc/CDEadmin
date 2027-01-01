@@ -7,9 +7,9 @@ jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
   DDNViewerSurface: props => {viewer = props; return <div>DuckDB SBN viewer</div>;},
 }));
 const Component = withTheme(DuckDBServerCatalog);
-const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn',
-  view: 'inventory_1', files: {'catalog.ddn': 'native facts'}};
-const document = {snapshot, views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}]};
+const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd',
+  view: 'inventory_1', files: {'catalog.sbnd': 'native facts'}};
+const document = {snapshot, views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.sbnd'}]};
 
 describe('DuckDB registered-file catalog', () => {
   it('captures selected files separately and displays unavailable targets', async () => {

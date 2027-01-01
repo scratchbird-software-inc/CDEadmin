@@ -32,5 +32,5 @@ export interface Rel {
     line: number;
 }
 export declare function c4(lines: Line[], title: string | undefined, notes: Notes): ConversionResult;
-/** Write the DDN for a C4 model (elements, boundaries, relationships); shared with the PlantUML converter. */
+/** Write the SBN for a C4 model (elements, boundaries, relationships); shared with the PlantUML converter. */
 export declare function writeC4(mode: Mode, profile: string, header: string, heading: string | undefined, nodes: Map<string, Node>, boundaries: Map<string, Boundary>, rels: Rel[], notes: Notes): ConversionResult;

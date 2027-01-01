@@ -50,7 +50,7 @@ export declare const designerMessages: {
     readonly 'designer.tip.projection': "How this data-bound view is projected (chart, matrix, …)";
     readonly 'designer.tip.datasets': "Datasets that feed data-bound views";
     readonly 'designer.tip.status': "Design status: in progress, in review, accepted";
-    readonly 'designer.tip.source': "Edit the DDN source of a file in a dialog";
+    readonly 'designer.tip.source': "Edit the SBN source of a file in a dialog";
     readonly 'designer.tip.removeFromView': "Take the selected element out of this view only; it stays in the model and in other views";
     readonly 'designer.tip.delete': "Delete the selected element everywhere: from the model and every view (Delete key)";
     readonly 'designer.tip.undo': "Undo (Ctrl+Z)";
@@ -254,10 +254,10 @@ export declare const designerMessages: {
     readonly 'designer.palette.group': "{group} · {count}";
     readonly 'designer.rename.aria': "Element name";
     readonly 'designer.rename.placeholder': "Name";
-    readonly 'designer.source.region': "DDN source";
+    readonly 'designer.source.region': "SBN source";
     readonly 'designer.source.file': "Source file";
     readonly 'designer.source.copy': "Copy source";
-    readonly 'designer.source.copy.title': "Copy the DDN source text to the clipboard";
+    readonly 'designer.source.copy.title': "Copy the SBN source text to the clipboard";
     readonly 'designer.source.close': "Close the source";
     readonly 'designer.remove.apply': "Remove";
     readonly 'designer.remove.text': "Remove \"{name}\" from this view? It stays in the model and in every other view.";

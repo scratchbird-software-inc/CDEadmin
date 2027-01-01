@@ -1,0 +1,198 @@
+version sbnd_v1.00
+
+element "m0" as "container"
+    with
+        id "m0"
+        title "Book"
+        metadata
+            x_topicmap
+                kind "map"
+                id "book"
+
+element "m1" as "container"
+    with
+        id "m1"
+        title "Part one"
+        metadata
+            x_topicmap
+                kind "map"
+                id "one"
+
+element "m2" as "container"
+    with
+        id "m2"
+        title "Part two"
+        metadata
+            x_topicmap
+                kind "map"
+                id "two"
+
+element "t1" as "object"
+    with
+        id "t1"
+        title "Alpha"
+        metadata
+            x_topicmap
+                kind "topic"
+                id "alpha"
+                body "The first topic."
+
+element "t2" as "object"
+    with
+        id "t2"
+        title "Beta"
+        metadata
+            x_topicmap
+                kind "topic"
+                id "beta"
+                body "The second topic."
+
+element "t3" as "object"
+    with
+        id "t3"
+        title "Gamma"
+        metadata
+            x_topicmap
+                kind "topic"
+                id "gamma"
+                body "The third topic."
+
+relation "i1" as "assoc"
+    with
+        id "i1"
+        endpoints
+            item
+                definition
+                    id "m0"
+            item
+                definition
+                    id "m1"
+        metadata
+            x_topicmap
+                kind "include"
+                order 1
+
+relation "i2" as "assoc"
+    with
+        id "i2"
+        endpoints
+            item
+                definition
+                    id "m0"
+            item
+                definition
+                    id "m2"
+        metadata
+            x_topicmap
+                kind "include"
+                order 2
+
+relation "i3" as "assoc"
+    with
+        id "i3"
+        endpoints
+            item
+                definition
+                    id "m1"
+            item
+                definition
+                    id "t1"
+        metadata
+            x_topicmap
+                kind "include"
+                order 1
+
+relation "i4" as "assoc"
+    with
+        id "i4"
+        endpoints
+            item
+                definition
+                    id "m1"
+            item
+                definition
+                    id "t2"
+        metadata
+            x_topicmap
+                kind "include"
+                order 2
+
+relation "i5" as "assoc"
+    with
+        id "i5"
+        endpoints
+            item
+                definition
+                    id "m2"
+            item
+                definition
+                    id "t1"
+        metadata
+            x_topicmap
+                kind "include"
+                order 1
+
+relation "i6" as "assoc"
+    with
+        id "i6"
+        endpoints
+            item
+                definition
+                    id "m2"
+            item
+                definition
+                    id "t3"
+        metadata
+            x_topicmap
+                kind "include"
+                order 2
+
+relation "x1" as "assoc"
+    with
+        id "x1"
+        endpoints
+            item
+                definition
+                    id "t2"
+            item
+                definition
+                    id "t3"
+        metadata
+            x_topicmap
+                kind "xref"
+                link "see also"
+
+view "view" as "doc.topicmap@1"
+    with
+        id "view"
+        title "Topic map"
+        selection
+            include
+                item
+                    id "m0"
+                item
+                    id "m1"
+                item
+                    id "m2"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "i4"
+                item
+                    id "i5"
+                item
+                    id "i6"
+                item
+                    id "x1"
+        projection
+            options

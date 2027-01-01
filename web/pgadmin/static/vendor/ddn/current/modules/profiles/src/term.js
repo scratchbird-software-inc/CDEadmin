@@ -11,13 +11,13 @@ export const TERM_GROUPS = ['broader', 'narrower', 'related', 'replaced by'];
 export function computeTerm(inputs, options) {
     const problems = [], record = clean(options.record), others = [], raw = [];
     if (!record)
-        problems.push({ code: 'DDN-TERM-RECORD', message: 'No glossary name is written (term_record)', incomplete: true });
+        problems.push({ code: 'SBN-TERM-RECORD', message: 'No glossary name is written (term_record)', incomplete: true });
     for (const s of inputs) {
         const k = clean(s.kind);
         if (k === 'term')
             raw.push(s);
         else {
-            problems.push({ code: 'DDN-TERM-KIND', message: k ? `The kind "${k}" is not term` : 'This element has no kind: write x_term.kind term', key: s.key, ...(k ? { error: true } : { incomplete: true }) });
+            problems.push({ code: 'SBN-TERM-KIND', message: k ? `The kind "${k}" is not term` : 'This element has no kind: write x_term.kind term', key: s.key, ...(k ? { error: true } : { incomplete: true }) });
             others.push({ key: s.key, title: clean(s.title), kind: k });
         }
     }
@@ -28,40 +28,40 @@ export function computeTerm(inputs, options) {
         const p = (code, message, extra = {}) => problems.push({ code, message, key: s.key, ...extra });
         const title = clean(s.title), status = clean(s.status), known = TERM_STATUSES.includes(status), replaced = clean(s.replaced_by), aliases = pmList(s.aliases);
         if (status && !known)
-            p('DDN-TERM-STATUS', `The status "${status}" is not one of ${TERM_STATUSES.join(', ')}`, { error: true });
+            p('SBN-TERM-STATUS', `The status "${status}" is not one of ${TERM_STATUSES.join(', ')}`, { error: true });
         else if (known)
             counts[status]++;
         if (!clean(s.definition))
-            p('DDN-TERM-DEFINITION', `The term "${title}" has no definition`);
+            p('SBN-TERM-DEFINITION', `The term "${title}" has no definition`);
         if (status === 'deprecated' && !replaced)
-            p('DDN-TERM-DEPRECATED', `The deprecated term "${title}" names no replacement (replaced_by)`);
+            p('SBN-TERM-DEPRECATED', `The deprecated term "${title}" names no replacement (replaced_by)`);
         if (status !== 'deprecated' && replaced)
-            p('DDN-TERM-DEPRECATED', `The term "${title}" names a replacement but is not deprecated`);
+            p('SBN-TERM-DEPRECATED', `The term "${title}" names a replacement but is not deprecated`);
         aliases.forEach((a, j) => { if (aliases.findIndex(o => pmSame(o) === pmSame(a)) < j)
-            p('DDN-TERM-ALIAS', `The alias "${a}" is written twice in the term "${title}"`); });
+            p('SBN-TERM-ALIAS', `The alias "${a}" is written twice in the term "${title}"`); });
         const links = [...['broader', 'narrower', 'related'].flatMap(g => pmList(s[g]).map(text => ({ group: g, text, at: at(text) }))), ...(replaced ? [{ group: 'replaced by', text: replaced, at: at(replaced) }] : [])];
         for (const l of links) {
             if (l.at < 0)
-                p('DDN-TERM-LINK', `The ${l.group} link "${l.text}" matches no term`);
+                p('SBN-TERM-LINK', `The ${l.group} link "${l.text}" matches no term`);
             else if (l.at === i)
-                p('DDN-TERM-SELF', `The term "${title}" has a ${l.group} link to itself`);
+                p('SBN-TERM-SELF', `The term "${title}" has a ${l.group} link to itself`);
             else if (l.group === 'broader')
                 parents[i].add(l.at);
             else if (l.group === 'narrower')
                 parents[l.at].add(i);
         }
         const both = new Set(links.filter(l => l.group === 'narrower' && l.at >= 0 && l.at !== i && links.some(o => o.group === 'broader' && o.at === l.at)).map(l => l.at));
-        both.forEach(j => p('DDN-TERM-BROADER', `The term "${title}" is both broader and narrower of "${clean(raw[j].title)}"`));
+        both.forEach(j => p('SBN-TERM-BROADER', `The term "${title}" is both broader and narrower of "${clean(raw[j].title)}"`));
         return { key: s.key, number: i + 1, title, id: clean(s.id), aliases, definition: clean(s.definition), scope: clean(s.scope), status, known, links, source: clean(s.source), note: clean(s.note) };
     });
     terms.forEach((t, i) => {
         if (!t.title)
             return;
         if (terms.findIndex(o => pmSame(o.title) === pmSame(t.title)) < i)
-            problems.push({ code: 'DDN-TERM-DUPLICATE', message: `Two terms have the label "${t.title}"`, key: t.key });
+            problems.push({ code: 'SBN-TERM-DUPLICATE', message: `Two terms have the label "${t.title}"`, key: t.key });
         const other = terms.find((o, j) => j !== i && o.aliases.some(a => pmSame(a) === pmSame(t.title)));
         if (other)
-            problems.push({ code: 'DDN-TERM-DUPLICATE', message: `The label "${t.title}" is an alias of the term "${other.title}"`, key: t.key });
+            problems.push({ code: 'SBN-TERM-DUPLICATE', message: `The label "${t.title}" is an alias of the term "${other.title}"`, key: t.key });
     });
     // The children of a term are the terms that have it as a parent, in the order written; the outline starts at the terms with no parent.
     const kids = terms.map((_, j) => terms.map((__, i) => i).filter(i => parents[i].has(j))), outline = [], shown = new Set();
@@ -78,9 +78,9 @@ export function computeTerm(inputs, options) {
     const reach = (a, goal, seen = new Set()) => kids[a].some(c => c === goal || (!seen.has(c) && (seen.add(c), reach(c, goal, seen))));
     const closing = terms.findIndex((_, i) => reach(i, i));
     if (closing >= 0)
-        problems.push({ code: 'DDN-TERM-BROADER', message: `The broader and narrower links form a cycle through "${terms[closing].title}"`, key: terms[closing].key });
+        problems.push({ code: 'SBN-TERM-BROADER', message: `The broader and narrower links form a cycle through "${terms[closing].title}"`, key: terms[closing].key });
     if (!terms.length)
-        problems.push({ code: 'DDN-TERM-EMPTY', message: 'No term is written' });
+        problems.push({ code: 'SBN-TERM-EMPTY', message: 'No term is written' });
     const all = terms.flatMap(t => t.links);
     return { record, terms, others, outline, counts, links: all.length, unmatched: all.filter(l => l.at < 0).length, problems };
 }

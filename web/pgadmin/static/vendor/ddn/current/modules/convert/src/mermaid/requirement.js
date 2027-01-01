@@ -1,4 +1,4 @@
-// Mermaid requirementDiagram → DDN SysML requirements diagram (sysml.requirements@1).
+// Mermaid requirementDiagram → SBN SysML requirements diagram (sysml.requirements@1).
 import { label, Names, Notes, q, unquote, Writer } from '../common.js';
 const PROFILE = 'sysml.requirements@1';
 const KINDS = {
@@ -81,7 +81,7 @@ export function requirement(lines, title, notes) {
         }
         good.push(l);
     }
-    // Roles: DDN lets only a verification case be the source of a verify relation.
+    // Roles: SBN lets only a verification case be the source of a verify relation.
     const role = new Map();
     for (const item of items.values())
         role.set(item.id, item.requirement ? 'req.requirement' : 'req.implementation');
@@ -90,27 +90,27 @@ export function requirement(lines, title, notes) {
         const from = items.get(l.from);
         if (l.type === 'verifies') {
             if (from.requirement) {
-                notes.unsupported(l.line, `${l.from} - verifies -> ${l.to}: DDN allows only a verification case to verify, and ${l.from} is a requirement`);
+                notes.unsupported(l.line, `${l.from} - verifies -> ${l.to}: SBN allows only a verification case to verify, and ${l.from} is a requirement`);
                 continue;
             }
             if (role.get(l.from) !== 'req.test')
-                notes.approximated(l.line, `${l.from} is drawn as a verification case because it verifies ${l.to} (DDN allows only a verification case to verify)`);
+                notes.approximated(l.line, `${l.from} is drawn as a verification case because it verifies ${l.to} (SBN allows only a verification case to verify)`);
             role.set(l.from, 'req.test');
         }
         if (l.type === 'satisfies' && from.requirement) {
-            notes.unsupported(l.line, `${l.from} - satisfies -> ${l.to}: DDN allows only a design element to satisfy, and ${l.from} is a requirement`);
+            notes.unsupported(l.line, `${l.from} - satisfies -> ${l.to}: SBN allows only a design element to satisfy, and ${l.from} is a requirement`);
             continue;
         }
         final.push(l);
     }
     for (const l of final)
         if (l.type === 'satisfies' && role.get(l.from) === 'req.test') {
-            notes.unsupported(l.line, `${l.from} both verifies and satisfies; DDN gives an element one role`);
+            notes.unsupported(l.line, `${l.from} both verifies and satisfies; SBN gives an element one role`);
         }
     const usable = final.filter(l => !(l.type === 'satisfies' && role.get(l.from) === 'req.test'));
     const names = new Names(), out = new Writer();
     if (!items.size)
-        return { ddn: '', diagram: 'requirementDiagram', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The requirement diagram defines nothing to convert' }] };
+        return { sbn: '', diagram: 'requirementDiagram', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The requirement diagram defines nothing to convert' }] };
     const viewName = names.fresh(title ?? 'Requirements');
     const ids = new Map([...items.keys()].map(id => [id, names.name(id)]));
     out.line(0, `view ${q(viewName)} as ${PROFILE}`);
@@ -130,7 +130,7 @@ export function requirement(lines, title, notes) {
             if (method)
                 detail.push('Verification method: ' + method);
             if (risk || method)
-                notes.approximated(item.line, `${item.id}: risk and verification method are kept in the element's description (DDN has no property for them)`);
+                notes.approximated(item.line, `${item.id}: risk and verification method are kept in the element's description (SBN has no property for them)`);
         }
         else {
             const type = f.get('type'), docref = f.get('docref');
@@ -139,7 +139,7 @@ export function requirement(lines, title, notes) {
             if (docref)
                 detail.push('Document reference: ' + docref);
             if (type || docref)
-                notes.approximated(item.line, `${item.id}: type and document reference are kept in the element's description (DDN has no property for them)`);
+                notes.approximated(item.line, `${item.id}: type and document reference are kept in the element's description (SBN has no property for them)`);
         }
         const code = f.get('id'), body = f.get('text');
         const block = {};
@@ -147,9 +147,9 @@ export function requirement(lines, title, notes) {
             if (item.kind && item.kind !== 'Requirement')
                 notes.approximated(item.line, `${item.id}: ${item.kind} is drawn as a plain requirement; the kind is kept as the stereotype`);
             if (!code || !body)
-                notes.unsupported(item.line, `${item.id}: ${!code ? 'id' : 'text'} is missing; DDN requires every requirement to have a code and text`);
+                notes.unsupported(item.line, `${item.id}: ${!code ? 'id' : 'text'} is missing; SBN requires every requirement to have a code and text`);
             else if (codes.has(code))
-                notes.unsupported(item.line, `${item.id}: the id "${code}" is already used by another requirement; DDN requires unique codes`);
+                notes.unsupported(item.line, `${item.id}: the id "${code}" is already used by another requirement; SBN requires unique codes`);
             if (code && body && !codes.has(code)) {
                 codes.add(code);
                 block['x_diagram'] = { code, text: body, ...(item.kind && item.kind !== 'Requirement' ? { stereotype: item.kind } : {}) };
@@ -167,6 +167,6 @@ export function requirement(lines, title, notes) {
     }
     for (const l of usable)
         out.line(1, `connect ${q(ids.get(l.from))} to ${q(ids.get(l.to))} as ${RELATIONS[l.type]}`);
-    return { ddn: out.toString(), diagram: 'requirementDiagram', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'requirementDiagram', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=requirement.js.map

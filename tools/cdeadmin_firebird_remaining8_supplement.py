@@ -490,7 +490,7 @@ def run_all(runtime: Path, evidence_base: Path, start_from: str = 'all'):
                     col_node = 'n_' + sha256(b'column:FILTERED_KEEP:NOTE').hexdigest()
                     ddn_ed = subprocess.run(
                         ['node', str(ROOT / 'tools/ddn_edit.mjs')],
-                        input=json.dumps({'snapshot': deepcopy(orig_snap), 'edits': [{'target': {'file': 'relations.ddn', 'id': col_node}, 'path': 'description', 'value': 'Filtered edit without sibling drop'}]}),
+                        input=json.dumps({'snapshot': deepcopy(orig_snap), 'edits': [{'target': {'file': 'relations.sbnd', 'id': col_node}, 'path': 'description', 'value': 'Filtered edit without sibling drop'}]}),
                         text=True, capture_output=True, timeout=30, check=True,
                     )
                     ex_filtered = handoff(cap_filtered['snapshot'], orig_snap, json.loads(ddn_ed.stdout))
@@ -546,7 +546,7 @@ def run_all(runtime: Path, evidence_base: Path, start_from: str = 'all'):
 
                     ddn_ed_http = subprocess.run(
                         ['node', str(ROOT / 'tools/ddn_edit.mjs')],
-                        input=json.dumps({'snapshot': deepcopy(orig_diag), 'edits': [{'target': {'file': 'relations.ddn', 'id': col_node}, 'path': 'description', 'value': 'Filtered edit without sibling drop'}]}),
+                        input=json.dumps({'snapshot': deepcopy(orig_diag), 'edits': [{'target': {'file': 'relations.sbnd', 'id': col_node}, 'path': 'description', 'value': 'Filtered edit without sibling drop'}]}),
                         text=True, capture_output=True, timeout=30, check=True,
                     )
                     rel_rev = http.post(q04_srv['ws_url'], json={

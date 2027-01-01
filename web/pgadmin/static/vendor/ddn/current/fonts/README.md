@@ -1,6 +1,6 @@
-# Optional DDN font resources
+# Optional SBN font resources
 
-These four open font families form the standard local suite. They are optional page resources, separate from the DDN JavaScript runtime and its generic font defaults. No network service is needed to use them.
+These four open font families form the standard local suite. They are optional page resources, separate from the SBN JavaScript runtime and its generic font defaults. No network service is needed to use them.
 
 | Family | Purpose | Version | Weight range | Faces |
 | --- | --- | --- | --- | --- |
@@ -20,15 +20,15 @@ Official sources and retained licenses:
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [local license](jetbrains-mono/OFL.txt).
 - [Caveat](https://github.com/googlefonts/caveat), [local license](caveat/OFL.txt).
 
-All four fonts use SIL Open Font License 1.1. These upstream notices and font licenses remain separate from DDN's GPL-2.0-or-later licence. Inter, Source Serif and JetBrains Mono WOFF2 binaries are unchanged. Caveat is the official variable TTF compressed to WOFF2 using `fonttools 4.59.2` with `brotli 1.1.0`; no subsetting, outline edits or naming changes were made. To reproduce that compression, download the pinned `sourceURL` from the manifest, check `sourceSha256`, then use `TTFont(input)`, set `font.flavor = 'woff2'`, and `font.save(output)` in an environment containing those versions. The recorded WOFF2 SHA-256 is the output integrity authority.
+All four fonts use SIL Open Font License 1.1. These upstream notices and font licenses remain separate from SBN's GPL-2.0-or-later licence. Inter, Source Serif and JetBrains Mono WOFF2 binaries are unchanged. Caveat is the official variable TTF compressed to WOFF2 using `fonttools 4.59.2` with `brotli 1.1.0`; no subsetting, outline edits or naming changes were made. To reproduce that compression, download the pinned `sourceURL` from the manifest, check `sourceSha256`, then use `TTFont(input)`, set `font.flavor = 'woff2'`, and `font.save(output)` in an environment containing those versions. The recorded WOFF2 SHA-256 is the output integrity authority.
 
 Build the resource pack from repository root:
 
 ```sh
 source tooling/env.sh
-node tooling/workspace/ddn-fonts.mjs .work/builds/ddn-fonts
+node tooling/workspace/sbn-fonts.mjs .work/builds/sbn-fonts
 ```
 
-The builder verifies every font and license hash before producing `ddn-fonts.js`, `ddn-fonts-manifest.json` and `ddn-fonts-LICENSES.txt`. The JavaScript pack includes all notices and local data URLs, so it also works beside a standalone HTML file opened with `file://`. The optional script is approximately 2.63 MB including base64 encoding and notices. It does not request external fonts. Preserve its notices when distributing it.
+The builder verifies every font and license hash before producing `sbn-fonts.js`, `sbn-fonts-manifest.json` and `sbn-fonts-LICENSES.txt`. The JavaScript pack includes all notices and local data URLs, so it also works beside a standalone HTML file opened with `file://`. The optional script is approximately 2.63 MB including base64 encoding and notices. It does not request external fonts. Preserve its notices when distributing it.
 
-See [the browser font integration contract](../../../../docs/DDN/FONTS.md) for installation, custom local fonts, persistence and SVG export.
+See [the browser font integration contract](../../../../docs/SBN/FONTS.md) for installation, custom local fonts, persistence and SVG export.

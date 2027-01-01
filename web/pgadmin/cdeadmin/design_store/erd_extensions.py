@@ -1156,12 +1156,12 @@ def _introspect_catalog_tables(
 
 
 # ---------------------------------------------------------------------------
-# 4-Level ERD State <-> SBN Serialization (0 diagnostics in ddn-next-1)
+# 4-Level ERD State <-> SBN Serialization (0 diagnostics in sbnd_v1.00)
 # ---------------------------------------------------------------------------
 
 
 def _serialize_erd_state_to_ddn(state: Mapping[str, Any]) -> str:
-    """Serialize structured 4-level ERD state into valid ddn-next-1 text."""
+    """Serialize structured 4-level ERD state into valid sbnd_v1.00 text."""
     title = str(state.get('title') or 'ERD Model')
     user_extensions = dict(state.get('extensions') or {})
     # Strip internal envelope key before re-embedding so it never nests
@@ -1303,7 +1303,7 @@ def _serialize_erd_state_to_ddn(state: Mapping[str, Any]) -> str:
             'pk_constraint_name': raw_p.get('pk_constraint_name'),
         }
 
-    # 4. Deployment nodes (keep SBN element role == 'table' for ddn-next-1)
+    # 4. Deployment nodes (keep SBN element role == 'table' for sbnd_v1.00)
     deployment_ids: set[str] = set()
     for raw_d in state.get('deployment_nodes') or []:
         if not isinstance(raw_d, Mapping):

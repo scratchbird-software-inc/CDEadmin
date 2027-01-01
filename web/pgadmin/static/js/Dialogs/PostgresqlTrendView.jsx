@@ -1,8 +1,8 @@
 import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, MenuItem, TextField} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {POSTGRESQL_TREND_METRICS, postgresqlTrendDatabases, postgresqlTrendFiles} from '../cdeadmin_ui/integrations/ddn/postgresqlTrends';
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
+import {POSTGRESQL_TREND_METRICS, latest, postgresqlTrendDatabases} from '../cdeadmin_ui/integrations/ddn/figureChoices';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
 export default function PostgresqlTrendView({snapshot, scope, historical=false}) {
@@ -11,8 +11,8 @@ export default function PostgresqlTrendView({snapshot, scope, historical=false})
   const databaseId = choices.some(item => item.id === selected) ? selected : choices[0]?.id || '';
   const [metric, setMetric] = useState('xact_commit');
   const [limit, setLimit] = useState(120);
-  const files = useMemo(() => postgresqlTrendFiles(snapshot, scope, databaseId, metric, limit), [snapshot, scope, databaseId, metric, limit]);
-  return <Box sx={{minHeight: 450}}>
+  const data = useMemo(() => ({snapshot: latest(snapshot, limit), scope, database: databaseId, metric, limit}), [snapshot, scope, databaseId, metric, limit]);
+  return <Box sx={{minHeight: 450, flexShrink: 0}}>
     <FormReference formKey="postgresql-recent-observations" />
     <Alert severity="info">{historical ? 'Persisted observations.' : 'Past observations from this process only.'} Collection: {snapshot?.state || 'Unknown'}.
       Retained: {snapshot?.samples?.length || 0}. Evicted: {snapshot?.retention_evictions || 0}.
@@ -31,7 +31,7 @@ export default function PostgresqlTrendView({snapshot, scope, historical=false})
         {[30, 120, 720].map(count => <MenuItem key={count} value={count}>Last {count} samples</MenuItem>)}
       </TextField>
     </Box>
-    <DDNViewerSurface files={files} entry="trends.ddn" view="trends" presentation />
+    <HostFigure name="postgresql.trends" data={data} />
   </Box>;
 }
 PostgresqlTrendView.propTypes = {snapshot: PropTypes.object, scope: PropTypes.oneOf(['server', 'database']).isRequired, historical: PropTypes.bool};

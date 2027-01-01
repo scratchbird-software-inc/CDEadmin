@@ -17,16 +17,16 @@ jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
   DDNViewerSurface: props => {viewer = props; return <div>Native SBN viewer</div>;},
   DDNDesignerSurface: props => <div>Native SBN designer
     <button onClick={() => props.onReady({snapshot: () => ({...props.snapshot,
-      files: {'catalog.ddn': 'authored native facts'}})})}>Prepare SBN draft</button>
+      files: {'catalog.sbnd': 'authored native facts'}})})}>Prepare SBN draft</button>
   </div>,
 }));
 jest.mock('sources/cdeadmin_ui/data/PagedDataGrid', () => function MockGrid(props) {
   return <div aria-label={props['aria-label']}>{props.rows.length} changes</div>;
 });
 const Component = withTheme(DuckDBCatalog);
-const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1',
-  files: {'catalog.ddn': 'native metadata'}};
-const capture = {snapshot, views: [{id: 'inventory_1', label: 'Native inventory', entry: 'catalog.ddn'}],
+const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1',
+  files: {'catalog.sbnd': 'native metadata'}};
+const capture = {snapshot, views: [{id: 'inventory_1', label: 'Native inventory', entry: 'catalog.sbnd'}],
   provenance: {objects: 2, coverage: 'partial', warnings: ['Visibility is partial']}};
 
 describe('DuckDB native catalog form', () => {
@@ -58,7 +58,7 @@ describe('DuckDB native catalog form', () => {
     const catalog = {...capture, objects: [{resource_id: 'native-table', kind: 'table',
       path: ['owned', 'main', 'facts']}]};
     const data = {snapshot: {...snapshot, view: 'result_1'},
-      views: [{id: 'result_1', label: 'Data page 1', entry: 'catalog.ddn'}],
+      views: [{id: 'result_1', label: 'Data page 1', entry: 'catalog.sbnd'}],
       acquisition: {rows: 1, relation: 'facts', mode: 'sample'}, warnings: []};
     const post = jest.fn().mockResolvedValueOnce(catalog).mockResolvedValueOnce(data);
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
@@ -101,7 +101,7 @@ describe('DuckDB native catalog form', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Preview native changes'}));
     await waitFor(() => expect(post).toHaveBeenLastCalledWith({action: 'duckdb_schema_plan', request: {
       database_target_id: 'owned-duckdb-file', baseline: JSON.stringify(snapshot),
-      desired: JSON.stringify({...snapshot, files: {'catalog.ddn': 'authored native facts'}})}}));
+      desired: JSON.stringify({...snapshot, files: {'catalog.sbnd': 'authored native facts'}})}}));
     expect(screen.getByText(/Native preview only; no SQL was executed/)).toBeVisible();
   });
 
@@ -125,7 +125,7 @@ describe('DuckDB native catalog form', () => {
     await screen.findByText(/Native receipt review-1: reviewed/);
     expect(post).toHaveBeenLastCalledWith({action: 'duckdb_schema_review', request: {
       database_target_id: 'owned-duckdb-file', baseline: JSON.stringify(snapshot),
-      desired: JSON.stringify({...snapshot, files: {'catalog.ddn': 'authored native facts'}}),
+      desired: JSON.stringify({...snapshot, files: {'catalog.sbnd': 'authored native facts'}}),
       execution_sha256: 'sha'}});
     expect(screen.getByRole('button', {name: 'Apply reviewed change'})).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox', {name: 'Confirm this reviewed DuckDB change'}));
@@ -188,7 +188,7 @@ describe('DuckDB native catalog form', () => {
       request: {
         database_target_id: 'owned-duckdb-file',
         baseline: JSON.stringify(snapshot),
-        desired: JSON.stringify({...snapshot, files: {'catalog.ddn': 'authored native facts'}}),
+        desired: JSON.stringify({...snapshot, files: {'catalog.sbnd': 'authored native facts'}}),
         preservation_overrides: expectedOverrides,
       },
     });
@@ -200,7 +200,7 @@ describe('DuckDB native catalog form', () => {
       request: {
         database_target_id: 'owned-duckdb-file',
         baseline: JSON.stringify(snapshot),
-        desired: JSON.stringify({...snapshot, files: {'catalog.ddn': 'authored native facts'}}),
+        desired: JSON.stringify({...snapshot, files: {'catalog.sbnd': 'authored native facts'}}),
         execution_sha256: 'rebuild-sha',
         preservation_overrides: expectedOverrides,
       },

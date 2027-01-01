@@ -21,7 +21,7 @@
 
 ## What each screen is for
 
-* **Model designer** (`10-erd-designer`): DP-ERD-01/04/06: the model designer with the four-level switch, notation choice, save-point strip and the "differs from database" indicator (DP-SRC-03). Entities and relationships use the shared DDN viewer; the inspector shows the selected entity and its differences.
+* **Model designer** (`10-erd-designer`): DP-ERD-01/04/06: the model designer with the four-level switch, notation choice, save-point strip and the "differs from database" indicator (DP-SRC-03). Entities and relationships use the shared SBN viewer; the inspector shows the selected entity and its differences.
 * **Compare and change plan** (`11-compare`): DP-SRC-03/05, DP-ERD-06/07: versions, live database and script files side by side; the person chooses which differences to carry and in which direction; a generated change plan with a destructive-change warning that reaches a database only through the native-operation review.
 * **Diagram** (`12-diagram`): DP-NOT, DP-D6: a named general diagram in one of the offered notations; the palette follows the chosen notation; Chen and UML class are shown as planned, not offered (DP-D9).
 * **Landscape** (`13-landscape`): DP-LAND-01 to 05: generated landscape with a live status overlay (never saved in the diagram), a drift overlay for what exists but is not drawn and what is drawn but gone, elements opening their connection, host or alert.
@@ -43,7 +43,7 @@
 5. **Diagram status uses shape plus word** so colour is never the only signal. **Decided.**
 6. **"Describe once" uses an explicit shared domain** element (for example "Email address"); suggestions are offered for columns with the same name and type. **Decided.**
 7. **Icon-bar tabs:** Home, the surface of the open item, View (3 to 4 tabs). **Decided.**
-8. **Details the mockups added that the specifications did not name** (whiteboard pen and sticky note, the `[[landscape:...]]` link syntax, the drift actions *Ignore* and *Keep as planned*) are **kept and recorded as proposed requirements**; the whiteboard items need the DDN team's confirmation. **Decided.**
+8. **Details the mockups added that the specifications did not name** (whiteboard pen and sticky note, the `[[landscape:...]]` link syntax, the drift actions *Ignore* and *Keep as planned*) are **kept and recorded as proposed requirements**; the whiteboard items need the SBN team's confirmation. **Decided.**
 
 ## Gaps found in the specification
 
@@ -52,10 +52,10 @@
 * **Landscape rack view:** DP-LAND-07 lists `network.rack@1` but defines no device model (U position, height, power link, spare capacity), and which fields the host asset (Project Manager) owns versus the diagram.
 * **Drift overlay actions:** DP-LAND-04 says never add or delete without confirmation but not the "ignore" and "keep as planned" states shown here.
 * **Landscape link status** (replication lag, failed backup on a link): DP-LAND-03 covers element status only; link status is assumed.
-* **Whiteboard:** no specification of freehand pen strokes, images or sticky notes beyond "name-only boxes and links". The pen, sticky note and scribble drawn here are not named in the specification or in DDN profile lists; confirm they exist in DDN or remove them.
+* **Whiteboard:** no specification of freehand pen strokes, images or sticky notes beyond "name-only boxes and links". The pen, sticky note and scribble drawn here are not named in the specification or in SBN profile lists; confirm they exist in SBN or remove them.
 * **Mind map:** DP-MM-02 says a branch shows ticket status with "as of"; behaviour when the tracker is offline (shown here as unknown) is not specified. Branch node types (ticket, table, diagram, document, cube) are inferred.
 * **Documents:** the link syntax (`[[landscape:...]]`) is invented for the mockup; DP-DOC-04 says "link to diagrams, models and dictionary entries" without a syntax or how broken links show.
 * **Dictionary:** "describe once" has no definition in DP-DOC-01/02 (grouping rule, conflicts when columns already have different descriptions); sensitivity labels exist as a default list but not per-engine storage.
 * **Cube designer:** CUBES gives no screen model for hierarchies, KPI bands, the perspective editor, translations, or the allocation rule choice (CB-D3, decision 6). Perspectives and translations are not drawn. The "Engines" column (state per engine) is from section 9, whose cells are still "?".
 * **Cube accept:** who may accept is "flexible" in the spec; the screen assumes a single named permission.
-* **Model designer:** the four levels are one DDN document viewed one at a time here; the spec (DP-ERD-01, finding 44) says today's "all together" view stacks vertically and is unreadable; the level switch is shown as proposed fix, not confirmed.
+* **Model designer:** the four levels are one SBN document viewed one at a time here; the spec (DP-ERD-01, finding 44) says today's "all together" view stacks vertically and is unreadable; the level switch is shown as proposed fix, not confirmed.

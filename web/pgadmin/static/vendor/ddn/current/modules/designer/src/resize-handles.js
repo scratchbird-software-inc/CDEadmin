@@ -6,12 +6,12 @@ export function mountResizeHandles(viewer, handle, options) {
     const document = handle.ownerDocument, NS = 'http://www.w3.org/2000/svg';
     let focusedOccurrence;
     const css = document.createElement('style');
-    css.textContent = '.ddn-element-resize{cursor:nwse-resize;touch-action:none;opacity:.65;outline:none}.ddn-element-resize:hover,.ddn-element-resize:focus-visible,[data-selected=true]>.ddn-element-resize{opacity:1}.ddn-element-resize .ddn-resize-pad{fill:#fff;fill-opacity:.85;stroke:#5278a1;stroke-opacity:.4}.ddn-element-resize path{fill:none;stroke:#416b98;stroke-width:1.5;stroke-linecap:round;pointer-events:none}.ddn-element-resize:focus-visible .ddn-resize-pad{stroke:#2563eb;stroke-width:2}';
+    css.textContent = '.sbn-element-resize{cursor:nwse-resize;touch-action:none;opacity:.65;outline:none}.sbn-element-resize:hover,.sbn-element-resize:focus-visible,[data-selected=true]>.sbn-element-resize{opacity:1}.sbn-element-resize .sbn-resize-pad{fill:#fff;fill-opacity:.85;stroke:#5278a1;stroke-opacity:.4}.sbn-element-resize path{fill:none;stroke:#416b98;stroke-width:1.5;stroke-linecap:round;pointer-events:none}.sbn-element-resize:focus-visible .sbn-resize-pad{stroke:#2563eb;stroke-width:2}';
     handle.container.append(css);
     const stopClick = (event) => { event.preventDefault(); event.stopPropagation(); };
     const clearFocus = (event) => {
         const target = event.target;
-        if (!target?.closest?.('.ddn-element-resize') || !handle.surface.contains(target))
+        if (!target?.closest?.('.sbn-element-resize') || !handle.surface.contains(target))
             focusedOccurrence = undefined;
     };
     document.addEventListener('focusin', clearFocus);
@@ -26,7 +26,7 @@ export function mountResizeHandles(viewer, handle, options) {
             if (!occurrence)
                 continue;
             const entry = entries.get(occurrence);
-            let grip = group.querySelector(':scope > .ddn-element-resize');
+            let grip = group.querySelector(':scope > .sbn-element-resize');
             if (group.getAttribute('data-selected') !== 'true' || !entry || !options.allowed(entry) || handle.surface.dataset.lod === 'mini') {
                 if (focusedOccurrence === occurrence)
                     focusedOccurrence = undefined;
@@ -35,13 +35,13 @@ export function mountResizeHandles(viewer, handle, options) {
             }
             if (!grip) {
                 grip = document.createElementNS(NS, 'g');
-                grip.classList.add('ddn-element-resize');
+                grip.classList.add('sbn-element-resize');
                 grip.setAttribute('role', 'button');
                 grip.setAttribute('tabindex', '0');
                 const title = document.createElementNS(NS, 'title');
                 title.textContent = t('resizeHandles.hint');
                 const pad = document.createElementNS(NS, 'rect');
-                pad.setAttribute('class', 'ddn-resize-pad');
+                pad.setAttribute('class', 'sbn-resize-pad');
                 for (const [key, value] of Object.entries({ width: 20, height: 20, rx: 3 }))
                     pad.setAttribute(key, String(value));
                 const lines = document.createElementNS(NS, 'path');
@@ -85,6 +85,6 @@ export function mountResizeHandles(viewer, handle, options) {
     const observer = Resize ? new Resize(update) : undefined;
     observer?.observe(handle.surface);
     update();
-    return () => { unsubscribe(); unselect(); unopen(); observer?.disconnect(); document.removeEventListener('focusin', clearFocus); document.removeEventListener('pointerdown', clearFocus, true); css.remove(); handle.surface.querySelectorAll('.ddn-element-resize').forEach(grip => grip.remove()); };
+    return () => { unsubscribe(); unselect(); unopen(); observer?.disconnect(); document.removeEventListener('focusin', clearFocus); document.removeEventListener('pointerdown', clearFocus, true); css.remove(); handle.surface.querySelectorAll('.sbn-element-resize').forEach(grip => grip.remove()); };
 }
 //# sourceMappingURL=resize-handles.js.map

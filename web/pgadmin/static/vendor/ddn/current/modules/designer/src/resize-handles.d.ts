@@ -1,5 +1,5 @@
-import type { Bounds } from '@ddn/types';
-import type { Viewer } from '@ddn/types/browser';
+import type { Bounds } from '@sbn/types';
+import type { Viewer } from '@sbn/types/browser';
 import type { ViewerHandle } from '../../viewer/src/native.js';
 import { type ProjectedRecord } from '../../presentation/src/native.js';
 import './messages-parts-en.js';

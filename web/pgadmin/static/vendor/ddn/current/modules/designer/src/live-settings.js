@@ -2,7 +2,7 @@ import { createCommandHistoryGroup } from '../../runtime/src/commands.js';
 import { ComputationStopped } from '../../execution/src/index.js';
 import { t } from '../../viewer/src/i18n.js';
 import './messages-parts-en.js';
-export const LIVE_SETTINGS_CHANGE = 'ddn-settings-change';
+export const LIVE_SETTINGS_CHANGE = 'sbn-settings-change';
 const sessions = new WeakMap();
 /** Programmatic sample buttons use the same route as sliders and text controls. */
 export function notifyLiveSettings(body) { body.dispatchEvent(new body.ownerDocument.defaultView.Event(LIVE_SETTINGS_CHANGE, { bubbles: true })); }
@@ -76,7 +76,7 @@ export function createLiveSettings(options) {
                 if (!group.current)
                     throw Error(t('liveSettings.error.outside'));
                 // Native invalid intermediate numbers (e.g. an empty field) stay local.
-                const invalid = [...body.querySelectorAll('input:invalid,textarea:invalid,select:invalid')].find(input => !input.disabled && !input.closest('[inert],[hidden],[data-ddn-live-ignore]') && input.getClientRects().length > 0);
+                const invalid = [...body.querySelectorAll('input:invalid,textarea:invalid,select:invalid')].find(input => !input.disabled && !input.closest('[inert],[hidden],[data-sbn-live-ignore]') && input.getClientRects().length > 0);
                 if (invalid)
                     throw Error(t('liveSettings.error.invalid', { name: invalid.getAttribute('aria-label') ?? invalid.labels?.[0]?.textContent ?? t('liveSettings.thisSetting') }));
                 await group.run(options.submit);
@@ -150,9 +150,9 @@ export function createLiveSettings(options) {
     };
     function changed(event) {
         const target = event.target;
-        if (target?.closest?.('[data-ddn-live-ignore]'))
+        if (target?.closest?.('[data-sbn-live-ignore]'))
             return;
-        if (target?.closest?.('.ddn-ui-dialog') !== body.closest('.ddn-ui-dialog'))
+        if (target?.closest?.('.sbn-ui-dialog') !== body.closest('.sbn-ui-dialog'))
             return;
         session.request();
     }

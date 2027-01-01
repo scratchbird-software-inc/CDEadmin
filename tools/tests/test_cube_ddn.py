@@ -62,7 +62,7 @@ from pgadmin.cdeadmin.semantic_models.models import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 VERIFIER_JS = (
     REPO_ROOT
-    / 'web/pgadmin/static/vendor/ddn/current/complete/ddn-verifier.js'
+    / 'web/pgadmin/static/vendor/ddn/current/complete/sbn-verifier.js'
 )
 
 
@@ -101,7 +101,7 @@ class _MemorySemanticRepo:
 
 
 def _verify_ddn_documents(documents: dict[str, str]) -> dict[str, dict]:
-    """Run the real vendored ddn-verifier.js with review=true on SBN texts."""
+    """Run the real vendored sbn-verifier.js with review=true on SBN texts."""
     node_script = f"""
 import * as api from {json.dumps('./' + str(VERIFIER_JS.relative_to(REPO_ROOT)))};
 const payload = JSON.parse(process.argv[1]);
@@ -112,9 +112,9 @@ try {{
     const res = await api.verifySourcesWithModel(
       v,
       {{
-        entry: 'cube.ddn',
+        entry: 'cube.sbnd',
         files: [{{
-          id: 'cube.ddn',
+          id: 'cube.sbnd',
           text: src,
           revision: '1',
           encoding: 'utf-8',

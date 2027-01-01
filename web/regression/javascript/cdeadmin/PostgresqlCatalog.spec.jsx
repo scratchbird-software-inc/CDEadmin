@@ -6,8 +6,8 @@ jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
   DDNViewerSurface: props => {mockViewer = props; return <div>Native SBN viewer</div>;},
   DDNDesignerSurface: props => {mockDesigner = props; return <div>Native SBN designer</div>;},
 }));
-const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': 'version ddn-next-1\n// ScratchBird Studio mapping: scratchrobin.postgresql.catalog\n'}};
-const result = {snapshot, views: [{id: 'inventory_1', entry: 'catalog.ddn', label: 'Inventory'}],
+const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1', files: {'catalog.sbnd': 'version sbnd_v1.00\n// ScratchBird Studio mapping: scratchrobin.postgresql.catalog\n'}};
+const result = {snapshot, views: [{id: 'inventory_1', entry: 'catalog.sbnd', label: 'Inventory'}],
   provenance: {warnings: ['Explicit incomplete coverage']}, objects: []};
 const Component = withTheme(PostgresqlCatalog);
 
@@ -32,7 +32,7 @@ describe('PostgreSQL native catalog SBN', () => {
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
     await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button', {name: 'Edit SBN draft'}));
-    const draft = {...snapshot, files: {'catalog.ddn': snapshot.files['catalog.ddn'] + '\n// authored'}};
+    const draft = {...snapshot, files: {'catalog.sbnd': snapshot.files['catalog.sbnd'] + '\n// authored'}};
     act(() => mockDesigner.onReady({snapshot: async () => draft}));
     fireEvent.click(screen.getByRole('button', {name: 'Keep draft'}));
     await waitFor(() => expect(screen.queryByText('Native SBN designer')).not.toBeInTheDocument());
@@ -49,12 +49,12 @@ describe('PostgreSQL native catalog SBN', () => {
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
     await screen.findByText('Native SBN viewer');
-    const source = snapshot.files['catalog.ddn'];
+    const source = snapshot.files['catalog.sbnd'];
     const file = {size: source.length, text: async () => source};
     fireEvent.change(screen.getByLabelText('PostgreSQL catalog SBN file'), {target: {files: [file]}});
     await screen.findByText('An imported or edited document is retained separately from the latest live capture.');
     fireEvent.click(screen.getByRole('button', {name: 'Edit SBN draft'}));
-    expect(mockDesigner.snapshot.files['catalog.ddn']).toBe(source);
+    expect(mockDesigner.snapshot.files['catalog.sbnd']).toBe(source);
     expect(mockDesigner.snapshot.format).toBe('ddn-source-workspace@1');
   });
 
@@ -63,10 +63,10 @@ describe('PostgreSQL native catalog SBN', () => {
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
     await screen.findByText('Native SBN viewer');
-    const source = snapshot.files['catalog.ddn'] + '\n// desired';
+    const source = snapshot.files['catalog.sbnd'] + '\n// desired';
     fireEvent.change(screen.getByLabelText('PostgreSQL catalog SBN file'), {target: {files: [{size: source.length, text: async () => source}]}});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
-    post.mockResolvedValue({...result, snapshot: {...snapshot, files: {'catalog.ddn': '// newer capture'}}});
+    post.mockResolvedValue({...result, snapshot: {...snapshot, files: {'catalog.sbnd': '// newer capture'}}});
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
@@ -80,30 +80,30 @@ describe('PostgreSQL native catalog SBN', () => {
   });
 
   it('switches to native relational views without replacing the catalog baseline', async () => {
-    const diagram = {snapshot: {...snapshot, entry: 'relations.ddn', view: 'relations_1', files: {'relations.ddn': 'native relational source'}},
-      views: [{id: 'relations_1', entry: 'relations.ddn', label: 'Relations'}], warnings: []};
+    const diagram = {snapshot: {...snapshot, entry: 'relations.sbnd', view: 'relations_1', files: {'relations.sbnd': 'native relational source'}},
+      views: [{id: 'relations_1', entry: 'relations.sbnd', label: 'Relations'}], warnings: []};
     const post = jest.fn().mockResolvedValue({...result, diagram});
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
     await screen.findByText('Native SBN viewer');
     fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Display'}));
     fireEvent.click(await screen.findByRole('option', {name: 'Relational diagram'}));
-    expect(mockViewer.snapshot.entry).toBe('relations.ddn');
+    expect(mockViewer.snapshot.entry).toBe('relations.sbnd');
     expect(mockViewer.snapshot.view).toBe('relations_1');
     fireEvent.click(screen.getByRole('button', {name: 'Edit SBN draft'}));
-    expect(mockDesigner.snapshot.entry).toBe('catalog.ddn');
+    expect(mockDesigner.snapshot.entry).toBe('catalog.sbnd');
   });
 
   it('hands relational native edits to the server and keeps the returned three-way documents', async () => {
-    const diagram = {snapshot: {...snapshot, entry: 'relations.ddn', view: 'relations_1', files: {'relations.ddn': 'relations'}},
-      views: [{id: 'relations_1', entry: 'relations.ddn', label: 'Relations'}], warnings: []};
+    const diagram = {snapshot: {...snapshot, entry: 'relations.sbnd', view: 'relations_1', files: {'relations.sbnd': 'relations'}},
+      views: [{id: 'relations_1', entry: 'relations.sbnd', label: 'Relations'}], warnings: []};
     const post = jest.fn().mockResolvedValue({...result, diagram});
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
     await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button', {name: 'Edit relational SBN'}));
     expect(mockDesigner.snapshot).toEqual(diagram.snapshot);
-    const draft = {...diagram.snapshot, files: {'relations.ddn': 'authored relations'}};
+    const draft = {...diagram.snapshot, files: {'relations.sbnd': 'authored relations'}};
     act(() => mockDesigner.onReady({snapshot: async () => draft}));
     post.mockResolvedValue({baseline: 'original catalog', desired: 'authored catalog'});
     fireEvent.click(screen.getByRole('button', {name: 'Keep draft'}));

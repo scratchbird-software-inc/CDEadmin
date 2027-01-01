@@ -1,26 +1,18 @@
-import {recordSource,sourceHeader,tableSource,sourceWorkspace} from '../cdeadmin_ui/integrations/ddn/source';
 import {compactFormSx} from '../cdeadmin_ui/foundations/compactFormLayout';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
+import {DDNViewerSurface, useHostFigure} from '../cdeadmin_ui/integrations/ddn';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
 const MAX_BYTES = 64 * 1024 * 1024;
-export function catalogBundle(endpoint, entries) {
-  const source=sourceHeader('scratchrobin.firebird.server')+entries.map((entry,index)=>
-    recordSource('db_'+index,entry.label,{target_id:entry.target_id,status:entry.status,
-      coverage:entry.catalog?.provenance?.coverage || 'unavailable',objects:String(entry.catalog?.provenance?.objects ?? 'unknown'),
-      uid:'firebird:'+endpoint.endpoint_id+':'+entry.target_id+':database'})).join('')+
-    tableSource('server','Registered Firebird databases',entries.map((_,index)=>'db_'+index),[
-      {key:'title',label:'Database'},{key:'metadata.x_record.status',label:'Capture'},
-      {key:'metadata.x_record.coverage',label:'Coverage'},{key:'metadata.x_record.objects',label:'Objects'}]);
+export function catalogBundle(endpoint, entries, overview = null) {
   return {format: 'scratchrobin.firebird.server-catalog@1',
     endpoint: {endpoint_id: endpoint.endpoint_id, display_name: endpoint.display_name},
     scope: 'selected registered databases', consistency: 'independent database observations; not an atomic server snapshot',
     captured_at: new Date().toISOString(), complete: entries.length > 0 && entries.every(item =>
       item.status === 'captured' && item.catalog.provenance.coverage === 'visible-catalog'),
-    overview: sourceWorkspace({'server.ddn':source},'server.ddn','server'), entries};
+    overview, entries};
 }
 
 export default function FirebirdServerCatalog({endpoint, targets, post}) {
@@ -32,7 +24,12 @@ export default function FirebirdServerCatalog({endpoint, targets, post}) {
     generation.current++; stop.current = true; running.current = false; setSelected([]); setEntries([]); setBusy(false); setError(''); setView('server');
     return () => {generation.current++; stop.current = true;};
   }, [post, endpoint.endpoint_id]);
-  const bundle = useMemo(() => catalogBundle(endpoint, entries), [endpoint, entries]);
+  // The overview lists the databases; the host writes it from their names and states, not from the catalogs
+  const listed = useMemo(() => (entries.length ? {endpoint_id: endpoint.endpoint_id, entries: entries.map(item => ({
+    target_id: item.target_id, label: item.label, status: item.status,
+    coverage: item.catalog?.provenance?.coverage ?? null, objects: item.catalog?.provenance?.objects ?? null}))} : null), [endpoint.endpoint_id, entries]);
+  const {workspace: overview, error: overviewError} = useHostFigure('firebird.catalogs', listed);
+  const bundle = useMemo(() => catalogBundle(endpoint, entries, overview || null), [endpoint, entries, overview]);
   const capture = async () => {
     if (running.current) return;
     const chosen = targets.filter(item => selected.includes(item.target_id));
@@ -85,17 +82,18 @@ export default function FirebirdServerCatalog({endpoint, targets, post}) {
     <FormControlLabel label="Refresh each native catalog" control={<Checkbox disabled={busy} checked={refresh} onChange={event => setRefresh(event.target.checked)} />} />
     <Button disabled={busy || !selected.length} onClick={capture}>Capture selected database catalogs</Button>
     <Button disabled={!busy} onClick={() => {stop.current = true;}}>Stop after current database</Button>
-    {error && <Alert severity="error">{error}</Alert>}
+    {(error || overviewError) && <Alert severity="error">{error || overviewError}</Alert>}
     {!!entries.length && <>
       <Alert severity={bundle.complete ? 'info' : 'warning'}>{bundle.complete ? 'All selected visible catalogs captured.' : 'Capture is incomplete. Failed, inaccessible and unattempted databases remain listed.'}</Alert>
-      <Button disabled={busy} onClick={() => download(bundle, 'firebird-server-catalog.json')}>Download server catalog bundle</Button>
+      <Button disabled={busy || !overview} onClick={() => download(bundle, 'firebird-server-catalog.json')}>Download server catalog bundle</Button>
       <TextField select label="Captured catalog view" value={view} onChange={event => setView(event.target.value)}>
         <MenuItem value="server">Server overview</MenuItem>
         {entries.filter(item => item.catalog).map(item => <MenuItem key={item.target_id} value={item.target_id}>{item.label}</MenuItem>)}
       </TextField>
       {entries.map(item => <Box key={item.target_id}>{item.label}: {item.status} — {item.catalog?.provenance?.coverage || 'no catalog observation'}</Box>)}
-      {chosen?.catalog && <Button onClick={() => download(chosen.catalog.snapshot, `firebird-${chosen.target_id}.ddn-workspace.json`)}>Download this database SBN</Button>}
-      <Box sx={{minHeight: 400}}><DDNViewerSurface key={view} snapshot={chosen?.catalog?.snapshot || bundle.overview} /></Box>
+      {chosen?.catalog && <Button onClick={() => download(chosen.catalog.snapshot, `firebird-${chosen.target_id}.sbnd-workspace.json`)}>Download this database SBN</Button>}
+      <Box sx={{minHeight: 400}}>{(chosen?.catalog?.snapshot || overview) &&
+        <DDNViewerSurface key={view} snapshot={chosen?.catalog?.snapshot || overview} />}</Box>
     </>}
   </Box>;
 }

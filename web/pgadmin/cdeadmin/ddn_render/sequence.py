@@ -20,7 +20,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from . import parse
 
-PROFILES = ('uml.sequence@1', 'uml.sequence@2', 'sysml.sequence@1')
+PROFILES = ('uml.sequence@1', 'uml.sequence@2', 'sysml.sequence@1', 'msc.basic@1')
 INK = '#1f2933'
 LINE = '#475569'
 

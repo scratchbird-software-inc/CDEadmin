@@ -1,0 +1,256 @@
+version sbnd_v1.00
+
+element "sw" as "fbd.variable"
+    with
+        id "sw"
+        title "StartSwitch"
+
+element "full" as "fbd.variable"
+    with
+        id "full"
+        title "TankFull"
+
+element "and" as "fbd.block"
+    with
+        id "and"
+        title "AND"
+        members
+            item
+                id "and.IN1"
+            item
+                id "and.IN2"
+            item
+                id "and.OUT"
+
+element "t" as "fbd.variable"
+    with
+        id "t"
+        title "T#5s"
+
+element "ton" as "fbd.block"
+    with
+        id "ton"
+        title "TON Delay1"
+        members
+            item
+                id "ton.IN"
+            item
+                id "ton.PT"
+            item
+                id "ton.Q"
+            item
+                id "ton.ET"
+
+element "pump" as "fbd.variable"
+    with
+        id "pump"
+        title "PumpOn"
+
+element "and.IN1" as "core::Port"
+    with
+        id "and.IN1"
+        title "IN1"
+        content
+            direction "input"
+        metadata
+            x_fbd
+                type "BOOL"
+
+element "and.IN2" as "core::Port"
+    with
+        id "and.IN2"
+        title "IN2"
+        content
+            direction "input"
+        metadata
+            x_fbd
+                type "BOOL"
+                negated true
+
+element "and.OUT" as "core::Port"
+    with
+        id "and.OUT"
+        title "OUT"
+        content
+            direction "output"
+        metadata
+            x_fbd
+                type "BOOL"
+
+element "ton.IN" as "core::Port"
+    with
+        id "ton.IN"
+        title "IN"
+        content
+            direction "input"
+        metadata
+            x_fbd
+                type "BOOL"
+
+element "ton.PT" as "core::Port"
+    with
+        id "ton.PT"
+        title "PT"
+        content
+            direction "input"
+        metadata
+            x_fbd
+                type "TIME"
+
+element "ton.Q" as "core::Port"
+    with
+        id "ton.Q"
+        title "Q"
+        content
+            direction "output"
+        metadata
+            x_fbd
+                type "BOOL"
+
+element "ton.ET" as "core::Port"
+    with
+        id "ton.ET"
+        title "ET"
+        content
+            direction "output"
+        metadata
+            x_fbd
+                type "TIME"
+
+relation "r1" as "fbd.wire"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "sw"
+            item
+                definition
+                    id "and"
+                member
+                    id "and.IN1"
+
+relation "r2" as "fbd.wire"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "full"
+            item
+                definition
+                    id "and"
+                member
+                    id "and.IN2"
+
+relation "r3" as "fbd.wire"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "and"
+                member
+                    id "and.OUT"
+            item
+                definition
+                    id "ton"
+                member
+                    id "ton.IN"
+
+relation "r4" as "fbd.wire"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "t"
+            item
+                definition
+                    id "ton"
+                member
+                    id "ton.PT"
+
+relation "r5" as "fbd.wire"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "ton"
+                member
+                    id "ton.Q"
+            item
+                definition
+                    id "pump"
+
+view "view" as "fbd.basic@1"
+    with
+        id "view"
+        title "Start a pump after a delay"
+        selection
+            include
+                item
+                    id "sw"
+                item
+                    id "full"
+                item
+                    id "and"
+                item
+                    id "t"
+                item
+                    id "ton"
+                item
+                    id "pump"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+
+    use "sw" named "appearance:sw"
+        with
+            id "appearance:sw"
+            position
+                x 60
+                y 90
+
+    use "full" named "appearance:full"
+        with
+            id "appearance:full"
+            position
+                x 60
+                y 190
+
+    use "and" named "appearance:and"
+        with
+            id "appearance:and"
+            position
+                x 270
+                y 110
+
+    use "t" named "appearance:t"
+        with
+            id "appearance:t"
+            position
+                x 270
+                y 270
+
+    use "ton" named "appearance:ton"
+        with
+            id "appearance:ton"
+            position
+                x 540
+                y 110
+
+    use "pump" named "appearance:pump"
+        with
+            id "appearance:pump"
+            position
+                x 840
+                y 130

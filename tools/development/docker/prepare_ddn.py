@@ -24,7 +24,7 @@ def prepare(destination):
                            'reviewed clean sister-project revision first.')
     source_url = os.environ.get('CDEADMIN_DDN_SOURCE_URL')
     if not source_url:
-        raise RuntimeError('Set CDEADMIN_DDN_SOURCE_URL to an authorized reviewed ddn-next-1 source; the obsolete public DDN repository is not a fallback.')
+        raise RuntimeError('Set CDEADMIN_DDN_SOURCE_URL to an authorized reviewed sbnd_v1.00 source.')
     subprocess.run([
         'git', '-c', 'core.autocrlf=false', 'clone',
         source_url,
@@ -35,7 +35,7 @@ def prepare(destination):
     if observed != expected:
         raise RuntimeError('Acquired DDN source differs from candidate provenance')
     print('DDN source:', observed['revision'], 'status:', repr(observed['status']))
-    for name in ('project/ddn/README.md', 'project/ddn/packages/types/src/browser.d.ts'):
+    for name in ('project/sbn/README.md', 'project/sbn/packages/types/src/browser.d.ts'):
         print(name, '\n'.join((destination / name).read_text().splitlines()[:5]))
     # Refresh provisions exact native tools in the consumer work area.
     # No bootstrap writes into the source checkout.

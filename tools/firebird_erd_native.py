@@ -22,9 +22,9 @@ def qualify(connection, evidence):
     assert array['native']['array_dimensions'] == [{'position': 0, 'lower_bound': -2, 'upper_bound': 2}, {'position': 1, 'lower_bound': 1, 'upper_bound': 3}], array
     domain = next(row for row in resources if row['resource_kind'] == 'column' and row['display_path'] == ['ERD_ARRAY', 'D'])
     assert str(domain['native']['domain_not_null']) == '1', domain
-    assert 'INTEGER[-2:2,1:3]' in diagram['snapshot']['files']['relations.ddn']
+    assert 'INTEGER[-2:2,1:3]' in diagram['snapshot']['files']['relations.sbnd']
     assert diagram['foreign_keys'] >= 1
-    assert 'ERD_COMPOSITE (A, B) -> (A, B)' in diagram['snapshot']['files']['relations.ddn']
+    assert 'ERD_COMPOSITE (A, B) -> (A, B)' in diagram['snapshot']['files']['relations.sbnd']
     (evidence / 'native-relational-diagram.json').write_text(json.dumps(diagram, ensure_ascii=False))
     (evidence / 'native-catalog-export.json').write_text(json.dumps(result, ensure_ascii=False))
     runner = Path(__file__).parent / 'tests/check_firebird_catalog_ddn.mjs'

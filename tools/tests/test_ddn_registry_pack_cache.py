@@ -27,10 +27,10 @@ VENDOR = ROOT / 'web/pgadmin/static/vendor/ddn/current'
 PATCHES = ROOT / 'tools/dependency_patches'
 NODE = shutil.which('node')
 CHANGED = {
-    'project/ddn/packages/execution/src/index.ts',
-    'project/ddn/packages/profiles/src/core.ts',
-    'project/ddn/packages/runtime/src/registry.ts',
-    'project/ddn/packages/verifier/src/index.ts',
+    'project/sbn/packages/execution/src/index.ts',
+    'project/sbn/packages/profiles/src/core.ts',
+    'project/sbn/packages/runtime/src/registry.ts',
+    'project/sbn/packages/verifier/src/index.ts',
 }
 
 SHARING = r'''
@@ -50,7 +50,7 @@ function shared(make) {
 }
 const out = { complete: shared(runtime.createCompleteRuntimeOptions),
               native: shared(runtime.createNativeRuntimeOptions) };
-for (const name of ['ddn-viewer.js', 'ddn-verifier.js', 'ddn-visual-designer.js'])
+for (const name of ['sbn-viewer.js', 'sbn-verifier.js', 'sbn-visual-designer.js'])
   out[name] = shared((await load('complete/' + name)).createCompleteRuntimeOptions);
 const copy = execution.frozenCopy;
 const profile = runtime.createCompleteRuntimeOptions().packs[0].registrations.profiles[0];
@@ -113,7 +113,7 @@ def test_every_runtime_shares_one_frozen_copy_of_the_profiles():
                             capture_output=True, text=True, timeout=120, check=True)
     out = json.loads(result.stdout)
     # The modules the browser loads and each single-file bundle.
-    for name in ('complete', 'native', 'ddn-viewer.js', 'ddn-verifier.js', 'ddn-visual-designer.js'):
+    for name in ('complete', 'native', 'sbn-viewer.js', 'sbn-verifier.js', 'sbn-visual-designer.js'):
         assert out[name]['profiles'] > 0 and out[name]['same'] == out[name]['profiles'], name
     # Only a deep-frozen source is shared; anything else is copied and
     # validated anew every time.

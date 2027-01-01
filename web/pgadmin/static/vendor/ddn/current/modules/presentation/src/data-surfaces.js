@@ -70,7 +70,7 @@ export function drawMatrix(scene) {
         if (row < 0 || column < 0) {
             const inside = (end) => rows.some(r => refKey(r.ref) === refKey(end.ref)) || columns.some(r => refKey(r.ref) === refKey(end.ref));
             if (inside(ends[0]) || inside(ends[1]))
-                scene.issue(`Relation ${titleOf(relation.record)} is ignored: its first endpoint must be a row and its second a column.`, 'DDN-MATRIX-RELATION', 'warning', relation.ref);
+                scene.issue(`Relation ${titleOf(relation.record)} is ignored: its first endpoint must be a row and its second a column.`, 'SBN-MATRIX-RELATION', 'warning', relation.ref);
             continue;
         }
         const key = `${row}:${column}`;
@@ -107,7 +107,7 @@ export function drawMatrix(scene) {
             const fail = () => { failed.add(`${ri}:${ci}`); };
             if (contributors.length > 1 && duplicateMode === 'error') {
                 fail();
-                scene.issue('Duplicate matrix assignments are not permitted.', 'DDN-MATRIX-DUPLICATE', 'error', contributors[1].ref);
+                scene.issue('Duplicate matrix assignments are not permitted.', 'SBN-MATRIX-DUPLICATE', 'error', contributors[1].ref);
             }
             let result = contributors.map(relation => {
                 const metadata = object(relation.record.metadata), raw = ['matrix.raci@1', 'matrix.crud@1'].includes(profile) ? pathValue(metadata, 'x_assignment.code') : rawValue(relation);
@@ -164,7 +164,7 @@ export function drawMatrix(scene) {
             return result.join(' / ') || (heatmap ? '— no record' : '—');
         });
         if (profile === 'matrix.raci@1' && (accountable !== 1 || responsible < 1))
-            scene.issue(`RACI row ${titleOf(row.record)} needs exactly one A and at least one R.`, 'DDN-RACI-COMPLETE', 'warning', row.ref);
+            scene.issue(`RACI row ${titleOf(row.record)} needs exactly one A and at least one R.`, 'SBN-RACI-COMPLETE', 'warning', row.ref);
         return cells;
     });
     const s = fontScale(scene), cellSize = profile === 'matrix.relations@1' || heatmap ? 13 : 17;
@@ -677,7 +677,11 @@ export function drawTimeline(scene) {
     let formatter, items;
     try {
         formatter = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
-        items = data.map(datum => { const rawStart = valueAt(datum.values, startKey), rawEnd = valueAt(datum.values, endKey); return { datum, start: timelineMoment(rawStart, zone), end: timelineMoment(rawEnd == null ? rawStart : rawEnd, zone) }; });
+        // A group of a gantt chart may be written without dates: it takes those of its leaves (rendering-grid.md, 14.14); until then it holds a placeholder.
+        const parentField = scene.view.record.profile === 'timeline.gantt@1' && object(settings.grid).hierarchy !== undefined ? str(object(object(settings.grid).hierarchy).parent) : '', summaryOn = object(object(settings.grid).hierarchy).summary !== false;
+        const referenced = new Set(parentField && summaryOn ? data.map(datum => valueAt(datum.values, parentField)).filter(v => v !== undefined && v !== null && v !== '').map(String) : []);
+        const isParent = (datum) => [datum.source.ref.id, valueAt(datum.values, 'id')].some(id => id !== undefined && id !== null && id !== '' && referenced.has(String(id)));
+        items = data.map(datum => { const own = valueAt(datum.values, startKey), undated = (own === undefined || own === null || own === '') && isParent(datum), rawStart = undated ? '1970-01-01' : own, rawEnd = undated ? undefined : valueAt(datum.values, endKey); return { datum, start: timelineMoment(rawStart, zone), end: timelineMoment(rawEnd == null ? rawStart : rawEnd, zone) }; });
     }
     catch (error) {
         scene.issue(`Timezone/date ${zone}: ${errorText(error)}`);
@@ -689,6 +693,16 @@ export function drawTimeline(scene) {
     }
     if (!items.length)
         return;
+    // Windows (gantt only): records whose `window` field lists the rows they apply to; they are not rows, they shade the rows named behind the bars.
+    const windowKey = str(scene.view.record.profile) === 'timeline.gantt@1' ? str(settings.window) : '', windows = [];
+    if (windowKey) {
+        items = items.filter(item => { if (!Array.isArray(valueAt(item.datum.values, windowKey)))
+            return true; windows.push(item); return false; });
+        if (!items.length) {
+            scene.issue('A timeline has only windows and no row.');
+            return;
+        }
+    }
     const calendarSettings = { ...object(scene.effective.calendar), ...object(scene.view.record.calendar) }, weekdays = Array.isArray(calendarSettings.weekdays) ? array(calendarSettings.weekdays).filter(finite) : [1, 2, 3, 4, 5], holidays = array(calendarSettings.holidays).map(String), fiscal = num(settings.fiscal_year_start, num(calendarSettings.fiscal_start_month, 1));
     if (!Number.isInteger(fiscal) || fiscal < 1 || fiscal > 12) {
         scene.issue('Fiscal year start must be in 1..12.');
@@ -735,7 +749,7 @@ export function drawTimeline(scene) {
         };
         roots.forEach(summarise);
     }
-    const minimum = Math.min(...items.map(item => coordinate(item.start))), maximum = Math.max(...items.map(item => coordinate(item.end))), position = (moment) => calendar === 'business' ? businessPosition(moment.civil) : moment.instant - minimum;
+    const minimum = Math.min(...[...items, ...windows].map(item => coordinate(item.start))), maximum = Math.max(...[...items, ...windows].map(item => coordinate(item.end))), position = (moment) => calendar === 'business' ? businessPosition(moment.civil) : moment.instant - minimum;
     let businessPosition = time => time - minimum;
     let span;
     try {
@@ -824,7 +838,7 @@ export function drawTimeline(scene) {
     const tableCells = rows.flatMap((item, row) => colList.map((column, c) => ({ row, column: c, rowspan: 1, colspan: 1, text: cellText(item, row, c), size: textSize, weight: isGroup(item) && kindOf(c) === 'hierarchy' ? 600 : textWeight, lineHeight: textLine, indent: indentOf(item, c), ...(column.wrap !== undefined ? { wrap: column.wrap } : {}) })));
     const layout = layoutTable(scene, grid, { columns: nCols, rows: rows.length, cells: tableCells, specs: colList.map((column, c) => { const spec = column.width ?? (c === 0 && object(settings.grid).column_width === undefined ? { ...grid.columnWidth, min: Math.max(grid.columnWidth.min, 120 * s) } : grid.columnWidth), title = column.title ?? ''; if (!showHead || !title || spec.mode !== 'auto')
             return spec; const need = textNeeds(scene, title, grid.header.font.size ?? 12, grid.header.font.weight ?? 600).natural + (padL + padR); return { ...spec, min: Math.max(spec.min, Math.min(spec.max, need)) }; }), rowSpec: row => grid.rows.get(row)?.height ?? grid.rowHeight, target: undefined, padL, padR, padT, padB, gapX: 0, gapY: 0 });
-    const first = items.reduce((a, b) => coordinate(a.start) < coordinate(b.start) ? a : b).start, last = items.reduce((a, b) => coordinate(a.end) > coordinate(b.end) ? a : b).end;
+    const first = [...items, ...windows].reduce((a, b) => coordinate(a.start) < coordinate(b.start) ? a : b).start, last = [...items, ...windows].reduce((a, b) => coordinate(a.end) > coordinate(b.end) ? a : b).end;
     // The weekly scale (gantt only): a tick at every first day of a week (Monday unless `week_start` says otherwise) strictly inside the axis; fewer than two of them, and the chart keeps the automatic scale.
     const weekStart = Math.max(0, ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].indexOf(str(settings.week_start, 'monday')));
     const scaleName = gantt ? str(settings.scale, 'week') : 'auto', weekTicks = [];
@@ -839,8 +853,79 @@ export function drawTimeline(scene) {
     const weekly = weekTicks.length >= 2;
     const colLeft = (c) => scene.bounds.x + sum(layout.widths.slice(0, c)), labelWidth = sum(layout.widths), width = Math.max(360 * s, num(settings.width, scene.bounds.width) - labelWidth - 16 * s), left = scene.bounds.x + labelWidth, axis = scene.bounds.y + (calendar === 'fiscal' || weekly ? 52 : 36) * s;
     const nameLines = layout.lines, rowHeights = layout.heights, bodyHeight = sum(rowHeights);
-    const caption = lines(scene, `${calendar[0].toUpperCase() + calendar.slice(1)} calendar · ${zone} · Intervals are end-exclusive; diamonds are milestones.` + (calendar === 'business' ? ' Non-working weekdays and holidays are excluded.' : ''), labelWidth + width, 11);
-    surfaceBounds(scene, labelWidth + width + 16 * s, axis - scene.bounds.y + bodyHeight + (caption.length * 16 + 30) * s);
+    // A gantt chart keeps 8 s clear at each end of its axis, so a diamond on the first or the last day is whole (rendering-grid.md, 14.13); the other timelines map the axis edge to edge.
+    const inset = gantt ? 8 * s : 0, plotLeft = left + inset, plotWidth = width - 2 * inset;
+    // The window of a row: the windows that name it (by id or by label), checked before anything is drawn.
+    const windowsOf = new Map();
+    for (const window of windows) {
+        const wanted = array(valueAt(window.datum.values, windowKey)).map(String), missing = wanted.filter(name => !items.some(item => idsOf(item).includes(name) || String(valueAt(item.datum.values, labelKey) ?? titleOf(item.datum.source.record)) === name));
+        if (missing.length) {
+            scene.issue(`A window names a row that does not exist: ${missing[0]}.`);
+            return;
+        }
+        for (const item of items)
+            if (wanted.some(name => idsOf(item).includes(name) || String(valueAt(item.datum.values, labelKey) ?? titleOf(item.datum.source.record)) === name))
+                windowsOf.set(item, [...windowsOf.get(item) ?? [], window]);
+    }
+    // The critical path (gantt only, option `critical_path`): along the dependencies, a task is critical when it cannot move later without moving the end (latest finish = the earliest of its successors' latest starts, the last task's own end for the last ones).
+    const critical = new Set(), criticalLinks = new Set();
+    if (gantt && settings.critical_path === true) {
+        const byKey = new Map(items.map(item => [refKey(item.datum.source.ref), item])), edges = [], successors = new Map();
+        for (const ref of array(settings.dependencies)) {
+            const relation = resolveRecord(scene.all, ref, scene.view.file), ends = relation ? array(relation.record.endpoints).map(end => resolveRecord(scene.all, object(end).definition, relation.file)) : [];
+            const from = ends[0] ? byKey.get(refKey(ends[0].ref)) : undefined, to = ends[1] ? byKey.get(refKey(ends[1].ref)) : undefined;
+            if (!from || !to || isGroup(from) || isGroup(to))
+                continue;
+            edges.push([from, to, refKey(relation.ref)]);
+            successors.set(from, [...successors.get(from) ?? [], to]);
+        }
+        const projectEnd = Math.max(...items.filter(item => !isGroup(item)).map(item => position(item.end))), latest = new Map(), walking = new Set();
+        let cyclic = false;
+        const latestFinish = (item) => {
+            if (latest.has(item))
+                return latest.get(item);
+            if (walking.has(item)) {
+                cyclic = true;
+                return projectEnd;
+            }
+            walking.add(item);
+            const next = successors.get(item) ?? [], value = next.length ? Math.min(...next.map(n => latestFinish(n) - (position(n.end) - position(n.start)))) : projectEnd;
+            walking.delete(item);
+            latest.set(item, value);
+            return value;
+        };
+        const linked = new Set(edges.flatMap(([a, b]) => [a, b]));
+        for (const item of linked)
+            if (latestFinish(item) - position(item.end) <= 1e-9)
+                critical.add(item);
+        if (cyclic) {
+            scene.issue('Timeline dependencies form a cycle.');
+            return;
+        }
+        for (const [a, b, key] of edges)
+            if (critical.has(a) && critical.has(b) && Math.abs(position(b.start) - position(a.end)) <= 1e-9)
+                criticalLinks.add(key);
+    }
+    const caption = lines(scene, `${calendar[0].toUpperCase() + calendar.slice(1)} calendar · ${zone} · Intervals are end-exclusive; diamonds are milestones.` + (calendar === 'business' ? ' Non-working weekdays and holidays are excluded.' : '') + (critical.size ? ' Red outlines mark the critical path.' : '') + (windows.length ? ` Shaded bands are windows: ${windows.map(w => String(valueAt(w.datum.values, labelKey) ?? titleOf(w.datum.source.record))).join(', ')}.` : ''), labelWidth + width, 11);
+    // A legend of the colours when the bars are coloured by a field (gantt only): a swatch and the value, in the order the values first appear, wrapped to the width of the chart (rendering-grid.md, 14.15).
+    const legendField = gantt ? str(barSettings.color) : '', legendKeys = legendField && legendField !== 'parent' ? [...new Set(rows.map(row => valueAt(row.datum.values, legendField)))] : [];
+    const legendText = (key) => key === undefined || key === null || key === '' ? '(no value)' : String(key), legendPlace = [];
+    let legendRows = 0;
+    if (legendKeys.length) {
+        let lx = 0;
+        legendRows = 1;
+        for (const key of legendKeys) {
+            const need = (10 + 6) * s + scene.measure(legendText(key), 11) + 16 * s;
+            if (lx > 0 && lx + need > labelWidth + width) {
+                legendRows++;
+                lx = 0;
+            }
+            legendPlace.push({ x: lx, y: legendRows - 1, key });
+            lx += need;
+        }
+    }
+    const legendHeight = legendRows ? (legendRows * 18 + 8) * s : 0;
+    surfaceBounds(scene, labelWidth + width + 16 * s, axis - scene.bounds.y + bodyHeight + (caption.length * 16 + 30) * s + legendHeight);
     const format = (moment) => {
         const date = new Date(moment.civil), base = moment.dateOnly ? date.toISOString().slice(0, 10) : formatter.format(moment.instant);
         const month = date.getUTCMonth() + 1, fiscalYear = date.getUTCFullYear() + (fiscal > 1 && month >= fiscal ? 1 : 0), quarter = Math.floor((month - fiscal + 12) % 12 / 3) + 1;
@@ -868,11 +953,11 @@ export function drawTimeline(scene) {
     let previous = -Infinity;
     if (weekly) {
         // Every k-th Monday, k the least whole number that leaves 40 units between two of them; the band above names the months.
-        const spacing = (position(weekTicks[1]) - position(weekTicks[0])) / span * width, every = Math.max(1, Math.ceil(40 * s / Math.max(spacing, 1e-6)));
+        const spacing = (position(weekTicks[1]) - position(weekTicks[0])) / span * plotWidth, every = Math.max(1, Math.ceil(40 * s / Math.max(spacing, 1e-6)));
         weekTicks.forEach((tick, i) => {
             if (i % every !== 0)
                 return;
-            const x = left + position(tick) / span * width, text = String(new Date(tick.civil).getUTCDate()).padStart(2, '0');
+            const x = plotLeft + position(tick) / span * plotWidth, text = String(new Date(tick.civil).getUTCDate()).padStart(2, '0');
             axisPrimitives.push(path(`M${x},${axis - 26 * s}v${bodyHeight + 26 * s}`, '#dbe3ed'), label(text, x + 3 * s, axis - 10 * s, 10));
         });
         const spans = [first];
@@ -882,7 +967,7 @@ export function drawTimeline(scene) {
                 spans.push(at);
         }
         spans.forEach((moment, i) => {
-            const x = left + position(moment) / span * width, next = i + 1 < spans.length ? left + position(spans[i + 1]) / span * width : left + width, date = new Date(moment.civil), text = monthLabel(str(settings.language, 'en'), date.getUTCMonth(), date.getUTCFullYear());
+            const x = plotLeft + position(moment) / span * plotWidth, next = i + 1 < spans.length ? plotLeft + position(spans[i + 1]) / span * plotWidth : plotLeft + plotWidth, date = new Date(moment.civil), text = monthLabel(str(settings.language, 'en'), date.getUTCMonth(), date.getUTCFullYear());
             if (i > 0)
                 axisPrimitives.push(path(`M${x},${axis - 52 * s}v${26 * s}`, '#dbe3ed'));
             if (next - x >= scene.measure(text, 10) + 6 * s)
@@ -891,7 +976,7 @@ export function drawTimeline(scene) {
     }
     else
         ticks.forEach((tick, i) => {
-            const x = left + position(tick) / span * width, text = tickText(tick), anchor = i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle', textWidth = scene.measure(text, 10), textLeft = x - (anchor === 'middle' ? textWidth / 2 : anchor === 'end' ? textWidth : 0);
+            const x = plotLeft + position(tick) / span * plotWidth, text = tickText(tick), anchor = i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle', textWidth = scene.measure(text, 10), textLeft = x - (anchor === 'middle' ? textWidth / 2 : anchor === 'end' ? textWidth : 0);
             axisPrimitives.push(path(`M${x},${axis}v${bodyHeight}`, '#dbe3ed'));
             // Always retain both endpoints; omit an intermediate label when it would collide.
             if (i !== 0 && i !== ticks.length - 1 && (textLeft < previous + 10 * s || x + textWidth / 2 > left + width - scene.measure(tickText(last), 10) - 12 * s))
@@ -965,7 +1050,7 @@ export function drawTimeline(scene) {
     let rowTop = axis;
     const barHeight = (gantt ? num(barSettings.height, 18) : 22) * s, radius = (gantt ? num(barSettings.radius, 4) : 0) * s, fillMode = str(barSettings.progress, 'darker');
     rows.forEach((item, index) => {
-        const x = left + position(item.start) / span * width, end = left + position(item.end) / span * width, height = rowHeights[index], group = gantt && isGroup(item), thick = group ? 10 * s : barHeight, y = rowTop + (height - thick) / 2, b = { x, y, width: Math.max(4 * s, end - x), height: thick }, title = names[index], color = rowColor(item), milestone = item.start.instant === item.end.instant;
+        const x = plotLeft + position(item.start) / span * plotWidth, end = plotLeft + position(item.end) / span * plotWidth, height = rowHeights[index], group = gantt && isGroup(item), thick = group ? 10 * s : barHeight, y = rowTop + (height - thick) / 2, b = { x, y, width: Math.max(4 * s, end - x), height: thick }, title = names[index], color = rowColor(item), milestone = item.start.instant === item.end.instant;
         const share100 = progress.get(item) ?? 0, bar = [];
         if (milestone)
             bar.push(path(pointsPath([[x, y], [x + 7 * s, y + thick / 2], [x, y + thick], [x - 7 * s, y + thick / 2]], true), color, color));
@@ -985,7 +1070,9 @@ export function drawTimeline(scene) {
             if (fillMode !== 'none' && share100 > 0)
                 bar.push(box({ ...b, width: Math.max(Math.min(b.width, 2 * radius), b.width * share100 / 100) }, over, 'none', { rx: radius, ry: radius }));
         }
-        const primitives = [...rowBackground(index, rowTop, height), ...grid.borderNone ? [] : [path(`M${scene.bounds.x},${rowTop + height}H${left + width}`, grid.borderColor, 'none', { ...object(object(settings.grid).borders).width === undefined ? {} : { 'stroke-width': grid.borderWidth }, ...grid.borderDash === undefined ? {} : { 'stroke-dasharray': grid.borderDash } })], ...labelText(index, rowTop, height), ...bar];
+        if (critical.has(item))
+            bar.push(milestone ? path(pointsPath([[x, y], [x + 7 * s, y + thick / 2], [x, y + thick], [x - 7 * s, y + thick / 2]], true), '#dc2626', 'none', { 'stroke-width': 2 }) : box(b, 'none', '#dc2626', { rx: radius, ry: radius, 'stroke-width': 2 }));
+        const primitives = [...rowBackground(index, rowTop, height), ...(windowsOf.get(item) ?? []).map(w => box({ x: plotLeft + position(w.start) / span * plotWidth, y: rowTop, width: Math.max(2 * s, (position(w.end) - position(w.start)) / span * plotWidth), height }, '#fef3c7', 'none')), ...grid.borderNone ? [] : [path(`M${scene.bounds.x},${rowTop + height}H${left + width}`, grid.borderColor, 'none', { ...object(object(settings.grid).borders).width === undefined ? {} : { 'stroke-width': grid.borderWidth }, ...grid.borderDash === undefined ? {} : { 'stroke-dasharray': grid.borderDash } })], ...labelText(index, rowTop, height), ...bar];
         const elapsed = (item.end.instant - item.start.instant) / 3600000, wall = (item.end.civil - item.start.civil) / 3600000;
         scene.add(`${title}: ${format(item.start)}–${format(item.end)}`, b, primitives, item.datum.source, item.datum.contributors, `${elapsed} elapsed hours; ${wall} wall hours in ${zone}.` + (calendar === 'business' ? ' Business days are end-exclusive; local weekdays and holidays are excluded.' : '') + (gantt ? ` ${group ? 'Group; progress' : 'Progress'} ${Math.round(share100)}%.` : ''), false, toggles.get(item));
         byRef.set(refKey(item.datum.source.ref), [...byRef.get(refKey(item.datum.source.ref)) ?? [], b]);
@@ -1004,6 +1091,10 @@ export function drawTimeline(scene) {
             byRef.set(refKey(item.datum.source.ref), target);
     }
     scene.add('Timeline calendar', { x: scene.bounds.x, y: rowTop + 10 * s, width: labelWidth + width, height: (caption.length * 16 + 20) * s }, block(caption, scene.bounds.x, rowTop + 28 * s, 11, 16 * s));
+    if (legendPlace.length) {
+        const top = rowTop + (caption.length * 16 + 26) * s;
+        scene.add('Timeline legend', { x: scene.bounds.x, y: top, width: labelWidth + width, height: legendHeight }, legendPlace.flatMap(({ x, y, key }) => [box({ x: scene.bounds.x + x, y: top + y * 18 * s + 2 * s, width: 10 * s, height: 10 * s }, colors[(groupOrder.get(key) ?? 0) % colors.length], 'none', { rx: 2 * s, ry: 2 * s }), label(legendText(key), scene.bounds.x + x + 16 * s, top + y * 18 * s + 11 * s, 11)]));
+    }
     if (gantt && settings.today !== undefined) {
         // The day to mark is declared, never read from a clock, so the same file always draws the same picture. Outside the axis: no line.
         let moment;
@@ -1014,7 +1105,7 @@ export function drawTimeline(scene) {
             scene.issue('The today date must be an ISO date or a zoned timestamp.');
         }
         if (moment && coordinate(moment) >= minimum && coordinate(moment) <= maximum) {
-            const x = left + position(moment) / span * width;
+            const x = plotLeft + position(moment) / span * plotWidth;
             scene.add('Today', { x: x - 1, y: axis, width: 2, height: bodyHeight }, [path(`M${x},${axis}v${bodyHeight}`, '#2563eb', 'none', { 'stroke-width': 1.5 * s }), path(`M${x - 4 * s},${axis}h${8 * s}l${-4 * s},${6 * s}Z`, '#2563eb', '#2563eb')]);
         }
     }
@@ -1042,7 +1133,7 @@ export function drawTimeline(scene) {
                 box = { x: left0, y: top0, width: Math.max(1, right0 - left0), height: Math.max(1, bottom0 - top0) };
             }
         }
-        scene.add(titleOf(relation.record), box, [path(route), path(`M${x2 - 6 * s},${y2 - 4 * s}L${x2},${y2}L${x2 - 6 * s},${y2 + 4 * s}Z`, '#64748b', '#64748b')], relation);
+        scene.add(titleOf(relation.record), box, [...criticalLinks.has(refKey(relation.ref)) ? [path(route, '#dc2626', 'none', { 'stroke-width': 2 })] : [path(route)], path(`M${x2 - 6 * s},${y2 - 4 * s}L${x2},${y2}L${x2 - 6 * s},${y2 + 4 * s}Z`, criticalLinks.has(refKey(relation.ref)) ? '#dc2626' : '#64748b', criticalLinks.has(refKey(relation.ref)) ? '#dc2626' : '#64748b')], relation);
     }
 }
 function scalar(value) { return typeof value === 'string' ? JSON.stringify(value) : value === undefined ? 'missing' : JSON.stringify(value); }
@@ -1075,7 +1166,7 @@ export function drawDecision(scene) {
     const rules = data.map((datum, index) => {
         const rule = datum.source.owner === 'data' || datum.row !== undefined ? datum.values : object(pathValue(datum.source.record, 'metadata.x_rule')), conditions = object(rule.inputs), conclusions = object(rule.outputs);
         if (outputs.some(k => !Object.hasOwn(conclusions, k)))
-            scene.issue('Each decision rule must supply every output.', 'DDN-DECISION-OUTPUT', 'error', datum.source.ref);
+            scene.issue('Each decision rule must supply every output.', 'SBN-DECISION-OUTPUT', 'error', datum.source.ref);
         const title = datum.source.owner === 'data' || datum.row !== undefined ? str(rule.title, str(rule.label, str(rule.name, `Rule ${index + 1}`))) : titleOf(datum.source.record);
         return { datum, cells: [title, ...inputs.map(k => predicateText(conditions[k])), ...outputs.map(k => Object.hasOwn(conclusions, k) ? scalar(conclusions[k]) : 'missing')], evidence: ['', ...inputs.map(k => JSON.stringify(conditions[k]) ?? 'any'), ...outputs.map(k => JSON.stringify(conclusions[k]) ?? 'missing')] };
     });

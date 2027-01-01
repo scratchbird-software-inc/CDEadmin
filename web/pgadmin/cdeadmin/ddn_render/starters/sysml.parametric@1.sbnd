@@ -1,0 +1,199 @@
+version sbnd_v1.00
+
+element "tank" as "sysml.block"
+    with
+        id "tank"
+        title "Water tank"
+        members
+            item
+                id "tank-v"
+
+element "tank-v" as "field"
+    with
+        id "tank-v"
+        title "volume"
+        content
+            parent
+                id "tank"
+            ordinal 0
+            datatype "Number"
+
+element "pump" as "sysml.block"
+    with
+        id "pump"
+        title "Pump"
+        members
+            item
+                id "pump-f"
+
+element "pump-f" as "field"
+    with
+        id "pump-f"
+        title "flow"
+        content
+            parent
+                id "pump"
+            ordinal 0
+            datatype "Number"
+
+element "fill" as "sysml.constraint"
+    with
+        id "fill"
+        title "Filling time"
+        properties
+            definition "time = volume / flow"
+        members
+            item
+                id "fill-time"
+            item
+                id "fill-volume"
+            item
+                id "fill-flow"
+
+element "fill-time" as "field"
+    with
+        id "fill-time"
+        title "time"
+        content
+            parent
+                id "fill"
+            ordinal 0
+            datatype "Number"
+
+element "fill-volume" as "field"
+    with
+        id "fill-volume"
+        title "volume"
+        content
+            parent
+                id "fill"
+            ordinal 1
+            datatype "Number"
+
+element "fill-flow" as "field"
+    with
+        id "fill-flow"
+        title "flow"
+        content
+            parent
+                id "fill"
+            ordinal 2
+            datatype "Number"
+
+relation "link1" as "assoc"
+    with
+        id "link1"
+        title "volume"
+        endpoints
+            item
+                definition
+                    id "tank"
+            item
+                definition
+                    id "fill"
+
+relation "link2" as "assoc"
+    with
+        id "link2"
+        title "flow"
+        endpoints
+            item
+                definition
+                    id "pump"
+            item
+                definition
+                    id "fill"
+
+element "cost" as "sysml.constraint"
+    with
+        id "cost"
+        title "Pump cost"
+        properties
+            definition "cost = flow * price"
+
+element "tariff" as "sysml.block"
+    with
+        id "tariff"
+        title "Power tariff"
+        members
+            item
+                id "tariff-p"
+
+element "tariff-p" as "field"
+    with
+        id "tariff-p"
+        title "price"
+        content
+            parent
+                id "tariff"
+            ordinal 0
+            datatype "Number"
+
+relation "link3" as "assoc"
+    with
+        id "link3"
+        title "flow"
+        endpoints
+            item
+                definition
+                    id "pump"
+            item
+                definition
+                    id "cost"
+
+relation "link4" as "assoc"
+    with
+        id "link4"
+        title "price"
+        endpoints
+            item
+                definition
+                    id "tariff"
+            item
+                definition
+                    id "cost"
+
+view "view" as "sysml.parametric@1"
+    with
+        id "view"
+        title "How long the tank takes to fill"
+        selection
+            include
+                item
+                    id "tank"
+                item
+                    id "pump"
+                item
+                    id "fill"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "cost"
+                item
+                    id "tariff"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 130
+        background
+            color "#ffffff"
+
+    use "link1" named "look-link1"
+        with
+            id "look-link1"
+            route
+                source_side "east"
+                target_side "west"
+                target_fraction 0.35
+
+    use "link2" named "look-link2"
+        with
+            id "look-link2"
+            route
+                source_side "east"
+                target_side "west"
+                target_fraction 0.65

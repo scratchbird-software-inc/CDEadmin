@@ -128,9 +128,9 @@ def title_of(record: parse.Record) -> str:
 def selection(view: parse.Record, document: Mapping[str, Any]) -> tuple[list[parse.Record], list[parse.Record]]:
     """The elements and relations of the view, in the order written (all of them when the view selects nothing)."""
     chosen = [i.get('id') for i in (deep(view.props, 'selection', 'include', 'items') or []) if isinstance(i, Mapping)]
-    records = document['records']
-    elements = [r for r in records if r.kind == 'element' and (not chosen or r.id in chosen)]
-    relations = [r for r in records if r.kind == 'relation' and (not chosen or r.id in chosen)]
+    records, wanted = document['records'], set(chosen)
+    elements = [r for r in records if r.kind == 'element' and (not chosen or r.id in wanted)]
+    relations = [r for r in records if r.kind == 'relation' and (not chosen or r.id in wanted)]
     if chosen:                                                              # the elements in the order the view lists them
         by_id = {r.id: r for r in elements}
         elements = [by_id[i] for i in chosen if i in by_id]
@@ -195,6 +195,6 @@ def note_cards(view: parse.Record, elements: Sequence[parse.Record], relations: 
         for i, row in enumerate(n['rows']):
             prims.append(label(row, gx + 52, gy + 18 + 0.8 * n['size'] + 1.25 * n['size'] * i, n['size'], spec.text_colour, **{'font-weight': 600}))
         prims.append({'kind': 'ellipse', 'bounds': {'x': gx + w - 17, 'y': gy + 9, 'width': 7, 'height': 7},
-                      'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                      'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
         out[note.id] = (prims, h)
     return out

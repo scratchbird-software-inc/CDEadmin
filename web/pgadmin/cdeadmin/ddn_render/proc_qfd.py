@@ -78,9 +78,9 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
         if kind not in ('need', 'characteristic'):
             unplaced.append({'key': n['key'], 'title': clean(n['title']), 'kind': kind})
             if kind:
-                add('DDN-QFD-KIND', 'The kind "%s" is not need or characteristic: this object is not part of the house' % kind, n['key'], 'error')
+                add('SBN-QFD-KIND', 'The kind "%s" is not need or characteristic: this object is not part of the house' % kind, n['key'], 'error')
             else:
-                add('DDN-QFD-KIND', 'This object has no kind: set x_qfd.kind to need or characteristic', n['key'], 'incomplete')
+                add('SBN-QFD-KIND', 'This object has no kind: set x_qfd.kind to need or characteristic', n['key'], 'incomplete')
     seen: set[str] = set()
 
     def dup(n: Mapping[str, Any], what: str) -> None:
@@ -88,7 +88,7 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
         if t:
             ident = what + '\0' + t
             if ident in seen:
-                add('DDN-QFD-DUPLICATE', 'Two %ss have the title "%s"' % (what, clean(n['title'])), n['key'])
+                add('SBN-QFD-DUPLICATE', 'Two %ss have the title "%s"' % (what, clean(n['title'])), n['key'])
             else:
                 seen.add(ident)
     cols = [n for n, k in zip(items, kinds) if k == 'characteristic']
@@ -101,10 +101,10 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
         dup(n, 'need')
         weight, written, problem = _weight(n.get('weight'))
         if problem == 'missing':
-            add('DDN-QFD-WEIGHT', 'This need has no weight: set x_qfd.weight (it adds nothing to the importance)', n['key'], 'incomplete')
+            add('SBN-QFD-WEIGHT', 'This need has no weight: set x_qfd.weight (it adds nothing to the importance)', n['key'], 'incomplete')
         elif problem:
             v = n.get('weight')
-            add('DDN-QFD-WEIGHT', 'The weight must be a finite number that is not negative, and %s is not one (it adds nothing to the importance)'
+            add('SBN-QFD-WEIGHT', 'The weight must be a finite number that is not negative, and %s is not one (it adds nothing to the importance)'
                 % (_shown(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else '"%s"' % _shown(v)), n['key'], 'error')
         cells: list[float | None] = [None] * len(cols)
         not_read: list[str] = []
@@ -134,11 +134,11 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
             else:
                 cells[at] = value
         if not_read:
-            add('DDN-QFD-LINKS', 'Links must read Title:number with a finite number that is not negative; not read: %s' % '; '.join(not_read), n['key'], 'error')
+            add('SBN-QFD-LINKS', 'Links must read Title:number with a finite number that is not negative; not read: %s' % '; '.join(not_read), n['key'], 'error')
         if off_house:
-            add('DDN-QFD-LINKS', 'These links name no characteristic of the house: %s' % '; '.join(off_house), n['key'], 'error')
+            add('SBN-QFD-LINKS', 'These links name no characteristic of the house: %s' % '; '.join(off_house), n['key'], 'error')
         if repeated:
-            add('DDN-QFD-DUPLICATE', 'A characteristic is named twice; the first number is used: %s' % '; '.join(repeated), n['key'])
+            add('SBN-QFD-DUPLICATE', 'A characteristic is named twice; the first number is used: %s' % '; '.join(repeated), n['key'])
         needs.append({'key': n['key'], 'title': clean(n['title']), 'note': clean(n.get('note')), 'weight': weight, 'written': written, 'cells': cells,
                       'not_read': not_read, 'off_house': off_house, 'repeated': repeated})
     chars: list[dict[str, Any]] = []
@@ -146,7 +146,7 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
         d = clean(n.get('direction'))
         ok = d in DIRECTIONS
         if not ok:
-            add('DDN-QFD-DIRECTION', 'The direction "%s" is not up, down or target' % d, n['key'], 'error')
+            add('SBN-QFD-DIRECTION', 'The direction "%s" is not up, down or target' % d, n['key'], 'error')
         total = 0.0
         for need in needs:
             if need['weight'] is not None and need['cells'][c] is not None:
@@ -162,7 +162,7 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
         a, b = at.get(link['from']), at.get(link['to'])
 
         def skip(why: str, flag: str) -> None:
-            add('DDN-QFD-CORRELATION', why, link['key'], flag)
+            add('SBN-QFD-CORRELATION', why, link['key'], flag)
             skipped.append({'key': link['key'], 'a': titles.get(link['from'], ''), 'b': titles.get(link['to'], ''), 'word': word, 'why': why})
         if link['from'] == link['to']:
             skip('A characteristic cannot be correlated with itself', 'error')
@@ -175,16 +175,16 @@ def analyse(items: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, Any
         else:
             ident = '%d:%d' % (min(a, b), max(a, b))
             if ident in pairs:
-                add('DDN-QFD-DUPLICATE', 'The same two characteristics are correlated twice; the first is kept', link['key'])
+                add('SBN-QFD-DUPLICATE', 'The same two characteristics are correlated twice; the first is kept', link['key'])
             else:
                 pairs.add(ident)
                 roof.append({'key': link['key'], 'i': min(a, b), 'j': max(a, b), 'sign': '+' if word == 'positive' else '-'})
     if not needs:
-        add('DDN-QFD-EMPTY', 'This house has no need: add an object with x_qfd.kind need')
+        add('SBN-QFD-EMPTY', 'This house has no need: add an object with x_qfd.kind need')
     if not cols:
-        add('DDN-QFD-EMPTY', 'This house has no characteristic: add an object with x_qfd.kind characteristic')
+        add('SBN-QFD-EMPTY', 'This house has no characteristic: add an object with x_qfd.kind characteristic')
     if not clean(strengths):
-        add('DDN-QFD-STRENGTHS', 'No qfd_strengths text: write the strength symbols and their numbers, for example "blank 0, weak 1, medium 3, strong 9"', None, 'incomplete')
+        add('SBN-QFD-STRENGTHS', 'No qfd_strengths text: write the strength symbols and their numbers, for example "blank 0, weak 1, medium 3, strong 9"', None, 'incomplete')
     return {'needs': needs, 'chars': chars, 'roof': roof, 'skipped': skipped, 'unplaced': unplaced, 'issues': issues}
 
 
@@ -218,7 +218,7 @@ def _note_card(record: parse.Record, appearance: Mapping[str, Any], view: parse.
         prims.append(kit.label(line, x + 14 + role, y + 18 + 0.8 * size + 1.25 * size * i, size, {'font-weight': 600}))
         prims[-1]['runs'][0]['style']['fill'] = spec.text_colour
     prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     if dropped or header > height:
         prims.append(kit.box(x + width - 26, y + height - 20, 24, 18, spec.fill, 'none', 0))
         prims.append(kit.label(ELLIPSIS, x + width - 23, y + height - 7, 14))

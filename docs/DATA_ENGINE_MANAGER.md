@@ -246,7 +246,7 @@ Specification controls not built in the SQL Editor (checked 28 December 2026 by 
 | ID | Capability | State | Where / note |
 | --- | --- | --- | --- |
 | DM-OPS-01 | Backup and restore, **all native, over the engine's own protocol or library, with no host tools** (owner, 2026-12-03: PostgreSQL is native too): PostgreSQL (the existing host-tool path is retired for backup and restore when the native path is qualified; reach **verify**), MySQL and MariaDB native; SQLite online backup; Firebird local backup and restore | Built (back end) except PostgreSQL native | DuckDB: `export_database` and `import_database` operations complete (`duckdb/operations.json`; `providers/duckdb/sql_dump.py`, `database_copy.py`); live not run. PostgreSQL: pg_dump is not ported; backup runs as supervised host jobs (`postgresql-logical-tools`) |
-| DM-OPS-02 | Import and export per engine, including DDN-based transfer between database targets | Built (back end) | `workspace/transfer.py`, `*_data_import.py` |
+| DM-OPS-02 | Import and export per engine, including SBN-based transfer between database targets | Built (back end) | `workspace/transfer.py`, `*_data_import.py` |
 | DM-OPS-03 | Test-data generation | **Built (code, 6 December 2026)** | Back end for PostgreSQL, MySQL, MariaDB, SQLite, DuckDB (`workspace/*_test_data.py`); openers declared for all six engines, front ends `NativeTestDataRecipeView.jsx`, `FirebirdTestData.jsx`; the surface is Data Developer's (decision 4). Live not run |
 | DM-OPS-04 | Maintenance operations (analyze, vacuum, check and others) | Built | Through operation dialogs; the draft operations are DM-EDIT-05 |
 | DM-OPS-05 | Native operation record: events, evidence, idempotency keys, provider audit | Built | `cdeadmin/operations/` |

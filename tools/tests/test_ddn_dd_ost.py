@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pgadmin.cdeadmin.ddn_render import proc_dd, proc_ost  # noqa: E402
 import test_ddn_conformance_set as conformance  # noqa: E402
 
-CASES = sorted(p.stem for p in (conformance.CONFORMANCE / 'ddn').glob('*.ddn')) if conformance.CONFORMANCE.is_dir() else []
+CASES = sorted(p.stem for p in (conformance.CONFORMANCE / 'sbn').glob('*.sbnd')) if conformance.CONFORMANCE.is_dir() else []
 
 
 def numbered(first, last):
@@ -58,27 +58,27 @@ class DoubleDiamondChecks(unittest.TestCase):
         self.assertEqual([c['role'] for c in r['columns']], ['fixed'] * 4 + ['repeat', 'unknown', 'loose'])
         self.assertEqual([c['written'] for c in r['columns'][:4]], [True, False, False, True])
         self.assertEqual([c['phase'] for c in r['columns'][:4]], list(proc_dd.PHASES))
-        self.assertIn(('DDN-DD-PHASE', 'error', 'p5'), found(r))
-        self.assertIn(('DDN-DD-PHASE', 'error', 'p6'), found(r))
-        self.assertIn(('DDN-DD-PHASE', 'error', 'x'), found(r))
+        self.assertIn(('SBN-DD-PHASE', 'error', 'p5'), found(r))
+        self.assertIn(('SBN-DD-PHASE', 'error', 'p6'), found(r))
+        self.assertIn(('SBN-DD-PHASE', 'error', 'x'), found(r))
 
     def test_arrows_are_numbered_in_the_order_written_and_self_and_repeated_ones_are_dropped(self):
         r = proc_dd.analyse([phase('p', 'discover', ['a', 'b'])], [record('a'), record('b')],
                             [arrow('l1', 'b', 'a'), arrow('s', 'a', 'a'), arrow('l2', 'a', 'b'), arrow('l3', 'a', 'b', '')])
         self.assertEqual([(k['key'], k['number']) for k in r['links']], [('l1', 1), ('l2', 2)])
-        self.assertIn(('DDN-DD-SELF', 'error', 's'), found(r))
-        self.assertIn(('DDN-DD-DUPLICATE', 'warning', 'l3'), found(r))
+        self.assertIn(('SBN-DD-SELF', 'error', 's'), found(r))
+        self.assertIn(('SBN-DD-DUPLICATE', 'warning', 'l3'), found(r))
 
     def test_kinds_why_evidence_orphans_and_rounds(self):
         r = proc_dd.analyse([phase('p', 'deliver', ['a', 'b', 'c']), phase('q', 'define', ['o'], kind=None)],
                             [record('a', 'concept', '1'), record('b', None, '1 '), record('c', 'idea', 'round 1'), record('o')], [arrow('l', 'a', 'b', '')])
         codes = found(r)
-        self.assertIn(('DDN-DD-KIND', 'warning', 'b'), codes)
-        self.assertIn(('DDN-DD-KIND', 'error', 'c'), codes)
-        self.assertIn(('DDN-DD-KIND', 'warning', 'q'), codes)
-        self.assertIn(('DDN-DD-WHY', 'warning', 'l'), codes)
-        self.assertIn(('DDN-DD-EVIDENCE', 'warning', 'p'), codes)
-        self.assertIn(('DDN-DD-ORPHAN', 'warning', 'c'), codes)
+        self.assertIn(('SBN-DD-KIND', 'warning', 'b'), codes)
+        self.assertIn(('SBN-DD-KIND', 'error', 'c'), codes)
+        self.assertIn(('SBN-DD-KIND', 'warning', 'q'), codes)
+        self.assertIn(('SBN-DD-WHY', 'warning', 'l'), codes)
+        self.assertIn(('SBN-DD-EVIDENCE', 'warning', 'p'), codes)
+        self.assertIn(('SBN-DD-ORPHAN', 'warning', 'c'), codes)
         self.assertEqual(r['rounds'], 2)
 
     def test_the_caption_and_the_arithmetic_of_a_drawing(self):
@@ -99,30 +99,30 @@ class OpportunityTreeChecks(unittest.TestCase):
         by = {n['key']: n for n in r['nodes']}
         self.assertEqual((by['a']['parent'], by['b']['parent'], by['s']['parent']), ('o', 'o', 'a'))
         self.assertEqual([by[k]['depth'] for k in 'oabs'], [0, 1, 1, 2])
-        self.assertIn(('DDN-OST-PARENT', 'error', 's'), found(r))
-        self.assertIn(('DDN-OST-CYCLE', 'error', 'a'), found(r))
+        self.assertIn(('SBN-OST-PARENT', 'error', 's'), found(r))
+        self.assertIn(('SBN-OST-CYCLE', 'error', 'a'), found(r))
 
     def test_kinds_outcome_count_and_orphans(self):
         r = proc_ost.analyse([node('o1', 'outcome'), node('o2', 'outcome'), node('p', 'idea'), node('q', None), node('s', 'solution')], [{'from': 'o1', 'to': 's'}])
         codes = found(r)
-        self.assertIn(('DDN-OST-OUTCOME', 'warning', 'o1'), codes)
-        self.assertIn(('DDN-OST-KIND', 'error', 'p'), codes)
-        self.assertIn(('DDN-OST-KIND', 'warning', 'q'), codes)
-        self.assertIn(('DDN-OST-PARENT', 'error', 's'), codes)
-        self.assertIn(('DDN-OST-ORPHAN', 'warning', 'p'), codes)
+        self.assertIn(('SBN-OST-OUTCOME', 'warning', 'o1'), codes)
+        self.assertIn(('SBN-OST-KIND', 'error', 'p'), codes)
+        self.assertIn(('SBN-OST-KIND', 'warning', 'q'), codes)
+        self.assertIn(('SBN-OST-PARENT', 'error', 's'), codes)
+        self.assertIn(('SBN-OST-ORPHAN', 'warning', 'p'), codes)
         none = proc_ost.analyse([node('a', 'opportunity')], [])
-        self.assertIn(('DDN-OST-OUTCOME', 'warning', 'view'), found(none))
+        self.assertIn(('SBN-OST-OUTCOME', 'warning', 'view'), found(none))
 
     def test_evidence_source_status_and_untested_assumptions(self):
         r = proc_ost.analyse([node('o', 'outcome'), node('a', 'opportunity', evidence='customer'), node('b', 'opportunity', evidence='validated', source='x'),
                               node('s', 'solution', status='running'), node('x', 'assumption'), node('t', 'test', status='finished', evidence='inferred')],
                              [{'from': 'o', 'to': 'a'}, {'from': 'o', 'to': 'b'}, {'from': 'a', 'to': 's'}, {'from': 's', 'to': 'x'}, {'from': 'x', 'to': 't'}])
         codes = found(r)
-        for expected in (('DDN-OST-SOURCE', 'warning', 'a'), ('DDN-OST-EVIDENCE', 'warning', 'b'), ('DDN-OST-STATUS', 'warning', 's'), ('DDN-OST-STATUS', 'warning', 't'),
-                         ('DDN-OST-EVIDENCE', 'warning', 't')):
+        for expected in (('SBN-OST-SOURCE', 'warning', 'a'), ('SBN-OST-EVIDENCE', 'warning', 'b'), ('SBN-OST-STATUS', 'warning', 's'), ('SBN-OST-STATUS', 'warning', 't'),
+                         ('SBN-OST-EVIDENCE', 'warning', 't')):
             self.assertIn(expected, codes)
-        self.assertNotIn('DDN-OST-UNTESTED', [c[0] for c in codes])
-        self.assertIn(('DDN-OST-UNTESTED', 'warning', 'x'), found(proc_ost.analyse([node('x', 'assumption')], [])))
+        self.assertNotIn('SBN-OST-UNTESTED', [c[0] for c in codes])
+        self.assertIn(('SBN-OST-UNTESTED', 'warning', 'x'), found(proc_ost.analyse([node('x', 'assumption')], [])))
         by = {n['key']: n['mark'] for n in r['nodes']}
         self.assertEqual((by['a'], by['b'], by['t']), ('customer', '', ''))
 

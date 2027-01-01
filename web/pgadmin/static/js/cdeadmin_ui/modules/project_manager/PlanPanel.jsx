@@ -76,7 +76,7 @@ export default function PlanPanel({client, onChanged}) {
         </Box>
         {drawn && data.items.length ? (
           <Box style={{height: 420, overflow: 'auto'}} data-testid="plan-view">
-            <DDNViewerSurface files={{'plan.ddn': drawn.ddn}} entry="plan.ddn" view={{gantt: 'plan', roadmap: 'roadmap', calendar: 'calendar', resources: 'load'}[view]} showViewSelector={false} />
+            <DDNViewerSurface files={{'plan.sbnd': drawn.ddn}} entry="plan.sbnd" view={{gantt: 'plan', roadmap: 'roadmap', calendar: 'calendar', resources: 'load'}[view]} showViewSelector={false} />
           </Box>) : <p>{gettext('Add items below to see them drawn.')}</p>}
       </section>
       <section aria-label={gettext('Items')}>

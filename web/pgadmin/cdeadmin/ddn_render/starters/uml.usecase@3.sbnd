@@ -1,0 +1,160 @@
+version sbnd_v1.00
+
+element "guest" as "uml.actor"
+    with
+        id "guest"
+        title "Customer"
+
+element "member" as "uml.actor"
+    with
+        id "member"
+        title "Member"
+
+element "shop" as "uml.subject"
+    with
+        id "shop"
+        title "Web shop"
+
+element "buy" as "uml.usecase"
+    with
+        id "buy"
+        title "Place an order"
+        metadata
+            x_usecase
+                subjects
+                    item
+                        id "shop"
+                extension_points
+                    item "pay by points"
+
+element "pay" as "uml.usecase"
+    with
+        id "pay"
+        title "Take payment"
+        metadata
+            x_usecase
+                subjects
+                    item
+                        id "shop"
+
+element "points" as "uml.usecase"
+    with
+        id "points"
+        title "Use points"
+        metadata
+            x_usecase
+                subjects
+                    item
+                        id "shop"
+
+element "ship" as "uml.usecase"
+    with
+        id "ship"
+        title "Send parcel"
+        metadata
+            x_usecase
+                subjects
+                    item
+                        id "shop"
+
+element "clerk" as "uml.actor"
+    with
+        id "clerk"
+        title "Warehouse clerk"
+
+relation "link1" as "uml.uses"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "guest"
+            item
+                definition
+                    id "buy"
+
+relation "link2" as "uml.generalization"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "member"
+            item
+                definition
+                    id "guest"
+
+relation "link3" as "uml.include"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "buy"
+            item
+                definition
+                    id "pay"
+
+relation "link4" as "uml.extend"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "points"
+            item
+                definition
+                    id "buy"
+        metadata
+            x_usecase
+                extension_point "pay by points"
+                condition "customer has points"
+
+relation "link5" as "uml.uses"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "clerk"
+            item
+                definition
+                    id "ship"
+
+view "view" as "uml.usecase@3"
+    with
+        id "view"
+        title "Web shop use cases with conditions"
+        selection
+            include
+                item
+                    id "guest"
+                item
+                    id "member"
+                item
+                    id "shop"
+                item
+                    id "buy"
+                item
+                    id "pay"
+                item
+                    id "points"
+                item
+                    id "ship"
+                item
+                    id "clerk"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 110
+            row_gap 90
+        background
+            color "#ffffff"

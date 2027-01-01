@@ -1,0 +1,48 @@
+version sbnd_v1.00
+
+element "d1" as "dataset"
+    with
+        id "d1"
+        title "Data"
+        data
+            columns
+                item
+                    id "id"
+                    label "Id"
+                item
+                    id "name"
+                    label "Name"
+                item
+                    id "note"
+                    label "Note"
+            rows
+                item
+                    item "1"
+                    item "Ada"
+                    item "Wrote the first program"
+                item
+                    item "2"
+                    item "Grace"
+                    item "Built the first compiler"
+                item
+                    item "3"
+                    item "Edsger"
+                    item "Shortest paths"
+                item
+                    item "4"
+                    item "Barbara"
+                    item "Liskov substitution"
+
+view "view" as "table.records@1"
+    with
+        id "view"
+        title "Table"
+        selection
+            include
+                item
+                    id "d1"
+        projection
+            options
+                records
+                    item
+                        id "d1"

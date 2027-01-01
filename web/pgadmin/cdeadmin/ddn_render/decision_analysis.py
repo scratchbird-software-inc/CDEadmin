@@ -9,7 +9,7 @@
 
 """The bounded coverage analysis of a ``decision.rules@1`` view.
 
-ScratchBird Studio's own implementation of what the DDN reference tools compute for a decision table (``analyzeProfile`` of ``analysis-profile.ts``, its
+ScratchBird Studio's own implementation of what the SBN reference tools compute for a decision table (``analyzeProfile`` of ``analysis-profile.ts``, its
 ``analyzeDecision`` partition search and the ``decisionDomains``/``decisionRules``/``decisionOutputErrors`` readers of ``semantic.ts``). It is read-only:
 predicates are data, nothing a record holds is ever evaluated as code. The result has the reference's shape (``outcome``, ``tested``, ``overlaps``,
 ``uncovered``, ``errors``, ``firstHit``), so the table footer and badge are drawn from the same facts.
@@ -475,16 +475,16 @@ def domains_of(view: _View) -> list[dict[str, Any]]:
         name = ref if isinstance(ref, str) else (_name(target) or _rid(target)) if target is not None else ''
         if not name or raw is _MISSING:
             result.append({'name': name or 'input%d' % index, 'type': 'enum', 'values': []})
-        elif isinstance(raw, list):
-            result.append({'name': name, 'type': 'enum', 'values': raw})
+        elif listify(raw):
+            result.append({'name': name, 'type': 'enum', 'values': listify(raw)})
         else:
             spec = _object(raw)
             if spec.get('type') not in ('enum', 'boolean', 'number'):
                 result.append({'name': name, 'type': 'enum', 'values': []})
                 continue
             domain: dict[str, Any] = {'name': name, 'type': spec['type']}
-            if isinstance(spec.get('values'), list):
-                domain['values'] = spec['values']
+            if listify(spec.get('values')):
+                domain['values'] = listify(spec['values'])
             if finite(spec.get('min')):
                 domain['min'] = spec['min']
             if finite(spec.get('max')):

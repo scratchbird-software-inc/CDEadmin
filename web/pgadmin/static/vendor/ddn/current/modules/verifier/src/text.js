@@ -1,9 +1,9 @@
-const companion = /^﻿?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?ddn[an]-next-1/;
-/** One text becomes `main.ddn`; with several files the entry is the first DDN file (not a DDNA/DDNN companion). */
+const companion = /^﻿?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?sbn[an]_v1\.00/;
+/** One text becomes `main.sbnd`; with several files the entry is the first SBN file (not an SBNA/SBNN companion). */
 export function createSourceSet(input, entry) {
-    const named = typeof input === 'string' ? [['main.ddn', input]] : Object.entries(input ?? {});
+    const named = typeof input === 'string' ? [['main.sbnd', input]] : Object.entries(input ?? {});
     if (!named.length)
-        throw Error('createSourceSet needs DDN text or at least one file');
+        throw Error('createSourceSet needs SBN text or at least one file');
     for (const [id, text] of named)
         if (!id || typeof text !== 'string')
             throw Error('Each file needs a name and text: ' + String(id));

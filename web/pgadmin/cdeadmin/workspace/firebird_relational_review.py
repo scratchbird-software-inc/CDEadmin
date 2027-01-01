@@ -1,6 +1,7 @@
 """Bridge authoritative relational native facts into ordinary catalog review."""
 from copy import deepcopy
 from . import ddn_source as ddn
+from .sbn_format import upgrade_workspace
 from decimal import Decimal
 import hashlib
 import json
@@ -35,10 +36,12 @@ _DRAFTS = {}
 
 
 def _draft_key(snapshot, engine):
+    snapshot = upgrade_workspace(snapshot)
     return engine, hashlib.sha256(_json(snapshot).encode('utf-8')).hexdigest()
 
 
 def read_relations(snapshot, *, engine="firebird"):
+    snapshot = upgrade_workspace(snapshot)
     rows, drafts = _read(snapshot, engine)
     # Physical-schema drafts (new indexes/constraints) are kept beside the rows for handoff().
     if len(_DRAFTS) > 8:

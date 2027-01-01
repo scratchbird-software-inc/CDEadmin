@@ -2,11 +2,13 @@ import {useMemo, useState} from 'react';
 import FirebirdStatementDetails from './FirebirdStatementDetails';
 import PropTypes from 'prop-types';
 import {Alert, Box, MenuItem, TextField} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {FIREBIRD_ACTIVITY, firebirdActivityFiles} from '../cdeadmin_ui/integrations/ddn/firebirdActivity';
-import {RANK_FIELDS, firebirdRankingFiles} from '../cdeadmin_ui/integrations/ddn/firebirdRanking';
-import {firebirdPublicationFiles} from '../cdeadmin_ui/integrations/ddn/firebirdPublications';
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
+import {FIREBIRD_ACTIVITY, RANK_FIELDS} from '../cdeadmin_ui/integrations/ddn/figureChoices';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
+
+// Only the part of the sample a figure needs goes back to the host
+const only = (sample, ...names) => (sample ? {status: sample.status, ...(names.includes('findings') ? {findings: sample.findings} : {}),
+  groups: Object.fromEntries(names.map((name) => [name, sample.groups?.[name]]))} : null);
 
 export default function FirebirdActivityView({snapshot, serverId, targetId}) {
   const [category, setCategory] = useState('attachment_details');
@@ -16,10 +18,11 @@ export default function FirebirdActivityView({snapshot, serverId, targetId}) {
   const group = category === 'findings' && ['available', 'partial'].includes(sample?.status) ?
     {status: 'available', values: {rows: sample.findings || []}, observed_at: sample.ended_at} :
     sample?.groups?.[category];
-  const files = useMemo(() => firebirdActivityFiles(sample, category, filter), [sample, category, filter]);
+  const shown = useMemo(() => only(sample, category), [sample, category]);
+  const rows = useMemo(() => ({sample: shown, category, filter}), [shown, category, filter]);
   const metric = RANK_FIELDS[category]?.includes(rankMetric) ? rankMetric : RANK_FIELDS[category]?.[0];
-  const ranking = useMemo(() => firebirdRankingFiles(sample, category, metric), [sample, category, metric]);
-  const publications = useMemo(() => firebirdPublicationFiles(sample), [sample]);
+  const ranking = useMemo(() => ({sample: shown, category, field: metric}), [shown, category, metric]);
+  const publications = useMemo(() => ({sample: only(sample, 'publication_details', 'publication_table_details')}), [sample]);
   const fresh = snapshot.state === 'collecting' && Number.isFinite(snapshot.sample_age_seconds) &&
     snapshot.sample_age_seconds <= snapshot.stale_after_seconds;
   return <Box sx={{minHeight: 350, flexShrink: 0}}>
@@ -41,7 +44,7 @@ export default function FirebirdActivityView({snapshot, serverId, targetId}) {
       onChange={(event) => setRankMetric(event.target.value)} sx={{my: 1, ml: 1}}>
       {RANK_FIELDS[category].map((field) => <MenuItem key={field} value={field}>{field.replaceAll('_', ' ')}</MenuItem>)}
     </TextField>}
-    {ranking && <DDNViewerSurface files={ranking} entry="ranking.ddn" view="ranking" presentation />}
+    {metric && <HostFigure name="firebird.ranking" data={ranking} />}
     {['publication_details', 'publication_table_details'].includes(category) && <>
       <Alert severity="info">Publication and membership inventories are bounded independently.
         {sample?.groups?.publication_details?.values?.truncated && ' Publication inventory truncated.'}
@@ -49,7 +52,7 @@ export default function FirebirdActivityView({snapshot, serverId, targetId}) {
         {sample?.groups?.publication_details?.status !== 'available' && ' Publication attributes unavailable.'}
         {sample?.groups?.publication_table_details?.status !== 'available' && ' Membership source unavailable.'}
       </Alert>
-      <DDNViewerSurface files={publications} entry="publications.ddn" view="publications" presentation />
+      <HostFigure name="firebird.publications" data={publications} />
     </>}
     <TextField size="small" label="Filter captured detail rows (charts retain full capture)" value={filter}
       onChange={(event) => setFilter(event.target.value)} sx={{my: 1}} />
@@ -57,7 +60,7 @@ export default function FirebirdActivityView({snapshot, serverId, targetId}) {
     {['statement_details', 'compiled_details'].includes(category) && serverId && targetId && <FirebirdStatementDetails
       key={`${serverId}:${targetId}:${category}`} serverId={serverId} targetId={targetId} sample={sample}
       compiled={category === 'compiled_details'} />}
-    <DDNViewerSurface files={files} entry="activity.ddn" view="activity" presentation />
+    <HostFigure name="firebird.activity" data={rows} />
   </Box>;
 }
 FirebirdActivityView.propTypes = {snapshot: PropTypes.object.isRequired, serverId: PropTypes.number, targetId: PropTypes.string};

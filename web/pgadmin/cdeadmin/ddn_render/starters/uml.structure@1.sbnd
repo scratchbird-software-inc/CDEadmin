@@ -1,0 +1,281 @@
+version sbnd_v1.00
+
+element "item" as "uml.class"
+    with
+        id "item"
+        title "Loan item"
+        members
+            item
+                id "item-title"
+            item
+                id "item-shelf"
+            item
+                id "item-due"
+
+element "item-title" as "field"
+    with
+        id "item-title"
+        title "title"
+        content
+            parent
+                id "item"
+            ordinal 0
+            datatype "Text"
+        metadata
+            x_member
+                visibility "public"
+
+element "item-shelf" as "field"
+    with
+        id "item-shelf"
+        title "shelf"
+        content
+            parent
+                id "item"
+            ordinal 1
+            datatype "Text"
+        metadata
+            x_member
+                visibility "protected"
+
+element "item-due" as "field"
+    with
+        id "item-due"
+        title "dueDate()"
+        content
+            parent
+                id "item"
+            ordinal 2
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "book" as "uml.class"
+    with
+        id "book"
+        title "Book"
+        members
+            item
+                id "book-pages"
+            item
+                id "book-due"
+
+element "book-pages" as "field"
+    with
+        id "book-pages"
+        title "pages"
+        content
+            parent
+                id "book"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_member
+                visibility "private"
+
+element "book-due" as "field"
+    with
+        id "book-due"
+        title "dueDate()"
+        content
+            parent
+                id "book"
+            ordinal 1
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "film" as "uml.class"
+    with
+        id "film"
+        title "Film"
+        members
+            item
+                id "film-len"
+            item
+                id "film-due"
+
+element "film-len" as "field"
+    with
+        id "film-len"
+        title "minutes"
+        content
+            parent
+                id "film"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_member
+                visibility "private"
+
+element "film-due" as "field"
+    with
+        id "film-due"
+        title "dueDate()"
+        content
+            parent
+                id "film"
+            ordinal 1
+            datatype "Date"
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "reader" as "uml.class"
+    with
+        id "reader"
+        title "Reader"
+        members
+            item
+                id "reader-name"
+            item
+                id "reader-borrow"
+
+element "reader-name" as "field"
+    with
+        id "reader-name"
+        title "name"
+        content
+            parent
+                id "reader"
+            ordinal 0
+            datatype "Text"
+        metadata
+            x_member
+                visibility "public"
+
+element "reader-borrow" as "field"
+    with
+        id "reader-borrow"
+        title "borrow(item)"
+        content
+            parent
+                id "reader"
+            ordinal 1
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "remind" as "uml.interface"
+    with
+        id "remind"
+        title "Reminder"
+        members
+            item
+                id "remind-send"
+
+element "remind-send" as "field"
+    with
+        id "remind-send"
+        title "send(reader)"
+        content
+            parent
+                id "remind"
+            ordinal 0
+        metadata
+            x_member
+                visibility "public"
+                kind "operation"
+
+element "mail" as "uml.class"
+    with
+        id "mail"
+        title "Mail reminder"
+
+relation "link1" as "uml.generalization"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "book"
+            item
+                definition
+                    id "item"
+
+relation "link2" as "uml.generalization"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "film"
+            item
+                definition
+                    id "item"
+
+relation "link3" as "uml.association"
+    with
+        id "link3"
+        title "borrows"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "item"
+
+relation "link4" as "uml.realization"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "mail"
+            item
+                definition
+                    id "remind"
+
+relation "link5" as "uml.dependency"
+    with
+        id "link5"
+        title "is told by"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "remind"
+
+view "view" as "uml.structure@1"
+    with
+        id "view"
+        title "Library classes"
+        selection
+            include
+                item
+                    id "item"
+                item
+                    id "book"
+                item
+                    id "film"
+                item
+                    id "reader"
+                item
+                    id "remind"
+                item
+                    id "mail"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            direction "up"
+            gap 90
+            row_gap 90
+        background
+            color "#ffffff"

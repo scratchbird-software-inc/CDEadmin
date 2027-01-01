@@ -10,7 +10,8 @@
 // A drawing from the host renderer (a `drawing` widget) is shown and exported as given, in the shared SBN viewer.
 
 import {render} from '@testing-library/react';
-import {StudioTiledCanvas, serializeStudioSceneToSvg} from 'sources/cdeadmin_ui/integrations/ddn/StudioTiledCanvas';
+import {StudioTiledCanvas} from 'sources/cdeadmin_ui/integrations/ddn/StudioTiledCanvas';
+import {keepTiles} from 'sources/cdeadmin_ui/integrations/ddn/DDNViewerSurface';
 
 const MARKUP = '<rect x="0" y="0" width="300" height="200" fill="#ffffff"/><text x="10" y="20">Outcome</text>';
 
@@ -34,11 +35,14 @@ describe('host drawing widget', () => {
     expect(drawing).not.toBeNull();
     expect(drawing.textContent).toContain('Outcome');
   });
+});
 
-  it('is exported as the host wrote it, not as a titled placeholder box', () => {
-    const scene = sceneWithDrawing();
-    const svg = serializeStudioSceneToSvg(scene, scene.loaded_tiles);
-    expect(svg).toContain(MARKUP);
-    expect(svg).not.toContain('font-size="12.5"');
+describe('the memory setting of the browser', () => {
+  const tile = (bytes) => ({nodes: [], edges: [], widgets: [{markup: 'x'.repeat(bytes)}]});
+
+  it('lets go of the oldest tiles that are not in view when the setting is passed', () => {
+    const held = {'0:0': tile(60000), '1:0': tile(60000)};
+    expect(Object.keys(keepTiles(held, {'2:0': tile(60000)}, ['0:0', '2:0'], 1))).toEqual(['0:0', '2:0']);
+    expect(Object.keys(keepTiles(held, {'2:0': tile(60000)}, ['2:0'], 100))).toEqual(['0:0', '1:0', '2:0']);
   });
 });

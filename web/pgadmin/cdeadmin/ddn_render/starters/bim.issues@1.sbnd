@@ -1,0 +1,196 @@
+version sbnd_v1.00
+
+element "a" as "container"
+    with
+        id "a"
+        title "Duct meets the beam"
+        metadata
+            x_bcf
+                kind "topic"
+                status "Open"
+                priority "High"
+                topic_type "Coordination"
+                assigned_to "Priya"
+                due "2026-03-20"
+                creator "Tom"
+                created "2026-03-09T10:15"
+        members
+            item
+                id "ac0"
+            item
+                id "ac1"
+            item
+                id "ac2"
+            item
+                id "ac3"
+            item
+                id "ac4"
+
+element "ac0" as "object"
+    with
+        id "ac0"
+        title "New route sent"
+        metadata
+            x_bcf
+                kind "comment"
+                author "Priya"
+                at "2026-03-10T08:45"
+
+element "ac1" as "object"
+    with
+        id "ac1"
+        title "Which one moves?"
+        metadata
+            x_bcf
+                kind "comment"
+                author "Tom"
+                at "2026-03-09T10:20"
+
+element "ac2" as "object"
+    with
+        id "ac2"
+        title "Supply duct"
+        metadata
+            x_bcf
+                kind "component"
+                ifc_guid "2O2Fr$t4X7Zf8NOew3FLOH"
+
+element "ac3" as "object"
+    with
+        id "ac3"
+        title "Steel beam"
+        metadata
+            x_bcf
+                kind "component"
+                ifc_guid "0Rx1BqAnL5DvGJm_c8hU$e"
+
+element "ac4" as "object"
+    with
+        id "ac4"
+        title "Corridor"
+        metadata
+            x_bcf
+                kind "viewpoint"
+                snapshot "corridor.png"
+                note "Looking east"
+
+element "b" as "container"
+    with
+        id "b"
+        title "Door too narrow"
+        metadata
+            x_bcf
+                kind "topic"
+                status "open"
+                priority "Medium"
+                assigned_to "Sam"
+                due "2026-03-08"
+                creator "Sam"
+                created "2026-03-11"
+        members
+            item
+                id "bc0"
+            item
+                id "bc1"
+            item
+                id "bc2"
+
+element "bc0" as "object"
+    with
+        id "bc0"
+        title "Model says 850"
+        metadata
+            x_bcf
+                kind "comment"
+                author "Sam"
+                at "2026-03-11T16:30"
+
+element "bc1" as "object"
+    with
+        id "bc1"
+        title "Fire door"
+        metadata
+            x_bcf
+                kind "component"
+                ifc_guid "2O2Fr$t4X7Zf8NOew3FLOH"
+
+element "bc2" as "object"
+    with
+        id "bc2"
+        title "Tool results"
+        metadata
+            x_bcf
+                kind "attachment"
+                file "run-07.nwd"
+                supported "no"
+                reason "A closed format"
+
+element "c" as "container"
+    with
+        id "c"
+        title "Wrong grid label"
+        metadata
+            x_bcf
+                kind "topic"
+                status "Closed"
+                priority "Low"
+                creator "Priya"
+                created "2026-03-05"
+        members
+            item
+                id "cc0"
+            item
+                id "cc1"
+
+element "cc0" as "object"
+    with
+        id "cc0"
+        title "Corrected"
+        metadata
+            x_bcf
+                kind "comment"
+                author "Sam"
+                at "2026-03-13T15:40"
+
+element "cc1" as "object"
+    with
+        id "cc1"
+        title "Old sheet"
+        metadata
+            x_bcf
+                kind "attachment"
+                file "sheet.pdf"
+                supported "yes"
+
+view "view" as "bim.issues@1"
+    with
+        id "view"
+        title "BIM issue coordination"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "ac0"
+                item
+                    id "ac1"
+                item
+                    id "ac2"
+                item
+                    id "ac3"
+                item
+                    id "ac4"
+                item
+                    id "b"
+                item
+                    id "bc0"
+                item
+                    id "bc1"
+                item
+                    id "bc2"
+                item
+                    id "c"
+                item
+                    id "cc0"
+                item
+                    id "cc1"

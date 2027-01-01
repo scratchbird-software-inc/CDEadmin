@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Drawing the relations of a view of boxes (DDN rendering parts 6a to 6c).
+"""Drawing the relations of a view of boxes (SBN rendering parts 6a to 6c).
 
 ``draw_relations(nodes, relations, ...)`` takes the placed elements (as boxes in diagram coordinates) and the relations between them, plans the routes of all the
 orthogonal connectors together (``planner``), draws every connector with its line, end marks and label, and keeps the plan only when the view scores no worse
@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import attachment, planner, relations, routing
+from . import attachment, nearby, planner, relations, routing
 from .card import _fmt
 
 Point = tuple[float, float]
@@ -98,7 +98,7 @@ def caption(rel: Relation) -> str:
     return text
 
 
-def draw_relations(nodes: Sequence[Node], rels: Sequence[Relation], *, profile: str = 'ddn@1', view: Mapping[str, Any] | None = None, page: str = '#ffffff',
+def draw_relations(nodes: Sequence[Node], rels: Sequence[Relation], *, profile: str = 'sbn@1', view: Mapping[str, Any] | None = None, page: str = '#ffffff',
                    root: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The scene items of the relations (diagram coordinates) and their diagnostics."""
     view = view or {}
@@ -183,43 +183,53 @@ def draw_relations(nodes: Sequence[Node], rels: Sequence[Relation], *, profile: 
         fan_out[rel.source] = fan_out.get(rel.source, 0) + 1
         fan_in[rel.target] = fan_in.get(rel.target, 0) + 1
     band = (-1e6, 0.0, 2e6, BAND)
-    obstacles: list[Box] = [band, *[n.box for n in nodes if n.role != 'uml.subject']]
+    obstacles = nearby.Boxes([band, *[b for n in nodes for b in (n.item or {}).get('holds') or ([] if n.role == 'uml.subject' else [n.box])]])
+    bodies = nearby.Boxes([n.box for n in nodes if n.role not in FRAME_ROLES], [n.id for n in nodes if n.role not in FRAME_ROLES])
+    planned_boxes = nearby.Boxes()                                       # the planned lines as boxes 3 wider, which a caption keeps off
+    for key, line in plan.items():
+        for p, q in zip(line, line[1:]):
+            planned_boxes.append((min(p[0], q[0]) - 3, min(p[1], q[1]) - 3, abs(q[0] - p[0]) + 6, abs(q[1] - p[1]) + 6), key)
 
     # ---- one drawing -------------------------------------------------------------------------------------------------------------------------------
-    def draw(use: bool) -> tuple[list[dict[str, Any]], list[list[Point]]]:
-        reserved: list[Box] = []
-        prior: list[list[Point]] = []
+    def draw(use: bool, captions: bool = True) -> tuple[list[dict[str, Any]], list[list[Point]]]:
+        reserved, prior = nearby.Boxes(), nearby.Lines()
         items: list[dict[str, Any]] = []
-        other_planned = {rel.id: [p for k, p in plan.items() if k != rel.id] for rel in drawn} if use else {}
         for number, rel in enumerate(drawn, 1):
-            items.append(_edge_item(rel, nodes, index, boxes, obstacles, reserved, prior, plan.get(rel.id) if use else None, other_planned.get(rel.id),
+            items.append(_edge_item(rel, nodes, index, bodies, obstacles, reserved, prior, plan.get(rel.id) if use else None, planned_boxes.without(rel.id) if use else None,
                                     fan_out, fan_in, view, clearance, port_clearance, crossings, routing_of(rel), page, root, diagnostics, number,
-                                    profile == 'event.model@1'))
+                                    profile == 'event.model@1', captions))
         return items, prior
 
-    before, before_routes = draw(False)
     if not plan:
-        return before, diagnostics
+        return draw(False)[0], diagnostics
+    _, before_routes = draw(False, False)                                    # only the routes are compared, so the captions are left out
+    noted = len(diagnostics)
     after, after_routes = draw(True)
     if _score(after_routes, obstacle_nodes) <= _score(before_routes, obstacle_nodes):
         return after, diagnostics
-    return before, diagnostics
+    del diagnostics[noted:]
+    return draw(False)[0], diagnostics
+
+
+def _corners(b: Box) -> tuple[float, float, float, float]:
+    return b[0], b[1], b[0] + b[2], b[1] + b[3]
 
 
 def _score(routes: Sequence[Sequence[Point]], nodes: Sequence[Node]) -> int:
     """Section 6: ``3 x crossings + 5 x lines through boxes they do not join`` (a box that contains another is not counted)."""
+    every = nearby.Boxes([n.box for n in nodes])
     lines = [r for r in routes if len(r) > 1]
     crossings = planner._crossing_count(lines)
-    boxes = [n.box for n in nodes]
-    container = [any(i is not o and i[0] >= o[0] and i[1] >= o[1] and i[0] + i[2] <= o[0] + o[2] and i[1] + i[3] <= o[1] + o[3] for i in boxes) for o in boxes]
+    near = nearby.Boxes([n.box for n in nodes if not any(i is not n.box and i[0] >= n.box[0] and i[1] >= n.box[1] and i[0] + i[2] <= n.box[0] + n.box[2]
+                                                         and i[1] + i[3] <= n.box[1] + n.box[3] for i in every.near(*_corners(n.box)))]).without()
 
     def inside(p: Point, r: Box, m: float) -> bool:
         return r[0] - m < p[0] < r[0] + r[2] + m and r[1] - m < p[1] < r[1] + r[3] + m
 
     through = 0
     for line in lines:
-        for n, r in enumerate(boxes):
-            if container[n] or inside(line[0], r, 14) or inside(line[-1], r, 14):
+        for r in near.along(line):
+            if inside(line[0], r, 14) or inside(line[-1], r, 14):
                 continue
             hit = False
             for i in range(1, len(line)):
@@ -243,10 +253,10 @@ def _end_point(node: Node, peer: Node, side: Any = None, fraction: Any = None) -
     return attachment.end_point(node.box, peer.box, side=side, fraction=fraction, ellipse=node.ellipse, shaped=not node.plain)
 
 
-def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], boxes: Sequence[Box], obstacles: Sequence[Box], reserved: list[Box],
-               prior: list[list[Point]], planned: Sequence[Point] | None, other_planned: Sequence[Sequence[Point]] | None, fan_out: Mapping[str, int],
+def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], bodies: nearby.Boxes, obstacles: nearby.Boxes, reserved: nearby.Boxes,
+               prior: nearby.Lines, planned: Sequence[Point] | None, other_planned: nearby.Around | None, fan_out: Mapping[str, int],
                fan_in: Mapping[str, int], view: Mapping[str, Any], clearance: float, port_clearance: float, crossing_mode: str, routing_kind: str, page: str, root: Path | None,
-               diagnostics: list[dict[str, Any]], number: int = 0, drawn_routes_block: bool = False) -> dict[str, Any]:
+               diagnostics: list[dict[str, Any]], number: int = 0, drawn_routes_block: bool = False, captions: bool = True) -> dict[str, Any]:
     source, target = nodes[index[rel.source]], nodes[index[rel.target]]
     sources = {'side': _get(rel.appearance, 'route', 'source_side'), 'fraction': _get(rel.appearance, 'route', 'source_fraction')}
     targets = {'side': _get(rel.appearance, 'route', 'target_side'), 'fraction': _get(rel.appearance, 'route', 'target_fraction')}
@@ -263,7 +273,7 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
     normals = {'north': (0.0, -1.0), 'south': (0.0, 1.0), 'east': (1.0, 0.0), 'west': (-1.0, 0.0)}
     via = _via(rel)
     equal = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01
-    parallel = sum(1 for r in prior if (equal(r[0], a) and equal(r[-1], b)) or (equal(r[0], b) and equal(r[-1], a)))
+    parallel = sum(1 for r in prior.starting(a, b) if (equal(r[0], a) and equal(r[-1], b)) or (equal(r[0], b) and equal(r[-1], a)))
     endpoint_routing = not via and (same or routing_kind == 'orthogonal')
     direct = False
     points = [a, *[(float(p.get('x', 0)), float(p.get('y', 0))) for p in via if isinstance(p, Mapping)], b] if via else [a, b]
@@ -272,8 +282,7 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
             a, b = planned[0], planned[-1]
             points = list(planned)
         else:
-            obstacle_boxes = [n.box for n in nodes if n is not source and n is not target and n.role not in FRAME_ROLES]
-            points = routing.port_route(a, b, normals[side_a], normals[side_b], source.box, target.box, obstacle_boxes, port_clearance, clearance, 0.0, parallel, prior)
+            points = routing.port_route(a, b, normals[side_a], normals[side_b], source.box, target.box, bodies.without(source.id, target.id), port_clearance, clearance, 0.0, parallel, prior)
     elif routing_kind in ('curved', 'string') and not via:
         direct = True
         if routing_kind == 'string':
@@ -330,10 +339,14 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
             return
         size = font * (float(_get(rel.props, 'style', 'font_size') or 16) / 16)
         lines = relations.label_lines(value, at, size)
-        others = [r for r in prior if r is not label_route] if drawn_routes_block else other_planned    # the event model keeps a caption off the lines drawn before it
-        route_boxes = [(min(p[0], q[0]) - 3, min(p[1], q[1]) - 3, abs(q[0] - p[0]) + 6, abs(q[1] - p[1]) + 6) for route in (others or ()) for p, q in zip(route, route[1:])]
-        placement = relations.place_label('\n'.join(lines), at, [*obstacles, *route_boxes] if route_boxes else obstacles, reserved, size, avoid_route=endpoint_routing,
-                                          start=fan_out.get(rel.source, 0) > 1, end=fan_in.get(rel.target, 0) > 1, routes=[r for r in prior if r is not label_route])
+        if drawn_routes_block:                                           # the event model keeps a caption off the lines drawn before it
+            others = nearby.Boxes([(min(p[0], q[0]) - 3, min(p[1], q[1]) - 3, abs(q[0] - p[0]) + 6, abs(q[1] - p[1]) + 6)
+                                   for route in prior if route is not label_route for p, q in zip(route, route[1:])])
+        else:
+            others = other_planned
+        placement = relations.place_label('\n'.join(lines), at, obstacles if others is None else nearby.Together(obstacles, others), reserved, size,
+                                          avoid_route=endpoint_routing, start=fan_out.get(rel.source, 0) > 1, end=fan_in.get(rel.target, 0) > 1,
+                                          routes=nearby.Others(prior, label_route))
         if 'leader' in placement:
             (p0, p1) = placement['leader']
             prims.append({'kind': 'path', 'd': 'M%s,%sL%s,%s' % (_fmt(p0[0]), _fmt(p0[1]), _fmt(p1[0]), _fmt(p1[1])),
@@ -350,13 +363,13 @@ def _edge_item(rel: Relation, nodes: Sequence[Node], index: Mapping[str, int], b
         for i, line in enumerate(lines):
             prims.append({'kind': 'text', 'runs': [{'text': line, 'x': tx, 'y': ty + i * size * 1.25, 'fontKey': 'sans', 'style': {'font-size': size, 'fill': '#1f2933'}}]})
 
-    if visible is not False:
+    if visible is not False and captions:
         if mode == 'numbers':
             add_label(str(number), cleaned, 12.0, True)
         else:
             add_label(caption(rel), cleaned, 12.0)
     labels = _get(rel.props, 'metadata', 'x_endlabels')
-    if isinstance(labels, Mapping):
+    if isinstance(labels, Mapping) and captions:
         for key, p in (('source', a), ('target', b)):
             part = labels.get(key)
             if isinstance(part, Mapping):
@@ -401,7 +414,8 @@ def draw_context_relations(nodes: Sequence[Node], specs: Sequence[Mapping[str, A
     clearance = max(0.0, float(_get(view, 'layout', 'object_clearance') or 16))
     port_clearance = max(0.0, float(_get(view, 'layout', 'port_clearance') or 28))
     boxes = [n.box for n in nodes]
-    obstacles: list[Box] = [(-1e6, 0.0, 2e6, BAND), *[n.box for n in nodes if n.role != 'uml.subject']]
+    obstacles = nearby.Boxes([(-1e6, 0.0, 2e6, BAND), *[b for n in nodes for b in (n.item or {}).get('holds') or ([] if n.role == 'uml.subject' else [n.box])]])
+    bodies = nearby.Boxes([n.box for n in nodes if n.role not in FRAME_ROLES], [n.id for n in nodes if n.role not in FRAME_ROLES])
     fan_out: dict[str, int] = {}
     fan_in: dict[str, int] = {}
     for spec in specs:
@@ -423,12 +437,12 @@ def draw_context_relations(nodes: Sequence[Node], specs: Sequence[Mapping[str, A
         authored = bool(_via(base))
 
         def render(via: Sequence[Point] | None = None):
-            tracks = [list(r) for r in prior]
-            labels = list(reserved)
+            tracks = nearby.Lines(prior)
+            labels = nearby.Boxes(reserved)
             record = {**route, 'via': {'items': [{'x': x, 'y': y} for x, y in via]}} if via else route
             rel = Relation(base.id, base.role, base.source, base.target, base.props, {**base.appearance, 'route': record}, None if via else (c1, c2), base.ends)
             local: list[dict[str, Any]] = []
-            item = _edge_item(rel, nodes, index, boxes, obstacles, labels, tracks, None, None, fan_out, fan_in, view, clearance, port_clearance, 'none', 'curved', page, root, local, number)
+            item = _edge_item(rel, nodes, index, bodies, obstacles, labels, tracks, None, None, fan_out, fan_in, view, clearance, port_clearance, 'none', 'curved', page, root, local, number)
             return item, tracks[-1], labels, local
 
         def clear(points: Sequence[Point]) -> bool:

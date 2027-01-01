@@ -23,26 +23,26 @@ export function computeFlow(inputs, cutoffText, windowText) {
     const missing = cutoffText === undefined || cutoffText === null || (typeof cutoffText === 'string' && !cutoffText.trim());
     const cutoff = missing ? undefined : parseDay(cutoffText);
     if (missing)
-        issues.push({ code: 'DDN-FLOW-CUTOFF', message: 'A flow view needs an observation cutoff date (projection.options.cutoff, YYYY-MM-DD)' });
+        issues.push({ code: 'SBN-FLOW-CUTOFF', message: 'A flow view needs an observation cutoff date (projection.options.cutoff, YYYY-MM-DD)' });
     else if (cutoff === undefined)
-        issues.push({ code: 'DDN-FLOW-DATES', message: 'The observation cutoff is not a real date (write YYYY-MM-DD)' });
+        issues.push({ code: 'SBN-FLOW-DATES', message: 'The observation cutoff is not a real date (write YYYY-MM-DD)' });
     let requested = windowText === undefined || windowText === null ? undefined : parseDay(windowText);
     if (windowText !== undefined && windowText !== null && requested === undefined)
-        issues.push({ code: 'DDN-FLOW-DATES', message: 'The window start is not a real date (write YYYY-MM-DD)' });
+        issues.push({ code: 'SBN-FLOW-DATES', message: 'The window start is not a real date (write YYYY-MM-DD)' });
     if (requested !== undefined && cutoff !== undefined && requested > cutoff) {
-        issues.push({ code: 'DDN-FLOW-DATES', message: 'The window start is after the observation cutoff' });
+        issues.push({ code: 'SBN-FLOW-DATES', message: 'The window start is after the observation cutoff' });
         requested = undefined;
     }
     const items = [];
     for (const input of inputs) {
         const cls = typeof input.class === 'string' && input.class.trim() ? input.class : undefined;
-        const bad = (message) => { issues.push({ code: 'DDN-FLOW-DATES', message, key: input.key }); items.push({ key: input.key, title: input.title, ...(cls ? { cls } : {}), status: 'invalid' }); };
+        const bad = (message) => { issues.push({ code: 'SBN-FLOW-DATES', message, key: input.key }); items.push({ key: input.key, title: input.title, ...(cls ? { cls } : {}), status: 'invalid' }); };
         const written = (name, value) => {
             if (value === undefined || value === null)
                 return { ok: true };
             const day = parseDay(value);
             if (day === undefined) {
-                issues.push({ code: 'DDN-FLOW-DATES', message: `The ${name} date is not a real date (write YYYY-MM-DD)`, key: input.key });
+                issues.push({ code: 'SBN-FLOW-DATES', message: `The ${name} date is not a real date (write YYYY-MM-DD)`, key: input.key });
                 return { ok: false };
             }
             return { ok: true, day };
@@ -68,7 +68,7 @@ export function computeFlow(inputs, cutoffText, windowText) {
         const common = { key: input.key, title: input.title, ...(cls ? { cls } : {}), ...(arrived.day !== undefined ? { arrived: arrived.day } : {}), ...(started.day !== undefined ? { started: started.day } : {}), ...(finished.day !== undefined ? { finished: finished.day } : {}) };
         const dates = [arrived.day, started.day, finished.day].filter((d) => d !== undefined);
         if (cutoff !== undefined && dates.some(d => d > cutoff)) {
-            issues.push({ code: 'DDN-FLOW-AFTERCUTOFF', message: 'This item has a date after the observation cutoff; it is ignored', key: input.key });
+            issues.push({ code: 'SBN-FLOW-AFTERCUTOFF', message: 'This item has a date after the observation cutoff; it is ignored', key: input.key });
             items.push({ ...common, status: 'ignored' });
             continue;
         }

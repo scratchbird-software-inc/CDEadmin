@@ -47,7 +47,7 @@ def run(root, image, table_only=False, recreate_only=False, column_only=False, p
 
     def from_rows(rows):
         snapshot = build_export(rows, endpoint_id='owned', target_id='owned', generation=uuid.uuid4().hex)
-        document = read_catalog(snapshot['snapshot']['files']['catalog.ddn'])
+        document = read_catalog(snapshot['snapshot']['files']['catalog.sbnd'])
         document['_rows'] = rows
         return document
 

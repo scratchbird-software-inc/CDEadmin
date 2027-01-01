@@ -20,9 +20,9 @@ def setup():
 
 def payload(reference):
     return {'schema': 'cdeadmin.ddn-asset.v1', 'assetRef': reference,
-            'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'dashboard.ddn',
-                         'view': 'dashboard', 'files': {'dashboard.ddn':
-                            'version ddn-next-1\nview dashboard as table.records@1\n'}}}
+            'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'dashboard.sbnd',
+                         'view': 'dashboard', 'files': {'dashboard.sbnd':
+                            'version sbnd_v1.00\nview dashboard as table.records@1\n'}}}
 
 
 def test_get_has_no_write_and_scope_identity_never_collapses():
@@ -47,7 +47,7 @@ def test_roundtrip_revisions_and_stale_editor_conflict():
         definitions.save(1, 7, 'db', request)
     next_request = copy.deepcopy(request)
     next_request['assetRef'] = saved['assetRef']
-    next_request['snapshot']['files']['dashboard.ddn'] += '\n// changed layout'
+    next_request['snapshot']['files']['dashboard.sbnd'] += '\n// changed layout'
     latest = definitions.save(1, 7, 'db', next_request)
     assert latest['assetRef']['assetVersion'] == 2
     old = assets.get_asset(1, (), saved['assetRef']['projectId'], saved['assetRef']['assetId'], 1)
@@ -59,7 +59,7 @@ def test_invalid_or_cross_scope_save_does_not_create_project():
     request = payload(definitions.read(1, 7, 'db')['assetRef'])
     with pytest.raises(ProjectAssetError):
         definitions.save(1, 7, None, request)
-    request['snapshot']['files'] = {'../invalid.ddn': 'bad'}
+    request['snapshot']['files'] = {'../invalid.sbnd': 'bad'}
     with pytest.raises(ProjectAssetError):
         definitions.save(1, 7, 'db', request)
     assert assets.repository.commits == 0

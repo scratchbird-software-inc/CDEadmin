@@ -12,7 +12,7 @@ export interface ReqInput {
     readonly evidence?: unknown;
     readonly note?: unknown;
 }
-export type ReqCode = 'DDN-REQ-BOARD' | 'DDN-REQ-STAGES' | 'DDN-REQ-STAGE' | 'DDN-REQ-KIND' | 'DDN-REQ-PROVIDED' | 'DDN-REQ-FULFILLED' | 'DDN-REQ-OWNER' | 'DDN-REQ-DUPLICATE' | 'DDN-REQ-EMPTY';
+export type ReqCode = 'SBN-REQ-BOARD' | 'SBN-REQ-STAGES' | 'SBN-REQ-STAGE' | 'SBN-REQ-KIND' | 'SBN-REQ-PROVIDED' | 'SBN-REQ-FULFILLED' | 'SBN-REQ-OWNER' | 'SBN-REQ-DUPLICATE' | 'SBN-REQ-EMPTY';
 /** `incomplete` marks something that is only missing (the record name, the stages): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface ReqIssue {
     readonly code: ReqCode;

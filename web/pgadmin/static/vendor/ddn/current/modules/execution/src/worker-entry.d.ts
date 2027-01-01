@@ -1,5 +1,5 @@
 import type { Executor, RuntimeOptions } from '../../types/src/core.js';
-export declare const WORKER_CHANNEL = "ddn.compute.v1";
+export declare const WORKER_CHANNEL = "sbn.compute.v1";
 export interface ComputeMessagePort {
     postMessage(message: unknown): void;
     addEventListener(type: 'message', listener: (event: {

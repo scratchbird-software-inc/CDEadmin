@@ -1,4 +1,4 @@
-import type { Bounds, Matrix, SceneItem, ModelSnapshot, Ref, Json, Diagnostic, Coverage } from '@ddn/types';
+import type { Bounds, Matrix, SceneItem, ModelSnapshot, Ref, Json, Diagnostic, Coverage } from '@sbn/types';
 import { type DataRecord, type LocatedRecord } from './model.js';
 import { type StandalonePresentation, type AssetSize } from './symbol-presentation.js';
 export { availableProjectionProfiles } from './adapters.js';

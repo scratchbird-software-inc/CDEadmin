@@ -24,7 +24,7 @@ export interface AdrLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type AdrCode = 'DDN-ADR-LOG' | 'DDN-ADR-STATUS' | 'DDN-ADR-FIELD' | 'DDN-ADR-SUPERSEDE' | 'DDN-ADR-DUPLICATE' | 'DDN-ADR-EMPTY';
+export type AdrCode = 'SBN-ADR-LOG' | 'SBN-ADR-STATUS' | 'SBN-ADR-FIELD' | 'SBN-ADR-SUPERSEDE' | 'SBN-ADR-DUPLICATE' | 'SBN-ADR-EMPTY';
 /** `incomplete` marks something only missing (the log name, a status): a warning while drafting, an error in a review. `error` marks a wrong value. An issue with no key belongs to the whole view. */
 export interface AdrIssue {
     readonly code: AdrCode;

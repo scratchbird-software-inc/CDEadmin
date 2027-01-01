@@ -7,7 +7,7 @@ export interface BundleFile {
     document: Document;
 }
 export interface Bundle {
-    version: 'ddn-next-1';
+    version: 'sbnd_v1.00';
     entry: string;
     files: BundleFile[];
 }

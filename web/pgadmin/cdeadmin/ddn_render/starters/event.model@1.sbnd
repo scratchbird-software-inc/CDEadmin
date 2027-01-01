@@ -1,0 +1,127 @@
+version sbnd_v1.00
+
+element "s1" as "em.screen"
+    with
+        id "s1"
+        title "Sign-up form"
+        metadata
+            x_em
+                lane "Customer"
+
+element "c1" as "em.command"
+    with
+        id "c1"
+        title "Register"
+
+element "e1" as "em.event"
+    with
+        id "e1"
+        title "Customer registered"
+        metadata
+            x_em
+                lane "Account"
+
+element "s2" as "em.screen"
+    with
+        id "s2"
+        title "Shop page"
+        metadata
+            x_em
+                lane "Customer"
+
+element "c2" as "em.command"
+    with
+        id "c2"
+        title "Place order"
+
+element "e2" as "em.event"
+    with
+        id "e2"
+        title "Order placed"
+        metadata
+            x_em
+                lane "Orders"
+
+relation "r1" as "em.flow"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "c1"
+
+relation "r2" as "em.flow"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "c1"
+            item
+                definition
+                    id "e1"
+
+relation "r3" as "em.flow"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "s2"
+
+relation "r4" as "em.flow"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "s2"
+            item
+                definition
+                    id "c2"
+
+relation "r5" as "em.flow"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "c2"
+            item
+                definition
+                    id "e2"
+
+view "view" as "event.model@1"
+    with
+        id "view"
+        title "Event model"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "c1"
+                item
+                    id "e1"
+                item
+                    id "s2"
+                item
+                    id "c2"
+                item
+                    id "e2"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"

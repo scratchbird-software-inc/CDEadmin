@@ -55,7 +55,8 @@ it('drops late silence responses after the endpoint changes', async () => {
 });
 
 it('never exposes alert administration in a dashboard viewer', async () => {
-  getApiInstance.mockReturnValue({get: jest.fn(async () => ({data: {data: {state: 'collecting', alerts, alert_catalog: catalog}}}))});
+  getApiInstance.mockReturnValue({get: jest.fn(async () => ({data: {data: {observation: {state: 'collecting', alerts, alert_catalog: catalog},
+    dashboard: {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', view: 'dashboard', files: {'dashboard.sbnd': ''}, pages: ['dashboard'], version: 0}}}}))});
   render(<Policy serverId={7} />);
   await screen.findByTestId('viewer');
   expect(screen.queryByRole('button', {name: 'Add alert rule'})).toBeNull();

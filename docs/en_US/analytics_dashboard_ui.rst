@@ -85,7 +85,7 @@ while the dialog is open and that **Keep editing** keeps the draft.
 Monitoring dashboards
 =====================
 
-**Import monitoring dashboard** takes a ``dashboard.ddn`` file or a
+**Import monitoring dashboard** takes a ``dashboard.sbnd`` file or a
 ``ddn-source-workspace@1`` snapshot (``.json``), calls
 ``bi_dashboard_from_ddn`` and opens the result in the same editor and viewer as
 an unsaved draft, with the conversion loss report.

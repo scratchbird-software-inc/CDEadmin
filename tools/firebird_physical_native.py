@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FILE = 'relations.ddn'
+FILE = 'relations.sbnd'
 
 
 def qualify(connection, provider, route, root):

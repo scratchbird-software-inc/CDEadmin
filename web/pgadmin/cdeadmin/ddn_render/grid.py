@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""The shared grid: settings (``projection.options.grid``), sizes, track widths, text fitting and alignment (DDN rendering-grid.md).
+"""The shared grid: settings (``projection.options.grid``), sizes, track widths, text fitting and alignment (SBN rendering-grid.md).
 
 Record tables, matrices, panels, canvases and the label column of timelines are sized by their settings, not by fixed minimums: the width of a column is that of its
 text up to a maximum, wrapping or not, with the padding on both sides. Lengths are written at the base font size of 16 and multiplied by ``font_size / 16``.

@@ -30,10 +30,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_kano_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'kano.model@1']
         self.assertEqual(len(names), 25)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -62,30 +62,30 @@ class TheChecks(unittest.TestCase):
         self.assertEqual(f['most'], 'most common: one-dimensional')
         self.assertEqual(g['most'], 'most common: questionable')
         self.assertEqual(h['most'], 'no responses')
-        self.assertIn(('DDN-KANO-EMPTY', 'warning', 'h'), found(r))
+        self.assertIn(('SBN-KANO-EMPTY', 'warning', 'h'), found(r))
         self.assertEqual(r['issues'][0:0], [])
 
     def test_a_tie_and_no_category(self):
         r = proc_kano.analyse([feature('f', ['a', 'b']), feature('g', ['c'])], [response('a'), response('b', 'like', 'neutral'), response('c', 'expect', 'tolerate')], TABLE)
         self.assertEqual(r['features'][0]['most'], 'most common: tie')
         self.assertEqual(r['features'][1]['most'], 'most common: none')
-        self.assertIn(('DDN-KANO-CELL', 'error', 'c'), found(r))
+        self.assertIn(('SBN-KANO-CELL', 'error', 'c'), found(r))
 
     def test_table_and_answer_diagnostics(self):
         self.assertEqual(found(proc_kano.analyse([feature('f', ['a'])], [response('a', None, 'like')], None)),
-                         [('DDN-KANO-ANSWER', 'error', 'a'), ('DDN-KANO-TABLE', 'warning', 'view')])
+                         [('SBN-KANO-ANSWER', 'error', 'a'), ('SBN-KANO-TABLE', 'warning', 'view')])
         r = proc_kano.analyse([], [], 'bad, like/like=attractive, like/like=must-be')
-        self.assertEqual(found(r), [('DDN-KANO-EMPTY', 'warning', 'view'), ('DDN-KANO-TABLE', 'error', 'view'), ('DDN-KANO-TABLE', 'error', 'view')])
+        self.assertEqual(found(r), [('SBN-KANO-EMPTY', 'warning', 'view'), ('SBN-KANO-TABLE', 'error', 'view'), ('SBN-KANO-TABLE', 'error', 'view')])
 
     def test_kinds_outside_nesting_and_duplicates(self):
         r = proc_kano.analyse([feature('f', ['a', 'g'], title='Same'), feature('g', [], title=' same ', kind='thing')],
                               [response('a'), response('x'), response('y', kind='question', title='Q')], TABLE)
         codes = found(r)
-        self.assertIn(('DDN-KANO-OUTSIDE', 'error', 'g'), codes)
-        self.assertIn(('DDN-KANO-OUTSIDE', 'error', 'x'), codes)
-        self.assertIn(('DDN-KANO-KIND', 'error', 'g'), codes)
-        self.assertIn(('DDN-KANO-KIND', 'error', 'y'), codes)
-        self.assertIn(('DDN-KANO-DUPLICATE', 'warning', 'g'), codes)
+        self.assertIn(('SBN-KANO-OUTSIDE', 'error', 'g'), codes)
+        self.assertIn(('SBN-KANO-OUTSIDE', 'error', 'x'), codes)
+        self.assertIn(('SBN-KANO-KIND', 'error', 'g'), codes)
+        self.assertIn(('SBN-KANO-KIND', 'error', 'y'), codes)
+        self.assertIn(('SBN-KANO-DUPLICATE', 'warning', 'g'), codes)
         self.assertEqual([o['kind'] for o in r['other']], ['question'])
         self.assertEqual(len(r['outside']), 1)
         self.assertEqual(r['features'][1]['bad_kind'], 'thing')
@@ -94,7 +94,7 @@ class TheChecks(unittest.TestCase):
 class BuiltThroughTheScene(unittest.TestCase):
     @staticmethod
     def text(table=None):
-        out = ['version ddn-next-1\n',
+        out = ['version sbnd_v1.00\n',
                'element "f" as "container"\n    with\n        id "f"\n        title "Offline"\n        members\n            item\n                id "r1"\n',
                'element "r1" as "object"\n    with\n        id "r1"\n        metadata\n            x_kano\n                functional "like"\n                dysfunctional "dislike"\n',
                'view "v" as "kano.model@1"\n    with\n        id "v"\n        title "T"\n' + ('        projection\n            options\n                kano_table "%s"\n' % table if table else '')]
@@ -109,12 +109,12 @@ class BuiltThroughTheScene(unittest.TestCase):
         w = self.words(s)
         for word in ('Classification table', 'Dysfunctional', 'one-dimensional', 'Bar colours, in this order:', 'Offline', '1 response', 'most common: one-dimensional', '1 feature, 1 response'):
             self.assertIn(word, w)
-        self.assertNotIn('DDN-PROFILE-NOT-DRAWN', [d['code'] for d in s['diagnostics']])
+        self.assertNotIn('SBN-PROFILE-NOT-DRAWN', [d['code'] for d in s['diagnostics']])
 
     def test_no_table_is_written_and_warned(self):
         s = scene_module.build_scene(self.text())
         self.assertTrue(any(w.startswith('No kano_table is written') for w in self.words(s)))
-        self.assertIn('DDN-KANO-TABLE', [d['code'] for d in s['diagnostics']])
+        self.assertIn('SBN-KANO-TABLE', [d['code'] for d in s['diagnostics']])
 
 
 if __name__ == '__main__':

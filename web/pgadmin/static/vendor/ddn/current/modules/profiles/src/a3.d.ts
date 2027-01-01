@@ -22,7 +22,7 @@ export interface A3EntryInput {
 }
 /** `incomplete` marks something that is only missing (a section name or a placing): a warning while the file is a draft, an error in a review. */
 export interface A3Issue {
-    readonly code: 'DDN-A3-SECTION' | 'DDN-A3-EMPTY' | 'DDN-A3-TARGET' | 'DDN-A3-ANALYSIS' | 'DDN-A3-OWNER' | 'DDN-A3-DATE' | 'DDN-A3-NUMBER';
+    readonly code: 'SBN-A3-SECTION' | 'SBN-A3-EMPTY' | 'SBN-A3-TARGET' | 'SBN-A3-ANALYSIS' | 'SBN-A3-OWNER' | 'SBN-A3-DATE' | 'SBN-A3-NUMBER';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

@@ -18,7 +18,7 @@ or panel; counts are produced by ``python3 tools/validate_ui_descriptors.py --co
 acceptance on its own.
 
 Owner-approved shared dashboard integration (2026-10-26): MySQL and Firebird
-endpoint/database openers declare their existing DDN viewer in ``tools.json``.
+endpoint/database openers declare their existing SBN viewer in ``tools.json``.
 The shared dashboard pane consumes this metadata without engine branches or
 interactive SQL-session gating. Collector policy and layout editing remain
 separate; object-family form acceptance is unchanged. See design Decision18.
@@ -1116,12 +1116,12 @@ MySQL tool openers and Engine-object lifecycle (2026-10-26)
 
 Twenty-five existing endpoint/database tool openers now live in
 ``mysql/tools.json``: diagnostics, spatial inspection, content search, workload,
-DDN capture, dashboards/collector configuration/editor, host/Router service
+SBN capture, dashboards/collector configuration/editor, host/Router service
 administration, native backup/archive/replay/clone jobs, sandboxes, topologies
 and test data. Their legacy menu appenders are deleted. Stable command and
 handler IDs, permission gates, offline owner access for retained jobs, database
 scope, mutation classes and category/priority are retained. Labels name actions.
-The viewer, collector configuration and DDN editor remain separate entries.
+The viewer, collector configuration and SBN editor remain separate entries.
 No native operation, renderer, family or operation status is added by this move.
 
 Decision15 records the missing Engine-object lifecycle editor for channel
@@ -1152,7 +1152,7 @@ MySQL applier configuration and status (2026-10-26)
 Existing channel inspection adds seven native applier-configuration fields and
 four applier-status fields. Receiver and applier grants are independent; partial
 visibility preserves the known channel identity and leaves unobserved fields
-absent. Server/DDN capture merges facts into that same channel, with transient
+absent. Server/SBN capture merges facts into that same channel, with transient
 status outside configuration comparison. No new form, operation or renderer is
 added. Channel lifecycle remains unsurfaced under Decision15, and the84 operation
 entries retain their status. Selected MySQL JSON documents are compacted with
@@ -1197,7 +1197,7 @@ argument; no editable namespace control is invented. Its native Latin1 conversio
 refusal is retained. The operation count is89; family/operation statuses remain
 draft except the previously accepted Database fields.
 
-Native pure/C, parser, scoped grants, DDN comparison/application, failure and
+Native pure/C, parser, scoped grants, SBN comparison/application, failure and
 restart/disabled-instrumentation receipts qualify the backend. Authenticated API
 qualification does not replace shared dialog round trips. Shared shell, schema,
 family-render tests and source-overlay/protected-result integration remain with
@@ -1255,7 +1255,7 @@ The dashboard editor and viewer extend the same ``cdeadmin.bi`` module and
 ``bi.questions`` surface; there is no new surface, panel or engine branch.
 The collection tree gains a dashboards section (create, rename, move,
 archive, duplicate, search), the workspace has Edit and View modes, and
-"Import monitoring dashboard" opens a DDN file through
+"Import monitoring dashboard" opens an SBN file through
 ``bi_dashboard_from_ddn`` as an unsaved draft. Layout, filter mapping,
 cross-filter and drill-through logic are pure reducers with Jest specs
 against fixtures generated from the real backend validators. Structure, state
@@ -1359,10 +1359,10 @@ form already has six tabs) were not taken.
 
 Tests: ``web/regression/javascript/families/FormErgonomics.spec.jsx``
 (16; 12 of the first 14 fail on the previous components); the family
-render test now opens a field's section before checking it. DDN was
+render test now opens a field's section before checking it. SBN was
 refreshed first (``dev.sh ddn``, ``ddn-next-1`` 783a7f8d, committed
 separately). Family suite 195 passed; the other specs using the changed
-component folders 48 passed; the 88 DDN-consuming specs 1,024 passed,
+component folders 48 passed; the 88 SBN-consuming specs 1,024 passed,
 run serially. In a parallel run of ``regression/javascript/cdeadmin``,
 failures varied from run to run, and four suites (Firebird activity and
 ERD, MySQL dashboard editor, PostgreSQL logical stream) failed with and
@@ -1380,7 +1380,7 @@ Verification process, 2026-10-31
 ``make verify`` (``tools/cdeadmin_verify.py``) is the single entry point,
 described in ``tools/development/README.md`` section 8. Tiers: quick, unit,
 live (per engine, on the reference demos) and browser
-(``native_verify.py``'s sandboxed launcher). It refreshes DDN first, keeps one
+(``native_verify.py``'s sandboxed launcher). It refreshes SBN first, keeps one
 demo at a time, never stops a demo it did not start, runs engines that leave
 permanent objects only on opt-in, and compares failures with a hand-edited
 known-failures list (empty so far): new failures fail the run, open known
@@ -1397,8 +1397,8 @@ Corrections from setting it up:
    ``config`` imported first, history deselected), has 951 failures and 42
    errors (17,811 passed). 32 collection errors are a missing ``selenium``
    (``web/regression/requirements.txt`` is not installed in ``.venv``). 804
-   failures are "Invalid or unsupported native catalog DDN document"; they are
-   the same with the DDN snapshot before ``d6eca60cc``, so that refresh did not
+   failures are "Invalid or unsupported native catalog SBN document"; they are
+   the same with the SBN snapshot before ``d6eca60cc``, so that refresh did not
    cause them. None of these is in the known-failures list: adding entries is
    the owner's decision.
 -  ESLint runs; see the corrections above.
@@ -1419,7 +1419,7 @@ could not see, because they match the ``engine`` / ``engineId`` props and
 
 The existing counters are unchanged by this step: JSON controls 299, MUI imports
 177, ``engine_literal_branches_in_ui_code`` 111, panels 113, menu branches 13.
-The DDN refresh before this validation run verified snapshot ``a0a26c621cc1``
+The SBN refresh before this validation run verified snapshot ``a0a26c621cc1``
 with no vendored changes.
 
 Migration order: Firebird, MySQL, PostgreSQL, then the other engines. The

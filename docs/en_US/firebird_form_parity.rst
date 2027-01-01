@@ -25,7 +25,7 @@ Replicate FlameRobin's information hierarchy, compact grouping, immediately
 visible options and task-specific interactions in the React forms. Retain
 ScratchBird Studio's current native provider contracts and additional supported
 options. Use platform/theme-consistent controls rather than fixed wxWidgets
-pixel dimensions. Do not replace DDN ERD/dashboard tools with FlameRobin's
+pixel dimensions. Do not replace SBN ERD/dashboard tools with FlameRobin's
 visualization implementation.
 
 The current shared renderer is
@@ -162,11 +162,11 @@ implementation path was located, not that every control has live parity proof.
        not the end-user implementation. Define which machine runs Docker.
    * - ReplicationStatusFrame.cpp
      - Compact property/value status with Refresh and periodic refresh.
-     - Use real provider observations and DDN dashboard display. FR currently
+     - Use real provider observations and SBN dashboard display. FR currently
        inserts simulated status values; none may be copied as real telemetry.
    * - SchemaVisualizationFrame.cpp
      - Related tables/columns/keys with navigable context.
-     - Use DDN display/editing and the bidirectional contract in
+     - Use SBN display/editing and the bidirectional contract in
        ddn_database_roundtrip.rst, not FlameRobin's embedded HTML renderer.
    * - PreferencesDialog.cpp / ShortcutCustomizationDialog.cpp
      - Categorized preferences and searchable command/shortcut assignment.
@@ -256,7 +256,7 @@ Later increments below supersede this baseline for focused dialogs, the
 privilege queue and table ordering. Platform UX qualification remains with the
 platform teams; native workflow acceptance follows the owning completion list.
 
-Before any subsequent build or commit-validation run, perform the required DDN
+Before any subsequent build or commit-validation run, perform the required SBN
 refresh and public API migration checks in AGENTS.md. This review itself changes
 only the adaptation contract, not the running test server or rendered forms.
 
@@ -349,10 +349,10 @@ existing native execution and transaction workflow. Invalid or stale drafts do
 not overwrite the positional bindings. Parameter values are not added to SQL
 history or preparation telemetry.
 
-DDN catalog, relational and server capture forms
+SBN catalog, relational and server capture forms
 -----------------------------------------------
 
-SR-F-001375 edits complete catalog DDN through the paired DDN tool and hands the
+SR-F-001375 edits complete catalog SBN through the paired SBN tool and hands the
 authored native facts to SR-F-001371 for explicit preview/review/application.
 Catalog and SR-F-001365 relational designs expose distinct named save/load
 controls backed by immutable project-asset revisions. Prior revisions retain
@@ -363,7 +363,7 @@ native definitions; it never executes diagram labels as SQL.
 
 SR-F-001376 is reached from the Firebird server context menu. It captures selected
 registered database catalogs, displays their actual registration names, and
-provides a DDN overview plus individual database views/downloads. Failed targets
+provides an SBN overview plus individual database views/downloads. Failed targets
 remain visible, and the result is explicitly an independently observed catalog
 bundle rather than an atomic backup or cross-database deployment plan.
 

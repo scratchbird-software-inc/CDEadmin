@@ -23,7 +23,7 @@ export interface PdpcLinkInput {
 }
 /** `incomplete` marks something that is only missing (the objective): a warning while the file is a draft, an error in a review. */
 export interface PdpcIssue {
-    readonly code: 'DDN-PDPC-OBJECTIVE' | 'DDN-PDPC-PARENT' | 'DDN-PDPC-CYCLE' | 'DDN-PDPC-UNCOVERED' | 'DDN-PDPC-FEASIBLE' | 'DDN-PDPC-ORPHAN';
+    readonly code: 'SBN-PDPC-OBJECTIVE' | 'SBN-PDPC-PARENT' | 'SBN-PDPC-CYCLE' | 'SBN-PDPC-UNCOVERED' | 'SBN-PDPC-FEASIBLE' | 'SBN-PDPC-ORPHAN';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

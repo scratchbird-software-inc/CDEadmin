@@ -1,11 +1,17 @@
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import MySQLMonitoring, {mysqlDashboardFiles} from 'sources/Dialogs/MySQLMonitoring';
+import MySQLMonitoring from 'sources/Dialogs/MySQLMonitoring';
 import getApiInstance from 'sources/api_instance';
 import {withTheme} from '../fake_theme';
 
+const mockDashboard = {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', view: 'dashboard', pages: ['dashboard'], version: 0,
+  files: {'dashboard.sbnd': 'version sbnd_v1.00\n'}};
+// The policy is read from the collector's own address; a dashboard comes with its data from the dashboard address.
+const answer = (url, observation, dashboard = mockDashboard) => ({data: {data: url.includes('/dashboard') ? {observation, dashboard} : observation}});
+
 jest.mock('sources/api_instance');
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => <div data-testid="viewer" data-read-only={props.presentation} />,
+  HostFigure: props => <div data-testid="host-figure">{props.name}</div>,
+  DDNViewerSurface: props => <div data-testid="viewer" data-read-only={props.presentation} data-view={props.snapshot?.view} />,
 }));
 
 const Component = withTheme(MySQLMonitoring);
@@ -13,7 +19,7 @@ describe('MySQL dedicated monitoring controls', () => {
   let api, originalHeight;
   beforeEach(() => {
     originalHeight = window.innerHeight; window.innerHeight = 1200;
-    api = {get: jest.fn(async () => ({data: {data: {state: 'disabled', samples: []}}})),
+    api = {get: jest.fn(async url => answer(url, {state: 'disabled', samples: []})),
       post: jest.fn(async () => ({data: {data: {state: 'collecting'}}})),
       delete: jest.fn(async () => ({data: {data: {state: 'disabled'}}}))};
     getApiInstance.mockReturnValue(api);
@@ -21,16 +27,16 @@ describe('MySQL dedicated monitoring controls', () => {
   afterEach(() => {window.innerHeight = originalHeight;});
   it('keeps native dashboard views display-only', async () => {
     render(<Component serverId={7} targetId="mysql:demo" />);
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mysql/7?target_id=mysql%3Ademo'));
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mysql/dashboard?sid=7&target_id=mysql%3Ademo'));
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
     expect(api.post).not.toHaveBeenCalled();
   });
   it('engine dashboards stay display-only even if policyMode is supplied', async () => {
     render(<Component engineMode policyMode />);
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mysql'));
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mysql/dashboard'));
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
     expect(api.post).not.toHaveBeenCalled();
   });
   it('opens retained trend views without changing collector policy', async () => {
@@ -94,24 +100,28 @@ describe('MySQL dedicated monitoring controls', () => {
     expect(screen.getByRole('button', {name: 'Start collection'})).toBeEnabled();
     expect(screen.getByRole('button', {name: 'Stop collection'})).toBeDisabled();
   });
-});
-
-describe('MySQL native dashboard freshness', () => {
-  const current = {state: 'collecting', sample_age_seconds: 1, stale_after_seconds: 15,
-    samples: [{scope: 'database', status: 'partial', transaction_completed: true,
-      identity: {database_name: 'demo'}, groups: {settings: {status: 'available', scope: 'server',
-        rows: [{max_connections: 'NATIVE_VISIBLE_SETTING'}]}, activity: {status: 'unavailable'}}}]};
-  it('publishes visible values and distinguishes unavailable groups', () => {
-    const source = mysqlDashboardFiles(current, 'database')['dashboard.ddn'];
-    expect(source).toContain('NATIVE_VISIBLE_SETTING');
-    expect(source).toContain('unavailable');
+  it('removes what it showed when a later read is refused', async () => {
+    let poll;
+    const start = global.setInterval;                  // the test library waits with it as well
+    const timer = jest.spyOn(global, 'setInterval').mockImplementation((callback, delay, ...rest) => {
+      if(delay === 5000) poll = callback;
+      return start(callback, delay, ...rest);
+    });
+    const mounted = render(<Component serverId={7} targetId="mysql:demo" />);
+    try {
+      await screen.findByTestId('viewer');
+      api.get.mockRejectedValue({response: {data: {errormsg: 'Not authorized'}}});
+      await act(async () => {await poll();});
+      expect(screen.getByText('Not authorized')).toBeVisible();
+      expect(screen.queryByTestId('viewer')).toBeNull();
+    } finally {mounted.unmount(); timer.mockRestore();}
   });
-  it.each(['stale', 'incomplete', 'failed', 'scope'])('does not publish %s values as current', reason => {
-    const snapshot = JSON.parse(JSON.stringify(current));
-    if(reason === 'stale') snapshot.sample_age_seconds = 100;
-    if(reason === 'incomplete') snapshot.samples[0].transaction_completed = false;
-    if(reason === 'failed') snapshot.samples[0].status = 'unavailable';
-    if(reason === 'scope') snapshot.samples[0].scope = 'server';
-    expect(mysqlDashboardFiles(snapshot, 'database')['dashboard.ddn']).not.toContain('NATIVE_VISIBLE_SETTING');
+  it('offers the pages of a long dashboard, also of a published one', async () => {
+    api.get.mockImplementation(async url => answer(url, {state: 'collecting', samples: []},
+      {...mockDashboard, pages: ['dashboard', 'dashboard_page_2'], version: 4}));
+    render(<Component serverId={7} />);
+    fireEvent.mouseDown(await screen.findByRole('combobox', {name: 'Dashboard page'}));
+    fireEvent.click(await screen.findByRole('option', {name: 'Page 2'}));
+    expect(screen.getByTestId('viewer')).toHaveAttribute('data-view', 'dashboard_page_2');
   });
 });

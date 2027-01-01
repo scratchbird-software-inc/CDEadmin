@@ -65,14 +65,14 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
         issues.append(make_issue(code, message, key, error=error, incomplete=incomplete))
 
     if not _text(checklist):
-        add('DDN-TM-CHECKLIST', 'No tm_checklist is written', None, False, True)
+        add('SBN-TM-CHECKLIST', 'No tm_checklist is written', None, False, True)
     assets_in: list[Mapping[str, Any]] = []
     threats_in: list[Mapping[str, Any]] = []
     boundaries: list[Mapping[str, Any]] = []
     for b in boundaries_in:
         k = _text(b.get('kind'))
         if k and k != 'boundary':
-            add('DDN-TM-KIND', 'The kind of a container must be boundary', b['key'], True)
+            add('SBN-TM-KIND', 'The kind of a container must be boundary', b['key'], True)
             unread.append({'title': _text(b.get('title')), 'why': 'kind ' + k})
         else:
             boundaries.append(b)
@@ -83,7 +83,7 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
         elif not k or k == 'asset':
             assets_in.append(it)
         else:
-            add('DDN-TM-KIND', 'The kind of an object must be asset or threat', it['key'], True)
+            add('SBN-TM-KIND', 'The kind of an object must be asset or threat', it['key'], True)
             unread.append({'title': _text(it.get('title')), 'why': 'kind ' + k})
     asset_keys = {a['key'] for a in assets_in}
     threat_keys = {t['key'] for t in threats_in}
@@ -94,7 +94,7 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
     def flag(k: str, message: str) -> None:
         if k not in flagged:
             flagged.add(k)
-            add('DDN-TM-NEST', message, k, True)
+            add('SBN-TM-NEST', message, k, True)
 
     holder: dict[str, str] = {}
     for b in boundaries:
@@ -143,23 +143,23 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
         k = _text(f.get('kind'))
         ends = '%s to %s' % (title_of.get(f['from'], ''), title_of.get(f['to'], ''))
         if k and k != 'flow':
-            add('DDN-TM-KIND', 'The kind of a connect must be flow', f['key'], True)
+            add('SBN-TM-KIND', 'The kind of a connect must be flow', f['key'], True)
             unread.append({'title': ends, 'why': 'kind ' + k})
             continue
         if f['from'] not in asset_keys or f['to'] not in asset_keys:
             if f['from'] in known_set and f['to'] in known_set:
-                add('DDN-TM-FLOW', 'A flow must join two assets: it is not drawn and not counted', f['key'], True)
+                add('SBN-TM-FLOW', 'A flow must join two assets: it is not drawn and not counted', f['key'], True)
                 unread.append({'title': ends, 'why': 'an end is not an asset'})
             continue
         if f['from'] == f['to']:
-            add('DDN-TM-FLOW', 'A flow cannot start and end at the same asset: it is not drawn and not counted', f['key'], True)
+            add('SBN-TM-FLOW', 'A flow cannot start and end at the same asset: it is not drawn and not counted', f['key'], True)
             unread.append({'title': ends, 'why': 'from an asset to itself'})
             continue
         name = _text(f.get('name'))
         ident = _same(name)
         if ident:
             if ident in names:
-                add('DDN-TM-DUPLICATE', 'Two flows have the same name: ' + name, f['key'])
+                add('SBN-TM-DUPLICATE', 'Two flows have the same name: ' + name, f['key'])
             else:
                 names.add(ident)
         a, b = chains[f['from']], chains[f['to']]
@@ -170,7 +170,7 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
         ident = _same(a['title'])
         if ident:
             if ident in titles:
-                add('DDN-TM-DUPLICATE', 'Two assets have the same title: ' + a['title'], a['key'])
+                add('SBN-TM-DUPLICATE', 'Two assets have the same title: ' + a['title'], a['key'])
             else:
                 titles.add(ident)
 
@@ -185,23 +185,23 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
         target, status, mitigations, evidence, title = _text(t.get('target')), _text(t.get('status')), items_of(t.get('mitigations')), _text(t.get('evidence')), _text(t.get('title'))
         matches = [{'type': ty, 'key': k} for ty, k, ident in targets if ident and ident == lookup(target)] if target else []
         if not target:
-            add('DDN-TM-TARGET', 'A threat needs a target: an asset, a boundary or a flow name', t['key'], True)
+            add('SBN-TM-TARGET', 'A threat needs a target: an asset, a boundary or a flow name', t['key'], True)
         elif not matches:
-            add('DDN-TM-TARGET', 'The target "%s" matches no asset, boundary or flow name' % target, t['key'], True)
+            add('SBN-TM-TARGET', 'The target "%s" matches no asset, boundary or flow name' % target, t['key'], True)
         elif len(matches) > 1:
-            add('DDN-TM-TARGET', 'The target "%s" matches more than one thing: a badge is drawn on each' % target, t['key'])
+            add('SBN-TM-TARGET', 'The target "%s" matches more than one thing: a badge is drawn on each' % target, t['key'])
         if not status:
-            add('DDN-TM-STATUS', 'This threat has no status', t['key'], False, True)
+            add('SBN-TM-STATUS', 'This threat has no status', t['key'], False, True)
         elif status not in STATUSES:
-            add('DDN-TM-STATUS', 'The status "%s" is not one of open, mitigated, accepted, transferred' % status, t['key'], True)
+            add('SBN-TM-STATUS', 'The status "%s" is not one of open, mitigated, accepted, transferred' % status, t['key'], True)
         if status == 'mitigated' and not mitigations:
-            add('DDN-TM-MITIGATION', 'A mitigated threat with no mitigations', t['key'])
+            add('SBN-TM-MITIGATION', 'A mitigated threat with no mitigations', t['key'])
         if status in ('mitigated', 'accepted') and not evidence:
-            add('DDN-TM-EVIDENCE', 'A %s threat with no evidence' % status, t['key'])
+            add('SBN-TM-EVIDENCE', 'A %s threat with no evidence' % status, t['key'])
         ident = _same(title)
         if ident:
             if ident in seen:
-                add('DDN-TM-DUPLICATE', 'The threat is written twice: ' + title, t['key'])
+                add('SBN-TM-DUPLICATE', 'The threat is written twice: ' + title, t['key'])
             else:
                 seen.add(ident)
         for m in matches:
@@ -209,7 +209,7 @@ def analyse(items_in: Sequence[Mapping[str, Any]], boundaries_in: Sequence[Mappi
         threats.append({'key': t['key'], 'number': i + 1, 'title': title, 'category': _text(t.get('category')), 'target': target, 'status': status, 'mitigations': mitigations,
                         'evidence': evidence, 'note': _text(t.get('note')), 'matches': matches})
     if not assets:
-        add('DDN-TM-EMPTY', 'No asset is written')
+        add('SBN-TM-EMPTY', 'No asset is written')
     return {'assets': assets, 'boundaries': bounds, 'flows': flows, 'threats': threats, 'badges': badges, 'unread': unread, 'issues': issues}
 
 

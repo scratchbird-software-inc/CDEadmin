@@ -1,4 +1,4 @@
-import type { Json, Primitive } from '@ddn/types';
+import type { Json, Primitive } from '@sbn/types';
 /**
  * The shared grid: settings (`projection.options.grid`), sizes and alignment. Lengths are written at the base font size of 16 and are multiplied by the view's `font_size / 16`.
  * Specified in standard/presentation/rendering-grid.md.

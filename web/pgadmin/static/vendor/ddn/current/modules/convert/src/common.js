@@ -1,13 +1,13 @@
-// Shared parts of the converters into DDN: the result, the report, and a small DDN text writer.
+// Shared parts of the converters into SBN: the result, the report, and a small SBN text writer.
 export class Notes {
     list = [];
     approximated(line, message) { this.list.push({ line, kind: 'approximated', message }); }
     dropped(line, message) { this.list.push({ line, kind: 'dropped', message }); }
     unsupported(line, message) { this.list.push({ line, kind: 'unsupported', message }); }
 }
-/** Quote a value for DDN: always quoted, with the delimiter doubled. */
+/** Quote a value for SBN: always quoted, with the delimiter doubled. */
 export const q = (value) => '"' + value.replace(/"/g, '""') + '"';
-/** Give every source name one file-unique DDN name; names are always written quoted. */
+/** Give every source name one file-unique SBN name; names are always written quoted. */
 export class Names {
     used = new Set();
     map = new Map();
@@ -28,7 +28,7 @@ export class Names {
     fresh(base) { let name = base, i = 2; while (this.used.has(name))
         name = `${base} ${i++}`; this.used.add(name); return name; }
 }
-/** Indented DDN text. */
+/** Indented SBN text. */
 export class Writer {
     lines = [];
     line(depth, text) { this.lines.push('    '.repeat(depth) + text); return this; }
@@ -93,7 +93,7 @@ export function prepare(text, notes) {
     for (; i < raw.length; i++) {
         let textLine = raw[i];
         if (/^\s*%%\{.*\}%%\s*$/.test(textLine)) {
-            notes.dropped(i + 1, 'Mermaid directive not carried (DDN uses its own defaults)');
+            notes.dropped(i + 1, 'Mermaid directive not carried (SBN uses its own defaults)');
             continue;
         }
         if (/^\s*%%/.test(textLine))

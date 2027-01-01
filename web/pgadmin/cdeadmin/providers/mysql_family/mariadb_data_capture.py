@@ -128,7 +128,7 @@ def capture(connection, database, resource_id, *, endpoint_id, target_id, expect
         return {'snapshot': snapshot, 'acquisition': acquisition, 'columns': schema['columns'],
             'views': [{'id': 'result_' + str(index), 'label': 'Data page ' + str(index), 'entry': filename}
                       for index, filename in enumerate(snapshot['files'], 1)],
-            'sha256': hashlib.sha256(encoded).hexdigest(), 'filename': 'mariadb-relation-data.ddn-workspace.json',
+            'sha256': hashlib.sha256(encoded).hexdigest(), 'filename': 'mariadb-relation-data.sbnd-workspace.json',
             'warnings': ([] if consistent else ['Nontransactional storage or view dependencies do not gain InnoDB snapshot guarantees.']) +
                         (['This is a bounded sample; more rows were observed.'] if exceeded else [])}
     finally:

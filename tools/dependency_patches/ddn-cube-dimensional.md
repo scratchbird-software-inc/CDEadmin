@@ -5,12 +5,12 @@ Date: 2026-11-10
 ## Scope and reason
 
 Following owner direction (2026-11-07, 2026-11-09 and 2026-11-10),
-ScratchRobin extends its own isolated DDN capture to support a dedicated
+ScratchRobin extends its own isolated SBN capture to support a dedicated
 dimensional cube profile (`cube.dimensional@1`) without modifying the
-upstream public `Diagram-Design-Notation` repository.
+upstream public `ScratchBird-Notation` repository.
 
 `ddn_cube_dimensional.py` registers `cube.dimensional@1` in the isolated build
-snapshot before `project/ddn/packages/profiles/tools/generate.py` compiles the
+snapshot before `project/sbn/packages/profiles/tools/generate.py` compiles the
 codex and shard packs:
 
 - Primary palette: `cube`, `semantic_model`, `fact`, `dimension`, `bridge`,

@@ -7,7 +7,7 @@ DuckDB engine functional completion
 
 The native targets are DuckDB 2.0.1 (reference) and 1.5.2 (tested), with PyArrow 25.0.1. This contract supplements
 ``duckdb_driver_development.rst``, the shared SQL editor, compact forms, navigation
-and DDN roundtrip contracts. Native driver qualification alone does not establish
+and SBN roundtrip contracts. Native driver qualification alone does not establish
 completion of management workflows.
 
 DUCK-COMP-01: Native catalog and administration
@@ -136,18 +136,18 @@ DUCK-COMP-04: Data and file workflows
   cannot observe or change another session's attachments. Never advertise
   these aliases as separately authenticated remote servers.
 
-DUCK-COMP-05: DDN catalog, data and design exchange
-  Capture native catalog and selected data into DDN views using the sister
+DUCK-COMP-05: SBN catalog, data and design exchange
+  Capture native catalog and selected data into SBN views using the sister
   project's public tools. Preserve catalog-qualified names, native types,
   defaults, expressions, constraints, indexes, sequences, macros and dependency
   evidence. Retain exact native DDL where available; explicitly report metadata
-  which DuckDB cannot reconstruct. Read DDN for native creation and three-way
+  which DuckDB cannot reconstruct. Read SBN for native creation and three-way
   baseline/desired/live diff, with explicit deletion intent, native nonexecuting
   validation and reviewed apply receipts. A view filter never authorizes drops.
   Distinguish temporary/session definitions from persisted file contents.
   At endpoint scope, enumerate owner-registered DuckDB files without exposing
   routes, credentials or secret options. A reviewer may capture one to thirty-two
-  selected files into a bundle of separate DDN documents and view each file's
+  selected files into a bundle of separate SBN documents and view each file's
   catalog and relational diagram. Include a documentary endpoint inventory;
   its registered-file entries are not native DuckDB server objects. Every file
   uses its own authorized route, native connection, read transaction, exact
@@ -168,12 +168,12 @@ DUCK-COMP-05: DDN catalog, data and design exchange
   and no capture borrows or commits an interactive transaction.
   Separate native sequence observations from resumable sequence state; discovery
   must not call nextval. Preserve native file effects and uncertain apply state.
-  Versioned DDN design drafts use the shared project asset repository, scoped to
+  Versioned SBN design drafts use the shared project asset repository, scoped to
   the owner, exact endpoint and registered file target. Keep the capture used as
   the design baseline with each revision, permit source merge through the paired
-  public DDN workflow, and treat an edited design as documentary until native
+  public SBN workflow, and treat an edited design as documentary until native
   plan review and application are separately qualified.
-  Three-way design preview compares a saved baseline and edited DDN with a
+  Three-way design preview compares a saved baseline and edited SBN with a
   fresh native capture. Only explicit, exactly qualified DuckDB CREATE objects,
   exact-name index CREATE on a qualified table, nullable native column ADD,
   explicit DROP intent, view replacement, isolated column alterations including
@@ -258,11 +258,11 @@ DUCK-COMP-05: DDN catalog, data and design exchange
   signature matched the original snapshot. A read-only source connection must
   explicitly attach the scratch catalog ``READ_WRITE``. The capture must restore
   the original active database before rollback, because rolling back an attach
-  otherwise leaves the session pointing at a removed catalog. DDN catalog
+  otherwise leaves the session pointing at a removed catalog. SBN catalog
   export and comparison request this bounded capture in the same owned read
   transaction and retain the complete exported ``source_ddl`` on each observed
   user macro group; ordinary navigation capture need not create a scratch
-  catalog. A failed schema copy refuses the full-signature DDN capture rather
+  catalog. A failed schema copy refuses the full-signature SBN capture rather
   than guessing its defaults. The resulting full signature remains an observed
   native fact: inferred replacement stays blocked until the migration planner
   binds and verifies each exact overload and its defaults. The catalog's
@@ -315,7 +315,7 @@ DUCK-COMP-05: DDN catalog, data and design exchange
   pinned runtime the ownership dependency disappears after closing and
   reopening the database file, including after ``CHECKPOINT``. Dropping the
   former owner then leaves the sequence. ScratchBird Studio must not advertise this
-  as a durable DDN or administration change; sequence-owner edits remain
+  as a durable SBN or administration change; sequence-owner edits remain
   blocked pending a later version's reopen-and-drop qualification. A dependency
   seen only in the applying connection is not persistence proof.
   A ``replace-type`` intent requires a complete, exactly qualified native
@@ -757,7 +757,7 @@ DUCK-COMP-05: DDN catalog, data and design exchange
   transaction, dispatches each native statement once in dependency order,
   commits once and rediscovers every target. A failed/uncertain commit is never
   replayed automatically. This bounded operation set is the current-run native
-  DDN application contract. Independent changes can use separate reviewed
+  SBN application contract. Independent changes can use separate reviewed
   operations. A combined or side-effectful transformation without a qualified
   preservation path remains an explicit blocker; an operator may author native
   SQL in the shared editor under its own review and transaction controls. Full
@@ -765,7 +765,7 @@ DUCK-COMP-05: DDN catalog, data and design exchange
   combination or permission to guess a data conversion.
 
 DUCK-COMP-06: Native dashboards and monitoring
-  Provide display-only DDN engine/embedded-instance/database dashboards with a
+  Provide display-only SBN engine/embedded-instance/database dashboards with a
   separately authorized editor and published definitions. Use independently
   owned monitoring connections compatible with the native file's connection
   configuration. Observe loaded/installed extensions, attached file statistics,
@@ -783,7 +783,7 @@ DUCK-COMP-06: Native dashboards and monitoring
   collector connection and cannot count as a heartbeat. The server dashboard
   aggregates registered file collectors, not a remote process. The engine
   dashboard lists owner-registered file targets and never deduplicates physical
-  aliases. All metric bindings are validated against DuckDB-specific public DDN
+  aliases. All metric bindings are validated against DuckDB-specific public SBN
   module and scope identifiers, with live values rebound after publication.
   Published definitions contain no sampled values. Trends expose only bounded
   volatile samples for the current process. Engine, server and database viewers
@@ -803,7 +803,7 @@ DUCK-COMP-07: Contextual compact forms
   reconstructing one signature from incomplete catalog metadata. Both
   replacements require explicit whole-definition and comment/tag-reset
   acknowledgement, validate one native CREATE statement before dispatch,
-  and show the reviewed statement. The DDN preservation path remains stricter
+  and show the reviewed statement. The SBN preservation path remains stricter
   and blocks a replacement that would silently discard metadata.
   The exact DuckDB dialect contract (each of 2.0.1 and 1.5.2) must cover every
   executable generated task that depends on SQL text (45 as counted by
@@ -815,8 +815,8 @@ DUCK-COMP-07: Contextual compact forms
 
 DUCK-COMP-08: Qualification and cleanup
   Qualify native driver, catalog, structured administration, SQL, data, file,
-  DDN and monitoring behavior with independent observations where applicable.
-  Refresh DDN and qualify immutable captured inputs. Preserve failure inventory
+  SBN and monitoring behavior with independent observations where applicable.
+  Refresh SBN and qualify immutable captured inputs. Preserve failure inventory
   and evidence outside the repository. Clean up only owned disposable fixtures.
   Static forms and driver receipts alone do not prove full engine completion.
   Qualification receipts (``tools/cdeadmin_relational_provider_live_verify.py

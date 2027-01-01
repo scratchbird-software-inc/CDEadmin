@@ -1,0 +1,170 @@
+version sbnd_v1.00
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "Offsite"
+        metadata
+            x_calevent
+                id "ID-e1"
+                start "2026-02-26"
+                end "2026-03-04"
+                kind "planning"
+                status "done"
+                link "NOTE-1"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "Security review"
+        metadata
+            x_calevent
+                id "ID-e2"
+                start "2026-03-16"
+                end "2026-03-20"
+                kind "task"
+                status "active"
+                link "TASK-7"
+
+element "e3" as "object"
+    with
+        id "e3"
+        title "Release 4.2"
+        metadata
+            x_calevent
+                id "ID-e3"
+                start "2026-03-17"
+                kind "release"
+                status "planned"
+                link "REL-42"
+
+element "e4" as "object"
+    with
+        id "e4"
+        title "On-call talk"
+        metadata
+            x_calevent
+                id "ID-e4"
+                start "2026-03-17"
+                kind "task"
+                status "planned"
+                link "TASK-9"
+
+element "e5" as "object"
+    with
+        id "e5"
+        title "Vendor call"
+        metadata
+            x_calevent
+                id "ID-e5"
+                start "2026-03-17"
+                kind "task"
+                status "done"
+                link "TASK-10"
+
+element "e6" as "object"
+    with
+        id "e6"
+        title "Board demo"
+        metadata
+            x_calevent
+                id "ID-e6"
+                start "2026-03-17"
+                kind "release"
+                status "planned"
+                link "TASK-11"
+
+element "e7" as "object"
+    with
+        id "e7"
+        title "DB upgrade window"
+        metadata
+            x_calevent
+                id "ID-e7"
+                start "2026-03-07"
+                end "2026-03-11"
+                kind "window"
+                status "planned"
+                link "WIN-3"
+
+element "e8" as "object"
+    with
+        id "e8"
+        title "Licence due"
+        metadata
+            x_calevent
+                id "ID-e8"
+                start "2026-03-12"
+                kind "licence"
+                status "active"
+                link "LIC-88"
+
+element "e9" as "object"
+    with
+        id "e9"
+        title "Old cert expiry"
+        metadata
+            x_calevent
+                id "ID-e9"
+                start "2026-03-24"
+                kind "licence"
+                status "cancelled"
+                link "LIC-91"
+
+element "e10" as "object"
+    with
+        id "e10"
+        title "Quarter-end freeze"
+        metadata
+            x_calevent
+                id "ID-e10"
+                start "2026-03-30"
+                end "2026-04-03"
+                kind "window"
+                status "planned"
+                link "WIN-4"
+
+element "e11" as "object"
+    with
+        id "e11"
+        title "Team picnic"
+        metadata
+            x_calevent
+                id "ID-e11"
+                start "2026-07-10"
+                kind "planning"
+                status "planned"
+
+view "view" as "calendar.events@1"
+    with
+        id "view"
+        title "Calendar of events"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "e4"
+                item
+                    id "e5"
+                item
+                    id "e6"
+                item
+                    id "e7"
+                item
+                    id "e8"
+                item
+                    id "e9"
+                item
+                    id "e10"
+                item
+                    id "e11"
+        projection
+            options
+                month "2026-03"
+                week_start "monday"
+                today "2026-03-12"

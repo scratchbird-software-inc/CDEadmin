@@ -13,7 +13,7 @@ from pgadmin.cdeadmin.workspace.service import ProviderWorkspaceError
 
 
 def source(rows):
-    return export(rows)['snapshot']['files']['catalog.ddn']
+    return export(rows)['snapshot']['files']['catalog.sbnd']
 
 
 def test_exact_roundtrip_pages_empty_and_large_integers():
@@ -46,7 +46,7 @@ def test_comparison_keeps_types_missing_null_and_array_order():
     lambda text: text.replace('firebird:endpoint:target:', 'firebird:endpoint:other:'),
     lambda text: text.replace('catalog_1', 'unrelated'),
     lambda text: text + ' data hidden {record a {}}',
-    lambda text: 'include "file:///private.ddn"\n' + text,
+    lambda text: 'include "file:///private.sbnd"\n' + text,
     lambda text: text.replace('native_json '+q('{}'), 'native_json '+q('{"a":1,"a":2}')),
     lambda text: text.replace('native_json '+q('{}'), 'native_json '+q('{"a":NaN}')),
     lambda text: text.replace('native_json '+q('{}'), 'native_json '+q('[]')),
@@ -74,7 +74,7 @@ def test_duplicate_records_and_resource_identity_are_rejected():
 def test_host_authorization_precedes_untrusted_parser_and_route_comes_from_host():
     value, server = service()
     captured = value.export_firebird_catalog(server, {'generation': 'current'})
-    text = captured['snapshot']['files']['catalog.ddn']
+    text = captured['snapshot']['files']['catalog.sbnd']
     result = value.compare_firebird_catalog(server, {'source': text, 'generation': 'current'})
     assert result['counts']['equal'] == 1
     with pytest.raises(ProviderWorkspaceError):
@@ -108,34 +108,34 @@ def imported_workspace(text):
     start=text.index('view "inventory_1"')
     model, view=text[:start],text[start:]
     identities=re.findall(r'^element "(catalog_[^"]+)"',model,re.M)
-    view=ddn.header('scratchrobin.firebird.catalog.views')+'include "../models/native.ddn"\n'+ddn.table_view('inventory_1','Inventory',[ddn.ref(identity,'../models/native.ddn') for identity in identities],[{'key':'name','label':'Name'}])
-    return {'format':'ddn-source-workspace@1','entry':'views/catalog.ddn','view':'inventory_1',
-        'files':{'models/native.ddn':model,'views/catalog.ddn':view}}
+    view=ddn.header('scratchrobin.firebird.catalog.views')+'include "../models/native.sbnd"\n'+ddn.table_view('inventory_1','Inventory',[ddn.ref(identity,'../models/native.sbnd') for identity in identities],[{'key':'name','label':'Name'}])
+    return {'format':'ddn-source-workspace@1','entry':'views/catalog.sbnd','view':'inventory_1',
+        'files':{'models/native.sbnd':model,'views/catalog.sbnd':view}}
 
 
 def test_workspace_imports_preserve_native_records_and_file_locations():
     snapshot = imported_workspace(source([resource('exact ü', number=2**100)]))
     value = read_catalog(json.dumps(snapshot))
     assert value['rows']['exact ü']['native']['number'] == 2**100
-    assert value['rows']['exact ü']['source_location']['file'] == 'models/native.ddn'
+    assert value['rows']['exact ü']['source_location']['file'] == 'models/native.sbnd'
     assert compare_catalogs(value, value)['counts']['equal'] == 1
 
 
-@pytest.mark.parametrize('path', ['../../private.ddn', 'https://example.org/native.ddn', 'file:///etc/native.ddn', '../missing.ddn'])
+@pytest.mark.parametrize('path', ['../../private.sbnd', 'https://example.org/native.sbnd', 'file:///etc/native.sbnd', '../missing.sbnd'])
 def test_imports_cannot_leave_the_admitted_file_set(path):
     snapshot = imported_workspace(source([resource('table')]))
-    snapshot['files']['views/catalog.ddn'] = snapshot['files']['views/catalog.ddn'].replace('../models/native.ddn', path)
+    snapshot['files']['views/catalog.sbnd'] = snapshot['files']['views/catalog.sbnd'].replace('../models/native.sbnd', path)
     with pytest.raises(ValueError):
         read_catalog(json.dumps(snapshot))
 
 
 def test_invalid_hidden_view_and_import_cycle_are_rejected():
     snapshot = imported_workspace(source([resource('table')]))
-    snapshot['files']['views/catalog.ddn'] += '\nview broken as table.records@1\n    with\n        projection\n            options\n                records\n                    item\n                        id missing\n'
+    snapshot['files']['views/catalog.sbnd'] += '\nview broken as table.records@1\n    with\n        projection\n            options\n                records\n                    item\n                        id missing\n'
     with pytest.raises(ValueError):
         read_catalog(json.dumps(snapshot))
     snapshot = imported_workspace(source([resource('table')]))
-    snapshot['files']['models/native.ddn'] += '\ninclude "../views/catalog.ddn"\n'
+    snapshot['files']['models/native.sbnd'] += '\ninclude "../views/catalog.sbnd"\n'
     assert len(read_catalog(json.dumps(snapshot))['rows']) == 1
 
 
@@ -143,7 +143,7 @@ def test_invalid_source_retains_coded_file_offset_without_source_text():
     with pytest.raises(ValueError) as failure:
         read_catalog('ddn "0.7"; module "scratchrobin.firebird.catalog"; invalid_secret_source')
     assert 'syntax.statement' in str(failure.value)
-    assert 'catalog.ddn' in str(failure.value)
+    assert 'catalog.sbnd' in str(failure.value)
     assert 'offset' in str(failure.value)
     assert 'invalid_secret_source' not in str(failure.value)
 

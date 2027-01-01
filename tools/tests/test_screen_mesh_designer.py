@@ -45,7 +45,7 @@ def _verify_ddn_with_runtime(documents: dict[str, str]) -> dict[str, dict]:
     repo_root = Path(__file__).resolve().parents[2]
     viewer_bundle = (
         repo_root
-        / 'web/pgadmin/static/vendor/ddn/current/complete/ddn-viewer.js'
+        / 'web/pgadmin/static/vendor/ddn/current/complete/sbn-viewer.js'
     )
     script = (
         "import { pathToFileURL } from 'node:url';\n"
@@ -57,9 +57,9 @@ def _verify_ddn_with_runtime(documents: dict[str, str]) -> dict[str, dict]:
         "const out = {};\n"
         "for (const [k, text] of Object.entries(docs)) {\n"
         "  const src = {\n"
-        "    entry: 'design.ddn',\n"
+        "    entry: 'design.sbnd',\n"
         "    files: [{\n"
-        "      id: 'design.ddn',\n"
+        "      id: 'design.sbnd',\n"
         "      text,\n"
         "      revision: 'v1',\n"
         "      encoding: 'utf-8',\n"
@@ -277,7 +277,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
             f'view "screen_mesh_main" as "{WIREFRAME_PROFILE}"', ddn_text
         )
         self.assertIn(f'view "screen_1" as "{WIREFRAME_PROFILE}"', ddn_text)
-        # SBN profiles (2026-12-09): drawn content in wireframe.ui@2, the flow in wireframe.flow@1, catalog bindings in a ddn@1 view.
+        # SBN profiles (2026-12-09): drawn content in wireframe.ui@2, the flow in wireframe.flow@1, catalog bindings in a sbn@1 view.
         from pgadmin.cdeadmin.design_store.screen_mesh_ddn import (
             BINDING_PROFILE, FLOW_PROFILE,
         )

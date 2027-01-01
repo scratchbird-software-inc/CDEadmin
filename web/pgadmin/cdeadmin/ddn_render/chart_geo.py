@@ -9,7 +9,7 @@
 
 """The geographic profiles ``geo.outline@1``, ``geo.symbols@1`` and ``geo.choropleth@1`` (analytics module section 14.1, tier 2 "map").
 
-ScratchBird Studio's own implementation of what the DDN reference tools draw for them (``data-geo.ts``): the six projections, the antimeridian and
+ScratchBird Studio's own implementation of what the SBN reference tools draw for them (``data-geo.ts``): the six projections, the antimeridian and
 hemisphere clipping, the GeoJSON reader and the outline, symbol and choropleth marks. Like every data view it draws through
 :class:`datascene.DataScene`; :func:`build` returns the items and the size of the frame (the same contract as :func:`chart.build`).
 
@@ -19,7 +19,7 @@ record's ``metadata.x_record.geography``, a value the caller supplies for the op
 With no geography the view reports ``Declared geography is unavailable; supply local GeoJSON.`` and draws the "Projection needs valid data" item.
 
 Differences from the reference: a document is one file, so ``geography`` references of the form ``[file, name]`` or ``file::name`` resolve only when
-the file is the view's own (``file`` argument of :func:`build`); the DDN parser here has no ``asset`` record, so an asset is any record whose
+the file is the view's own (``file`` argument of :func:`build`); the SBN parser here has no ``asset`` record, so an asset is any record whose
 ``path`` is the declared name.
 """
 from __future__ import annotations
@@ -276,7 +276,7 @@ def _ref_key(file: str, ident: str) -> str:
 
 
 def _plain(value: Any, key: str = '') -> Any:
-    """GeoJSON written as DDN properties: an ``item`` list is an array, and a ``properties`` written without a value is an empty object."""
+    """GeoJSON written as SBN properties: an ``item`` list is an array, and a ``properties`` written without a value is an empty object."""
     if isinstance(value, Mapping):
         if list(value) == ['items'] and isinstance(value['items'], list):
             return [_plain(v) for v in value['items']]
@@ -453,7 +453,7 @@ def draw_geo(scene: DataScene, profile: str, supplied: Mapping[str, Any] | None 
         value = _value_at(datum.values, y_key) if datum else _UNDEFINED
         prims = []
         if mark == 'choropleth' and not datum:
-            scene.issue('No record matches feature %s.' % (feature.id or '(unnamed)'), 'DDN-GEO-UNMATCHED', 'warning')
+            scene.issue('No record matches feature %s.' % (feature.id or '(unnamed)'), 'SBN-GEO-UNMATCHED', 'warning')
         for polygon in polygons:
             prims.append(path(''.join(points_path([screen(p) for p in r], True) for r in polygon), '#D5DFEB' if mark == 'choropleth' else '#8DA0B8',
                               colour(value) if finite(value) else '#FFFFFF', **{'fill-rule': 'evenodd', 'stroke-width': .8 if mark == 'choropleth' else 1}))
@@ -467,7 +467,7 @@ def draw_geo(scene: DataScene, profile: str, supplied: Mapping[str, Any] | None 
     if mark == 'choropleth':
         for key, datum in matches.items():
             if not any(feature.id == key for feature in geo):
-                scene.issue('Record %s has no geographic feature.' % key, 'DDN-GEO-UNMATCHED', 'warning', datum.source)
+                scene.issue('Record %s has no geographic feature.' % key, 'SBN-GEO-UNMATCHED', 'warning', datum.source)
     if _truthy(settings.get('graticule')) and not cartesian:
         prims = []
         grey = {'stroke-opacity': .4, 'stroke-width': .5}

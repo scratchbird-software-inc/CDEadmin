@@ -18,10 +18,10 @@ from pathlib import Path
 # (old line, new line): the verifier ceiling and, since DDN's 2026-12-28 wave, the viewer ceiling (DDN's viewer is 198 gzip bytes over its own 338, now 340, KiB
 # ceiling once ScratchRobin's reviewed client-side patches are added). Same owner direction, 2026-12-25: raise the limit for ScratchRobin's own DDN code.
 EDITS = [
-    ("['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 205 * 1024],",
-     "['ddn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 208 * 1024], // ScratchRobin consumer patch (size budget)"),
-    ("['ddn-viewer', 'viewer-entry', 'viewer', 2 * 1024 * 1024, 340 * 1024],",
-     "['ddn-viewer', 'viewer-entry', 'viewer', 2 * 1024 * 1024, 344 * 1024], // ScratchRobin consumer patch (size budget)"),
+    ("['sbn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 205 * 1024],",
+     "['sbn-verifier', 'verifier-entry', 'verifier', 1024 * 1024, 208 * 1024], // ScratchRobin consumer patch (size budget)"),
+    ("['sbn-viewer', 'viewer-entry', 'viewer', 2 * 1024 * 1024, 340 * 1024],",
+     "['sbn-viewer', 'viewer-entry', 'viewer', 2 * 1024 * 1024, 344 * 1024], // ScratchRobin consumer patch (size budget)"),
 ]
 # The browser delivery has its own ceilings. Measured 2026-12-31 on DDN 2e05e7e25 with the patches applied: the verifier's startup files are 282,190
 # gzip bytes against DDN's 282,000; the other five modes fit, so only this number is raised.
@@ -31,7 +31,7 @@ MODULAR = [
 
 
 def apply(root):
-    for name, edits in (('ddn-distribution.mjs', EDITS), ('ddn-modular.mjs', MODULAR)):
+    for name, edits in (('sbn-distribution.mjs', EDITS), ('sbn-modular.mjs', MODULAR)):
         path = Path(root) / 'tooling/workspace' / name
         text = path.read_text(encoding='utf-8')
         for old, new in edits:

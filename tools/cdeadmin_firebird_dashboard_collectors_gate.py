@@ -113,13 +113,17 @@ def host_checks(native, admin, route, password, temporary, evidence, embedded):
         fleet = fleet_snapshot([{'server_id':7,'name':'Owned Firebird',
             'databases':[{'target_id':'owned-db','name':'Owned DB'}]}],
             lambda sid,target:host.snapshot(1,sid,target))
-        publication = subprocess.run(['node',str(ROOT/'tools/tests/check_firebird_dashboard.mjs')],
-            input=json.dumps({'database':observed,'server':server_snapshot,'engine':fleet}),
-            text=True,capture_output=True,timeout=60)
-        (evidence/'publication.json').write_text(publication.stdout)
-        (evidence/'publication.stderr').write_text(publication.stderr)
-        assert publication.returncode==0
-        result['native_observations_published_and_rebound']=json.loads(publication.stdout)
+        from pgadmin.cdeadmin.workspace.monitoring_dashboards import measured, standard
+        from pgadmin.cdeadmin.workspace.monitoring_dashboards.publication import bind, draft
+        rebound = {}
+        for scope, captured in {'database':observed,'server':server_snapshot,'engine':fleet}.items():
+            captured = json.loads(json.dumps(captured))
+            clean = draft('firebird',scope,captured)
+            assert clean['files'] != standard('firebird',scope,captured)['files']
+            assert bind(clean,scope,'firebird',captured)['files'] == standard('firebird',scope,captured)['files']
+            rebound[scope] = {'bindings':len(measured('firebird',scope,captured)),'redacted_publication':True,'exact_native_rebinding':True}
+        (evidence/'publication.json').write_text(json.dumps(rebound,indent=2))
+        result['native_observations_published_and_rebound']=rebound
         assert host.enable(1,7,'owned-db',{'heartbeat_enabled':True})['revision']==started['revision']
         job = host.runtime._jobs[grant.policy.key]
         source = job.source._source

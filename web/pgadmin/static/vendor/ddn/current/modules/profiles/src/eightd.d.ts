@@ -27,7 +27,7 @@ export interface EightdEntryInput {
 }
 /** `incomplete` marks something that is only missing (a discipline name): a warning while the file is a draft, an error in a review. */
 export interface EightdIssue {
-    readonly code: 'DDN-8D-DISCIPLINE' | 'DDN-8D-EMPTY' | 'DDN-8D-ORDER' | 'DDN-8D-CAUSE' | 'DDN-8D-VALIDATION' | 'DDN-8D-MEMBER';
+    readonly code: 'SBN-8D-DISCIPLINE' | 'SBN-8D-EMPTY' | 'SBN-8D-ORDER' | 'SBN-8D-CAUSE' | 'SBN-8D-VALIDATION' | 'SBN-8D-MEMBER';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

@@ -1,0 +1,255 @@
+version sbnd_v1.00
+
+element "h1" as "object"
+    with
+        id "h1"
+        title "Reminder texts cut missed visits"
+        metadata
+            x_exp
+                kind "hypothesis"
+                decision "accept"
+                reason "Both clinics saw fewer missed visits with the text"
+                owner "Clinic manager"
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "Send a text to one clinic"
+        metadata
+            x_exp
+                kind "experiment"
+                status "done"
+                method "Clinic A sends a text the day before; Clinic B does not"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Missed visits drop by at least a fifth"
+        metadata
+            x_exp
+                kind "criterion"
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "Clinic A missed 31 visits; Clinic B missed 40"
+        metadata
+            x_exp
+                kind "observation"
+                date "March"
+                source "Booking system"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "Try a different sending time"
+        metadata
+            x_exp
+                kind "experiment"
+                status "running"
+                method "Text at 6 pm instead of 9 am"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Fewer replies saying too late"
+        metadata
+            x_exp
+                kind "criterion"
+
+element "o2" as "object"
+    with
+        id "o2"
+        title "Early results look the same so far"
+        metadata
+            x_exp
+                kind "observation"
+                date "Week 2"
+                source "Front desk log"
+
+element "h2" as "object"
+    with
+        id "h2"
+        title "Patients prefer a phone call to a text"
+        metadata
+            x_exp
+                kind "hypothesis"
+                decision "reject"
+                reason "Only 6 of 20 chose the call"
+                owner "Front desk lead"
+
+element "e3" as "object"
+    with
+        id "e3"
+        title "Ask 20 patients which they prefer"
+        metadata
+            x_exp
+                kind "experiment"
+                status "done"
+                method "Short question at check-in"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "More than half choose the call"
+        metadata
+            x_exp
+                kind "criterion"
+
+element "o3" as "object"
+    with
+        id "o3"
+        title "6 of 20 chose the call"
+        metadata
+            x_exp
+                kind "observation"
+                date "April"
+                source "Check-in sheet"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "h1"
+            item
+                definition
+                    id "e1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "c1"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "o1"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "h1"
+            item
+                definition
+                    id "e2"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "c2"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "o2"
+
+relation "l7" as "assoc"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "h2"
+            item
+                definition
+                    id "e3"
+
+relation "l8" as "assoc"
+    with
+        id "l8"
+        endpoints
+            item
+                definition
+                    id "e3"
+            item
+                definition
+                    id "c3"
+
+relation "l9" as "assoc"
+    with
+        id "l9"
+        endpoints
+            item
+                definition
+                    id "e3"
+            item
+                definition
+                    id "o3"
+
+view "view" as "exp.record@1"
+    with
+        id "view"
+        title "Experiment record"
+        selection
+            include
+                item
+                    id "h1"
+                item
+                    id "e1"
+                item
+                    id "c1"
+                item
+                    id "o1"
+                item
+                    id "e2"
+                item
+                    id "c2"
+                item
+                    id "o2"
+                item
+                    id "h2"
+                item
+                    id "e3"
+                item
+                    id "c3"
+                item
+                    id "o3"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+                item
+                    id "l8"
+                item
+                    id "l9"
+        projection
+            options

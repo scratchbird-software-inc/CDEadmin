@@ -59,7 +59,7 @@ only those native declarations, not functioning masking.
 MySQL MLE JavaScript execution and language validation are likewise recorded as
 ``MY-POST-BETA-MLE``. The acquired source includes external-language service
 contracts and native library declaration handling, but no implementation of the
-required Enterprise MLE services. Community library/catalog/DDN receipts qualify
+required Enterprise MLE services. Community library/catalog/SBN receipts qualify
 their native declaration scope; they do not qualify the missing JavaScript
 parser/runtime. Open source SQL stored routines remain required for beta.
 
@@ -142,8 +142,8 @@ without suppressing the existence or identity of the owning object.
 Reconcile both privileged and restricted observations. Denied, unavailable,
 truncated and session-local coverage must be explicit; none means an empty
 catalog. Every object must be reachable and expose its native applicable
-operations. A database DDN capture alone cannot close server catalog coverage.
-Catalog observation, DDN preservation and native mutation are separate evidence.
+operations. A database SBN capture alone cannot close server catalog coverage.
+Catalog observation, SBN preservation and native mutation are separate evidence.
 
 PRODUCT-FEAT-01: Native feature coverage
 ----------------------------------------
@@ -176,7 +176,7 @@ The inventory must cover these areas for each engine:
      - Browse/edit, stable row identities, exact types and LOBs, bulk import/export,
        native file formats, reusable recipes, search, scripts and cancellation.
    * - Design and migration
-     - Metadata/data/server DDN capture, native generation, three-way diff,
+     - Metadata/data/server SBN capture, native generation, three-way diff,
        reviewed apply, explicit destructive intent and verified postconditions.
    * - Continuity
      - Logical and applicable physical/incremental backup, verification, restore,
@@ -257,7 +257,7 @@ Preserve native transaction ownership; never replay an uncertain mutation.
 Verify backup/restore and recovery by restoring and checking actual data, and
 replication/failover by observing independent native members.
 
-Retain exact application source/artifact hashes, refreshed paired DDN provenance,
+Retain exact application source/artifact hashes, refreshed paired SBN provenance,
 native engine/tool/interface identities and scope-specific receipts. Linux,
 Windows, Intel Mac and Apple Silicon Mac evidence are separate. A top-level
 ``complete`` field or declared-task count cannot replace those observations.
@@ -286,7 +286,7 @@ remains open for every engine; a scoped workflow is not the full denominator.
      - Implemented workflow scope
      - Remaining full-product acceptance
    * - MySQL 9.7.0
-     - Independent native category/DDN reconciliation; retained catalog and
+     - Independent native category/SBN reconciliation; retained catalog and
        mode/role-aware completion; native PREPARE and qualified post-parse
        checking for stored programs, administrative and transaction commands;
        native quoted-identifier and dollar-body framing, formatting and
@@ -298,7 +298,7 @@ remains open for every engine; a scoped workflow is not the full denominator.
        later local refusals preserve completed results and report partial dispatch.
        Unbound explicit setting/call and client-delimited batches use the same
        observed command boundaries and preserve source-literal character sets.
-     - Native administration, data/DDN work, local/registered remote clone,
+     - Native administration, data/SBN work, local/registered remote clone,
        Shell/raw closed archives and reviewed native replay with GTIDs on/off,
        exact transaction boundaries and shared target fencing; native continuous
        raw reception with independently sealed closed-log batches.
@@ -306,9 +306,9 @@ remains open for every engine; a scoped workflow is not the full denominator.
        retention, wider procedural scopes and complete installed-capability/lifecycle/HA
        workflows and evidence.
    * - MariaDB 12.2.2
-     - Independent native category/DDN reconciliation; retained catalog and
+     - Independent native category/SBN reconciliation; retained catalog and
        mode/role-aware completion; native normal/Oracle-mode preparation.
-     - Native administration, data/DDN work and independently verified closed
+     - Native administration, data/SBN work and independently verified closed
        raw logs with native checksum, compressed-event and GTID-domain semantics;
        reviewed native archive replay with target fencing and GTID boundaries;
        native continuous raw reception with independently sealed closed batches.
@@ -341,7 +341,7 @@ remains open for every engine; a scoped workflow is not the full denominator.
      - Native attached/session catalogs, functions/types/macros, retained
        completion, native parsing and nested/indexed/positional member binding,
        including grouped receivers and explicitly named CTE projection positions.
-     - Native administration, typed data/DDN imports, durable recipes and
+     - Native administration, typed data/SBN imports, durable recipes and
        qualified schema transformations and retained-session workflows.
      - Remaining native transformations, computed/contextual binding and full
        independent installed-extension/feature and platform reconciliation.
@@ -388,14 +388,14 @@ remains open for every engine; a scoped workflow is not the full denominator.
        including uncommitted objects and native defaults, while preserving SQL.
        Managed disposable table comparisons provide native progress/cancellation
        and streamed changeset/patchset artifacts without changing user captures.
-     - Separate transient DDN coverage; remaining
+     - Separate transient SBN coverage; remaining
        attached/content-view alias shadowing, language identity and installed-
        module transformations; complete independent native extension/feature
        and platform reconciliation.
    * - Firebird 5.0.4
      - Independent network/embedded category/navigator work, native DSQL/PSQL
        preparation, exact dialect context and native catalog completion.
-     - Existing native administration, data/DDN, diagnostic, collector/dashboard
+     - Existing native administration, data/SBN, diagnostic, collector/dashboard
        and desktop/lifecycle workflows retain their own acceptance scopes.
      - Complete independent native feature/installed-capability reconciliation
        and current platform/release evidence beyond the declared task receipts.
@@ -416,7 +416,7 @@ Source audit baseline, 2026-10-16
 The following findings describe source revision
 ``c312b5b473aa41d5054935f331df5c72af8603c4``. This is a source audit with references
 to existing scoped receipts, not a new native qualification run. All six engines
-have implemented administration, data and DDN work; none yet has evidence closing
+have implemented administration, data and SBN work; none yet has evidence closing
 all four product requirements above.
 
 .. list-table:: Initial audit evidence and open product coverage
@@ -428,14 +428,14 @@ all four product requirements above.
      - Editor implementation
      - Broader completion
    * - MySQL
-     - Independent 30-category reconciliation and native DDN child facts;
+     - Independent 30-category reconciliation and native SBN child facts;
        105/105 declared administration tasks have scoped native receipts.
      - Shared keyword display; catalog-backed completion is not wired. Source
        checking uses lexical analysis, not full MySQL grammar.
      - Open. Existing backup/restore and replication work does not qualify PITR
        or all native operational families. History native acceptance is blocked.
    * - MariaDB
-     - Independent 30-category reconciliation and native DDN child facts;
+     - Independent 30-category reconciliation and native SBN child facts;
        129 declared administration tasks: the consolidated live gate qualifies all 129
        (18 December 2026 run, ``complete: true``).
      - MariaDB catalog-backed completion is wired (``mariadb_completion.py``;
@@ -449,7 +449,7 @@ all four product requirements above.
        native forms. Complete independent catalog reconciliation is still needed.
      - Native catalog completion; pglast 8.5/PostgreSQL 18.6 SQL parser against
        server 18.3. Quoted procedural bodies are not checked.
-     - Open. History integration, typed DDN data import, durable application
+     - Open. History integration, typed SBN data import, durable application
        recipe revisions and physical/PITR/upgrade workflows need completion.
    * - DuckDB
      - Native catalog/overload capture and navigator work. Complete independent
@@ -457,14 +457,14 @@ all four product requirements above.
      - Pinned native SQL parser; page-scoped relation/column completion. Full
        function/macro/type/context completion is not established.
      - Open. History integration, durable application recipe revisions and
-       remaining native DDN transformations/import workflows need completion.
+       remaining native SBN transformations/import workflows need completion.
    * - SQLite
      - Native sqlite_schema and table/index/FK PRAGMA capture. Functions,
        collations and compile-option coverage need expansion/reconciliation.
      - SQLite keyword dialect; catalog-backed completion is not wired. Native
        EXPLAIN compilation leaves context/binding failures unconfirmed.
      - Open. History integration, durable application recipe revisions and
-       remaining native DDN rebuild/import workflows need completion.
+       remaining native SBN rebuild/import workflows need completion.
    * - Firebird
      - Independent supported-category reconciliation and navigator qualification
        for network/embedded. This does not certify all operations or platforms.
@@ -513,7 +513,7 @@ independent reconciliation; further inventory may add work.
   recipe revisions and optimistic concurrency. Current recipe UIs read/write
   downloadable JSON files; ``MySQLRecipeAssets`` admits only MySQL/MariaDB.
   File persistence is useful but does not provide the application revision store.
-* PRODUCT-GAP-09, PostgreSQL/DuckDB/SQLite: close native DDN roundtrip operations
+* PRODUCT-GAP-09, PostgreSQL/DuckDB/SQLite: close native SBN roundtrip operations
   individually, including typed data import and currently blocked applicable
   schema transformations. PostgreSQL's plan builder refuses additional changed
   native fields without generation adapters; SQLite rebuilds reject key/type
@@ -542,7 +542,7 @@ Completion order
 
 First reconcile the independent native feature/catalog denominator and repair
 editor completion/validation/formatting boundaries. Then close monitoring and
-durable asset gaps, DDN operations and engine-specific operational workflows.
+durable asset gaps, SBN operations and engine-specific operational workflows.
 Qualify each affected native scope as it is completed and aggregate platform
 evidence only after the corresponding implementation is qualified. The blocked
 ScratchBird archive acceptance can proceed when its native runtime serves; other
@@ -607,18 +607,18 @@ transformation, recovery, operations and platform requirements remain open.
   tablespaces, settings/configuration files, HBA/identity mappings, available
   extension versions and live replication/session/TLS/GSSAPI state. Secret
   values are redacted without hiding the owning object. Server-only inspection
-  and DDN download do not require database expansion. Independent shared-catalog
+  and SBN download do not require database expansion. Independent shared-catalog
   reconciliation checks privileged and restricted observations. Explicit
   retained-session inspection captures PostgreSQL temporary relations, types,
   constraints and native child facts, plus pending catalog changes. It preserves
   healthy user transactions and local settings; an aborted transaction is refused
-  without implicit rollback. Session observations have separate DDN provenance
+  without implicit rollback. Session observations have separate SBN provenance
   and cannot enter an independent database migration. Broader live topology
   qualification remains separate.
 * PostgreSQL, DuckDB and SQLite have durable owner/endpoint/database-scoped
   recipe revisions with optimistic concurrency. Reading a revision loads the
   editor; saving a revision does not execute the recipe.
-* Typed data DDN import is wired for PostgreSQL, DuckDB and SQLite through
+* Typed data SBN import is wired for PostgreSQL, DuckDB and SQLite through
   separate preview, durable review and explicit one-time apply actions.
   Fresh native layouts guard dispatch. SQLite archives retain storage classes;
   DuckDB archives include an Arrow IPC representation, checked against displayed
@@ -1059,9 +1059,9 @@ implicitly.
 
 Inspection distinguishes temporary, connection, attached-database and runtime
 scope. Wide native integers are decimal text at the browser boundary with an
-encoding descriptor; the DDN source retains the original exact metadata. Session
-DDN documents carry explicit observation provenance and are refused by the
-independent DuckDB/SQLite schema planners. Existing catalog/DDN size bounds remain
+encoding descriptor; the SBN source retains the original exact metadata. Session
+SBN documents carry explicit observation provenance and are refused by the
+independent DuckDB/SQLite schema planners. Existing catalog/SBN size bounds remain
 explicit; this increment does not assert whole-product catalog completeness or
 close the broader independent catalog, native feature and platform inventories.
 
@@ -1105,7 +1105,7 @@ server or history tests are introduced by the repair.
 
 DuckDB/SQLite typed data layouts encode registered file device/inode identities
 as decimal strings. Windows can supply file IDs outside JavaScript's exact
-integer range; treating them as numeric data made DDN imports reject otherwise
+integer range; treating them as numeric data made SBN imports reject otherwise
 valid native captures. Review and dispatch compare the exact textual identities.
 These repairs require a new native Windows receipt before platform completion
 can be asserted; Linux simulation and parser build evidence have narrower scope.
@@ -1218,7 +1218,7 @@ never replay the migration.
 
 Rebuilds also coordinate changed definitions for their retained explicit indexes
 and triggers, including definitions using an explicitly renamed column. The
-table's child facts and individual DDN records must agree with native compilation
+table's child facts and individual SBN records must agree with native compilation
 of the desired table. Those children are recreated after copying rows; final
 bindings and desired child metadata are checked before commit. Unique-index or
 trigger-binding failure rolls back the entire batch. Rowids and AUTOINCREMENT
@@ -1248,7 +1248,7 @@ error codes. The containing catalog identifies affected views; an unavailable
 observation is never reported as an empty complete set of columns. File/transport
 and other failures still propagate rather than being hidden as binding errors.
 
-An invalid view can be selected for reviewed DDN replacement. The desired design
+An invalid view can be selected for reviewed SBN replacement. The desired design
 must provide complete native columns and child facts. Native final bindings and
 metadata are verified before commit, with independent rediscovery afterward.
 Existing INSTEAD OF triggers retain their definitions, and repeated requests
@@ -1515,7 +1515,7 @@ text and string setting values are redacted; native numeric values retain their
 exact textual representation. Collector-session views describe that collector's
 session rather than the user's editor connection.
 
-The dashboard's additional-statistics display uses the DDN viewer with ten rows
+The dashboard's additional-statistics display uses the SBN viewer with ten rows
 per page. It retains all native columns and exposes coverage and permission
 results. Family selection belongs to collector policy; viewing does not start
 collection or alter policy. Optional extension views require their own inventory
@@ -1726,9 +1726,9 @@ SQLite coordinated dependency retirement
 ---------------------------------------
 
 Explicitly selected view, index and trigger removals can now share a reviewed
-native DDN batch with supported table rebuilds, column mappings, additions and
+native SBN batch with supported table rebuilds, column mappings, additions and
 replacements. Removing a view also binds the exact observed identities of its
-native children. Filtered or missing DDN rows still never authorize deletion.
+native children. Filtered or missing SBN rows still never authorize deletion.
 Table and virtual-table deletions retain their separate-review requirement.
 
 The owned SQLite write transaction revalidates the original file and dependency
@@ -1744,7 +1744,7 @@ installed-module reconciliation remain separate full-product requirements.
 SQLite coordinated relation creation
 -------------------------------------
 
-New ordinary tables and views can share a native DDN creation batch with their
+New ordinary tables and views can share a native SBN creation batch with their
 explicit indexes and triggers. Preview compiles child ownership and grammar in
 a separate empty SQLite database with the desired owner; it does not create
 objects or run trigger DML on the registered file. The applying transaction
@@ -1762,7 +1762,7 @@ SQLite native rename generation and application
 
 The catalog workspace generates table and column rename designs through the
 loaded SQLite runtime in a separate empty schema. SQLite rewrites the native
-table, column, foreign-key, view, index and trigger references. Generated DDN
+table, column, foreign-key, view, index and trigger references. Generated SBN
 contains the complete rewritten main schema; a visual rename is not interpreted
 as deletion and creation. Sequential table/column renames can share one review.
 The registered file is unchanged until the separately confirmed application.
@@ -1794,7 +1794,7 @@ The independent catalog gate observes module identities separately and reconcile
 quoted/single-quoted/bracket-quoted FTS and spatial declarations, their native
 child facts and navigator destinations.
 
-Native DDN creation checks the declared module, target and installed runtime
+Native SBN creation checks the declared module, target and installed runtime
 without imposing a fixed module-name whitelist. Native acceptance covers quoted
 FTS3/4/5, RTree, Geopoly, fts3tokenize, dbstat, fts4aux and fts5vocab creation and
 their corresponding native queries. Constructor grammar, installed availability
@@ -1848,12 +1848,12 @@ not loaded in the inspecting connection or its column metadata is denied or
 unavailable. The catalog preserves the exact definition and identity, records
 the native error separately from an empty column list, and continues observing
 healthy relations. Module declarations and actual session registration have
-separate facts. Database observations, production catalog responses and DDN
+separate facts. Database observations, production catalog responses and SBN
 carry explicit incomplete coverage and the affected native identities.
 
 Native qualification creates a real virtual table through SQLite3.53's module
 API, closes that owning process and inspects the valid database without the
-module registered. Navigator reachability and production DDN roundtrip are
+module registered. Navigator reachability and production SBN roundtrip are
 checked independently from native column refusal. Additional native cases cover
 authorizer denial and damaged FTS configuration while another connection keeps
 pending work and a savepoint. This does not install the missing component or
@@ -2169,7 +2169,7 @@ schema. Exact session/generation, schema, attachment and transaction observation
 are rechecked under a connection reservation. Native defaults come from SQLite;
 pending SQL and savepoints remain intact on success and cancellation. Native
 tests and authenticated HTTP/browser workflows independently apply and verify
-the generated artifact. Transient DDN coverage, managed long-running diff
+the generated artifact. Transient SBN coverage, managed long-running diff
 progress/cancellation and other product gaps remain open. History testing stays
 deferred; Windows/macOS evidence remains with the platform teams.
 
@@ -2183,7 +2183,7 @@ remain intact. Separate native comparison/export/cleanup/publication receipts
 support inspection, transforms, downloads and reviewed independent apply of
 retained changesets/patchsets. Native regressions and authenticated HTTP/browser
 qualification independently apply and verify output. The immediate native
-diff-into-existing-capture control retains its separate semantics. Transient DDN,
+diff-into-existing-capture control retains its separate semantics. Transient SBN,
 installed-module and other product gaps remain open; history testing is deferred.
 
 PostgreSQL retained temporary logical output

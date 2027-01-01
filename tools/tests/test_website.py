@@ -13,7 +13,7 @@ SITE = ROOT / 'website'
 _spec = importlib.util.spec_from_file_location('website_build', ROOT / 'tools/website/build.py')
 build = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build)
-PAGES = sorted(SITE.glob('*.html'))
+PAGES = sorted([*SITE.glob('*.html'), *SITE.glob('status/*.html')])
 CSS = (SITE / 'assets/site.css').read_text(encoding='utf-8')
 
 
@@ -55,10 +55,10 @@ def test_a_theme_can_be_read(name):
     assert contrast(c['text'], c['input']) >= 4.5 and contrast(c['text'], c['selection']) >= 4.5 and contrast(c['muted'], c['input']) >= 4.5
 
 
-@pytest.mark.parametrize('page', PAGES, ids=lambda p: p.name)
+@pytest.mark.parametrize('page', PAGES, ids=lambda p: p.relative_to(SITE).as_posix())
 def test_links_and_files_of_a_page_exist(page):
     text = page.read_text(encoding='utf-8')
-    for target in re.findall(r'(?:href|src)="([^"]+)"', text):
+    for target in {re.sub(r'(?<=.)#.*', '', t) for t in re.findall(r'(?:href|src)="([^"]+)"', text)}:
         if target.startswith(build.BLOB):
             assert (ROOT / target[len(build.BLOB):]).is_file(), target
         elif target.startswith(build.WIKI + '/'):
@@ -66,10 +66,10 @@ def test_links_and_files_of_a_page_exist(page):
         elif target.startswith('#'):
             assert 'id="%s"' % target[1:] in text, target
         elif not target.startswith('https://'):
-            assert (SITE / target).is_file(), target
+            assert (page.parent / target).is_file(), target
 
 
-@pytest.mark.parametrize('page', PAGES, ids=lambda p: p.name)
+@pytest.mark.parametrize('page', PAGES, ids=lambda p: p.relative_to(SITE).as_posix())
 def test_a_page_loads_nothing_from_elsewhere(page):
     text = page.read_text(encoding='utf-8')
     assert not re.findall(r'(?:src|<link[^>]*href)="(?:https?:)?//', text)
@@ -84,7 +84,15 @@ def test_a_language_is_whole(code):
     assert not {e: build.wrong(e, t) for e, t in have.items() if build.wrong(e, t)}
 
 
-def test_the_figures_leave_no_detail_of_security_faults():
-    status = json.loads((ROOT / 'tools/website/status.json').read_text(encoding='utf-8'))
-    assert set(status) == {'figures', 'modules'}
-    assert set(status['figures']) == {'date', 'faults', 'security', 'works', 'total'}
+def test_only_the_status_report_says_how_far_the_program_is():
+    """Other pages would grow old (owner, 1 January 2027)."""
+    assert build.REPORT in [to for _name, to in build.MENUS]
+    for path in (ROOT / 'tools/website/pages').glob('*.html'):
+        text = path.read_text(encoding='utf-8')
+        assert not re.search(r'\d ?%|\b\d+ of \d+\b|Works best today|Still thin|\{date\}', text), path.name
+
+
+def test_the_status_report_says_only_how_many_security_faults_are_open():
+    status = json.loads((SITE / 'status/resources/status.json').read_text(encoding='utf-8'))
+    assert set(status['security_faults_open']) == {'open', 'as_of'}
+    assert not [f['number'] for f in status['findings'] if f['kind'] == 'security' and f['state'] == 'open']

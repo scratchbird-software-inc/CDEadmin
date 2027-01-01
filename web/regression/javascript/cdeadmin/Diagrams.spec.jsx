@@ -11,11 +11,8 @@
 // settings, crow's foot by default, stored as SBN workspace project assets.
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
-import {libraries, setupDDNDOM} from './ddnTestRuntime';
 import {
-  DEFAULT_DIAGRAM_NOTATION, DIAGRAM_NOTATIONS, DIAGRAM_SCHEMA, createDiagram,
-  isDiagramAsset, listDiagrams, newDiagramAsset, newDiagramSource,
-  verifyDiagramSnapshot,
+  DIAGRAM_SCHEMA, createDiagram, isDiagramAsset, listDiagrams, newDiagramAsset,
 } from 'sources/cdeadmin_ui/integrations/ddn/diagrams';
 import {
   DiagramsNavigator, requestDiagramCreate,
@@ -28,7 +25,18 @@ jest.mock('sources/cdeadmin_ui/projects/ProjectAssetClient', () => ({
   ProjectAssetClient: function ProjectAssetClient() { return mockActivityClient; },
 }));
 
-beforeAll(() => setupDDNDOM());
+// The host lists the types and writes the first text (workspace/new_diagram.py, tools/tests/test_new_diagram.py).
+const mockTypes = [
+  {id: 'erd.crowfoot@1', label: 'Crow’s-foot ERD', method: 'SBN', kind: 'ERD', catalog: true},
+  {id: 'kano.model@1', label: 'Kano model', method: 'SBN', kind: 'Board', catalog: false},
+  {id: 'uml.class@1', label: 'Class diagram', method: 'UML', kind: 'Structure', catalog: false},
+];
+const mockSnapshot = {format: 'ddn-source-workspace@1', entry: 'diagram.sbnd', view: 'diagram', files: {'diagram.sbnd': 'text'}};
+const mockHost = {diagramTypes: jest.fn(async () => mockTypes), newDiagram: jest.fn(async () => mockSnapshot)};
+jest.mock('sources/cdeadmin_ui/integrations/ddn/sharedDesignLibrary', () => ({
+  ...jest.requireActual('sources/cdeadmin_ui/integrations/ddn/sharedDesignLibrary'),
+  DesignStoreClient: function DesignStoreClient() { return mockHost; },
+}));
 
 const owned = {project_id: 'models', name: 'Models', access: 'owner'};
 const viewed = {project_id: 'shared', name: 'Shared', access: 'viewer'};
@@ -56,31 +64,14 @@ function fakeClient(states) {
 }
 
 describe('Diagrams tool', () => {
-  it('starts crow\'s foot by default and lists the other ERD notations as unavailable', () => {
-    expect(DEFAULT_DIAGRAM_NOTATION).toBe('erd.crowfoot@1');
-    expect(DIAGRAM_NOTATIONS.filter((item) => item.available).map((item) => item.id))
-      .toEqual(['erd.crowfoot@1', 'ddn@1']);
-    for(const item of DIAGRAM_NOTATIONS.filter((value) => !value.available)) {
-      expect(item.reason).toMatch(/no catalog mapping/);
-      expect(() => newDiagramSource('x', item.id)).toThrow('not available');
-    }
-  });
-
-  it('writes a new, empty view that SBN verifies for every available notation', async () => {
-    for(const item of DIAGRAM_NOTATIONS.filter((value) => value.available)) {
-      const payload = newDiagramAsset({projectId: 'models', name: 'Order "core" model',
-        notation: item.id, random: () => 'abc'});
-      expect(payload.assetRef).toEqual({schemaVersion: 1, projectId: 'models',
-        assetId: 'diagram-abc', assetType: 'ddn-workspace', assetVersion: 0,
-        path: 'diagrams/order-core-model-abc.ddn', displayName: 'Order "core" model'});
-      expect(payload.metadata).toEqual({diagram: {schema: DIAGRAM_SCHEMA, notation: item.id}});
-      const source = payload.snapshot.files['diagram.ddn'];
-      expect(source).toContain(`view "diagram" as "${item.id}"`);
-      expect(source).toContain('title "Order ""core"" model"');
-      expect((await verifyDiagramSnapshot(libraries, payload.snapshot)).outcome).toBe('valid');
-    }
-    expect(() => newDiagramAsset({projectId: 'models', name: 'two\nlines'})).toThrow('line breaks');
-    expect(() => newDiagramAsset({projectId: 'models', name: '  '})).toThrow('needs a name');
+  it('names the asset and stores the text of the host', () => {
+    const payload = newDiagramAsset({projectId: 'models', name: 'Order "core" model', snapshot: mockSnapshot, random: () => 'abc'});
+    expect(payload.assetRef).toEqual({schemaVersion: 1, projectId: 'models',
+      assetId: 'diagram-abc', assetType: 'ddn-workspace', assetVersion: 0,
+      path: 'diagrams/order-core-model-abc.sbnd', displayName: 'Order "core" model'});
+    expect(payload.metadata).toEqual({diagram: {schema: DIAGRAM_SCHEMA, notation: 'erd.crowfoot@1'}});
+    expect(payload.snapshot).toEqual(mockSnapshot);
+    expect(() => newDiagramAsset({projectId: 'models', name: '  ', snapshot: mockSnapshot})).toThrow('needs a name');
   });
 
   it('lists only diagrams, grouped by project, and keeps a failing project visible', async () => {
@@ -97,13 +88,10 @@ describe('Diagrams tool', () => {
     expect(isDiagramAsset(dashboardDraft)).toBe(false);
   });
 
-  it('refuses to store a diagram that SBN does not admit', async () => {
+  it('stores nothing when the host refuses', async () => {
     const client = {saveAsset: jest.fn()};
-    const refusing = {viewer: {...libraries.viewer,
-      verifySourcesWithModel: async () => ({report: {outcome: 'invalid',
-        diagnostics: [{severity: 'error', message: 'refused for the test'}]}})}};
-    await expect(createDiagram(client, refusing, {projectId: 'models', name: 'Orders'}))
-      .rejects.toThrow('refused for the test');
+    const refusing = {newDiagram: jest.fn().mockRejectedValue(new Error('There is no diagram type x.'))};
+    await expect(createDiagram(client, refusing, {projectId: 'models', name: 'Orders', notation: 'x'})).rejects.toThrow('no diagram type');
     expect(client.saveAsset).not.toHaveBeenCalled();
   });
 
@@ -111,7 +99,7 @@ describe('Diagrams tool', () => {
     const client = fakeClient({});
     const onOpenDiagram = jest.fn();
     const Component = withTheme(DiagramsNavigator);
-    render(<Component client={client} libraries={libraries} onOpenDiagram={onOpenDiagram} />);
+    render(<Component client={client} host={mockHost} onOpenDiagram={onOpenDiagram} />);
     expect(await screen.findByText(/No diagrams yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'New diagram…'}));
     const dialog = await screen.findByRole('dialog', {name: 'New diagram'});
@@ -124,27 +112,37 @@ describe('Diagrams tool', () => {
     const [projectId, assetId, payload] = client.saveAsset.mock.calls[0];
     expect(projectId).toBe('diagrams');
     expect(assetId).toMatch(/^diagram-[0-9a-f]{32}$/);
-    expect(payload.assetRef.path).toBe(`diagrams/orders-${assetId.slice(8, 16)}.ddn`);
+    expect(payload.assetRef.path).toBe(`diagrams/orders-${assetId.slice(8, 16)}.sbnd`);
     expect(payload.metadata.diagram.notation).toBe('erd.crowfoot@1');
     expect(onOpenDiagram.mock.calls[0][0]).toMatchObject({project_id: 'diagrams'});
     expect(onOpenDiagram.mock.calls[0][1]).toMatchObject({asset_id: assetId, name: 'Orders'});
     expect(await screen.findByText('Orders')).toBeInTheDocument();
   });
 
-  it('greys out notations without a catalog mapping', async () => {
+  it('offers every diagram type of the host, filed by method and kind', async () => {
     const client = fakeClient({models: {project: owned, assets: [diagram('a', 'Accounts')]}});
     const Component = withTheme(DiagramsNavigator);
-    render(<Component client={client} libraries={libraries} onOpenDiagram={jest.fn()} />);
+    render(<Component client={client} host={mockHost} onOpenDiagram={jest.fn()} />);
     expect(await screen.findByText('Accounts')).toBeInTheDocument();
-    expect(screen.getByText('Crow\'s foot ERD')).toBeInTheDocument();
+    expect(await screen.findByText('Crow’s-foot ERD')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'New diagram…'}));
     const dialog = await screen.findByRole('dialog', {name: 'New diagram'});
     expect(within(dialog).queryByLabelText(/Project ID/)).not.toBeInTheDocument();
-    fireEvent.mouseDown(within(dialog).getByRole('combobox', {name: /Notation/}));
-    const listbox = await screen.findByRole('listbox');
-    expect(within(listbox).getByRole('option', {name: 'Crow\'s foot ERD'})).not.toHaveAttribute('aria-disabled');
-    expect(within(listbox).getByRole('option', {name: 'Chen ERD (no catalog mapping yet)'}))
-      .toHaveAttribute('aria-disabled', 'true');
+    const choose = async (field, option) => {
+      fireEvent.mouseDown(within(dialog).getByRole('combobox', {name: field}));
+      fireEvent.click(within(await screen.findByRole('listbox')).getByRole('option', {name: option}));
+    };
+    expect(within(dialog).getByText(/Starts empty/)).toBeInTheDocument();
+    await choose(/Kind of diagram/, 'Board');
+    expect(within(dialog).getByRole('combobox', {name: /Diagram type/})).toHaveTextContent('Kano model');
+    expect(within(dialog).getByText(/small example/)).toBeInTheDocument();
+    await choose(/Method/, 'UML');
+    expect(within(dialog).getByRole('combobox', {name: /Diagram type/})).toHaveTextContent('Class diagram');
+    fireEvent.change(within(dialog).getByLabelText(/Diagram name/), {target: {value: 'Parts'}});
+    fireEvent.click(within(dialog).getByRole('button', {name: 'Create diagram'}));
+    await waitFor(() => expect(client.saveAsset).toHaveBeenCalled());
+    expect(mockHost.newDiagram).toHaveBeenLastCalledWith({type: 'uml.class@1', title: 'Parts'});
+    expect(client.saveAsset.mock.calls[0][2].metadata.diagram.notation).toBe('uml.class@1');
   });
 
   it('opens the create dialog when Tools > New Diagram runs before the panel exists', async () => {
@@ -168,7 +166,7 @@ describe('Diagrams tool', () => {
   it('opens the dialog of a mounted panel on request', async () => {
     const client = fakeClient({models: {project: owned, assets: [diagram('a', 'Accounts')]}});
     const Component = withTheme(DiagramsNavigator);
-    render(<Component client={client} libraries={libraries} onOpenDiagram={jest.fn()} />);
+    render(<Component client={client} host={mockHost} onOpenDiagram={jest.fn()} />);
     expect(await screen.findByText('Accounts')).toBeInTheDocument();
     act(() => requestDiagramCreate());
     const dialog = await screen.findByRole('dialog', {name: 'New diagram'});

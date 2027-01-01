@@ -103,7 +103,7 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
     for r in rows_in:
         kind = clean(r.get('kind'))
         if kind and kind != KIND:
-            add('DDN-CHECK-KIND', 'The kind of a row must be category', r['key'], True)
+            add('SBN-CHECK-KIND', 'The kind of a row must be category', r['key'], True)
     parsed = [parse_counts(r.get('counts')) for r in rows_in]
     written = parse_columns(columns_in)
     columns: list[str] = []
@@ -114,7 +114,7 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
             n = same(label)
             if n in seen:
                 repeated.append(label)
-                add('DDN-CHECK-DUPLICATE', 'The column %s is written twice' % label)
+                add('SBN-CHECK-DUPLICATE', 'The column %s is written twice' % label)
             else:
                 seen.add(n)
                 columns.append(label)
@@ -132,7 +132,7 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
         title, group = clean(r.get('title')), clean(r.get('group'))
         ident = same(title) + '\0' + same(group)
         if ident in titles:
-            add('DDN-CHECK-DUPLICATE', 'Two categories have the same title and group: %s' % title, r['key'])
+            add('SBN-CHECK-DUPLICATE', 'Two categories have the same title and group: %s' % title, r['key'])
         else:
             titles.add(ident)
         sums: list[int | None] = [None] * len(columns)
@@ -142,7 +142,7 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
         off: list[str] = []
         counts, bad = parsed[i]
         if bad:
-            add('DDN-CHECK-COUNTS', 'Counts must read Label:number with a whole number that is not negative', r['key'], True)
+            add('SBN-CHECK-COUNTS', 'Counts must read Label:number with a whole number that is not negative', r['key'], True)
         for c in counts:
             n = same(c['label'])
             at = index.get(n)
@@ -150,11 +150,11 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
                 off.append(c['part'])
                 if n not in unmatched:
                     unmatched.add(n)
-                    add('DDN-CHECK-COUNTS', 'Count for a column that is not on the sheet: %s' % c['label'], r['key'], True)
+                    add('SBN-CHECK-COUNTS', 'Count for a column that is not on the sheet: %s' % c['label'], r['key'], True)
                 continue
             if n in seen_here and n not in dup:
                 dup.add(n)
-                add('DDN-CHECK-DUPLICATE', 'The column %s is counted twice in one row; the numbers are added' % c['label'], r['key'])
+                add('SBN-CHECK-DUPLICATE', 'The column %s is counted twice in one row; the numbers are added' % c['label'], r['key'])
             seen_here.add(n)
             sums[at] = (sums[at] or 0) + c['value']
         any_ = any(s is not None for s in sums)
@@ -166,9 +166,9 @@ def analyse(rows_in: Sequence[Mapping[str, Any]], columns_in: Any = None) -> dic
         column_totals.append(sum(values) if values else None)
     totals = [r['total'] for r in rows if r['total'] is not None]
     if not rows:
-        add('DDN-CHECK-EMPTY', 'No category is written')
+        add('SBN-CHECK-EMPTY', 'No category is written')
     if not columns:
-        add('DDN-CHECK-COLUMNS', 'No column can be determined: write check_columns or counts', None, False, True)
+        add('SBN-CHECK-COLUMNS', 'No column can be determined: write check_columns or counts', None, False, True)
     return {'columns': columns, 'rows': rows, 'repeated': repeated, 'column_totals': column_totals, 'grand': sum(totals) if totals else None, 'issues': issues}
 
 

@@ -1,0 +1,69 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "Mon"
+        metadata
+            x_record
+                label "Mon"
+                value 0
+                o 10
+                h 14
+                l 9
+                c 13
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "Tue"
+        metadata
+            x_record
+                label "Tue"
+                value 0
+                o 13
+                h 15
+                l 11
+                c 12
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "Wed"
+        metadata
+            x_record
+                label "Wed"
+                value 0
+                o 12
+                h 12
+                l 12
+                c 12
+
+view "view" as "chart.candlestick@1"
+    with
+        id "view"
+        title "Candlestick chart"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                mark "candlestick"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                open "metadata.x_record.o"
+                high "metadata.x_record.h"
+                low "metadata.x_record.l"
+                close "metadata.x_record.c"

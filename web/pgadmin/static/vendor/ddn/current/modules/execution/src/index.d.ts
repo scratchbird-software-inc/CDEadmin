@@ -1,4 +1,4 @@
-import type { ComputationContext, ComputeRequest, ComputeResult, Executor, TaskOptions, VersionSet } from '@ddn/types';
+import type { ComputationContext, ComputeRequest, ComputeResult, Executor, TaskOptions, VersionSet } from '@sbn/types';
 /** Portable, deterministic SHA-256; no browser, Node or asynchronous IO dependency. */
 export declare function sha256(text: string): string;
 export declare function canonical(value: unknown): string;

@@ -1,0 +1,162 @@
+version sbnd_v1.00
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Upgrade the database server to the next minor version."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-201"
+                type "standard"
+                affected "Orders database; Reporting database"
+                plan "Apply the vendor patch in the Tuesday window, then restart both services."
+                criteria "Backup restored in test; Orders open without errors; Reports match last week"
+                met "Backup restored in test; Orders open without errors; Reports match last week"
+                approvals "Dana Okoye: approved; Sam Patel: approved"
+                status "closed"
+                outcome "successful"
+                result "Both services were back in 12 minutes. Reports matched."
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Replace the office wireless access points."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-202"
+                type "standard"
+                affected "Floor 1 wireless; Floor 2 wireless"
+                plan "Swap one floor at a time after hours."
+                criteria "Signal survey passed; Guest network works"
+                met "Signal survey passed"
+                approvals "Facilities lead: approved"
+                status "implemented"
+                outcome "partial"
+                result "Floor 1 is done. Floor 2 waits for a late delivery."
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Move the nightly backup to 01:00."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-203"
+                type "standard"
+                affected "Backup schedule"
+                plan "Change the start time and watch the first two runs."
+                criteria "No overlap with batch jobs; Backup ends before 05:00"
+                met "No overlap with batch jobs"
+                approvals "Sam Patel: approved"
+                status "scheduled"
+
+element "c4" as "object"
+    with
+        id "c4"
+        title "Emergency fix for the payment form timeout."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-204"
+                type "emergency"
+                affected "Payment form; Checkout service"
+                plan "Raise the timeout from 5 to 15 seconds and watch the error rate."
+                criteria "Error rate below usual; Test payment completes"
+                met "Error rate below usual; Test payment completes"
+                approvals "Dana Okoye: approved; Night duty manager: approved"
+                status "closed"
+                outcome "rolled back"
+                result "Rolled back when the checkout service slowed down. A different fix is planned."
+
+element "c5" as "object"
+    with
+        id "c5"
+        title "Retire the old file share."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-205"
+                type "standard"
+                affected "Old file share; Shortcut script"
+                plan "Copy the files to the team drive, then make the share read-only."
+                criteria "Owners confirm the copy"
+                approvals "Lena Brandt: deferred"
+                status "proposed"
+
+element "c6" as "object"
+    with
+        id "c6"
+        title "Add a second mail relay."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-206"
+                type "standard"
+                affected "Mail relay"
+                plan "Build the relay on the spare server and add it to the sending list."
+                criteria "Test mail arrives; Old relay still works"
+                approvals "Dana Okoye: approved"
+                status "approved"
+
+element "c7" as "object"
+    with
+        id "c7"
+        title "Rename the staging servers."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-207"
+                type "standard"
+                affected "Staging servers"
+                plan "Rename each server and update the monitoring list."
+                criteria "Monitoring still finds every server"
+                approvals "Sam Patel: rejected"
+                status "cancelled"
+                note "Dropped: the names are used in other teams scripts."
+
+element "c8" as "object"
+    with
+        id "c8"
+        title "Turn on two-step sign-in for the admin accounts."
+        metadata
+            x_chg
+                kind "change"
+                id "CHG-208"
+                type "standard"
+                affected "Admin accounts"
+                plan "Enrol the admins in groups of five."
+                criteria "Every admin enrolled; Break-glass account tested"
+                met "Every admin enrolled"
+                approvals "Dana Okoye: approved; Lena Brandt: approved"
+                status "implemented"
+                outcome "failed"
+                result "Three admins were locked out and the change was stopped."
+
+view "view" as "chg.log@1"
+    with
+        id "view"
+        title "Change log"
+        selection
+            include
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "c5"
+                item
+                    id "c6"
+                item
+                    id "c7"
+                item
+                    id "c8"
+        projection
+            options
+                chg_log "Production changes, week 51"
+                chg_note "Approvals here are only records of what people wrote. This log does not approve or schedule anything."

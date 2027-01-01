@@ -3,9 +3,15 @@ import PostgresqlMonitoring from 'sources/Dialogs/PostgresqlMonitoring';
 import getApiInstance from 'sources/api_instance';
 import {withTheme} from '../fake_theme';
 
+const mockDashboard = {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', view: 'dashboard', pages: ['dashboard'], version: 0,
+  files: {'dashboard.sbnd': 'version sbnd_v1.00\n'}};
+// The policy is read from the collector's own address; a dashboard comes with its data from the dashboard address.
+const answer = (url, observation, dashboard = mockDashboard) => ({data: {data: url.includes('/dashboard') ? {observation, dashboard} : observation}});
+
 jest.mock('sources/api_instance');
-jest.mock('sources/url_for', () => jest.fn(name => name.endsWith('.sources') ? '/monitoring/postgresql/sources' : '/monitoring/postgresql/7'));
+jest.mock('sources/url_for', () => jest.fn(name => name === 'cdeadmin_monitoring.fleet' ? '/cdeadmin/api/monitoring/firebird' : '/monitoring/postgresql/7'));
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
+  HostFigure: props => <div data-testid="host-figure">{props.name}</div>,
   DDNViewerSurface: (props) => <div data-testid="viewer" data-read-only={props.presentation} />,
 }));
 describe('PostgreSQL monitoring controls', () => {
@@ -13,7 +19,7 @@ describe('PostgreSQL monitoring controls', () => {
   let api, originalHeight;
   beforeEach(() => {
     originalHeight = window.innerHeight; window.innerHeight = 1200;
-    api = {get: jest.fn(async () => ({data: {data: {state: 'disabled', samples: []}}})),
+    api = {get: jest.fn(async url => answer(url, {state: 'disabled', samples: []})),
       post: jest.fn(async () => ({data: {data: {state: 'collecting'}}})),
       delete: jest.fn(async () => ({data: {data: {state: 'disabled'}}}))};
     getApiInstance.mockReturnValue(api);
@@ -22,7 +28,7 @@ describe('PostgreSQL monitoring controls', () => {
   it('engine scope stays read-only even when policyMode is supplied', async () => {
     const {unmount} = render(<Component engineMode policyMode />);
     await waitFor(() => expect(api.get).toHaveBeenCalled());
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
     expect(api.post).not.toHaveBeenCalled();
     unmount();
@@ -34,7 +40,7 @@ describe('PostgreSQL monitoring controls', () => {
     fireEvent.click(await screen.findByRole('option', {name: 'Retained observations'}));
     expect(screen.getByText('SR-F-001382')).toBeInTheDocument();
     expect(screen.getByRole('combobox', {name: 'Observed database'})).toBeInTheDocument();
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    expect(await screen.findByTestId('host-figure')).toHaveTextContent('postgresql.trends');
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
     expect(api.post).not.toHaveBeenCalled();
     expect(api.delete).not.toHaveBeenCalled();
@@ -42,8 +48,8 @@ describe('PostgreSQL monitoring controls', () => {
   });
   it('keeps the viewer display-only and binds the selected database', async () => {
     const {unmount} = render(<Component serverId={7} targetId="postgresql-database:42" />);
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/monitoring/postgresql/7?target_id=postgresql-database%3A42'));
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/postgresql/dashboard?sid=7&target_id=postgresql-database%3A42'));
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
     expect(api.post).not.toHaveBeenCalled();
     unmount();
@@ -108,13 +114,19 @@ describe('PostgreSQL monitoring controls', () => {
     unmount();
   });
   it('opens collected native statistics in the read-only SBN viewer without fetching policy choices', async () => {
+    api.get.mockImplementation(async url => {
+      const made = answer(url, {state: 'collecting', samples: []});
+      if(url.includes('family=')) made.data.data.native = {...mockDashboard, families: ['pg_stat_wal'], family: 'pg_stat_wal', family_page: 0, family_pages: 1};
+      return made;
+    });
     const {unmount}=render(<Component serverId={7} />);
     await waitFor(() => expect(api.get).toHaveBeenCalled());
     fireEvent.mouseDown(screen.getByRole('combobox',{name:'Display'}));
     fireEvent.click(await screen.findByRole('option',{name:'Additional native statistics'}));
-    expect(screen.getByRole('combobox',{name:'Native statistics family'})).toBeInTheDocument();
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only','true');
+    expect(await screen.findByRole('combobox',{name:'Native statistics family'})).toBeInTheDocument();
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only','true');
     expect(api.get.mock.calls.some(([url]) => url.endsWith('/sources'))).toBe(false);
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/postgresql/dashboard?sid=7&family=&page=0');
     expect(api.post).not.toHaveBeenCalled();
     unmount();
   });

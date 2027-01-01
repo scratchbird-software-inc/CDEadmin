@@ -1,13 +1,13 @@
 Firebird dashboards and collectors (FB-COMP-18/19)
 *************************************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the binding contract name ``firebird-observations-v1`` (built from the engine name in ``workspace/dashboard_definitions.py``), the module ``scratchrobin.firebird.monitoring``, the ``Cache-Control: no-store`` header on the monitoring responses and the qualification gate script exist. **Not found:** the limits of 4096 admitted records and a 512 KiB source were not located in the code that was read (they may be enforced in the DDN runtime). The collector, authentication, embedded and persistence behaviour was not re-run, and the ScratchBird history status it quotes is the owner's deferral of 2026-10-16.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: the binding contract name ``firebird-observations-v1`` (built from the engine name in ``workspace/dashboard_definitions.py``), the module ``scratchrobin.firebird.monitoring``, the ``Cache-Control: no-store`` header on the monitoring responses and the qualification gate script exist. **Not found:** the limits of 4096 admitted records and a 512 KiB source were not located in the code that was read (they may be enforced in the SBN runtime). The collector, authentication, embedded and persistence behaviour was not re-run, and the ScratchBird history status it quotes is the owner's deferral of 2026-10-16.*
 
 Implementation
 ==============
 
 The Firebird engine, registered-endpoint and database dashboards use the paired
-DDN runtime as passive viewers. The authorized context-menu editor uses the DDN
+SBN runtime as passive viewers. The authorized context-menu editor uses the SBN
 unified tool. Saving a draft, publishing a saved revision, viewing observations
 and starting a collection policy remain separate operations. Publication never
 starts a collector, changes its credentials or applies native SQL.
@@ -17,7 +17,7 @@ database, aggregate and finding bindings. Endpoint and database bindings use
 registration IDs, including encoded target IDs, rather than display names or
 list positions. Reordering registrations cannot bind another database's values
 to a saved widget. A removed or unavailable identity becomes unavailable. All
-contained views validate through the current public DDN runtime. The viewer's
+contained views validate through the current public SBN runtime. The viewer's
 read-only view selector reaches additional compositions and detail views and
 retains its selection across sample refreshes.
 
@@ -26,11 +26,11 @@ native binding identities are available. Sampled values are replaced with
 unavailable placeholders before the draft is supplied to the editor or a saved
 revision is published. Published revisions remain independent of later drafts.
 Live values are rebound only from the current authorized observation, using the
-public DDN replaceData API. Native integer/decimal strings stay exact. Source
+public SBN replaceData API. Native integer/decimal strings stay exact. Source
 labels and appearance remain definitions, not historical measurements.
 
 The binding contract is ``firebird-observations-v1`` in the exact module
-``scratchrobin.firebird.monitoring``. It admits one dashboard.ddn source file,
+``scratchrobin.firebird.monitoring``. It admits one dashboard.sbnd source file,
 one observations data block, string-valued value/unit/rate fields and at most
 4096 admitted records within the 512 KiB source limit. Dynamic identities name
 only known observation families; they cannot request SQL, credentials, routes
@@ -109,7 +109,7 @@ Qualification
 =============
 
 Use the admitted Firebird 5.0.4 runtime and the project's native-driver Python
-environment. Refresh the paired DDN runtime/tool before each validation run,
+environment. Refresh the paired SBN runtime/tool before each validation run,
 as required by AGENTS.md. On Linux::
 
     LD_LIBRARY_PATH=/path/to/firebird/lib python \
@@ -130,7 +130,7 @@ network collection and local-file embedded collection, two samples without a
 viewer, preserved interactive transactions, coalescing, native reconnect/rate
 epoch reset, release failure/retry, expiry, reconfiguration and revoked-scope
 cleanup. Captured native samples also pass through the shipping engine/server/
-database DDN adapters, publication redaction, exact live rebinding and rendering
+database SBN adapters, publication redaction, exact live rebinding and rendering
 of every generated view. Unit/consumer checks additionally cover immutable asset
 revisions, stale publication conflicts, registered identity reordering/removal,
 all-view validation and passive view navigation.

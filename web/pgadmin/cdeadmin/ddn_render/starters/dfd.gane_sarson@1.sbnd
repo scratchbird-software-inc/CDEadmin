@@ -1,0 +1,208 @@
+version sbnd_v1.00
+
+element "cust" as "dfd.external"
+    with
+        id "cust"
+        title "Customer"
+
+element "p1" as "dfd.process"
+    with
+        id "p1"
+        title "Take the order"
+        metadata
+            x_diagram
+                number "1"
+                owner "Sales desk"
+
+element "d1" as "dfd.store"
+    with
+        id "d1"
+        title "Orders"
+        metadata
+            x_diagram
+                number "D1"
+
+element "p2" as "dfd.process"
+    with
+        id "p2"
+        title "Pack the goods"
+        metadata
+            x_diagram
+                number "2"
+                owner "Warehouse"
+
+element "d2" as "dfd.store"
+    with
+        id "d2"
+        title "Stock"
+        metadata
+            x_diagram
+                number "D2"
+
+element "carrier" as "dfd.external"
+    with
+        id "carrier"
+        title "Carrier"
+
+relation "r1" as "dfd.data"
+    with
+        id "r1"
+        title "order"
+        endpoints
+            item
+                definition
+                    id "cust"
+            item
+                definition
+                    id "p1"
+
+relation "r2" as "dfd.data"
+    with
+        id "r2"
+        title "accepted order"
+        endpoints
+            item
+                definition
+                    id "p1"
+            item
+                definition
+                    id "d1"
+
+relation "r3" as "dfd.data"
+    with
+        id "r3"
+        title "open order"
+        endpoints
+            item
+                definition
+                    id "d1"
+            item
+                definition
+                    id "p2"
+
+relation "r4" as "dfd.data"
+    with
+        id "r4"
+        title "stock level"
+        endpoints
+            item
+                definition
+                    id "d2"
+            item
+                definition
+                    id "p2"
+
+relation "r5" as "dfd.data"
+    with
+        id "r5"
+        title "parcel note"
+        endpoints
+            item
+                definition
+                    id "p2"
+            item
+                definition
+                    id "carrier"
+
+relation "r6" as "dfd.data"
+    with
+        id "r6"
+        title "confirmation"
+        endpoints
+            item
+                definition
+                    id "p1"
+            item
+                definition
+                    id "cust"
+
+view "view" as "dfd.gane_sarson@1"
+    with
+        id "view"
+        title "Order handling, level 1"
+        selection
+            include
+                item
+                    id "cust"
+                item
+                    id "p1"
+                item
+                    id "d1"
+                item
+                    id "p2"
+                item
+                    id "d2"
+                item
+                    id "carrier"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+
+    use "cust" named "appearance:cust"
+        with
+            id "appearance:cust"
+            position
+                x 60
+                y 100
+
+    use "p1" named "appearance:p1"
+        with
+            id "appearance:p1"
+            position
+                x 340
+                y 90
+
+    use "d1" named "appearance:d1"
+        with
+            id "appearance:d1"
+            position
+                x 340
+                y 320
+
+    use "p2" named "appearance:p2"
+        with
+            id "appearance:p2"
+            position
+                x 660
+                y 290
+
+    use "d2" named "appearance:d2"
+        with
+            id "appearance:d2"
+            position
+                x 660
+                y 90
+
+    use "carrier" named "appearance:carrier"
+        with
+            id "appearance:carrier"
+            position
+                x 990
+                y 300
+
+    use "r1" named "appearance:r1"
+        with
+            id "appearance:r1"
+            route
+                source_side "east"
+                source_fraction 0.75
+                target_side "west"
+                target_fraction 0.65
+
+    use "r6" named "appearance:r6"
+        with
+            id "appearance:r6"
+            route
+                source_side "west"
+                source_fraction 0.35
+                target_side "east"
+                target_fraction 0.25

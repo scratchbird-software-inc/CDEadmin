@@ -26,10 +26,10 @@ Override credentials via `.env.dev` (see `.env.dev.example`).
 - **`tools/reference_engine_demos/requirements.txt`** — optional demo drivers; enable with
   `INSTALL_DEMO_REQUIREMENTS=1` at build time.
 - **Frontend** — `yarn install --immutable` and `yarn webpacker` during image build.
-  The image acquires the exact DDN source revision in the candidate manifest,
+  The image acquires the exact SBN source revision in the candidate manifest,
   verifies its source hashes, installs its pinned build dependencies, and runs
   the ordinary `tools/refresh_ddn.py` gate. Internet access is required.
-  Unpublished DDN source changes must be reconciled before packaging.
+  Unpublished SBN source changes must be reconciled before packaging.
 
 Rebuild after changing `requirements.txt`, `web/package.json`, or `yarn.lock`:
 

@@ -1,0 +1,261 @@
+version sbnd_v1.00
+
+element "s1" as "flow.start"
+    with
+        id "s1"
+        title "Hungry"
+        metadata
+            x_event
+                type "none"
+
+element "ask" as "flow.process"
+    with
+        id "ask"
+        title "Place the order"
+
+element "eat" as "flow.process"
+    with
+        id "eat"
+        title "Collect lunch"
+
+element "e1" as "flow.end"
+    with
+        id "e1"
+        title "Fed"
+        metadata
+            x_event
+                type "none"
+
+element "s2" as "flow.start"
+    with
+        id "s2"
+        title "Order received"
+        metadata
+            x_event
+                type "message"
+
+element "g" as "flow.gateway"
+    with
+        id "g"
+        title "In stock?"
+        metadata
+            x_gateway
+                type "exclusive"
+
+element "cook" as "flow.process"
+    with
+        id "cook"
+        title "Prepare the meal"
+
+element "alt" as "flow.process"
+    with
+        id "alt"
+        title "Offer another dish"
+
+element "e3" as "flow.end"
+    with
+        id "e3"
+        title "Guest asked"
+        metadata
+            x_event
+                type "none"
+
+element "e2" as "flow.end"
+    with
+        id "e2"
+        title "Meal ready"
+        metadata
+            x_event
+                type "message"
+
+relation "r1" as "uml.flow"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "ask"
+
+relation "r2" as "uml.flow"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "ask"
+            item
+                definition
+                    id "eat"
+
+relation "r3" as "uml.flow"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "eat"
+            item
+                definition
+                    id "e1"
+
+relation "r4" as "uml.flow"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "s2"
+            item
+                definition
+                    id "g"
+
+relation "r5" as "uml.flow"
+    with
+        id "r5"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "cook"
+
+relation "r6" as "uml.flow"
+    with
+        id "r6"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "alt"
+
+relation "r7" as "uml.flow"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "alt"
+            item
+                definition
+                    id "e3"
+
+relation "r8" as "uml.flow"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "cook"
+            item
+                definition
+                    id "e2"
+
+relation "r9" as "bpmn.messageflow"
+    with
+        id "r9"
+        title "order"
+        endpoints
+            item
+                definition
+                    id "ask"
+            item
+                definition
+                    id "s2"
+
+relation "r10" as "bpmn.messageflow"
+    with
+        id "r10"
+        title "meal"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "eat"
+
+view "view" as "bpmn.basic@1"
+    with
+        id "view"
+        title "A customer orders lunch"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "ask"
+                item
+                    id "eat"
+                item
+                    id "e1"
+                item
+                    id "s2"
+                item
+                    id "g"
+                item
+                    id "cook"
+                item
+                    id "alt"
+                item
+                    id "e3"
+                item
+                    id "e2"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+        regions
+            item
+                id "guest"
+                name "Guest"
+                role "pool"
+                members
+                    item
+                        id "s1"
+                    item
+                        id "ask"
+                    item
+                        id "eat"
+                    item
+                        id "e1"
+            item
+                id "kitchen"
+                name "Kitchen"
+                role "pool"
+                members
+                    item
+                        id "s2"
+                    item
+                        id "g"
+                    item
+                        id "cook"
+                    item
+                        id "alt"
+                    item
+                        id "e2"
+                    item
+                        id "e3"

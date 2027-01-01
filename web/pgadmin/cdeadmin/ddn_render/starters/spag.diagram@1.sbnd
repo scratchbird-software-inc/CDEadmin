@@ -1,0 +1,321 @@
+version sbnd_v1.00
+
+element "gi" as "object"
+    with
+        id "gi"
+        title "Goods in"
+        metadata
+            x_spag
+                kind "place"
+
+element "sh" as "object"
+    with
+        id "sh"
+        title "Shelves"
+        metadata
+            x_spag
+                kind "place"
+
+element "pb" as "object"
+    with
+        id "pb"
+        title "Pack bench"
+        metadata
+            x_spag
+                kind "place"
+
+element "lp" as "object"
+    with
+        id "lp"
+        title "Label printer"
+        metadata
+            x_spag
+                kind "place"
+
+element "di" as "object"
+    with
+        id "di"
+        title "Dispatch"
+        metadata
+            x_spag
+                kind "place"
+
+element "of" as "object"
+    with
+        id "of"
+        title "Office"
+        metadata
+            x_spag
+                kind "place"
+
+relation "c1" as "assoc"
+    with
+        id "c1"
+        endpoints
+            item
+                definition
+                    id "gi"
+            item
+                definition
+                    id "sh"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 1
+
+relation "c2" as "assoc"
+    with
+        id "c2"
+        endpoints
+            item
+                definition
+                    id "sh"
+            item
+                definition
+                    id "pb"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 2
+                note "Carries each item by hand"
+
+relation "c3" as "assoc"
+    with
+        id "c3"
+        endpoints
+            item
+                definition
+                    id "pb"
+            item
+                definition
+                    id "lp"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 3
+
+relation "c4" as "assoc"
+    with
+        id "c4"
+        endpoints
+            item
+                definition
+                    id "lp"
+            item
+                definition
+                    id "pb"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 4
+                note "Walks back after printing"
+
+relation "c5" as "assoc"
+    with
+        id "c5"
+        endpoints
+            item
+                definition
+                    id "pb"
+            item
+                definition
+                    id "di"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 5
+
+relation "c6" as "assoc"
+    with
+        id "c6"
+        endpoints
+            item
+                definition
+                    id "di"
+            item
+                definition
+                    id "of"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 6
+
+relation "c7" as "assoc"
+    with
+        id "c7"
+        endpoints
+            item
+                definition
+                    id "of"
+            item
+                definition
+                    id "gi"
+        metadata
+            x_spag
+                kind "step"
+                path "current"
+                order 7
+
+relation "p1" as "assoc"
+    with
+        id "p1"
+        endpoints
+            item
+                definition
+                    id "gi"
+            item
+                definition
+                    id "sh"
+        metadata
+            x_spag
+                kind "step"
+                path "proposed"
+                order 1
+
+relation "p2" as "assoc"
+    with
+        id "p2"
+        endpoints
+            item
+                definition
+                    id "sh"
+            item
+                definition
+                    id "pb"
+        metadata
+            x_spag
+                kind "step"
+                path "proposed"
+                order 2
+
+relation "p3" as "assoc"
+    with
+        id "p3"
+        endpoints
+            item
+                definition
+                    id "pb"
+            item
+                definition
+                    id "di"
+        metadata
+            x_spag
+                kind "step"
+                path "proposed"
+                order 3
+
+relation "p4" as "assoc"
+    with
+        id "p4"
+        endpoints
+            item
+                definition
+                    id "di"
+            item
+                definition
+                    id "of"
+        metadata
+            x_spag
+                kind "step"
+                path "proposed"
+                order 4
+
+view "view" as "spag.diagram@1"
+    with
+        id "view"
+        title "Spaghetti diagram"
+        selection
+            include
+                item
+                    id "gi"
+                item
+                    id "sh"
+                item
+                    id "pb"
+                item
+                    id "lp"
+                item
+                    id "di"
+                item
+                    id "of"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "c5"
+                item
+                    id "c6"
+                item
+                    id "c7"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "p4"
+        projection
+            options
+                spag_scale 0.05
+                spag_unit "m"
+                spag_note "Floor plan of the pack room, 20 drawing units to the metre."
+
+    use "gi" named "appearance:gi"
+        with
+            id "appearance:gi"
+            position
+                x 40
+                y 300
+            pinned true
+
+    use "sh" named "appearance:sh"
+        with
+            id "appearance:sh"
+            position
+                x 330
+                y 40
+            pinned true
+
+    use "pb" named "appearance:pb"
+        with
+            id "appearance:pb"
+            position
+                x 330
+                y 300
+            pinned true
+
+    use "lp" named "appearance:lp"
+        with
+            id "appearance:lp"
+            position
+                x 640
+                y 40
+            pinned true
+
+    use "di" named "appearance:di"
+        with
+            id "appearance:di"
+            position
+                x 640
+                y 300
+            pinned true
+
+    use "of" named "appearance:of"
+        with
+            id "appearance:of"
+            position
+                x 640
+                y 190
+            pinned true

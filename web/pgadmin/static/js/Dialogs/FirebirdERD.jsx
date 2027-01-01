@@ -67,14 +67,14 @@ export default function FirebirdERD({diagram, post, databaseTargetId, generation
           const serial = ++fileToken.current;
           try {
             if (file.size > 8 * 1024 * 1024) throw new Error();
-            const value = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer()));
-            validateDDNSnapshot(value);
+            const loaded = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer()));
+            const value = {...loaded, ...validateDDNSnapshot(loaded)};
             if (serial !== fileToken.current) return;
             setEditing(false); setDraft(value); selected.current = {entry: value.entry, view: value.view}; setError(null);
           } catch {if (serial === fileToken.current) setError('Load a valid UTF-8 SBN workspace JSON file, maximum 8 MiB.');}
         }} />
       </Button>
-      <Button onClick={async () => download(JSON.stringify(editing ? await captureEditor() : snapshot()), `${engine}-relations.ddn-workspace.json`, 'application/json')}>Download relational design</Button>
+      <Button onClick={async () => download(JSON.stringify(editing ? await captureEditor() : snapshot()), `${engine}-relations.sbnd-workspace.json`, 'application/json')}>Download relational design</Button>
     </Box>
     <FirebirdDesignStorage post={post} databaseTargetId={databaseTargetId} kind="relations" engine={engine} disabled={editing || merging || reviewing}
       capture={() => ({snapshot: snapshot(), baseline: baseline.current})}
@@ -129,7 +129,7 @@ export default function FirebirdERD({diagram, post, databaseTargetId, generation
       actions={
         <>
           <Button onClick={async () => {
-            try {download(JSON.stringify(await captureEditor()), `${engine}-relations.ddn-workspace.json`, 'application/json');}
+            try {download(JSON.stringify(await captureEditor()), `${engine}-relations.sbnd-workspace.json`, 'application/json');}
             catch {setError('Unable to capture the current design. Keep the editor open and retry.');}
           }}>Download edited design</Button>
           <Button onClick={closeEditor}>Return to diagram viewer</Button>

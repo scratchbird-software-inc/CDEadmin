@@ -1,4 +1,4 @@
-// Mermaid radar-beta → DDN chart.radar@1. Each (curve, axis) value becomes one record: x = axis, y = score, series = curve.
+// Mermaid radar-beta → SBN chart.radar@1. Each (curve, axis) value becomes one record: x = axis, y = score, series = curve.
 import { label, Names, Notes, Writer } from '../common.js';
 import { splitList, toNumber, writeChart } from './pie.js';
 /** "id" or id["Label"] or id["Label"]{...}: returns the id, the optional label, and the text after it. */
@@ -67,7 +67,7 @@ export function radar(lines, title, notes) {
             continue;
         }
         if ((m = /^(max|min|ticks|graticule)\b\s*(.*)$/.exec(t))) {
-            notes.dropped(n, `"${m[1]} ${m[2]}" not carried (DDN draws one shared scale from 0 to the largest value, with its own rings)`);
+            notes.dropped(n, `"${m[1]} ${m[2]}" not carried (SBN draws one shared scale from 0 to the largest value, with its own rings)`);
             continue;
         }
         if (/^(classDef|accTitle|accDescr)\b/.test(t)) {
@@ -78,7 +78,7 @@ export function radar(lines, title, notes) {
     }
     if (!axes.length || !curves.length) {
         notes.unsupported(first, !axes.length ? 'The radar has no axes to draw' : 'The radar has no curves to draw');
-        return { ddn: '', diagram: 'radar-beta', report: notes.list };
+        return { sbn: '', diagram: 'radar-beta', report: notes.list };
     }
     const rows = [];
     const names = new Names();
@@ -96,7 +96,7 @@ export function radar(lines, title, notes) {
                 bad = true;
             }
             else if (value < 0) {
-                notes.unsupported(c.line, `Curve "${c.name}": negative value ${value} cannot be drawn on DDN's zero-based radar scale`);
+                notes.unsupported(c.line, `Curve "${c.name}": negative value ${value} cannot be drawn on SBN's zero-based radar scale`);
                 bad = true;
             }
             else
@@ -104,7 +104,7 @@ export function radar(lines, title, notes) {
         });
         const missing = axes.filter(a => !scores.has(a.id));
         if (!bad && missing.length) {
-            notes.unsupported(c.line, `Curve "${c.name}" has no value for ${missing.map(a => a.name).join(', ')}; DDN radar needs every axis for every curve`);
+            notes.unsupported(c.line, `Curve "${c.name}" has no value for ${missing.map(a => a.name).join(', ')}; SBN radar needs every axis for every curve`);
             bad = true;
         }
         if (bad) {
@@ -117,17 +117,17 @@ export function radar(lines, title, notes) {
     }
     if (!rows.length) {
         notes.unsupported(first, 'No curve could be converted');
-        return { ddn: '', diagram: 'radar-beta', report: notes.list };
+        return { sbn: '', diagram: 'radar-beta', report: notes.list };
     }
     const dup = axes.find((a, i) => axes.findIndex(b => b.name === a.name) !== i);
     if (dup)
-        notes.approximated(first, `Axis name "${dup.name}" is used twice; DDN joins their values`);
+        notes.approximated(first, `Axis name "${dup.name}" is used twice; SBN joins their values`);
     const viewNames = new Names(), out = new Writer();
-    out.line(0, 'version ddn-next-1').blank();
+    out.line(0, 'version sbnd_v1.00').blank();
     writeChart(out, viewNames, {
         profile: 'chart.radar@1', viewName: viewNames.fresh(heading ?? 'Radar'), ...(heading ? { title: heading } : {}), ...(legend ? {} : { legendNone: true }), rows,
         options: { mark: 'radar', x: 'metadata.x_record.axis', y: 'metadata.x_record.score', series: 'metadata.x_record.curve' },
     });
-    return { ddn: out.toString(), diagram: 'radar-beta', profile: 'chart.radar@1', report: notes.list };
+    return { sbn: out.toString(), diagram: 'radar-beta', profile: 'chart.radar@1', report: notes.list };
 }
 //# sourceMappingURL=radar.js.map

@@ -24,7 +24,7 @@ export interface DodLinkInput {
 }
 /** `incomplete` marks something that is only missing (a kind, the version): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface DodIssue {
-    readonly code: 'DDN-DOD-VERSION' | 'DDN-DOD-KIND' | 'DDN-DOD-CHECKED' | 'DDN-DOD-LINK' | 'DDN-DOD-EVIDENCE' | 'DDN-DOD-CRITERIA';
+    readonly code: 'SBN-DOD-VERSION' | 'SBN-DOD-KIND' | 'SBN-DOD-CHECKED' | 'SBN-DOD-LINK' | 'SBN-DOD-EVIDENCE' | 'SBN-DOD-CRITERIA';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

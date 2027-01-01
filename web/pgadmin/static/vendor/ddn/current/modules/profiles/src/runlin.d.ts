@@ -17,7 +17,7 @@ export interface RunlinInput {
     readonly time?: unknown;
     readonly note?: unknown;
 }
-export type RunlinCode = 'DDN-RUNLIN-RECORD' | 'DDN-RUNLIN-KIND' | 'DDN-RUNLIN-STATE' | 'DDN-RUNLIN-TYPE' | 'DDN-RUNLIN-JOB' | 'DDN-RUNLIN-DATASET' | 'DDN-RUNLIN-RUN' | 'DDN-RUNLIN-EVENTSTATE' | 'DDN-RUNLIN-UNUSED' | 'DDN-RUNLIN-NOIO' | 'DDN-RUNLIN-DUPLICATE' | 'DDN-RUNLIN-EMPTY';
+export type RunlinCode = 'SBN-RUNLIN-RECORD' | 'SBN-RUNLIN-KIND' | 'SBN-RUNLIN-STATE' | 'SBN-RUNLIN-TYPE' | 'SBN-RUNLIN-JOB' | 'SBN-RUNLIN-DATASET' | 'SBN-RUNLIN-RUN' | 'SBN-RUNLIN-EVENTSTATE' | 'SBN-RUNLIN-UNUSED' | 'SBN-RUNLIN-NOIO' | 'SBN-RUNLIN-DUPLICATE' | 'SBN-RUNLIN-EMPTY';
 /** `incomplete` marks something that is only missing (the record name, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface RunlinIssue {
     readonly code: RunlinCode;

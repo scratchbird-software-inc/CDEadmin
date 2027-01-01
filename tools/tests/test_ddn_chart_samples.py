@@ -20,7 +20,7 @@ X = 'metadata.x_record.v'
 
 
 def document(rows, options, profile='chart.basic@1'):
-    out = ['version ddn-next-1', '']
+    out = ['version sbnd_v1.00', '']
     for number, row in enumerate(rows, 1):
         out += ['element "c::r%d" as "record"' % number, '    with', '        id "c::r%d"' % number, '        metadata', '            x_record']
         out += ['                %s %s' % (key, json.dumps(value)) for key, value in row.items()]
@@ -133,7 +133,7 @@ class Density(unittest.TestCase):
     def test_zero_variance_is_unknown(self):
         _, diagnostics = samples([2, 2, 2], mark='density')
         self.assertIn('KDE is UNKNOWN for zero-variance samples.', messages(diagnostics))
-        self.assertIn('DDN-PJ132', [d['code'] for d in diagnostics])
+        self.assertIn('SBN-PJ132', [d['code'] for d in diagnostics])
 
 
 class QuantileComparison(unittest.TestCase):

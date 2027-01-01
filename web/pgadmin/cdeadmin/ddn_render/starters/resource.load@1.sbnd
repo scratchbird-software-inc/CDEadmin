@@ -1,0 +1,78 @@
+version sbnd_v1.00
+
+element "r" as "container"
+    with
+        id "r"
+        title "Tomas Reyes"
+        metadata
+            x_load
+                capacity 40
+                unit "hours"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+            item
+                id "a3"
+            item
+                id "a4"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Platform upgrade for the billing system"
+        metadata
+            x_load
+                from "2026-03-02"
+                to "2026-03-20"
+                amount 10
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Security review"
+        metadata
+            x_load
+                from "2026-03-09"
+                to "2026-03-20"
+                amount 10
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Onboarding"
+        metadata
+            x_load
+                from "2026-03-02"
+                to "2026-03-06"
+                amount 10
+
+element "a4" as "object"
+    with
+        id "a4"
+        title "Release"
+        metadata
+            x_load
+                from "2026-03-23"
+                to "2026-03-27"
+                amount 10
+
+view "view" as "resource.load@1"
+    with
+        id "view"
+        title "Resource load"
+        selection
+            include
+                item
+                    id "r"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "a4"
+        projection
+            options

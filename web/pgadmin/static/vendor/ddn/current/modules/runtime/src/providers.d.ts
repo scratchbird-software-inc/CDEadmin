@@ -1,4 +1,4 @@
-import type { DataChange, Json, Ref } from '@ddn/types';
+import type { DataChange, Json, Ref } from '@sbn/types';
 import type { RecordValue } from '../../model/src/index.js';
 import type { AccountingContext } from '../../execution/src/index.js';
 export interface ProviderOverlay {

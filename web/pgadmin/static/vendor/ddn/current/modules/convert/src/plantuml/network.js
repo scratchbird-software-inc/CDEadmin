@@ -1,4 +1,4 @@
-// PlantUML nwdiag (network diagram) → DDN network.basic@1. A `network` is a bus (network.bus); every node is a server
+// PlantUML nwdiag (network diagram) → SBN network.basic@1. A `network` is a bus (network.bus); every node is a server
 // (network.server) that attaches to each network it is listed in (network.attaches, labelled with the node's address on that
 // network); a peer link `a -- b` is an association. Addresses, groups and shapes are kept as data on the element (x_record).
 import { Names, q, Writer } from '../common.js';
@@ -89,7 +89,7 @@ export function fromPlantUmlNetwork(lines, context) {
         if ((m = /^(nwdiag|blockdiag|actdiag|rackdiag|packetdiag|seqdiag)\s*(?:\S+\s*)?\{$/i.exec(t))) {
             if (m[1].toLowerCase() !== 'nwdiag') {
                 notes.unsupported(n, `"${m[1]}" is not a network diagram and is not converted`);
-                return { ddn: '', diagram: 'network', report: [...notes.list] };
+                return { sbn: '', diagram: 'network', report: [...notes.list] };
             }
             stack.push({ kind: 'root', members: [], line: n });
             continue;
@@ -170,7 +170,7 @@ export function fromPlantUmlNetwork(lines, context) {
     if (stack.length)
         notes.unsupported(stack[stack.length - 1].line, 'A block is not closed with "}"');
     if (!nets.length && !nodes.size)
-        return { ddn: '', diagram: 'network', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The nwdiag has no networks or nodes, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'network', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The nwdiag has no networks or nodes, so there is nothing to draw' }] };
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(context.title ?? 'Network');
     const netIds = nets.map(net => names.fresh(net.title));
@@ -202,6 +202,6 @@ export function fromPlantUmlNetwork(lines, context) {
         }
     for (const link of links)
         out.line(1, `connect ${q(nodeIds.get(link.a))} to ${q(nodeIds.get(link.b))} as assoc`);
-    return { ddn: out.toString(), diagram: 'network', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'network', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=network.js.map

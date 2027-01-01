@@ -457,7 +457,7 @@ def run_all(output_dir: Path, tmp_root: Path):
     from pgadmin.cdeadmin.providers.mysql_family.mysql_monitoring import MySQLMonitor, counter_rates
     from pgadmin.cdeadmin.providers.native_editor import NativeEditorProvider
     from pgadmin.cdeadmin.sdk import RelationalClientError
-    from pgadmin.cdeadmin.workspace.dashboard_validation import validate_dashboard
+    from pgadmin.cdeadmin.workspace.monitoring_dashboards.publication import draft
 
     output_dir.mkdir(parents=True, exist_ok=True)
     work = tmp_root / ('qual-' + secrets.token_hex(4))
@@ -943,18 +943,9 @@ def run_all(output_dir: Path, tmp_root: Path):
                             ro_mon.close()
 
                         # DDN published dashboard validation & live binding resolution
-                        ddn_check = json.loads(subprocess.check_output([
-                            'node', '--input-type=module', '-e',
-                            f"""
-                            import {{ mysqlDashboardFiles }} from './web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js';
-                            const sample = {json.dumps(s_inst2)};
-                            const snap = {{ state: 'collecting', sample_age_seconds: 0.5, stale_after_seconds: 30, samples: [sample] }};
-                            const files = mysqlDashboardFiles(snap, 'database', 'mysql');
-                            process.stdout.write(JSON.stringify({{ format: 'ddn-source-workspace@1', entry: 'dashboard.ddn', view: 'dashboard', files }}));
-                            """
-                        ], cwd=ROOT, text=True))
-                        validated_ddn = validate_dashboard(ddn_check, 'database', engine='mysql')
-                        assert 'mysql_gr_flow_control_' in validated_ddn['files']['dashboard.ddn']
+                        snap = {'state': 'collecting', 'sample_age_seconds': 0.5, 'stale_after_seconds': 30, 'samples': [s_inst2]}
+                        validated_ddn = draft('mysql', 'database', json.loads(json.dumps(snap)))
+                        assert 'mysql_gr_flow_control_' in validated_ddn['files']['dashboard.sbnd']
 
                         # Authenticated HTTP monitoring (NO /history calls!)
                         sid_my, tid_my, _uid_my, ws_my, http_my = register_http_endpoint(
@@ -1571,8 +1562,8 @@ def run_all(output_dir: Path, tmp_root: Path):
                 'source_sha256': source_hashes(
                     'web/pgadmin/cdeadmin/providers/mysql_family/mysql_monitoring.py',
                     'web/pgadmin/cdeadmin/providers/mysql_family/mysql_metrics_9_7_0.json',
-                    'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js',
-                    'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs',
+                    'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/mysql.py',
+                    'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/publication.py',
                 ),
             },
             'language-semantics-receipt.json': {

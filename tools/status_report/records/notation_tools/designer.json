@@ -4,8 +4,8 @@
  "title": "Designer",
  "purpose": "Changes a diagram through the host, so that a very large one can be edited in an ordinary browser.",
  "audited": {
-  "date": "2026-12-31",
-  "commit": "5f9308cfd",
+  "date": "2027-01-01",
+  "commit": "4abe7e33e",
   "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
  },
  "depends_on": [
@@ -43,16 +43,25 @@
    "id": "nt-des-2",
    "requirement": "NT-DES-2",
    "label": "Keep the author's text",
-   "state": "missing",
+   "state": "partly",
    "complexity": "complex",
-   "note": "Saving an edited data model writes the whole file again. In a small test it lost a comment, a note and a hand-made view.",
+   "note": "Moving an item, adding objects from a database and moving a dashboard panel change only their own lines. Saving an edited data model still writes the whole file again and can lose a comment, a note or a hand-made view.",
    "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/diagram_edit.py",
+     "text": "class Source:",
+     "hash": "8924b9c5ed739c8f"
+    },
     {
      "side": "host",
      "file": "web/pgadmin/cdeadmin/design_store/erd_extensions.py",
      "text": "def _serialize_erd_state_to_ddn(",
-     "hash": "2cfebf6d29e629b4"
+     "hash": "d8f5459255c4d258"
     }
+   ],
+   "tests": [
+    "tools/tests/test_diagram_edit.py::test_a_moved_element_lands_where_it_was_dropped_and_only_it_is_pinned"
    ]
   },
   {
@@ -61,32 +70,43 @@
    "label": "Move and pin items",
    "state": "partly",
    "complexity": "moderate",
-   "note": "A saved design is moved by the host. In a design that is not saved yet, the browser writes the new position into the file itself.",
+   "note": "The host moves and pins items, in a saved design and in one that is not saved yet. A pin can only be removed in the source text.",
    "evidence": [
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNDesignerSurface.jsx",
-     "text": "function applyPinnedPositionToDdn(",
-     "hash": "559433fb91cbafb9"
+     "text": "const handlePinNode =",
+     "hash": "7d8b159c67f3de4d"
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/shared_ddn.py",
-     "text": "def apply_layout_to_ddn_text(",
-     "hash": "da9208b8aadce01b"
+     "file": "web/pgadmin/cdeadmin/workspace/diagram_edit.py",
+     "text": "def place(snapshot, target, dx, dy):",
+     "hash": "38d0e04dc0bb979d"
     }
    ],
    "tests": [
-    "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling"
+    "tools/tests/test_diagram_edit.py::test_a_moved_element_lands_where_it_was_dropped_and_only_it_is_pinned"
    ]
   },
   {
    "id": "nt-des-4",
    "requirement": "NT-DES-4",
    "label": "Edit any diagram type",
-   "state": "missing",
+   "state": "partly",
    "complexity": "major",
-   "note": "Data models, cubes, dashboards and screen meshes each have their own editing code. There is no common way to edit the other diagram types except by changing the text."
+   "note": "The host moves an item of most diagram types that have free places, and adds objects from a database. Everything else in those types is changed in the text. Data models, cubes, dashboards and screen meshes each have their own editing code.",
+   "evidence": [
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/diagram_edit.py",
+     "text": "def place(snapshot, target, dx, dy):",
+     "hash": "38d0e04dc0bb979d"
+    }
+   ],
+   "tests": [
+    "tools/tests/test_diagram_edit.py::test_elements_of_other_types_can_be_moved"
+   ]
   },
   {
    "id": "nt-des-5",
@@ -153,16 +173,26 @@
    "id": "nt-des-9",
    "requirement": "NT-DES-9",
    "label": "Start a new diagram",
-   "state": "partly",
+   "state": "working",
    "complexity": "moderate",
-   "note": "It works, and it loads the notation project's tools in the browser to do it.",
+   "note": "The host writes the first text of a new diagram of any registered type. Types that a database cannot fill start with a small example.",
    "evidence": [
     {
      "side": "screen",
-     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DiagramsNavigator.jsx",
-     "text": "await loadDDNLibraries(",
-     "hash": "80948d1cbbb3b738"
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/diagrams.js",
+     "text": "export async function createDiagram(",
+     "hash": "e7152d0ecc179a2c"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/new_diagram.py",
+     "text": "def snapshot(diagram_type, title):",
+     "hash": "4104a84e8248677f"
     }
+   ],
+   "tests": [
+    "tools/tests/test_new_diagram.py::test_every_type_of_the_notation_can_be_started_and_drawn",
+    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::offers every diagram type of the host, filed by method and kind"
    ]
   },
   {
@@ -171,14 +201,23 @@
    "label": "Edit monitoring dashboards",
    "state": "partly",
    "complexity": "complex",
-   "note": "The Firebird dashboard editor runs on the notation project's designer.",
+   "note": "It runs on Studio's own designer. A panel can change places with another. Adding, removing and resizing a panel are done in the text.",
    "evidence": [
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/Dialogs/FirebirdDashboardEditor.jsx",
-     "text": "await loadDDNLibraries(",
-     "hash": "748973c4a055d725"
+     "text": "<DDNDesignerSurface",
+     "hash": "2610e462b265ed0b"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/diagram_edit.py",
+     "text": "def _swap_panels(",
+     "hash": "69896366ad7ee0a8"
     }
+   ],
+   "tests": [
+    "tools/tests/test_diagram_edit.py::test_a_dashboard_panel_changes_places_with_the_one_it_is_dropped_on"
    ]
   }
  ]

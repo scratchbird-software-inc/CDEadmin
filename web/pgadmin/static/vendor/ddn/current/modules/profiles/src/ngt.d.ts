@@ -22,7 +22,7 @@ export interface NgtIdeaInput {
     readonly ranks?: unknown;
     readonly members?: readonly string[];
 }
-export type NgtCode = 'DDN-NGT-QUESTION' | 'DDN-NGT-SCALE' | 'DDN-NGT-KIND' | 'DDN-NGT-RANKS' | 'DDN-NGT-PARTICIPANT' | 'DDN-NGT-PRIVATE' | 'DDN-NGT-NEST' | 'DDN-NGT-EMPTY';
+export type NgtCode = 'SBN-NGT-QUESTION' | 'SBN-NGT-SCALE' | 'SBN-NGT-KIND' | 'SBN-NGT-RANKS' | 'SBN-NGT-PARTICIPANT' | 'SBN-NGT-PRIVATE' | 'SBN-NGT-NEST' | 'SBN-NGT-EMPTY';
 /** `incomplete` marks something that is only missing (the question, the scale): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface NgtIssue {
     readonly code: NgtCode;

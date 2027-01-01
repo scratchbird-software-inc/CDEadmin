@@ -30,23 +30,23 @@ export function computeSpag(placesIn, stepsIn, scaleIn, unitIn) {
     const issues = [], scale = spagScale(scaleIn, unitIn);
     const add = (code, message, key, error) => issues.push({ code, message, key, error });
     if (scale.written && scale.value === undefined)
-        add('DDN-SPAG-SCALE', 'spag_scale must be a finite number above 0', undefined, true);
+        add('SBN-SPAG-SCALE', 'spag_scale must be a finite number above 0', undefined, true);
     else if (scale.value !== undefined && !scale.unit)
-        add('DDN-SPAG-SCALE', 'spag_scale is written with no spag_unit');
+        add('SBN-SPAG-SCALE', 'spag_scale is written with no spag_unit');
     else if (!scale.written && scale.unit)
-        add('DDN-SPAG-SCALE', 'spag_unit is written with no spag_scale');
+        add('SBN-SPAG-SCALE', 'spag_unit is written with no spag_scale');
     const other = [], places = [], titles = new Set();
     for (const p of placesIn) {
         const kind = clean(p.kind);
         if (kind && kind !== SPAG_PLACE_KIND) {
-            add('DDN-SPAG-KIND', 'The kind of an object must be place', p.key, true);
+            add('SBN-SPAG-KIND', 'The kind of an object must be place', p.key, true);
             other.push({ title: clean(p.title), kind });
             continue;
         }
         const title = clean(p.title), id = sameText(title);
         if (id) {
             if (titles.has(id))
-                add('DDN-SPAG-DUPLICATE', `Two places have the same title: ${title}`, p.key);
+                add('SBN-SPAG-DUPLICATE', `Two places have the same title: ${title}`, p.key);
             else
                 titles.add(id);
         }
@@ -57,17 +57,17 @@ export function computeSpag(placesIn, stepsIn, scaleIn, unitIn) {
     for (const s of stepsIn) {
         const kind = clean(s.kind), ends = { from: title.get(s.from) ?? '', to: title.get(s.to) ?? '' };
         if (kind && kind !== SPAG_STEP_KIND) {
-            add('DDN-SPAG-KIND', 'The kind of a step must be step', s.key, true);
+            add('SBN-SPAG-KIND', 'The kind of a step must be step', s.key, true);
             unread.push({ ...ends, why: 'kind ' + kind });
             continue;
         }
         if (!known.has(s.from) || !known.has(s.to)) {
-            add('DDN-SPAG-STEP', 'A step must join two places', s.key, true);
+            add('SBN-SPAG-STEP', 'A step must join two places', s.key, true);
             unread.push({ ...ends, why: 'an end is not a place' });
             continue;
         }
         if (s.from === s.to) {
-            add('DDN-SPAG-STEP', 'A step cannot start and end at the same place', s.key, true);
+            add('SBN-SPAG-STEP', 'A step cannot start and end at the same place', s.key, true);
             unread.push({ ...ends, why: 'from a place to itself' });
             continue;
         }
@@ -77,7 +77,7 @@ export function computeSpag(placesIn, stepsIn, scaleIn, unitIn) {
             if (typeof raw === 'number' ? Number.isInteger(raw) : /^[+-]?\d+$/.test(text))
                 order = typeof raw === 'number' ? raw : Number(text);
             else
-                add('DDN-SPAG-STEP', 'The order of a step must be a whole number', s.key, true);
+                add('SBN-SPAG-STEP', 'The order of a step must be a whole number', s.key, true);
         }
         const name = clean(s.path);
         kept.push({ step: s, order, name, id: sameText(name) });
@@ -94,7 +94,7 @@ export function computeSpag(placesIn, stepsIn, scaleIn, unitIn) {
         for (const k of sorted)
             if (k.order !== undefined) {
                 if (seen.has(k.order))
-                    add('DDN-SPAG-ORDER', 'Two steps of this path have the same order', k.step.key);
+                    add('SBN-SPAG-ORDER', 'Two steps of this path have the same order', k.step.key);
                 seen.add(k.order);
             }
         const steps = sorted.map((k, i) => {
@@ -104,17 +104,17 @@ export function computeSpag(placesIn, stepsIn, scaleIn, unitIn) {
         for (let i = 0; i + 1 < sorted.length; i++) {
             const a = sorted[i], b = sorted[i + 1];
             if (a.step.to !== b.step.from)
-                add('DDN-SPAG-ORDER', `The path is broken between steps ${i + 1} and ${i + 2}${g.name ? ' of ' + g.name : ''}`, b.step.key);
+                add('SBN-SPAG-ORDER', `The path is broken between steps ${i + 1} and ${i + 2}${g.name ? ' of ' + g.name : ''}`, b.step.key);
             if (a.step.from === b.step.from && a.step.to === b.step.to && a.order === b.order)
-                add('DDN-SPAG-DUPLICATE', 'The same step is written twice', b.step.key);
+                add('SBN-SPAG-DUPLICATE', 'The same step is written twice', b.step.key);
         }
         const measured = steps.filter(s => s.length !== undefined);
         return { name: g.name, steps, places: new Set(steps.flatMap(s => [s.from, s.to])).size, units: measured.reduce((t, s) => t + s.length, 0), notMeasured: steps.length - measured.length };
     });
     if (!places.length)
-        add('DDN-SPAG-EMPTY', 'No place is written');
+        add('SBN-SPAG-EMPTY', 'No place is written');
     else if (!alternatives.length)
-        add('DDN-SPAG-EMPTY', 'No step is written');
+        add('SBN-SPAG-EMPTY', 'No step is written');
     return { scale, places, other, unread, alternatives, issues };
 }
 //# sourceMappingURL=spag.js.map

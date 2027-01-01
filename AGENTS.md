@@ -680,6 +680,15 @@ other projects generate in that format.
   unless the user does so or sets that preference.
 - The goals, decisions and proposed plan are in `docs/NOTATION_TOOLS.md`.
 
+## Diagrams and the status report (owner direction, 2027-01-01)
+
+- Studio must be able to make every diagram type of the notation. `ddn_render/resources/standard/diagram-types.json` is the list, `workspace/new_diagram.py`
+  starts one, and `tools/tests/test_new_diagram.py` draws every type. A new type in the notation needs its module and its starter in `ddn_render/starters/`.
+- All diagram calculation is on the host, in Python or C++. The browser displays tiles and sends changes back. Very large diagrams are tiled.
+- Drawing speed is a requirement, not a later improvement. Measure a large diagram before and after a change to layout or routing.
+- The status report is the folder `status` of the website and replaces the old status page; `make status-report` makes it. No other page of the website
+  gives progress figures or says what works: such pages grow old.
+
 ## Status report, names and ScratchBird scope (owner direction, 2026-12-31)
 
 The owning document is `docs/STATUS_REPORT.md`; read it before changing the status
@@ -690,14 +699,23 @@ report or describing progress in the README, website or wiki.
 - Public text is honest, straightforward, humble and forward looking. It is not
   marketing and does not claim to be better than other tools.
 - Names: ScratchBird Studio (SBStudio) replaces ScratchRobin/Robin; ScratchBird
-  Notation (SBN; `.sbn`, `.sbna`, `.sbnn`) replaces DDN; logos stay. The rename is a
+  Notation (SBNotation, SBN; `.sbnd`, `.sbna`, `.sbnn`) replaces DDN; logos stay. The rename is a
   separate piece of work with its own plan: do not rename files, identifiers or
-  documents piecemeal. Files stay `.ddn` until the notation's tools accept SBN.
+  documents piecemeal.
   Update, 2026-12-31: at the owner's request the documents and the website now use the
   new names (`tools/name_check.py` checks them). Later the same day the owner asked
   for the name in the code to change too: program text, translations and class names now use
   the new names. Kept until the plan: the repository name, `cdeadmin` paths, `scratchrobin.*@1`
   format names, `SCRATCHROBIN_*` variables, `.robin/` folders and other stored identifiers.
+  Update, 2026-12-31 (owner): the notation has been renamed. Files end in `.sbnd`, `.sbna` and
+  `.sbnn`; the site is https://scratchbird-software-inc.github.io/ScratchBird-Notation/ and the
+  repository https://github.com/scratchbird-software-inc/ScratchBird-Notation. Studio was
+  moved to it on 2027-01-01: everything Studio writes uses the new names, and every reader passes older
+  text through `web/pgadmin/cdeadmin/workspace/sbn_format.py` (`integrations/ddn/format.js` in the browser)
+  first. Saved versions are not rewritten. Identifiers inside Studio that contain `ddn` (modules, the
+  `ddn_text` column, `ddn-source-workspace@1`, `cdeadmin.ddn-asset.v1`, `static/vendor/ddn`) are not the
+  notation's and stay until the plan. Where an earlier section says DDN or names the Diagram-Design-Notation
+  repository, read ScratchBird Notation and the repository above.
 - ScratchBird support is no longer in the Alpha 0.4 scope or release gate. It is
   blocked until ScratchBird is ready. The standalone requirement is unchanged.
 - The baseline (a recorded comparison of the reference engines' behaviour) is a

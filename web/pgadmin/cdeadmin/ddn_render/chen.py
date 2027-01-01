@@ -136,7 +136,7 @@ def build(entities: Sequence[parse.Record], relations_: Sequence[parse.Record], 
                  _label(str(e.props.get('title') or e.id), x + w / 2, y + h / 2 + 5, 15, 'middle')]
         prims[1]['runs'][0]['style']['font-weight'] = 600
         prims.append({'kind': 'ellipse', 'bounds': {'x': x + w - 10, 'y': y - 4, 'width': 8, 'height': 8},
-                      'paint': {'fill': style['status_fill'], 'stroke': '#fff', 'stroke-width': 1, 'ddn-design-status': style['status']}})
+                      'paint': {'fill': style['status_fill'], 'stroke': '#fff', 'stroke-width': 1, 'sbn-design-status': style['status']}})
         if _x(e, 'weak'):
             prims.append({'kind': 'rect', 'bounds': {'x': x + 5, 'y': y + 5, 'width': w - 10, 'height': h - 10}, 'paint': {'fill': 'none', 'stroke': '#475569', 'stroke-width': 1.5}})
         items.append({'target': e.id, 'layer': 'content', 'bounds': {'x': x, 'y': y, 'width': w, 'height': h}, 'transform': [1, 0, 0, 1, 0, 0], 'primitives': prims})

@@ -21,7 +21,7 @@ export declare const PSEUDO_LOCALES: readonly string[];
 /**
  * Translations are external resources (a classic script per language beside the tool, like the optional fonts), so
  * a page loads only the language it needs and the tool still works, in English, when the pack is absent. The pack's
- * loader script defines `DDN_LANGUAGES` (the index) and `DDN_LOAD_LANGUAGE(locale)`; either may arrive after this
+ * loader script defines `SBN_LANGUAGES` (the index) and `SBN_LOAD_LANGUAGE(locale)`; either may arrive after this
  * module has started, so everything here reads them when it is used.
  */
 export interface LanguageEntry {

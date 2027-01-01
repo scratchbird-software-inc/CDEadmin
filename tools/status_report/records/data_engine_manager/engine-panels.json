@@ -2799,15 +2799,16 @@
    "tab": "Firebird",
    "group": "Monitoring",
    "label": "Dashboard layout",
-   "state": "working",
+   "state": "partly",
    "complexity": "complex",
+   "note": "Two panels can change places with the mouse, and the layout can be saved and published. Adding, removing and resizing a panel is done in the text of the diagram, and there is no undo.",
    "engines": {
-    "postgresql": "working",
-    "mysql": "working",
-    "mariadb": "working",
-    "sqlite": "working",
-    "duckdb": "working",
-    "firebird": "working"
+    "postgresql": "partly",
+    "mysql": "partly",
+    "mariadb": "partly",
+    "sqlite": "partly",
+    "duckdb": "partly",
+    "firebird": "partly"
    },
    "evidence": [
     {

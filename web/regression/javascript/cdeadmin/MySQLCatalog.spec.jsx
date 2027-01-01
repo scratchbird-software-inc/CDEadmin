@@ -8,8 +8,8 @@ jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
 jest.mock('sources/cdeadmin_ui/data/PagedDataGrid', () => function MockGrid(props) {return <div aria-label={props['aria-label']}>{props.rows.length} changes</div>;});
 const Component = withTheme(MySQLCatalog);
 
-const capture = {snapshot: {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': 'native metadata'}},
-  views: [{id: 'inventory_1', label: 'Native inventory', entry: 'catalog.ddn'}],
+const capture = {snapshot: {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1', files: {'catalog.sbnd': 'native metadata'}},
+  views: [{id: 'inventory_1', label: 'Native inventory', entry: 'catalog.sbnd'}],
   provenance: {warnings: ['Visibility is partial']}};
 
 describe('MySQL native catalog form', () => {
@@ -57,8 +57,8 @@ describe('MySQL native catalog form', () => {
 
   it('acquires data only after explicit relation/mode/budget selection and shows static SBN coverage', async () => {
     const captured = {...capture, objects: [{resource_id: 'native-table', kind: 'table', name: 'Exact values'}]};
-    const data = {snapshot: {format: 'ddn-source-workspace@1', entry: 'result-1.ddn', view: 'result_1',
-      files: {'result-1.ddn': 'static exact data'}}, views: [{id: 'result_1', label: 'Data page 1', entry: 'result-1.ddn'}],
+    const data = {snapshot: {format: 'ddn-source-workspace@1', entry: 'result-1.sbnd', view: 'result_1',
+      files: {'result-1.sbnd': 'static exact data'}}, views: [{id: 'result_1', label: 'Data page 1', entry: 'result-1.sbnd'}],
     warnings: ['Explicit sample coverage']};
     const post = jest.fn().mockResolvedValueOnce(captured).mockResolvedValueOnce(data);
     render(<Component post={post} databaseTargetId="mysql-owned-target" />);
@@ -100,12 +100,12 @@ describe('MySQL three-way native metadata preview', () => {
 describe('MySQL reviewed schema controls', () => {
   it.each([['table','alter'],['table','create'],['table','drop'],['view','alter'],['view','create'],['view','drop'],['library','create'],['library','alter'],['library','drop'],['event','create'],['event','alter'],['event','drop'],['procedure','create'],['procedure','alter'],['procedure','drop'],['function','create'],['function','alter'],['function','drop'],['trigger','create'],['trigger','drop'],['database','alter'],['materialized-view','create'],['materialized-view','alter'],['materialized-view','drop']])('requires native validation, receipt and confirmation for %s %s, then shows the native outcome', async (kind,operationId) => {
     const parseOnly=(['view','materialized-view'].includes(kind) && operationId==='alter') || ['procedure','function','trigger','database'].includes(kind);
-    const snapshot={view:'inventory_1',entry:'native.ddn',files:{'native.ddn':'native'}};
+    const snapshot={view:'inventory_1',entry:'native.sbnd',files:{'native.sbnd':'native'}};
     const operation={kind,operation:operationId,source:operationId === 'create' ? 'CREATE TABLE `db`.`t` (`extra` int)' : operationId === 'drop' ? 'DROP TABLE `db`.`t`' : 'ALTER TABLE `db`.`t` ADD COLUMN `extra` int'};
     const preview={ready_for_review:true,native_grammar_validated:false,execution_sha256:'digest',operations:[operation],warnings:kind==='view'?['External DDL is not fenced']:[]};
     const receipt={review_id:'receipt',review_digest:'review-digest',state:'reviewed'};
     const post=jest.fn().mockImplementation(async ({action}) => {
-      if(action==='mysql_catalog_export') return {snapshot,views:[{id:'inventory_1',entry:'native.ddn'}],objects:[]};
+      if(action==='mysql_catalog_export') return {snapshot,views:[{id:'inventory_1',entry:'native.sbnd'}],objects:[]};
       if(action==='mysql_schema_plan') return preview;
       if(action==='mysql_schema_validate') return {...preview,native_grammar_validated:true,native_validation:[{accepted:true,validation_stage:parseOnly?'parse-only':'prepared',preparation_supported:!parseOnly}]};
       if(action==='mysql_schema_review') return receipt;
@@ -157,7 +157,7 @@ describe('MySQL native encoded download', () => {
 
 it('keeps parent previews disabled until the relational handoff installs its reviewed documents', async () => {
   let finish;
-  const diagram={snapshot:{format:'ddn-source-workspace@1',entry:'relations.ddn',view:'relations_1',files:{'relations.ddn':'native relations'}},views:[]};
+  const diagram={snapshot:{format:'ddn-source-workspace@1',entry:'relations.sbnd',view:'relations_1',files:{'relations.sbnd':'native relations'}},views:[]};
   const post=jest.fn().mockImplementation(request => {
     if(request.action==='mysql_catalog_export') return Promise.resolve({...capture,diagram});
     if(request.action==='mysql_relational_review') return new Promise(resolve => {finish=resolve;});

@@ -1900,11 +1900,11 @@ def run_item9_monitoring(output_dir: Path, tmp_dir: Path) -> Path:
             if 'cdeadmin_monitoring_host' in app.extensions:
                 app.extensions['cdeadmin_monitoring_host'].close()
 
-    # Verify published read-only DDN dashboard bindings in mysqlDashboard.js & dashboardPublication.mjs
-    dash_js = (ROOT / 'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js').read_text(encoding='utf-8')
-    pub_mjs = (ROOT / 'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs').read_text(encoding='utf-8')
-    assert 'component_group_replication_flow_control' in dash_js and 'component_replication_applier_metrics' in dash_js
-    assert 'readOnly' in pub_mjs or 'read_only' in pub_mjs or 'dashboard' in pub_mjs
+    # Verify published read-only DDN dashboard bindings in the host's monitoring_dashboards package
+    dashboard_source = (ROOT / 'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/mysql.py').read_text(encoding='utf-8')
+    publication_source = (ROOT / 'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/publication.py').read_text(encoding='utf-8')
+    assert 'component_group_replication_flow_control' in dashboard_source and 'component_replication_applier_metrics' in dashboard_source
+    assert 'readOnly' in publication_source or 'read_only' in publication_source or 'dashboard' in publication_source
 
     assert fixture['owned_server_stopped'] is True
     receipt = {
@@ -1919,8 +1919,8 @@ def run_item9_monitoring(output_dir: Path, tmp_dir: Path) -> Path:
         'alerts_collector_and_tls_smtp_proof': alert_doc,
         'component_metrics_and_cross_user_isolation': comp_checks,
         'published_ddn_dashboard_bindings_verified': {
-            'mysqlDashboard_sha256': sha256_file(ROOT / 'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js'),
-            'dashboardPublication_sha256': sha256_file(ROOT / 'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs'),
+            'dashboard_sha256': sha256_file(ROOT / 'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/mysql.py'),
+            'publication_sha256': sha256_file(ROOT / 'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/publication.py'),
         },
         'owned_cleanup_confirmed': fixture['owned_server_stopped'],
     }

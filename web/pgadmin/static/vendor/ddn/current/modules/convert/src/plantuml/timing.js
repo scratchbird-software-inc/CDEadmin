@@ -1,6 +1,6 @@
-// PlantUML timing diagram → DDN uml.timing@2. Each player (robust, concise, binary, clock, analog) becomes one participant with
+// PlantUML timing diagram → SBN uml.timing@2. Each player (robust, concise, binary, clock, analog) becomes one participant with
 // numbered state changes (x_states); messages between players become uml.message relations placed at a time (x_message);
-// `A@0 <-> @50 : {text}` time constraints become x_timeconstraint entries. Times must be plain numbers: DDN's time axis is numeric.
+// `A@0 <-> @50 : {text}` time constraints become x_timeconstraint entries. Times must be plain numbers: SBN's time axis is numeric.
 import { Names, q, Writer } from '../common.js';
 import { plain } from './common.js';
 const PROFILE = 'uml.timing@2';
@@ -40,7 +40,7 @@ export function fromPlantUmlTiming(lines, context) {
         }
         const value = num(t);
         if (value === undefined && !quiet)
-            notes.unsupported(n, `Time "${t}" is not a plain number (DDN timing uses a numeric time axis; dates and clock times are not converted)`);
+            notes.unsupported(n, `Time "${t}" is not a plain number (SBN timing uses a numeric time axis; dates and clock times are not converted)`);
         return value;
     };
     const find = (name) => players.get(name) ?? [...players.values()].find(p => p.title === name);
@@ -161,7 +161,7 @@ export function fromPlantUmlTiming(lines, context) {
             if (m[5]) {
                 const arrive = time(m[5], n, at);
                 if (arrive !== undefined)
-                    notes.approximated(n, `The message arrives at time ${arrive}; DDN keeps only the time it is sent (${at})`);
+                    notes.approximated(n, `The message arrives at time ${arrive}; SBN keeps only the time it is sent (${at})`);
             }
             let source = from, target = to;
             if (m[3].startsWith('<') && m[3].length > 1 && !m[3].endsWith('>')) {
@@ -198,7 +198,7 @@ export function fromPlantUmlTiming(lines, context) {
             continue;
         }
         if (/^highlight\b/i.test(t)) {
-            notes.dropped(n, 'Highlighted time range not carried (DDN timing has no shaded ranges): ' + t);
+            notes.dropped(n, 'Highlighted time range not carried (SBN timing has no shaded ranges): ' + t);
             continue;
         }
         if (/^end\s*highlight$/i.test(t))
@@ -254,13 +254,13 @@ export function fromPlantUmlTiming(lines, context) {
         p.changes.sort((a, b) => a.at - b.at);
         if (!p.changes.length) {
             if (p.kind !== 'clock' || p.period)
-                notes.dropped(p.line, `Player "${p.title}" has no states, and DDN timing needs at least one; it is not carried`);
+                notes.dropped(p.line, `Player "${p.title}" has no states, and SBN timing needs at least one; it is not carried`);
             continue;
         }
         kept.push(p);
     }
     if (!kept.length)
-        return { ddn: '', diagram: 'timing', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: players.size ? 'No player has any state, so there is nothing to draw' : 'The timing diagram has no players' }] };
+        return { sbn: '', diagram: 'timing', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: players.size ? 'No player has any state, so there is nothing to draw' : 'The timing diagram has no players' }] };
     const names = new Names(), out = new Writer(), ids = new Map();
     const viewName = names.fresh(context.title ?? 'Timing');
     for (const p of kept)
@@ -280,6 +280,6 @@ export function fromPlantUmlTiming(lines, context) {
         out.line(1, `connect ${q(ids.get(message.from))} to ${q(ids.get(message.to))} as uml.message named ${q(name)}` + (message.text ? ' : ' + q(message.text) : ''));
         out.line(2, 'with').block(3, { id: name, metadata: { x_message: { at: message.at } } });
     }
-    return { ddn: out.toString(), diagram: 'timing', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'timing', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=timing.js.map

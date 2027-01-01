@@ -1,4 +1,4 @@
-import type { Diagnostic, ModelSnapshot, Ref } from '@ddn/types';
+import type { Diagnostic, ModelSnapshot, Ref } from '@sbn/types';
 import { type DataRecord, type LocatedRecord } from './model.js';
 export interface RecordTable {
     columns: DataRecord[];

@@ -1,0 +1,131 @@
+version sbnd_v1.00
+
+element "policy" as "dmn.knowledgesource"
+    with
+        id "policy"
+        title "Credit policy"
+
+element "score" as "dmn.bkm"
+    with
+        id "score"
+        title "Score table"
+
+element "orders" as "dmn.inputdata"
+    with
+        id "orders"
+        title "Past orders"
+
+element "amount" as "dmn.inputdata"
+    with
+        id "amount"
+        title "Order amount"
+
+element "risk" as "dmn.decision"
+    with
+        id "risk"
+        title "Risk level"
+        metadata
+            x_boxed
+                form "context"
+                entries
+                    item
+                        name "low"
+                        text "score 70 or more"
+                    item
+                        name "high"
+                        text "score under 70"
+
+element "allow" as "dmn.decision"
+    with
+        id "allow"
+        title "Allow payment later"
+        metadata
+            x_boxed
+                form "literal"
+                text "risk is low and amount < 500"
+
+relation "r1" as "dmn.inforeq"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "orders"
+            item
+                definition
+                    id "risk"
+
+relation "r2" as "dmn.knowledgereq"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "score"
+            item
+                definition
+                    id "risk"
+
+relation "r3" as "dmn.authorityreq"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "policy"
+            item
+                definition
+                    id "allow"
+
+relation "r4" as "dmn.inforeq"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "risk"
+            item
+                definition
+                    id "allow"
+
+relation "r5" as "dmn.inforeq"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "amount"
+            item
+                definition
+                    id "allow"
+
+view "view" as "dmn.drd@1"
+    with
+        id "view"
+        title "May the customer pay later?"
+        selection
+            include
+                item
+                    id "policy"
+                item
+                    id "score"
+                item
+                    id "orders"
+                item
+                    id "amount"
+                item
+                    id "risk"
+                item
+                    id "allow"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+        layout
+            direction "up"

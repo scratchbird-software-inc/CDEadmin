@@ -101,6 +101,16 @@ export class DesignStoreClient {
     );
   }
 
+  // Every type of diagram the notation has: [{id, label, method, kind, catalog}]. `catalog` types can be filled from a database.
+  diagramTypes() {
+    return callApi(() => this.api.get('/cdeadmin/api/ddn/types'));
+  }
+
+  // The first text of a new diagram, as a workspace snapshot
+  newDiagram({type, title}) {
+    return callApi(() => this.api.post('/cdeadmin/api/ddn/new', {type, title}));
+  }
+
   listAllDesigns({kind = null} = {}) {
     const params = new URLSearchParams();
     if (Array.isArray(kind)) {
@@ -150,6 +160,11 @@ export class DesignStoreClient {
     );
   }
 
+  // A ranking, trend, list or map made from data the screen already shows; `workspace` is null when there is nothing to draw
+  makeFigure(name, data) {
+    return callApi(() => this.api.post('/cdeadmin/api/ddn/figure', {name, data}));
+  }
+
   compileDdnScene({
     workspace = null,
     files = null,
@@ -159,9 +174,17 @@ export class DesignStoreClient {
     tileSize = 1024,
     coords = null,
     includeSvg = false,
+    // The name the host gave a scene: more of its tiles are asked for with it, without sending the files again
+    scene = null,
+    // An element the person moved: {target, dx, dy}. The host changes the text and answers with the files and the new drawing
+    place = null,
   } = {}) {
+    if (scene) {
+      return callApi(() => this.api.post('/cdeadmin/api/ddn/scene', {scene, coords, include_svg: Boolean(includeSvg)}));
+    }
     return callApi(() =>
       this.api.post('/cdeadmin/api/ddn/scene', {
+        place,
         workspace,
         files,
         ddn_text: ddnText,

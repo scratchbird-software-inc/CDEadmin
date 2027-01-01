@@ -34,6 +34,8 @@ from typing import Any
 
 import config
 
+from pgadmin.cdeadmin.workspace.sbn_format import SUFFIXES, upgrade
+
 from .ddn_elements import (
     assign_uuid7_element_ids,
     ddn_text_to_workspace,
@@ -1756,7 +1758,7 @@ class DesignStore:
         design_id: str,
         *,
         version: int | None = None,
-        entry: str = 'design.ddn',
+        entry: str = 'design.sbnd',
     ) -> dict[str, Any]:
         """Export a design version as canonical SBN text and workspace."""
         record = self.get_design(design_id, version=version)
@@ -1860,12 +1862,17 @@ class DesignStore:
         ``scratchrobin.physical-schema@1`` vocabulary and bridge into the
         design store's element and resource_identity model.
         """
+        from .ddn_elements import workspace_to_ddn_text
+
+        text, _entry, _view = workspace_to_ddn_text(workspace)
+        if 'ScratchBird Studio module:' not in text:               # says which designer the model belongs to, so its tables can be moved there
+            text = re.sub(r'(?m)^(version .*)$', r'\1\n// ScratchBird Studio module: scratchrobin.erd.model@1', text, count=1)
         return self.import_ddn(
             project_id=project_id,
             key=key,
             kind='erd',
             title=title,
-            ddn_or_workspace=workspace,
+            ddn_or_workspace=text,
             actor_id=actor_id,
             origin=origin,
             observe_resources=True,
@@ -1892,10 +1899,10 @@ class DesignStore:
             or not path.strip()
             or path.startswith('/')
             or '..' in path.split('/')
-            or not path.endswith('.ddn')
+            or not path.endswith(SUFFIXES)
         ):
             raise DesignStoreError(
-                'Git path must be a relative .ddn file path'
+                'Git path must be a relative .sbnd file path'
             )
         with self._lock:
             conn = self._connect()
@@ -2124,8 +2131,11 @@ class DesignStore:
                 )
             remote_ddn_text = target.read_text(encoding='utf-8')
 
-        remote_sha = sha256_text(remote_ddn_text)
+        # Either side may still be in the form used before the notation was renamed; that alone is not a difference.
+        remote_sha = sha256_text(upgrade(remote_ddn_text))
+        remote_file_sha = sha256_text(remote_ddn_text)
         head_sha = record['version']['ddn_sha256']
+        head_hashes = (head_sha, record['version']['stored_sha256'])
         base_sha = (
             git_info.get('last_pushed_sha256')
             or git_info.get('last_pulled_sha256')
@@ -2134,9 +2144,9 @@ class DesignStore:
             state = 'synced'
         elif base_sha is None:
             state = 'conflict'
-        elif head_sha != base_sha and remote_sha == base_sha:
+        elif base_sha not in head_hashes and base_sha in (remote_sha, remote_file_sha):
             state = 'modified'
-        elif head_sha == base_sha and remote_sha != base_sha:
+        elif base_sha in head_hashes and base_sha not in (remote_sha, remote_file_sha):
             state = 'out_of_sync'
         else:
             state = 'conflict'
@@ -2383,7 +2393,7 @@ class DesignStore:
                         SELECT id FROM resource_identity
                         WHERE engine = ? AND endpoint_id = ?
                           AND database_target_id = ?
-                          AND (resource_id = ? OR id = ?)
+                          AND (resource_id = ? OR id = CAST(? AS VARCHAR(400)))
                         """,
                         (engine, ep_id, db_id, target_ref, target_ref),
                     ).fetchone()
@@ -2505,6 +2515,11 @@ class DesignStore:
         ).fetchone()
 
         ver_dict = dict(vrow)
+        # A saved version never changes. One written before the notation was renamed is read in today's form; its own hash stays beside it.
+        ver_dict['stored_sha256'] = ver_dict['ddn_sha256']
+        text = upgrade(ver_dict['ddn_text'])
+        if text != ver_dict['ddn_text']:
+            ver_dict.update(ddn_text=text, ddn_sha256=sha256_text(text), dialect_version=inspect_ddn_text(text)['dialect_version'])
         ver_dict['loss_report'] = (
             json.loads(ver_dict['loss_report'])
             if ver_dict['loss_report']

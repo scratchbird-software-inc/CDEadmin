@@ -15,7 +15,7 @@ export const cteName = (item) => item.id || item.title;
 export function computeCte(inputs, links, map, known = new Set()) {
     const issues = [], controls = [], evidence = [], counts = { draft: 0, 'in review': 0, reviewed: 0, rejected: 0 };
     if (!clean(map))
-        issues.push({ code: 'DDN-CTE-MAP', message: 'No map name is written (cte_map)', incomplete: true });
+        issues.push({ code: 'SBN-CTE-MAP', message: 'No map name is written (cte_map)', incomplete: true });
     for (const s of inputs) {
         const kind = clean(s.kind), item = { key: s.key, title: clean(s.title), id: clean(s.id), version: clean(s.version), owner: clean(s.owner), note: clean(s.note) };
         if (kind === 'evidence') {
@@ -23,10 +23,10 @@ export function computeCte(inputs, links, map, known = new Set()) {
             continue;
         }
         if (kind && kind !== 'control')
-            issues.push({ code: 'DDN-CTE-KIND', message: 'The kind of an object must be control or evidence', key: s.key, error: true });
+            issues.push({ code: 'SBN-CTE-KIND', message: 'The kind of an object must be control or evidence', key: s.key, error: true });
         const review = clean(s.review), ok = CTE_REVIEWS.includes(review);
         if (review && !ok)
-            issues.push({ code: 'DDN-CTE-REVIEW', message: `The review word "${review}" is not one of draft, in review, reviewed, rejected`, key: s.key, error: true });
+            issues.push({ code: 'SBN-CTE-REVIEW', message: `The review word "${review}" is not one of draft, in review, reviewed, rejected`, key: s.key, error: true });
         if (ok)
             counts[review]++;
         controls.push({ ...item, scope: clean(s.scope), review, known: ok });
@@ -38,7 +38,7 @@ export function computeCte(inputs, links, map, known = new Set()) {
             if (!id)
                 continue;
             if (seen.has(id))
-                issues.push({ code: 'DDN-CTE-DUPLICATE', message: `Two ${what} have the same id: ${x.id}`, key: x.key });
+                issues.push({ code: 'SBN-CTE-DUPLICATE', message: `Two ${what} have the same id: ${x.id}`, key: x.key });
             else
                 seen.add(id);
         }
@@ -48,20 +48,20 @@ export function computeCte(inputs, links, map, known = new Set()) {
         const at = link.key ?? link.from, mine = isControl.has(link.from) || isEvidence.has(link.from), yours = isControl.has(link.to) || isEvidence.has(link.to);
         if (!mine || !yours) {
             if (known.has(link.from) && known.has(link.to))
-                issues.push({ code: 'DDN-CTE-LINK', message: 'A mapping must join a control to an evidence item: this mapping is not drawn and not counted', key: at, error: true });
+                issues.push({ code: 'SBN-CTE-LINK', message: 'A mapping must join a control to an evidence item: this mapping is not drawn and not counted', key: at, error: true });
             continue;
         }
         if (link.from === link.to) {
-            issues.push({ code: 'DDN-CTE-LINK', message: 'An element cannot be mapped to itself: this mapping is not drawn and not counted', key: at, error: true });
+            issues.push({ code: 'SBN-CTE-LINK', message: 'An element cannot be mapped to itself: this mapping is not drawn and not counted', key: at, error: true });
             continue;
         }
         if (!isControl.has(link.from) || !isEvidence.has(link.to)) {
-            issues.push({ code: 'DDN-CTE-LINK', message: 'A mapping must go from a control to an evidence item: this mapping is not drawn and not counted', key: at, error: true });
+            issues.push({ code: 'SBN-CTE-LINK', message: 'A mapping must go from a control to an evidence item: this mapping is not drawn and not counted', key: at, error: true });
             continue;
         }
         const id = link.from + '\u0000' + link.to;
         if (seen.has(id)) {
-            issues.push({ code: 'DDN-CTE-DUPLICATE', message: 'This mapping is written twice; it is drawn and counted once', key: at });
+            issues.push({ code: 'SBN-CTE-DUPLICATE', message: 'This mapping is written twice; it is drawn and counted once', key: at });
             continue;
         }
         seen.add(id);
@@ -70,15 +70,15 @@ export function computeCte(inputs, links, map, known = new Set()) {
     const mapped = new Set(kept.map(l => l.from)), used = new Set(kept.map(l => l.to));
     for (const c of controls)
         if (!mapped.has(c.key)) {
-            issues.push({ code: 'DDN-CTE-UNMAPPED', message: 'Control without evidence: no evidence item is mapped to this control', key: c.key });
+            issues.push({ code: 'SBN-CTE-UNMAPPED', message: 'Control without evidence: no evidence item is mapped to this control', key: c.key });
             if (c.review === 'reviewed')
-                issues.push({ code: 'DDN-CTE-REVIEWED', message: 'Reviewed without evidence: this control has the review word reviewed and no evidence item', key: c.key });
+                issues.push({ code: 'SBN-CTE-REVIEWED', message: 'Reviewed without evidence: this control has the review word reviewed and no evidence item', key: c.key });
         }
     for (const e of evidence)
         if (!used.has(e.key))
-            issues.push({ code: 'DDN-CTE-UNUSED', message: 'This evidence item is mapped to no control', key: e.key });
+            issues.push({ code: 'SBN-CTE-UNUSED', message: 'This evidence item is mapped to no control', key: e.key });
     if (!controls.length)
-        issues.push({ code: 'DDN-CTE-EMPTY', message: 'No control is written' });
+        issues.push({ code: 'SBN-CTE-EMPTY', message: 'No control is written' });
     return { controls, evidence, links: kept, counts, issues };
 }
 /** "6 controls, 7 evidence items, 9 mappings; 1 reviewed, 2 in review, 2 draft, 1 rejected": zero review counts are left out and the review part when no control has a review word; "1 control", "1 evidence item", "1 mapping". */

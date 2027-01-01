@@ -1,0 +1,185 @@
+version sbnd_v1.00
+
+element "reader" as "uml.class"
+    with
+        id "reader"
+        title "Reader"
+        members
+            item
+                id "r-name"
+            item
+                id "r-name"
+
+element "r-name" as "field"
+    with
+        id "r-name"
+        title "name"
+        content
+            parent
+                id "reader"
+            ordinal 0
+            datatype "Text"
+
+element "book" as "uml.class"
+    with
+        id "book"
+        title "Book"
+        members
+            item
+                id "b-title"
+            item
+                id "b-pages"
+            item
+                id "b-title"
+            item
+                id "b-pages"
+
+element "b-title" as "field"
+    with
+        id "b-title"
+        title "title"
+        content
+            parent
+                id "book"
+            ordinal 0
+            datatype "Text"
+
+element "b-pages" as "field"
+    with
+        id "b-pages"
+        title "pages"
+        content
+            parent
+                id "book"
+            ordinal 1
+            datatype "Number"
+
+element "ann" as "record"
+    with
+        id "ann"
+        title "visitor"
+        metadata
+            x_instance
+                classifier
+                    id "reader"
+                slots
+                    name
+                        state "known"
+                        data "Ann"
+
+element "atlas" as "record"
+    with
+        id "atlas"
+        title "atlas"
+        metadata
+            x_instance
+                classifier
+                    id "book"
+                slots
+                    title
+                        state "known"
+                        data "World atlas"
+                    pages
+                        state "known"
+                        data 320
+
+element "novel" as "record"
+    with
+        id "novel"
+        title "novel"
+        metadata
+            x_instance
+                classifier
+                    id "book"
+                slots
+                    title
+                        state "known"
+                        data "The long walk"
+                    pages
+                        state "known"
+                        data 210
+
+element "desk" as "record"
+    with
+        id "desk"
+        title "front desk"
+
+relation "link1" as "uml.link"
+    with
+        id "link1"
+        title "reads"
+        endpoints
+            item
+                definition
+                    id "ann"
+            item
+                definition
+                    id "atlas"
+        metadata
+            x_endlabels
+                source
+                    multiplicity "0..1"
+                target
+                    multiplicity "0..5"
+
+relation "link2" as "uml.link"
+    with
+        id "link2"
+        title "borrows"
+        endpoints
+            item
+                definition
+                    id "ann"
+            item
+                definition
+                    id "novel"
+        metadata
+            x_endlabels
+                source
+                    multiplicity "0..1"
+                target
+                    multiplicity "0..5"
+
+relation "link3" as "uml.link"
+    with
+        id "link3"
+        title "serves"
+        endpoints
+            item
+                definition
+                    id "desk"
+            item
+                definition
+                    id "ann"
+        metadata
+            x_endlabels
+                source
+                    multiplicity "1"
+                target
+                    role "guest"
+                    multiplicity "0..*"
+
+view "view" as "uml.object@2"
+    with
+        id "view"
+        title "One evening at the library, with multiplicities"
+        selection
+            include
+                item
+                    id "ann"
+                item
+                    id "atlas"
+                item
+                    id "novel"
+                item
+                    id "desk"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            gap 120
+        background
+            color "#ffffff"

@@ -3,7 +3,41 @@ import threading
 
 from ..providers.mysql_family import mysql_spatial as native
 from ..providers.mysql_family import mysql_content_search as catalog
+from . import ddn_source as ddn
 from .mysql_monitoring_host import MySQLMonitoringHost
+
+MAP_TEXT = 2_000_000                # characters in one notation file
+MAPS_TEXT = 8_000_000               # characters of all the maps in one answer
+
+
+def _map(rows, mode):
+    """The admitted geometry as a drawing of outlines. There are no tiles and no network."""
+    geography = {'type': 'FeatureCollection', 'features': [
+        {'type': 'Feature', 'id': row['id'], 'properties': {'name': row['id']}, 'geometry': row['map_geometry']} for row in rows]}
+    return (ddn.header('scratchrobin.mysql.spatial') +
+            ddn.declaration('element', 'native_geometry', 'record', {
+                'title': 'Native geometry inspection', 'metadata': {'x_record': {'geography': geography}}, 'tags': ['observations']}) +
+            ddn.declaration('view', 'spatial', 'geo.outline@1', {
+                'title': 'Native spatial inspection', 'selection': {'include': []}, 'projection': {'options': {
+                    'geography': 'native_geometry', 'method': 'equirectangular' if mode == 'wgs84' else 'cartesian', 'graticule': False}}}))
+
+
+def with_maps(report):
+    """The report with a ready map of all its rows and one of each row, so that choosing a row reads nothing again.
+    A geometry too large to draw has no map; its native values are in the report all the same."""
+    drawn, room, omitted = [row for row in report['rows'] if row.get('map_geometry')], MAPS_TEXT, False
+
+    def made(rows):
+        nonlocal room, omitted
+        text = _map(rows, report.get('map_mode')) if rows else None
+        if text and len(text) > min(room, MAP_TEXT):
+            text, omitted = None, True
+        room -= len(text or '')
+        return text
+
+    whole = made(drawn)
+    return {**report, 'map': whole, 'rows': [{**row, 'map': made([row]) if row.get('map_geometry') else None} for row in report['rows']],
+            'map_too_large': omitted}
 
 
 def action(service, server, operation, request):
@@ -53,7 +87,7 @@ def action(service, server, operation, request):
             result.update(rows=rows[offset:offset+128],next_offset=offset+128 if len(rows)>offset+128 else None)
         else:result=native.inspect(observer,schema,request['table_name'],request['column_name'],request.get('fingerprint'),selected)
         authorize()
-        return result
+        return with_maps(result) if operation=='read' else result
     finally:
         try:
             if observer is not None:observer.close()

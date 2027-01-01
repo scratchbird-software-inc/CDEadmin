@@ -24,10 +24,10 @@ def codes(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_house_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')) if conformance.profile_of(os.path.basename(f)[:-4]) == 'qfd.house@1')
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')) if conformance.profile_of(os.path.basename(f)[:-5]) == 'qfd.house@1')
         self.assertEqual(len(names), 25)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
@@ -47,15 +47,15 @@ class Importance(unittest.TestCase):
         n = r['needs'][0]
         self.assertEqual((n['repeated'], n['off_house'], n['not_read']), (['Wall:1'], ['Nope:2'], ['Seal:-1', 'junk']))
         self.assertEqual([c['importance'] for c in r['chars']], [45, 0])
-        self.assertEqual(sorted(c for c, _s, _t in codes(r)), ['DDN-QFD-DUPLICATE', 'DDN-QFD-LINKS', 'DDN-QFD-LINKS'])
+        self.assertEqual(sorted(c for c, _s, _t in codes(r)), ['SBN-QFD-DUPLICATE', 'SBN-QFD-LINKS', 'SBN-QFD-LINKS'])
 
     def test_weights_that_add_nothing(self):
         self.assertEqual(self.house('Wall:9', None)['chars'][0]['importance'], 0)
-        self.assertIn(('DDN-QFD-WEIGHT', 'warning', 'n'), codes(self.house('Wall:9', None)))
+        self.assertIn(('SBN-QFD-WEIGHT', 'warning', 'n'), codes(self.house('Wall:9', None)))
         bad = self.house('Wall:9', 'heavy')
-        self.assertIn(('DDN-QFD-WEIGHT', 'error', 'n'), codes(bad))
+        self.assertIn(('SBN-QFD-WEIGHT', 'error', 'n'), codes(bad))
         self.assertEqual(bad['needs'][0]['written'], 'heavy')
-        self.assertIn(('DDN-QFD-WEIGHT', 'error', 'n'), codes(self.house('Wall:9', -1)))
+        self.assertIn(('SBN-QFD-WEIGHT', 'error', 'n'), codes(self.house('Wall:9', -1)))
 
     def test_rounding_and_numbers_as_drawn(self):
         self.assertEqual(proc_qfd.number(0.00004), '0')
@@ -72,8 +72,8 @@ class Importance(unittest.TestCase):
 class Checks(unittest.TestCase):
     def test_kinds_directions_and_the_empty_house(self):
         r = proc_qfd.analyse([item('x', 'wish'), item('y', None), item('c', 'characteristic', direction='sideways')], [], None)
-        self.assertEqual(sorted(codes(r)), sorted([('DDN-QFD-KIND', 'error', 'x'), ('DDN-QFD-KIND', 'warning', 'y'), ('DDN-QFD-DIRECTION', 'error', 'c'),
-                                                   ('DDN-QFD-EMPTY', 'warning', 'view'), ('DDN-QFD-STRENGTHS', 'warning', 'view')]))
+        self.assertEqual(sorted(codes(r)), sorted([('SBN-QFD-KIND', 'error', 'x'), ('SBN-QFD-KIND', 'warning', 'y'), ('SBN-QFD-DIRECTION', 'error', 'c'),
+                                                   ('SBN-QFD-EMPTY', 'warning', 'view'), ('SBN-QFD-STRENGTHS', 'warning', 'view')]))
         self.assertEqual([u['kind'] for u in r['unplaced']], ['wish', ''])
         self.assertEqual(r['chars'][0]['direction'], '')
         self.assertEqual(r['chars'][0]['bad_direction'], 'sideways')
@@ -87,9 +87,9 @@ class Checks(unittest.TestCase):
         self.assertEqual(r['roof'], [{'key': 'l1', 'i': 0, 'j': 1, 'sign': '-'}])
         self.assertEqual([s['key'] for s in r['skipped']], ['l3', 'l4', 'l5', 'l6'])
         got = {(c, s, t) for c, s, t in codes(r)}
-        self.assertIn(('DDN-QFD-DUPLICATE', 'warning', 'l2'), got)
-        self.assertIn(('DDN-QFD-CORRELATION', 'warning', 'l5'), got)
-        self.assertIn(('DDN-QFD-CORRELATION', 'error', 'l6'), got)
+        self.assertIn(('SBN-QFD-DUPLICATE', 'warning', 'l2'), got)
+        self.assertIn(('SBN-QFD-CORRELATION', 'warning', 'l5'), got)
+        self.assertIn(('SBN-QFD-CORRELATION', 'error', 'l6'), got)
 
 
 if __name__ == '__main__':

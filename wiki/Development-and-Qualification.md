@@ -24,7 +24,10 @@ except security faults: read [SECURITY.md](https://github.com/scratchbird-softwa
 ## The notation snapshot
 
 Diagrams use **ScratchBird Notation (SBN, formerly DDN)**, a separate project.
-Its files still end in `.ddn`, and the commands keep the old name. Before a build
+The notation's files now end in `.sbnd` (diagrams), `.sbna` (animation) and `.sbnn` (notes).
+Studio writes these, and still opens designs saved in the earlier form, `.ddn`. The format is described on
+[the notation's website](https://scratchbird-software-inc.github.io/ScratchBird-Notation/), and its source is in
+[the notation project](https://github.com/scratchbird-software-inc/ScratchBird-Notation). The commands keep the old name. Before a build
 or test that is meant to validate a commit, follow `AGENTS.md`: look at the
 notation project's revision and public API, refresh the copy that Studio uses,
 then test that same copy.

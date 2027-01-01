@@ -12,7 +12,7 @@ export function openGridPanel(input) {
         body.append(root);
         const make = (tag, text = '', parent) => { const e = document.createElement(tag); if (text)
             e.textContent = text; parent?.append(e); return e; };
-        const labelled = (parent, label, control) => { const row = make('label', '', parent); row.className = 'ddn-grid-field'; make('span', label, row); row.append(control); control.setAttribute('aria-label', label); return control; };
+        const labelled = (parent, label, control) => { const row = make('label', '', parent); row.className = 'sbn-grid-field'; make('span', label, row); row.append(control); control.setAttribute('aria-label', label); return control; };
         // A text edit only records the value: drawing the form again would remove the button a user is about to click. Changes of structure draw it again.
         const update = (next) => { grid = next; };
         const change = (next) => { grid = next; render(); };
@@ -26,7 +26,7 @@ export function openGridPanel(input) {
             const opt = make('option', label, e);
             opt.value = v;
         } e.value = value === true ? 'yes' : value === false ? 'no' : ''; e.addEventListener('change', () => set(e.value === '' ? undefined : e.value === 'yes')); return e; };
-        const section = (title) => { const fieldset = make('fieldset', '', root), legend = make('legend', title, fieldset); legend.className = 'ddn-grid-legend'; return fieldset; };
+        const section = (title) => { const fieldset = make('fieldset', '', root), legend = make('legend', title, fieldset); legend.className = 'sbn-grid-legend'; return fieldset; };
         const at = (...path) => path.reduce((v, k) => isObject(v) ? v[k] : undefined, grid);
         const setAt = (path) => (v) => update(setPath(grid, path, v));
         const align = ['left', 'center', 'right', 'justify'], valign = ['top', 'middle', 'bottom'], styles = ['solid', 'dashed', 'dotted', 'none'];
@@ -60,7 +60,7 @@ export function openGridPanel(input) {
             const cols = section(t('designer.grid.columns'));
             columns(grid).forEach((column, i) => {
                 const row = make('div', '', cols);
-                row.className = 'ddn-grid-column';
+                row.className = 'sbn-grid-column';
                 row.setAttribute('role', 'group');
                 row.setAttribute('aria-label', t('designer.grid.columnN', { n: i + 1 }));
                 make('strong', t('designer.grid.columnN', { n: i + 1 }), row);

@@ -8,8 +8,8 @@ from pgadmin.cdeadmin.workspace.assets import ProjectAssetService, ProjectAssetE
 from pgadmin.cdeadmin.workspace.firebird_design_assets import NativeDesignAssets
 
 SCOPE={'endpoint_id':'endpoint','database_target_id':'db'}
-SNAPSHOT={'format':'ddn-source-workspace@1','entry':'relations.ddn','view':'relations',
- 'files':{'relations.ddn':'version ddn-next-1\nerd relations\n    with\n        id relations\n    Table\n'}}
+SNAPSHOT={'format':'ddn-source-workspace@1','entry':'relations.sbnd','view':'relations',
+ 'files':{'relations.sbnd':'version sbnd_v1.00\nerd relations\n    with\n        id relations\n    Table\n'}}
 
 
 def test_native_design_revision_cas_baseline_and_engine_namespaces():
@@ -23,7 +23,7 @@ def test_native_design_revision_cas_baseline_and_engine_namespaces():
     for owner,scope,store in [(2,SCOPE,mysql),(1,{**SCOPE,'database_target_id':'other'},mysql),(1,SCOPE,firebird)]:
         with pytest.raises(ProjectAssetError):store.apply(owner,scope,'save',body)
     with pytest.raises(ProjectAssetConflict):mysql.apply(1,SCOPE,'save',body)
-    body['assetRef']=saved['assetRef'];body['snapshot']['files']['relations.ddn']+='\n// manual layout'
+    body['assetRef']=saved['assetRef'];body['snapshot']['files']['relations.sbnd']+='\n// manual layout'
     mysql.apply(1,SCOPE,'save',body)
     previous=mysql.apply(1,SCOPE,'read',{'kind':'relations','version':1})
     assert previous['snapshot']==previous['baseline']==SNAPSHOT

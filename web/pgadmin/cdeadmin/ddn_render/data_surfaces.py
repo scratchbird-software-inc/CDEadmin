@@ -9,8 +9,8 @@
 
 """The data surfaces: ``matrix.*``, ``panels.*``, ``canvas.*``, ``timeline.basic@1`` and ``decision.rules@1``.
 
-ScratchBird Studio's own implementation of what the DDN reference tools draw for these profiles (``data-surfaces.ts``); DDN has no written rendering chapter for
-them, so every measure here is read from the reference drawing code and is reported to DDN as unspecified. A surface draws through
+ScratchBird Studio's own implementation of what the SBN reference tools draw for these profiles (``data-surfaces.ts``); SBN has no written rendering chapter for
+them, so every measure here is read from the reference drawing code and is reported to SBN as unspecified. A surface draws through
 :class:`datascene.DataScene` like a chart: ``draw`` returns the items and the size of the frame.
 
 Where this module differs from the reference (each is also a diagnostic where a view is affected):
@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 from . import fonts, jsmath, parse
+from . import gantt as gantt_module
 from . import grid as grid_module
 from .chart import numeric_date
 from .decision_analysis import analyze_view
@@ -429,7 +430,7 @@ def draw_matrix(scene: SurfaceScene) -> None:
             fail = lambda ri=ri, ci=ci: failed.add('%d:%d' % (ri, ci))
             if len(contributors) > 1 and duplicate_mode == 'error':
                 fail()
-                scene.issue('Duplicate matrix assignments are not permitted.', 'DDN-MATRIX-DUPLICATE', 'error', rid(contributors[1]))
+                scene.issue('Duplicate matrix assignments are not permitted.', 'SBN-MATRIX-DUPLICATE', 'error', rid(contributors[1]))
             result: list[str] = []
             for relation in contributors:
                 metadata = mapping(relation.props.get('metadata'))
@@ -478,7 +479,7 @@ def draw_matrix(scene: SurfaceScene) -> None:
                     result = [js_text(total([v for v in raw_values if finite(v)]))]
             row_texts.append(' / '.join(result) or ('— no record' if heatmap else '—'))
         if profile == 'matrix.raci@1' and (accountable != 1 or responsible < 1):
-            scene.issue('RACI row %s needs exactly one A and at least one R.' % title_of(row), 'DDN-RACI-COMPLETE', 'warning', rid(row))
+            scene.issue('RACI row %s needs exactly one A and at least one R.' % title_of(row), 'SBN-RACI-COMPLETE', 'warning', rid(row))
         texts.append(row_texts)
     s = scene.ratio
     cell_size = 13 if profile == 'matrix.relations@1' or heatmap else 17
@@ -1191,6 +1192,14 @@ class _Item:
     end: Moment
 
 
+_UNDATED = Moment(0.0, 0.0, True)     # holds the place of a group's dates until those of its leaves are known
+
+
+def _record_ids(datum: Datum) -> list[str]:
+    """The names a record is found by: its element id and its ``id`` field."""
+    return [js_text(v) for v in (datum.source, value_at(datum.values, 'id')) if v is not None and v != '']
+
+
 @dataclass(eq=False)
 class _Node:
     item: _Item
@@ -1205,8 +1214,10 @@ _MONTH_NAMES = {
     'de': ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
     'es': ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
     'fr': ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+    'hi': ['जन॰', 'फ़र॰', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुल॰', 'अग॰', 'सित॰', 'अक्टू॰', 'नव॰', 'दिस॰'],
     'id': ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
     'it': ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+    'pa': ['ਜਨ', 'ਫ਼ਰ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾ', 'ਅਗ', 'ਸਤੰ', 'ਅਕਤੂ', 'ਨਵੰ', 'ਦਸੰ'],
     'pl': ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'],
     'pt-BR': ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'],
     'ru': ['янв.', 'февр.', 'март', 'апр.', 'май', 'июнь', 'июль', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'],
@@ -1238,11 +1249,25 @@ def draw_timeline(scene: SurfaceScene) -> None:
     if calendar not in ('gregorian', 'fiscal', 'business'):
         scene.issue('Timeline calendar must be gregorian, fiscal or business.')
         return
+    gantt = scene.props.get('profile') == 'timeline.gantt@1'
+    hierarchy_raw = mapping(mapping(settings.get('grid')).get('hierarchy'))
+    parent_key = hierarchy_raw['parent'] if gantt and isinstance(hierarchy_raw.get('parent'), str) else ''
+    window_key = text_of(settings.get('window')) if gantt else ''
+
+    def is_window(datum: Datum) -> bool:
+        raw = value_at(datum.values, window_key) if window_key else None
+        return isinstance(raw, list) or (isinstance(raw, Mapping) and 'items' in raw)
+    # the ids another record names as its parent: a group may be written without dates, it takes those of its leaves (rendering-grid.md, section 14.14)
+    named_parents = {js_text(v) for datum in data if parent_key and hierarchy_raw.get('summary') is not False and not is_window(datum)
+                     and (v := value_at(datum.values, parent_key)) is not None and v != ''}
     items: list[_Item] = []
     try:
         zone = _zone(zone_name)
         for datum in data:
             raw_start, raw_end = value_at(datum.values, start_key), value_at(datum.values, end_key)
+            if raw_start is None and raw_end is None and not is_window(datum) and named_parents.intersection(_record_ids(datum)):
+                items.append(_Item(datum, _UNDATED, _UNDATED))
+                continue
             items.append(_Item(datum, timeline_moment(raw_start, zone), timeline_moment(raw_start if raw_end is None else raw_end, zone)))
     except SurfaceError as error:
         scene.issue('Timezone/date %s: %s' % (zone_name, error))
@@ -1264,14 +1289,16 @@ def draw_timeline(scene: SurfaceScene) -> None:
 
     def coordinate(m: Moment) -> float:
         return m.civil if business else m.instant
-    gantt = scene.props.get('profile') == 'timeline.gantt@1'
     raw_grid = mapping(settings.get('grid'))
-    hierarchy_raw = mapping(raw_grid.get('hierarchy'))
-    parent_key = hierarchy_raw['parent'] if gantt and isinstance(hierarchy_raw.get('parent'), str) else ''
     nodes: dict[int, _Node] = {}
+    windows = [i for i in items if is_window(i.datum)]                           # shaded bands behind the rows they name, never rows (rendering-grid.md, section 14.12)
+    items = [i for i in items if not is_window(i.datum)] if windows else items
+    if not items:
+        scene.issue('A timeline has only windows and no row.')
+        return
 
     def ids_of(item: _Item) -> list[str]:
-        return [js_text(v) for v in (item.datum.source, value_at(item.datum.values, 'id')) if v is not None and v != '']
+        return _record_ids(item.datum)
     if parent_key:                                  # a gantt chart: records name their parent; the rows are in tree order (rendering-grid.md, section 14)
         by_id: dict[str, _Item] = {}
         roots: list[_Node] = []
@@ -1318,8 +1345,9 @@ def draw_timeline(scene: SurfaceScene) -> None:
             node.item.start, node.item.end = lo.start, hi.end
         for root in roots:
             summarise(root)
-    minimum = min(coordinate(i.start) for i in items)
-    maximum = max(coordinate(i.end) for i in items)
+    dated = [*items, *windows]                                                   # a window has no row, but its dates widen the axis
+    minimum = min(coordinate(i.start) for i in dated)
+    maximum = max(coordinate(i.end) for i in dated)
     business_position: Callable[[float], float] = lambda t: t - minimum
     try:
         business_days(minimum, minimum, weekdays, holidays)
@@ -1352,7 +1380,25 @@ def draw_timeline(scene: SurfaceScene) -> None:
             node = node.parent
         return False
     rows = [i for i in items if not hidden(i)]
-    names = [js_text(v if (v := value_at(i.datum.values, label_key)) is not None else title_of(scene.by_id.get(i.datum.source) or scene.records[i.datum.source])) for i in rows]
+
+    def name_of(item: _Item) -> str:
+        value = value_at(item.datum.values, label_key)
+        return js_text(value if value is not None else title_of(scene.by_id.get(item.datum.source) or scene.records[item.datum.source]))
+    names = [name_of(i) for i in rows]
+    bands: dict[int, list[_Item]] = {}                                           # the windows of a row, in the order written
+    if windows:
+        called: dict[str, list[_Item]] = {}
+        for item in items:
+            for key in {*ids_of(item), name_of(item)}:
+                called.setdefault(key, []).append(item)
+        for window in windows:
+            for key in dict.fromkeys(js_text(v) for v in listify(value_at(window.datum.values, window_key))):
+                if key not in called:
+                    scene.issue('A window names a row that does not exist: %s.' % key)
+                    return
+                for item in called[key]:
+                    if window not in bands.setdefault(id(item), []):
+                        bands[id(item)].append(window)
     progress_key, bar_settings = text_of(settings.get('progress'), 'progress'), mapping(settings.get('bar'))
     # the label columns are a grid (rendering-grid.md, sections 13 and 14): auto width from the widest text, rows as tall as their lines and the bar, stripes, alignment, overrides
     read = grid_module.read_grid(settings.get('grid'), s, grid_module.GridDefaults(padding={'x': 12, 'y': 6 if gantt else 9}, gap=0, row_min=32 if gantt else 40, align='left', valign='middle',
@@ -1461,11 +1507,33 @@ def draw_timeline(scene: SurfaceScene) -> None:
     layout = grid_module.layout_table(measure, grid, grid_module.TableSpec(
         columns=n_cols, rows=len(rows), cells=table_cells, specs=specs, row_spec=lambda row: grid.rows[row].height if row in grid.rows and grid.rows[row].height else grid.row_height,
         target=None, pad_l=pad_l, pad_r=pad_r, pad_t=pad_t, pad_b=pad_b, gap_x=0, gap_y=0))
-    first = items[0].start
-    for i in items[1:]:
+    critical: set[int] = set()                                                   # the critical tasks, and the critical dependencies by their place in the list
+    critical_links: set[int] = set()
+    if gantt and settings.get('critical_path') is True:
+        tasks = [i for i in rows if not is_group(i)]
+        task_at: dict[str, list[int]] = {}
+        for k, task in enumerate(tasks):
+            task_at.setdefault(task.datum.source, []).append(k)
+        links: list[tuple[int, int]] = []
+        link_place: list[int] = []
+        for k, ref in enumerate(listify(settings.get('dependencies'))):
+            relation = scene.lookup(ref)
+            ends = [scene.lookup({'id': e}) for e in relation.endpoints[:2]] if relation else []
+            found = [task_at.get(rid(e), []) if e else [] for e in ends]
+            if len(found) == 2 and all(len(f) == 1 for f in found):
+                links.append((found[0][0], found[1][0]))
+                link_place.append(k)
+        path_found = gantt_module.critical_path([(position(t.start), position(t.end)) for t in tasks], links)
+        if path_found is None:
+            scene.issue('Timeline dependencies form a cycle.')
+            return
+        critical = {id(tasks[k]) for k in path_found[0]}
+        critical_links = {link_place[k] for k in path_found[1]}
+    first = dated[0].start
+    for i in dated[1:]:
         first = first if coordinate(first) < coordinate(i.start) else i.start            # a tie keeps the later record, as the reference's reduce does
-    last = items[0].end
-    for i in items[1:]:
+    last = dated[0].end
+    for i in dated[1:]:
         last = last if coordinate(last) > coordinate(i.end) else i.end
     # the weekly scale (gantt only): a tick at every first day of a week strictly inside the axis; fewer than two of them, and the chart keeps the automatic scale
     week_names = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
@@ -1486,13 +1554,21 @@ def draw_timeline(scene: SurfaceScene) -> None:
     label_width = total(layout.widths)
     width = max(360 * s, number(settings.get('width'), scene.bounds['width']) - label_width - 16 * s)
     left = scene.bounds['x'] + label_width
+    margin = gantt_module.AXIS_MARGIN * s if gantt else 0.0                       # a gantt axis keeps a margin at each end (rendering-grid.md, section 14.13)
+    plot = width - 2 * margin
+
+    def at_x(m: Moment) -> float:
+        return left + margin + position(m) / span * plot
     axis = scene.bounds['y'] + (52 if calendar == 'fiscal' or weekly else 36) * s
     name_lines = layout.lines
     row_heights = layout.heights
     body_height = total(row_heights)
     caption = scene.lines('%s calendar · %s · Intervals are end-exclusive; diamonds are milestones.' % (calendar[0].upper() + calendar[1:], zone_name)
-                          + (' Non-working weekdays and holidays are excluded.' if business else ''), label_width + width, 11)
-    scene.surface_bounds(label_width + width + 16 * s, axis - scene.bounds['y'] + body_height + (len(caption) * 16 + 30) * s)
+                          + (' Non-working weekdays and holidays are excluded.' if business else '')
+                          + (' Red outlines mark the critical path.' if gantt and settings.get('critical_path') is True else '')
+                          + (' Shaded bands are windows: %s.' % ', '.join(name_of(w) for w in windows) if windows else ''), label_width + width, 11)
+    surface_height = axis - scene.bounds['y'] + body_height + (len(caption) * 16 + 30) * s
+    scene.surface_bounds(label_width + width + 16 * s, surface_height)
 
     def fmt(m: Moment) -> str:
         date = _civil_date(m.civil)
@@ -1527,12 +1603,12 @@ def draw_timeline(scene: SurfaceScene) -> None:
     previous = -math.inf
     if weekly:
         # every k-th week start, k the least whole number that leaves 40 units between two of them; the band above names the months
-        spacing = (position(week_ticks[1]) - position(week_ticks[0])) / span * width
+        spacing = (position(week_ticks[1]) - position(week_ticks[0])) / span * plot
         every = max(1, math.ceil(40 * s / max(spacing, 1e-6)))
         for i, tick in enumerate(week_ticks):
             if i % every != 0:
                 continue
-            x = left + position(tick) / span * width
+            x = at_x(tick)
             axis_prims.append(path('M%s,%sv%s' % (_n(x), _n(axis - 26 * s), _n(body_height + 26 * s)), '#dbe3ed'))
             axis_prims.append(label('%02d' % _civil_date(tick.civil).day, x + 3 * s, axis - 10 * s, 10))
         spans = [first]
@@ -1544,8 +1620,8 @@ def draw_timeline(scene: SurfaceScene) -> None:
             cursor = _next_month(cursor)
         language = text_of(settings.get('language'), 'en')
         for i, m in enumerate(spans):
-            x = left + position(m) / span * width
-            following = left + position(spans[i + 1]) / span * width if i + 1 < len(spans) else left + width
+            x = at_x(m)
+            following = at_x(spans[i + 1]) if i + 1 < len(spans) else left + width
             date = _civil_date(m.civil)
             text = month_label(language, date.month - 1, date.year)
             if i > 0:
@@ -1555,7 +1631,7 @@ def draw_timeline(scene: SurfaceScene) -> None:
     else:
         last_width = scene.measure(tick_text(last), 10)
         for i, tick in enumerate(ticks):
-            x = left + position(tick) / span * width
+            x = at_x(tick)
             text = tick_text(tick)
             anchor = 'start' if i == 0 else 'end' if i == len(ticks) - 1 else 'middle'
             text_width = scene.measure(text, 10)
@@ -1626,12 +1702,14 @@ def draw_timeline(scene: SurfaceScene) -> None:
     # the colour of a row: one for each group (the top record of its branch) or for each value of a field; a plain timeline colours by row
     colour_key = text_of(bar_settings.get('color'))
     group_order: dict[Any, int] = {}
+    colour_names: list[str] = []                                                 # the values the bars are coloured by, in the order met (the legend)
 
     def row_color(item: _Item) -> str:
         if not gantt:
             return COLORS[rows.index(item) % len(COLORS)]
         if colour_key and colour_key != 'parent':
             raw = value_at(item.datum.values, colour_key)
+            raw = None if raw == '' else raw
             key: Any = ('value', type(raw).__name__, js_text(raw))
         else:
             node = nodes.get(id(item))
@@ -1640,6 +1718,8 @@ def draw_timeline(scene: SurfaceScene) -> None:
             key = ('item', id(node.item if node else item))
         if key not in group_order:
             group_order[key] = len(group_order)
+            if key[0] == 'value':
+                colour_names.append('(no value)' if raw is None else key[2])
         return COLORS[group_order[key] % len(COLORS)]
 
     def mix(hex_colour: str, amount: float) -> str:
@@ -1668,7 +1748,7 @@ def draw_timeline(scene: SurfaceScene) -> None:
     radius = (number(bar_settings.get('radius'), 4) if gantt else 0) * s
     fill_mode = text_of(bar_settings.get('progress'), 'darker')
     for index, item in enumerate(rows):
-        x, end = left + position(item.start) / span * width, left + position(item.end) / span * width
+        x, end = at_x(item.start), at_x(item.end)
         height = row_heights[index]
         group = gantt and bool(is_group(item))
         thick = 10 * s if group else bar_height
@@ -1696,8 +1776,13 @@ def draw_timeline(scene: SurfaceScene) -> None:
             bar.append(box(b, base, 'none', rx=radius, ry=radius))
             if fill_mode != 'none' and done > 0:
                 bar.append(box({**b, 'width': max(min(b['width'], 2 * radius), b['width'] * done / 100)}, over, 'none', rx=radius, ry=radius))
+        if id(item) in critical:
+            outline = {'stroke-width': gantt_module.CRITICAL_WIDTH}
+            bar.append(path(bar[0]['d'], gantt_module.CRITICAL, 'none', **outline) if bar[0]['kind'] == 'path'
+                       else box(b, 'none', gantt_module.CRITICAL, rx=radius, ry=radius, **outline))
+        shaded = [box(_b(at_x(w.start), row_top, max(2 * s, at_x(w.end) - at_x(w.start)), height), gantt_module.WINDOW_FILL, 'none') for w in bands.get(id(item), ())]
         rule = [] if grid.border_none else [path('M%s,%sH%s' % (_n(scene.bounds['x']), _n(row_top + height), _n(left + width)), grid.border_color, 'none', **border_extra)]
-        scene.add('%s: %s–%s' % (title_text, fmt(item.start), fmt(item.end)), b, [*row_background(index, row_top, height), *rule, *row_cells(index, row_top, height), *bar],
+        scene.add('%s: %s–%s' % (title_text, fmt(item.start), fmt(item.end)), b, [*row_background(index, row_top, height), *shaded, *rule, *row_cells(index, row_top, height), *bar],
                   item.datum.source, item.datum.contributors,
                   '%s elapsed hours; %s wall hours in %s.' % (js_text((item.end.instant - item.start.instant) / 3600000), js_text((item.end.civil - item.start.civil) / 3600000), zone_name)
                   + (' Business days are end-exclusive; local weekdays and holidays are excluded.' if business else '')
@@ -1716,6 +1801,16 @@ def draw_timeline(scene: SurfaceScene) -> None:
         if target:
             placed[item.datum.source] = target
     scene.add('Timeline calendar', _b(scene.bounds['x'], row_top + 10 * s, label_width + width, (len(caption) * 16 + 20) * s), block(caption, scene.bounds['x'], row_top + 28 * s, 11, 16 * s))
+    if colour_names:                                                             # the legend of a colour field, under the caption (rendering-grid.md, section 14.15)
+        places, legend_lines = gantt_module.legend_places([scene.measure(name, 11) for name in colour_names], label_width + width, s)
+        legend_top, legend_height = row_top + (len(caption) * 16 + 26) * s, (legend_lines * gantt_module.LEGEND_LINE + gantt_module.LEGEND_FOOT) * s
+        legend: list[dict[str, Any]] = []
+        side = gantt_module.LEGEND_SQUARE * s
+        for k, (name, (offset, line_at)) in enumerate(zip(colour_names, places)):
+            x, y = scene.bounds['x'] + offset, legend_top + line_at * gantt_module.LEGEND_LINE * s + 2 * s
+            legend += [box(_b(x, y, side, side), COLORS[k % len(COLORS)], 'none', rx=2 * s, ry=2 * s), label(name, x + side + gantt_module.LEGEND_SPACE * s, y + 9 * s, 11)]
+        scene.add('Timeline legend', _b(scene.bounds['x'], legend_top, label_width + width, legend_height), legend)
+        scene.surface_bounds(label_width + width + 16 * s, surface_height + legend_height)
     if gantt and 'today' in settings:
         # the day to mark is declared, never read from a clock, so the same file always draws the same picture; outside the axis: no line
         today = None
@@ -1724,11 +1819,11 @@ def draw_timeline(scene: SurfaceScene) -> None:
         except Exception:
             scene.issue('The today date must be an ISO date or a zoned timestamp.')
         if today is not None and minimum <= coordinate(today) <= maximum:
-            x = left + position(today) / span * width
+            x = at_x(today)
             scene.add('Today', _b(x - 1, axis, 2, body_height),
                       [path('M%s,%sv%s' % (_n(x), _n(axis), _n(body_height)), '#2563eb', 'none', **{'stroke-width': 1.5 * s}),
                        path('M%s,%sh%sl%s,%sZ' % (_n(x - 4 * s), _n(axis), _n(8 * s), _n(-4 * s), _n(6 * s)), '#2563eb', '#2563eb')])
-    for ref in listify(settings.get('dependencies')):
+    for link_index, ref in enumerate(listify(settings.get('dependencies'))):
         relation = scene.lookup(ref)
         if not relation:
             scene.issue('Timeline dependency does not resolve.')
@@ -1756,9 +1851,11 @@ def draw_timeline(scene: SurfaceScene) -> None:
                 left0, right0 = min(x2 - gap, x), max(x + gap, x2)
                 top0, bottom0 = min(y, y2, lane), max(y, y2, lane)
                 area = _b(left0, top0, max(1.0, right0 - left0), max(1.0, bottom0 - top0))
+        red = link_index in critical_links
+        link_colour = gantt_module.CRITICAL if red else '#64748b'
         scene.add(title_of(relation), area,
-                  [path(route),
-                   path('M%s,%sL%s,%sL%s,%sZ' % (_n(x2 - 6 * s), _n(y2 - 4 * s), _n(x2), _n(y2), _n(x2 - 6 * s), _n(y2 + 4 * s)), '#64748b', '#64748b')], rid(relation))
+                  [path(route, link_colour, 'none', **({'stroke-width': gantt_module.CRITICAL_WIDTH} if red else {})),
+                   path('M%s,%sL%s,%sL%s,%sZ' % (_n(x2 - 6 * s), _n(y2 - 4 * s), _n(x2), _n(y2), _n(x2 - 6 * s), _n(y2 + 4 * s)), link_colour, link_colour)], rid(relation))
 
 # -- decision --------------------------------------------------------------------------------------------------------------------------------------------------
 _MISSING = object()          # a property the record does not have (JavaScript's undefined), as opposed to one that is null
@@ -1820,7 +1917,7 @@ def draw_decision(scene: SurfaceScene) -> None:
         rule = declared or datum.values                                # a rule is the record's x_rule, or the row of a data table
         conditions, conclusions = mapping(rule.get('inputs')), mapping(rule.get('outputs'))
         if any(k not in conclusions for k in outputs):
-            scene.issue('Each decision rule must supply every output.', 'DDN-DECISION-OUTPUT', 'error', datum.source)
+            scene.issue('Each decision rule must supply every output.', 'SBN-DECISION-OUTPUT', 'error', datum.source)
         title = title_of(record) if declared and record is not None else (text_of(rule.get('title')) or text_of(rule.get('label')) or text_of(rule.get('name'))
                                                                           or 'Rule %d' % (index + 1))
         cells = [title, *[predicate_text(conditions.get(k), k in conditions) for k in inputs], *[scalar_text(conclusions[k]) if k in conclusions else 'missing' for k in outputs]]

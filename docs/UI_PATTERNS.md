@@ -125,7 +125,7 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 
 | Set | States | Where |
 | --- | --- | --- |
-| **Document status** | WIP, DRAFT, PENDING, APPROVED (stored as DDN Draft, In-progress, In-review, Accepted); DEPRECATED lives in the project, not the file | Analytics jobs, report templates, cubes, designs |
+| **Document status** | WIP, DRAFT, PENDING, APPROVED (stored as SBN Draft, In-progress, In-review, Accepted); DEPRECATED lives in the project, not the file | Analytics jobs, report templates, cubes, designs |
 | **A run or operation** | QUEUED, RUNNING, DONE, FAILED, **OUTCOME UNKNOWN** (never retried automatically: DD-D17, RP-D15) | Pipelines, deploy steps, sends, backups |
 | **A send** | SENT, BLOCKED (with the reason), FAILED, OUTCOME UNKNOWN | Reporting delivery log |
 | **A switch** | ON, OFF, DISABLED (with the reason it cannot be turned on) | Outward effects (`docs/OUTWARD_EFFECT_REGISTER.md`) |

@@ -1,0 +1,91 @@
+version sbnd_v1.00
+
+element "geography" as "record"
+    with
+        id "geography"
+        title "Geography"
+        metadata
+            x_record
+                geography
+                    type "FeatureCollection"
+                    features
+                        item
+                            type "Feature"
+                            id "Islands"
+                            properties
+                            geometry
+                                type "MultiPolygon"
+                                coordinates
+                                    item
+                                        item
+                                            item
+                                                item 0
+                                                item 0
+                                            item
+                                                item 10
+                                                item 0
+                                            item
+                                                item 10
+                                                item 10
+                                            item
+                                                item 0
+                                                item 10
+                                            item
+                                                item 0
+                                                item 0
+                                    item
+                                        item
+                                            item
+                                                item 20
+                                                item 5
+                                            item
+                                                item 30
+                                                item 5
+                                            item
+                                                item 30
+                                                item 15
+                                            item
+                                                item 20
+                                                item 15
+                                            item
+                                                item 20
+                                                item 5
+                        item
+                            type "Feature"
+                            id "Road"
+                            properties
+                            geometry
+                                type "LineString"
+                                coordinates
+                                    item
+                                        item -10
+                                        item -10
+                                    item
+                                        item 0
+                                        item -5
+                                    item
+                                        item 15
+                                        item -12
+                        item
+                            type "Feature"
+                            id "Towns"
+                            properties
+                            geometry
+                                type "MultiPoint"
+                                coordinates
+                                    item
+                                        item -5
+                                        item 5
+                                    item
+                                        item 5
+                                        item 20
+
+view "view" as "geo.outline@1"
+    with
+        id "view"
+        title "Outline map"
+        selection
+            include
+        projection
+            options
+                geography "geography"

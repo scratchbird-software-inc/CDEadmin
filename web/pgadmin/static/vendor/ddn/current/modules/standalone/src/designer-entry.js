@@ -11,7 +11,7 @@ import { mountShell } from './shell.js';
 import { withBrowserExecutor } from './browser-options.js';
 const createBrowserRuntimeOptions = () => withBrowserExecutor(createNativeRuntimeOptions());
 export const api = { createSourceSet, verifyText, fromMermaid, fromDot, fromPlantUml, fromStructurizr, fromBpmn, fromGraphMl, fromDrawio, createRuntime, createNativeRuntimeOptions, createBrowserRuntimeOptions, createCommandService, createViewer, createDesigner, createVerifier, getViewerHandle };
-Object.defineProperty(globalThis, 'DDN', { value: Object.freeze(api), configurable: true });
+Object.defineProperty(globalThis, 'SBN', { value: Object.freeze(api), configurable: true });
 mountShell({
     mode: 'designer', options: () => withBrowserExecutor(createNativeRuntimeOptions()), verifier: createVerifier,
     viewer: createViewer, getRuntime: viewer => getViewerHandle(viewer).runtime,

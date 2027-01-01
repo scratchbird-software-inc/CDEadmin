@@ -1,0 +1,398 @@
+version sbnd_v1.00
+
+element "start" as "flow.start"
+    with
+        id "start"
+        title "Order arrives"
+        metadata
+            x_partition
+                lane "office"
+
+element "check" as "flow.process"
+    with
+        id "check"
+        title "Check order"
+        metadata
+            x_partition
+                lane "office"
+
+element "ok" as "flow.decision"
+    with
+        id "ok"
+        title "In stock?"
+        metadata
+            x_partition
+                lane "office"
+
+element "fork" as "flow.forkjoin"
+    with
+        id "fork"
+        title ""
+        metadata
+            x_partition
+                lane "store"
+
+element "pack" as "flow.process"
+    with
+        id "pack"
+        title "Pack goods"
+        metadata
+            x_partition
+                lane "store"
+        members
+            item
+                id "pin-goods"
+            item
+                id "pin-box"
+
+element "bill" as "flow.process"
+    with
+        id "bill"
+        title "Write invoice"
+        metadata
+            x_partition
+                lane "office"
+
+element "inv" as "flow.objectnode"
+    with
+        id "inv"
+        title "Invoice"
+        metadata
+            x_partition
+                lane "office"
+
+element "join" as "flow.forkjoin"
+    with
+        id "join"
+        title ""
+        metadata
+            x_partition
+                lane "store"
+
+element "stop" as "flow.end"
+    with
+        id "stop"
+        title "Order closed"
+        metadata
+            x_partition
+                lane "store"
+
+relation "link1" as "uml.flow"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "check"
+
+relation "link2" as "uml.flow"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "check"
+            item
+                definition
+                    id "ok"
+
+element "buy" as "flow.sendsignal"
+    with
+        id "buy"
+        title "Order more stock"
+        metadata
+            x_partition
+                lane "office"
+
+element "come" as "flow.acceptsignal"
+    with
+        id "come"
+        title "Stock arrives"
+        metadata
+            x_partition
+                lane "store"
+
+element "merge" as "flow.merge"
+    with
+        id "merge"
+        title ""
+        metadata
+            x_partition
+                lane "store"
+
+relation "link3" as "uml.flow"
+    with
+        id "link3"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "merge"
+
+relation "link4" as "uml.flow"
+    with
+        id "link4"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "buy"
+
+relation "link5" as "uml.flow"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "buy"
+            item
+                definition
+                    id "come"
+
+relation "link6" as "uml.flow"
+    with
+        id "link6"
+        endpoints
+            item
+                definition
+                    id "come"
+            item
+                definition
+                    id "merge"
+
+relation "link7" as "uml.flow"
+    with
+        id "link7"
+        endpoints
+            item
+                definition
+                    id "merge"
+            item
+                definition
+                    id "fork"
+
+element "pin-goods" as "core::Port"
+    with
+        id "pin-goods"
+        title "goods"
+        content
+            owner
+                id "pack"
+            direction "input"
+        metadata
+            x_pin
+                streaming true
+                set "in"
+
+element "pin-box" as "core::Port"
+    with
+        id "pin-box"
+        title "parcel"
+        content
+            owner
+                id "pack"
+            direction "output"
+        metadata
+            x_pin
+                set "out"
+
+element "cancel" as "flow.flowfinal"
+    with
+        id "cancel"
+        title "Cancelled"
+        metadata
+            x_partition
+                lane "office"
+
+relation "link8" as "uml.flow"
+    with
+        id "link8"
+        title "customer cancels"
+        endpoints
+            item
+                definition
+                    id "check"
+            item
+                definition
+                    id "cancel"
+        metadata
+            x_interrupt true
+
+relation "link9" as "uml.flow"
+    with
+        id "link9"
+        endpoints
+            item
+                definition
+                    id "fork"
+            item
+                definition
+                    id "pack"
+
+relation "link10" as "uml.flow"
+    with
+        id "link10"
+        endpoints
+            item
+                definition
+                    id "fork"
+            item
+                definition
+                    id "bill"
+
+relation "link11" as "uml.flow"
+    with
+        id "link11"
+        endpoints
+            item
+                definition
+                    id "bill"
+            item
+                definition
+                    id "inv"
+
+relation "link12" as "uml.flow"
+    with
+        id "link12"
+        endpoints
+            item
+                definition
+                    id "inv"
+            item
+                definition
+                    id "join"
+
+relation "link13" as "uml.flow"
+    with
+        id "link13"
+        endpoints
+            item
+                definition
+                    id "pack"
+            item
+                definition
+                    id "join"
+
+relation "link14" as "uml.flow"
+    with
+        id "link14"
+        endpoints
+            item
+                definition
+                    id "join"
+            item
+                definition
+                    id "stop"
+
+view "view" as "uml.activity@2"
+    with
+        id "view"
+        title "Handling an order in detail"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "check"
+                item
+                    id "ok"
+                item
+                    id "fork"
+                item
+                    id "pack"
+                item
+                    id "bill"
+                item
+                    id "inv"
+                item
+                    id "join"
+                item
+                    id "stop"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "buy"
+                item
+                    id "come"
+                item
+                    id "merge"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+                item
+                    id "link7"
+                item
+                    id "cancel"
+                item
+                    id "link8"
+                item
+                    id "link9"
+                item
+                    id "link10"
+                item
+                    id "link11"
+                item
+                    id "link12"
+                item
+                    id "link13"
+                item
+                    id "link14"
+        layout
+            direction "down"
+            gap 80
+            row_gap 56
+        regions
+            item
+                id "office"
+                name "Office"
+                role "partition"
+                members
+                    item
+                        id "start"
+                    item
+                        id "check"
+                    item
+                        id "ok"
+                    item
+                        id "bill"
+                    item
+                        id "inv"
+                    item
+                        id "buy"
+                    item
+                        id "cancel"
+            item
+                id "store"
+                name "Store room"
+                role "partition"
+                members
+                    item
+                        id "fork"
+                    item
+                        id "pack"
+                    item
+                        id "join"
+                    item
+                        id "stop"
+                    item
+                        id "come"
+                    item
+                        id "merge"
+        background
+            color "#ffffff"

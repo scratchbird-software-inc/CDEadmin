@@ -1,0 +1,123 @@
+version sbnd_v1.00
+
+element "row1" as "analysis.task"
+    with
+        id "row1"
+        title "Place order"
+
+element "row2" as "analysis.task"
+    with
+        id "row2"
+        title "Ship order"
+
+element "col1" as "entity"
+    with
+        id "col1"
+        title "Order"
+
+element "col2" as "entity"
+    with
+        id "col2"
+        title "Customer"
+
+element "col3" as "entity"
+    with
+        id "col3"
+        title "Stock"
+
+relation "cell1" as "analysis.access"
+    with
+        id "cell1"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_assignment
+                code "CU"
+
+relation "cell2" as "analysis.access"
+    with
+        id "cell2"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_assignment
+                code "R"
+
+relation "cell3" as "analysis.access"
+    with
+        id "cell3"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_assignment
+                code "RU"
+
+relation "cell4" as "analysis.access"
+    with
+        id "cell4"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col3"
+        metadata
+            x_assignment
+                code "UD"
+
+view "view" as "matrix.crud@1"
+    with
+        id "view"
+        title "CRUD matrix"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "col3"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+                item
+                    id "cell4"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                    item
+                        id "col3"
+                relation "analysis.access"
+                value "metadata.x_assignment.code"

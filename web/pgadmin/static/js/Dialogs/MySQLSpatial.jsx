@@ -1,22 +1,19 @@
 import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField, Typography} from '@mui/material';
+import gettext from 'sources/gettext';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {loadDDNGeoLibraries} from '../cdeadmin_ui/integrations/ddn/library';
-import {mysqlSpatialFiles} from '../cdeadmin_ui/integrations/ddn/mysqlSpatial';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 
+// The maps come ready from the host: one of all rows, and one of each row.
 function Map({report, selected}) {
-  const [ready,setReady]=useState(false),[error,setError]=useState('');
-  const files=useMemo(() => mysqlSpatialFiles(report,selected),[report,selected]);
-  useEffect(() => {
-    let active=true;
-    if(files) loadDDNGeoLibraries().then(() => {if(active) setReady(true);}).catch(failure => {if(active) setError(failure.message);});
-    return () => {active=false;};
-  },[Boolean(files)]);
-  return <Box sx={{minHeight:250}}>{error && <Alert severity="error">{error}</Alert>}
-    {!files && <Alert severity="info">No geometry admitted to this map. Inspect native values and fallback reasons below.</Alert>}
-    {files && ready && <DDNViewerSurface files={files} entry="spatial.ddn" view="spatial" presentation />}
+  const text=selected ? report.rows.find(row => row.id===selected)?.map : report.map;
+  const files=useMemo(() => text ? {'spatial.sbnd':text} : null,[text]);
+  return <Box sx={{minHeight:250}}>
+    {!files && <Alert severity="info">{report.map_too_large && !selected ?
+      gettext('This geometry is too large to draw as one map. Choose a single row, or read fewer rows.') :
+      gettext('No geometry admitted to this map. Inspect native values and fallback reasons below.')}</Alert>}
+    {files && <DDNViewerSurface files={files} entry="spatial.sbnd" view="spatial" presentation />}
   </Box>;
 }
 Map.propTypes={report:PropTypes.object,selected:PropTypes.string};

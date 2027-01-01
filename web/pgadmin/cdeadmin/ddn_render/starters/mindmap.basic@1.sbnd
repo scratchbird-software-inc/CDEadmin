@@ -1,0 +1,95 @@
+version sbnd_v1.00
+
+element "r" as "object"
+    with
+        id "r"
+        title "Plan"
+
+element "a" as "object"
+    with
+        id "a"
+        title "Scope"
+
+element "b" as "object"
+    with
+        id "b"
+        title "Budget"
+
+element "c" as "object"
+    with
+        id "c"
+        title "Risks"
+
+element "d" as "object"
+    with
+        id "d"
+        title "Team"
+
+relation "q1" as "assoc"
+    with
+        id "q1"
+        endpoints
+            item
+                definition
+                    id "r"
+            item
+                definition
+                    id "a"
+
+relation "q2" as "assoc"
+    with
+        id "q2"
+        endpoints
+            item
+                definition
+                    id "r"
+            item
+                definition
+                    id "b"
+
+relation "q3" as "assoc"
+    with
+        id "q3"
+        endpoints
+            item
+                definition
+                    id "r"
+            item
+                definition
+                    id "c"
+
+relation "q4" as "assoc"
+    with
+        id "q4"
+        endpoints
+            item
+                definition
+                    id "r"
+            item
+                definition
+                    id "d"
+
+view "view" as "mindmap.basic@1"
+    with
+        id "view"
+        title "Mind map"
+        selection
+            include
+                item
+                    id "r"
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "d"
+                item
+                    id "q1"
+                item
+                    id "q2"
+                item
+                    id "q3"
+                item
+                    id "q4"

@@ -30,7 +30,7 @@ The launcher shows the seven modules. Everything that was an application or a pl
 
 ### Not done in this merge
 
-* **No browser check.** The front-end bundle was not rebuilt (it needs the DDN refresh, on hold). Everything is covered by Jest only.
+* **No browser check.** The front-end bundle was not rebuilt (it needs the SBN refresh, on hold). Everything is covered by Jest only.
 * The Home pages have **no left drawer and no tabbed icon bar** (each module spec names its navigator and sub-tabs; they come with the first real surface).
 * The User Dashboard is the opening page but has no launcher entry of its own; a module's menu entry opens a *new instance* of the module (the launcher is stateless by design).
 * **Data & Engine Manager** keeps the application id `data-navigator` and the title "Data Navigator" (the mock-ups title the tab that way); its module name appears only in documents. Owner to confirm.
@@ -50,16 +50,16 @@ The launcher shows the seven modules. Everything that was an application or a pl
 * **Lint (fixed 6 December 2026).** ESLint is clean on the AI, Discovery and shell code; the `sqlTab` warning is removed. **Not clean:** `modules/bi_jobs/` has stale `eslint-disable ... react-hooks/exhaustive-deps` comments (the `react-hooks` plugin is not configured, so each is an error) and a few unused `catch (error)` variables: 11 problems (9 errors, 2 warnings) in the module on 6 December 2026, after `BIJobsSurface.jsx` was tidied (it had 10).
 * **Test load.** Several shell specs (`SqlEditorSurface`, `DataEditSurface`, `ProjectShell`) time out or fail when about 20 Jest suites run in parallel and pass alone or with `--maxWorkers=3`. Run them that way.
 * **How the merge was verified.** Jest only: the module launcher spec, the 20 shell-related suites (161 tests), and the 156 Python shell, dashboard and catalogue tests. The AI Python suite last passed at 490 tests. Nothing was clicked through in a browser.
-* Still waiting on DDN: the DDN refresh, the seven uncommitted DDN files, the bundle rebuild and the browser check of every page change since the AI work began (column rules and Discovery index screens, host connectors, the launcher, the Home pages).
+* Still waiting on SBN: the SBN refresh, the seven uncommitted SBN files, the bundle rebuild and the browser check of every page change since the AI work began (column rules and Discovery index screens, host connectors, the launcher, the Home pages).
 
 ## 3. Missing or partial, by module (from the specifications)
 
 *Compiled by a read-only research pass over the module specifications, **before the refresh of section 6, which corrects it where the code had moved on**. States are quoted from the documents; items the documents call built are not listed. I checked only the unlock finding above against the code. One item of the pass is noted as stale: `REPORTING.md` section 3 still lists the document writers as a gap although `report_engine/` now has `document.py`, `html.py` and `markdown.py`.*
 
 Cross-cutting facts from docs/MODULE_MAP.md "The launcher" section:
-* **Not done:** module drawers and tabbed icon bars (Home pages have none); the User Dashboard as the opening page's own launcher entry; a browser check (bundle not rebuilt; the DDN refresh it needs is on hold).
+* **Not done:** module drawers and tabbed icon bars (Home pages have none); the User Dashboard as the opening page's own launcher entry; a browser check (bundle not rebuilt; the SBN refresh it needs is on hold).
 * Platform teams (Windows, macOS) must qualify tray, check engine, Git, folder delivery before any claim (ALPHA04_WORK_ORDER section 5).
-* DDN team: layout/routing/measurement procedures, golden measurements, DDNN client support, element-identity and ERD-level expansions (DESIGN_PLANNING section 6; ANALYTICS_MODULE P5).
+* SBN team: layout/routing/measurement procedures, golden measurements, SBNN client support, element-identity and ERD-level expansions (DESIGN_PLANNING section 6; ANALYTICS_MODULE P5).
 * Master application: "No API exists" (ALPHA04_WORK_ORDER section 5).
 
 ---------------------------------------------------------------------
@@ -106,7 +106,7 @@ Phase status as the doc states it: P0 to P7 built/complete (P7 "Conversion built
 | P3 gaps | builder not clicked through in the running demo; the form does not edit derived tables, VALUES, LATERAL, scalar subqueries, EXISTS, IN (subquery), GROUP BY expression, numeric conversion with precision, CTE SEARCH (generator has them); locally run query not cached; join fan-out shows in lineage but not as a datasource warning; raw SQL text path | "Recorded gaps" (1) to (5)+ | later work |
 | P4 gaps | not clicked through in the demo; a non-owner cannot map a job's connection to their own (shared jobs are for reading definitions and local data); local datasources are per-user copies except owner (shared editable local tables arrive with Common Store) | "Recorded gaps" | Common Store (beta) |
 | P5 gaps | not clicked through; QA defect U6 (shell drawers no way back once collapsed) not reproduced; owner screenshot review of displays and dashboards outstanding; TV presets scale only (not separate layouts) | "Recorded gaps" | owner review (owner: no other testing until P5 complete) |
-| P5 / DDN | Chart types needing DDN change request: horizontal bars (orientation property), second value axis, step and smoothed lines, bullet, sparkline, true pivot table, Gantt, small multiples, forecast bands, annotations | "Remaining for the DDN team (change request)" | DDN team |
+| P5 / SBN | Chart types needing SBN change request: horizontal bars (orientation property), second value axis, step and smoothed lines, bullet, sparkline, true pivot table, Gantt, small multiples, forecast bands, annotations | "Remaining for the SBN team (change request)" | SBN team |
 | P6 | Locale catalogues for new delivery strings (AN-DLV-08 to 10, AN-DASH-10, AN-DLV-12) | "Not built yet" | 15 locales extraction |
 | P6 | Dashboard-server device fleet | "Not built yet" | - |
 | AN-AI-01 | BYOK AI drafting with a real completer | "partial (no model ...)"; "AI drafting is not yet committed" | model completer |
@@ -225,17 +225,17 @@ DP-ERD-01..09 are Built (DP-ERD-08 with known problems). Everything else has no 
 
 | ID | Item | State | Waits on |
 | --- | --- | --- | --- |
-| DP-ERD-08 | Layered layout, tiling, zoom, SVG | "Built. Known problems: the four levels stack vertically in one tall picture and text is too small to read (finding 44); layout and routing are to be compared with the DDN reference procedures" | DDN team golden measurements; DP-D27 level switch adopted |
-| DP-LAND-01..07 | Landscape diagrams: generated and bound hand-drawn, live status from Health Reporter, drift overlay (Ignore, Keep as planned), clicks, dashboard tile, deployment-level elements | not built | Health Reporter status; DDN profiles `network.basic@1`, `network.rack@1`, `c4.deployment@1`; rack view separate (DP-D10) |
-| DP-WB | Whiteboard (freehand pen, sticky notes DP-WB-P1) | not built / "Needs the DDN team to confirm" | DDN |
-| DP-MM-01..06 | Mind maps linked to work items and tickets | not built | DDN `mindmap.basic@1` (layout, DDNN to be confirmed); Project Manager |
-| DP-NOT | Diagram notations; Chen and UML class | "planned, not offered" (DP-D11) | catalogue mappings; DDN |
-| DP-DOC-01..07 | Data dictionary, descriptions held in model, element notes (DDNN), Markdown documents, publish via Reporting, history, search | not built | Reporting; DDNN client support |
+| DP-ERD-08 | Layered layout, tiling, zoom, SVG | "Built. Known problems: the four levels stack vertically in one tall picture and text is too small to read (finding 44); layout and routing are to be compared with the SBN reference procedures" | SBN team golden measurements; DP-D27 level switch adopted |
+| DP-LAND-01..07 | Landscape diagrams: generated and bound hand-drawn, live status from Health Reporter, drift overlay (Ignore, Keep as planned), clicks, dashboard tile, deployment-level elements | not built | Health Reporter status; SBN profiles `network.basic@1`, `network.rack@1`, `c4.deployment@1`; rack view separate (DP-D10) |
+| DP-WB | Whiteboard (freehand pen, sticky notes DP-WB-P1) | not built / "Needs the SBN team to confirm" | SBN |
+| DP-MM-01..06 | Mind maps linked to work items and tickets | not built | SBN `mindmap.basic@1` (layout, SBNN to be confirmed); Project Manager |
+| DP-NOT | Diagram notations; Chen and UML class | "planned, not offered" (DP-D11) | catalogue mappings; SBN |
+| DP-DOC-01..07 | Data dictionary, descriptions held in model, element notes (SBNN), Markdown documents, publish via Reporting, history, search | not built | Reporting; SBNN client support |
 | DP-SRC-01..05 | Model and SQL files kept in step | not built | DD-GIT-01 layout (Data Developer) |
 | DP-D17/D18 | Compare surface tab (Carry/Direction/Effect), destructive-change check ("Check now") | decisions only | - |
 | DP-D25 | Cube screen model for hierarchies, KPI bands, perspectives, translations, allocation rule | "Add a screen model to CUBES.md ... draw in next mockup round" | owner mockup round |
 | DP-D26/D13 | Cube accept permission; accept disabled until database changes reviewed | decision | - |
-| layout storage | `position` and `pinned` DDN properties in place of private annotation | "To confirm with the DDN team" | DDN |
+| layout storage | `position` and `pinned` SBN properties in place of private annotation | "To confirm with the SBN team" | SBN |
 | module shell | Design Navigator, icon-bar tabs Home / surface / View | no shell | phase 1 |
 
 ### Cubes (CUBES.md)
@@ -269,9 +269,9 @@ Other items: owner to confirm Customise as a view of the page rather than a desi
 ## 9. ALPHA04 work order (docs/ALPHA04_WORK_ORDER.md)
 
 * Foundations F1..F13 are the shared pieces; status per the module docs above: F1 attention feed built, F2 built (not fully wired), F3 shared history store not built (Health Reporter), F4 journal built (producers missing), F5 report engine not built as specified, F7 asset registry store built (no screen), F8 check/state engine not built, F10 adapters not found, F6 environments not built, F11 permissions, F12 locale pipeline and F13 outward switches ongoing per module.
-* Owner must supply (section 11): team/model inventory and calendar; ownership of three long poles (Health Reporter engine, draft operations, Data Developer adapters/streams); platform teams' schedule; contact/timing for master team API and DDN confirmations; who decides cuts and at which checkpoint; order of draft operations. No dates (owner: goal is the final product).
+* Owner must supply (section 11): team/model inventory and calendar; ownership of three long poles (Health Reporter engine, draft operations, Data Developer adapters/streams); platform teams' schedule; contact/timing for master team API and SBN confirmations; who decides cuts and at which checkpoint; order of draft operations. No dates (owner: goal is the final product).
 * Release gate (section 7 / checkpoints in section 8): end of Waves 0, 1, middle of 2, end of 3 are owner checkpoints; Wave 5 acceptance and gate not reached.
-* External dependencies: DDN project, master application (no API), platform teams, ScratchBird history (on hold; F3 interim), published format specifications.
+* External dependencies: SBN project, master application (no API), platform teams, ScratchBird history (on hold; F3 interim), published format specifications.
 
 
 ## 4. Backend with no way to reach it from the interface (from the code)
@@ -326,7 +326,7 @@ Caveats: greps match string literals; URLs assembled from variables can be misse
 | 10 | **Partly done (6 December 2026):** MariaDB `privilege` and `role` grant and revoke are declared and run against a live MariaDB 12.2.2 (DM-SEC-02). `security.json` stays draft. **Still open:** the `grants.dialog` mapping and a browser click-through before it can be complete; column and package scopes; the provider round trip needs the rebuilt MariaDB connector. | descriptor work; a MariaDB test server is available |
 | 11 | **Done, with limits (6 December 2026):** the Project Manager module opens with the Work Navigator as its left drawer (Assets and each type with its count) and the tabs Assets (grid, history, relationships), Import (PM-AST-04) and Home. **Limits:** the Navigator shows only what is built (no Work, Milestones, Releases, Incidents or Runbooks); no attachments panel; no browser check, and the new screens have not been looked at in the shell | descriptor work; unblocks six other rows when their screens exist |
 
-**Tier 3: larger or waiting on something outside this repository**: the Health Reporter engine, Reporting (phases 1 to 6 built on 6 December 2026: template designer, report generation, editor, sign-off, sending, schedules, the PDF, DOCX and ODT writers and the five standard templates; unproved in Word, LibreOffice, a real mail server and a browser, with the incident record, Health Reporter and backup-proof sources still missing: see docs/REPORTING.md), cube hierarchies and time intelligence (KPIs built 6 December 2026 as model and evaluator; the explorer, designer forms for time intelligence, expressions and KPIs, and many-to-many bridges remain), Analytics phase 9 (phase 8 built in part on 6 December 2026: Monitor, read-only Settings and the result-allowance screen as dialogs; editable and per-user quotas, enforcement and the Monitor as its own surface remain), the Data Developer engine adapters (the long pole), Excel and ODS: built 6 December 2026 without a new dependency (`spreadsheet/`: our own XLSX and ODS readers, values only, bounded, and an ODS writer; the Project Manager asset import takes a workbook and a sheet; the SQL editor already exported XLSX and ODS); import into Data Developer and Analytics datasources still to do, the Windows and macOS work (platform teams), and everything that needs the DDN project.
+**Tier 3: larger or waiting on something outside this repository**: the Health Reporter engine, Reporting (phases 1 to 6 built on 6 December 2026: template designer, report generation, editor, sign-off, sending, schedules, the PDF, DOCX and ODT writers and the five standard templates; unproved in Word, LibreOffice, a real mail server and a browser, with the incident record, Health Reporter and backup-proof sources still missing: see docs/REPORTING.md), cube hierarchies and time intelligence (KPIs built 6 December 2026 as model and evaluator; the explorer, designer forms for time intelligence, expressions and KPIs, and many-to-many bridges remain), Analytics phase 9 (phase 8 built in part on 6 December 2026: Monitor, read-only Settings and the result-allowance screen as dialogs; editable and per-user quotas, enforcement and the Monitor as its own surface remain), the Data Developer engine adapters (the long pole), Excel and ODS: built 6 December 2026 without a new dependency (`spreadsheet/`: our own XLSX and ODS readers, values only, bounded, and an ODS writer; the Project Manager asset import takes a workbook and a sheet; the SQL editor already exported XLSX and ODS); import into Data Developer and Analytics datasources still to do, the Windows and macOS work (platform teams), and everything that needs the SBN project.
 
 ## 6. Specification refresh (6 December 2026)
 
@@ -369,7 +369,7 @@ Six more read-only passes covered the rest: the remaining Analytics matrix rows 
 | Project Manager Git support | assets and Git "already exist in the Project Explorer" | false: the Project Explorer has no Git code; Git exists only for Analytics jobs (`bi_jobs/git_store.py`) and design-store designs |
 | Work order draft operations | PostgreSQL 40 and SQLite 113 to finish | none remain (PostgreSQL 73 complete and 5 blocked, SQLite 203 and 10 blocked); the 15 blocked wait on test environments |
 | Cube accept gate (DP-D13) | possible gap | confirmed: `accept_cube` applies the cube first and returns `materialization_review_plan` afterwards; no dedicated accept permission |
-| ERD layout storage | to confirm | private `scratchrobin.layout` annotation, not DDN `position` and `pinned` |
+| ERD layout storage | to confirm | private `scratchrobin.layout` annotation, not SBN `position` and `pinned` |
 | DM-MENU-03, DM-MON-05, DM-OPS-03 | Built, Gap, Partial | Partial (no database-object "where used"), Partial (viewers for Firebird, MySQL, MariaDB only), Built in code (all six engines declare a test-data opener; Firebird has no back end) |
 | DM-MENU-06 | inherited tools used by other engines | wrong: no non-PostgreSQL engine uses the inherited tools |
 | Data Developer `sql_dump` | unfound | DuckDB and SQLite single-stream dump (`providers/{duckdb,sqlite}/sql_dump.py`), reachable from the engine tools menus, not from Data Developer |

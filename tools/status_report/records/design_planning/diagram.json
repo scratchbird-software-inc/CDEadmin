@@ -21,8 +21,8 @@
  ],
  "bars": [],
  "audited": {
-  "date": "2026-12-31",
-  "commit": "5f9308cfd",
+  "date": "2027-01-01",
+  "commit": "4abe7e33e",
   "method": "AI reading of the code and tests. Not tried in a browser"
  },
  "controls": [
@@ -82,24 +82,24 @@
    "requirement": "DP-D6",
    "state": "partly",
    "complexity": "simple",
-   "note": "Chosen once, when the diagram is made: crow's foot or a relations graph. Four others are listed but cannot be chosen.",
+   "note": "Chosen once, when the diagram is made, from every type the notation has. An existing diagram cannot be changed to another type.",
    "evidence": [
     {
      "side": "screen",
-     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DiagramsNavigator.jsx",
-     "text": "options={DIAGRAM_NOTATIONS.map((item) => ({value: item.id, disabled: !item.available,",
-     "hash": "ddc5777d719fae38"
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/diagrams.js",
+     "text": "export async function createDiagram(",
+     "hash": "e7152d0ecc179a2c"
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/workspace/assets.py",
-     "text": "def save_asset(self, user_id, role_ids, project_key, asset_key, request):",
-     "hash": "a20ec2e8aa6f6986"
+     "file": "web/pgadmin/cdeadmin/workspace/new_diagram.py",
+     "text": "def snapshot(diagram_type, title):",
+     "hash": "4104a84e8248677f"
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::starts crow's foot by default and lists the other ERD notations as unavailable",
-    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that SBN verifies for every available notation"
+    "tools/tests/test_new_diagram.py::test_every_type_of_the_notation_can_be_started_and_drawn",
+    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::offers every diagram type of the host, filed by method and kind"
    ]
   },
   {
@@ -446,15 +446,18 @@
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/DDNDesignerSurface.jsx",
-     "text": "const updatedText = applyPinnedPositionToDdn(curText, nodeId, x, y);",
-     "hash": "9d8982a2189e9ece"
+     "text": "const handlePinNode =",
+     "hash": "7d8b159c67f3de4d"
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
-     "text": "if pin and pin.get('pinned'):",
-     "hash": "1439fabbc39dcb42"
+     "file": "web/pgadmin/cdeadmin/workspace/diagram_edit.py",
+     "text": "def place(snapshot, target, dx, dy):",
+     "hash": "38d0e04dc0bb979d"
     }
+   ],
+   "tests": [
+    "tools/tests/test_diagram_edit.py::test_a_moved_element_lands_where_it_was_dropped_and_only_it_is_pinned"
    ]
   },
   {

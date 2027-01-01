@@ -75,7 +75,7 @@ export function fromPlantUmlState(lines, context) {
         }
         else {
             comments.push(`Note on ${id}: ${text}`);
-            notes.approximated(line, `Note on ${id}, which is not a state of this diagram, kept as a comment in the DDN text`);
+            notes.approximated(line, `Note on ${id}, which is not a state of this diagram, kept as a comment in the SBN text`);
         }
     };
     const finishNote = () => {
@@ -86,7 +86,7 @@ export function fromPlantUmlState(lines, context) {
             addNote(block.target, text, block.line);
         else {
             comments.push((block.prefix ?? 'Note:') + ' ' + text);
-            notes.approximated(block.line, 'Note kept as a comment in the DDN text');
+            notes.approximated(block.line, 'Note kept as a comment in the SBN text');
         }
         block = undefined;
     };
@@ -200,7 +200,7 @@ export function fromPlantUmlState(lines, context) {
             const prefix = `Note on the link${lastLink ? ' "' + lastLink + '"' : ''}:`;
             if (m[1] !== undefined) {
                 comments.push(prefix + ' ' + plain(m[1]));
-                notes.approximated(n, 'Note on a link kept as a comment in the DDN text');
+                notes.approximated(n, 'Note on a link kept as a comment in the SBN text');
             }
             else
                 block = { prefix, text: [], line: n };
@@ -208,12 +208,12 @@ export function fromPlantUmlState(lines, context) {
         }
         if ((m = /^(?:floating\s+)?note\s+"([^"]*)"\s+as\s+\S+$/i.exec(t))) {
             comments.push('Note: ' + plain(m[1]));
-            notes.approximated(n, 'Floating note kept as a comment in the DDN text');
+            notes.approximated(n, 'Floating note kept as a comment in the SBN text');
             continue;
         }
         if ((m = /^(?:floating\s+)?note\s*:\s*(.*)$/i.exec(t))) {
             comments.push('Note: ' + plain(m[1]));
-            notes.approximated(n, 'Floating note kept as a comment in the DDN text');
+            notes.approximated(n, 'Floating note kept as a comment in the SBN text');
             continue;
         }
         if (/^note\s+as\s+\S+\s*$/i.test(t)) {
@@ -236,7 +236,7 @@ export function fromPlantUmlState(lines, context) {
                 continue;
             }
             f.section++;
-            notes.approximated(n, `Concurrent regions of "${f.owner}" are drawn as separate groups inside it; DDN has no dashed region divider`);
+            notes.approximated(n, `Concurrent regions of "${f.owner}" are drawn as separate groups inside it; SBN has no dashed region divider`);
             continue;
         }
         if (/^state\s/i.test(t) && stateStatement(t, n))
@@ -283,7 +283,7 @@ export function fromPlantUmlState(lines, context) {
     if (open)
         notes.unsupported(lines.at(-1)?.n ?? 0, `The composite state "${open.owner}" is not closed with "}"`);
     if (!states.size)
-        return { ddn: '', diagram: 'state', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The state diagram has no states' }] };
+        return { sbn: '', diagram: 'state', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The state diagram has no states' }] };
     return writeState(states, transitions, comments, context.direction, context.title, notes, { profile: PROFILE, diagram: 'state', tree: true });
 }
 //# sourceMappingURL=state.js.map

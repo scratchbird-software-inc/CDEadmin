@@ -1,0 +1,140 @@
+version sbnd_v1.00
+
+element "office" as "uaf.organization"
+    with
+        id "office"
+        title "Water office"
+
+element "lead" as "uaf.post"
+    with
+        id "lead"
+        title "Head of the room"
+
+element "duty" as "uaf.post"
+    with
+        id "duty"
+        title "Duty officer"
+
+element "ann" as "uaf.person"
+    with
+        id "ann"
+        title "Ann"
+
+element "ben" as "uaf.person"
+    with
+        id "ben"
+        title "Ben"
+
+element "call" as "uaf.responsibility"
+    with
+        id "call"
+        title "Approves warnings"
+
+element "log" as "uaf.responsibility"
+    with
+        id "log"
+        title "Keeps the log"
+
+relation "link1" as "uaf.owns"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "office"
+            item
+                definition
+                    id "lead"
+
+relation "link2" as "uaf.owns"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "office"
+            item
+                definition
+                    id "duty"
+
+relation "link3" as "uaf.assignedto"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "ann"
+            item
+                definition
+                    id "lead"
+
+relation "link4" as "uaf.assignedto"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "ben"
+            item
+                definition
+                    id "duty"
+
+relation "link5" as "uaf.assignedto"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "lead"
+            item
+                definition
+                    id "call"
+
+relation "link6" as "uaf.assignedto"
+    with
+        id "link6"
+        endpoints
+            item
+                definition
+                    id "duty"
+            item
+                definition
+                    id "log"
+
+view "view" as "uaf.personnel@1"
+    with
+        id "view"
+        title "People of the warning room"
+        selection
+            include
+                item
+                    id "office"
+                item
+                    id "lead"
+                item
+                    id "duty"
+                item
+                    id "ann"
+                item
+                    id "ben"
+                item
+                    id "call"
+                item
+                    id "log"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

@@ -13,7 +13,7 @@ from pathlib import Path
 from pgadmin.cdeadmin.workspace import ddn_source as ddn
 
 ROOT = Path(__file__).resolve().parents[2]
-FILE = 'relations.ddn'
+FILE = 'relations.sbnd'
 
 
 def _run(snapshot, edits):

@@ -1,0 +1,205 @@
+version sbnd_v1.00
+
+element "plan" as "cmmn.caseplan"
+    with
+        id "plan"
+        title "Support case"
+        members
+            item
+                id "stage"
+            item
+                id "file"
+            item
+                id "timer"
+            item
+                id "solved"
+
+element "stage" as "cmmn.stage"
+    with
+        id "stage"
+        title "Find the cause"
+        members
+            item
+                id "ask"
+            item
+                id "look"
+            item
+                id "choose"
+
+element "ask" as "cmmn.humantask"
+    with
+        id "ask"
+        title "Ask for details"
+        metadata
+            x_cmmn
+                required true
+            x_planning
+                items
+                    item "Second call"
+
+element "look" as "cmmn.processtask"
+    with
+        id "look"
+        title "Collect the logs"
+        metadata
+            x_cmmn
+                repetition true
+
+element "choose" as "cmmn.decisiontask"
+    with
+        id "choose"
+        title "Choose the priority"
+        metadata
+            x_cmmn
+                discretionary true
+                manual_activation true
+
+element "in" as "cmmn.sentry"
+    with
+        id "in"
+        title "Mail received"
+        metadata
+            x_sentry
+                on "entry"
+                attach
+                    id "ask"
+                on_part
+                    id "file"
+
+element "file" as "cmmn.casefile"
+    with
+        id "file"
+        title "Customer mail"
+
+element "timer" as "cmmn.timerevent"
+    with
+        id "timer"
+        title "After 2 days"
+
+element "late" as "cmmn.sentry"
+    with
+        id "late"
+        title "Too late"
+        metadata
+            x_sentry
+                on "exit"
+                attach
+                    id "look"
+                on_part
+                    id "timer"
+
+element "solved" as "cmmn.milestone"
+    with
+        id "solved"
+        title "Solved"
+
+relation "r1" as "cmmn.sentryref"
+    with
+        id "r1"
+        title "create"
+        endpoints
+            item
+                definition
+                    id "file"
+            item
+                definition
+                    id "in"
+
+relation "r2" as "cmmn.sentryref"
+    with
+        id "r2"
+        title "occur"
+        endpoints
+            item
+                definition
+                    id "timer"
+            item
+                definition
+                    id "late"
+
+relation "r3" as "cmmn.dependency"
+    with
+        id "r3"
+        title "needs"
+        endpoints
+            item
+                definition
+                    id "solved"
+            item
+                definition
+                    id "choose"
+
+view "view" as "cmmn.complete@1"
+    with
+        id "view"
+        title "A support case"
+        selection
+            include
+                item
+                    id "plan"
+                item
+                    id "stage"
+                item
+                    id "ask"
+                item
+                    id "look"
+                item
+                    id "choose"
+                item
+                    id "in"
+                item
+                    id "file"
+                item
+                    id "timer"
+                item
+                    id "late"
+                item
+                    id "solved"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+
+    use "file" named "appearance:file"
+        with
+            id "appearance:file"
+            position
+                x 90
+                y 170
+
+    use "ask" named "appearance:ask"
+        with
+            id "appearance:ask"
+            position
+                x 290
+                y 170
+
+    use "choose" named "appearance:choose"
+        with
+            id "appearance:choose"
+            position
+                x 290
+                y 330
+
+    use "look" named "appearance:look"
+        with
+            id "appearance:look"
+            position
+                x 560
+                y 170
+
+    use "timer" named "appearance:timer"
+        with
+            id "appearance:timer"
+            position
+                x 860
+                y 190
+
+    use "solved" named "appearance:solved"
+        with
+            id "appearance:solved"
+            position
+                x 290
+                y 500

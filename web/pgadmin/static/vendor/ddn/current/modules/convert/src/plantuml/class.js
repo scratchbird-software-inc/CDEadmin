@@ -116,7 +116,7 @@ export function fromPlantUmlClass(lines, context) {
             return;
         }
         comments.push('Note: ' + text);
-        notes.approximated(n, 'A note that is not attached to anything is kept as a comment in the DDN text');
+        notes.approximated(n, 'A note that is not attached to anything is kept as a comment in the SBN text');
     };
     const attachToLink = (text, n) => {
         if (!lastRelation) {
@@ -403,7 +403,7 @@ export function fromPlantUmlClass(lines, context) {
                         notes.dropped(n, `${idA} to ${idB}: the "not navigable" cross end is not carried`);
                         return undefined;
                     case '#':
-                        notes.dropped(n, `${idA} to ${idB}: the square end "#" has no DDN counterpart and is not carried`);
+                        notes.dropped(n, `${idA} to ${idB}: the square end "#" has no SBN counterpart and is not carried`);
                         return undefined;
                     case '+':
                         notes.approximated(n, `${idA} to ${idB}: the nested ("+") end is drawn as a plain association end`);
@@ -448,10 +448,10 @@ export function fromPlantUmlClass(lines, context) {
     for (const [id, note] of noteAliases)
         if (!note.used) {
             comments.push(`Note ${id}: ${note.text}`);
-            notes.approximated(note.line, `Note ${id} is not attached to anything; kept as a comment in the DDN text`);
+            notes.approximated(note.line, `Note ${id} is not attached to anything; kept as a comment in the SBN text`);
         }
     if (!classes.size)
-        return { ddn: '', diagram: 'class', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The class diagram has no classes: nothing to convert' }] };
+        return { sbn: '', diagram: 'class', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The class diagram has no classes: nothing to convert' }] };
     if (context.header)
         notes.dropped(lines[0]?.n ?? 0, 'Header text not carried');
     if (context.footer)

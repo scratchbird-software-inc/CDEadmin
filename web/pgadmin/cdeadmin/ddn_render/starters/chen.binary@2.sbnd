@@ -1,0 +1,178 @@
+version sbnd_v1.00
+
+element "cust" as "entity"
+    with
+        id "cust"
+        title "Customer"
+        members
+            item
+                id "cust.id"
+            item
+                id "cust.phone"
+
+element "order" as "entity"
+    with
+        id "order"
+        title "Order"
+        members
+            item
+                id "order.no"
+            item
+                id "order.date"
+            item
+                id "order.total"
+
+element "line" as "entity"
+    with
+        id "line"
+        title "Order line"
+        members
+            item
+                id "line.pos"
+            item
+                id "line.qty"
+        metadata
+            x_chen
+                weak true
+                owner
+                    id "order"
+
+element "order.no" as "field"
+    with
+        id "order.no"
+        title "number"
+        content
+            parent
+                id "order"
+            ordinal 0
+        metadata
+            x_chen
+                key true
+
+element "order.date" as "field"
+    with
+        id "order.date"
+        title "date"
+        content
+            parent
+                id "order"
+            ordinal 1
+
+element "order.total" as "field"
+    with
+        id "order.total"
+        title "total"
+        content
+            parent
+                id "order"
+            ordinal 2
+        metadata
+            x_chen
+                derived true
+
+element "line.pos" as "field"
+    with
+        id "line.pos"
+        title "position"
+        content
+            parent
+                id "line"
+            ordinal 0
+        metadata
+            x_chen
+                partial_key true
+
+element "line.qty" as "field"
+    with
+        id "line.qty"
+        title "quantity"
+        content
+            parent
+                id "line"
+            ordinal 1
+
+element "cust.id" as "field"
+    with
+        id "cust.id"
+        title "customer number"
+        content
+            parent
+                id "cust"
+            ordinal 0
+        metadata
+            x_chen
+                key true
+
+element "cust.phone" as "field"
+    with
+        id "cust.phone"
+        title "phone"
+        content
+            parent
+                id "cust"
+            ordinal 1
+        metadata
+            x_chen
+                multivalued true
+
+relation "r1" as "assoc"
+    with
+        id "r1"
+        title "places"
+        endpoints
+            item
+                definition
+                    id "cust"
+            item
+                definition
+                    id "order"
+        metadata
+            x_chen
+                from
+                    min 1
+                    max 1
+                to
+                    min 0
+                    max "many"
+
+relation "r2" as "assoc"
+    with
+        id "r2"
+        title "contains"
+        endpoints
+            item
+                definition
+                    id "order"
+            item
+                definition
+                    id "line"
+        metadata
+            x_chen
+                identifying true
+                owner
+                    id "order"
+                weak
+                    id "line"
+                from
+                    min 1
+                    max 1
+                to
+                    min 1
+                    max "many"
+
+view "view" as "chen.binary@2"
+    with
+        id "view"
+        title "Orders and their lines"
+        selection
+            include
+                item
+                    id "cust"
+                item
+                    id "order"
+                item
+                    id "line"
+                item
+                    id "r1"
+                item
+                    id "r2"

@@ -50,26 +50,26 @@ def analyse(inputs: Sequence[Mapping[str, Any]], title: Any) -> dict[str, Any]:
     others: list[dict[str, Any]] = []
     raw: list[Mapping[str, Any]] = []
     if not clean_text(title):
-        issues.append(make_issue('DDN-PM-TITLE', 'No postmortem title is written (pm_title)', None, incomplete=True))
+        issues.append(make_issue('SBN-PM-TITLE', 'No postmortem title is written (pm_title)', None, incomplete=True))
     for node in inputs:
         key, kind, t = node['key'], clean_text(node.get('kind')), clean_text(node.get('title'))
         if kind == 'event':
             events.append({'key': key, 'title': t, 'time': clean_text(node.get('time')), 'source': clean_text(node.get('source')), 'note': clean_text(node.get('note'))})
             if not clean_text(node.get('time')):
-                issues.append(make_issue('DDN-PM-TIME', 'This event has no time', key))
+                issues.append(make_issue('SBN-PM-TIME', 'This event has no time', key))
         elif kind == 'factor':
             factors.append({'key': key, 'number': len(factors) + 1, 'title': t, 'category': clean_text(node.get('category')), 'evidence': clean_text(node.get('evidence')),
                             'note': clean_text(node.get('note'))})
             if not clean_text(node.get('evidence')):
-                issues.append(make_issue('DDN-PM-EVIDENCE', 'This factor has no evidence', key))
+                issues.append(make_issue('SBN-PM-EVIDENCE', 'This factor has no evidence', key))
         elif kind == 'action':
             raw.append(node)
         else:
             others.append({'key': key, 'title': t, 'kind': kind})
             if kind:
-                issues.append(make_issue('DDN-PM-KIND', 'The kind "%s" is not one of event, factor, action' % kind, key, error=True))
+                issues.append(make_issue('SBN-PM-KIND', 'The kind "%s" is not one of event, factor, action' % kind, key, error=True))
             else:
-                issues.append(make_issue('DDN-PM-KIND', 'This element has no kind: write x_pm.kind event, factor or action', key, incomplete=True))
+                issues.append(make_issue('SBN-PM-KIND', 'This element has no kind: write x_pm.kind event, factor or action', key, incomplete=True))
     by_title: dict[str, int] = {}
     for f in factors:
         by_title.setdefault(_same(f['title']), f['number'])                 # an address matches the first factor with the same title
@@ -81,27 +81,27 @@ def analyse(inputs: Sequence[Mapping[str, Any]], title: Any) -> dict[str, Any]:
         status, owner, evidence = clean_text(node.get('status')), clean_text(node.get('owner')), clean_text(node.get('evidence'))
         known, hit = status in STATUSES, set()
         if status and not known:
-            issues.append(make_issue('DDN-PM-STATUS', 'The status "%s" is not one of open, in progress, done, dropped' % status, key, error=True))
+            issues.append(make_issue('SBN-PM-STATUS', 'The status "%s" is not one of open, in progress, done, dropped' % status, key, error=True))
         if known:
             counts[status] += 1
         for a in items_of(node.get('addresses')):
             n = by_title.get(_same(a))
             if n is None:
-                issues.append(make_issue('DDN-PM-ADDRESS', 'The address "%s" matches no factor' % a, key, error=True))
+                issues.append(make_issue('SBN-PM-ADDRESS', 'The address "%s" matches no factor' % a, key, error=True))
             else:
                 hit.add(n)
         addressed |= hit
         if not hit:
-            issues.append(make_issue('DDN-PM-ACTION', 'This action addresses no factor', key))
+            issues.append(make_issue('SBN-PM-ACTION', 'This action addresses no factor', key))
         if not owner:
-            issues.append(make_issue('DDN-PM-ACTION', 'This action has no owner', key))
+            issues.append(make_issue('SBN-PM-ACTION', 'This action has no owner', key))
         if status == 'done' and not evidence:
-            issues.append(make_issue('DDN-PM-DONE', 'Done without follow-up evidence', key))
+            issues.append(make_issue('SBN-PM-DONE', 'Done without follow-up evidence', key))
         actions.append({'key': key, 'number': i + 1, 'title': clean_text(node.get('title')), 'owner': owner, 'due': clean_text(node.get('due')), 'status': status, 'known': known,
                         'addresses': sorted(hit), 'evidence': evidence, 'note': clean_text(node.get('note'))})
     for f in factors:
         if f['number'] not in addressed:
-            issues.append(make_issue('DDN-PM-UNADDRESSED', 'Factor with no follow-up action', f['key']))
+            issues.append(make_issue('SBN-PM-UNADDRESSED', 'Factor with no follow-up action', f['key']))
     for lst, word in ((factors, 'factor'), (actions, 'action')):
         seen: set[str] = set()
         for x in lst:
@@ -109,11 +109,11 @@ def analyse(inputs: Sequence[Mapping[str, Any]], title: Any) -> dict[str, Any]:
             if not k:
                 continue
             if k in seen:
-                issues.append(make_issue('DDN-PM-DUPLICATE', 'Two %ss have the title "%s"' % (word, x['title']), x['key']))
+                issues.append(make_issue('SBN-PM-DUPLICATE', 'Two %ss have the title "%s"' % (word, x['title']), x['key']))
             else:
                 seen.add(k)
     if not events and not factors and not actions:
-        issues.append(make_issue('DDN-PM-EMPTY', 'No event, factor or action is written', None))
+        issues.append(make_issue('SBN-PM-EMPTY', 'No event, factor or action is written', None))
     return {'events': events, 'factors': factors, 'actions': actions, 'others': others, 'counts': counts, 'issues': issues}
 
 
@@ -316,7 +316,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

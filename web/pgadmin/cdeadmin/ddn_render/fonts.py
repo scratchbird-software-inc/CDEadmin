@@ -7,16 +7,17 @@
 #
 ##########################################################################
 
-"""The standard fonts and the width of a string in them (DDN rendering-foundations, section 4.1).
+"""The standard fonts and the width of a string in them (SBN rendering-foundations, section 4.1).
 
-Layout depends on how wide text is, so the font and the measurement are fixed by the DDN rendering specification: the font key ``sans`` is Inter, ``serif`` Source
+Layout depends on how wide text is, so the font and the measurement are fixed by the SBN rendering specification: the font key ``sans`` is Inter, ``serif`` Source
 Serif 4, ``monospace`` (``mono``) JetBrains Mono and ``handwriting`` Caveat, read from the files in
 ``static/fonts/notation``, which ``tools/free_resources.py`` fetched from each font's own project. The width of a string is the sum of the horizontal advances of its shaped glyphs (kerning and standard ligatures on, no letter or
 word spacing) times the size over the units per em, with the weight axis set from the run's weight and the optical-size axis automatic (the size in logical pixels,
 held to the axis range).
 
 Libraries (licences recorded in NOTICE): fontTools (MIT) reads the woff2 files; HarfBuzz through uharfbuzz (MIT) shapes. A character the font does not hold is drawn by
-the browser with a fallback font and is outside the guarantee: ``covers`` says whether a string is wholly inside it.
+the browser with a fallback font and is outside the guarantee: ``covers`` says whether a string is wholly inside it. Such a character that Unicode calls wide or
+full-width (Chinese, Japanese, Korean) is counted as one em, which is what those fonts give it; any other keeps the width of the font's own empty box.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ import io
 import json
 import math
 import threading
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +38,7 @@ DEFAULT_KEY = 'sans'
 # browser's width by up to 0.02 pixel or more; shaping at 64 units per font unit keeps the fraction.
 SUBUNITS = 64
 # The reference browser lays text out at its size cut to 1/100 pixel (the browser's font-size precision) and then to 1/64 pixel (FreeType's size unit), while the
-# optical-size axis takes the size as given. This shows only at fractional sizes (a word cloud's words); DDN's rule states the exact size, so the difference is
+# optical-size axis takes the size as given. This shows only at fractional sizes (a word cloud's words); SBN's rule states the exact size, so the difference is
 # reported as a finding.
 
 
@@ -67,8 +69,12 @@ class _Face:
         self._lock = threading.Lock()
 
     def width(self, text: str, size: float, weight: float) -> float:
+        wide = 0.0
+        if any(ord(c) not in self.cmap and unicodedata.east_asian_width(c) in 'WF' for c in text):        # a full-width character of a fallback font is one em wide
+            kept = ''.join(c for c in text if ord(c) in self.cmap or unicodedata.east_asian_width(c) not in 'WF')
+            wide, text = (len(text) - len(kept)) * float(size), kept
         if not text:
-            return 0.0
+            return wide
         variations: dict[str, float] = {}
         if 'wght' in self.axes:
             low, high = self.axes['wght']
@@ -83,7 +89,7 @@ class _Face:
             buffer.guess_segment_properties()
             self._hb.shape(self._font, buffer, {})
             advance = sum(position.x_advance for position in (buffer.glyph_positions or ()))
-        return advance * _drawn_size(size) / (self.units_per_em * SUBUNITS)
+        return wide + advance * _drawn_size(size) / (self.units_per_em * SUBUNITS)
 
 
 _lock = threading.Lock()

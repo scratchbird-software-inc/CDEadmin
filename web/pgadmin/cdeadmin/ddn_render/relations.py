@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Relations as lines: the style of a line, its end marks and its label (DDN rendering parts 6a and 6c: ``rendering-relations.md``, ``rendering-labels.md``).
+"""Relations as lines: the style of a line, its end marks and its label (SBN rendering parts 6a and 6c: ``rendering-relations.md``, ``rendering-labels.md``).
 
 ``style`` chooses the colour, width and dash from the relation's role; ``end_marks`` chooses the mark at each end; ``mark_primitives`` draws a mark turned to the
 direction the line arrives from; ``label_lines`` breaks a label by the fixed width estimate; ``place_label`` puts it where it keeps clear of boxes, other lines and
@@ -23,6 +23,7 @@ import threading
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from . import nearby
 from .card import _fmt
 from .roles import REFERENCE_ROOT
 
@@ -178,7 +179,10 @@ def place_label(value: str, points: Sequence[Point], obstacles: Sequence[Box], r
     def meets(a: Box, b: Box) -> bool:
         return a[0] < b[0] + b[2] + 4 and a[0] + a[2] + 4 > b[0] and a[1] < b[1] + b[3] + 4 and a[1] + a[3] + 4 > b[1]
 
-    occupied = [*obstacles, *reserved]
+    def free(b: Box) -> bool:
+        area = (b[0] - 5, b[1] - 5, b[0] + b[2] + 5, b[1] + b[3] + 5)
+        return all(not meets(b, o) for o in nearby.boxes(obstacles, *area)) and all(not meets(b, o) for o in nearby.boxes(reserved, *area))
+
     segments = [{'a': points[i], 'b': points[i + 1], 'length': math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1])} for i in range(len(points) - 1)]
     longest = sorted(segments, key=lambda s: -s['length'])[:16]
     anchors: list[dict[str, Any]] = []
@@ -203,7 +207,8 @@ def place_label(value: str, points: Sequence[Point], obstacles: Sequence[Box], r
             a['cost'] += 60
         if end and last and len(segments) > 1 and _segment_distance(a['point'], last['a'], last['b']) < 1:
             a['cost'] += 60
-        if any(_segment_distance(a['point'], route[i], route[i + 1]) < 3 for route in routes for i in range(len(route) - 1)):
+        x, y = a['point']
+        if any(_segment_distance((x, y), p, q) < 3 for p, q in nearby.segments(routes, x - 4, y - 4, x + 4, y + 4)):
             a['cost'] += 40
     candidates: list[dict[str, Any]] = []
     for a in anchors:
@@ -216,11 +221,11 @@ def place_label(value: str, points: Sequence[Point], obstacles: Sequence[Box], r
                     else:
                         box = (point[0] - gap - width if side < 0 else point[0] + gap, point[1] - height / 2, width, height)
                     candidates.append({'box': box, 'point': point, 'cost': gap + a['cost'] + (0 if vertical == a['horizontal'] else 4)})
-    band = obstacles[0] if obstacles else (0, 0, 0, 0)
+    band = next(iter(obstacles), (0, 0, 0, 0))
     chosen = None
     for c in sorted(candidates, key=lambda c: c['cost']):                       # a stable sort: ties keep the order made
         b = c['box']
-        if b[1] >= band[1] + band[3] and all(not meets(b, o) for o in occupied) and \
+        if b[1] >= band[1] + band[3] and free(b) and \
                 (not avoid_route or not _route_meets(points, (b[0] - 5, b[1] - 5, b[2] + 10, b[3] + 10))):
             chosen = c
             break
@@ -233,7 +238,7 @@ def place_label(value: str, points: Sequence[Point], obstacles: Sequence[Box], r
                 break
             point = ((seg['a'][0] + seg['b'][0]) / 2, (seg['a'][1] + seg['b'][1]) / 2)
             box = (point[0] - width / 2, point[1] - height / 2, width, height)
-            if all(not meets(box, o) for o in occupied):
+            if free(box):
                 on_line = {'box': box, 'point': point}
                 break
     pick = on_line or chosen
@@ -241,7 +246,7 @@ def place_label(value: str, points: Sequence[Point], obstacles: Sequence[Box], r
     if pick:
         box = pick['box']
     else:
-        bottom = max([point[1], *[o[1] + o[3] for o in occupied], *([p[1] for p in points] if avoid_route else [])])
+        bottom = max([point[1], *[o[1] + o[3] for o in obstacles], *[o[1] + o[3] for o in reserved], *([p[1] for p in points] if avoid_route else [])])
         box = (point[0] - width / 2, bottom + 16, width, height)
     reserved.append(box)
     closest = (max(box[0], min(box[0] + box[2], point[0])), max(box[1], min(box[1] + box[3], point[1])))

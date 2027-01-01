@@ -1,0 +1,113 @@
+version sbnd_v1.00
+
+element "set" as "uaf.standardcollection"
+    with
+        id "set"
+        title "Public warning rules"
+
+element "text" as "uaf.standard"
+    with
+        id "text"
+        title "Message layout"
+        description "Place, time and advice."
+        metadata
+            x_diagram
+                code "N1"
+
+element "time" as "uaf.standard"
+    with
+        id "time"
+        title "Date and time"
+        description "One way to write them."
+        metadata
+            x_diagram
+                code "N2"
+
+element "radio" as "uaf.protocol"
+    with
+        id "radio"
+        title "Station radio"
+        description "How a station reports."
+
+element "next" as "uaf.standard"
+    with
+        id "next"
+        title "Spoken messages"
+        description "Expected next year."
+        metadata
+            x_diagram
+                code "N3"
+
+relation "link1" as "uaf.complieswith"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "text"
+            item
+                definition
+                    id "set"
+
+relation "link2" as "uaf.complieswith"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "time"
+            item
+                definition
+                    id "set"
+
+relation "link3" as "uaf.complieswith"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "radio"
+            item
+                definition
+                    id "time"
+
+relation "link4" as "uaf.forecast"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "set"
+            item
+                definition
+                    id "next"
+
+view "view" as "uaf.standards@1"
+    with
+        id "view"
+        title "Standards for messages"
+        selection
+            include
+                item
+                    id "set"
+                item
+                    id "text"
+                item
+                    id "time"
+                item
+                    id "radio"
+                item
+                    id "next"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

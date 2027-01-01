@@ -70,7 +70,7 @@ describe('ProjectGitDialog', () => {
 });
 
 describe('GitHistoryDialog', () => {
-  const history = {enabled: true, can_sync: true, remote: 'origin', repository: '/srv/jobs', path: 'jobs/j1.ddn',
+  const history = {enabled: true, can_sync: true, remote: 'origin', repository: '/srv/jobs', path: 'jobs/j1.sbnd',
     commits: [{commit: 'abcdef1234567890', at: '2026-12-01T10:00:00Z', status: 'APPROVED', revision: '2', approved_by: 'bo', author: 'ann', subject: 'Approve'}]};
   const base = {open: true, job: {name: 'Sales'}, onCommit: jest.fn(), onSync: jest.fn(), onRestore: jest.fn(), onClose: jest.fn()};
 

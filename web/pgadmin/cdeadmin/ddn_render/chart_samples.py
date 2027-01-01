@@ -1,6 +1,6 @@
 """The sample marks (histogram, density, qq, quantiledot) of the chart profiles.
 
-ScratchBird Studio's own implementation of the behaviour DDN's reference tool shows for raw-sample charts: ``points`` carry one observation each
+ScratchBird Studio's own implementation of the behaviour SBN's reference tool shows for raw-sample charts: ``points`` carry one observation each
 (``x``), ``plot`` is the plot rectangle, ``axes`` draws the shared axes and every mark adds its items through ``scene.add`` in the reference order."""
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def js_text(value: Any) -> str:
 
 
 def list_of(value: Any) -> list[Any] | None:
-    """The array a property holds: a list, or what the DDN reader makes of repeated ``item`` lines (``{'items': [...]}``); otherwise ``None``."""
+    """The array a property holds: a list, or what the SBN reader makes of repeated ``item`` lines (``{'items': [...]}``); otherwise ``None``."""
     if isinstance(value, list):
         return value
     if isinstance(value, Mapping) and isinstance(value.get('items'), list) and set(value) <= {'items', 'value'}:
@@ -117,7 +117,7 @@ def _density(scene: Any, points: list[Any], samples: list[float], plot: Mapping[
     try:
         bandwidth, curve = stats.kernel_density(samples)
     except ValueError as error:
-        scene.issue(str(error), 'DDN-PJ132')
+        scene.issue(str(error), 'SBN-PJ132')
         return
     xd = extent([p[0] for p in curve])
     yd = extent([p[1] for p in curve], True)
@@ -134,7 +134,7 @@ def _density(scene: Any, points: list[Any], samples: list[float], plot: Mapping[
 
 def _qq(scene: Any, points: list[Any], samples: list[float], plot: Mapping[str, float], axes: Callable[..., None]) -> None:
     if all(v == samples[0] for v in samples):
-        scene.issue('Normal QQ comparison is UNKNOWN for zero-variance samples.', 'DDN-PJ132')
+        scene.issue('Normal QQ comparison is UNKNOWN for zero-variance samples.', 'SBN-PJ132')
         return
     ordered = sorted(points, key=lambda p: (float(p.x), p.datum.ordinal))
     pairs = [(stats.inverse_normal((i + 0.5) / len(ordered)), float(p.x)) for i, p in enumerate(ordered)]

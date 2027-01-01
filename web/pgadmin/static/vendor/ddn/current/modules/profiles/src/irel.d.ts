@@ -17,7 +17,7 @@ export interface IrelLinkInput {
     readonly note?: unknown;
 }
 export interface IrelIssue {
-    readonly code: 'DDN-IREL-SELF' | 'DDN-IREL-DUPLICATE' | 'DDN-IREL-ORPHAN' | 'DDN-IREL-SMALL' | 'DDN-IREL-LARGE';
+    readonly code: 'SBN-IREL-SELF' | 'SBN-IREL-DUPLICATE' | 'SBN-IREL-ORPHAN' | 'SBN-IREL-SMALL' | 'SBN-IREL-LARGE';
     readonly message: string;
     readonly key?: string;
 }
@@ -47,7 +47,7 @@ export interface IrelResult {
     readonly links: readonly IrelLink[];
     readonly issues: readonly IrelIssue[];
 }
-/** More issues than this is the warning DDN-IREL-LARGE. */
+/** More issues than this is the warning SBN-IREL-LARGE. */
 export declare const IREL_LARGE = 12;
 /** "5 issues, 7 influences" ("1 issue, 1 influence"). */
 export declare const irelCaption: (issues: number, influences: number) => string;

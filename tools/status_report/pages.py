@@ -7,24 +7,28 @@
 #
 ##########################################################################
 
-"""The status report's pages: plain HTML files that open from disk, drawn from ``status_report.assess`` and the diagrams the reference viewer captured. No scripts from elsewhere and
+"""The status report's pages: plain HTML files that open from disk, drawn from ``status_report.assess`` and the diagrams that Studio's own renderer makes. No scripts from elsewhere and
 nothing loaded from the network. The first page's account of why the project exists is read from docs/STATUS_REPORT.md, so there is one text to correct."""
 
 from __future__ import annotations
 
+import importlib.util
 import json
-import os
+import multiprocessing
 import re
 import shutil
-import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from html import escape as e
 from pathlib import Path
 
 import sbn
 import status_report as sr
 
-DDN = sr.ROOT / 'web/pgadmin/static/vendor/ddn/current'
 FONTS = sr.ROOT / 'web/pgadmin/static/fonts/notation'
+HOME = sr.ROOT / 'website'             # the report is the folder "status" of the website
+MARK = 'report.css'                     # the file that says a folder is a report
 STATE = {'working': ((4,), 'Works', 'success'), 'partly': ((2,), 'Partly there', 'warning'), 'missing': ((0,), 'Not there yet', 'muted')}
 PROOF = {'no test': 'no test', 'failed': 'a test fails', 'skipped': 'needs a live server, not run', 'not run': 'not run'}
 
@@ -73,22 +77,26 @@ def _dialog_file(module: dict, dialog: dict) -> str:
     return '%s-dialog-%s.html' % (module['meta']['id'].replace('_', '-'), dialog['id'])
 
 
-def _page(title: str, body: str, *, module: dict | None = None, tabs: tuple = (), here: str = '', footer: str = '') -> str:
-    project = sr.settings()['project']
+def _site():
+    """The website's own builder: the report's pages are drawn in its frame."""
+    spec = importlib.util.spec_from_file_location('website_build', sr.ROOT / 'tools/website/build.py')
+    found = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(found)
+    return found
 
+
+SITE = _site()
+
+
+def _page(title: str, body: str, *, module: dict | None = None, tabs: tuple = (), here: str = '', footer: str = '') -> str:
     def link(href, text):
         return '<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == here else '', e(text))
-    areas = '<nav class="areas" aria-label="The interface"><div class="wrap">%s</div></nav>' % ''.join(link(*tab) for tab in tabs) if tabs else ''
-    if module:
-        areas = '<nav class="areas" aria-label="In this module"><div class="wrap">%s</div></nav>' % ''.join(link(_area_file(module, a), a['title']) for a in module['areas'])
-    module_links = ''.join(link('%s.html' % m['id'].replace('_', '-'), m['title']) for m in sr.settings()['modules'])
-    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title>'
-            '<link rel="stylesheet" href="style.css"><script>try{if(localStorage.getItem("status-theme")==="light")document.documentElement.dataset.theme="light"}catch(x){}</script></head><body>'
-            '<a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap"><a class="mark" href="index.html">%s <span>status report</span></a><nav aria-label="Report">%s%s</nav>'
-            '<button class="theme" type="button">Light or dark</button></div></header>%s<main id="main" class="wrap">%s</main><footer><div class="wrap">%s</div></footer>'
-            '<script>document.querySelector(".theme").addEventListener("click",function(){var d=document.documentElement,l=d.dataset.theme==="light";if(l)delete d.dataset.theme;else d.dataset.theme="light";'
-            'try{localStorage.setItem("status-theme",l?"dark":"light")}catch(x){}})</script></body></html>\n') % (
-                e(title), e(project['name']), link('index.html', 'The project'), link('history.html', 'History') + link('interface.html', 'Interface') + link('coverage.html', 'Coverage') + module_links, areas, body, footer)
+
+    def line(kind, name, links):
+        return '<nav class="%s" aria-label="%s">%s</nav>' % (kind, name, ''.join(link(*i) for i in links))
+    parts = [('index.html', 'Summary'), ('history.html', 'History and faults'), ('interface.html', 'Interface'), ('coverage.html', 'Coverage')] + [('%s.html' % m['id'].replace('_', '-'), m['title']) for m in sr.settings()['modules']]
+    within = line('parts', 'The interface', tabs) if tabs else line('parts', 'In this module', [(_area_file(module, a), a['title']) for a in module['areas']]) if module else ''
+    return SITE.report_page(title, line('contents', 'The status report', parts) + within + body, footer)
 
 
 def _area_file(module: dict, area: dict) -> str:
@@ -96,7 +104,7 @@ def _area_file(module: dict, area: dict) -> str:
 
 
 def _picture(name: str, svgs: dict[str, str], caption: str, label: str, source: str) -> str:
-    """The captured diagram, inline so the page's own Inter is used, with its identifiers made unique to the page."""
+    """A diagram, inline so the page's own Inter is used, with its identifiers made unique to the page."""
     svg = svgs[name]
     for old in set(re.findall(r'\bid="([^"]+)"', svg)):
         new = '%s-%s' % (name, old)
@@ -104,7 +112,7 @@ def _picture(name: str, svgs: dict[str, str], caption: str, label: str, source: 
         svg = re.sub(r'(aria-(?:labelledby|describedby)="[^"]*?)\b%s\b' % re.escape(old), lambda m: m.group(1) + new, svg)
     svg = re.sub(r'^.*?(?=<svg)', '', svg, flags=re.S)
     width = float(re.search(r'viewBox="[^"]*?([\d.]+)[\s,]+[\d.]+"', svg).group(1))
-    return ('<figure><div class="sheet scroll" tabindex="0" role="group" aria-label="%s" style="max-width:%dpx">%s</div><figcaption>%s <a href="diagrams/%s.ddn">Diagram source</a>, view <code>%s</code>.</figcaption></figure>'
+    return ('<figure><div class="sheet scroll" tabindex="0" role="group" aria-label="%s" style="max-width:%dpx">%s</div><figcaption>%s <a href="diagrams/%s.sbnd">Diagram source</a>, view <code>%s</code>.</figcaption></figure>'
             % (e(label), width, svg, e(caption), source, e(name)))
 
 
@@ -317,7 +325,7 @@ def _tools_page(module: dict, svgs: dict, footer: str) -> str:
     waits = ['<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (e(t['title']), e(d['on']), e(d['why'])) for t in module['areas'] for d in t.get('depends_on', [])]
     body = ('<h1>%s</h1><p class="lead">%s</p><p>%s</p>' % (e(title), e(module['meta']['summary']), _stage(module)) + _facts(_tool_facts(module['totals']))
             + '<div class="prose"><p>ScratchBird Notation is a separate project: a file and data exchange format. Its own tools are small, standalone proofs of concept, made to check the diagrams that other projects generate. '
-              'Studio has to draw, edit, check and convert much larger diagrams, so it is getting tools of its own. The notation project\'s tools stay useful for checking what Studio draws. This report\'s own diagrams are drawn with them for now.</p></div>'
+              'Studio has to draw, edit, check and convert much larger diagrams, so it is getting tools of its own. The notation project\'s tools stay useful for checking what Studio draws. This report\'s diagrams are drawn by Studio and checked with the notation project\'s verifier.</p></div>'
             + _picture('overview', svgs, 'Each bar is one tool. The number after each name is its weight.', '%s: how much of each tool is done' % title, source)
             + '<h2>The tools</h2>' + _table(['Tool', 'Done', 'Share', 'Parts that do their job', 'Proven', 'What it is for'], rows)
             + '<h2>What waits on what</h2>' + _table(['Tool', 'Needs', 'For'], waits)
@@ -335,7 +343,7 @@ def _engines(module: dict) -> str:
     for key, name in names.items():
         here = [x[key] for x in judged if x[key] != 'none']
         rows.append('<tr><th scope="row">%s</th>%s</tr>' % (name, ''.join('<td class="n">%d</td>' % n for n in (here.count('working'), here.count('partly'), here.count('missing'), len(judged) - len(here)))))
-    return ('<h2>Engine by engine</h2><p>A control counts as doing its job only when it does so on every engine that can have it. Taken one at a time, each engine is further along.</p>'
+    return ('<h2 id="engines">Engine by engine</h2><p>A control counts as doing its job only when it does so on every engine that can have it. Taken one at a time, each engine is further along.</p>'
             + _table(['Engine', 'Do their job', 'Partly', 'Not there', 'Does not apply'], rows))
 
 
@@ -448,7 +456,7 @@ def _index_page(modules: list[dict], footer: str) -> str:
     stages = ['<tr><td><span class="stage t-%s">%s %s</span></td><td>%s</td></tr>' % (s['tone'], _symbol(*s['symbol']), e(s['word']), e(s['meaning'])) for s in config['stages']]
     names = ['<tr><td>%s</td><td>%s</td></tr>' % (e(a), e(b)) for a, b in config['names']]
     return _page('%s, status report' % project['name'], (
-        '<h1>Where %s stands</h1><p class="lead">What works, what is half done, and what has not been started, taken from the code and its tests.</p>' % e(project['name'])
+        '<p class="place">Status report</p><h1>Where %s stands</h1><p class="lead">What works, what is half done, and what has not been started, taken from the code and its tests.</p>' % e(project['name'])
         + _table(['Module', 'Stage', 'What was found'], rows)
         + _not_audited()
         + '<h2>Why this project exists</h2><div class="prose">%s</div>' % _why()
@@ -469,14 +477,22 @@ def _index_page(modules: list[dict], footer: str) -> str:
 
 
 def build(module_ids: list[str], out: Path, screens: Path | None = None, history: bool = True) -> str:
-    """The report for these modules, written beside the old one and put in its place when it is complete: a run that fails leaves the old report as it was."""
-    out = Path(out).resolve()
-    if sr.ROOT in out.parents or out == sr.ROOT:
-        raise SystemExit('Write the report outside the repository; it is generated output.')
-    if out.exists() and any(out.iterdir()) and not (out / 'style.css').is_file():
+    """The report for these modules, as the folder ``status`` of the website in ``out``. It is written beside the old one and put in its place when it is
+    complete: a run that fails leaves the old report as it was. Any other folder gets a copy of the whole website, so that the report can be read there."""
+    site = Path(out).resolve()
+    out = site / 'status'
+    if site != HOME.resolve() and (sr.ROOT in site.parents or site == sr.ROOT):
+        raise SystemExit('In the repository the report can only be written to the website folder.')
+    if site == HOME.resolve() and (not history or module_ids != [m['id'] for m in sr.settings()['modules']]):
+        raise SystemExit('The website gets the whole report only. Name another folder for a part of it.')
+    if site != HOME.resolve() and site.exists() and any(site.iterdir()) and not (out / MARK).is_file():
+        raise SystemExit('%s holds something other than a report. Choose another folder.' % site)
+    if out.exists() and any(out.iterdir()) and not (out / MARK).is_file():
         raise SystemExit('%s holds something other than a report. Choose another folder.' % out)
     new = out.with_name(out.name + '.new')
     shutil.rmtree(new, ignore_errors=True)
+    if site != HOME.resolve():
+        shutil.copytree(HOME, site, dirs_exist_ok=True, ignore=shutil.ignore_patterns('status'))
     said = _write(module_ids, new, screens, history)
     shutil.rmtree(out, ignore_errors=True)
     new.rename(out)
@@ -484,8 +500,6 @@ def build(module_ids: list[str], out: Path, screens: Path | None = None, history
 
 
 def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool) -> str:
-    """One module's drawings do not wait for another's."""
-    from concurrent.futures import ThreadPoolExecutor
     errors = [line for m in module_ids for line in sr.problems(m)[0]]
     if errors:
         raise SystemExit('The records have %d error(s). Run the check first.' % len(errors))
@@ -494,8 +508,7 @@ def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool
     absent = [f for f in wanted if screens is None or not (Path(screens) / f).is_file()]
     if absent:
         raise SystemExit('These screenshots were not found; name their folder with --screens: %s' % ', '.join(absent))
-    with ThreadPoolExecutor() as pool:
-        drawn = list(pool.map(lambda m: _drawings(m, out), modules))
+    drawn = [_drawings(m, out) for m in modules]
     (out / 'images').mkdir(exist_ok=True)
     for area in (a for m in modules for a in m['areas']):
         for end in ('', '-dark') if area.get('mockup') else ():
@@ -504,14 +517,10 @@ def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool
             shutil.copyfile(picture if picture.is_file() else light, out / 'images' / picture.name)
         for screen in area.get('screens', []):
             shutil.copyfile(Path(screens) / screen['file'], out / 'images' / screen['file'])
-    (out / 'fonts').mkdir(exist_ok=True)
-    for name in ('Inter-Variable.woff2', 'OFL.txt'):
-        shutil.copyfile(FONTS / 'inter' / name, out / 'fonts' / name)
-    shutil.copyfile(sr.HERE / 'style.css', out / 'style.css')
+    shutil.copyfile(sr.HERE / MARK, out / MARK)
     made = sr.revision()
-    footer = ('<p>Made from commit <code>%s</code> of %s%s. Diagrams: ScratchBird Notation (still written as DDN), checked and drawn by its own tools, release <code>%s</code>.</p><p>The report is under the PostgreSQL Licence. '
-              'The typeface is Inter, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>' % (
-                  e(made['commit']), _date(made['date']), ', with code changes that are not committed yet' if made['uncommitted_code'] else '', e(json.loads((DDN / 'integration.json').read_text())['release'][:12])))
+    footer = ('<p>Made from commit <code>%s</code> of %s%s. Diagrams: ScratchBird Notation, drawn by Studio itself.</p><p>The report is under the PostgreSQL Licence.</p>' % (
+                  e(made['commit']), _date(made['date']), ', with code changes that are not committed yet' if made['uncommitted_code'] else ''))
     pages = {'index.html': _index_page(modules, footer), 'coverage.html': _coverage_page(modules, footer)}
     for module, svgs in zip(modules, drawn):
         here = '%s.html' % module['meta']['id'].replace('_', '-')
@@ -532,9 +541,26 @@ def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool
         _history(modules, out, footer, made, pages)
     else:
         pages = {name: text.replace('<a href="history.html">History</a>', '') for name, text in pages.items()}
+    _small_pictures(out / 'images', pages)
     for name, text in pages.items():
         (out / name).write_text(text, encoding='utf-8')
     return '%d pages, and %d notation file(s) with %d views' % (len(pages), len(modules), sum(map(len, drawn)))
+
+
+def _small_pictures(folder: Path, pages: dict) -> None:
+    """Every picture as WebP, without loss: the website is kept in Git, and the PNG files are four times the size."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image
+
+    def one(png: Path) -> None:
+        with Image.open(png) as picture:
+            picture.convert('RGB').save(png.with_suffix('.webp'), lossless=True, quality=60, method=4)
+        png.unlink()
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(one, folder.glob('*.png')))
+    for name, text in pages.items():
+        pages[name] = re.sub(r'(src="images/[^"]+)\.png"', r'\1.webp"', text)
 
 
 def _history(modules: list[dict], out: Path, footer: str, made: dict, pages: dict) -> None:
@@ -555,15 +581,26 @@ def _drawings(module: dict, out: Path) -> dict[str, str]:
     return _capture(sbn.book(module, {k: v['word'] for k, v in _stages().items()}), module['meta']['id'].replace('_', '-'), out)
 
 
+@lru_cache(maxsize=1)
+def _workers() -> ProcessPoolExecutor:
+    return ProcessPoolExecutor(6, mp_context=multiprocessing.get_context('forkserver'))
+
+
+def _drawn(text: str, view: str) -> tuple[str, list[str]]:
+    """One view as SVG, drawn by Studio's own renderer, and what it found wrong."""
+    sys.path[:0] = [str(sr.ROOT / 'web')] * (str(sr.ROOT / 'web') not in sys.path)
+    from pgadmin.cdeadmin.ddn_render import painter, scene
+    made = scene.build_scene(text, view)
+    return painter.draw_scene(made), ['%s: %s' % (view, d.get('message') or d.get('code')) for d in made['diagnostics'] if d.get('severity') in ('error', 'warning')]
+
+
 def _capture(book: sbn.Book, name: str, out: Path) -> dict[str, str]:
-    """Write a notation file, have it verified and drawn."""
-    diagrams = out / 'diagrams' / name
-    diagrams.mkdir(parents=True, exist_ok=True)
-    done = subprocess.run(['node', str(sr.HERE / 'capture.mjs'), str(diagrams)], input=json.dumps({name: {'text': book.text(), 'views': book.names}}), capture_output=True, text=True, timeout=60 + 5 * len(book.names), env=dict(os.environ))
-    if done.returncode:
-        raise SystemExit('The diagrams could not be drawn: %s' % done.stderr[-800:])
-    bad = {k: v['diagnostics'] for k, v in json.loads(done.stdout).items() if v['diagnostics']}
-    if bad:
-        raise SystemExit('The notation verifier refused: %s' % json.dumps(bad)[:800])
-    (diagrams.parent / ('%s.ddn' % name)).write_text(book.text(), encoding='utf-8')
-    return {view: (diagrams / ('%s.svg' % view)).read_text(encoding='utf-8') for view in book.names}
+    """Write a notation file and draw every view of it."""
+    text = book.text()
+    (out / 'diagrams').mkdir(parents=True, exist_ok=True)
+    (out / 'diagrams' / ('%s.sbnd' % name)).write_text(text, encoding='utf-8')
+    made = dict(zip(book.names, _workers().map(_drawn, [text] * len(book.names), book.names)))
+    wrong = [line for _svg, lines in made.values() for line in lines]
+    if wrong:
+        raise SystemExit('Studio could not draw every diagram: %s' % '; '.join(wrong)[:800])
+    return {view: svg for view, (svg, _lines) in made.items()}

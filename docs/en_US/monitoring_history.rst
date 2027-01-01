@@ -17,7 +17,7 @@ of viewers and user connections. The destination connection and transaction are
 owned by the archive writer. The source is never committed or rolled back by it.
 The in-memory dashboard still describes current collection; archived observations
 are opened separately through **Persistent history** in the display-only viewer.
-The existing DDN trend renderer displays both original and downsampled samples.
+The existing SBN trend renderer displays both original and downsampled samples.
 
 Deployment
 ----------

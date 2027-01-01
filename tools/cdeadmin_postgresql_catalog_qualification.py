@@ -145,7 +145,7 @@ def qualify(provider, route, password, server, user, receipt, evidence):
             generation=native['generation'], engine='postgresql')
         diagram = document['diagram']
         assert diagram['foreign_keys'] >= 1 and not diagram.get('unavailable')
-        source = diagram['snapshot']['files']['relations.ddn']
+        source = diagram['snapshot']['files']['relations.sbnd']
         assert name + '.parent [table]' in source
         assert name + '.events [partitioned-table]' in source
         assert 'integer[]' in source and 'Native column comment' in source

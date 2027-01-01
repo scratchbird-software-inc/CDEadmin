@@ -1,0 +1,109 @@
+version sbnd_v1.00
+
+element "join" as "ui.frame"
+    with
+        id "join"
+        title "Join the library"
+
+element "intro" as "ui.label"
+    with
+        id "intro"
+        title "Fill in this form to get a library card."
+
+element "cover" as "ui.image"
+    with
+        id "cover"
+        title "Photo of the reading room"
+
+element "name" as "ui.input"
+    with
+        id "name"
+        title "Full name"
+        metadata
+            x_ui
+                placeholder "As on your identity card"
+
+element "mail" as "ui.input"
+    with
+        id "mail"
+        title "Email address"
+        metadata
+            x_ui
+                placeholder "name@example.com"
+
+element "branches" as "ui.list"
+    with
+        id "branches"
+        title "Nearest branches"
+        members
+            item
+                id "b1"
+            item
+                id "b2"
+
+element "b1" as "ui.label"
+    with
+        id "b1"
+        title "Main Street"
+
+element "b2" as "ui.label"
+    with
+        id "b2"
+        title "Harbour"
+
+element "news" as "ui.checkbox"
+    with
+        id "news"
+        title "Send me the monthly newsletter"
+        metadata
+            x_ui
+                checked true
+
+element "send" as "ui.button"
+    with
+        id "send"
+        title "Get my card"
+
+view "view" as "wireframe.ui@1"
+    with
+        id "view"
+        title "Library sign-up form"
+        selection
+            include
+                item
+                    id "join"
+                item
+                    id "intro"
+                item
+                    id "cover"
+                item
+                    id "name"
+                item
+                    id "mail"
+                item
+                    id "branches"
+                item
+                    id "news"
+                item
+                    id "send"
+        regions
+            item
+                id "r"
+                name "Join the library"
+                scope
+                    id "join"
+                members
+                    item
+                        id "intro"
+                    item
+                        id "cover"
+                    item
+                        id "name"
+                    item
+                        id "mail"
+                    item
+                        id "branches"
+                    item
+                        id "news"
+                    item
+                        id "send"

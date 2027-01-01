@@ -29,7 +29,7 @@ const paths = {
 };
 export function uiIcon(document, name) {
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
-    svg.classList.add('ddn-ui-icon');
+    svg.classList.add('sbn-ui-icon');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('width', '16');
     svg.setAttribute('height', '16');

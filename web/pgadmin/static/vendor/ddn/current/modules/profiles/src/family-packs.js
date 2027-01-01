@@ -9,7 +9,7 @@ const families = new Map();
 const evaluators = new Map();
 /** Trusted compiled family entry points install data before their executable rules. */
 export function registerProfileFamily(id, profiles, evaluate) {
-    const packId = 'ddn-' + id;
+    const packId = 'sbn-' + id;
     const expected = catalogueFamilies[id];
     if (!expected || id === 'native' || profiles.length !== expected.profiles.length || new Set(profiles).size !== profiles.length || profiles.some(profile => !expected.profiles.includes(profile)))
         throw new Error('Invalid profile family manifest: ' + id);
@@ -25,7 +25,7 @@ export function registerProfileFamily(id, profiles, evaluate) {
         throw new Error('Duplicate profile family: ' + id);
     evaluators.set(packId, evaluate);
     families.set(packId, freezeProfileData({
-        manifest: freezeProfileData({ id: packId, version: '1.0.0', api: '1.0', hash: expected.hash, languages: [contractVersion], defaults: [contractVersion], profiles: [...expected.profiles], dependencies: ['ddn-native'], capabilities: ['ddn.family.descriptors', 'ddn.family.verification'] }),
+        manifest: freezeProfileData({ id: packId, version: '1.0.0', api: '1.0', hash: expected.hash, languages: [contractVersion], defaults: [contractVersion], profiles: [...expected.profiles], dependencies: ['sbn-native'], capabilities: ['sbn.family.descriptors', 'sbn.family.verification'] }),
         registrations: freezeProfileData({ profiles: expected.profiles.map(profile => profileDescriptor(profile)), rules: rulesFor(expected.profiles, evaluate) }),
     }));
 }

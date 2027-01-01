@@ -1,0 +1,137 @@
+version sbnd_v1.00
+
+element "o" as "object"
+    with
+        id "o"
+        title "Open the new warehouse on 1 March"
+        metadata
+            x_pdpc
+                kind "objective"
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Sign the lease"
+        metadata
+            x_pdpc
+                kind "step"
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "The landlord signs late"
+        metadata
+            x_pdpc
+                kind "failure"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Pay the deposit early"
+        metadata
+            x_pdpc
+                kind "countermeasure"
+                feasible "yes"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Change the landlord"
+        metadata
+            x_pdpc
+                kind "countermeasure"
+                feasible "no"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Ask the bank for a letter"
+        metadata
+            x_pdpc
+                kind "countermeasure"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "o"
+            item
+                definition
+                    id "s1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "f1"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "c1"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "c2"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "c3"
+
+view "view" as "pdpc.chart@1"
+    with
+        id "view"
+        title "Process decision program chart"
+        selection
+            include
+                item
+                    id "o"
+                item
+                    id "s1"
+                item
+                    id "f1"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+        projection
+            options

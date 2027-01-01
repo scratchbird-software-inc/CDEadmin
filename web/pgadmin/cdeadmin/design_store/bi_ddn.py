@@ -2469,7 +2469,7 @@ def question_to_ddn(
     layout_positions: Mapping[str, Mapping[str, float]] | None = None,
     question_notes: str = '',
 ) -> tuple[str, dict[str, str]]:
-    """Serialize a BI Question losslessly into ``ddn-next-1`` text."""
+    """Serialize a BI Question losslessly into ``sbnd_v1.00`` text."""
     question = validate_bi_question(question_raw)
     id_map: dict[str, str] = dict(element_ids or {})
     pos_map = dict(layout_positions or {})
@@ -3313,7 +3313,7 @@ def dashboard_to_ddn(
     layout_positions: Mapping[str, Mapping[str, float]] | None = None,
     dashboard_notes: str = '',
 ) -> tuple[str, dict[str, str]]:
-    """Serialize a BI Dashboard losslessly into ``ddn-next-1`` text."""
+    """Serialize a BI Dashboard losslessly into ``sbnd_v1.00`` text."""
     dashboard = validate_bi_dashboard(dashboard_raw)
     id_map: dict[str, str] = dict(element_ids or {})
     pos_map = dict(layout_positions or {})

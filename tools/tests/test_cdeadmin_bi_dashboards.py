@@ -821,8 +821,8 @@ class MonitoringConversionTests(unittest.TestCase):
                 back = dashboard_ddn.dashboard_to_ddn(converted['dashboard'])
                 self.assertEqual(back['loss'], [])
                 self.assertEqual(
-                    back['snapshot']['files']['dashboard.ddn'],
-                    fixture['snapshot']['files']['dashboard.ddn'])
+                    back['snapshot']['files']['dashboard.sbnd'],
+                    fixture['snapshot']['files']['dashboard.sbnd'])
                 self.assertEqual(back['snapshot']['view'],
                                  fixture['snapshot']['view'])
 
@@ -832,7 +832,7 @@ class MonitoringConversionTests(unittest.TestCase):
         self.assertEqual(document['settings']['monitoring'], {
             'module': 'scratchrobin.sqlite.monitoring',
             'channel': 'scratchrobin.sqlite.monitoring.observations',
-            'columns': 2, 'entry': 'dashboard.ddn', 'view': 'dashboard'})
+            'columns': 2, 'entry': 'dashboard.sbnd', 'view': 'dashboard'})
         self.assertEqual([t['id'] for t in document['tabs']], ['dashboard'])
         self.assertEqual(document['name'], 'SQLite database dashboard')
         cards = document['cards']
@@ -865,7 +865,7 @@ class MonitoringConversionTests(unittest.TestCase):
         if shutil.which('node') is None:
             self.skipTest('node is required')
         try:
-            from pgadmin.cdeadmin.workspace.dashboard_validation import (
+            from pgadmin.cdeadmin.workspace.monitoring_dashboards.publication import (
                 validate_dashboard as publish_validate,
             )
         except Exception as exc:  # pragma: no cover
@@ -919,31 +919,31 @@ class MonitoringConversionTests(unittest.TestCase):
                     'channel': 'scratchrobin.sqlite.monitoring.'
                                'observations'}}})
         broken = copy.deepcopy(fixture)
-        broken['files']['dashboard.ddn'] = broken['files'][
-            'dashboard.ddn'].replace('data "observations"', 'data "other"')
+        broken['files']['dashboard.sbnd'] = broken['files'][
+            'dashboard.sbnd'].replace('data "observations"', 'data "other"')
         with self.assertRaisesRegex(BIError, 'not a monitoring dashboard'):
             dashboard_ddn.ddn_to_dashboard(broken)
         wide = copy.deepcopy(fixture)
-        wide['files']['dashboard.ddn'] = wide['files']['dashboard.ddn'].replace(
+        wide['files']['dashboard.sbnd'] = wide['files']['dashboard.sbnd'].replace(
             '                columns 2\n', '                columns 7\n')
         with self.assertRaisesRegex(BIError, 'columns'):
             dashboard_ddn.ddn_to_dashboard(wide)
 
     def test_unknown_declarations_and_orphans_are_loss_not_silence(self):
         fixture = copy.deepcopy(self.fixtures['sqlite_database']['snapshot'])
-        text = fixture['files']['dashboard.ddn']
+        text = fixture['files']['dashboard.sbnd']
         text += ('\nelement "extra" as "record"\n    with\n'
                  '        id "extra"\n        title "Extra"\n')
         text = text.replace('panel "limitations"', 'panel "limitations"')
-        fixture['files']['dashboard.ddn'] = text
+        fixture['files']['dashboard.sbnd'] = text
         loss = dashboard_ddn.ddn_to_dashboard(fixture)['loss']
         self.assertEqual([i['code'] for i in loss], ['declaration_dropped'])
         # remove the composed reference to one panel: its rows are orphaned
         trimmed = copy.deepcopy(self.fixtures['sqlite_database']['snapshot'])
         marker = '                    item\n                        target\n' \
                  '                            id "limitations"'
-        head, _, _ = trimmed['files']['dashboard.ddn'].partition(marker)
-        trimmed['files']['dashboard.ddn'] = head
+        head, _, _ = trimmed['files']['dashboard.sbnd'].partition(marker)
+        trimmed['files']['dashboard.sbnd'] = head
         loss = dashboard_ddn.ddn_to_dashboard(trimmed)['loss']
         self.assertIn('observations_unreferenced',
                       [i['code'] for i in loss])
@@ -954,7 +954,7 @@ class MonitoringConversionTests(unittest.TestCase):
         files = dashboard_ddn.dashboard_panel_files(
             fixture['panels'], fixture['title'], fixture['module'])
         self.assertEqual(files, fixture['files'])
-        text = files['dashboard.ddn']
+        text = files['dashboard.sbnd']
         self.assertIn('item "line1\\nline2"', text)
         self.assertIn('panel_long_1', text)
         parsed = dashboard_ddn.parse_declarations(text)

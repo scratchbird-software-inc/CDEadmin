@@ -23,7 +23,7 @@ bash tools/development/verify_all.sh test report -- -k postgres   # a subset: ex
 ## What it does, in order
 
 1. **preflight**: interpreter, `docker node corepack go cc make git`, the four database images pulled (`postgres:18.3`, `mariadb:12.2.2`, `mysql:9.7.0`, `firebirdsql/firebird:5.0.4`).
-2. **build** (only with `build` or `all`): interpreter, `.venv`, then `dev.sh ddn frontend sqlite-config clients`. The DDN copy is refreshed from the current DDN checkout before the web bundle, as `AGENTS.md` requires.
+2. **build** (only with `build` or `all`): interpreter, `.venv`, then `dev.sh ddn frontend sqlite-config clients`. The SBN copy is refreshed from the current SBN checkout before the web bundle, as `AGENTS.md` requires.
 3. **engines**: `live_engines.sh up` (PostgreSQL 18.3 on 56001, MariaDB 56002, MySQL 56003, Firebird 56004, host tools copied out of the images) plus two more PostgreSQL servers: `ut05-pg` (56020, replication enabled, work directory `$UT05_WORK` mounted at the same path) for the physical-backup tests and `qa-pg` (54329, user `qa`, no password) for the schema round-trip tests. It writes `.devstate/live/env.sh`.
 4. **test**: sources `env.sh`, then runs `tools/development/test.sh tools/tests` (all Python tests), `make check-gates`, and the JavaScript linter and Jest. Pytest's temporary directory is `../temp-workarea/bt` (outside the repository, because the Firebird release tests refuse evidence inside it, and short, because PostgreSQL Unix sockets are limited to 107 bytes).
 5. **report**: reads the results and prints the totals, every failure, and the skips grouped by reason. Exit code 0 only when there are no failures or errors and the gates and Jest pass.

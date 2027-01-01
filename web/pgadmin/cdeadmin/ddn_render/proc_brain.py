@@ -51,32 +51,32 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], ideas_in: Sequence[Mapping[s
     issues: list[dict[str, Any]] = []
     prompt = clean(prompt_in)
     if not prompt:
-        issues.append(_issue('DDN-BRAIN-PROMPT', 'This record has no prompt: write the question the group was asked as the view option prompt', incomplete=True))
+        issues.append(_issue('SBN-BRAIN-PROMPT', 'This record has no prompt: write the question the group was asked as the view option prompt', incomplete=True))
     round_keys = {r['key'] for r in rounds_in}
     idea_keys = {i['key'] for i in ideas_in}
     by_key = {i['key']: i for i in ideas_in}
     for r in rounds_in:
         kind = clean(r.get('kind'))
         if kind and kind != ROUND_KIND:
-            issues.append(_issue('DDN-BRAIN-KIND', 'The kind of a round must be %s, and "%s" is not' % (ROUND_KIND, kind), r['key'], True))
+            issues.append(_issue('SBN-BRAIN-KIND', 'The kind of a round must be %s, and "%s" is not' % (ROUND_KIND, kind), r['key'], True))
     for i in ideas_in:
         kind = clean(i.get('kind'))
         if kind and kind != IDEA_KIND:
-            issues.append(_issue('DDN-BRAIN-KIND', 'The kind of an idea must be %s, and "%s" is not' % (IDEA_KIND, kind), i['key'], True))
+            issues.append(_issue('SBN-BRAIN-KIND', 'The kind of an idea must be %s, and "%s" is not' % (IDEA_KIND, kind), i['key'], True))
     nested: set[str] = set()
     for r in rounds_in:
         for m in r['members']:
             if m in round_keys and m not in nested:
                 nested.add(m)
-                issues.append(_issue('DDN-BRAIN-NEST', 'A round cannot be inside another round: it is drawn as a round of its own, after the others; write it at the top level', m, True))
+                issues.append(_issue('SBN-BRAIN-NEST', 'A round cannot be inside another round: it is drawn as a round of its own, after the others; write it at the top level', m, True))
     for i in ideas_in:
         for m in i.get('members') or []:
             if m in idea_keys and m not in nested:
                 nested.add(m)
-                issues.append(_issue('DDN-BRAIN-NEST', 'An idea cannot be inside another idea: it is drawn after its holder; write it beside it', m, True))
+                issues.append(_issue('SBN-BRAIN-NEST', 'An idea cannot be inside another idea: it is drawn after its holder; write it beside it', m, True))
             elif m in round_keys and m not in nested:
                 nested.add(m)
-                issues.append(_issue('DDN-BRAIN-NEST', 'A round cannot be inside an idea: it is drawn as a round of its own; write it at the top level', m, True))
+                issues.append(_issue('SBN-BRAIN-NEST', 'A round cannot be inside an idea: it is drawn as a round of its own; write it at the top level', m, True))
     holder: dict[str, str] = {}
     for r in rounds_in:
         for m in r['members']:
@@ -131,19 +131,19 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], ideas_in: Sequence[Mapping[s
     every = [i for b in blocks for i in b['ideas']]
     for idea in every:
         if idea['status'] and idea['status'] not in STATUSES:
-            issues.append(_issue('DDN-BRAIN-STATUS', 'The status "%s" is not kept or parked: it is drawn as written' % idea['status'], idea['key']))
+            issues.append(_issue('SBN-BRAIN-STATUS', 'The status "%s" is not kept or parked: it is drawn as written' % idea['status'], idea['key']))
     if not every:
-        issues.append(_issue('DDN-BRAIN-EMPTY', 'This record has no idea yet: add the ideas that were written'))
+        issues.append(_issue('SBN-BRAIN-EMPTY', 'This record has no idea yet: add the ideas that were written'))
     for b in container_blocks:
         if not b['ideas'] and b['key']:
-            issues.append(_issue('DDN-BRAIN-EMPTY', 'This round has no idea: put the ideas written in this round inside it', b['key']))
+            issues.append(_issue('SBN-BRAIN-EMPTY', 'This round has no idea: put the ideas written in this round inside it', b['key']))
     seen: set[str] = set()
     for idea in every:
         same = idea['text'].lower()
         if not same:
             continue
         if same in seen:
-            issues.append(_issue('DDN-BRAIN-DUPLICATE', 'This idea has the same text as an earlier idea (ignoring capitals)', idea['key']))
+            issues.append(_issue('SBN-BRAIN-DUPLICATE', 'This idea has the same text as an earlier idea (ignoring capitals)', idea['key']))
         seen.add(same)
     return {'prompt': prompt, 'blocks': blocks, 'ideas': len(every), 'rounds': sum(1 for b in blocks if b['source'] != 'unlabelled'),
             'parked': sum(1 for i in every if i['parked']), 'issues': issues}

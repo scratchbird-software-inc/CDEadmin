@@ -1,0 +1,202 @@
+version sbnd_v1.00
+
+element "a" as "container"
+    with
+        id "a"
+        title "Use a spreadsheet"
+        metadata
+            x_decision
+                kind "decision"
+                date "2025-03-10"
+                status "superseded"
+                question "Where is the list kept?"
+        members
+            item
+                id "ak0"
+            item
+                id "ak1"
+
+element "ak0" as "object"
+    with
+        id "ak0"
+        title "Spreadsheet"
+        metadata
+            x_decision
+                kind "alternative"
+                reason "Easy."
+                chosen "yes"
+
+element "ak1" as "object"
+    with
+        id "ak1"
+        title "Ana"
+        metadata
+            x_decision
+                kind "approval"
+                role "Chair"
+                date "2025-03-11"
+
+element "b" as "container"
+    with
+        id "b"
+        title "Use a database"
+        metadata
+            x_decision
+                kind "decision"
+                date "2026-01-14"
+                status "accepted"
+                question "Should the list move?"
+                rationale "Two people overwrote each other."
+        members
+            item
+                id "bk0"
+            item
+                id "bk1"
+            item
+                id "bk2"
+            item
+                id "bk3"
+            item
+                id "bk4"
+            item
+                id "bk5"
+
+element "bk0" as "object"
+    with
+        id "bk0"
+        title "Database"
+        metadata
+            x_decision
+                kind "alternative"
+                reason "No overwriting."
+                chosen "yes"
+
+element "bk1" as "object"
+    with
+        id "bk1"
+        title "Keep the sheet"
+        metadata
+            x_decision
+                kind "alternative"
+                reason "No change."
+
+element "bk2" as "object"
+    with
+        id "bk2"
+        title "Ana"
+        metadata
+            x_decision
+                kind "approval"
+                role "Chair"
+                date "2026-01-15"
+
+element "bk3" as "object"
+    with
+        id "bk3"
+        title "Ben"
+        metadata
+            x_decision
+                kind "approval"
+                role "Treasurer"
+                date "2026-01-15"
+
+element "bk4" as "object"
+    with
+        id "bk4"
+        title "Trial import"
+        metadata
+            x_decision
+                kind "evidence"
+
+element "bk5" as "object"
+    with
+        id "bk5"
+        title "Imported 212 members"
+        metadata
+            x_decision
+                kind "change"
+
+element "c" as "container"
+    with
+        id "c"
+        title "Add an export"
+        metadata
+            x_decision
+                kind "decision"
+                date "2026-02-02"
+                status "proposed"
+                question "Do we need an export?"
+        members
+            item
+                id "ck0"
+            item
+                id "ck1"
+
+element "ck0" as "object"
+    with
+        id "ck0"
+        title "Add an export"
+        metadata
+            x_decision
+                kind "alternative"
+                reason "Members ask for it."
+
+element "ck1" as "object"
+    with
+        id "ck1"
+        title "Skip it"
+        metadata
+            x_decision
+                kind "alternative"
+                reason "Nobody uses it."
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "a"
+        metadata
+            x_decision
+                kind "supersedes"
+
+view "view" as "decision.history@1"
+    with
+        id "view"
+        title "Decision histories"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "ak0"
+                item
+                    id "ak1"
+                item
+                    id "b"
+                item
+                    id "bk0"
+                item
+                    id "bk1"
+                item
+                    id "bk2"
+                item
+                    id "bk3"
+                item
+                    id "bk4"
+                item
+                    id "bk5"
+                item
+                    id "c"
+                item
+                    id "ck0"
+                item
+                    id "ck1"
+                item
+                    id "l1"
+        projection
+            options

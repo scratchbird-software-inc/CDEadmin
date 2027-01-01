@@ -27,7 +27,7 @@ export interface RetroLinkInput {
 }
 /** `incomplete` marks something that is only missing (a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface RetroIssue {
-    readonly code: 'DDN-RETRO-KIND' | 'DDN-RETRO-STATUS' | 'DDN-RETRO-LINK' | 'DDN-RETRO-OWNER' | 'DDN-RETRO-FOLLOWUP' | 'DDN-RETRO-THEME';
+    readonly code: 'SBN-RETRO-KIND' | 'SBN-RETRO-STATUS' | 'SBN-RETRO-LINK' | 'SBN-RETRO-OWNER' | 'SBN-RETRO-FOLLOWUP' | 'SBN-RETRO-THEME';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

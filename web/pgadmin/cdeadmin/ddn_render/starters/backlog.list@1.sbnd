@@ -1,0 +1,81 @@
+version sbnd_v1.00
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Pay with a saved card"
+        metadata
+            x_backlog
+                size "5"
+                ready "yes"
+                sprint "Sprint 12"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Email a receipt after payment"
+        metadata
+            x_backlog
+                size "2"
+                ready "yes"
+                sprint "Sprint 12"
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "Track a parcel from the order page"
+        metadata
+            x_backlog
+                size "8"
+                ready "yes"
+                sprint "Sprint 13"
+
+element "i4" as "object"
+    with
+        id "i4"
+        title "Search the shop by colour"
+        metadata
+            x_backlog
+                size "3"
+                ready "yes"
+                sprint "Sprint 13"
+
+element "i5" as "object"
+    with
+        id "i5"
+        title "Show stock on the product page"
+        metadata
+            x_backlog
+                size "3"
+                ready "yes"
+                sprint "Sprint 13"
+
+element "i6" as "object"
+    with
+        id "i6"
+        title "Keep a wish list"
+        metadata
+            x_backlog
+                size "13"
+
+view "view" as "backlog.list@1"
+    with
+        id "view"
+        title "Product backlog"
+        selection
+            include
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "i4"
+                item
+                    id "i5"
+                item
+                    id "i6"
+        projection
+            options
+                product_goal "Shoppers can find, buy and track an order without help"

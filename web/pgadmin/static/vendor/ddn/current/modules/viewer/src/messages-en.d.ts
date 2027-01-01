@@ -1,6 +1,6 @@
 export declare const viewerMessages: {
     readonly 'tabs.available': "{name} · {count} available";
-    readonly 'viewer.region': "DDN diagram viewer";
+    readonly 'viewer.region': "SBN diagram viewer";
     readonly 'viewer.toolbar': "Diagram navigation";
     readonly 'viewer.outline': "Semantic outline";
     readonly 'viewer.search.placeholder': "Find a view or element";
@@ -100,5 +100,5 @@ export declare const viewerMessages: {
     readonly 'viewer.hint.openFiles': "Open files…";
     readonly 'viewer.hint.small.method': "Choose a diagram method and type to load its defaults and design tools.";
     readonly 'viewer.hint.small.organize': "Choose how to organize your design, then pick a diagram method and type.";
-    readonly 'viewer.hint.small.drop': "You can also drop a .ddn file here.";
+    readonly 'viewer.hint.small.drop': "You can also drop a .sbnd file here.";
 };

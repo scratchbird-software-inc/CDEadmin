@@ -115,7 +115,7 @@ Roadmap, calendar of windows and renewals, and the on-call rota.
 
 **State (audit of 2026-12-28): Partly built.** Spec Plan area mixes the Plan tab and the Support tab (rotations, handover live under Support).
 
-Works now: Add to plan (icon bar and panel); Dependencies add/remove; Gantt/roadmap/calendar/workload views; Handover log (Support tab); Milestone, Window, Release (kinds in Add to plan); Refresh; Roadmap, Gantt, Calendar, Workload views (DDN); Rotation, Override, Swap, Tier (RotationsPanel, in Support tab); Tasks, milestones, releases, windows, dependencies.
+Works now: Add to plan (icon bar and panel); Dependencies add/remove; Gantt/roadmap/calendar/workload views; Handover log (Support tab); Milestone, Window, Release (kinds in Add to plan); Refresh; Roadmap, Gantt, Calendar, Workload views (SBN); Rotation, Override, Swap, Tier (RotationsPanel, in Support tab); Tasks, milestones, releases, windows, dependencies.
 
 Specified but not built: Renewal date and Holiday kinds; Recurring window/Copy plan templates; Range tab: Today, Zoom, Step, Go to; Edit tab: Indent, Link tasks, Fixed date, Lag, Slack; Layers, Baseline, Actual vs plan; Export image/calendar file/PDF; Reminders/Notify on call; Edit item in place (client updatePlanItem unused).
 

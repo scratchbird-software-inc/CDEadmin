@@ -1,0 +1,200 @@
+version sbnd_v1.00
+
+element "r1" as "container"
+    with
+        id "r1"
+        title "Lead"
+        metadata
+            x_role
+                kind "role"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "First"
+        metadata
+            x_role
+                kind "responsibility"
+                process "Weekly review"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "Second"
+        metadata
+            x_role
+                kind "responsibility"
+                asset "Customer register"
+
+element "p3" as "object"
+    with
+        id "p3"
+        title "Third"
+        metadata
+            x_role
+                kind "responsibility"
+                process "Monthly close"
+                asset "Ledger"
+
+element "p4" as "object"
+    with
+        id "p4"
+        title "Fourth"
+        metadata
+            x_role
+                kind "responsibility"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p1"
+        metadata
+            x_role
+                kind "assign"
+                raci "R"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p1"
+        metadata
+            x_role
+                kind "assign"
+                raci "A"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p2"
+        metadata
+            x_role
+                kind "assign"
+                raci "R"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p2"
+        metadata
+            x_role
+                kind "assign"
+                raci "A"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p3"
+        metadata
+            x_role
+                kind "assign"
+                raci "R"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p3"
+        metadata
+            x_role
+                kind "assign"
+                raci "A"
+
+relation "l7" as "assoc"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p4"
+        metadata
+            x_role
+                kind "assign"
+                raci "R"
+
+relation "l8" as "assoc"
+    with
+        id "l8"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "p4"
+        metadata
+            x_role
+                kind "assign"
+                raci "A"
+
+view "view" as "role.resp@1"
+    with
+        id "view"
+        title "Role and responsibility design"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "p4"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+                item
+                    id "l8"
+        projection
+            options

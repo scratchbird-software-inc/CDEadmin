@@ -1,0 +1,223 @@
+version sbnd_v1.00
+
+element "a" as "container"
+    with
+        id "a"
+        title "Cutting"
+        metadata
+            x_production
+                kind "step"
+        members
+            item
+                id "ac0"
+            item
+                id "ac1"
+            item
+                id "ac2"
+
+element "ac0" as "object"
+    with
+        id "ac0"
+        title "Boards"
+        metadata
+            x_production
+                kind "work"
+                id "A1"
+                quantity 40
+                status "done"
+                as_of "2026-03-02"
+
+element "ac1" as "object"
+    with
+        id "ac1"
+        title "Boards"
+        metadata
+            x_production
+                kind "work"
+                id "A2"
+                quantity 40
+                status "done"
+                as_of "2026-03-03"
+
+element "ac2" as "object"
+    with
+        id "ac2"
+        title "Boards"
+        metadata
+            x_production
+                kind "work"
+                id "A3"
+                quantity 20
+                status "in-progress"
+                as_of "2026-03-04"
+
+element "b" as "container"
+    with
+        id "b"
+        title "Assembly"
+        metadata
+            x_production
+                kind "step"
+        members
+            item
+                id "bc0"
+            item
+                id "bc1"
+            item
+                id "bc2"
+            item
+                id "bc3"
+
+element "bc0" as "object"
+    with
+        id "bc0"
+        title "Frames"
+        metadata
+            x_production
+                kind "work"
+                id "B1"
+                quantity 30
+                status "in-progress"
+                as_of "2026-03-04"
+
+element "bc1" as "object"
+    with
+        id "bc1"
+        title "Frames"
+        metadata
+            x_production
+                kind "work"
+                id "B2"
+                quantity 15
+                status "blocked"
+                as_of "2026-03-04"
+
+element "bc2" as "object"
+    with
+        id "bc2"
+        title "Frames"
+        metadata
+            x_production
+                kind "work"
+                id "B3"
+                quantity 5
+                status "blocked"
+                as_of "2026-03-03"
+
+element "bc3" as "object"
+    with
+        id "bc3"
+        title "Frames"
+        metadata
+            x_production
+                kind "work"
+                id "B4"
+                quantity 40
+                status "planned"
+                as_of "2026-03-05"
+
+element "c" as "container"
+    with
+        id "c"
+        title "Packing"
+        metadata
+            x_production
+                kind "step"
+        members
+            item
+                id "cc0"
+            item
+                id "cc1"
+
+element "cc0" as "object"
+    with
+        id "cc0"
+        title "Chairs"
+        metadata
+            x_production
+                kind "work"
+                id "C1"
+                quantity 12
+                status "planned"
+                as_of "2026-03-05"
+
+element "cc1" as "object"
+    with
+        id "cc1"
+        title "Chairs"
+        metadata
+            x_production
+                kind "work"
+                id "C2"
+                quantity 12
+                status "planned"
+                as_of "2026-03-06"
+
+element "h1" as "object"
+    with
+        id "h1"
+        metadata
+            x_production
+                kind "handoff"
+                from "Cutting"
+                to "Assembly"
+                count 30
+
+element "h2" as "object"
+    with
+        id "h2"
+        metadata
+            x_production
+                kind "handoff"
+                from "Assembly"
+                to "Packing"
+                count 12
+
+element "h3" as "object"
+    with
+        id "h3"
+        metadata
+            x_production
+                kind "handoff"
+                from "Packing"
+                to "Cutting"
+                count 3
+
+view "view" as "production.flow@1"
+    with
+        id "view"
+        title "Production and fulfilment flow"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "ac0"
+                item
+                    id "ac1"
+                item
+                    id "ac2"
+                item
+                    id "b"
+                item
+                    id "bc0"
+                item
+                    id "bc1"
+                item
+                    id "bc2"
+                item
+                    id "bc3"
+                item
+                    id "c"
+                item
+                    id "cc0"
+                item
+                    id "cc1"
+                item
+                    id "h1"
+                item
+                    id "h2"
+                item
+                    id "h3"
+        projection
+            options

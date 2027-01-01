@@ -1,0 +1,116 @@
+version sbnd_v1.00
+
+element "row1" as "record"
+    with
+        id "row1"
+        title "High growth"
+        metadata
+            x_category
+                axis "growth"
+                level "high"
+
+element "row2" as "record"
+    with
+        id "row2"
+        title "Low growth"
+        metadata
+            x_category
+                axis "growth"
+                level "low"
+
+element "col1" as "record"
+    with
+        id "col1"
+        title "High share"
+        metadata
+            x_category
+                axis "share"
+                level "high"
+
+element "col2" as "record"
+    with
+        id "col2"
+        title "Low share"
+        metadata
+            x_category
+                axis "share"
+                level "low"
+
+relation "cell1" as "assoc"
+    with
+        id "cell1"
+        title "a"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value "Star product"
+
+relation "cell2" as "assoc"
+    with
+        id "cell2"
+        title "b"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value "Cash cow"
+
+relation "cell3" as "assoc"
+    with
+        id "cell3"
+        title "c"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_record
+                value "Dog"
+
+view "view" as "matrix.bcg@1"
+    with
+        id "view"
+        title "BCG portfolio matrix"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                relation "assoc"

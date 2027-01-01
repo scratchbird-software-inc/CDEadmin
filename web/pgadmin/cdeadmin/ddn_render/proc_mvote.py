@@ -95,17 +95,17 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
     for r in rounds_in:
         kind = kit.text_of(r.get('kind'))
         if kind and kind != 'round':
-            add('DDN-MVOTE-KIND', 'error', 'The kind of a round must be round', r['key'])
+            add('SBN-MVOTE-KIND', 'error', 'The kind of a round must be round', r['key'])
     for o in objects_in:
         kind = kit.text_of(o.get('kind'))
         if kind and kind not in KINDS:
-            add('DDN-MVOTE-KIND', 'error', 'The kind of an object must be item or ballot', o['key'])
+            add('SBN-MVOTE-KIND', 'error', 'The kind of an object must be item or ballot', o['key'])
     nested: set[str] = set()
 
     def flag(m: str, message: str) -> None:
         if m not in nested:
             nested.add(m)
-            add('DDN-MVOTE-NEST', 'error', message, m)
+            add('SBN-MVOTE-NEST', 'error', message, m)
     for r in rounds_in:
         for m in r['members']:
             if m in round_keys:
@@ -163,7 +163,7 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
         for i, o in enumerate(item_objs):
             t = same(o['title'])
             if t in seen_items:
-                add('DDN-MVOTE-DUPLICATE', 'warning', 'Two items in this round have the same title: %s' % kit.text_of(o['title']), o['key'])
+                add('SBN-MVOTE-DUPLICATE', 'warning', 'Two items in this round have the same title: %s' % kit.text_of(o['title']), o['key'])
             else:
                 seen_items.add(t)
                 by_title[t] = o['key']
@@ -177,11 +177,11 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
             v = same(voter)
             if v:
                 if v in voters:
-                    add('DDN-MVOTE-DUPLICATE', 'warning', 'The voter %s has two ballots in this round' % voter, o['key'])
+                    add('SBN-MVOTE-DUPLICATE', 'warning', 'The voter %s has two ballots in this round' % voter, o['key'])
                 voters.add(v)
             votes, bad = parse_votes(o.get('votes'))
             if bad:
-                add('DDN-MVOTE-VOTES', 'error', 'Votes must read Title:number with a finite number that is not negative', o['key'])
+                add('SBN-MVOTE-VOTES', 'error', 'Votes must read Title:number with a finite number that is not negative', o['key'])
             unmatched: set[str] = set()
             total, anything = 0.0, False
             for title, value in votes:
@@ -199,9 +199,9 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
                     extra['cells'][b].append(value)
                     if norm not in unmatched:
                         unmatched.add(norm)
-                        add('DDN-MVOTE-VOTES', 'error', 'Vote for an item that is not in this round: %s' % title, o['key'])
+                        add('SBN-MVOTE-VOTES', 'error', 'Vote for an item that is not in this round: %s' % title, o['key'])
             if allowance is not None and anything and total > allowance:
-                add('DDN-MVOTE-OVER', 'warning', 'Votes used exceeds the allowance written', o['key'])
+                add('SBN-MVOTE-OVER', 'warning', 'Votes used exceeds the allowance written', o['key'])
             ballots.append({'key': o['key'], 'voter': voter, 'title': kit.text_of(o['title']), 'used': total if anything else None, 'notRead': bad})
 
         def total_of(cells: Sequence[Sequence[float]]) -> float | None:
@@ -215,16 +215,16 @@ def analyse(rounds_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mapping
         items = [{'key': o['key'], 'text': kit.text_of(o['title']), 'cells': item_cells[i], 'total': total_of(item_cells[i])} for i, o in enumerate(item_objs)]
         extra_rows = [{'text': x['text'], 'cells': x['cells'], 'total': total_of(x['cells'])} for x in extras]
         if not item_objs:
-            add('DDN-MVOTE-EMPTY', 'warning', 'This round has no item', g['key'])
+            add('SBN-MVOTE-EMPTY', 'warning', 'This round has no item', g['key'])
         if not ballot_objs:
-            add('DDN-MVOTE-EMPTY', 'warning', 'This round has no ballot', g['key'])
+            add('SBN-MVOTE-EMPTY', 'warning', 'This round has no ballot', g['key'])
         rounds.append({'key': g['key'], 'heading': g['heading'], 'items': items, 'extras': extra_rows, 'ballots': ballots})
     if not rounds:
-        add('DDN-MVOTE-EMPTY', 'warning', 'No round, item or ballot is written', None)
+        add('SBN-MVOTE-EMPTY', 'warning', 'No round, item or ballot is written', None)
     if not question_text:
-        add('DDN-MVOTE-QUESTION', 'warning', 'No question is written', None, True)
+        add('SBN-MVOTE-QUESTION', 'warning', 'No question is written', None, True)
     if any_ballot and not allowance_text:
-        add('DDN-MVOTE-ALLOWANCE', 'warning', 'Ballots are written but no allowance', None, True)
+        add('SBN-MVOTE-ALLOWANCE', 'warning', 'Ballots are written but no allowance', None, True)
     return {'rounds': rounds, 'issues': issues, 'allowance': allowance}
 
 

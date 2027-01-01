@@ -242,7 +242,7 @@ const FALLBACK_REFERENCES = Object.freeze({
   glossary: {
     title: 'Glossary of Terms',
     entries: [
-      {term: 'SBN (Diagram-Design-Notation)', definition: 'Textual canonical representation for ERD, Cube, BI, and Screen Mesh designs.'},
+      {term: 'ScratchBird Notation (SBN)', definition: 'Textual canonical representation for ERD, Cube, BI, and Screen Mesh designs.'},
       {term: 't_actions', definition: 'Central action registry controlling icon, i18n text/hint, status, owning application, and client/server target.'},
       {term: 'Directed Save Point', definition: 'Immutable design version carrying Draft, In-progress, In-review, or Accepted status.'},
     ],

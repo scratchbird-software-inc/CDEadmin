@@ -11,7 +11,7 @@
 
 V8 does not call the platform's libm for ``Math.sin``, ``Math.cos``, ``Math.tan``, ``Math.asin`` and ``Math.log``: it uses the fdlibm algorithms (Sun
 Microsystems, 1993; freely redistributable, notice below), whose results differ from the C library's in the last bits for some arguments. Path text in the
-DDN reference is written with full digits, so a drawing that is to read identically must produce the same last bit. This module is ScratchBird Studio's own
+SBN reference is written with full digits, so a drawing that is to read identically must produce the same last bit. This module is ScratchBird Studio's own
 implementation of those algorithms; its results were checked bit for bit against Node's ``Math`` functions (see ``tools/tests/test_ddn_jsmath.py``).
 Arguments beyond about 1.6e6 radians (where fdlibm switches to a multi-precision reduction) fall back to the C library.
 

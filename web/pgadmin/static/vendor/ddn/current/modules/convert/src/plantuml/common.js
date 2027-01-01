@@ -27,7 +27,7 @@ export function splitBlocks(text) {
     return blocks;
 }
 const unquote = (value) => { const t = value.trim(); return /^"[\s\S]*"$/.test(t) ? t.slice(1, -1) : t; };
-/** Text with PlantUML's creole line breaks and markup turned into plain text for a DDN label. */
+/** Text with PlantUML's creole line breaks and markup turned into plain text for an SBN label. */
 export const plain = (value) => unquote(value).replace(/\\n|<br\s*\/?>|%n\(\)/gi, ' ').replace(/<\/?(?:b|i|u|s|w|color(?::[^>]*)?|size(?::[^>]*)?|font(?::[^>]*)?|back(?::[^>]*)?|&[^>]*)>/gi, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\/\/([^/]+)\/\//g, '$1').replace(/__([^_]+)__/g, '$1').replace(/~~([^~]+)~~/g, '$1').replace(/\s+/g, ' ').trim();
 /**
  * Clean one diagram's lines. Removes the @start/@end lines, `'` comments and `/' … '/` blocks, joins `\` continuations, and
@@ -144,7 +144,7 @@ export function prepare(block, notes) {
             const open = (t.match(/\{/g)?.length ?? 0) - (t.match(/\}/g)?.length ?? 0);
             if (open > 0)
                 skin = open;
-            notes.dropped(n, 'skinparam styling not carried (DDN styles by diagram type and your own settings)');
+            notes.dropped(n, 'skinparam styling not carried (SBN styles by diagram type and your own settings)');
             continue;
         }
         if (/^!(theme|pragma|style|startsub|endsub|import|assert|log|dump_memory|local|unquoted|return)\b/i.test(t)) {
@@ -199,7 +199,7 @@ export function prepare(block, notes) {
 }
 /** The diagram kinds this converter reads. A converter file exists for each. */
 export const PLANTUML_KINDS = ['sequence', 'class', 'object', 'activity', 'state', 'usecase', 'component', 'deployment', 'timing', 'er', 'c4', 'chen', 'mindmap', 'wbs', 'gantt', 'json', 'yaml', 'network', 'salt', 'ebnf'];
-/** PlantUML diagram types that have no DDN counterpart; reported, never guessed. */
+/** PlantUML diagram types that have no SBN counterpart; reported, never guessed. */
 export const PLANTUML_UNSUPPORTED = ['archimate', 'ditaa', 'dot', 'jcckit', 'latex', 'math', 'regex', 'files', 'wire', 'chronology', 'board', 'git', 'hcl', 'creole', 'def', 'flow', 'cmapx', 'bpm', 'packet', 'pie', 'quadrant', 'kanban'];
 const START_TAGS = { mindmap: 'mindmap', wbs: 'wbs', gantt: 'gantt', json: 'json', yaml: 'yaml', nwdiag: 'network', salt: 'salt', ebnf: 'ebnf', chen: 'chen', chronology: 'gantt' };
 /** Which kind a diagram is: the @start tag names most; @startuml diagrams are told apart by their content. */

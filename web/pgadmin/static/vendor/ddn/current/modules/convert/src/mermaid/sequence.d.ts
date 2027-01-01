@@ -1,5 +1,5 @@
 import { Notes, type ConversionResult, type Line } from '../common.js';
-/** A lifeline: `role` is the DDN element role ("object", "uml.actor", …); `activations` run between two messages. */
+/** A lifeline: `role` is the SBN element role ("object", "uml.actor", …); `activations` run between two messages. */
 export interface Participant {
     id: string;
     title: string;
@@ -33,7 +33,7 @@ export interface Fragment {
     operands: Operand[];
     line: number;
 }
-/** What a sequence diagram says, whatever notation it came from; `writeSequence` turns it into DDN. */
+/** What a sequence diagram says, whatever notation it came from; `writeSequence` turns it into SBN. */
 export interface SequenceModel {
     participants: Map<string, Participant>;
     messages: Message[];
@@ -42,5 +42,5 @@ export interface SequenceModel {
     trailing?: string[];
 }
 export declare function sequence(lines: Line[], title: string | undefined, notes: Notes): ConversionResult;
-/** Write a sequence model as DDN (uml.sequence@2): lifelines, messages in order, combined fragments on their first message. */
+/** Write a sequence model as SBN (uml.sequence@2): lifelines, messages in order, combined fragments on their first message. */
 export declare function writeSequence(model: SequenceModel, title: string | undefined, notes: Notes, profile: string, diagram: string): ConversionResult;

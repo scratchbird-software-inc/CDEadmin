@@ -45,7 +45,7 @@ viewport; navigation remains outside the scrolling cell region.
 
 Acceptance covers generated native-operation forms, connection and registration
 forms, properties, SQL/script/result tools, Firebird administration and service
-forms, monitoring policy and display-only dashboards, DDN host forms, preferences,
+forms, monitoring policy and display-only dashboards, SBN host forms, preferences,
 and shared dialogs. Each renderer family is reviewed in the private form audit;
 engine-specific fields are inherited from their unchanged provider contracts.
 

@@ -1,7 +1,7 @@
-// Structurizr DSL → DDN. A workspace holds a model (people, software systems, containers, components, deployment nodes and
+// Structurizr DSL → SBN. A workspace holds a model (people, software systems, containers, components, deployment nodes and
 // relationships) and several views of it; one view is converted at a time, as a C4 diagram (context, container, component,
 // dynamic or deployment) written by the same writer as the Mermaid and PlantUML C4 converters. Layout, styles and themes are
-// DDN's concern and are reported, not carried.
+// SBN's concern and are reported, not carried.
 import { Notes } from '../common.js';
 import { writeC4, PROFILES } from '../mermaid/c4.js';
 /** Split one line into words and quoted strings, dropping `//` and `#` comments (outside quotes). `{` and `}` are tokens. */
@@ -114,7 +114,7 @@ function readModel(root, notes, constants) {
     const views = [];
     let hierarchical = false, anonymous = 0;
     const expand = (value) => value.replace(/\$\{(\w+)\}/g, (m, name) => constants.get(name) ?? m);
-    const dropped = (s, what) => notes.dropped(s.line, `${what} not carried (DDN styles and lays out the diagram itself)`);
+    const dropped = (s, what) => notes.dropped(s.line, `${what} not carried (SBN styles and lays out the diagram itself)`);
     const walk = (statements, parent, env) => {
         for (const s of statements) {
             const raw = s.tokens;
@@ -263,7 +263,7 @@ function readModel(root, notes, constants) {
                 readViews(section.block, views, notes);
         }
         else if (word === 'configuration' || word === 'styles' || word === 'themes' || word === 'theme' || word === 'branding')
-            notes.dropped(section.line, `"${word}" not carried (DDN styles and lays out the diagram itself)`);
+            notes.dropped(section.line, `"${word}" not carried (SBN styles and lays out the diagram itself)`);
         else if (word === 'name' || word === 'description' || word === 'properties') {
             if (word === 'name')
                 model.workspace = text(section.tokens[1]);
@@ -290,7 +290,7 @@ function readViews(block, out, notes) {
     for (const s of block) {
         const word = (s.tokens[0] ?? '').toLowerCase();
         if (word === 'styles' || word === 'theme' || word === 'themes' || word === 'branding' || word === 'terminology' || word === 'configuration') {
-            notes.dropped(s.line, `"${word}" not carried (DDN styles and lays out the diagram itself)`);
+            notes.dropped(s.line, `"${word}" not carried (SBN styles and lays out the diagram itself)`);
             continue;
         }
         if (word.startsWith('!')) {
@@ -352,7 +352,7 @@ function representative(e, mode, subject) {
 function convertView(model, view, notes, heading) {
     const type = view.type;
     const mode = type === 'systemlandscape' || type === 'systemcontext' ? 'context' : type === 'container' ? 'container' : type === 'component' ? 'component' : type === 'dynamic' ? 'dynamic' : type === 'deployment' ? 'deployment' : undefined;
-    const fail = (message) => ({ ddn: '', diagram: type, report: [...notes.list, { line: view.line, kind: 'unsupported', message }] });
+    const fail = (message) => ({ sbn: '', diagram: type, report: [...notes.list, { line: view.line, kind: 'unsupported', message }] });
     if (!mode)
         return fail(`A "${type}" view is not supported yet`);
     if (type === 'systemlandscape')
@@ -534,7 +534,7 @@ function convertView(model, view, notes, heading) {
             }
         }
         else if (word === 'autolayout' || word === 'animation' || word === 'title' || word === 'description' || word === 'properties' || word === 'default' || word === 'enterpriseboundaryvisible' || word === 'pluginenabled')
-            notes.dropped(s.line, `"${word}" not carried (DDN lays the diagram out itself)`);
+            notes.dropped(s.line, `"${word}" not carried (SBN lays the diagram out itself)`);
         else if (word)
             notes.unsupported(s.line, `View statement not understood: ${s.tokens.map(text).join(' ')}`);
     }
@@ -586,12 +586,12 @@ function finish(mode, nodes, boundaries, rels, notes, view, heading) {
     return { ...result, diagram: VIEW_NAMES[view.type] ?? view.type };
 }
 // ---------------------------------------------------------------------------------------------------------------- entry
-/** Convert one view of a Structurizr DSL workspace to DDN (the first, or the one named by `options.view`). */
+/** Convert one view of a Structurizr DSL workspace to SBN (the first, or the one named by `options.view`). */
 export function fromStructurizr(source, options = {}) {
     const notes = new Notes();
     const input = String(source ?? '');
     if (!input.trim())
-        return { ddn: '', diagram: '', report: [{ line: 0, kind: 'unsupported', message: 'No Structurizr workspace found' }] };
+        return { sbn: '', diagram: '', report: [{ line: 0, kind: 'unsupported', message: 'No Structurizr workspace found' }] };
     try {
         // !constant NAME "value" and !const are expanded in the rest of the file.
         const constants = new Map();
@@ -603,22 +603,22 @@ export function fromStructurizr(source, options = {}) {
                 notes.unsupported(i + 1, `"${l.trim().split(/\s/)[0]}" is not run${/^\s*!include/i.test(l) ? ': the included text is not available, so what it defines is missing' : ''}`);
         const root = parse(input, notes);
         if (!root.length)
-            return { ddn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: 'No Structurizr workspace found' }] };
+            return { sbn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: 'No Structurizr workspace found' }] };
         const { model, views } = readModel(root, notes, constants);
         if (!views.length)
-            return { ddn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: 'The workspace has no views to convert (a Structurizr diagram is a view of the model)' }] };
+            return { sbn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: 'The workspace has no views to convert (a Structurizr diagram is a view of the model)' }] };
         const wanted = options.view ?? 1;
         const index = typeof wanted === 'number' ? wanted - 1 : /^\d+$/.test(wanted) ? Number(wanted) - 1 : views.findIndex(v => v.key === wanted);
         const view = views[index];
         if (!view)
-            return { ddn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: `The workspace has ${views.length} view${views.length === 1 ? '' : 's'}; there is no view ${String(wanted)}` }] };
+            return { sbn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: `The workspace has ${views.length} view${views.length === 1 ? '' : 's'}; there is no view ${String(wanted)}` }] };
         views.forEach((v, i) => { if (v !== view)
             notes.unsupported(v.line, `View ${i + 1} ("${v.key}", ${v.type}) is not converted: one view is converted at a time (this one is view ${index + 1})`); });
         const heading = view.title ?? (view.key.startsWith('view-') ? (view.subject ? model.byId.get(view.subject)?.name : undefined) ?? model.workspace : view.key);
         return convertView(model, view, notes, heading);
     }
     catch (error) {
-        return { ddn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: 'The workspace could not be read: ' + (error instanceof Error ? error.message : String(error)) }] };
+        return { sbn: '', diagram: '', report: [...notes.list, { line: 0, kind: 'unsupported', message: 'The workspace could not be read: ' + (error instanceof Error ? error.message : String(error)) }] };
     }
 }
 //# sourceMappingURL=structurizr.js.map

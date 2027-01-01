@@ -1,5 +1,5 @@
 """The distribution marks (dotplot, beeswarm, boxplot, violin) of the chart profiles: ScratchBird Studio's own implementation of the reference
-tools' ``drawDistributions`` (DDN has not written a chapter for these marks yet)."""
+tools' ``drawDistributions`` (SBN has not written a chapter for these marks yet)."""
 from __future__ import annotations
 
 import math
@@ -28,7 +28,7 @@ def draw_distributions(scene, points, mark, plot, axes, add_point):
             try:
                 densities.append(stats.kernel_density([p.y for p in group], 61)[1])
             except ValueError as error:
-                scene.issue('%s The group is drawn as its median only.' % error, 'DDN-PJ132', 'warning')
+                scene.issue('%s The group is drawn as its median only.' % error, 'SBN-PJ132', 'warning')
                 densities.append(None)
     if scene.unavailable:
         return
@@ -97,7 +97,7 @@ def draw_distributions(scene, points, mark, plot, axes, add_point):
                     candidate += 1
                     offset = math.ceil(candidate / 2) * separation * (1 if candidate % 2 else -1)
                     if abs(offset) > band * 0.45:
-                        scene.issue('Swarm extends beyond its category lane; enlarge the view.', 'DDN-PJW04', 'warning')
+                        scene.issue('Swarm extends beyond its category lane; enlarge the view.', 'SBN-PJW04', 'warning')
                         break
                 placed.append((x + offset, y))
                 scene.add('%s: %s' % (_js(p.x), _js(p.y)), {'x': x + offset - radius, 'y': y - radius, 'width': radius * 2, 'height': radius * 2},

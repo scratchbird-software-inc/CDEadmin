@@ -7,6 +7,8 @@
 //
 //////////////////////////////////////////////////////////////
 
+import {upgradeFileName, upgradeFiles} from './format.js';
+
 export const DDN_ASSET_SCHEMA = 'cdeadmin.ddn-asset.v1';
 export const DDN_SURFACE_SCHEMA = 'cdeadmin.ddn-surface.v1';
 export const DDN_SNAPSHOT_FORMATS = Object.freeze([
@@ -36,14 +38,15 @@ export function validateDDNFiles(value) {
   if(!value || Array.isArray(value) || typeof value !== 'object') {
     throw new TypeError('SBN files must be an object keyed by relative path.');
   }
-  const entries = Object.entries(value);
+  // Files written before the notation was renamed are read in today's form.
+  const entries = Object.entries(upgradeFiles(value));
   if(entries.length === 0 || entries.length > MAX_FILES) {
     throw new TypeError(`SBN workspaces require 1-${MAX_FILES} source files.`);
   }
   let total = 0;
   const files = {};
   for(const [path, source] of entries) {
-    if(!validPath(path) || !path.toLowerCase().endsWith('.ddn')) {
+    if(!validPath(path) || !path.toLowerCase().endsWith('.sbnd')) {
       throw new TypeError(`Invalid SBN source path: ${path}`);
     }
     if(typeof source !== 'string') {
@@ -88,7 +91,7 @@ export function validateDDNSnapshot(value) {
     throw new TypeError(`Unsupported SBN snapshot format: ${value.format}. Legacy diagrams require an explicit migration; their source is retained.`);
   }
   if(value.overrides || value.layoutState) throw new TypeError('Legacy appearance state requires explicit migration into SBN source.');
-  const entry = String(value.entry ?? '').trim();
+  const entry = upgradeFileName(String(value.entry ?? '').trim());
   const view = String(value.view ?? '').trim();
   if(!validPath(entry) || !view) {
     throw new TypeError('SBN snapshot requires a valid entry and view.');

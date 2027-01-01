@@ -68,9 +68,9 @@ def _levels(nodes: list[_Node], links: list[tuple[_Node, _Node]]) -> None:
 
 
 def _issue(code: str, message: str, key: str | None, **flags: bool) -> dict[str, Any]:
-    """``completeProfileDiagnostics``: DDN-WHYS-PROBLEM, -CYCLE and -PARENT are errors unless marked ``incomplete`` (a warning in a draft, an error in a review);
+    """``completeProfileDiagnostics``: SBN-WHYS-PROBLEM, -CYCLE and -PARENT are errors unless marked ``incomplete`` (a warning in a draft, an error in a review);
     the others are warnings."""
-    always = code in ('DDN-WHYS-PROBLEM', 'DDN-WHYS-CYCLE', 'DDN-WHYS-PARENT') and not flags.get('incomplete')
+    always = code in ('SBN-WHYS-PROBLEM', 'SBN-WHYS-CYCLE', 'SBN-WHYS-PARENT') and not flags.get('incomplete')
     out: dict[str, Any] = {'code': code, 'severity': 'error' if always else 'warning', 'message': message, 'target': key}
     if flags.get('incomplete'):
         out['incomplete'] = True
@@ -102,9 +102,9 @@ def _diagnose(view: parse.Record, elements: list[parse.Record], relation_records
     problems = [k for k in keys if kinds[k] == 'problem']
     issues: list[dict[str, Any]] = []
     if len(problems) > 1:
-        issues.append(_issue('DDN-WHYS-PROBLEM', 'A why-tree has exactly one problem, and %d nodes are kind problem' % len(problems), problems[1]))
+        issues.append(_issue('SBN-WHYS-PROBLEM', 'A why-tree has exactly one problem, and %d nodes are kind problem' % len(problems), problems[1]))
     elif not problems and keys:
-        issues.append(_issue('DDN-WHYS-PROBLEM', 'A why-tree needs one node with x_whys.kind problem', keys[0], incomplete=True))
+        issues.append(_issue('SBN-WHYS-PROBLEM', 'A why-tree needs one node with x_whys.kind problem', keys[0], incomplete=True))
 
     def reaches(start: str, target: str) -> bool:
         seen: set[str] = set()
@@ -121,26 +121,26 @@ def _diagnose(view: parse.Record, elements: list[parse.Record], relation_records
 
     in_cycle = [k for k in keys if reaches(k, k)]
     if in_cycle:
-        issues.append(_issue('DDN-WHYS-CYCLE', 'The links go round in a circle through %s: an answer cannot explain itself' % ('one node' if len(in_cycle) == 1 else '%d nodes' % len(in_cycle)), in_cycle[0]))
+        issues.append(_issue('SBN-WHYS-CYCLE', 'The links go round in a circle through %s: an answer cannot explain itself' % ('one node' if len(in_cycle) == 1 else '%d nodes' % len(in_cycle)), in_cycle[0]))
     for k in keys:
         count = len(parents[k])
         if kinds[k] == 'problem':
             if count:
-                issues.append(_issue('DDN-WHYS-PARENT', 'The problem is the start of the tree and cannot have a parent', k))
+                issues.append(_issue('SBN-WHYS-PARENT', 'The problem is the start of the tree and cannot have a parent', k))
         elif count > 1:
-            issues.append(_issue('DDN-WHYS-PARENT', 'This node has %d parents; a node answers exactly one question' % count, k))
+            issues.append(_issue('SBN-WHYS-PARENT', 'This node has %d parents; a node answers exactly one question' % count, k))
         elif not count:
-            issues.append(_issue('DDN-WHYS-PARENT', 'This node has no parent: connect it to the node it answers', k, incomplete=True))
+            issues.append(_issue('SBN-WHYS-PARENT', 'This node has no parent: connect it to the node it answers', k, incomplete=True))
     for k in keys:
         if kinds[k] == 'why' and status[k] == 'supported' and not any(kinds[c] == 'evidence' for c in children[k]):
-            issues.append(_issue('DDN-WHYS-EVIDENCE', 'This why is marked supported but has no evidence under it', k))
+            issues.append(_issue('SBN-WHYS-EVIDENCE', 'This why is marked supported but has no evidence under it', k))
         if kinds[k] == 'action' and parents[k]:
             parent = parents[k][0]
             if not (kinds[parent] == 'why' and status[parent] == 'supported'):
-                issues.append(_issue('DDN-WHYS-ACTION', 'This action is not under a supported why', k))
+                issues.append(_issue('SBN-WHYS-ACTION', 'This action is not under a supported why', k))
     for k in keys:
         if clean(meta[k].get('status')) and kinds[k] != 'why':
-            issues.append(_issue('DDN-WHYS-STATUS', 'A status is read on a why only', k))
+            issues.append(_issue('SBN-WHYS-STATUS', 'A status is read on a why only', k))
     for issue in issues:
         diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
 

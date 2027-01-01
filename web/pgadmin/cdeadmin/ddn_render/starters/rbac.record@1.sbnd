@@ -1,0 +1,96 @@
+version sbnd_v1.00
+
+element "R1" as "object"
+    with
+        id "R1"
+        title "Staff"
+        metadata
+            x_rbac
+                kind "role"
+                holders "Ana; Ben"
+
+element "R2" as "object"
+    with
+        id "R2"
+        title "Manager"
+        metadata
+            x_rbac
+                kind "role"
+                holders "Chidi"
+                inherits "staff"
+
+element "S1" as "object"
+    with
+        id "S1"
+        title "Orders"
+        metadata
+            x_rbac
+                kind "resource"
+
+element "S2" as "object"
+    with
+        id "S2"
+        title "Prices"
+        metadata
+            x_rbac
+                kind "resource"
+                id "p"
+
+element "G1" as "object"
+    with
+        id "G1"
+        title "Take orders"
+        metadata
+            x_rbac
+                kind "grant"
+                role "Staff"
+                resource "Orders"
+                actions "read; write"
+
+element "G2" as "object"
+    with
+        id "G2"
+        title "No price changes"
+        metadata
+            x_rbac
+                kind "grant"
+                role "Staff"
+                resource "Prices"
+                actions "write"
+                effect "deny"
+
+element "G3" as "object"
+    with
+        id "G3"
+        title "Approve refunds"
+        metadata
+            x_rbac
+                kind "grant"
+                role "Manager"
+                resource "Orders"
+                actions "approve"
+
+view "view" as "rbac.record@1"
+    with
+        id "view"
+        title "Role-based access record"
+        selection
+            include
+                item
+                    id "R1"
+                item
+                    id "R2"
+                item
+                    id "S1"
+                item
+                    id "S2"
+                item
+                    id "G1"
+                item
+                    id "G2"
+                item
+                    id "G3"
+        projection
+            options
+                rbac_record "Demo"
+                rbac_scope "Shop"

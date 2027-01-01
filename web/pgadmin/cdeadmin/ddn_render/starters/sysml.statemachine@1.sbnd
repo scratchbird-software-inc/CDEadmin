@@ -1,0 +1,247 @@
+version sbnd_v1.00
+
+element "s0" as "state.initial"
+    with
+        id "s0"
+        title ""
+
+element "wait" as "state.state"
+    with
+        id "wait"
+        title "Waiting"
+        metadata
+            x_state
+                entry "show prices"
+                do "watch for touch"
+                exit "dim screen"
+                internal
+                    item "help / show help"
+
+element "sell" as "state.state"
+    with
+        id "sell"
+        title "Selling"
+
+element "pick" as "state.state"
+    with
+        id "pick"
+        title "Choosing ticket"
+
+element "pay" as "state.state"
+    with
+        id "pay"
+        title "Paying"
+        metadata
+            x_state
+                do "count coins"
+
+element "enough" as "state.choice"
+    with
+        id "enough"
+        title ""
+
+element "hist" as "state.history_shallow"
+    with
+        id "hist"
+        title ""
+
+element "print" as "state.state"
+    with
+        id "print"
+        title "Printing"
+
+element "off" as "state.terminate"
+    with
+        id "off"
+        title "Power cut"
+
+element "left" as "state.final"
+    with
+        id "left"
+        title "Visitor gone"
+
+relation "link1" as "state.transition"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "s0"
+            item
+                definition
+                    id "wait"
+
+relation "link2" as "state.transition"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "wait"
+            item
+                definition
+                    id "pick"
+        metadata
+            x_transition
+                event "touch"
+                effect "start timer"
+
+relation "link3" as "state.transition"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "pick"
+            item
+                definition
+                    id "pay"
+        metadata
+            x_transition
+                event "confirm"
+
+relation "link4" as "state.transition"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "pay"
+            item
+                definition
+                    id "enough"
+        metadata
+            x_transition
+                event "coin"
+
+relation "link5" as "state.transition"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "enough"
+            item
+                definition
+                    id "pay"
+        metadata
+            x_transition
+                guard "sum < price"
+
+relation "link6" as "state.transition"
+    with
+        id "link6"
+        endpoints
+            item
+                definition
+                    id "enough"
+            item
+                definition
+                    id "print"
+        metadata
+            x_transition
+                guard "sum >= price"
+
+relation "link7" as "state.transition"
+    with
+        id "link7"
+        endpoints
+            item
+                definition
+                    id "hist"
+            item
+                definition
+                    id "pick"
+
+relation "link8" as "state.transition"
+    with
+        id "link8"
+        endpoints
+            item
+                definition
+                    id "sell"
+            item
+                definition
+                    id "left"
+        metadata
+            x_transition
+                event "after(60 s)"
+                effect "return coins"
+
+relation "link9" as "state.transition"
+    with
+        id "link9"
+        endpoints
+            item
+                definition
+                    id "print"
+            item
+                definition
+                    id "off"
+        metadata
+            x_transition
+                event "power lost"
+
+view "view" as "sysml.statemachine@1"
+    with
+        id "view"
+        title "Ticket machine control"
+        selection
+            include
+                item
+                    id "s0"
+                item
+                    id "wait"
+                item
+                    id "sell"
+                item
+                    id "pick"
+                item
+                    id "pay"
+                item
+                    id "enough"
+                item
+                    id "hist"
+                item
+                    id "print"
+                item
+                    id "off"
+                item
+                    id "left"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+                item
+                    id "link7"
+                item
+                    id "link8"
+                item
+                    id "link9"
+        layout
+            gap 130
+            row_gap 110
+        regions
+            item
+                id "region1"
+                scope
+                    id "sell"
+                members
+                    item
+                        id "pick"
+                    item
+                        id "pay"
+                    item
+                        id "enough"
+                    item
+                        id "hist"
+        background
+            color "#ffffff"

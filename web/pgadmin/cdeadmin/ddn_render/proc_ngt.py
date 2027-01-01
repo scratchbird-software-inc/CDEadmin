@@ -100,17 +100,17 @@ def analyse(privates_in: Sequence[Mapping[str, Any]], ideas_in: Sequence[Mapping
     for p in privates_in:
         kind = clean(p.get('kind'))
         if kind and kind != PRIVATE_KIND:
-            issues.append(_issue('DDN-NGT-KIND', 'The kind of a list must be private', p['key'], True))
+            issues.append(_issue('SBN-NGT-KIND', 'The kind of a list must be private', p['key'], True))
     for i in ideas_in:
         kind = clean(i.get('kind'))
         if kind and kind != IDEA_KIND:
-            issues.append(_issue('DDN-NGT-KIND', 'The kind of an idea must be idea', i['key'], True))
+            issues.append(_issue('SBN-NGT-KIND', 'The kind of an idea must be idea', i['key'], True))
     nested: set[str] = set()
 
     def flag(m: str, message: str) -> None:
         if m not in nested:
             nested.add(m)
-            issues.append(_issue('DDN-NGT-NEST', message, m, True))
+            issues.append(_issue('SBN-NGT-NEST', message, m, True))
     for p in privates_in:
         for m in p['members']:
             if m in lists:
@@ -139,11 +139,11 @@ def analyse(privates_in: Sequence[Mapping[str, Any]], ideas_in: Sequence[Mapping
         parsed = parse_ranks(i.get('ranks'))
         ranks, names = parsed['ranks'], set()
         if parsed['bad']:
-            issues.append(_issue('DDN-NGT-RANKS', 'Ranks must read Name:number with a finite number', i['key'], True))
+            issues.append(_issue('SBN-NGT-RANKS', 'Ranks must read Name:number with a finite number', i['key'], True))
         for r in ranks:
             k = same(r['name'])
             if k in names:
-                issues.append(_issue('DDN-NGT-RANKS', '%s is named twice: both numbers are drawn and added' % r['name'], i['key']))
+                issues.append(_issue('SBN-NGT-RANKS', '%s is named twice: both numbers are drawn and added' % r['name'], i['key']))
             names.add(k)
             if k not in seen:
                 seen.add(k)
@@ -158,18 +158,18 @@ def analyse(privates_in: Sequence[Mapping[str, Any]], ideas_in: Sequence[Mapping
         k = same(name)
         ranked = sum(1 for i in ideas if any(same(r['name']) == k for r in i['ranks']))
         if ranked < len(ideas):
-            issues.append(_issue('DDN-NGT-PARTICIPANT', '%s ranked only %d of %d ideas' % (name, ranked, len(ideas)), None))
+            issues.append(_issue('SBN-NGT-PARTICIPANT', '%s ranked only %d of %d ideas' % (name, ranked, len(ideas)), None))
     if privates_in:
         written = {same(i['text']) for p in privates for i in p['ideas']}
         for i in ideas:
             if same(i['text']) not in written:
-                issues.append(_issue('DDN-NGT-PRIVATE', 'This idea is in no private list', i['key']))
+                issues.append(_issue('SBN-NGT-PRIVATE', 'This idea is in no private list', i['key']))
     if not ideas:
-        issues.append(_issue('DDN-NGT-EMPTY', 'No idea in the combined list', None))
+        issues.append(_issue('SBN-NGT-EMPTY', 'No idea in the combined list', None))
     if not question:
-        issues.append(_issue('DDN-NGT-QUESTION', 'No question is written', None, False, True))
+        issues.append(_issue('SBN-NGT-QUESTION', 'No question is written', None, False, True))
     if not scale and any(clean(by_key[i['key']].get('ranks')) for i in ideas):
-        issues.append(_issue('DDN-NGT-SCALE', 'Ranks are written but no ranking_scale', None, False, True))
+        issues.append(_issue('SBN-NGT-SCALE', 'Ranks are written but no ranking_scale', None, False, True))
     return {'privates': privates, 'ideas': ideas, 'participants': participants, 'issues': issues}
 
 

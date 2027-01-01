@@ -345,7 +345,7 @@ def _upsert_design_with_versions(
               design_id, version, base_version, status,
               ddn_text, ddn_sha256, dialect_version, note,
               actor_id, saved_at, origin, loss_report
-            ) VALUES (?, ?, ?, ?, ?, ?, 'ddn-next-1', ?, ?, ?, 'local', NULL)
+            ) VALUES (?, ?, ?, ?, ?, ?, 'sbnd_v1.00', ?, ?, ?, 'local', NULL)
             """,
             (did, ver_no, base_ver, status, ddn_text, _sha256(ddn_text), note, user_id, now_iso),
         )
@@ -1361,7 +1361,7 @@ def seed_pillar_1_cubes(
                 "schema_name": "cdeadmin.design.cube",
                 "schema_version": 1,
                 "name": spec["title"],
-                "path": f"cubes/{spec['design_key']}.cube.ddn",
+                "path": f"cubes/{spec['design_key']}.cube.sbnd",
                 "expected_version": 0,
                 "content": {
                     "design_id": did,
@@ -1638,7 +1638,7 @@ def seed_pillar_2_bi_dashboards_alerts_and_embeds(
                     "schema_name": "cdeadmin.design.question",
                     "schema_version": 1,
                     "name": q_title,
-                    "path": f"reports/graphs/{q_key}.bi.ddn",
+                    "path": f"reports/graphs/{q_key}.bi.sbnd",
                     "expected_version": 0,
                     "content": {"design_id": q_did, "endpoint_id": ep_id},
                     "metadata": {"report_category": "graphs", "donor_chart_reference": donor_ref},
@@ -1815,7 +1815,7 @@ def seed_pillar_2_bi_dashboards_alerts_and_embeds(
                 "schema_name": "cdeadmin.design.dashboard",
                 "schema_version": 1,
                 "name": bp["title"],
-                "path": f"reports/graphs/{bp['dash_key']}.dashboard.ddn",
+                "path": f"reports/graphs/{bp['dash_key']}.dashboard.sbnd",
                 "expected_version": 0,
                 "content": {"design_id": d_did, "question_count": len(q_ids_for_dash)},
                 "metadata": {"report_category": "graphs", "profile": "panels.composed@1"},
@@ -1946,7 +1946,7 @@ def seed_pillar_4_erd_lifecycle_and_deployments(
             INSERT INTO design_version (
               design_id, version, base_version, status, ddn_text, ddn_sha256,
               dialect_version, note, actor_id, saved_at, origin
-            ) VALUES (?, 2, 1, 'in_review', ?, ?, 'ddn-next-1', ?, ?, ?, 'local')
+            ) VALUES (?, 2, 1, 'in_review', ?, ?, 'sbnd_v1.00', ?, ?, ?, 'local')
             """,
             (did, v2_ddn, _sha256(v2_ddn), "v2 In-Review: added FX & withholding audit metadata", user_id, now_iso),
         )
@@ -1955,7 +1955,7 @@ def seed_pillar_4_erd_lifecycle_and_deployments(
             INSERT INTO design_version (
               design_id, version, base_version, status, ddn_text, ddn_sha256,
               dialect_version, note, actor_id, saved_at, origin
-            ) VALUES (?, 3, 2, 'draft', ?, ?, 'ddn-next-1', ?, ?, ?, 'local')
+            ) VALUES (?, 3, 2, 'draft', ?, ?, 'sbnd_v1.00', ?, ?, ?, 'local')
             """,
             (did, v3_ddn, _sha256(v3_ddn), "v3 Draft: staged DuckDB lakehouse & CDC sync columns", user_id, now_iso),
         )

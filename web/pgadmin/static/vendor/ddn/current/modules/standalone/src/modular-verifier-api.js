@@ -1,4 +1,4 @@
-// API stability (see docs/DDN/MODULAR-DISTRIBUTION.md): createSourceSet and verifyText are @stable; the rest of this entry is @experimental.
+// API stability (see docs/SBN/MODULAR-DISTRIBUTION.md): createSourceSet and verifyText are @stable; the rest of this entry is @experimental.
 export { createModularRuntimeOptions, createModularBrowserOptions as createBrowserRuntimeOptions } from './modular-loading.js';
 export { createModularVerifier as createVerifier } from './modular-verifier.js';
 export { verifySourcesWithModel } from '../../verifier/src/index.js';

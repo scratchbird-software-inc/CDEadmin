@@ -102,7 +102,7 @@ def test_native_edit_reaches_only_its_relation_and_labels_stay_presentation(cata
 def test_graphical_field_edit_requires_native_column_review(catalog):
     column = next(item for item in native_metadata(named(catalog, 'parent'), 'duckdb')['columns'] if item['name'] == 'name')
     assert column['nullable'] is False
-    source = catalog.original['files']['relations.ddn']
+    source = catalog.original['files']['relations.sbnd']
     start = source.index('"n_' + __import__('hashlib').sha256(column['resource_id'].encode()).hexdigest() + '" as "field"')
     block = source[start:source.index('\n\n', start) if '\n\n' in source[start:] else len(source)]
     assert 'nullable false' in block

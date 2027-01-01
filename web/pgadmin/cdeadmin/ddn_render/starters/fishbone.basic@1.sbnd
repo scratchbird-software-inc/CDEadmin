@@ -1,0 +1,95 @@
+version sbnd_v1.00
+
+element "ef" as "quality.effect"
+    with
+        id "ef"
+        title "Late delivery"
+
+element "c1" as "quality.category"
+    with
+        id "c1"
+        title "People"
+
+element "c2" as "quality.category"
+    with
+        id "c2"
+        title "Process"
+
+element "k1" as "quality.cause"
+    with
+        id "k1"
+        title "Training"
+
+element "k2" as "quality.cause"
+    with
+        id "k2"
+        title "Handover"
+
+relation "b0" as "quality.cause"
+    with
+        id "b0"
+        endpoints
+            item
+                definition
+                    id "c1"
+            item
+                definition
+                    id "ef"
+
+relation "b9" as "quality.cause"
+    with
+        id "b9"
+        endpoints
+            item
+                definition
+                    id "c2"
+            item
+                definition
+                    id "ef"
+
+relation "b1" as "quality.cause"
+    with
+        id "b1"
+        endpoints
+            item
+                definition
+                    id "k1"
+            item
+                definition
+                    id "c1"
+
+relation "b2" as "quality.cause"
+    with
+        id "b2"
+        endpoints
+            item
+                definition
+                    id "k2"
+            item
+                definition
+                    id "c2"
+
+view "view" as "fishbone.basic@1"
+    with
+        id "view"
+        title "Fishbone"
+        selection
+            include
+                item
+                    id "ef"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "k1"
+                item
+                    id "k2"
+                item
+                    id "b0"
+                item
+                    id "b9"
+                item
+                    id "b1"
+                item
+                    id "b2"

@@ -1,0 +1,127 @@
+version sbnd_v1.00
+
+element "a" as "object"
+    with
+        id "a"
+        title "Alpha"
+
+element "b" as "object"
+    with
+        id "b"
+        title "Beta"
+
+element "c" as "object"
+    with
+        id "c"
+        title "Gamma"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "b"
+        metadata
+            x_causal
+                polarity "+"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "c"
+        metadata
+            x_causal
+                polarity "+"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "c"
+            item
+                definition
+                    id "a"
+        metadata
+            x_causal
+                polarity "+"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "c"
+        metadata
+            x_causal
+                polarity "-"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "c"
+            item
+                definition
+                    id "b"
+        metadata
+            x_causal
+                polarity "-"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "a"
+        metadata
+            x_causal
+                polarity "-"
+
+view "view" as "causal.loop@1"
+    with
+        id "view"
+        title "Causal-loop diagram"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+        projection
+            options

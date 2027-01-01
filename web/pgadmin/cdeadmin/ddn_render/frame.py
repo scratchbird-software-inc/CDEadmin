@@ -9,13 +9,13 @@
 
 """The frame of a view: its header, title and footer, and the shift that keeps the content inside it.
 
-DDN's rendering chapters do not describe the frame; this module follows what the reference scenes show (all 161 conformance scenes agree with it), so every number
-here is inferred from the reference drawings and is reported to DDN as unspecified:
+SBN's rendering chapters do not describe the frame; this module follows what the reference scenes show (all 161 conformance scenes agree with it), so every number
+here is inferred from the reference drawings and is reported to SBN as unspecified:
 
 * the content is shifted so that its top is at least 64 and its left at least 20 (the smallest left and top of all the items' bounds, relations included);
 * the frame is a rectangle 0, 0, W, H in the page colour with a 1-wide ``#94a3b8`` outline, where ``W = max(right + 32, title width at weight 400 + 40)`` and
   ``H = bottom + 62``;
-* a header ``DDN / <profile> / <version>`` at (20, 16) (10, weight 600), the title at (20, 40) (24, weight 700), a rule at ``H - 30`` from x 20 to ``W - 20`` and
+* a header ``SBN / <profile> / <version>`` at (20, 16) (10, weight 600), the title at (20, 40) (24, weight 700), a rule at ``H - 30`` from x 20 to ``W - 20`` and
   the profile name at (20, ``H - 12``).
 """
 
@@ -66,7 +66,7 @@ def _frame(moved, width, height, title, profile, version, paper, legend=(), lege
     prims: list[dict[str, Any]] = [
         {'kind': 'rect', 'bounds': {'x': 0, 'y': 0, 'width': width, 'height': height}, 'paint': {'fill': paper, 'stroke': '#94a3b8', 'stroke-width': 1}},
         *key,
-        {'kind': 'text', 'runs': [{'text': 'DDN / %s / %s' % (profile, version), 'x': 20, 'y': 16, 'fontKey': 'sans', 'style': {'font-size': 10, 'fill': ink, 'font-weight': 600}}]},
+        {'kind': 'text', 'runs': [{'text': 'SBN / %s / %s' % (profile, version), 'x': 20, 'y': 16, 'fontKey': 'sans', 'style': {'font-size': 10, 'fill': ink, 'font-weight': 600}}]},
         {'kind': 'text', 'runs': [{'text': title, 'x': 20, 'y': 40, 'fontKey': 'sans', 'style': {'font-size': 24, 'fill': ink, 'font-weight': 700}}]},
         {'kind': 'path', 'd': 'M20,%sH%s' % (_n(height - 30), _n(width - 20)), 'paint': {'fill': 'none', 'stroke': ink, 'stroke-width': 0.5, 'opacity': 0.3}},
         {'kind': 'text', 'runs': [{'text': profile, 'x': 20, 'y': height - 12, 'fontKey': 'sans', 'style': {'font-size': 10, 'fill': ink}}]},

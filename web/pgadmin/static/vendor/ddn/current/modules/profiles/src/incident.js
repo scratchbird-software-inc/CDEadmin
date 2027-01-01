@@ -51,18 +51,18 @@ export function computeIncident(inputs) {
         const state = allowed && allowed.includes(stateText) ? stateText : undefined;
         const name = input.title || input.key;
         if (!timeText)
-            issues.push({ code: 'DDN-INCIDENT-TIME', key: input.key, incomplete: true, message: `"${name}" has no time: set x_incident.time to a date and time such as 2026-03-01T14:05` });
+            issues.push({ code: 'SBN-INCIDENT-TIME', key: input.key, incomplete: true, message: `"${name}" has no time: set x_incident.time to a date and time such as 2026-03-01T14:05` });
         else if (instant === undefined)
-            issues.push({ code: 'DDN-INCIDENT-TIME', key: input.key, message: `The time "${timeText}" of "${name}" cannot be read: write YYYY-MM-DDTHH:MM, with an offset such as Z or +01:00 if you wish` });
+            issues.push({ code: 'SBN-INCIDENT-TIME', key: input.key, message: `The time "${timeText}" of "${name}" cannot be read: write YYYY-MM-DDTHH:MM, with an offset such as Z or +01:00 if you wish` });
         if (!kindText)
-            issues.push({ code: 'DDN-INCIDENT-KIND', key: input.key, incomplete: true, message: `"${name}" has no kind: set x_incident.kind to ${INCIDENT_KINDS.join(', ')}` });
+            issues.push({ code: 'SBN-INCIDENT-KIND', key: input.key, incomplete: true, message: `"${name}" has no kind: set x_incident.kind to ${INCIDENT_KINDS.join(', ')}` });
         else if (!kind)
-            issues.push({ code: 'DDN-INCIDENT-KIND', key: input.key, incomplete: true, message: `The kind "${kindText}" of "${name}" is not one of ${INCIDENT_KINDS.join(', ')}` });
+            issues.push({ code: 'SBN-INCIDENT-KIND', key: input.key, incomplete: true, message: `The kind "${kindText}" of "${name}" is not one of ${INCIDENT_KINDS.join(', ')}` });
         if (allowed) {
             if (!stateText)
-                issues.push({ code: 'DDN-INCIDENT-STATE', key: input.key, message: `The ${kind} "${name}" does not say its state: set x_incident.state to ${allowed.join(', ')}` });
+                issues.push({ code: 'SBN-INCIDENT-STATE', key: input.key, message: `The ${kind} "${name}" does not say its state: set x_incident.state to ${allowed.join(', ')}` });
             else if (!state)
-                issues.push({ code: 'DDN-INCIDENT-STATE', key: input.key, message: `The state "${stateText}" of the ${kind} "${name}" must be ${allowed.join(', ')}` });
+                issues.push({ code: 'SBN-INCIDENT-STATE', key: input.key, message: `The state "${stateText}" of the ${kind} "${name}" must be ${allowed.join(', ')}` });
         }
         const entry = { key: input.key, title: input.title, timeText, ...(instant !== undefined ? { instant } : {}), ...(kind ? { kind } : {}), kindText, who: written(input.who), ...(state ? { state } : {}), runbook: written(input.runbook) };
         return { entry, index };
@@ -73,11 +73,11 @@ export function computeIncident(inputs) {
     const first = (kind) => entries.find(e => e.kind === kind && e.instant !== undefined);
     const detected = first('detected'), mitigated = first('mitigated'), resolved = first('resolved');
     if (!entries.some(e => e.kind === 'detected') && entries.length)
-        issues.push({ code: 'DDN-INCIDENT-NOBEGIN', message: 'No entry has the kind detected: say when the incident was detected' });
+        issues.push({ code: 'SBN-INCIDENT-NOBEGIN', message: 'No entry has the kind detected: say when the incident was detected' });
     if (detected)
         for (const e of entries) {
             if ((e.kind === 'mitigated' || e.kind === 'resolved') && e.instant !== undefined && e.instant < detected.instant)
-                issues.push({ code: 'DDN-INCIDENT-ORDER', key: e.key, message: `"${e.title || e.key}" (${e.kind}, ${e.timeText}) is earlier than the first detected entry (${detected.timeText})` });
+                issues.push({ code: 'SBN-INCIDENT-ORDER', key: e.key, message: `"${e.title || e.key}" (${e.kind}, ${e.timeText}) is earlier than the first detected entry (${detected.timeText})` });
         }
     const span = (to) => detected && to && to.instant >= detected.instant ? Math.floor((to.instant - detected.instant) / MINUTE) : undefined;
     const toMitigated = span(mitigated), toResolved = span(resolved);

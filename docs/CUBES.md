@@ -16,8 +16,8 @@ Rows changed:
 * Section 4 "SML and Ossie export": *None* -> Built, export only (code `design_store/cube_interchange.py` `export_cube_to_sml`, `export_cube_to_ossie`; route `/cube/export` in `routes.py`; UI `runInterchangeExport`; test `test_perspectives_translations_and_interchange_exports`). Import from other tools: still none (no Mondrian, dbt, Cube.js, ASSL, TMSL or XMLA code found by grep).
 * CB-MOD-06 Hierarchies: New -> Partial (level and parent-child hierarchies, ragged flag: `semantic_models/models.py` `HIERARCHY_KINDS`; UI `hierarchyKind` in the dimension form; spec test names "parent-child hierarchies"). Ragged and unbalanced options in the designer are unverified.
 * CB-MOD-07 Time intelligence: New -> Partial (model and compiler: `models.py` `_validate_time_intelligence`, fiscal start month, `compiler.py` `time_intelligence`; tests `test_time_intelligence_compiles_declared_range`, `test_fiscal_period_to_date_and_period_comparison_are_normalized`). The designer only sets `time_role: event-time` (`CubeDesignerSurface.jsx` line 930); no calendar or fiscal editor, and per-engine limits are unchecked.
-* CB-MOD-08 Calculated measures: Verify -> Partial (structured expression tree in model and compiler: `models.py` `_validate_expression`; test `test_calculated_measure_uses_structured_expression_tree`; DDN shows `Expression` in `cube_ddn.py` line 646). No expression editor in the designer (no `expression` handling in `CubeDesignerSurface.jsx`).
-* CB-MOD-10 Parent-child: New -> Built for model, compiler (recursive CTE, `compiler.py` `WITH RECURSIVE`), designer and DDN (test `test_parent_child_recursive_hierarchy_execution_and_ddn`). Per-engine recursion limits (section 9 cells) are not checked.
+* CB-MOD-08 Calculated measures: Verify -> Partial (structured expression tree in model and compiler: `models.py` `_validate_expression`; test `test_calculated_measure_uses_structured_expression_tree`; SBN shows `Expression` in `cube_ddn.py` line 646). No expression editor in the designer (no `expression` handling in `CubeDesignerSurface.jsx`).
+* CB-MOD-10 Parent-child: New -> Built for model, compiler (recursive CTE, `compiler.py` `WITH RECURSIVE`), designer and SBN (test `test_parent_child_recursive_hierarchy_execution_and_ddn`). Per-engine recursion limits (section 9 cells) are not checked.
 * CB-MOD-11 Many-to-many: New -> Partial: the usage kind `many_to_many` validates (`models.py` `DIMENSION_USAGE_KINDS`). No bridge handling or allocation rule in `compiler.py`, nothing in the designer.
 * CB-MOD-12 Perspectives: New -> Built (UI: `submitPerspective`; `models.py` `CubePerspective`; test `test_perspectives_translations_and_interchange_exports`).
 * CB-MOD-13 Translations: Verify -> Built (UI: `submitTranslation`; same test).
@@ -60,13 +60,13 @@ Semi-additive measures were deferred in the first release and are not in the lis
 
 ## 2. How a cube is stored and accepted (kept from the earlier direction)
 
-1. A cube's design is **DDN** (profile `cube.dimensional@1`, with the usage matrix as `matrix.relations@1` and the aggregation grid as `table.records@1`). It is kept in the design store and in Git; the **semantic-model store** holds the runtime cube.
+1. A cube's design is **SBN** (profile `cube.dimensional@1`, with the usage matrix as `matrix.relations@1` and the aggregation grid as `table.records@1`). It is kept in the design store and in Git; the **semantic-model store** holds the runtime cube.
 2. **Versions use save points** (Draft, In progress, In review, Accepted). **Accepted means applied:** accepting makes the version the active cube in the store. Earlier save points change nothing in use. **Drafts are invisible** to Analytics.
 3. Who may accept follows the security setup and is flexible. **One permission accepts a cube, held by administrators by default, in addition to the review gate** (owner, 2026-12-03, `docs/DESIGN_PLANNING.md` DP-D26). **To do:** add a screen model here for hierarchies, KPI bands, perspectives, translations and the allocation rule (`docs/DESIGN_PLANNING.md` DP-D25). **A cube cannot be accepted until its database changes have been reviewed** (owner, 2026-12-03; `docs/DESIGN_PLANNING.md` DP-D13).
 4. **Database changes** (for example materialised aggregates) are highlighted as changes and executed only through the native-operation review.
 5. **Leaving an accepted version** is the user's choice: roll back to an earlier accepted version, or start a new draft with a minor version bump.
-6. **No concurrent editing:** changes accepted by someone else are detected on save or accept, and the draft takes them in through a DDN diff.
-7. Credentials, users, grants and secrets never appear in the DDN text.
+6. **No concurrent editing:** changes accepted by someone else are detected on save or accept, and the draft takes them in through an SBN diff.
+7. Credentials, users, grants and secrets never appear in the SBN text.
 
 ## 3. Principles
 
@@ -83,7 +83,7 @@ Semi-additive measures were deferred in the first release and are not in the lis
 
 | Piece | State |
 | --- | --- |
-| Cube designer: a DDN designer for measures, dimensions, measure groups, usage, aggregations; accept; try-query; check against a connection; materialisation DDL plan per engine; versions | Built (`CubeDesignerSurface.jsx`, `design_store/cube_ddn.py`, `cube/*` routes) |
+| Cube designer: an SBN designer for measures, dimensions, measure groups, usage, aggregations; accept; try-query; check against a connection; materialisation DDL plan per engine; versions | Built (`CubeDesignerSurface.jsx`, `design_store/cube_ddn.py`, `cube/*` routes) |
 | A cube made from a table starts on that table's engine (fixed 2026-12-03) | Built |
 | Semantic-model service: create, update, clone, history, compare, validate, lineage, `compile`, `cellset`, `capabilities`, reproducibility manifest, security by role | Built (`semantic_models/`) |
 | The model layer already knows **semi-additive aggregations**, **translations** and **security roles** | Semi-additive and translations: in the model and exposed in the designer (`CubeDesignerSurface.jsx`), tested. Security roles: in the model and tested; the designer exposes only `visible_roles` (no role or row-filter editor found). Checked 6 December 2026 |
@@ -109,16 +109,16 @@ State: **Built**, **Partial**, **New** (not found), **Verify**.
 | CB-MOD-06 | **Hierarchies** (ordered levels, with the level a member belongs to, ragged and unbalanced options) | Partial | CB-D3; level and parent-child kinds exist in model, compiler and designer; ragged flag in the model (6 December 2026); a Hierarchies form (several per dimension, ordered levels, parent-child, ragged) built 7 December 2026 |
 | CB-MOD-07 | **Time intelligence:** a time dimension with calendar and fiscal definitions, year-to-date, quarter-to-date, period-over-period, same period last year, rolling windows | Partial | CB-D3; the compiler needs window or self-join forms per engine. Model and compiler exist and are tested; no designer editor (6 December 2026) |
 | CB-MOD-08 | **Calculated measures:** an expression over other measures, with null and zero-division rules | Partial | CB-D3. Structured expression in model and compiler, tested (a division by zero gives no value). Designer form built 7 December 2026 (Calculated Measures: left-to-right chain of measures and numbers; an expression that is not a chain is shown, not edited) |
-| CB-MOD-09 | **KPIs:** a value, a target, a status rule and a trend | Partial (form built 7 December 2026) | CB-D3. Built 6 December 2026 in `semantic_models/kpis.py`: declared in the model (`kpis`, validated with the model), evaluated over the numbers a cube query returns (value and target measures, previous period for the trend), status from thresholds on attainment with a direction, null and zero targets give `unknown` with a reason (`tools/tests/test_cube_kpis.py`). **Not built:** a designer form, a display in the explorer, and the DDN carry (a KPI is a general expansion of DDN's dimensional profile to request from the DDN project) |
+| CB-MOD-09 | **KPIs:** a value, a target, a status rule and a trend | Partial (form built 7 December 2026) | CB-D3. Built 6 December 2026 in `semantic_models/kpis.py`: declared in the model (`kpis`, validated with the model), evaluated over the numbers a cube query returns (value and target measures, previous period for the trend), status from thresholds on attainment with a direction, null and zero targets give `unknown` with a reason (`tools/tests/test_cube_kpis.py`). **Not built:** a designer form, a display in the explorer, and the SBN carry (a KPI is a general expansion of SBN's dimensional profile to request from the SBN project) |
 | CB-MOD-10 | **Parent-child hierarchies** (recursive members, such as an organisation chart) | Built | CB-D3; recursive queries per engine (compiler emits `WITH RECURSIVE`; per-engine limits unchecked; test `test_parent_child_recursive_hierarchy_execution_and_ddn`) |
-| CB-MOD-11 | **Many-to-many** relationships through a bridge table, with an allocation rule so totals are not double-counted | Partial | CB-D3. Built 7 December 2026: a bridge (table, fact key, dimension key, optional weight, allocation `split_equally`, `weighted_by_measure` or `flag_double_count`) validated in `models.py`, edited in the designer (Many-to-many Bridges), carried in the DDN. The compiler joins through the model's own joins and **does not allocate**: a query by a bridged dimension compiles with the warning that a total can count a measure more than once, and a split or weighted allocation is refused with that reason (`tools/tests/test_cube_designer_forms.py`) |
+| CB-MOD-11 | **Many-to-many** relationships through a bridge table, with an allocation rule so totals are not double-counted | Partial | CB-D3. Built 7 December 2026: a bridge (table, fact key, dimension key, optional weight, allocation `split_equally`, `weighted_by_measure` or `flag_double_count`) validated in `models.py`, edited in the designer (Many-to-many Bridges), carried in the SBN. The compiler joins through the model's own joins and **does not allocate**: a query by a bridged dimension compiles with the warning that a total can count a measure more than once, and a split or weighted allocation is refused with that reason (`tools/tests/test_cube_designer_forms.py`) |
 | CB-MOD-12 | **Perspectives:** named subsets of a cube for an audience | Built | CB-D3 (designer `submitPerspective`; test `test_perspectives_translations_and_interchange_exports`) |
 | CB-MOD-13 | **Translations** of names and captions | Built | CB-D3; designer `submitTranslation`, tested (6 December 2026) |
 | CB-MOD-14 | Semi-additive measures (balances over time) | Built | In 0.4 (CB-D6): the model layer has the aggregations; the designer and explorer expose them, with engine limits stated |
 | CB-MOD-15 | **Security roles** with row filters and hidden measures or dimensions | Partial | Applied at compile (`filter_model_for_role`); designer exposes only `visible_roles` (checked 6 December 2026). Row, column and domain security beyond this waits for SBsql |
 | CB-MOD-16 | Parameters and default filters | Built | In the model |
 | CB-MOD-17 | Check a design against a live connection: do the tables, columns and keys exist | Built | |
-| CB-MOD-18 | DDN diff between versions and a merge of changes accepted by others | Built | |
+| CB-MOD-18 | SBN diff between versions and a merge of changes accepted by others | Built | |
 
 ## 6. Interchange (CB-IMP, CB-D4)
 
@@ -177,7 +177,7 @@ The table is kept in the product and the documentation, and a new engine is adde
 
 | Module | Edge |
 | --- | --- |
-| Design & Planning | Hosts the cube designer in the Design Navigator, with the other DDN designers; versions, diff and Git are the same as for models |
+| Design & Planning | Hosts the cube designer in the Design Navigator, with the other SBN designers; versions, diff and Git are the same as for models |
 | Analytics | Hosts cube use; Analytics > Cubes lists accepted cubes and launches the designer; jobs use a cube as a datasource |
 | Data & Engine Manager | Native operations for aggregates; the catalogue for "check against connection" |
 | Data Developer | Deploying aggregates and keeping them in step through compare and deploy |

@@ -17,7 +17,7 @@ export interface TermInput {
     readonly source?: unknown;
     readonly note?: unknown;
 }
-export type TermCode = 'DDN-TERM-RECORD' | 'DDN-TERM-KIND' | 'DDN-TERM-STATUS' | 'DDN-TERM-LINK' | 'DDN-TERM-SELF' | 'DDN-TERM-BROADER' | 'DDN-TERM-DEPRECATED' | 'DDN-TERM-DEFINITION' | 'DDN-TERM-DUPLICATE' | 'DDN-TERM-ALIAS' | 'DDN-TERM-EMPTY';
+export type TermCode = 'SBN-TERM-RECORD' | 'SBN-TERM-KIND' | 'SBN-TERM-STATUS' | 'SBN-TERM-LINK' | 'SBN-TERM-SELF' | 'SBN-TERM-BROADER' | 'SBN-TERM-DEPRECATED' | 'SBN-TERM-DEFINITION' | 'SBN-TERM-DUPLICATE' | 'SBN-TERM-ALIAS' | 'SBN-TERM-EMPTY';
 /** `incomplete` marks something that is only missing (the glossary name, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface TermIssue {
     readonly code: TermCode;

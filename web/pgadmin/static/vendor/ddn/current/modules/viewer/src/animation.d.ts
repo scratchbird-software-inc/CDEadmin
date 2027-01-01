@@ -1,4 +1,4 @@
-import type { ModelSnapshot, Ref, SceneItem } from '@ddn/types';
+import type { ModelSnapshot, Ref, SceneItem } from '@sbn/types';
 export type Effect = 'show' | 'hide' | 'highlight' | 'dim' | 'flow';
 export interface PlanAction {
     readonly effect: Effect;
@@ -17,7 +17,7 @@ export interface Plan {
     readonly ends?: ReadonlyMap<string, readonly [string, string]>;
 }
 export declare const highlightColor = "#f59e0b";
-/** Every animation in the workarea: DDNA animations, then each view's own trace. */
+/** Every animation in the workarea: SBNA animations, then each view's own trace. */
 export declare function plansOf(snapshot: ModelSnapshot): Plan[];
 /** Which targets are hidden at `step` (1-based; 0 hides nothing). */
 export declare function hiddenAt(plan: Plan, step: number): Set<string>;

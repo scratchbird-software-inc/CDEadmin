@@ -3,8 +3,8 @@ import { suggest, withSuggestions } from '../../model/src/index.js';
 import { codex, getPath, isRecord, validateSchema } from './schema-core.js';
 import { isMindmapTopic, mindmapKey, mindmapRelationKind } from './mindmap.js';
 import { ruleItems, connectorsBetween, showsNoConnectors, selectionKey, continuationConnectors } from './selection.js';
-export const contractVersion = 'ddn-next-1';
-export const standardCommandIds = Object.freeze(['ddn.add-view', 'ddn.create-element', 'ddn.set-position', 'ddn.set-size', 'ddn.set-cell', 'ddn.add-row', 'ddn.remove-row', 'ddn.set-columns', 'ddn.add-note', 'ddn.set-note', 'ddn.set-draft', 'ddn.set-table', 'ddn.add-dataset', 'ddn.set-records']);
+export const contractVersion = 'sbnd_v1.00';
+export const standardCommandIds = Object.freeze(['sbn.add-view', 'sbn.create-element', 'sbn.set-position', 'sbn.set-size', 'sbn.set-cell', 'sbn.add-row', 'sbn.remove-row', 'sbn.set-columns', 'sbn.add-note', 'sbn.set-note', 'sbn.set-draft', 'sbn.set-table', 'sbn.add-dataset', 'sbn.set-records']);
 export const completeProfileIds = Object.freeze(Object.keys(codex.knownProfiles));
 export const nativeProfileIds = Object.freeze([...codex.nativeProfiles]);
 export function freezeProfileData(v) {
@@ -57,7 +57,7 @@ export function profileDescriptor(id) {
     if (!p)
         return undefined;
     const known = codex.knownProfiles[p.id];
-    const descriptor = freezeProfileData({ id: p.id, method: p.method, ...(p.inherits ? { inherits: p.inherits } : {}), label: known?.label ?? p.id, lineage: [...(known?.lineage ?? [p.method, p.id])], derivation: [...(known?.derivation ?? [])], roles: [...new Set([...p.primary_palette, ...p.context_roles])], relations: [...p.relation_roles], ruleIds: [(nativeProfileIds.includes(p.id) ? 'ddn.native.' : 'ddn.profile.') + p.id], projectionId: p.projection, commandIds: [...standardCommandIds], schemaIds: [p.projection_schema], codexHash: codex.sourceHashes['ddn.schema.json'] ?? '', boundedScope: p.scope, exclusions: [...p.exclusions] });
+    const descriptor = freezeProfileData({ id: p.id, method: p.method, ...(p.inherits ? { inherits: p.inherits } : {}), label: known?.label ?? p.id, lineage: [...(known?.lineage ?? [p.method, p.id])], derivation: [...(known?.derivation ?? [])], roles: [...new Set([...p.primary_palette, ...p.context_roles])], relations: [...p.relation_roles], ruleIds: [(nativeProfileIds.includes(p.id) ? 'sbn.native.' : 'sbn.profile.') + p.id], projectionId: p.projection, commandIds: [...standardCommandIds], schemaIds: [p.projection_schema], codexHash: codex.sourceHashes['sbn.schema.json'] ?? '', boundedScope: p.scope, exclusions: [...p.exclusions] });
     descriptors.set(id, descriptor);
     return descriptor;
 }
@@ -162,25 +162,25 @@ export function endpointRoles(records, file, end, owner) {
 /** The arity, self, endpoint-role and member checks one relation contract applies to one relation. */
 function checkRelation(records, edge, contract, role, ends, a, b, issue) {
     if (ends.length !== 2)
-        return issue('DDN-RELATION-ARITY', `${role} requires two endpoints`);
+        return issue('SBN-RELATION-ARITY', `${role} requires two endpoints`);
     if (!a || !b)
         return;
     if (!contract.self_allowed && a.file === b.file && a.ref.id === b.ref.id)
-        issue('DDN-RELATION-SELF', `${role} does not permit a self connection`);
+        issue('SBN-RELATION-SELF', `${role} does not permit a self connection`);
     const ar = endpointRoles(records, edge.file, ends[0], a), br = endpointRoles(records, edge.file, ends[1], b);
     if (!ar.some(r => contractAdmits(contract.source_roles, r)) || !br.some(r => contractAdmits(contract.target_roles, r)))
-        issue('DDN-RELATION-ENDPOINT', `Endpoint roles ${ar[0]} → ${br[0]} are not allowed for ${role}`);
+        issue('SBN-RELATION-ENDPOINT', `Endpoint roles ${ar[0]} → ${br[0]} are not allowed for ${role}`);
     if (!contract.member_endpoints && ends.some(x => x.member !== undefined))
-        issue('DDN-RELATION-MEMBER', `${role} does not permit member endpoints`);
+        issue('SBN-RELATION-MEMBER', `${role} does not permit member endpoints`);
 }
 /**
  * Relations declared outside every view are file-level content of the main
- * workarea. They are checked against the native ddn@1 relation contracts,
+ * workarea. They are checked against the native sbn@1 relation contracts,
  * with the same arity, self, endpoint-role and member checks a view applies.
  */
 export function fileLevelRelationDiagnostics(records) {
     const result = [];
-    const profile = getProfile('ddn@1');
+    const profile = getProfile('sbn@1');
     if (!profile)
         return result;
     const key = (x) => x.file + '\0' + x.ref.id;
@@ -191,10 +191,10 @@ export function fileLevelRelationDiagnostics(records) {
             placed.add(key(target));
     }
     for (const edge of records.filter(x => x.owner === 'definition' && x.record.category === 'relation' && !placed.has(key(x)))) {
-        const issue = (code, message) => result.push({ code, severity: 'error', message, target: edge.ref, rule: 'ddn.native.ddn@1' });
+        const issue = (code, message) => result.push({ code, severity: 'error', message, target: edge.ref, rule: 'sbn.native.sbn@1' });
         const role = typeof edge.record.role === 'string' ? edge.record.role : 'assoc';
         if (!profile.relation_roles.includes(role)) {
-            issue('DDN-PROFILE-RELATION', `${role} is not allowed in ddn@1`);
+            issue('SBN-PROFILE-RELATION', `${role} is not allowed in sbn@1`);
             continue;
         }
         const contract = profile.relation_endpoint_contracts.find(x => x.role === role);
@@ -206,17 +206,17 @@ export function fileLevelRelationDiagnostics(records) {
 }
 export function nativeProfileDiagnostics(normalized, view, records, review = false) {
     const result = [];
-    const profileId = typeof view.record.profile === 'string' ? view.record.profile : 'ddn@1';
+    const profileId = typeof view.record.profile === 'string' ? view.record.profile : 'sbn@1';
     const profile = getProfile(profileId);
     if (!profile)
         return result;
-    const issue = (code, message, target = view.ref, suggestions = []) => result.push({ code, severity: 'error', message: withSuggestions(message, suggestions), ...(suggestions.length ? { suggestions: [...suggestions] } : {}), target, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId });
+    const issue = (code, message, target = view.ref, suggestions = []) => result.push({ code, severity: 'error', message: withSuggestions(message, suggestions), ...(suggestions.length ? { suggestions: [...suggestions] } : {}), target, rule: (nativeProfileIds.includes(profileId) ? 'sbn.native.' : 'sbn.profile.') + profileId });
     const selected = new Map();
     const viewSelection = selectedItems(view, records, profile.relation_roles ?? []);
     for (const [k, item] of viewSelection.selected)
         selected.set(k, item);
-    result.push(...viewSelection.diagnostics.map(d => ({ ...d, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId })));
-    result.push(...continuationDiagnostics(view, records, profileId).map(d => ({ ...d, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId })));
+    result.push(...viewSelection.diagnostics.map(d => ({ ...d, rule: (nativeProfileIds.includes(profileId) ? 'sbn.native.' : 'sbn.profile.') + profileId })));
+    result.push(...continuationDiagnostics(view, records, profileId).map(d => ({ ...d, rule: (nativeProfileIds.includes(profileId) ? 'sbn.native.' : 'sbn.profile.') + profileId })));
     const nodes = [...selected.values()].filter(x => x.record.category !== 'relation');
     const edges = [...selected.values()].filter(x => x.record.category === 'relation');
     const mindmap = profileId === 'mindmap.basic@1';
@@ -233,8 +233,8 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
         return result;
     };
     const contextKeys = new Set();
-    const ddnProfile = mindmap ? getProfile('ddn@1') : undefined;
-    const contextRoles = new Set([...(ddnProfile?.primary_palette ?? []), ...(ddnProfile?.context_roles ?? [])]);
+    const sbnProfile = mindmap ? getProfile('sbn@1') : undefined;
+    const contextRoles = new Set([...(sbnProfile?.primary_palette ?? []), ...(sbnProfile?.context_roles ?? [])]);
     if (mindmap)
         for (const edge of edges) {
             const { a, b } = endpoints(edge);
@@ -250,20 +250,20 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
         const role = typeof node.record.role === 'string' ? node.record.role : 'object';
         const linkedContext = mindmap && contextKeys.has(mindmapKey(node)) && contextRoles.has(role);
         if (mindmap ? !topicKeys.has(mindmapKey(node)) && !linkedContext : !allowed.has(role))
-            issue('DDN-PROFILE-ROLE', `${role} is not allowed in ${profileId}`, node.ref, suggest(role, allowed));
+            issue('SBN-PROFILE-ROLE', `${role} is not allowed in ${profileId}`, node.ref, suggest(role, allowed));
     }
     for (const edge of edges) {
         const role = typeof edge.record.role === 'string' ? edge.record.role : 'assoc';
         const { ends, a, b } = endpoints(edge);
         const kind = mindmap ? mindmapRelationKind(a, b, topicKeys) : undefined;
         const external = kind === 'external';
-        const relationProfile = external || kind === 'unresolved' ? ddnProfile : profile;
+        const relationProfile = external || kind === 'unresolved' ? sbnProfile : profile;
         if (kind === 'unrelated') {
-            issue('DDN-MINDMAP-CONTEXT', 'A mind-map context relation must connect to a topic in this view', edge.ref);
+            issue('SBN-MINDMAP-CONTEXT', 'A mind-map context relation must connect to a topic in this view', edge.ref);
             continue;
         }
         if ((kind === 'internal' && role !== 'assoc') || !relationProfile.relation_roles.includes(role)) {
-            issue('DDN-PROFILE-RELATION', `${role} is not allowed in ${profileId}`, edge.ref);
+            issue('SBN-PROFILE-RELATION', `${role} is not allowed in ${profileId}`, edge.ref);
             continue;
         }
         const contract = relationProfile.relation_endpoint_contracts.find(x => x.role === role);
@@ -273,7 +273,7 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
     if (mindmap) {
         const algorithm = getPath(view.record, 'layout.algorithm');
         if (algorithm !== undefined && algorithm !== 'mindmap')
-            issue('DDN-MINDMAP-LAYOUT', 'Mind maps require the mindmap layout algorithm');
+            issue('SBN-MINDMAP-LAYOUT', 'Mind maps require the mindmap layout algorithm');
         const parents = new Map(topics.map(x => [mindmapKey(x), 0]));
         const incoming = new Map(topics.map(x => [mindmapKey(x), 0]));
         const adjacent = new Map();
@@ -292,7 +292,7 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
         const roots = [...parents].filter(([, count]) => count === 0).map(([key]) => key);
         const routing = getPath(view.record, 'layout.routing');
         if (internalEdges.size && routing !== undefined && routing !== 'curved')
-            issue('DDN-MINDMAP-ROUTING', 'Internal mind-map relationships require curved routing');
+            issue('SBN-MINDMAP-ROUTING', 'Internal mind-map relationships require curved routing');
         for (const appearance of records.filter(record => record.owner === 'appearance')) {
             const parent = resolveRecord(records, appearance.file, appearance.record.parent);
             if (!parent || mindmapKey(parent) !== mindmapKey(view))
@@ -307,17 +307,17 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
                 const side = getPath(appearance.record, property);
                 const rootIncoming = property === 'route.target_side' && roots.length === 1 && roots[0] === mindmapKey(endpoint) && mindmapRelationKind(a, b, topicKeys) === 'external';
                 if ((side === 'north' || side === 'south') && !rootIncoming)
-                    issue('DDN-MINDMAP-ATTACHMENT', 'Mind-map topics attach on the left or right; only the centre may receive an external relationship at the top or bottom', appearance.ref);
+                    issue('SBN-MINDMAP-ATTACHMENT', 'Mind-map topics attach on the left or right; only the centre may receive an external relationship at the top or bottom', appearance.ref);
             }
             const appearanceRouting = getPath(appearance.record, 'route.routing');
             if (internalEdges.has(mindmapKey(edge)) && appearanceRouting !== undefined && appearanceRouting !== 'curved')
-                issue('DDN-MINDMAP-ROUTING', 'Internal mind-map relationships require curved routing', appearance.ref);
+                issue('SBN-MINDMAP-ROUTING', 'Internal mind-map relationships require curved routing', appearance.ref);
         }
         if (topics.length && roots.length !== 1)
-            issue('DDN-MINDMAP-ROOT', 'A mind map must have exactly one root');
+            issue('SBN-MINDMAP-ROOT', 'A mind map must have exactly one root');
         for (const topic of topics)
             if ((incoming.get(mindmapKey(topic)) ?? 0) > 1)
-                issue('DDN-MINDMAP-PARENT', 'A mind-map topic may have only one incoming relationship', topic.ref);
+                issue('SBN-MINDMAP-PARENT', 'A mind-map topic may have only one incoming relationship', topic.ref);
         const degree = new Map(parents), queue = [...roots];
         let visited = 0;
         for (let i = 0; i < queue.length; i++) {
@@ -331,23 +331,23 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
             }
         }
         if (visited !== degree.size)
-            issue('DDN-MINDMAP-CYCLE', 'A mind map cannot contain cycles');
+            issue('SBN-MINDMAP-CYCLE', 'A mind map cannot contain cycles');
         const specified = getPath(view.record, 'layout.root');
         if (specified !== undefined) {
             const r = resolveRecord(records, view.file, specified);
             if (!r || !roots.includes(r.file + '\0' + r.ref.id))
-                issue('DDN-MINDMAP-ROOT', 'The explicit root must resolve to the actual root');
+                issue('SBN-MINDMAP-ROOT', 'The explicit root must resolve to the actual root');
         }
     }
     if (profileId === 'concept.map@1')
         for (const edge of edges) {
             if (typeof edge.record.title !== 'string' || !edge.record.title.trim())
-                issue('DDN-CONCEPT-LABEL', 'Concept-map connections need an explicit meaning label', edge.ref);
+                issue('SBN-CONCEPT-LABEL', 'Concept-map connections need an explicit meaning label', edge.ref);
         }
     if (profileId === 'table.records@1') {
         const incomplete = (message) => {
             if (review)
-                result.push({ code: 'DDN-TABLE-INCOMPLETE', severity: 'warning', message, target: view.ref, rule: (nativeProfileIds.includes(profileId) ? 'ddn.native.' : 'ddn.profile.') + profileId });
+                result.push({ code: 'SBN-TABLE-INCOMPLETE', severity: 'warning', message, target: view.ref, rule: (nativeProfileIds.includes(profileId) ? 'sbn.native.' : 'sbn.profile.') + profileId });
         };
         const authored = getPath(view.record, 'projection.options.records');
         const references = Array.isArray(authored) ? authored : authored === undefined ? [] : [authored];
@@ -375,12 +375,12 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
         else {
             const keys = columns.map(x => isRecord(x) ? x.id : undefined);
             if (columns.length > 30 || keys.some(x => typeof x !== 'string' || !x) || new Set(keys).size !== keys.length)
-                issue('DDN-TABLE-COLUMNS', 'Record-table columns require 1..30 unique nonempty keys');
+                issue('SBN-TABLE-COLUMNS', 'Record-table columns require 1..30 unique nonempty keys');
             const bound = columns.filter(isRecord).map(c => ({ key: String(c.id), path: typeof c.path === 'string' ? c.path : String(c.id) }));
             const rowCount = providers.reduce((n, provider) => { const t = provider.owner === 'data' ? provider.record : isRecord(provider.record.data) ? provider.record.data : undefined; return n + (t ? Array.isArray(t.rows) ? t.rows.length : 0 : 1); }, 0);
             gridRules(getPath(view.record, 'projection.options.grid'), { kind: 'table', columns: keys.length, fields: keys.filter((x) => typeof x === 'string'), rows: rowCount }, (code, message) => issue(code, message));
             if (bound.some(c => c.path.split('.').some(p => ['__proto__', 'prototype', 'constructor'].includes(p))))
-                issue('DDN-TABLE-BINDING', 'Unsafe record property binding');
+                issue('SBN-TABLE-BINDING', 'Unsafe record property binding');
             const missing = getPath(view.record, 'projection.options.missing') ?? 'error';
             for (const provider of providers) {
                 const table = provider.owner === 'data' ? provider.record : isRecord(provider.record.data) ? provider.record.data : undefined;
@@ -396,18 +396,18 @@ export function nativeProfileDiagnostics(normalized, view, records, review = fal
                             const index = sourceColumns.findIndex(c => c.id === column.path);
                             const value = Array.isArray(row) ? index < 0 ? undefined : row[index] : getPath(row, column.path);
                             if (value === undefined && missing === 'error')
-                                issue('DDN-TABLE-MISSING', 'Missing record value for ' + column.key, provider.ref);
+                                issue('SBN-TABLE-MISSING', 'Missing record value for ' + column.key, provider.ref);
                             else if (value !== undefined && value !== null && typeof value === 'object')
-                                issue('DDN-TABLE-SCALAR', 'Record-table cells must be scalar', provider.ref);
+                                issue('SBN-TABLE-SCALAR', 'Record-table cells must be scalar', provider.ref);
                         }
                 }
                 else
                     for (const column of bound) {
                         const value = getPath(provider.record, column.path);
                         if (value === undefined && missing === 'error')
-                            issue('DDN-TABLE-MISSING', 'Missing record value for ' + column.key, provider.ref);
+                            issue('SBN-TABLE-MISSING', 'Missing record value for ' + column.key, provider.ref);
                         else if (value !== undefined && value !== null && typeof value === 'object')
-                            issue('DDN-TABLE-SCALAR', 'Record-table cells must be scalar', provider.ref);
+                            issue('SBN-TABLE-SCALAR', 'Record-table cells must be scalar', provider.ref);
                     }
             }
         }
@@ -482,14 +482,14 @@ export function selectedItems(view, records, relationRoles) {
 }
 /** Diagram types whose renderer draws continuation markers (item 1.14): two-ended graph connectors. */
 export function supportsContinuations(profileId) {
-    return profileId === 'ddn@1' || profileId === 'concept.map@1' || (profileId !== 'mindmap.basic@1' && codex.knownProfiles[profileId]?.projection === 'graph');
+    return profileId === 'sbn@1' || profileId === 'concept.map@1' || (profileId !== 'mindmap.basic@1' && codex.knownProfiles[profileId]?.projection === 'graph');
 }
-/** DDN-CONTINUE-UNSUPPORTED and DDN-CONTINUE-TARGET warnings for one view. */
+/** SBN-CONTINUE-UNSUPPORTED and SBN-CONTINUE-TARGET warnings for one view. */
 export function continuationDiagnostics(view, records, profileId) {
     const result = [];
     const show = getPath(view.record, 'selection.continuations') === 'show';
     if (show && !supportsContinuations(profileId))
-        result.push({ code: 'DDN-CONTINUE-UNSUPPORTED', severity: 'warning', message: 'Continuation markers are not drawn for ' + profileId + ' views', target: view.ref });
+        result.push({ code: 'SBN-CONTINUE-UNSUPPORTED', severity: 'warning', message: 'Continuation markers are not drawn for ' + profileId + ' views', target: view.ref });
     const appearances = records.filter(r => r.owner === 'appearance' && getPath(r.record, 'route.continue') !== undefined && resolveRecord(records, r.file, r.record.parent)?.ref.id === view.ref.id);
     if (!appearances.length)
         return result;
@@ -501,15 +501,15 @@ export function continuationDiagnostics(view, records, profileId) {
         const relation = resolveRecord(records, appearance.file, appearance.record.target);
         const destination = resolveRecord(records, appearance.file, getPath(appearance.record, 'route.continue'));
         if (!destination || destination.owner !== 'view_definition') {
-            result.push({ code: 'DDN-CONTINUE-TARGET', severity: 'warning', message: 'route.continue does not name a view', target: appearance.ref });
+            result.push({ code: 'SBN-CONTINUE-TARGET', severity: 'warning', message: 'route.continue does not name a view', target: appearance.ref });
             continue;
         }
         const continuation = relation && continuations.find(c => selectionKey(c.relation) === selectionKey(relation));
         if (!continuation)
             continue;
-        const destinationItems = selectedItems(destination, records, getProfile(typeof destination.record.profile === 'string' ? destination.record.profile : 'ddn@1')?.relation_roles ?? []).selected;
+        const destinationItems = selectedItems(destination, records, getProfile(typeof destination.record.profile === 'string' ? destination.record.profile : 'sbn@1')?.relation_roles ?? []).selected;
         if (!destinationItems.has(selectionKey(continuation.far)))
-            result.push({ code: 'DDN-CONTINUE-TARGET', severity: 'warning', message: 'The view named by route.continue does not show ' + String(continuation.far.record.name ?? continuation.far.ref.id), target: appearance.ref });
+            result.push({ code: 'SBN-CONTINUE-TARGET', severity: 'warning', message: 'The view named by route.continue does not show ' + String(continuation.far.record.name ?? continuation.far.ref.id), target: appearance.ref });
     }
     return result;
 }

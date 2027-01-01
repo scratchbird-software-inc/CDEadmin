@@ -40,11 +40,11 @@ from pgadmin.cdeadmin.design_store.bi_extensions import (
 
 
 def _verify_ddn_zero_diagnostics(documents: dict[str, str]) -> dict[str, list]:
-    """Run bundled ddn-verifier.js via stdin and return ALL diagnostics."""
+    """Run bundled sbn-verifier.js via stdin and return ALL diagnostics."""
     repo_root = Path(__file__).resolve().parents[2]
     verifier = (
         repo_root
-        / 'web/pgadmin/static/vendor/ddn/current/complete/ddn-verifier.js'
+        / 'web/pgadmin/static/vendor/ddn/current/complete/sbn-verifier.js'
     )
     script = (
         "import { pathToFileURL } from 'node:url';\n"
@@ -56,7 +56,7 @@ def _verify_ddn_zero_diagnostics(documents: dict[str, str]) -> dict[str, list]:
         "const docs = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
         "const out = {};\n"
         "for (const [k, text] of Object.entries(docs)) {\n"
-        "  const res = verifier.verifySources({ 'design.ddn': text });\n"
+        "  const res = verifier.verifySources({ 'design.sbnd': text });\n"
         "  out[k] = res.diagnostics || [];\n"
         "}\n"
         "verifier.destroy();\n"

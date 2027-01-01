@@ -1448,7 +1448,7 @@ export const dashboardFixtures = {
         "monitoring": {
           "channel": "scratchrobin.sqlite.monitoring.observations",
           "columns": 2,
-          "entry": "dashboard.ddn",
+          "entry": "dashboard.sbnd",
           "module": "scratchrobin.sqlite.monitoring",
           "view": "dashboard"
         }
@@ -1774,7 +1774,7 @@ export const dashboardFixtures = {
         "monitoring": {
           "channel": "scratchrobin.sqlite.monitoring.observations",
           "columns": 2,
-          "entry": "dashboard.ddn",
+          "entry": "dashboard.sbnd",
           "module": "scratchrobin.sqlite.monitoring",
           "view": "dashboard"
         }

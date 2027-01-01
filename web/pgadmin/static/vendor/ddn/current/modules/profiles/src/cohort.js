@@ -22,13 +22,13 @@ export function computeCohort(cohortsIn, objectsIn) {
     for (const c of cohortsIn) {
         const kind = clean(c.kind);
         if (kind && kind !== COHORT_KIND)
-            add('DDN-COHORT-KIND', 'A cohort kind must be cohort', c.key, true);
+            add('SBN-COHORT-KIND', 'A cohort kind must be cohort', c.key, true);
     }
     const other = [], notPeriod = new Set();
     for (const o of objectsIn) {
         const kind = clean(o.kind);
         if (kind && kind !== COHORT_PERIOD_KIND) {
-            add('DDN-COHORT-KIND', 'A period kind must be period', o.key, true);
+            add('SBN-COHORT-KIND', 'A period kind must be period', o.key, true);
             other.push({ title: clean(o.title), kind });
             notPeriod.add(o.key);
         }
@@ -36,7 +36,7 @@ export function computeCohort(cohortsIn, objectsIn) {
     // The nesting: a cohort inside a cohort, an object inside an object (errors, flagged once). The first cohort that lists an object holds it.
     const flagged = new Set(), flag = (k, message) => { if (!flagged.has(k)) {
         flagged.add(k);
-        add('DDN-COHORT-OUTSIDE', message, k, true);
+        add('SBN-COHORT-OUTSIDE', message, k, true);
     } };
     for (const c of cohortsIn)
         for (const m of c.members)
@@ -57,17 +57,17 @@ export function computeCohort(cohortsIn, objectsIn) {
         const title = clean(c.title), id = same(title);
         if (id) {
             if (titles.has(id))
-                add('DDN-COHORT-DUPLICATE', `Two cohorts have the same title: ${title}`, c.key);
+                add('SBN-COHORT-DUPLICATE', `Two cohorts have the same title: ${title}`, c.key);
             else
                 titles.add(id);
         }
         const raw = c.size, size = whole(raw);
         if (raw === undefined || raw === null || raw === '')
-            add('DDN-COHORT-SIZE', 'This cohort has no size', c.key, false, true);
+            add('SBN-COHORT-SIZE', 'This cohort has no size', c.key, false, true);
         else if (size === undefined)
-            add('DDN-COHORT-SIZE', `The size must be a whole number, not ${written(raw)}`, c.key, true);
+            add('SBN-COHORT-SIZE', `The size must be a whole number, not ${written(raw)}`, c.key, true);
         else if (size === 0)
-            add('DDN-COHORT-SIZE', 'The size is 0', c.key);
+            add('SBN-COHORT-SIZE', 'The size is 0', c.key);
         const cells = new Map(), periodNotes = [], notDrawn = [];
         let any = false;
         for (const m of c.members) {
@@ -78,17 +78,17 @@ export function computeCohort(cohortsIn, objectsIn) {
             const p = whole(o.period), n = whole(o.count);
             if (p === undefined || n === undefined) {
                 const missing = (v) => v === undefined || v === null || v === '';
-                add('DDN-COHORT-PERIOD', 'A period needs a whole period number and count', o.key, !(missing(o.period) || missing(o.count)), missing(o.period) || missing(o.count));
+                add('SBN-COHORT-PERIOD', 'A period needs a whole period number and count', o.key, !(missing(o.period) || missing(o.count)), missing(o.period) || missing(o.count));
                 notDrawn.push(text(o) + ' (not read)');
                 continue;
             }
             if (cells.has(p)) {
-                add('DDN-COHORT-DUPLICATE-PERIOD', `Period ${p} is written twice`, o.key, true);
+                add('SBN-COHORT-DUPLICATE-PERIOD', `Period ${p} is written twice`, o.key, true);
                 notDrawn.push(text(o) + ' (written twice)');
                 continue;
             }
             if (size !== undefined && n > size)
-                add('DDN-COHORT-OVER', `The count ${n} is above the size`, o.key);
+                add('SBN-COHORT-OVER', `The count ${n} is above the size`, o.key);
             const percent = size === undefined ? undefined : cohortPercent(n, size);
             cells.set(p, { count: n, percent, exact: size === undefined || size === 0 ? undefined : 100 * n / size });
             seenColumns.push(p);
@@ -97,12 +97,12 @@ export function computeCohort(cohortsIn, objectsIn) {
                 periodNotes.push({ period: p, note });
         }
         if (!any)
-            add('DDN-COHORT-EMPTY', 'No period in this cohort', c.key);
+            add('SBN-COHORT-EMPTY', 'No period in this cohort', c.key);
         return { key: c.key, title, note: clean(c.note), badKind: clean(c.kind) !== '' && clean(c.kind) !== COHORT_KIND ? clean(c.kind) : '', size, sizeWritten: raw === undefined || raw === null || size !== undefined ? '' : written(raw), cells, periodNotes, notDrawn };
     });
     const outside = objectsIn.filter(o => !holder.has(o.key) && !notPeriod.has(o.key)).map(o => { flag(o.key, 'A period must be inside a cohort'); return text(o); });
     if (!cohorts.length)
-        add('DDN-COHORT-EMPTY', 'No cohort is written');
+        add('SBN-COHORT-EMPTY', 'No cohort is written');
     const columns = [];
     if (seenColumns.length)
         for (let p = Math.min(...seenColumns); p <= Math.max(...seenColumns); p++)

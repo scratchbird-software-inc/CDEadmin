@@ -183,7 +183,7 @@ def note_cards(view: parse.Record, document: Mapping[str, Any]) -> dict[str, dic
     The reference lays every element of the view out as an ordinary card first (three columns, ``(32 + 300 c, 64 + 220 r)`` for the element written k-th), and a process
     diagram keeps a note's own primitives, so they stand where that layout put them and are drawn again, unmoved, inside the note's box. A note's tile is a rectangle in
     the role colours, its title (16, weight 600) 52 from the left edge, wrapped to the width less 86 (at most 360 wide) and 20 apart, and the status dot at the top right
-    corner (17 from the right edge, 9 down; 7 across). This is read from the conformance scenes (open point: DDN does not describe the tile).
+    corner (17 from the right edge, 9 down; 7 across). This is read from the conformance scenes (open point: SBN does not describe the tile).
     """
     from . import fonts, scene as S                            # imported late: scene imports the process modules
     from .card import STATUS_FILL, STATUS_OTHER
@@ -207,7 +207,7 @@ def note_cards(view: parse.Record, document: Mapping[str, Any]) -> dict[str, dic
             prims.append(label(text, x + TILE_TEXT, y + 30.8 + 20 * j, 16, colour, **{'font-weight': 600}))
         status = spec.status
         prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                      'paint': {'fill': STATUS_FILL.get(status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': status}})
+                      'paint': {'fill': STATUS_FILL.get(status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': status}})
         out[r.id] = {'bounds': {'x': x, 'y': y, 'width': width, 'height': height}, 'primitives': prims}
     return out
 

@@ -8,6 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 import {
+  memo,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -61,238 +62,25 @@ const CHART_COLORS = [
   '#db2777',
 ];
 
-function escapeXml(val) {
-  return String(val ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+// The most tiles drawn in detail at once. Farther out than that the view shows each element as a plain box, which the host sends for the whole diagram.
+const MOST_TILES_SHOWN = 48;
+const TILES_PER_REQUEST = 16;
+
+function inOrder(widgets) {
+  return widgets.sort((a, b) => (a.z ?? -1) - (b.z ?? -1));
 }
 
-function unquoteDdnToken(raw) {
-  const s = String(raw || '').trim();
-  if (s.length >= 2 && s.startsWith('"') && s.endsWith('"')) {
-    return s.slice(1, -1).replace(/\\"/g, '"');
-  }
-  return s;
+function tileIsNear(tile, area) {
+  const b = tile.bounds;
+  return !b || !(b.max_x < area.x1 || b.min_x > area.x2 || b.max_y < area.y1 || b.min_y > area.y2);
 }
 
-/**
- * Lightweight local scene compiler used ONLY when the Python host endpoint
- * (`/cdeadmin/api/ddn/scene`) is absent — e.g. in offline Jest unit tests.
- * Production ScratchBird Studio sessions always stream host-compiled scenes & tiles.
- */
-export function buildLocalFallbackScene(ddnText, requestedView = '') {
-  const lines = String(ddnText || '').split(/\r?\n/);
-  const views = [];
-  const elements = new Map();
-  const relations = [];
-
-  let currentShorthandView = null;
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const stripped = line.trim();
-    if (!stripped || stripped.startsWith('//')) continue;
-    const indent = line.length - line.trimStart().length;
-
-    if (indent === 0) {
-      currentShorthandView = null;
-      const viewMatch = stripped.match(/^view\s+("[^"]+"|\S+)\s+as\s+("[^"]+"|\S+)/);
-      if (viewMatch) {
-        const vid = unquoteDdnToken(viewMatch[1]);
-        const vprof = unquoteDdnToken(viewMatch[2]);
-        views.push({id: vid, name: vid, profile: vprof});
-        continue;
-      }
-      const shortMatch = stripped.match(
-        /^(erd|architecture|dataflow|flowchart|network|hierarchy|matrix|table|wireframe)\s+("[^"]+"|\S+)/
-      );
-      if (shortMatch) {
-        const vid = unquoteDdnToken(shortMatch[2]);
-        currentShorthandView = {id: vid, name: vid, profile: `${shortMatch[1]}@1`};
-        views.push(currentShorthandView);
-        continue;
-      }
-      const elMatch = stripped.match(/^element\s+("[^"]+"|\S+)(?:\s+role\s+(\S+))?/);
-      if (elMatch) {
-        const eid = unquoteDdnToken(elMatch[1]);
-        const role = elMatch[2] || 'entity';
-        elements.set(eid, {
-          id: eid,
-          name: eid,
-          role,
-          fields: [],
-        });
-        continue;
-      }
-      const relMatch = stripped.match(
-        /^relation\s+("[^"]+"|\S+)\s+from\s+("[^"]+"|\S+)\s+to\s+("[^"]+"|\S+)/
-      );
-      if (relMatch) {
-        relations.push({
-          id: unquoteDdnToken(relMatch[1]),
-          source: unquoteDdnToken(relMatch[2]),
-          target: unquoteDdnToken(relMatch[3]),
-          title: '',
-        });
-        continue;
-      }
-    } else if (
-      currentShorthandView &&
-      indent === 4 &&
-      stripped !== 'with' &&
-      !stripped.startsWith('id ') &&
-      !stripped.startsWith('title ')
-    ) {
-      const tok = unquoteDdnToken(stripped.split(/\s+/)[0]);
-      if (tok && !elements.has(tok)) {
-        elements.set(tok, {id: tok, name: tok, role: 'entity', fields: []});
-      }
-    } else if (indent >= 8 && stripped.startsWith('title ')) {
-      const tval = unquoteDdnToken(stripped.slice(6));
-      if (views.length && currentShorthandView) {
-        currentShorthandView.name = tval || currentShorthandView.name;
-      }
-    }
-  }
-
-  if (!views.length) {
-    views.push({id: 'main', name: 'Main Diagram', profile: 'ddn@1'});
-  }
-  const chosenView =
-    views.find((v) => v.id === requestedView) || views[0];
-
-  const topNodes = Array.from(elements.values()).filter(
-    (e) => !['field', 'index', 'constraint', 'ref', 'record'].includes(e.role)
-  );
-  const cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, topNodes.length))));
-  const nodes = topNodes.map((n, idx) => {
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
-    const width = 264;
-    const height = 76;
-    return {
-      id: n.id,
-      name: n.name,
-      role: n.role || 'table',
-      level: 'physical',
-      palette: DEFAULT_PALETTE.physical,
-      width,
-      height,
-      x: 48 + col * 360,
-      y: 48 + row * 160,
-      fields: n.fields || [],
-      hidden_field_count: 0,
-    };
-  });
-
-  const nodeById = new Map(nodes.map((n) => [n.id, n]));
-  const edges = relations
-    .filter((r) => nodeById.has(r.source) && nodeById.has(r.target))
-    .map((r) => {
-      const s = nodeById.get(r.source);
-      const t = nodeById.get(r.target);
-      const sx = s.x + s.width;
-      const sy = s.y + 38;
-      const tx = t.x;
-      const ty = t.y + 38;
-      const mx = Math.round((sx + tx) / 2);
-      return {
-        id: r.id,
-        source: r.source,
-        target: r.target,
-        display_label: r.title || '',
-        points: [
-          {x: sx, y: sy},
-          {x: mx, y: sy},
-          {x: mx, y: ty},
-          {x: tx, y: ty},
-        ],
-        label_pos: {x: mx, y: Math.round((sy + ty) / 2), w: 56},
-        source_mark: 'many',
-        target_mark: 'one',
-        dashed: false,
-        bounds: {
-          min_x: Math.min(sx, tx),
-          min_y: Math.min(sy, ty),
-          max_x: Math.max(sx, tx),
-          max_y: Math.max(sy, ty),
-        },
-      };
-    });
-
-  const maxX = nodes.length
-    ? Math.max(...nodes.map((n) => n.x + n.width)) + 64
-    : 720;
-  const maxY = nodes.length
-    ? Math.max(...nodes.map((n) => n.y + n.height)) + 64
-    : 420;
-  const bounds = {
-    min_x: 0,
-    min_y: 0,
-    max_x: maxX,
-    max_y: maxY,
-    width: maxX,
-    height: maxY,
-  };
-  const tile0 = {
-    tx: 0,
-    ty: 0,
-    coord: '0:0',
-    tile_key: 'local-0-0',
-    bounds,
-    node_count: nodes.length,
-    edge_count: edges.length,
-    nodes,
-    edges,
-    zones: [],
-    widgets: [],
-  };
-
-  return {
-    ddn_sha256: 'local-fallback',
-    view_id: chosenView.id,
-    profile: chosenView.profile || 'ddn@1',
-    algorithm: 'scratchrobin-local-fallback@1',
-    tile_size: 1024,
-    canvas_bounds: bounds,
-    views,
-    summary: {
-      view_count: views.length,
-      node_count: nodes.length,
-      edge_count: edges.length,
-      widget_count: 0,
-      tile_count: 1,
-    },
-    diagnostics: [],
-    minimap: nodes.map((n) => ({
-      id: n.id,
-      x: n.x,
-      y: n.y,
-      w: n.width,
-      h: n.height,
-      color: '#2563eb',
-    })),
-    tile_index: [
-      {
-        tx: 0,
-        ty: 0,
-        coord: '0:0',
-        tile_key: 'local-0-0',
-        bounds,
-        node_count: nodes.length,
-        edge_count: edges.length,
-      },
-    ],
-    loaded_tiles: {'0:0': tile0},
-  };
-}
-
-function collectMergedTileItems(tilesMap) {
+function collectMergedTileItems(tilesMap, everywhere = []) {
   const nodesMap = new Map();
   const edgesMap = new Map();
   const zonesMap = new Map();
   const widgetsMap = new Map();
+  for (const w of everywhere) widgetsMap.set(w.id, w);
   for (const tile of Object.values(tilesMap || {})) {
     if (!tile) continue;
     for (const z of tile.zones || []) {
@@ -312,112 +100,8 @@ function collectMergedTileItems(tilesMap) {
     zones: Array.from(zonesMap.values()),
     nodes: Array.from(nodesMap.values()),
     edges: Array.from(edgesMap.values()),
-    widgets: Array.from(widgetsMap.values()),
+    widgets: inOrder(Array.from(widgetsMap.values())),
   };
-}
-
-/**
- * Deterministic standalone SVG serializer for presentation snapshots and Export SVG.
- */
-export function serializeStudioSceneToSvg(scene, tilesOverride = null) {
-  if (!scene) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"></svg>';
-  }
-  const cb = scene.canvas_bounds || {
-    min_x: 0,
-    min_y: 0,
-    width: 800,
-    height: 520,
-  };
-  const merged = collectMergedTileItems(tilesOverride || scene.loaded_tiles);
-  const vx = cb.min_x ?? 0;
-  const vy = cb.min_y ?? 0;
-  const vw = Math.max(320, cb.width || 800);
-  const vh = Math.max(220, cb.height || 520);
-
-  const out = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="${Math.round(vw)}" height="${Math.round(vh)}" font-family="Inter, system-ui, -apple-system, sans-serif">`,
-    '<defs>',
-    '<marker id="sr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>',
-    '<marker id="sr-one" viewBox="0 0 10 12" refX="9" refY="6" markerWidth="8" markerHeight="9" orient="auto"><line x1="6" y1="1" x2="6" y2="11" stroke="#334155" stroke-width="1.6"/></marker>',
-    '<marker id="sr-many" viewBox="0 0 14 12" refX="1" refY="6" markerWidth="10" markerHeight="9" orient="auto"><path d="M 13 6 L 1 1 M 13 6 L 1 6 M 13 6 L 1 11" stroke="#334155" stroke-width="1.4" fill="none"/></marker>',
-    '</defs>',
-    `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#f8fafc"/>`,
-  ];
-
-  for (const z of merged.zones) {
-    out.push(
-      `<g><rect x="${z.x}" y="${z.y}" width="${z.width}" height="${z.height}" rx="10" fill="#ffffff" fill-opacity="0.7" stroke="${escapeXml(z.border || '#94a3b8')}" stroke-dasharray="6 4" stroke-width="1.5"/>`,
-      `<rect x="${z.x}" y="${z.y}" width="${z.width}" height="32" rx="10" fill="${escapeXml(z.header_bg || '#e2e8f0')}"/>`,
-      `<text x="${z.x + 16}" y="${z.y + 21}" font-size="12" font-weight="700" fill="${escapeXml(z.header_fg || '#0f172a')}">${escapeXml(z.label)}</text></g>`
-    );
-  }
-
-  for (const e of merged.edges) {
-    const pts = e.points || [];
-    if (pts.length < 2) continue;
-    const dCmd = `M ${pts.map((p) => `${p.x} ${p.y}`).join(' L ')}`;
-    const dash = e.dashed ? ' stroke-dasharray="5 4"' : '';
-    const mStart = e.source_mark === 'many' ? ' marker-start="url(#sr-many)"' : '';
-    const mEnd =
-      e.target_mark === 'arrow'
-        ? ' marker-end="url(#sr-arrow)"'
-        : ' marker-end="url(#sr-one)"';
-    out.push(
-      `<path d="${dCmd}" fill="none" stroke="#475569" stroke-width="1.5" stroke-linejoin="round"${dash}${mStart}${mEnd}/>`
-    );
-    if (e.display_label && e.label_pos) {
-      const pw = e.label_pos.w || 64;
-      out.push(
-        `<rect x="${(e.label_pos.x - pw / 2).toFixed(1)}" y="${(e.label_pos.y - 9).toFixed(1)}" width="${pw.toFixed(1)}" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`,
-        `<text x="${e.label_pos.x.toFixed(1)}" y="${(e.label_pos.y + 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#334155">${escapeXml(e.display_label)}</text>`
-      );
-    }
-  }
-
-  for (const n of merged.nodes) {
-    const pal = n.palette || DEFAULT_PALETTE.physical;
-    out.push(
-      `<g><rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="6" fill="#ffffff" stroke="${escapeXml(pal.border)}" stroke-width="1.5"/>`,
-      `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${CARD_HEADER_H}" rx="6" fill="${escapeXml(pal.header_bg)}"/>`,
-      `<line x1="${n.x}" y1="${n.y + CARD_HEADER_H}" x2="${n.x + n.width}" y2="${n.y + CARD_HEADER_H}" stroke="${escapeXml(pal.border)}" stroke-width="1"/>`,
-      `<text x="${n.x + 12}" y="${n.y + 23}" font-size="12.5" font-weight="700" fill="${escapeXml(pal.header_fg)}">${escapeXml(n.name)}</text>`
-    );
-    for (const f of n.fields || []) {
-      const fy = n.y + (f.port_y || CARD_HEADER_H + 14) + 4;
-      const prefix = f.is_pk ? 'PK ' : f.is_fk ? 'FK ' : '';
-      out.push(
-        `<text x="${n.x + 12}" y="${fy.toFixed(1)}" font-size="11" fill="#1e293b">${escapeXml(prefix + f.name)}</text>`
-      );
-      if (f.datatype) {
-        out.push(
-          `<text x="${n.x + n.width - 10}" y="${fy.toFixed(1)}" text-anchor="end" font-size="10.5" fill="#64748b">${escapeXml(String(f.datatype).slice(0, 22))}</text>`
-        );
-      }
-    }
-    out.push('</g>');
-  }
-
-  for (const w of merged.widgets) {
-    if (w.widget_kind === 'drawing') {
-      out.push(`<g>${w.markup || ''}</g>`);
-      continue;
-    }
-    out.push(
-      `<g><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>`,
-      `<rect x="${w.x}" y="${w.y}" width="${w.width}" height="34" rx="8" fill="#f1f5f9"/>`,
-      `<text x="${w.x + 14}" y="${w.y + 22}" font-size="12.5" font-weight="700" fill="#0f172a">${escapeXml(w.title || w.id)}</text></g>`
-    );
-  }
-
-  if (!merged.nodes.length && !merged.widgets.length) {
-    out.push(
-      `<text x="${vx + vw / 2}" y="${vy + vh / 2}" text-anchor="middle" font-size="13" fill="#64748b">${escapeXml(scene.view_id || 'Empty model view')}</text>`
-    );
-  }
-
-  out.push('</svg>');
-  return out.join('');
 }
 
 /*
@@ -429,9 +113,28 @@ export function serializeStudioSceneToSvg(scene, tilesOverride = null) {
  * A drawing made by the host renderer exactly as the SBN reference draws it (the scene's primitives written as SVG by the server, which escapes every
  * value and writes only the elements and attributes of the SBN rendering foundations). It is drawn as given: no layout, hover or editing here.
  */
-function HostDrawingSvg({widget}) {
-  return <g data-cdeadmin-host-drawing="true" dangerouslySetInnerHTML={{__html: widget.markup || ''}} />;
-}
+const HostDrawingSvg = memo(function HostDrawingSvg({widget, move = null, selected = false, onPointerDown = null}) {
+  const held = onPointerDown && widget.layer === 'content' && widget.target;
+  const [left, top, right, bottom] = widget.shape || [widget.x, widget.y, widget.x + widget.width, widget.y + widget.height];
+  return (
+    <g
+      data-cdeadmin-host-drawing="true"
+      data-target={widget.target || undefined}
+      transform={move ? `translate(${move.dx} ${move.dy})` : undefined}
+      style={held ? {cursor: 'pointer'} : undefined}
+      onPointerDown={held ? (evt) => onPointerDown(evt, widget) : undefined}
+    >
+      <g dangerouslySetInnerHTML={{__html: widget.markup || ''}} />
+      {selected && (
+        <rect x={left - 3} y={top - 3} width={right - left + 6} height={bottom - top + 6} rx={6} fill="none" stroke="#2563eb" strokeWidth={2} pointerEvents="none" />
+      )}
+    </g>
+  );
+});
+
+HostDrawingSvg.propTypes = {
+  widget: PropTypes.object.isRequired, move: PropTypes.object, selected: PropTypes.bool, onPointerDown: PropTypes.func,
+};
 
 function DataGridWidgetSvg({widget, onSelectMark = null, selectedMark = ''}) {
   const {x, y, width, height, title, headers = [], rows = []} = widget;
@@ -1396,7 +1099,8 @@ export function StudioTiledCanvas({
   const [hoveredFieldTarget, setHoveredFieldTarget] = useState(null);
   const [dragState, setDragState] = useState(null);
   const [nodeOverrides, setNodeOverrides] = useState({});
-  const requestedCoordsRef = useRef(new Set());
+  const requestedCoordsRef = useRef(new Set());                 // tiles asked for and not yet answered
+  const [answered, setAnswered] = useState(0);
   const fitSignatureRef = useRef('');
   const sceneShaRef = useRef('');
 
@@ -1454,9 +1158,9 @@ export function StudioTiledCanvas({
     const sig = scene.fit_key
       ? `${scene.fit_key}:${scene.view_id || ''}`
       : `${scene.ddn_sha256}:${scene.view_id}`;
-    requestedCoordsRef.current = new Set(Object.keys(loadedTiles || {}));
     if (sceneShaRef.current !== scene.ddn_sha256) {
       sceneShaRef.current = scene.ddn_sha256 || '';
+      requestedCoordsRef.current = new Set();
       setNodeOverrides({});
     }
     if (fitSignatureRef.current !== sig) {
@@ -1473,50 +1177,45 @@ export function StudioTiledCanvas({
 
   }, [measured]);
 
+  // The part of the diagram in view, with a margin so that tiles are there before they are needed
+  const shownArea = useMemo(() => {
+    const z = Math.max(0.08, camera.zoom);
+    const pad = (scene?.tile_size || 1024) * 0.65;
+    return {
+      x1: -camera.x / z - pad,
+      y1: -camera.y / z - pad,
+      x2: (viewportSize.width - camera.x) / z + pad,
+      y2: (viewportSize.height - camera.y) / z + pad,
+    };
+  }, [camera.x, camera.y, camera.zoom, scene?.tile_size, viewportSize.height, viewportSize.width]);
+  const overview = useMemo(
+    () => Boolean(scene?.page) && (scene.tile_index || []).filter((t) => tileIsNear(t, shownArea)).length > MOST_TILES_SHOWN,
+    [scene, shownArea]
+  );
+
   // Stream missing spatial tiles intersecting the current camera + 1-tile prefetch margin
   useEffect(() => {
     if (!scene?.tile_index?.length || typeof onRequestTiles !== 'function') {
       return;
     }
-    const z = Math.max(0.08, camera.zoom);
-    const worldMinX = -camera.x / z - (scene.tile_size || 1024) * 0.65;
-    const worldMinY = -camera.y / z - (scene.tile_size || 1024) * 0.65;
-    const worldMaxX =
-      (viewportSize.width - camera.x) / z + (scene.tile_size || 1024) * 0.65;
-    const worldMaxY =
-      (viewportSize.height - camera.y) / z + (scene.tile_size || 1024) * 0.65;
-
+    if (overview) return;
     const missing = [];
+    const shown = [];
     for (const t of scene.tile_index) {
       const coord = t.coord || `${t.tx}:${t.ty}`;
-      if (loadedTiles?.[coord] || requestedCoordsRef.current.has(coord)) {
-        continue;
-      }
-      const b = t.bounds;
-      if (
-        b &&
-        !(
-          b.max_x < worldMinX ||
-          b.min_x > worldMaxX ||
-          b.max_y < worldMinY ||
-          b.min_y > worldMaxY
-        )
-      ) {
-        requestedCoordsRef.current.add(coord);
-        missing.push(coord);
-      }
+      if (!tileIsNear(t, shownArea)) continue;
+      shown.push(coord);
+      if (!loadedTiles?.[coord] && !requestedCoordsRef.current.has(coord)) missing.push(coord);
     }
-    if (missing.length) {
-      onRequestTiles(missing.slice(0, 16));
-    }
-  }, [
-    camera,
-    loadedTiles,
-    onRequestTiles,
-    scene,
-    viewportSize.height,
-    viewportSize.width,
-  ]);
+    const batch = missing.slice(0, TILES_PER_REQUEST);
+    if (!batch.length) return;
+    batch.forEach((coord) => requestedCoordsRef.current.add(coord));
+    // The rest are asked for when this batch is answered. One that failed is asked for again when the view next changes.
+    Promise.resolve(onRequestTiles(batch, shown)).then((arrived) => {
+      batch.forEach((coord) => requestedCoordsRef.current.delete(coord));
+      if (arrived !== false) setAnswered((count) => count + 1);
+    });
+  }, [answered, loadedTiles, onRequestTiles, overview, scene, shownArea]);
 
   useImperativeHandle(
     canvasApiRef,
@@ -1528,42 +1227,15 @@ export function StudioTiledCanvas({
       zoomOut: () =>
         setCamera((c) => ({...c, zoom: Math.max(0.12, c.zoom / 1.22)})),
       resetZoom: () => setCamera((c) => ({...c, zoom: 1})),
-      exportSvg: () => serializeStudioSceneToSvg(scene, loadedTiles),
     }),
-    [clientToWorld, fitWorkarea, loadedTiles, scene]
+    [clientToWorld, fitWorkarea]
   );
 
   // Deduplicate visible primitives across loaded tiles intersecting the viewport
   const visibleScene = useMemo(() => {
-    const tilesObj = loadedTiles || scene?.loaded_tiles || {};
-    const z = Math.max(0.08, camera.zoom);
-    const pad = (scene?.tile_size || 1024) * 0.9;
-    const vx1 = -camera.x / z - pad;
-    const vy1 = -camera.y / z - pad;
-    const vx2 = (viewportSize.width - camera.x) / z + pad;
-    const vy2 = (viewportSize.height - camera.y) / z + pad;
-
-    const activeTileMap = {};
-    for (const [coord, tile] of Object.entries(tilesObj)) {
-      if (!tile) continue;
-      const b = tile.bounds;
-      if (
-        !b ||
-        !(b.max_x < vx1 || b.min_x > vx2 || b.max_y < vy1 || b.min_y > vy2)
-      ) {
-        activeTileMap[coord] = tile;
-      }
-    }
-    return collectMergedTileItems(activeTileMap);
-  }, [
-    camera.x,
-    camera.y,
-    camera.zoom,
-    loadedTiles,
-    scene,
-    viewportSize.height,
-    viewportSize.width,
-  ]);
+    const near = overview ? [] : Object.entries(loadedTiles || scene?.loaded_tiles || {}).filter(([, tile]) => tile && tileIsNear(tile, shownArea));
+    return collectMergedTileItems(Object.fromEntries(near), scene?.everywhere || []);
+  }, [loadedTiles, overview, scene, shownArea]);
 
   const activeFocusId = selectedNodeId || hoveredNodeId;
   const connectedIds = useMemo(() => {
@@ -1622,6 +1294,15 @@ export function StudioTiledCanvas({
     });
   };
 
+  // A piece of a drawing the host made: selecting it names its element, and dragging it moves the element's own pieces until the host has drawn it again
+  const handlePointerDownDrawing = useCallback((evt, widget) => {
+    if (evt.button !== 0) return;
+    evt.stopPropagation();
+    onSelectNode?.({id: widget.target, name: widget.target});
+    if (!editable) return;
+    setDragState({kind: 'drawing', target: widget.target, startClientX: evt.clientX, startClientY: evt.clientY, dx: 0, dy: 0});
+  }, [editable, onSelectNode]);
+
   const handlePointerMove = (evt) => {
     if (!dragState) return;
     if (dragState.kind === 'pan') {
@@ -1634,6 +1315,9 @@ export function StudioTiledCanvas({
       const nx = Math.round(dragState.origX + dx);
       const ny = Math.round(dragState.origY + dy);
       setNodeOverrides((prev) => ({...prev, [dragState.nodeId]: {x: nx, y: ny}}));
+    } else if (dragState.kind === 'drawing') {
+      const z = Math.max(0.08, camera.zoom);
+      setDragState({...dragState, dx: (evt.clientX - dragState.startClientX) / z, dy: (evt.clientY - dragState.startClientY) / z});
     } else if (dragState.kind === 'field_join') {
       const wp = clientToWorld(evt.clientX, evt.clientY);
       setDragState((prev) => (prev ? {...prev, curX: wp.x, curY: wp.y} : null));
@@ -1645,6 +1329,10 @@ export function StudioTiledCanvas({
       const pos = nodeOverrides[dragState.nodeId];
       if (pos && onPinNode) {
         onPinNode(dragState.nodeId, pos.x, pos.y);
+      }
+    } else if (dragState?.kind === 'drawing') {
+      if (onPinNode && Math.abs(dragState.dx) + Math.abs(dragState.dy) > 2) {
+        onPinNode(dragState.target, null, null, {dx: dragState.dx, dy: dragState.dy});
       }
     } else if (dragState?.kind === 'field_join') {
       if (
@@ -1923,10 +1611,23 @@ export function StudioTiledCanvas({
               return <ScreenFrameWidgetSvg key={w.id} widget={w} />;
             }
             if (w.widget_kind === 'drawing') {
-              return <HostDrawingSvg key={w.id} widget={w} />;
+              return (
+                <HostDrawingSvg
+                  key={w.id}
+                  widget={w}
+                  move={dragState?.kind === 'drawing' && dragState.target === w.target ? dragState : null}
+                  selected={w.layer === 'content' && Boolean(selectedNodeId) && selectedNodeId === w.target}
+                  onPointerDown={onSelectNode || editable ? handlePointerDownDrawing : null}
+                />
+              );
             }
             return null;
           })}
+
+          {/* Seen from far away: a plain box for each element, placed by the host */}
+          {overview && scene.minimap.map((m) => (
+            <rect key={m.id} x={m.x} y={m.y} width={m.w} height={m.h} rx={6} fill="#dbeafe" stroke={m.color || '#2563eb'} strokeWidth={2} />
+          ))}
 
           {/* 4. Entity / Table / Procedure / Dimensional / Topology Cards */}
           {visibleScene.nodes.map((n) => {
@@ -2313,8 +2014,8 @@ export function StudioTiledCanvas({
           }}
         >
           {`${scene.summary?.view_count || scene.views?.length || 1} views · ${
-            (scene.summary?.node_count || 0) + (scene.summary?.widget_count || 0)
-          } items · ${scene.summary?.edge_count || 0} relations · Tiles ${loadedTileCount}/${totalTileCount} · ${Math.round(
+            scene.summary?.item_count ?? (scene.summary?.node_count || 0) + (scene.summary?.widget_count || 0)
+          } items${scene.summary?.item_count === undefined ? ` · ${scene.summary?.edge_count || 0} relations` : ''} · Tiles ${loadedTileCount}/${totalTileCount} · ${Math.round(
             camera.zoom * 100
           )}%${overviewLod ? ' (Overview LOD)' : ''}`}
         </Box>

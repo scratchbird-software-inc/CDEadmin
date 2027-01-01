@@ -76,7 +76,7 @@ export function createModularVerifier(options = createModularRuntimeOptions()) {
                 return current().checkTransition(input, transition, remainingTask(budget, started, scanUnits(input)));
             }
             catch (error) {
-                return { allowed: false, diagnostics: [loadingDiagnostic(error, 'DDN-PROFILE-LOAD')] };
+                return { allowed: false, diagnostics: [loadingDiagnostic(error, 'SBN-PROFILE-LOAD')] };
             }
         },
         destroy() { if (destroyed)

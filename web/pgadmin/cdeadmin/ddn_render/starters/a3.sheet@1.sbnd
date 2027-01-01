@@ -1,0 +1,224 @@
+version sbnd_v1.00
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "background"
+        metadata
+            x_a3
+                section "background"
+        members
+            item
+                id "f1"
+            item
+                id "f2"
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "current"
+        metadata
+            x_a3
+                section "current"
+        members
+            item
+                id "m1"
+
+element "s3" as "container"
+    with
+        id "s3"
+        title "target"
+        metadata
+            x_a3
+                section "target"
+        members
+            item
+                id "t1"
+
+element "s4" as "container"
+    with
+        id "s4"
+        title "analysis"
+        metadata
+            x_a3
+                section "analysis"
+        members
+            item
+                id "e1"
+            item
+                id "e2"
+
+element "s5" as "container"
+    with
+        id "s5"
+        title "countermeasures"
+        metadata
+            x_a3
+                section "countermeasures"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+
+element "s6" as "container"
+    with
+        id "s6"
+        title "plan"
+        metadata
+            x_a3
+                section "plan"
+        members
+            item
+                id "p1"
+
+element "s7" as "container"
+    with
+        id "s7"
+        title "followup"
+        metadata
+            x_a3
+                section "followup"
+        members
+            item
+                id "r1"
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "Customers have complained about late orders since September"
+        metadata
+            x_a3
+                kind "fact"
+
+element "f2" as "object"
+    with
+        id "f2"
+        title "The company promises delivery within two days"
+        metadata
+            x_a3
+                kind "fact"
+
+element "m1" as "object"
+    with
+        id "m1"
+        title "Orders delivered late"
+        metadata
+            x_a3
+                kind "measure"
+                baseline 18
+                unit "percent"
+                note "Average of the last eight weeks"
+
+element "t1" as "object"
+    with
+        id "t1"
+        title "Orders delivered late"
+        metadata
+            x_a3
+                kind "measure"
+                baseline 18
+                target 5
+                unit "percent"
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "Pickers wait for the lift at the start of each shift"
+        metadata
+            x_a3
+                kind "evidence"
+                note "Time study on four mornings"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "The courier collection time is 15:00"
+        metadata
+            x_a3
+                kind "fact"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Stagger the first pick of the shift"
+        metadata
+            x_a3
+                kind "action"
+                owner "Omar"
+                due "2026-12-15"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Ask the courier for a 16:00 collection"
+        metadata
+            x_a3
+                kind "action"
+                owner "Priya"
+                due "2026-12-18"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Run the new pick order for two weeks"
+        metadata
+            x_a3
+                kind "action"
+                owner "Dana"
+                due "2026-12-22"
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Check the late-order rate each Monday"
+        metadata
+            x_a3
+                kind "measure"
+                target 5
+                unit "percent"
+
+view "view" as "a3.sheet@1"
+    with
+        id "view"
+        title "A3 problem solving"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "s4"
+                item
+                    id "s5"
+                item
+                    id "s6"
+                item
+                    id "s7"
+                item
+                    id "f1"
+                item
+                    id "f2"
+                item
+                    id "m1"
+                item
+                    id "t1"
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "p1"
+                item
+                    id "r1"
+        projection
+            options
+                owner "Priya Nair, operations"
+                date "2026-12-01"

@@ -9,9 +9,9 @@
 
 """``table.records@1``: a table of the records a view names, drawn as one item of the view.
 
-ScratchBird Studio's own implementation of what the DDN reference tools draw (``records.ts`` ``recordTableData`` for the columns and rows, ``table.ts``
-``layoutTable`` for the geometry, ``project-core.ts`` ``recordTablePrimitives`` for the painting). DDN has no written rendering chapter for it, so every measure
-here is read from the reference drawing code and is reported to DDN as unspecified.
+ScratchBird Studio's own implementation of what the SBN reference tools draw (``records.ts`` ``recordTableData`` for the columns and rows, ``table.ts``
+``layoutTable`` for the geometry, ``project-core.ts`` ``recordTablePrimitives`` for the painting). SBN has no written rendering chapter for it, so every measure
+here is read from the reference drawing code and is reported to SBN as unspecified.
 
 Differences from a card's table (:mod:`table`), which follows the written rendering-tables chapter: the reference record table wraps a cell at its column width less
 16 (8 each side), a column needs its longest word plus 16, rows alternate ``#f5f7fb`` and ``#ffffff`` under a ``#eef2f6`` header, cell rules are ``#cbd5e1`` at 0.6,

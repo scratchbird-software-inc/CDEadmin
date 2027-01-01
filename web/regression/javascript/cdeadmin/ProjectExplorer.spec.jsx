@@ -23,7 +23,7 @@ const state = {
     {
       asset_id: 'diagram-one',
       name: 'System diagram',
-      path: 'diagrams/system.ddn',
+      path: 'diagrams/system.sbnd',
       asset_type: 'ddn-workspace',
       version: 3,
       validation_state: 'valid',

@@ -9,7 +9,7 @@ export function relationPresentation(entry, view = entry.view.record) {
     const allowed = entry.definition.record.category === 'relation' && entry.relationLabelAllowed !== false;
     const setting = (path) => pathValue(entry.effective, path) ?? pathValue(entry.appearance?.record, path);
     const profile = str(entry.view.record.profile), viewMode = str(pathValue(view, 'legend.mode'), 'text');
-    const native = ['ddn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile);
+    const native = ['sbn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile);
     const inherited = relationLegendVisible(view) && (viewMode === 'numbers' || native && viewMode === 'tokens') ? viewMode : 'text';
     const requested = setting('label.mode'), mode = requested === 'numbers' || requested === 'text' ? requested : inherited;
     const visibility = setting('label.visible'), included = setting('legend.include');

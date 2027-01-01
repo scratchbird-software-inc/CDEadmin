@@ -1,0 +1,64 @@
+version sbnd_v1.00
+
+element "e1" as "entity"
+    with
+        id "e1"
+        title "Supplier"
+        metadata
+        members
+
+element "e2" as "entity"
+    with
+        id "e2"
+        title "Part"
+        metadata
+        members
+
+element "e3" as "entity"
+    with
+        id "e3"
+        title "Project"
+        metadata
+        members
+
+relation "r1" as "assoc"
+    with
+        id "r1"
+        title "supplies"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "e2"
+        metadata
+            x_nary
+                ends
+                    item
+                        element
+                            id "e3"
+                        role "for"
+                        multiplicity "(1..N)"
+            x_chen
+                from
+                    min 0
+                    max "many"
+                to
+                    min 0
+                    max "many"
+
+view "view" as "chen.nary@3"
+    with
+        id "view"
+        title "N-ary relationships"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "r1"

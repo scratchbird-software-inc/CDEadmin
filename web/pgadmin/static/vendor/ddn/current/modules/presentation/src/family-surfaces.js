@@ -12,6 +12,6 @@ else if (profile.startsWith('timeline.'))
     drawTimeline(scene);
 else
     drawDecision(scene); });
-export const surfacesPresentation = Object.freeze({ id: 'surfaces', version: '1.0.0', language: 'ddn-next-1', profiles: surfaceProfileIds, kind: 'data', data: projectSurfaces, analyze: analyzeProfile });
+export const surfacesPresentation = Object.freeze({ id: 'surfaces', version: '1.0.0', language: 'sbnd_v1.00', profiles: surfaceProfileIds, kind: 'data', data: projectSurfaces, analyze: analyzeProfile });
 export function installSurfacesPresentation() { installPresentationFamily(surfacesPresentation); }
 //# sourceMappingURL=family-surfaces.js.map

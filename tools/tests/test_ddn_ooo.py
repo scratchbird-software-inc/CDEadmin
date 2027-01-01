@@ -32,10 +32,10 @@ FOUR = [stage('S', 'solo', ['a']), stage('P', 'pairs', ['b']), stage('F', 'fours
 ALL = [entry(k) for k in 'abcd']
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_ooo_case_matches(self):
-        names = [n for n in sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = [n for n in sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
                  if conformance.profile_of(n) == 'ooo.record@1']
         self.assertEqual(len(names), 21)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -50,29 +50,29 @@ class Checks(unittest.TestCase):
 
     def test_orphan_empty_and_prompt(self):
         r = proc_ooo.analyse(FOUR, ALL, [], '')
-        self.assertEqual(found(r), [('DDN-OOO-ORPHAN', 'warning', 'b'), ('DDN-OOO-ORPHAN', 'warning', 'c'), ('DDN-OOO-ORPHAN', 'warning', 'd'), ('DDN-OOO-PROMPT', 'warning', 'view')])
-        self.assertEqual(found(proc_ooo.analyse([], [], [], 'p')), [('DDN-OOO-EMPTY', 'warning', 'view')])
+        self.assertEqual(found(r), [('SBN-OOO-ORPHAN', 'warning', 'b'), ('SBN-OOO-ORPHAN', 'warning', 'c'), ('SBN-OOO-ORPHAN', 'warning', 'd'), ('SBN-OOO-PROMPT', 'warning', 'view')])
+        self.assertEqual(found(proc_ooo.analyse([], [], [], 'p')), [('SBN-OOO-EMPTY', 'warning', 'view')])
 
     def test_link_checks(self):
         links = [{'key': 'back', 'from': 'b', 'to': 'a'}, {'key': 'self', 'from': 'a', 'to': 'a'}, {'key': 'x', 'from': 'a', 'to': 'b'}, {'key': 'y', 'from': 'a', 'to': 'b'},
                  {'key': 'n', 'from': 'a', 'to': 'note'}]
         r = proc_ooo.analyse(FOUR, ALL, links, 'p', {'a', 'b', 'note'})
         codes = found(r)
-        self.assertIn(('DDN-OOO-LINK', 'error', 'back'), codes)
-        self.assertIn(('DDN-OOO-SELF', 'error', 'self'), codes)
-        self.assertIn(('DDN-OOO-DUPLICATE', 'warning', 'y'), codes)
-        self.assertIn(('DDN-OOO-LINK', 'error', 'n'), codes)
+        self.assertIn(('SBN-OOO-LINK', 'error', 'back'), codes)
+        self.assertIn(('SBN-OOO-SELF', 'error', 'self'), codes)
+        self.assertIn(('SBN-OOO-DUPLICATE', 'warning', 'y'), codes)
+        self.assertIn(('SBN-OOO-LINK', 'error', 'n'), codes)
         self.assertEqual([l['number'] for l in r['links']], [1, 2])
 
     def test_stage_checks_and_extra_columns(self):
         stages = [stage('S', 'solo', ['a']), stage('S2', 'solo', ['b']), stage('U', 'many', ['c']), stage('N', None, [], kind='other')]
         r = proc_ooo.analyse(stages, ALL, [], 'p')
         codes = found(r)
-        self.assertIn(('DDN-OOO-STAGE', 'error', 'S2'), codes)
-        self.assertIn(('DDN-OOO-STAGE', 'error', 'U'), codes)
-        self.assertIn(('DDN-OOO-STAGE', 'warning', 'N'), codes)
-        self.assertIn(('DDN-OOO-KIND', 'error', 'N'), codes)
-        self.assertIn(('DDN-OOO-STAGE', 'error', 'd'), codes)
+        self.assertIn(('SBN-OOO-STAGE', 'error', 'S2'), codes)
+        self.assertIn(('SBN-OOO-STAGE', 'error', 'U'), codes)
+        self.assertIn(('SBN-OOO-STAGE', 'warning', 'N'), codes)
+        self.assertIn(('SBN-OOO-KIND', 'error', 'N'), codes)
+        self.assertIn(('SBN-OOO-STAGE', 'error', 'd'), codes)
         self.assertEqual([c['role'] for c in r['columns']], ['fixed'] * 4 + ['repeat', 'unknown', 'unknown', 'loose'])
         self.assertEqual(r['entries'][3]['rank'], None)
 

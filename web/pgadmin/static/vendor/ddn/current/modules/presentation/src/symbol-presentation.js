@@ -150,7 +150,7 @@ export function standaloneNode(input) {
             if (isShape(rawShape))
                 diagnostics.push({ code: 'symbol-like-and-shape', severity: 'warning', message: `symbol.like "${like}" and symbol.shape "${rawShape}" are both set; the glyph of "${like}" is drawn and the shape is ignored.`, target });
             if (roleDescriptor(like))
-                primitives.push(...nodeGlyph(like, definition.record, body, { fill: paint.fill, stroke: paint.stroke, width: paint.width, title, profile: input.profile ?? 'ddn@1' }));
+                primitives.push(...nodeGlyph(like, definition.record, body, { fill: paint.fill, stroke: paint.stroke, width: paint.width, title, profile: input.profile ?? 'sbn@1' }));
             else {
                 diagnostics.push({ code: 'symbol-like-unknown', severity: 'warning', message: `symbol.like "${like}" is not a known role; the element is drawn as a rectangle.`, target });
                 primitives.push(...shapePrimitives('rectangle', body, paint));

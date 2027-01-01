@@ -1,4 +1,4 @@
-// Mermaid stateDiagram / stateDiagram-v2 → DDN state machine (state.flat@1, or state.composite@1 when states nest).
+// Mermaid stateDiagram / stateDiagram-v2 → SBN state machine (state.flat@1, or state.composite@1 when states nest).
 import { label, Names, Notes, q, Writer } from '../common.js';
 export function stateDiagram(lines, title, notes) {
     const states = new Map(), transitions = [], comments = [], scopes = [];
@@ -30,12 +30,12 @@ export function stateDiagram(lines, title, notes) {
         }
         if ((m = /^note\s+(left of|right of)\s+(\S+)\s*:\s*(.*)$/i.exec(t))) {
             comments.push(`Note ${m[1]} ${m[2]}: ${m[3]}`);
-            notes.approximated(n, 'Note kept as a comment in the DDN text');
+            notes.approximated(n, 'Note kept as a comment in the SBN text');
             continue;
         }
         if ((m = /^note\s+(left of|right of)\s+(\S+)\s*$/i.exec(t))) {
             inNote = [`Note ${m[1]} ${m[2]}:`];
-            notes.approximated(n, 'Note kept as a comment in the DDN text');
+            notes.approximated(n, 'Note kept as a comment in the SBN text');
             continue;
         }
         if ((m = /^direction\s+(TB|TD|BT|LR|RL)$/i.exec(t))) {
@@ -163,6 +163,6 @@ export function writeState(states, transitions, comments, layout, title, notes, 
         if (Object.keys(detail).length)
             out.line(2, 'with').block(3, { metadata: { x_transition: detail } });
     }
-    return { ddn: out.toString(), diagram: options.diagram ?? 'stateDiagram', profile, report: notes.list };
+    return { sbn: out.toString(), diagram: options.diagram ?? 'stateDiagram', profile, report: notes.list };
 }
 //# sourceMappingURL=state.js.map

@@ -1,0 +1,194 @@
+version sbnd_v1.00
+
+element "ui" as "sdl.agent"
+    with
+        id "ui"
+        title "Call panel"
+        members
+            item
+                id "ui.g"
+
+element "ctl" as "sdl.block"
+    with
+        id "ctl"
+        title "Lift control"
+        members
+            item
+                id "ctl.g"
+
+element "mot" as "sdl.block"
+    with
+        id "mot"
+        title "Motor drive"
+
+element "call" as "sdl.signal"
+    with
+        id "call"
+        title "call"
+
+element "go" as "sdl.signal"
+    with
+        id "go"
+        title "go"
+
+element "set" as "sdl.signalset"
+    with
+        id "set"
+        title "Motor signals"
+
+element "ui.g" as "core::Port"
+    with
+        id "ui.g"
+        title "user gate"
+        content
+            direction "inout"
+
+element "ctl.g" as "core::Port"
+    with
+        id "ctl.g"
+        title "panel gate"
+        content
+            direction "inout"
+
+relation "r1" as "sdl.channel"
+    with
+        id "r1"
+        title "C1"
+        endpoints
+            item
+                definition
+                    id "ui"
+                member
+                    id "ui.g"
+            item
+                definition
+                    id "ctl"
+                member
+                    id "ctl.g"
+        metadata
+            x_sdl
+                signals
+                    item
+                        id "call"
+
+relation "r2" as "sdl.channel"
+    with
+        id "r2"
+        title "C2"
+        endpoints
+            item
+                definition
+                    id "ctl"
+            item
+                definition
+                    id "mot"
+        metadata
+            x_sdl
+                signals
+                    item
+                        id "go"
+                nodelay true
+
+relation "r3" as "sdl.links"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "call"
+            item
+                definition
+                    id "ui"
+
+relation "r4" as "sdl.links"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "set"
+            item
+                definition
+                    id "mot"
+
+relation "r5" as "sdl.links"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "go"
+            item
+                definition
+                    id "ctl"
+
+view "view" as "sdl.basic@1"
+    with
+        id "view"
+        title "A lift control system"
+        selection
+            include
+                item
+                    id "ui"
+                item
+                    id "ctl"
+                item
+                    id "mot"
+                item
+                    id "call"
+                item
+                    id "go"
+                item
+                    id "set"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+
+    use "ui" named "appearance:ui"
+        with
+            id "appearance:ui"
+            position
+                x 60
+                y 100
+
+    use "ctl" named "appearance:ctl"
+        with
+            id "appearance:ctl"
+            position
+                x 480
+                y 100
+
+    use "mot" named "appearance:mot"
+        with
+            id "appearance:mot"
+            position
+                x 900
+                y 100
+
+    use "call" named "appearance:call"
+        with
+            id "appearance:call"
+            position
+                x 75
+                y 290
+
+    use "go" named "appearance:go"
+        with
+            id "appearance:go"
+            position
+                x 495
+                y 290
+
+    use "set" named "appearance:set"
+        with
+            id "appearance:set"
+            position
+                x 915
+                y 290

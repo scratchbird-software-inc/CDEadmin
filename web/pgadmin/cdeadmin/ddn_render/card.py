@@ -7,11 +7,11 @@
 #
 ##########################################################################
 
-"""The card (DDN rendering part 2, ``rendering-card.md``): width, the two header columns, lines of text, height and the primitives, in order.
+"""The card (SBN rendering part 2, ``rendering-card.md``): width, the two header columns, lines of text, height and the primitives, in order.
 
-The input is a resolved :class:`CardSpec` (the values the specification's section 1 names, already taken from the DDN properties, the role contract and the
+The input is a resolved :class:`CardSpec` (the values the specification's section 1 names, already taken from the SBN properties, the role contract and the
 profile defaults); the output is one scene item. Text is measured with :mod:`fonts` (the standard font), so a card is the size the reference draws it.
-The icon artwork is Tabler Icons (MIT, Copyright (c) 2020-2026 Pawel Kuna), as DDN supplies it.
+The icon artwork is Tabler Icons (MIT, Copyright (c) 2020-2026 Pawel Kuna), as SBN supplies it.
 """
 
 from __future__ import annotations
@@ -62,6 +62,7 @@ class CardSpec:
     target: str = ''
     centred: bool = False
     native: bool = True
+    role_label: str = ''                      # a card of a graph profile: no icon or type label, the title stands after the room of this role name (monospace, 9)
     text_style: Mapping[str, Any] = field(default_factory=dict)
     shape: str = 'card'                       # the role table's outline kind: card, activity (radius 12) or note (a corner cut by 16); others are drawn as a card
     table: Any = None                          # a table.TableSpec: the body is a table (the table chapter), otherwise a note or nothing
@@ -94,7 +95,7 @@ def _cut_code(code: str, width: float, measure: Callable[[str], float], fixed: b
     out = []
     for line in lines:
         if measure(line) > width:
-            while len(line) > 1 and measure(line.rstrip() + ELLIPSIS) > width:          # the ellipsis is counted (DDN, 2026-12-11)
+            while len(line) > 1 and measure(line.rstrip() + ELLIPSIS) > width:          # the ellipsis is counted (SBN, 2026-12-11)
                 line = line[:-1]
             line = line.rstrip() + ELLIPSIS
         out.append(line)
@@ -183,7 +184,9 @@ def layout(spec: CardSpec) -> dict[str, Any]:
     m10 = _measure(spec.font, TYPE_SIZE, 700)
     title_width_of = lambda size: _measure(spec.font, size, 600)
     code_w = m10(spec.code)
-    role_width = (min(96.0, max(30.0, code_w)) + 12) if spec.show_type else 0.0
+    if spec.role_label:
+        code_w = _measure('monospace', 9, 400)(spec.role_label)
+    role_width = (min(96.0, max(30.0, code_w)) + 12) if spec.show_type or spec.role_label else 0.0
     mt = title_width_of(S)
     widest_line = max((mt(line) for line in spec.title.split(LINE_BREAK)), default=0.0)
     declared_w = spec.width is not None
@@ -285,7 +288,7 @@ def card_item(spec: CardSpec, x: float = 0.0, y: float = 0.0) -> dict[str, Any]:
             run_style['text-anchor'] = 'middle'
         prims.append({'kind': 'text', 'runs': [{'text': line, 'x': tx, 'y': 18 + 0.8 * S + 1.25 * S * i, 'fontKey': spec.font, 'style': run_style}]})
     prims.append({'kind': 'ellipse', 'bounds': {'x': w - 17, 'y': 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     if n['body']:
         prims.append({'kind': 'path', 'd': 'M0,%sH%s' % (_fmt(n['header']), _fmt(w)), 'paint': {'fill': 'none', 'stroke': border, 'stroke-width': 0.8}})
     bx = 12.0

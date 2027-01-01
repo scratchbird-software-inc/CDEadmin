@@ -7,20 +7,20 @@
 #
 ##########################################################################
 
-"""Draw a DDN scene as a PNG with PIL alone (no SVG library, no external tool).
+"""Draw an SBN scene as a PNG with PIL alone (no SVG library, no external tool).
 
 The input is the scene that :func:`painter.draw_scene` draws as SVG and this module honours the same keys and meanings: items are drawn in list order; an item's
 ``transform`` (a 2D matrix) applies to its primitives and its ``clip`` (a box in scene space, outside the transform) cuts them; a primitive is a ``path`` (M L H V C S
 Q T A Z, absolute and relative; curves and arcs are flattened), a ``rect`` (corner radius 4 unless the paint gives ``rx``/``ry``), an ``ellipse``, a ``text`` or an
 ``image``. Paint keys: ``fill`` (default black, as in SVG), ``fill-rule`` (nonzero or evenodd), ``stroke`` (default none), ``stroke-width`` (default 1),
 ``stroke-dasharray``, ``stroke-linecap``, ``opacity``, ``fill-opacity`` and ``stroke-opacity``. Text honours ``font-size``, ``font-weight``, ``font-style``,
-``text-anchor``, ``text-decoration``, ``fill``, ``opacity`` and ``rotate``; a line break (U+2028) starts a line 1.25 times the font size lower. Fonts are the DDN
+``text-anchor``, ``text-decoration``, ``fill``, ``opacity`` and ``rotate``; a line break (U+2028) starts a line 1.25 times the font size lower. Fonts are the SBN
 fonts (:mod:`fonts`), with the bundled Roboto for a character they do not hold.
 
 Anti-aliasing is by supersampling: the scene is drawn ``SUPERSAMPLE`` (4) times larger and averaged down (a box filter, so a pixel's value is exactly the covered
 fraction). Not drawn faithfully: ``opacity`` is applied to fill and stroke separately (SVG composites the element as a group, so an overlapping fill and stroke
 differ at the overlap); ``stroke-linejoin`` is always round; a gradient or ``url()`` paint is refused by the painter and is skipped here; ``font-variant`` is
-ignored; text is not shaped with the DDN width model, it is laid out by FreeType/Raqm in the same font, so a glyph run can differ from the SVG by sub-pixel amounts.
+ignored; text is not shaped with the SBN width model, it is laid out by FreeType/Raqm in the same font, so a glyph run can differ from the SVG by sub-pixel amounts.
 """
 
 from __future__ import annotations
@@ -268,7 +268,7 @@ _font_lock = threading.Lock()
 
 @lru_cache(maxsize=16)
 def _font_bytes(category: str, italic: bool) -> tuple[bytes, frozenset[int]] | None:
-    """A DDN font as TrueType bytes (the woff2 file decompressed) and the code points it holds, or None when the pack is not there."""
+    """A SBN font as TrueType bytes (the woff2 file decompressed) and the code points it holds, or None when the pack is not there."""
     try:
         from fontTools.ttLib import TTFont
         family = next((f for f in fonts.manifest()['families'] if f['category'] == category), None)
@@ -287,8 +287,8 @@ def _font_bytes(category: str, italic: bool) -> tuple[bytes, frozenset[int]] | N
 
 @lru_cache(maxsize=512)
 def _font(category: str, italic: bool, logical: float, size: float, weight: float, text_key: str = ''):
-    """A PIL font at ``size`` device pixels (``logical`` is the size before scaling, which sets the optical-size axis) for a DDN font category; ``text_key`` is only there
-    so a string with a character the DDN font lacks gets the fallback font."""
+    """A PIL font at ``size`` device pixels (``logical`` is the size before scaling, which sets the optical-size axis) for an SBN font category; ``text_key`` is only there
+    so a string with a character the SBN font lacks gets the fallback font."""
     loaded = _font_bytes(category, italic)
     if loaded is not None and all(ord(c) in loaded[1] for c in text_key if c != ' '):
         font = ImageFont.truetype(io.BytesIO(loaded[0]), size=max(1.0, size))

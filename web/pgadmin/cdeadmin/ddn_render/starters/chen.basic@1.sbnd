@@ -1,0 +1,59 @@
+version sbnd_v1.00
+
+element "e1" as "entity"
+    with
+        id "e1"
+        title "Alpha"
+        metadata
+        members
+            item
+                id "a1"
+
+element "a1" as "field"
+    with
+        id "a1"
+        title "one"
+        content
+            parent
+                id "e1"
+            ordinal 0
+
+element "e2" as "entity"
+    with
+        id "e2"
+        title "Beta"
+        metadata
+        members
+            item
+                id "a2"
+            item
+                id "a3"
+
+element "a2" as "field"
+    with
+        id "a2"
+        title "two"
+        content
+            parent
+                id "e2"
+            ordinal 0
+
+element "a3" as "field"
+    with
+        id "a3"
+        title "three"
+        content
+            parent
+                id "e2"
+            ordinal 1
+
+view "view" as "chen.basic@1"
+    with
+        id "view"
+        title "Chen ERD"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"

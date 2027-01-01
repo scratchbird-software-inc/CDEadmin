@@ -41,7 +41,7 @@ Privacy, bounds and consistency
 
 No geometry is persisted in an application report/history store. Clearing the
 inspection or replacing the target removes its private UI values and ignores
-late replies. The inspector and DDN map make no external tile or map requests;
+late replies. The inspector and SBN map make no external tile or map requests;
 external access is disabled. No source writes or repairs are dispatched.
 
 Each page uses an independent read-only native connection, leaving interactive
@@ -61,23 +61,23 @@ between rows. Coverage explains any omitted whole value or map geometry. No
 geometry or original byte string is truncated into a different value. Catalog
 and selected-column pages are bounded separately.
 
-DDN integration and qualification
+SBN integration and qualification
 ----------------------------------
 
 **Out of date (4 December 2026):** the consumed-source patch named below,
 ``tools/dependency_patches/ddn-spatial-inspection.patch``, was removed in commit
-``8760ceb7e`` when DDN generation moved to ``ddn-next-1``, and the file no longer
-exists. Whether the optional geographic module still loads with the current DDN
+``8760ceb7e`` when SBN generation moved to ``ddn-next-1``, and the file no longer
+exists. Whether the optional geographic module still loads with the current SBN
 has not been re-checked; the paragraph is kept for what the patch did.
 
-The optional DDN geographic module is loaded with the same-version current
+The optional SBN geographic module is loaded with the same-version current
 runtime and tool. The consumed-source patch
 ``tools/dependency_patches/ddn-spatial-inspection.patch`` adds bounded lines,
 collections, Cartesian fitting, polygon-hole filling and optional-module
 loading against the all-in-one runtime. Intake applies it only to an isolated
 dependency snapshot, records exact patch and adjusted-source hashes, then
 rebuilds distributions together. The sister project's checkout stays untouched.
-The original DDN license and notices ship with the consumed modules.
+The original SBN license and notices ship with the consumed modules.
 
 ``tools/cdeadmin_mysql_spatial_qualification.py`` qualifies actual MySQL geometry
 and privileges through the authenticated workspace on both native connector

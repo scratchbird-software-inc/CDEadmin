@@ -1,0 +1,115 @@
+version sbnd_v1.00
+
+element "lan" as "network.bus"
+    with
+        id "lan"
+        title "Office LAN"
+
+element "sw" as "network.switch"
+    with
+        id "sw"
+        title "Floor switch"
+
+element "r" as "router"
+    with
+        id "r"
+        title "Internet router"
+
+element "file" as "network.server"
+    with
+        id "file"
+        title "File server"
+
+element "db" as "network.server"
+    with
+        id "db"
+        title "Database server"
+
+element "sw2" as "network.switch"
+    with
+        id "sw2"
+        title "Workshop switch"
+
+relation "r1" as "network.attaches"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "sw"
+            item
+                definition
+                    id "lan"
+
+relation "r2" as "network.attaches"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "file"
+            item
+                definition
+                    id "lan"
+
+relation "r3" as "network.attaches"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "r"
+            item
+                definition
+                    id "lan"
+
+relation "r4" as "network.attaches"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "db"
+            item
+                definition
+                    id "lan"
+
+relation "r5" as "network.attaches"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "sw2"
+            item
+                definition
+                    id "lan"
+
+view "view" as "network.basic@1"
+    with
+        id "view"
+        title "Office network"
+        selection
+            include
+                item
+                    id "lan"
+                item
+                    id "sw"
+                item
+                    id "r"
+                item
+                    id "file"
+                item
+                    id "db"
+                item
+                    id "sw2"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"

@@ -27,25 +27,25 @@ def found(result):
 
 
 def diagnostics_of(case, review=False):
-    text = (conformance.CONFORMANCE / 'ddn' / (case + '.ddn')).read_text()
-    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, review=review)['diagnostics'] if d.get('code', '').startswith('DDN-CSF')]
+    text = (conformance.CONFORMANCE / 'sbn' / (case + '.sbnd')).read_text()
+    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, review=review)['diagnostics'] if d.get('code', '').startswith('SBN-CSF')]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_profile_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'csf.profile@1']
         self.assertEqual(len(names), 27)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
     def test_diagnostics_of_drawn_cases(self):
-        self.assertTrue(any(code == 'DDN-CSF-PROFILE' and sev == 'warning' for code, sev, _ in diagnostics_of('1396-csf-no-profile')))
-        self.assertTrue(any(code == 'DDN-CSF-LEVELS' and sev == 'error' for code, sev, _ in diagnostics_of('1393-csf-levels-one')))
-        self.assertTrue(any(code == 'DDN-CSF-EMPTY' and sev == 'warning' for code, sev, _ in diagnostics_of('1402-csf-no-outcomes')))
+        self.assertTrue(any(code == 'SBN-CSF-PROFILE' and sev == 'warning' for code, sev, _ in diagnostics_of('1396-csf-no-profile')))
+        self.assertTrue(any(code == 'SBN-CSF-LEVELS' and sev == 'error' for code, sev, _ in diagnostics_of('1393-csf-levels-one')))
+        self.assertTrue(any(code == 'SBN-CSF-EMPTY' and sev == 'warning' for code, sev, _ in diagnostics_of('1402-csf-no-outcomes')))
 
     def test_a_missing_profile_name_is_an_error_in_a_review(self):
-        self.assertEqual([sev for code, sev, _ in diagnostics_of('1396-csf-no-profile', review=True) if code == 'DDN-CSF-PROFILE'], ['error'])
+        self.assertEqual([sev for code, sev, _ in diagnostics_of('1396-csf-no-profile', review=True) if code == 'SBN-CSF-PROFILE'], ['error'])
 
 
 class Levels(unittest.TestCase):
@@ -69,17 +69,17 @@ class Checks(unittest.TestCase):
 
     def test_profile_levels_and_state_checks(self):
         r = c.analyse([row('A', current='')], '', '')
-        self.assertEqual(found(r), [('DDN-CSF-LEVELS', 'warning', None), ('DDN-CSF-PROFILE', 'warning', None), ('DDN-CSF-STATE', 'warning', 'A')])
+        self.assertEqual(found(r), [('SBN-CSF-LEVELS', 'warning', None), ('SBN-CSF-PROFILE', 'warning', None), ('SBN-CSF-STATE', 'warning', 'A')])
         self.assertTrue(all(i.get('incomplete') for i in r['issues']))
-        self.assertEqual(found(c.analyse([], 'P', 'one')), [('DDN-CSF-EMPTY', 'warning', None), ('DDN-CSF-LEVELS', 'error', None)])
+        self.assertEqual(found(c.analyse([], 'P', 'one')), [('SBN-CSF-EMPTY', 'warning', None), ('SBN-CSF-LEVELS', 'error', None)])
         r = c.analyse([row('A', current='bogus', target='a')], 'P', 'a; A; b')
-        self.assertEqual(found(r), [('DDN-CSF-LEVELS', 'error', None), ('DDN-CSF-STATE', 'error', 'A')])
+        self.assertEqual(found(r), [('SBN-CSF-LEVELS', 'error', None), ('SBN-CSF-STATE', 'error', 'A')])
         self.assertFalse(any(i.get('incomplete') for i in r['issues']))
 
     def test_unknown_kind_evidence_action_and_duplicates(self):
         r = c.analyse([row('A', kind='risk'), row('B', evidence='', current='none', outcome='X'), row('C', action='', outcome='x ')], 'P', LEVELS)
-        self.assertEqual(found(r), [('DDN-CSF-ACTION', 'warning', 'C'), ('DDN-CSF-DUPLICATE', 'warning', 'C'), ('DDN-CSF-KIND', 'error', 'A')])
-        self.assertEqual(found(c.analyse([row('A', evidence='')], 'P', LEVELS)), [('DDN-CSF-EVIDENCE', 'warning', 'A')])
+        self.assertEqual(found(r), [('SBN-CSF-ACTION', 'warning', 'C'), ('SBN-CSF-DUPLICATE', 'warning', 'C'), ('SBN-CSF-KIND', 'error', 'A')])
+        self.assertEqual(found(c.analyse([row('A', evidence='')], 'P', LEVELS)), [('SBN-CSF-EVIDENCE', 'warning', 'A')])
 
     def test_headings(self):
         r = c.analyse([row('A', function='Govern'), row('B', function=' govern '), row('C'), row('D'), row('E', function='Protect'), row('F', function='Govern')], 'P', LEVELS)

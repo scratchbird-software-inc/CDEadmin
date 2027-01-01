@@ -1,0 +1,120 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "Goals"
+        metadata
+            x_record
+                id "goals"
+                row 0
+                column 0
+                items
+                    item
+                        id "c1_1"
+                    item
+                        id "c1_2"
+
+element "c1_1" as "note"
+    with
+        id "c1_1"
+        title "Ship the beta"
+        content
+            text "By the end of the quarter, with the two pilot customers."
+
+element "c1_2" as "note"
+    with
+        id "c1_2"
+        title "Cut costs"
+        content
+            text "Ten percent."
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Risks"
+        metadata
+            x_record
+                id "risks"
+                row 0
+                column 1
+                items
+                    item
+                        id "c2_1"
+
+element "c2_1" as "note"
+    with
+        id "c2_1"
+        title "Staffing"
+        content
+            text "One engineer is leaving in March."
+
+element "p3" as "note"
+    with
+        id "p3"
+        title "Plan"
+        metadata
+            x_record
+                id "plan"
+                row 1
+                column 0
+                colspan 2
+                items
+                    item
+                        id "c3_1"
+                    item
+                        id "c3_2"
+
+element "c3_1" as "note"
+    with
+        id "c3_1"
+        title "Phase 1"
+
+element "c3_2" as "note"
+    with
+        id "c3_2"
+        title "Phase 2"
+        content
+            text "Starts after the review."
+
+view "view" as "panels.basic@1"
+    with
+        id "view"
+        title "Panels"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "c1_1"
+                item
+                    id "c1_2"
+                item
+                    id "p2"
+                item
+                    id "c2_1"
+                item
+                    id "p3"
+                item
+                    id "c3_1"
+                item
+                    id "c3_2"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "p1"
+                        kind "text"
+                        title "Goals"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Risks"
+                    item
+                        target
+                            id "p3"
+                        kind "text"
+                        title "Plan"
+                columns 2

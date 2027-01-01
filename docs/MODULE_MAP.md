@@ -10,7 +10,7 @@ page is the one place that says what each contains and where the edges are. Post
 | Data & Engine Manager | the data navigator, used for manual direct structure viewing and editing, and metrics | **`docs/DATA_ENGINE_MANAGER.md`** (draft for owner review, 2026-12-03); the two surfaces are in `docs/en_US/data_navigator_surfaces.rst` |
 | Project Manager | scheduling, sprint management, tasks, asset management, project charting; refined 2026-12-03: work and change tracking linked to Jira and equivalents, user-defined assets, automated incident reports | **`docs/PROJECT_MANAGER.md`** (draft for owner review, 2026-12-03) |
 | **Analytics** | BI Questions, Cubes, Dashboards, Library, Jobs | **`docs/ANALYTICS_MODULE.md`** (approved 2026-12-02); jobs part in `docs/ANALYTICS_JOB_MODEL.md` |
-| Design & Planning | ERD, whiteboard, mind maps, DDN, documentation | **`docs/DESIGN_PLANNING.md`** (draft for owner review, 2026-12-03); ERD and DDN designer decisions are in `AGENTS.md` |
+| Design & Planning | ERD, whiteboard, mind maps, SBN, documentation | **`docs/DESIGN_PLANNING.md`** (draft for owner review, 2026-12-03); ERD and SBN designer decisions are in `AGENTS.md` |
 | Reporting | report designer and export format setup, including automated reports | **`docs/REPORTING.md`** (draft for owner review, 2026-12-03) |
 | Data Developer | data import and export, database Git support, schema diff, screen mesh designer, data migration, CDC developer, replication | **`docs/DATA_DEVELOPER.md`** (draft for owner review, 2026-12-03) |
 | Health Reporter | custom hardware and service monitoring in the class of Datadog, Dynatrace, New Relic, Prometheus and Grafana, Zabbix, Nagios Core and XI, Checkmk, PRTG, SolarWinds Observability, Netdata, LogicMonitor and Site24x7 | **`docs/HEALTH_REPORTER.md`** (draft for owner review, 2026-12-03) |
@@ -25,7 +25,7 @@ page is the one place that says what each contains and where the edges are. Post
   (AD-10.)
 * **Analytics and Data Developer.** Data movement stays outside Analytics (job model Q8). The screen mesh designer is Data
   Developer's and binds to analytics datasources by reference.
-* **Analytics and Design & Planning.** Both use the DDN libraries; the cube design is a DDN designer and stays where it is until
+* **Analytics and Design & Planning.** Both use the SBN libraries; the cube design is an SBN designer and stays where it is until
   the Cube specification is revised.
 * **Cubes.** Listed under Analytics. The Cube designer and the Models view are unchanged and reachable from Analytics; the cube
   explorer and cube datasource are Analytics work after the module is in place (`ANALYTICS_MODULE.md` P9).
@@ -41,7 +41,7 @@ The side-menu launcher shows **the seven modules**, in the order of the approved
 * **The tools the modules absorb** (ERD & Data Modelling, Cube Designer, Screen Mesh Designer, Schema Comparison, Project Explorer, Command Line) are still applications but no longer launcher entries (`launcher: false`, in `shell_authority.py` and `ProjectShell.jsx`). They open from their module's Home page, the command palette and their menus.
 * **Every application and platform module belongs to one module** (`shell/moduleCatalog.js`; the placement and the choices no specification makes are in `docs/MODULE_INTEGRATION_NOTES.md`). The Applications menu has one entry per module that lists the module and its members, and anything no module claims is still listed after them.
 * **A module with no screens of its own yet** (Project Manager, Health Reporter, Reporting, Data Developer, Design & Planning) opens a Home page (`shell/ModuleHome.jsx`) that lists its members with an Open button each. A module's first real surface replaces its Home page. `docs/MODULE_INTEGRATION_NOTES.md` is the list of what is missing or partial in every module.
-* **Not done:** the module drawers and tabbed icon bars (the Home pages have none), the User Dashboard as the opening page's own launcher entry, and a browser check (the bundle was not rebuilt; the DDN refresh it needs is on hold).
+* **Not done:** the module drawers and tabbed icon bars (the Home pages have none), the User Dashboard as the opening page's own launcher entry, and a browser check (the bundle was not rebuilt; the SBN refresh it needs is on hold).
 
 ## Shared capabilities
 
@@ -82,7 +82,7 @@ By directory under `web/pgadmin/cdeadmin/`, read from the tree on 6 December 202
 | Data & Engine Manager | `providers/`, `ui_descriptors/`, `connection_state/` (live connection state, recents, and the tool-connections API that lets a tool list, check and start a connection: `tool_connections.py`), `endpoints/` (registrations and favourites), `workspace/` (the native services); the descriptor operations are complete or blocked on a registered test environment (`docs/TEST_ENVIRONMENT_NEEDS.md`) |
 | Project Manager | `work_store/`: the local store `work.fdb` and the **asset registry's store and API** only (`docs/PROJECT_MANAGER.md` section 15). No module shell, no screens, no incidents, work items or planning |
 | Analytics | `bi/`, `bi_jobs/` (jobs, datasources, cache, runner, scheduler, delivery, import and export) |
-| Design & Planning | `modules/design_planning/` (Home, Design Navigator, work-area tabs, status pages for what is planned; 7 December 2026) over `integrations/ddn/` (`ERDDesignerSurface`, `CubeDesignerSurface`, `DiagramsNavigator`), `design_store/` (designs, DDN, the activity journal, attachments, library), `semantic_models/`; the unified list of what is unfinished is in `docs/DESIGN_PLANNING.md` |
+| Design & Planning | `modules/design_planning/` (Home, Design Navigator, work-area tabs, status pages for what is planned; 7 December 2026) over `integrations/ddn/` (`ERDDesignerSurface`, `CubeDesignerSurface`, `DiagramsNavigator`), `design_store/` (designs, SBN, the activity journal, attachments, library), `semantic_models/`; the unified list of what is unfinished is in `docs/DESIGN_PLANNING.md` |
 | Reporting | `report_engine/` (document model; Markdown, HTML, PDF, DOCX, ODT, XLSX and CSV writers), `report_templates/` (template model, store, preview, generation, reports, sources, charts, sending, schedules, standard templates, routes; 6 December 2026), `report_scheduler/`, `report_delivery/`; screens: Templates (with the five standard templates), Reports (editor, sign-off, send review and log), Schedules (with recipient groups) over Home, with the Report Navigator as its left drawer; see `docs/REPORTING.md` for what is unproved |
 | Data Developer | `modules/data_developer/` (Home, Streams board, limits drawer, icon bar, menus, status pages for what is planned; 7 December 2026) with `data_developer/` (masking, copier, streams), schema comparison and diff services under `workspace/`, screen mesh designs in `design_store/`; the unified list of what is unfinished is in `docs/DATA_DEVELOPER.md` |
 | Health Reporter | `health_reporter/` holds **only** the Nagios configuration parser and resolver (`nagios_parse.py`, `nagios_resolve.py`); no collectors, scheduler, state engine or screens in that directory (the database monitoring collectors are in `workspace/monitoring*.py`) |

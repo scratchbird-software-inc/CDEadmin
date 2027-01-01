@@ -12,10 +12,10 @@ const VIEWS = {gantt: 'plan', roadmap: 'roadmap', calendar: 'calendar', resource
 describe('the plan views in the SBN viewer', () => {
   beforeAll(setupDDNDOM);
   it.each(Object.keys(VIEWS))('draws %s without an error and with what the plan holds', async (name) => {
-    const text = fs.readFileSync(path.join(dir, `${name}.ddn`), 'utf8');
-    const workspace = await createTestWorkspace({[`${name}.ddn`]: text});
+    const text = fs.readFileSync(path.join(dir, `${name}.sbnd`), 'utf8');
+    const workspace = await createTestWorkspace({[`${name}.sbnd`]: text});
     try {
-      const result = await workspace.render({entry: `${name}.ddn`, view: VIEWS[name]});
+      const result = await workspace.render({entry: `${name}.sbnd`, view: VIEWS[name]});
       expect(result.svg).toContain('<svg');
       expect(result.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
       const svg = result.svg;

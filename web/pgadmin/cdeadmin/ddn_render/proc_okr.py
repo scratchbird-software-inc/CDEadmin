@@ -77,23 +77,23 @@ def _issues(nodes: list[_Node], period: str) -> list[dict[str, Any]]:
         out.append({'code': code, 'severity': severity, 'message': message, 'target': node.id if node else 'view', **({'incomplete': True} if incomplete else {})})
     for n in nodes:
         if not n.written:
-            add('DDN-OKR-KIND', 'warning', 'This node has no kind: set x_okr.kind to objective, result or initiative (it is drawn as a key result)', n, True)
+            add('SBN-OKR-KIND', 'warning', 'This node has no kind: set x_okr.kind to objective, result or initiative (it is drawn as a key result)', n, True)
         elif n.written not in KINDS:
-            add('DDN-OKR-KIND', 'error', '"%s" is not a kind: use objective, result or initiative (it is drawn as a key result)' % n.written, n)
+            add('SBN-OKR-KIND', 'error', '"%s" is not a kind: use objective, result or initiative (it is drawn as a key result)' % n.written, n)
     for n in nodes:
         allowed = PARENT_KINDS[n.kind]
         if not allowed:
             if n.parents:
-                add('DDN-OKR-PARENT', 'error', 'An objective is at the top of the tree and cannot have a parent', n)
+                add('SBN-OKR-PARENT', 'error', 'An objective is at the top of the tree and cannot have a parent', n)
             continue
         wanted = 'an objective' if len(allowed) == 1 else 'a key result or an objective'
         name = 'key result' if n.kind == 'result' else n.kind
         if any(p.kind not in allowed for p in n.parents):
-            add('DDN-OKR-PARENT', 'error', 'A %s hangs under %s, and this one is linked from something else' % (name, wanted), n)
+            add('SBN-OKR-PARENT', 'error', 'A %s hangs under %s, and this one is linked from something else' % (name, wanted), n)
         elif len(n.parents) > 1:
-            add('DDN-OKR-PARENT', 'error', 'This node has %d parents; it hangs under exactly one' % len(n.parents), n)
+            add('SBN-OKR-PARENT', 'error', 'This node has %d parents; it hangs under exactly one' % len(n.parents), n)
         elif not n.parents:
-            add('DDN-OKR-ORPHAN', 'warning', 'This %s has no parent: connect it to %s' % (name, wanted), n)
+            add('SBN-OKR-ORPHAN', 'warning', 'This %s has no parent: connect it to %s' % (name, wanted), n)
 
     def reaches(start: _Node, target: _Node) -> bool:
         seen: set[int] = set()
@@ -109,7 +109,7 @@ def _issues(nodes: list[_Node], period: str) -> list[dict[str, Any]]:
         return False
     cyclic = [n for n in nodes if reaches(n, n)]
     if cyclic:
-        add('DDN-OKR-CYCLE', 'error', 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(cyclic) == 1 else '%d nodes' % len(cyclic)), cyclic[0])
+        add('SBN-OKR-CYCLE', 'error', 'The links go round in a circle through %s: a node cannot hang under itself' % ('one node' if len(cyclic) == 1 else '%d nodes' % len(cyclic)), cyclic[0])
     for n in nodes:
         if n.kind != 'result':
             continue
@@ -117,16 +117,16 @@ def _issues(nodes: list[_Node], period: str) -> list[dict[str, Any]]:
             value = n.raw.get(name)
             if value is not None and not _finite(value):
                 shown = str(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else '"%s"' % value
-                add('DDN-OKR-NUMBER', 'error', '%s is a finite number, and %s is not one' % (name, shown), n)
+                add('SBN-OKR-NUMBER', 'error', '%s is a finite number, and %s is not one' % (name, shown), n)
         if _finite(n.raw.get('start')) and _finite(n.raw.get('target')) and n.raw.get('start') == n.raw.get('target'):
-            add('DDN-OKR-TARGET', 'error', 'target equals start, so the progress formula would divide by zero: give the target a different number', n)
+            add('SBN-OKR-TARGET', 'error', 'target equals start, so the progress formula would divide by zero: give the target a different number', n)
         if n.written == 'result' and n.raw.get('target') is None:
-            add('DDN-OKR-MEASURE', 'warning', 'This key result is not measurable as written: set a target', n)
+            add('SBN-OKR-MEASURE', 'warning', 'This key result is not measurable as written: set a target', n)
     for n in nodes:
         if n.written == 'objective' and not n.owner:
-            add('DDN-OKR-OWNER', 'warning', 'This objective has no owner: set x_okr.owner', n)
+            add('SBN-OKR-OWNER', 'warning', 'This objective has no owner: set x_okr.owner', n)
     if not period and nodes:
-        add('DDN-OKR-PERIOD', 'warning', 'This view has no review period: set the view option period, for example "2026 Q1"', None, True)
+        add('SBN-OKR-PERIOD', 'warning', 'This view has no review period: set the view option period, for example "2026 Q1"', None, True)
     return out
 
 

@@ -13,8 +13,8 @@ export function parsePresetPack(text) {
     if (text.length > 262144 || new TextEncoder().encode(text).byteLength > 262144)
         throw Error('Preset files are limited to 256 KiB.');
     const pack = JSON.parse(text);
-    if (!record(pack) || pack.format !== 'ddn-appearance-presets' || pack.version !== 1 || !Array.isArray(pack.presets) || pack.presets.length > 100)
-        throw Error('Expected a version 1 DDN appearance preset pack with at most 100 presets.');
+    if (!record(pack) || pack.format !== 'sbn-appearance-presets' || pack.version !== 1 || !Array.isArray(pack.presets) || pack.presets.length > 100)
+        throw Error('Expected a version 1 SBN appearance preset pack with at most 100 presets.');
     const seen = new Set();
     for (const preset of pack.presets) {
         if (!record(preset) || typeof preset.id !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(preset.id) || seen.has(preset.id))
@@ -45,7 +45,7 @@ export function parsePresetPack(text) {
     return clone(pack);
 }
 export function serializePresetPack(presets) {
-    const text = JSON.stringify({ format: 'ddn-appearance-presets', version: 1, presets }, null, 2) + '\n';
+    const text = JSON.stringify({ format: 'sbn-appearance-presets', version: 1, presets }, null, 2) + '\n';
     parsePresetPack(text);
     return text;
 }
@@ -67,10 +67,10 @@ export function mergePresetPacks(existing, incoming) {
     return parsePresetPack(serializePresetPack(result)).presets;
 }
 export function readLocalPresets(storage) {
-    const text = storage?.getItem('ddn.appearance-presets.v1');
+    const text = storage?.getItem('sbn.appearance-presets.v1');
     return text ? parsePresetPack(text).presets : [];
 }
 export function writeLocalPresets(storage, presets) {
-    storage.setItem('ddn.appearance-presets.v1', serializePresetPack(presets));
+    storage.setItem('sbn.appearance-presets.v1', serializePresetPack(presets));
 }
 //# sourceMappingURL=presets.js.map

@@ -1,0 +1,251 @@
+version sbnd_v1.00
+
+element "g1" as "object"
+    with
+        id "g1"
+        title "Support agents"
+        metadata
+            x_orgchange
+                kind "group"
+
+element "g2" as "object"
+    with
+        id "g2"
+        title "Team leads"
+        metadata
+            x_orgchange
+                kind "group"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "New ticket screen"
+        metadata
+            x_orgchange
+                kind "impact"
+                group "Support agents"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "One shared inbox"
+        metadata
+            x_orgchange
+                kind "impact"
+                group "Support agents"
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "New Monday report"
+        metadata
+            x_orgchange
+                kind "impact"
+                group "Team leads"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Old tickets searchable?"
+        metadata
+            x_orgchange
+                kind "concern"
+                raised_by "Support agents"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "No time to train"
+        metadata
+            x_orgchange
+                kind "concern"
+                raised_by "Team leads"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Slower answers at first"
+        metadata
+            x_orgchange
+                kind "concern"
+                raised_by "Customers"
+
+element "c4" as "object"
+    with
+        id "c4"
+        title "Refunds may get lost"
+        metadata
+            x_orgchange
+                kind "concern"
+                raised_by "Billing team"
+
+element "v1" as "object"
+    with
+        id "v1"
+        title "Move old tickets"
+        metadata
+            x_orgchange
+                kind "intervention"
+                owner "Mira"
+                due "2026-02-14"
+                status "done"
+
+element "v2" as "object"
+    with
+        id "v2"
+        title "Training sessions"
+        metadata
+            x_orgchange
+                kind "intervention"
+                owner "Jonas"
+                due "2026-03-01"
+                status "in-progress"
+
+element "v3" as "object"
+    with
+        id "v3"
+        title "Temporary agents"
+        metadata
+            x_orgchange
+                kind "intervention"
+                owner "Priya"
+                due "after the launch"
+                status "dropped"
+
+element "v4" as "object"
+    with
+        id "v4"
+        title "Keep the refund address"
+        metadata
+            x_orgchange
+                kind "intervention"
+                owner "Priya"
+                due "end of March"
+                status "planned"
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "Answered within an hour"
+        metadata
+            x_orgchange
+                kind "outcome"
+                measure "Percent of tickets, first week"
+                unit "percent"
+                before 71
+                after 78
+
+element "o2" as "object"
+    with
+        id "o2"
+        title "Wait on the phone"
+        metadata
+            x_orgchange
+                kind "outcome"
+                measure "Minutes, phone system"
+                unit "minutes"
+                before 6.5
+                after 5.25
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "v1"
+            item
+                definition
+                    id "c1"
+        metadata
+            x_orgchange
+                kind "addresses"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "v2"
+            item
+                definition
+                    id "c2"
+        metadata
+            x_orgchange
+                kind "addresses"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "v2"
+            item
+                definition
+                    id "c3"
+        metadata
+            x_orgchange
+                kind "addresses"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "v3"
+            item
+                definition
+                    id "c2"
+        metadata
+            x_orgchange
+                kind "addresses"
+
+view "view" as "org.change@1"
+    with
+        id "view"
+        title "Organisation change analysis"
+        selection
+            include
+                item
+                    id "g1"
+                item
+                    id "g2"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "v1"
+                item
+                    id "v2"
+                item
+                    id "v3"
+                item
+                    id "v4"
+                item
+                    id "o1"
+                item
+                    id "o2"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+        projection
+            options

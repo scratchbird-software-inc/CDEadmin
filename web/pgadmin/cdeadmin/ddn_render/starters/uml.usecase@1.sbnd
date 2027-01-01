@@ -1,0 +1,120 @@
+version sbnd_v1.00
+
+element "guest" as "uml.actor"
+    with
+        id "guest"
+        title "Customer"
+
+element "buy" as "uml.usecase"
+    with
+        id "buy"
+        title "Place an order"
+
+element "pay" as "uml.usecase"
+    with
+        id "pay"
+        title "Take payment"
+
+element "points" as "uml.usecase"
+    with
+        id "points"
+        title "Use points"
+
+element "ship" as "uml.usecase"
+    with
+        id "ship"
+        title "Send parcel"
+
+element "clerk" as "uml.actor"
+    with
+        id "clerk"
+        title "Warehouse clerk"
+
+relation "link1" as "uml.uses"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "guest"
+            item
+                definition
+                    id "buy"
+
+relation "link2" as "uml.include"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "buy"
+            item
+                definition
+                    id "pay"
+
+relation "link3" as "uml.extend"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "points"
+            item
+                definition
+                    id "buy"
+
+relation "link4" as "uml.uses"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "clerk"
+            item
+                definition
+                    id "ship"
+
+relation "link5" as "uml.include"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "buy"
+            item
+                definition
+                    id "ship"
+
+view "view" as "uml.usecase@1"
+    with
+        id "view"
+        title "Web shop use cases"
+        selection
+            include
+                item
+                    id "guest"
+                item
+                    id "buy"
+                item
+                    id "pay"
+                item
+                    id "points"
+                item
+                    id "ship"
+                item
+                    id "clerk"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 110
+            row_gap 90
+        background
+            color "#ffffff"

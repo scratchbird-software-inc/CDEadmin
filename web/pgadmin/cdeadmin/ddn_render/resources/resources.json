@@ -1,24 +1,30 @@
 {
  "web/pgadmin/cdeadmin/ddn_render/resources/standard/LICENSE": {
   "licence": "PostgreSQL",
-  "sha256": "3d2bc5d5aa7642ec78dadd68f1eeac364e7f66765bba3a35d582ebd63272aab1",
-  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/LICENSE"
+  "sha256": "76cfd0b28aa1b819085c861c352d81f943c4f85adc62da2963858ae0f8468a7e",
+  "source": "ScratchBird-Notation 6d7d3b87cbfcdcb5ea9157573ae942c4671488a4, standard/LICENSE"
+ },
+ "web/pgadmin/cdeadmin/ddn_render/resources/standard/diagram-types.json": {
+  "change": "the names, filing, permitted items and default values only",
+  "licence": "PostgreSQL",
+  "sha256": "f0464954a8814cc3f7cb53e43d8bb1d6c3abed7e6446e8e21ae15dc7f0705663",
+  "source": "ScratchBird-Notation 6d7d3b87cbfcdcb5ea9157573ae942c4671488a4, standard/codex/profile-contracts.json and codex/view-workarea-application.json"
  },
  "web/pgadmin/cdeadmin/ddn_render/resources/standard/marks.json": {
   "licence": "PostgreSQL",
-  "sha256": "3b6a4cfbc166d36c4e251cc2492f2f9c2c2faa8b90d3251074c153556295aa6f",
-  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/presentation/reference/marks.json"
+  "sha256": "71fa266d176ca7e1615606ddd2cd4f34d1fd34236759deca03585cc55cb7910f",
+  "source": "ScratchBird-Notation 6d7d3b87cbfcdcb5ea9157573ae942c4671488a4, standard/presentation/reference/marks.json"
  },
  "web/pgadmin/cdeadmin/ddn_render/resources/standard/roles.json": {
   "licence": "PostgreSQL",
-  "sha256": "86e1636f9b3ae01cabd2ef36f6d42e5c787a20c7c826aa694cf25249895dfeed",
-  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/presentation/reference/roles.json"
+  "sha256": "7ed657687f59240ae0a7494ddc5ea29b39720a86745d72e4b366fcd703a1291d",
+  "source": "ScratchBird-Notation 6d7d3b87cbfcdcb5ea9157573ae942c4671488a4, standard/presentation/reference/roles.json"
  },
  "web/pgadmin/cdeadmin/ddn_render/resources/standard/shape-formulas.json": {
   "change": "the sample drawings are left out",
   "licence": "PostgreSQL",
-  "sha256": "15ba5da202ca260fcf7039744b7e84b05928af53ad8b196c555be1348bde5050",
-  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/presentation/reference/shapes.json"
+  "sha256": "0dea4c939a9ce4fb6a97f5072138d4e91ed4067d664eed44550506eb98a78d71",
+  "source": "ScratchBird-Notation 6d7d3b87cbfcdcb5ea9157573ae942c4671488a4, standard/presentation/reference/shapes.json"
  },
  "web/pgadmin/cdeadmin/ddn_render/resources/tabler/LICENSE": {
   "licence": "MIT",

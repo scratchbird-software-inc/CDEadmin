@@ -14,7 +14,7 @@ export function drawChart(scene) {
     const layers = array(settings.layers).map(object), qualityTransform = str(settings.transform, 'identity'), retainedTransform = ['histogram', 'pareto', 'waterfall', 'boxplot'].includes(qualityTransform);
     const authored = object(object(scene.view.record.projection).options);
     for (const message of chartOptionErrors(profile, { ...authored, mark, ...(settings.transform !== undefined ? { transform: settings.transform } : {}) }))
-        scene.issue(message, 'DDN-CHART-OPTION');
+        scene.issue(message, 'SBN-CHART-OPTION');
     if (settings.aggregate !== undefined && settings.aggregate !== 'none' && !['bar', 'pie', 'donut', 'topk'].includes(mark))
         scene.issue(`Aggregation does not apply to ${mark}.`);
     if (settings.aggregate === 'count' && settings.unit !== undefined)
@@ -26,7 +26,7 @@ export function drawChart(scene) {
         for (const datum of data) {
             const depth = valueAt(datum.values, settings.depth);
             if (!finite(depth) || depth < 0 || depth > 2000)
-                scene.issue('Every extrusion depth must be finite and between 0 and 2000', 'DDN-CHART-DEPTH');
+                scene.issue('Every extrusion depth must be finite and between 0 and 2000', 'SBN-CHART-DEPTH');
         }
     if (retainedTransform && qualityTransform !== 'boxplot') {
         drawQuality(scene, mark, qualityTransform, data);
@@ -56,7 +56,7 @@ export function drawChart(scene) {
             continue;
         const gap = (rawY === null || rawY === undefined) && settings.missing === 'gap' && ['bar', 'line', 'area', 'point'].includes(mark) && !layers.length;
         if (!finite(rawY) && !gap || (xType === 'number' || xType === 'date' ? !finite(x) : typeof x !== 'string' && !finite(x))) {
-            scene.issue(!finite(rawY) ? rawY === null || rawY === undefined ? `Record ${datum.source.ref.id} has no value for y (field ${yKey}).` : `Record ${datum.source.ref.id} has a y value that is not a number (field ${yKey}).` : `Record ${datum.source.ref.id} has an invalid x value; numeric strings are not coerced.`, 'DDN-CHART-DATA', 'error', datum.source.ref);
+            scene.issue(!finite(rawY) ? rawY === null || rawY === undefined ? `Record ${datum.source.ref.id} has no value for y (field ${yKey}).` : `Record ${datum.source.ref.id} has a y value that is not a number (field ${yKey}).` : `Record ${datum.source.ref.id} has an invalid x value; numeric strings are not coerced.`, 'SBN-CHART-DATA', 'error', datum.source.ref);
             continue;
         }
         const series = seriesKey ? valueAt(datum.values, seriesKey) : '';
@@ -272,7 +272,7 @@ export function drawChart(scene) {
                 return;
             }
             if (unknown)
-                scene.issue('Constant or missing axes are UNKNOWN at mid-height.', 'DDN-PJW04', 'warning');
+                scene.issue('Constant or missing axes are UNKNOWN at mid-height.', 'SBN-PJW04', 'warning');
             scene.add(name || mark, plot, [path(pointsPath(coordinates, mark === 'radar'), colors[si % colors.length], mark === 'radar' ? colors[si % colors.length] : 'none', { 'fill-opacity': .12 }), ...coordinates.map(([x, y], k) => unknownAt[k] ? ellipse(x, y, 3, '#fff', { stroke: colors[si % colors.length], 'stroke-width': 1.5 }) : ellipse(x, y, 3, colors[si % colors.length]))], members[0].datum.source, members.flatMap(p => p.datum.contributors));
         });
         scene.caption(mark === 'radar' ? `Shared radial scale: 0–${numberLabel(max)}${settings.unit ? ' ' + settings.unit : ''}.${omitted.length ? ' Omitted: ' + omitted.join('; ') + '.' : ''}` : 'Each axis is normalized independently; constant or missing values are UNKNOWN at mid-height.');
@@ -444,7 +444,7 @@ export function drawChart(scene) {
             scene.add(method === 'linear' ? 'Linear trend' : 'LOESS trend', plot, [path(pointsPath(ends), '#dc2626', 'none', { 'stroke-dasharray': '6 3' })], scene.view, plotted.flatMap(p => p.datum.contributors), method === 'loess' ? 'Local linear fit; tricube weights; 2/3 span; no robust iterations' : 'Least-squares linear fit');
         }
         catch (error) {
-            scene.issue(errorText(error), 'DDN-PJW04', 'warning');
+            scene.issue(errorText(error), 'SBN-PJW04', 'warning');
         }
     }
     const error = object(settings.error);
@@ -526,12 +526,12 @@ function drawSamples(scene, points, mark, plot, axes) {
             scene.caption(`Gaussian KDE; n=${samples.length}; bandwidth ${numberLabel(kde.bandwidth)}; area under curve ≈ 1.`);
         }
         catch (error) {
-            scene.issue(errorText(error), 'DDN-PJ132');
+            scene.issue(errorText(error), 'SBN-PJ132');
         }
         return;
     }
     if (mark === 'qq' && samples.every(value => value === samples[0])) {
-        scene.issue('Normal QQ comparison is UNKNOWN for zero-variance samples.', 'DDN-PJ132');
+        scene.issue('Normal QQ comparison is UNKNOWN for zero-variance samples.', 'SBN-PJ132');
         return;
     }
     if (mark === 'qq') {
@@ -581,7 +581,7 @@ function drawDistributions(scene, points, mark, plot, axes) {
             return kernelDensity(group.map(p => p.y), 61);
         }
         catch (error) {
-            scene.issue(`${errorText(error)} The group is drawn as its median only.`, 'DDN-PJ132', 'warning');
+            scene.issue(`${errorText(error)} The group is drawn as its median only.`, 'SBN-PJ132', 'warning');
             return undefined;
         }
     }) : [];
@@ -626,7 +626,7 @@ function drawDistributions(scene, points, mark, plot, axes) {
                     candidate++;
                     offset = Math.ceil(candidate / 2) * separation * (candidate % 2 ? 1 : -1);
                     if (Math.abs(offset) > band * .45) {
-                        scene.issue('Swarm extends beyond its category lane; enlarge the view.', 'DDN-PJW04', 'warning');
+                        scene.issue('Swarm extends beyond its category lane; enlarge the view.', 'SBN-PJW04', 'warning');
                         break;
                     }
                 }
@@ -656,7 +656,7 @@ function drawDense(scene, points, mark, plot) {
                 }
             }
             if (!found) {
-                scene.issue(`Word ${p.x} does not fit and is omitted.`, 'DDN-PJW04', 'warning', p.datum.source.ref);
+                scene.issue(`Word ${p.x} does not fit and is omitted.`, 'SBN-PJW04', 'warning', p.datum.source.ref);
                 omitted.push(String(p.x));
                 continue;
             }
@@ -667,7 +667,7 @@ function drawDense(scene, points, mark, plot) {
         return;
     }
     if (mark === 'densityheatmap' && (points.every(p => p.x === points[0]?.x) || points.every(p => p.y === points[0]?.y))) {
-        scene.issue('Density heatmap is UNKNOWN when either coordinate has zero range.', 'DDN-PJ132');
+        scene.issue('Density heatmap is UNKNOWN when either coordinate has zero range.', 'SBN-PJ132');
         return;
     }
     if (mark === 'densityheatmap') {

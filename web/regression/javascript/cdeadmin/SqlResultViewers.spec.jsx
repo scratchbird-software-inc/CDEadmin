@@ -11,9 +11,11 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import {withTheme} from '../fake_theme';
+import {fakeDiagramHost} from './fakeDiagramHost';
+import {DesignStoreClient} from '../../../pgadmin/static/js/cdeadmin_ui/integrations/ddn/sharedDesignLibrary';
 import cases from './fixtures/geometry_cases.json';
 import {
-  collectGeometries, decodeGeometryCell, geometryWorkspace, isGeometryColumn,
+  collectGeometries, decodeGeometryCell, geometryMap, isGeometryColumn,
 } from '../../../pgadmin/static/js/cdeadmin_ui/surfaces/resultGeometry';
 import {
   chartRequest, reconcileChoices, xAxisOptions, yAxisOptions, ROW_NUMBER,
@@ -39,6 +41,16 @@ const rows = [
   {row_number: 1, values: {region: 'N', sales: 10, cost: '4.5', tags: ['a'], note: 'x'}},
   {row_number: 2, values: {region: 'S', sales: 20, cost: '5.5', tags: [], note: null}},
 ];
+
+// The host draws: here it answers without drawing
+let makeFigure, compile;
+beforeEach(() => {
+  const host = fakeDiagramHost();
+  compile = jest.spyOn(DesignStoreClient.prototype, 'compileDdnScene').mockImplementation((request) => host.compileDdnScene(request));
+  makeFigure = jest.spyOn(DesignStoreClient.prototype, 'makeFigure').mockResolvedValue({workspace: {
+    format: 'ddn-source-workspace@1', entry: 'spatial.sbnd', view: 'spatial', files: {'spatial.sbnd': 'version sbnd_v1.00\nview "spatial" as "geo.outline@1"\n'}}});
+});
+afterEach(() => {compile.mockRestore(); makeFigure.mockRestore();});
 
 describe('geometry cells (GEO-03)', () => {
   test.each(Object.entries(cases))('decodes %s from hex EWKB/WKB', (_name, c) => {
@@ -98,14 +110,11 @@ describe('geometry cells (GEO-03)', () => {
     expect(found).toMatchObject({skippedNull: 1, beyondLimit: 1, srid: 4326});
   });
 
-  test('builds a geo.outline SBN workspace; none when nothing can be drawn', () => {
+  test('tells the host what to draw; nothing when there is nothing', () => {
     const found = collectGeometries([{row_number: 1, values: {g: cases.polygon_ewkb_4326.hex}}], 'g');
-    const workspace = geometryWorkspace(found.features, found.srid);
-    expect(workspace).toMatchObject({entry: 'spatial.ddn', view: 'spatial'});
-    expect(workspace.files['spatial.ddn']).toContain('geo.outline@1');
-    expect(workspace.files['spatial.ddn']).toContain('equirectangular');
-    expect(geometryWorkspace([], 0)).toBeNull();
-    expect(geometryWorkspace(found.features, 3857).files['spatial.ddn']).toContain('cartesian');
+    expect(geometryMap(found.features, found.srid)).toEqual({map_mode: 'wgs84', rows: [{id: 'row 1', map_geometry: found.features[0].geometry}]});
+    expect(geometryMap([], 0)).toBeNull();
+    expect(geometryMap(found.features, 3857).map_mode).toBe('cartesian');
   });
 });
 
@@ -141,7 +150,7 @@ describe('graph choices (GRV-02)', () => {
 });
 
 describe('graph panel hands the result to the host and the shared viewer (GRV-01)', () => {
-  const chart = {files: {'result_chart.ddn': 'version ddn-next-1\n'}, entry: 'result_chart.ddn', view: 'display_view',
+  const chart = {files: {'result_chart.sbnd': 'version sbnd_v1.00\nview "display_view" as "chart.basic@1"\n'}, entry: 'result_chart.sbnd', view: 'display_view',
     rows_in_view: 2, rows_drawn: 2, truncated: false};
   test('Generate sends one request and shows the row count; a refusal is shown', async () => {
     const callHost = jest.fn().mockResolvedValueOnce(chart).mockRejectedValueOnce(new Error('Column cost is an array.'));
@@ -182,6 +191,8 @@ describe('geometry panel', () => {
     expect(screen.getByText('Drawing 1 geometries.')).toBeInTheDocument();
     expect(screen.getByText(/Row 2: Unknown geometry type: bad\./)).toBeInTheDocument();
     expect(screen.getByText('WGS 84 (SRID 4326)')).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('[src^="data:image/svg"]')).not.toBeNull());
+    expect(makeFigure).toHaveBeenCalledWith('map', {map_mode: 'wgs84', rows: [{id: 'row 1', map_geometry: expect.objectContaining({type: 'Point'})}]});
   });
   test('one row only when a cell was chosen; an empty result says so', async () => {
     const {rerender} = render(<Geometry rows={geoRows} geometryColumns={['g']} column="g" rowIndex={0} />);

@@ -1,6 +1,6 @@
 import type { Diagnostic, Json, ProfileDescriptor, Ref } from '../../types/src/core.js';
 import { codex } from './schema-core.js';
-export declare const contractVersion = "ddn-next-1";
+export declare const contractVersion = "sbnd_v1.00";
 export declare const standardCommandIds: readonly string[];
 export declare const completeProfileIds: readonly string[];
 export declare const nativeProfileIds: readonly string[];
@@ -65,7 +65,7 @@ export declare function contractAdmits(roles: readonly string[], role: string): 
 export declare function endpointRoles(records: readonly IndexedRecord[], file: string, end: Record<string, Json> | undefined, owner: IndexedRecord): string[];
 /**
  * Relations declared outside every view are file-level content of the main
- * workarea. They are checked against the native ddn@1 relation contracts,
+ * workarea. They are checked against the native sbn@1 relation contracts,
  * with the same arity, self, endpoint-role and member checks a view applies.
  */
 export declare function fileLevelRelationDiagnostics(records: readonly IndexedRecord[]): Diagnostic[];
@@ -88,6 +88,6 @@ export declare function selectedItems(view: IndexedRecord, records: readonly Ind
 };
 /** Diagram types whose renderer draws continuation markers (item 1.14): two-ended graph connectors. */
 export declare function supportsContinuations(profileId: string): boolean;
-/** DDN-CONTINUE-UNSUPPORTED and DDN-CONTINUE-TARGET warnings for one view. */
+/** SBN-CONTINUE-UNSUPPORTED and SBN-CONTINUE-TARGET warnings for one view. */
 export declare function continuationDiagnostics(view: IndexedRecord, records: readonly IndexedRecord[], profileId: string): Diagnostic[];
 export {};

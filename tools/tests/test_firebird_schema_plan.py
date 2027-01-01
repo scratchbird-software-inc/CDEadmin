@@ -18,7 +18,7 @@ def obj(kind, name, **native):
 
 def source(rows):
     return export([obj('server', 'Firebird', version='5.0.4.1812'),
-                   obj('database', 'database', sql_dialect='3'), *rows])['snapshot']['files']['catalog.ddn']
+                   obj('database', 'database', sql_dialect='3'), *rows])['snapshot']['files']['catalog.sbnd']
 
 
 def document(rows):
@@ -123,7 +123,7 @@ def test_host_binds_target_and_never_calls_mutation_path():
     rows = [obj('server', 'Firebird', version='5.0.4'), obj('database', 'database', sql_dialect='3'), seq()]
     value.resource_service.list_page.return_value.to_dict.return_value['items'] = rows
     capture = value.export_firebird_catalog(server, {'generation': 'current'})
-    source_text = capture['snapshot']['files']['catalog.ddn']
+    source_text = capture['snapshot']['files']['catalog.sbnd']
     plan = value.plan_firebird_schema(server, {'generation': 'current', 'baseline': source_text, 'desired': source_text})
     assert plan['status'] == 'no-op'
     assert plan['target']['database_target_id'] == 'target'

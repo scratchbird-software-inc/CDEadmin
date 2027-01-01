@@ -22,7 +22,7 @@ export interface MvoteObjectInput {
     readonly votes?: unknown;
     readonly members?: readonly string[];
 }
-export type MvoteCode = 'DDN-MVOTE-QUESTION' | 'DDN-MVOTE-ALLOWANCE' | 'DDN-MVOTE-KIND' | 'DDN-MVOTE-VOTES' | 'DDN-MVOTE-OVER' | 'DDN-MVOTE-DUPLICATE' | 'DDN-MVOTE-NEST' | 'DDN-MVOTE-EMPTY';
+export type MvoteCode = 'SBN-MVOTE-QUESTION' | 'SBN-MVOTE-ALLOWANCE' | 'SBN-MVOTE-KIND' | 'SBN-MVOTE-VOTES' | 'SBN-MVOTE-OVER' | 'SBN-MVOTE-DUPLICATE' | 'SBN-MVOTE-NEST' | 'SBN-MVOTE-EMPTY';
 /** `incomplete` marks something that is only missing (the question, the allowance): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface MvoteIssue {
     readonly code: MvoteCode;

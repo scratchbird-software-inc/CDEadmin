@@ -59,7 +59,7 @@ export interface Viewer {
 /** @experimental */
 export interface DesignerOptions {
   readonly controls?: 'standard' | 'host'; readonly authority: AuthorityProvider;
-  /** Show the live "DDN source" drawer (default true). Hosts with their own source panel pass false. */
+  /** Show the live "SBN source" drawer (default true). Hosts with their own source panel pass false. */
   readonly sourcePanel?: boolean;
   readonly history?: { readonly maxCommands: number; readonly maxBytes: number };
 }
@@ -100,7 +100,7 @@ export interface ViewerHandle {
   subscribeSelection(listener: (ref: Ref | undefined) => void): () => void;
   refresh(): Promise<void>;
   /** Verify on each refresh. A designer enables it while attached: the verifier checks user
-   *  edits, and a viewer alone renders DDN that is already verified. */
+   *  edits, and a viewer alone renders SBN that is already verified. */
   setVerification(enabled: boolean): void;
   whenRendered(): Promise<void>;
   diagnostics(): readonly Diagnostic[];
@@ -109,10 +109,10 @@ export interface ViewerHandle {
 }
 /** @internal The handle of an active viewer; throws once the viewer is destroyed. */
 export declare function getViewerHandle(viewer: Viewer): ViewerHandle;
-/** @deprecated Superseded interface-theme API, kept only for the standalone shell; do not build on it. Interface preferences only: these tokens never enter a DDN document. */
+/** @deprecated Superseded interface-theme API, kept only for the standalone shell; do not build on it. Interface preferences only: these tokens never enter an SBN document. */
 export declare const UI_THEME_NAMES: readonly ['light', 'dark', 'midnight', 'warm', 'forest', 'graphite', 'contrast-light', 'contrast-dark'];
 export type UIThemeName = typeof UI_THEME_NAMES[number];
-export type UIThemeToken = `--ddn-ui-${'bg' | 'surface' | 'input' | 'text' | 'muted' | 'border' | 'accent' | 'accent-text' | 'danger' | 'shadow' | 'font-size' | 'control-height' | 'focus-width' | 'radius' | 'dialog-width'}`;
+export type UIThemeToken = `--sbn-ui-${'bg' | 'surface' | 'input' | 'text' | 'muted' | 'border' | 'accent' | 'accent-text' | 'danger' | 'shadow' | 'font-size' | 'control-height' | 'focus-width' | 'radius' | 'dialog-width'}`;
 export type UITokenOverrides = Partial<Record<UIThemeToken, string | number>>;
 export declare const UI_THEME_TOKEN_NAMES: readonly UIThemeToken[];
 /** @deprecated See UI_THEME_NAMES. */

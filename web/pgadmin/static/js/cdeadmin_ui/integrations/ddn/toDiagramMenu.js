@@ -15,7 +15,6 @@ import pgAdmin from 'sources/pgadmin';
 import getApiInstance from '../../../api_instance';
 import {ProjectAssetClient} from '../../projects/ProjectAssetClient';
 import {listDiagrams} from './diagrams';
-import {loadDDNLibraries} from './library';
 import {addToDiagram} from './toDiagram';
 
 export const PROJECT_ASSET_OPEN_EVENT = 'cdeadmin:open-project-asset';
@@ -25,6 +24,8 @@ export function openProjectAsset(project, asset) {
   window.dispatchEvent(new CustomEvent(PROJECT_ASSET_OPEN_EVENT, {detail: {project, asset}}));
 }
 
+// The types a database can be added to (the host's list is workspace/new_diagram.py CATALOG, and it refuses the others)
+const FROM_CATALOG = new Set(['erd.crowfoot@1', 'sbn@1']);
 const WRITABLE = new Set(['owner', 'manager', 'editor']);
 let choices = null;
 let loading = null;
@@ -32,7 +33,8 @@ let loading = null;
 export function setDiagramChoices(groups) {
   choices = groups.filter(({project}) => WRITABLE.has(project.access))
     .flatMap(({project, diagrams}) => diagrams
-      .filter((asset) => asset.editor_capable !== false && asset.access !== 'viewer')
+      .filter((asset) => asset.editor_capable !== false && asset.access !== 'viewer' &&
+        FROM_CATALOG.has(asset.metadata?.diagram?.notation ?? 'erd.crowfoot@1'))
       .map((asset) => ({project, asset})));
   return choices;
 }
@@ -52,12 +54,11 @@ export function diagramChoices() {
 // Run a To Diagram choice: the node's database (or one of its tables and
 // views) goes into the chosen diagram, which then opens.
 export async function addNodeToDiagram({endpointUrl, args, client=new ProjectAssetClient(),
-  libraries, post}) {
+  post}) {
   const {project, asset} = args.diagram;
   const send = post ?? ((payload) => getApiInstance().post(endpointUrl, payload)
     .then((response) => response.data.data));
   const result = await addToDiagram({client, post: send,
-    libraries: libraries ?? await loadDDNLibraries(),
     projectId: project.project_id, assetId: asset.asset_id,
     databaseTargetId: args.database_target_id,
     resourceIds: args.resource_kind ? [args.resource_id] : null});

@@ -7,9 +7,9 @@
 #
 ##########################################################################
 
-"""The shape of each element role (DDN rendering part 3, ``rendering-shapes.md``).
+"""The shape of each element role (SBN rendering part 3, ``rendering-shapes.md``).
 
-The per-role geometry is data that DDN generates from its reference code: every number of every primitive written as ``c + kw*w + kh*h`` of the box width and height
+The per-role geometry is data that SBN generates from its reference code: every number of every primitive written as ``c + kw*w + kh*h`` of the box width and height
 (the standard's ``reference/shapes.json``, kept in ``resources/standard`` as ``shape-formulas.json`` without the sample drawings). This module evaluates those formulas for a box and returns
 the primitives in painting order. The numbers that are not of that form (a minimum, the actor figure) follow the rules of section 4 of the chapter; a role whose
 rule this module does not implement raises :class:`ShapeUnsupported` rather than being drawn approximately.
@@ -86,7 +86,7 @@ def _package_numbers(w: float, h: float) -> dict[tuple[int, int], float]:
 
 def _fact_type_numbers(w: float, h: float) -> dict[tuple[int, int], float]:
     """The two role boxes of an ORM fact type share the width left after the 12 pixel margins, up to 80 each. The chapter does not state this rule: it is read from
-    the reference numbers (63 and 63 at a 150 box, 80 and 80 at a 240 box) and is reported to DDN as an open point."""
+    the reference numbers (63 and 63 at a 150 box, 80 and 80 at a 240 box) and is reported to SBN as an open point."""
     segment = min(80.0, (w - 24) / 2)
     return {(1, 2): segment, (2, 0): 12 + segment, (2, 2): segment}
 

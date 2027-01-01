@@ -59,7 +59,7 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
   const download = (draft=false, diagram=false) => {
     const text = draft ? source : JSON.stringify(diagram ? result.diagram.snapshot : result.snapshot);
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
-    const link = document.createElement('a'); link.href = url; link.download = diagram ? 'postgresql-relations.ddn-workspace.json' : 'postgresql-catalog.ddn-workspace.json'; link.click();
+    const link = document.createElement('a'); link.href = url; link.download = diagram ? 'postgresql-relations.sbnd-workspace.json' : 'postgresql-catalog.sbnd-workspace.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const keepDraft = async () => {
@@ -102,12 +102,12 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
       <Button disabled={busy || !source} onClick={() => download(true)}>Download draft</Button>
       <Button disabled={busy || !result} onClick={() => {
         try {seed.current = source ? (source.trimStart().startsWith('{') ? JSON.parse(source) : {
-          format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': source},
-        }) : result.snapshot; validateDDNSnapshot(seed.current);
+          format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1', files: {'catalog.sbnd': source},
+        }) : result.snapshot; seed.current = validateDDNSnapshot(seed.current);
         setRelationalEditing(false); setReady(false); setError(''); setEditing(true);
         } catch {setError('Select a valid SBN workspace before editing');}
       }}>Edit SBN draft</Button>
-      <Button component="label" disabled={busy}>Read SBN<input hidden type="file" accept=".ddn,.json" aria-label="PostgreSQL catalog SBN file"
+      <Button component="label" disabled={busy}>Read SBN<input hidden type="file" accept=".sbnd,.ddn,.json" aria-label="PostgreSQL catalog SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = serial.current;
           if(!file) return;
@@ -257,7 +257,7 @@ export function PostgresqlDataCapture({post, databaseTargetId, objects}) {
   };
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(result.snapshot)], {type: 'application/json'}));
-    const link = document.createElement('a'); link.href = url; link.download = 'postgresql-data.ddn-workspace.json'; link.click();
+    const link = document.createElement('a'); link.href = url; link.download = 'postgresql-data.sbnd-workspace.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box component="details" sx={{my: 1}}><summary>Selected relation data</summary>

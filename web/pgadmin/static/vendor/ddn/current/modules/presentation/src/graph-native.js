@@ -2,7 +2,7 @@ import { str, pathValue, records } from './model.js';
 import { layoutNative, decorateEdge, planRoutes, routingScore, graphAdornments, inlineInteractions, resolvedText, provisionalNodes } from './graph-common.js';
 import { mindmapEdges } from './mindmap.js';
 import { prepareRelationPresentation } from './relation-presentation.js';
-/** Native DDN uses the common geometry engine without importing foreign methods. */
+/** Native SBN uses the common geometry engine without importing foreign methods. */
 export function projectNativeGraph(snapshot, view, entries, options = {}, fallback, supportsFallback) {
     const profile = str(view.record.profile), diagnostics = [], unavailable = [], frame = options.bounds ?? { x: 0, y: 0, width: 960, height: 680 }, all = records(snapshot);
     entries = prepareRelationPresentation(entries, all, options.viewProperties ?? view.record);

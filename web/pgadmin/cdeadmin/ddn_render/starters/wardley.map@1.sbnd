@@ -1,0 +1,102 @@
+version sbnd_v1.00
+
+element "n1" as "object"
+    with
+        id "n1"
+        title "A cup of tea"
+        metadata
+            x_wardley
+                kind "need"
+                evolution 0.5
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Cup"
+        metadata
+            x_wardley
+                kind "component"
+                evolution 0.8
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Tea"
+        metadata
+            x_wardley
+                kind "component"
+                evolution 0.2
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Kettle"
+        metadata
+            x_wardley
+                kind "component"
+                evolution 0.9
+
+relation "d1" as "assoc"
+    with
+        id "d1"
+        endpoints
+            item
+                definition
+                    id "n1"
+            item
+                definition
+                    id "c1"
+        metadata
+            x_wardley
+                kind "dependency"
+
+relation "d2" as "assoc"
+    with
+        id "d2"
+        endpoints
+            item
+                definition
+                    id "n1"
+            item
+                definition
+                    id "c2"
+        metadata
+            x_wardley
+                kind "dependency"
+
+relation "d3" as "assoc"
+    with
+        id "d3"
+        endpoints
+            item
+                definition
+                    id "c2"
+            item
+                definition
+                    id "c3"
+        metadata
+            x_wardley
+                kind "dependency"
+
+view "view" as "wardley.map@1"
+    with
+        id "view"
+        title "Wardley map"
+        selection
+            include
+                item
+                    id "n1"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "d3"
+        projection
+            options

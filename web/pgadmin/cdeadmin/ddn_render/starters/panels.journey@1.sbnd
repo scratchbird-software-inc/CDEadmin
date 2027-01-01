@@ -1,0 +1,382 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "Order"
+        metadata
+            x_record
+                id "phase-order"
+                row 0
+                column 0
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Actions / order"
+        metadata
+            x_record
+                id "actions-order"
+                row 1
+                column 0
+                items
+                    item
+                        id "c2_1"
+
+element "c2_1" as "note"
+    with
+        id "c2_1"
+        title "actions order"
+        content
+            text "A note."
+
+element "p3" as "note"
+    with
+        id "p3"
+        title "Touchpoints / order"
+        metadata
+            x_record
+                id "touchpoints-order"
+                row 2
+                column 0
+                items
+                    item
+                        id "c3_1"
+
+element "c3_1" as "note"
+    with
+        id "c3_1"
+        title "touchpoints order"
+        content
+            text "A note."
+
+element "p4" as "note"
+    with
+        id "p4"
+        title "Opportunities / order"
+        metadata
+            x_record
+                id "opportunities-order"
+                row 3
+                column 0
+                items
+                    item
+                        id "c4_1"
+
+element "c4_1" as "note"
+    with
+        id "c4_1"
+        title "opportunities order"
+        content
+            text "A note."
+
+element "p5" as "note"
+    with
+        id "p5"
+        title "Ship"
+        metadata
+            x_record
+                id "phase-ship"
+                row 0
+                column 1
+
+element "p6" as "note"
+    with
+        id "p6"
+        title "Actions / ship"
+        metadata
+            x_record
+                id "actions-ship"
+                row 1
+                column 1
+                items
+                    item
+                        id "c6_1"
+
+element "c6_1" as "note"
+    with
+        id "c6_1"
+        title "actions ship"
+        content
+            text "A note."
+
+element "p7" as "note"
+    with
+        id "p7"
+        title "Touchpoints / ship"
+        metadata
+            x_record
+                id "touchpoints-ship"
+                row 2
+                column 1
+                items
+                    item
+                        id "c7_1"
+
+element "c7_1" as "note"
+    with
+        id "c7_1"
+        title "touchpoints ship"
+        content
+            text "A note."
+
+element "p8" as "note"
+    with
+        id "p8"
+        title "Opportunities / ship"
+        metadata
+            x_record
+                id "opportunities-ship"
+                row 3
+                column 1
+                items
+                    item
+                        id "c8_1"
+
+element "c8_1" as "note"
+    with
+        id "c8_1"
+        title "opportunities ship"
+        content
+            text "A note."
+
+element "p9" as "note"
+    with
+        id "p9"
+        title "Receive"
+        metadata
+            x_record
+                id "phase-receive"
+                row 0
+                column 2
+
+element "p10" as "note"
+    with
+        id "p10"
+        title "Actions / receive"
+        metadata
+            x_record
+                id "actions-receive"
+                row 1
+                column 2
+                items
+                    item
+                        id "c10_1"
+
+element "c10_1" as "note"
+    with
+        id "c10_1"
+        title "actions receive"
+        content
+            text "A note."
+
+element "p11" as "note"
+    with
+        id "p11"
+        title "Touchpoints / receive"
+        metadata
+            x_record
+                id "touchpoints-receive"
+                row 2
+                column 2
+                items
+                    item
+                        id "c11_1"
+
+element "c11_1" as "note"
+    with
+        id "c11_1"
+        title "touchpoints receive"
+        content
+            text "A note."
+
+element "p12" as "note"
+    with
+        id "p12"
+        title "Opportunities / receive"
+        metadata
+            x_record
+                id "opportunities-receive"
+                row 3
+                column 2
+                items
+                    item
+                        id "c12_1"
+
+element "c12_1" as "note"
+    with
+        id "c12_1"
+        title "opportunities receive"
+        content
+            text "A note."
+
+element "p13" as "note"
+    with
+        id "p13"
+        title "Emotions"
+        metadata
+            x_record
+                id "emotions"
+                row 4
+                column 0
+                colspan 3
+                items
+                    item
+                        id "c13_1"
+                    item
+                        id "c13_2"
+                    item
+                        id "c13_3"
+
+element "c13_1" as "note"
+    with
+        id "c13_1"
+        title "Mood order"
+        metadata
+            x_record
+                phase "order"
+                value 4
+
+element "c13_2" as "note"
+    with
+        id "c13_2"
+        title "Mood ship"
+        metadata
+            x_record
+                phase "ship"
+                value 2
+
+element "c13_3" as "note"
+    with
+        id "c13_3"
+        title "Mood receive"
+        metadata
+            x_record
+                phase "receive"
+                value 5
+
+view "view" as "panels.journey@1"
+    with
+        id "view"
+        title "Customer journey"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "c2_1"
+                item
+                    id "p3"
+                item
+                    id "c3_1"
+                item
+                    id "p4"
+                item
+                    id "c4_1"
+                item
+                    id "p5"
+                item
+                    id "p6"
+                item
+                    id "c6_1"
+                item
+                    id "p7"
+                item
+                    id "c7_1"
+                item
+                    id "p8"
+                item
+                    id "c8_1"
+                item
+                    id "p9"
+                item
+                    id "p10"
+                item
+                    id "c10_1"
+                item
+                    id "p11"
+                item
+                    id "c11_1"
+                item
+                    id "p12"
+                item
+                    id "c12_1"
+                item
+                    id "p13"
+                item
+                    id "c13_1"
+                item
+                    id "c13_2"
+                item
+                    id "c13_3"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "p1"
+                        kind "text"
+                        title "Order"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Actions / order"
+                    item
+                        target
+                            id "p3"
+                        kind "text"
+                        title "Touchpoints / order"
+                    item
+                        target
+                            id "p4"
+                        kind "text"
+                        title "Opportunities / order"
+                    item
+                        target
+                            id "p5"
+                        kind "text"
+                        title "Ship"
+                    item
+                        target
+                            id "p6"
+                        kind "text"
+                        title "Actions / ship"
+                    item
+                        target
+                            id "p7"
+                        kind "text"
+                        title "Touchpoints / ship"
+                    item
+                        target
+                            id "p8"
+                        kind "text"
+                        title "Opportunities / ship"
+                    item
+                        target
+                            id "p9"
+                        kind "text"
+                        title "Receive"
+                    item
+                        target
+                            id "p10"
+                        kind "text"
+                        title "Actions / receive"
+                    item
+                        target
+                            id "p11"
+                        kind "text"
+                        title "Touchpoints / receive"
+                    item
+                        target
+                            id "p12"
+                        kind "text"
+                        title "Opportunities / receive"
+                    item
+                        target
+                            id "p13"
+                        kind "text"
+                        title "Emotions"
+                columns 3

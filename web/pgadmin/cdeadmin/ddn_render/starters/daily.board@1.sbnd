@@ -1,0 +1,95 @@
+version sbnd_v1.00
+
+element "w1" as "object"
+    with
+        id "w1"
+        title "Saved card form"
+        metadata
+            x_daily
+                kind "work"
+                state "in progress"
+                owner "Dana"
+
+element "w2" as "object"
+    with
+        id "w2"
+        title "Receipt email"
+        metadata
+            x_daily
+                kind "work"
+                state "waiting for review"
+                owner "Sam"
+                note "Wording is with support"
+
+element "w3" as "object"
+    with
+        id "w3"
+        title "Refund screen"
+        metadata
+            x_daily
+                kind "work"
+                state "not started"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Payment sandbox is down"
+        metadata
+            x_daily
+                kind "impediment"
+                status "open"
+                raised "Day 3"
+                owner "Dana"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Test licence expired"
+        metadata
+            x_daily
+                kind "impediment"
+                status "resolved"
+                raised "Day 2"
+
+element "u1" as "object"
+    with
+        id "u1"
+        title "Plan changed to a smaller first step"
+        metadata
+            x_daily
+                kind "update"
+                note "Agreed with the product owner"
+
+element "u2" as "object"
+    with
+        id "u2"
+        title "Support will test the receipt wording"
+        metadata
+            x_daily
+                kind "update"
+                owner "Sam"
+
+view "view" as "daily.board@1"
+    with
+        id "view"
+        title "Daily progress inspection"
+        selection
+            include
+                item
+                    id "w1"
+                item
+                    id "w2"
+                item
+                    id "w3"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "u1"
+                item
+                    id "u2"
+        projection
+            options
+                sprint_goal "Customers can pay with a saved card"
+                day "Day 4 of 10"

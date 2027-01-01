@@ -8,13 +8,16 @@ The pages in this folder are made by a program. Do not edit them by hand.
 | A translation | `tools/website/languages/<language>.json` | the same |
 | The menus, the header and the footer | `tools/website/build.py` | the same |
 | The colours and the layout | `website/assets/site.css` | nothing |
-| The progress figures | make the status report, then `python3 tools/website/build.py --status <its status.json>` | included |
+| The status report (`status/`) | the records in `tools/status_report/` | `make status-report` ([how it works](../docs/STATUS_REPORT.md)) |
 | A picture | `docs/screenshots/` | `python3 tools/sync_doc_images.py` |
 
 * When an English text changes, its translations are missing until they are written again. `python3 tools/website/build.py --missing fr` prints
   what French still needs, and `--check` fails while anything is missing.
 * `tools/tests/test_website.py` checks the links, the languages, the contrast of every colour scheme, and that no page loads anything from another site.
 * The pages open straight from the disk. Add `?theme=forest` or `?lang=ja` to an address to see one combination.
+
+Only the status report says how far the program is. Do not write figures, percentages or "does not work yet" on any other page: they grow old, and a
+test refuses the figures.
 
 ## Design
 
@@ -30,7 +33,7 @@ Inter and the two Noto Sans fonts are under the SIL Open Font License 1.1. Their
 ## Publishing
 
 `tools/publish_website.sh` publishes the committed `website/` folder to the `gh-pages` branch. It needs a clean `master` that has been pushed. GitHub
-Pages must stay set to the root of `gh-pages`. The former page `whats-in-alpha-400.html` stays as a redirect, because others link to it.
+Pages must stay set to the root of `gh-pages`. The former pages `whats-in-alpha-400.html` and `status.html` stay as redirects, because others link to them.
 
 Never add passwords, test data or generated manuals to this folder.
 

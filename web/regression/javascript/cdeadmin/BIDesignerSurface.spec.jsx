@@ -18,7 +18,7 @@ import {
   within,
 } from '@testing-library/react';
 import {withTheme} from '../fake_theme';
-import {libraries, setupDDNDOM} from './ddnTestRuntime';
+import {setupDDNDOM} from './ddnTestRuntime';
 import SQLConnections from 'sources/cdeadmin_ui/editors/SQLConnections';
 import {
   ProjectShellProvider,
@@ -30,15 +30,13 @@ import {
   BIDesignerSurface,
   BIDesignsNavigator,
   biDesignerModuleDefinition,
-  resetDDNLibraryLoaderForTests,
-  setDDNLibraryLoaderForTests,
 } from 'sources/cdeadmin_ui/integrations/ddn';
 
 // The shell reads the shared key table when it mounts (G-2); no network in the spec.
 jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybindingsApiMock'));
 
 const SAMPLE_QUESTION_DDN = [
-  'version ddn-next-1',
+  'version sbnd_v1.00',
   '// ScratchBird Studio module: scratchrobin.bi.question@1',
   '',
   'data "question_preview"',
@@ -79,7 +77,7 @@ const SAMPLE_QUESTION_DDN = [
 ].join('\n');
 
 const SAMPLE_DASHBOARD_DDN = [
-  'version ddn-next-1',
+  'version sbnd_v1.00',
   '// ScratchBird Studio module: scratchrobin.bi.dashboard@1',
   '',
   'view "dashboard_composed" as "panels.composed@1"',
@@ -121,9 +119,9 @@ function makeQuestionSession({status = 'draft', version = 1} = {}) {
     },
     workspace: {
       format: 'ddn-source-workspace@1',
-      entry: 'orders-by-region.ddn',
+      entry: 'orders-by-region.sbnd',
       view: 'question_chart',
-      files: {'orders-by-region.ddn': SAMPLE_QUESTION_DDN},
+      files: {'orders-by-region.sbnd': SAMPLE_QUESTION_DDN},
     },
     layout: {
       algorithm: 'scratchrobin-server-layered@1',
@@ -155,9 +153,9 @@ function makeDashboardSession({status = 'draft', version = 1} = {}) {
     },
     workspace: {
       format: 'ddn-source-workspace@1',
-      entry: 'revenue-dashboard.ddn',
+      entry: 'revenue-dashboard.sbnd',
       view: 'dashboard_composed',
-      files: {'revenue-dashboard.ddn': SAMPLE_DASHBOARD_DDN},
+      files: {'revenue-dashboard.sbnd': SAMPLE_DASHBOARD_DDN},
     },
     layout: {
       algorithm: 'scratchrobin-server-layered@1',
@@ -281,12 +279,10 @@ function sampleDashboardModel() {
 describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)', () => {
   beforeEach(() => {
     setupDDNDOM();
-    setDDNLibraryLoaderForTests(() => Promise.resolve(libraries()));
     window.__cdeadminPendingDesignShortcut = null;
   });
 
   afterEach(() => {
-    resetDDNLibraryLoaderForTests();
     window.__cdeadminPendingDesignShortcut = null;
   });
 
@@ -882,10 +878,10 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
       },
     ];
     const sampleFlowDdn = [
-      'version ddn-next-1',
+      'version sbnd_v1.00',
       '// ScratchBird Studio module: scratchrobin.sql_builder.flow@1',
       '',
-      'view "query_flow" as "ddn@1"',
+      'view "query_flow" as "sbn@1"',
       '    with',
       '        id "query_flow"',
       '        title "Query & CTE Dataflow"',
@@ -905,9 +901,9 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
       saveBiModel: jest.fn().mockResolvedValue({design: session.design}),
       biSqlBridge: jest.fn().mockResolvedValue({
         format: 'ddn-source-workspace@1',
-        entry: 'query-flow.ddn',
+        entry: 'query-flow.sbnd',
         view: 'query_flow',
-        files: {'query-flow.ddn': sampleFlowDdn},
+        files: {'query-flow.sbnd': sampleFlowDdn},
         stages: [{id: 'query', kind: 'query', label: 'Final Query'}],
         fanout_warnings: [
           {

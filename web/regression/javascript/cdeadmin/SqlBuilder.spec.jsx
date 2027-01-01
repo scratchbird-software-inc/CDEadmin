@@ -17,11 +17,8 @@
 
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
-import {libraries, setupDDNDOM} from './ddnTestRuntime';
-import {
-  resetDDNLibraryLoaderForTests,
-  setDDNLibraryLoaderForTests,
-} from 'sources/cdeadmin_ui/integrations/ddn';
+import {fakeDiagramHost} from './fakeDiagramHost';
+import {DesignStoreClient} from 'sources/cdeadmin_ui/integrations/ddn/sharedDesignLibrary';
 import SqlBuilderDialog from 'sources/cdeadmin_ui/editors/SqlBuilderDialog';
 import {
   BuilderDraftError, emptyColumn, emptyCondition, emptyCte, emptyDraft, emptyJoin,
@@ -287,13 +284,12 @@ describe('SqlBuilderDialog', () => {
   });
 
   it('renders SBN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE', async () => {
-    setupDDNDOM();
-    setDDNLibraryLoaderForTests(() => Promise.resolve(libraries()));
+    const drawn = jest.spyOn(DesignStoreClient.prototype, 'compileDdnScene').mockImplementation(fakeDiagramHost().compileDdnScene);
     const sampleFlowDdn = [
-      'version ddn-next-1',
+      'version sbnd_v1.00',
       '// ScratchBird Studio module: scratchrobin.sql_builder.flow@1',
       '',
-      'view "query_flow" as "ddn@1"',
+      'view "query_flow" as "sbn@1"',
       '    with',
       '        id "query_flow"',
       '        title "Query & CTE Dataflow"',
@@ -309,9 +305,9 @@ describe('SqlBuilderDialog', () => {
         if(op === 'ddn') {
           return Promise.resolve({
             format: 'ddn-source-workspace@1',
-            entry: 'query-flow.ddn',
+            entry: 'query-flow.sbnd',
             view: 'query_flow',
-            files: {'query-flow.ddn': sampleFlowDdn},
+            files: {'query-flow.sbnd': sampleFlowDdn},
             stages: [{id: 'cte1', kind: 'cte', label: 'WITH cte1'}],
             fanout_warnings: [
               {
@@ -371,7 +367,7 @@ describe('SqlBuilderDialog', () => {
         request: expect.objectContaining({operation: 'preview_stage', stage: 'cte1', limit: 50}),
       }));
     } finally {
-      resetDDNLibraryLoaderForTests();
+      drawn.mockRestore();
     }
   });
 

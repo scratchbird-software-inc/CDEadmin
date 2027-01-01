@@ -53,9 +53,9 @@ def _count(n: int) -> str:
 
 
 def _issue(code: str, message: str, key: str | None, **flags: bool) -> dict[str, Any]:
-    """``severity`` follows ``completeProfileDiagnostics``: DDN-FORCE-SIDE and -CHANGE are errors unless marked ``incomplete`` (a warning in a draft, an error in a
-    review), DDN-FORCE-SCORE is always an error and the others are warnings."""
-    always = (code in ('DDN-FORCE-SIDE', 'DDN-FORCE-CHANGE') and not flags.get('incomplete')) or code == 'DDN-FORCE-SCORE'
+    """``severity`` follows ``completeProfileDiagnostics``: SBN-FORCE-SIDE and -CHANGE are errors unless marked ``incomplete`` (a warning in a draft, an error in a
+    review), SBN-FORCE-SCORE is always an error and the others are warnings."""
+    always = (code in ('SBN-FORCE-SIDE', 'SBN-FORCE-CHANGE') and not flags.get('incomplete')) or code == 'SBN-FORCE-SCORE'
     out: dict[str, Any] = {'code': code, 'severity': 'error' if always else 'warning', 'message': message, 'target': key}
     if flags.get('incomplete'):
         out['incomplete'] = True
@@ -79,7 +79,7 @@ def _diagnose(view: parse.Record, entries: list[tuple[parse.Record, dict[str, An
         score = x.get('score')
         valid = isinstance(score, (int, float)) and not isinstance(score, bool) and float(score).is_integer() and 1 <= score <= 5
         if given(score) and not valid:
-            issues.append(_issue('DDN-FORCE-SCORE', '%s: the score must be a whole number from 1 to 5' % kit.title_of(record), ident))
+            issues.append(_issue('SBN-FORCE-SCORE', '%s: the score must be a whole number from 1 to 5' % kit.title_of(record), ident))
         return clean(x.get('evidence')), valid
 
     placed_in: dict[str, str] = {}
@@ -90,11 +90,11 @@ def _diagnose(view: parse.Record, entries: list[tuple[parse.Record, dict[str, An
         written = clean(kit.section(c.props, 'x_force').get('side'))
         side = None
         if not written:
-            issues.append(_issue('DDN-FORCE-SIDE', 'A side needs x_force.side: driving or restraining', c.id, incomplete=True))
+            issues.append(_issue('SBN-FORCE-SIDE', 'A side needs x_force.side: driving or restraining', c.id, incomplete=True))
         elif written not in SIDES:
-            issues.append(_issue('DDN-FORCE-SIDE', '"%s" is not a side: use driving or restraining' % written, c.id))
+            issues.append(_issue('SBN-FORCE-SIDE', '"%s" is not a side: use driving or restraining' % written, c.id))
         elif written in claimed:
-            issues.append(_issue('DDN-FORCE-SIDE', 'Two containers are the %s side; their forces are drawn together on it' % written, c.id))
+            issues.append(_issue('SBN-FORCE-SIDE', 'Two containers are the %s side; their forces are drawn together on it' % written, c.id))
             side = written
         else:
             claimed[written] = c
@@ -103,7 +103,7 @@ def _diagnose(view: parse.Record, entries: list[tuple[parse.Record, dict[str, An
             if member not in by_id:
                 continue
             if member in in_container:
-                issues.append(_issue('DDN-FORCE-SIDE', 'A force can be on only one side', c.id))
+                issues.append(_issue('SBN-FORCE-SIDE', 'A force can be on only one side', c.id))
                 continue
             in_container.add(member)
             built[member] = build_force(member)
@@ -118,20 +118,20 @@ def _diagnose(view: parse.Record, entries: list[tuple[parse.Record, dict[str, An
             built[r.id] = build_force(r.id)
         unplaced.append(r.id)
         if r.id not in in_container:
-            issues.append(_issue('DDN-FORCE-SIDE', 'This force is on no side; it is listed under the picture', r.id, incomplete=True))
+            issues.append(_issue('SBN-FORCE-SIDE', 'This force is on no side; it is listed under the picture', r.id, incomplete=True))
     if not clean(kit.option(view, 'change')):
-        issues.append(_issue('DDN-FORCE-CHANGE', 'The view has no change option: say which change is being considered', None, incomplete=True))
+        issues.append(_issue('SBN-FORCE-CHANGE', 'The view has no change option: say which change is being considered', None, incomplete=True))
     for side in SIDES:
         ids = held[side]
         key = claimed[side].id if side in claimed else None
         if not ids:
-            issues.append(_issue('DDN-FORCE-EMPTY', 'The %s side has no forces' % side, key))
+            issues.append(_issue('SBN-FORCE-EMPTY', 'The %s side has no forces' % side, key))
         scored = sum(1 for i in ids if built[i][1])
         if 0 < scored < len(ids):
-            issues.append(_issue('DDN-FORCE-MIXED', 'On the %s side some forces have a score and some do not: an unscored force looks weaker' % side, key))
+            issues.append(_issue('SBN-FORCE-MIXED', 'On the %s side some forces have a score and some do not: an unscored force looks weaker' % side, key))
     for ident in [i for s in SIDES for i in held[s]] + unplaced:
         if not built[ident][0]:
-            issues.append(_issue('DDN-FORCE-EVIDENCE', 'The force "%s" has no evidence' % kit.title_of(by_id[ident][0]), ident))
+            issues.append(_issue('SBN-FORCE-EVIDENCE', 'The force "%s" has no evidence' % kit.title_of(by_id[ident][0]), ident))
     for issue in issues:
         diagnostics.append({**issue, 'target': issue['target'] if issue['target'] is not None else view.id})
 

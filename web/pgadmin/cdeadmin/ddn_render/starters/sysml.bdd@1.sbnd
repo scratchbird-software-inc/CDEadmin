@@ -1,0 +1,157 @@
+version sbnd_v1.00
+
+element "bike" as "sysml.block"
+    with
+        id "bike"
+        title "Bicycle"
+        members
+            item
+                id "bike-mass"
+
+element "bike-mass" as "field"
+    with
+        id "bike-mass"
+        title "mass"
+        content
+            parent
+                id "bike"
+            ordinal 0
+            datatype "Number"
+
+element "frame" as "sysml.block"
+    with
+        id "frame"
+        title "Frame"
+        members
+            item
+                id "frame-size"
+
+element "frame-size" as "field"
+    with
+        id "frame-size"
+        title "size"
+        content
+            parent
+                id "frame"
+            ordinal 0
+            datatype "Number"
+
+element "wheel" as "sysml.block"
+    with
+        id "wheel"
+        title "Wheel"
+        members
+            item
+                id "wheel-d"
+
+element "wheel-d" as "field"
+    with
+        id "wheel-d"
+        title "diameter"
+        content
+            parent
+                id "wheel"
+            ordinal 0
+            datatype "Number"
+
+element "limit" as "sysml.constraint"
+    with
+        id "limit"
+        title "Load limit"
+        properties
+            definition "load + mass <= 130"
+
+element "front" as "sysml.block"
+    with
+        id "front"
+        title "Front wheel"
+        members
+            item
+                id "fw-hub"
+
+element "fw-hub" as "core::Port"
+    with
+        id "fw-hub"
+        title "hub"
+        content
+            owner
+                id "front"
+            direction "input"
+
+relation "link1" as "assoc"
+    with
+        id "link1"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "bike"
+            item
+                definition
+                    id "frame"
+
+relation "link2" as "assoc"
+    with
+        id "link2"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "bike"
+            item
+                definition
+                    id "wheel"
+
+relation "link3" as "uml.generalization"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "front"
+            item
+                definition
+                    id "wheel"
+
+relation "link4" as "assoc"
+    with
+        id "link4"
+        title "must meet"
+        endpoints
+            item
+                definition
+                    id "bike"
+            item
+                definition
+                    id "limit"
+
+view "view" as "sysml.bdd@1"
+    with
+        id "view"
+        title "Bicycle blocks"
+        selection
+            include
+                item
+                    id "bike"
+                item
+                    id "frame"
+                item
+                    id "wheel"
+                item
+                    id "limit"
+                item
+                    id "front"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            direction "down"
+            gap 70
+            row_gap 90
+        background
+            color "#ffffff"

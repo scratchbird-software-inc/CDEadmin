@@ -30,14 +30,18 @@ designed for large, complex enterprise models:
 
 from __future__ import annotations
 
+import bisect
 from collections import OrderedDict, defaultdict
 import hashlib
 from html import escape as xml_escape
 import json
+import logging
 import math
 import re
 import threading
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
+
+from ..ddn_render.nearby import _Squares as Squares
 
 
 CARD_HEADER_H = 38.0
@@ -94,36 +98,55 @@ LEVEL_PALETTE: dict[str, dict[str, str]] = {
 }
 
 
-class StudioSceneCache:
-    """Thread-safe LRU cache of compiled host scenes keyed by (sha, view, tile_size)."""
+def scene_size(scene: Mapping[str, Any]) -> int:
+    """About how many bytes of memory a compiled scene holds."""
+    fields = sum(len(n.get('fields') or ()) for n in scene.get('nodes') or ())
+    drawn = sum(len(w.get('markup') or '') + 700 if w.get('widget_kind') == 'drawing' else 20_000 for w in scene.get('widgets') or ())
+    return 4_000 + drawn + 2_500 * len(scene.get('nodes') or ()) + 900 * fields + 3_000 * len(scene.get('edges') or ()) + 700 * len(scene.get('tiles') or ())
 
-    def __init__(self, max_entries: int = 192) -> None:
-        self._max_entries = max(16, int(max_entries))
-        self._entries: OrderedDict[tuple[str, str, int], dict[str, Any]] = OrderedDict()
+
+class StudioSceneCache:
+    """Thread-safe cache of compiled scenes, limited by the memory they hold: the scene used longest ago goes first. The newest scene always stays."""
+
+    def __init__(self, max_bytes: int = 256 * 1024 * 1024) -> None:
+        self._max_bytes = int(max_bytes)
+        self._held = 0
+        self._entries: OrderedDict[tuple[str, str, int], tuple[int, dict[str, Any]]] = OrderedDict()
         self._lock = threading.Lock()
+
+    def at_least(self, max_bytes: int) -> None:
+        """Raise the limit. Several people share this cache, so the setting of one does not lower it for another."""
+        with self._lock:
+            self._max_bytes = max(self._max_bytes, int(max_bytes))
+
+    def _shrink(self) -> None:
+        while self._held > self._max_bytes and len(self._entries) > 1:
+            self._held -= self._entries.popitem(last=False)[1][0]
 
     def get(self, ddn_sha: str, view_id: str, tile_size: int) -> dict[str, Any] | None:
         key = (ddn_sha, view_id, tile_size)
         with self._lock:
-            val = self._entries.get(key)
-            if val is not None:
-                self._entries.move_to_end(key)
-                return val
-            return None
+            found = self._entries.get(key)
+            if found is None:
+                return None
+            self._entries.move_to_end(key)
+            return found[1]
 
     def put(
         self, ddn_sha: str, view_id: str, tile_size: int, scene: dict[str, Any]
     ) -> None:
         key = (ddn_sha, view_id, tile_size)
+        size = scene_size(scene)
         with self._lock:
-            self._entries[key] = scene
-            self._entries.move_to_end(key)
-            while len(self._entries) > self._max_entries:
-                self._entries.popitem(last=False)
+            old = self._entries.pop(key, None)
+            self._held += size - (old[0] if old else 0)
+            self._entries[key] = (size, scene)
+            self._shrink()
 
     def clear(self) -> None:
         with self._lock:
             self._entries.clear()
+            self._held = 0
 
 
 GLOBAL_ROBIN_SCENE_CACHE = StudioSceneCache()
@@ -134,6 +157,7 @@ _TOP_DECL_RE = re.compile(
     r'(?:\s+as\s+"((?:[^"]|"")*)")?\s*$'
 )
 _KV_QUOTED_RE = re.compile(r'^([A-Za-z0-9_.]+)\s+"((?:[^"]|"")*)"\s*$')
+_ENDPOINT_RE = re.compile(r'^endpoint\s+(?:"((?:[^"]|"")*)"|([^\s"]\S*))(?:\s+at\s+(?:"((?:[^"]|"")*)"|([^\s"]\S*)))?\s*$')
 _KV_BARE_RE = re.compile(r'^([A-Za-z0-9_.]+)\s+([^\s"].*?)\s*$')
 
 
@@ -160,8 +184,9 @@ def fast_scan_ddn(ddn_text: str) -> dict[str, Any]:
             i += 1
             continue
         if stripped.startswith('//'):
-            if any(f'{name} {kind}:' in stripped for name in ('ScratchBird Studio', 'ScratchRobin') for kind in ('module', 'mapping')):   # files saved before the rename carry the old name
-                module_hint = stripped.split(':', 1)[1].strip()
+            for name in ('ScratchBird Studio', 'ScratchRobin'):                 # files saved before the rename carry the old name
+                if f'{name} module:' in stripped or (f'{name} mapping:' in stripped and not module_hint):      # the designer says more than where it came from
+                    module_hint = stripped.split(':', 1)[1].strip()
             i += 1
             continue
         if stripped.startswith('version '):
@@ -217,7 +242,7 @@ def fast_scan_ddn(ddn_text: str) -> dict[str, Any]:
                     shorthand_nodes.append(nid)
             views.append({
                 'id': decl_id,
-                'profile': 'ddn@1',
+                'profile': 'sbn@1',
                 'title': v_title,
                 'include': shorthand_nodes,
                 'include_empty': len(shorthand_nodes) == 0,
@@ -269,6 +294,12 @@ def fast_scan_ddn(ddn_text: str) -> dict[str, Any]:
                     ctx_stack.append((ind, 'row_item'))
                 else:
                     ctx_stack.append((ind, 'item'))
+                continue
+
+            if not ctx_stack and bstr.startswith('endpoint '):           # the standard's one-line form: endpoint "table" [at "column"]
+                said = _ENDPOINT_RE.match(bstr)
+                if said:
+                    endpoints.append(_unq(said.group(3) or said.group(4) or said.group(1) or said.group(2)))
                 continue
 
             qm = _KV_QUOTED_RE.match(bstr)
@@ -762,18 +793,53 @@ def _match_field_port_y(
     return None
 
 
+class _CardIndex(list):
+    """Boxes as (id, left, top, right, bottom). ``near`` gives those that can touch a place, so that not every box is compared with every line."""
+
+    def __init__(self, boxes: Iterable[tuple[str, float, float, float, float]] = ()) -> None:
+        super().__init__()
+        self._squares = Squares()
+        for box in boxes:
+            self.append(box)
+
+    def append(self, box: tuple[str, float, float, float, float]) -> None:
+        super().append(box)
+        self._squares.add(*box[1:])
+
+    def near(self, x0: float, y0: float, x1: float, y1: float) -> Iterable[tuple[str, float, float, float, float]]:
+        """In the order they were added, with a unit to spare; the caller applies its own exact test."""
+        return [self[n] for n in self._squares.near(x0 - 1, y0 - 1, x1 + 1, y1 + 1)]
+
+
+class _Values:
+    """Places that are taken on one axis, kept in order: only the two beside a value can be too near to it."""
+
+    def __init__(self) -> None:
+        self._held: list[float] = []
+
+    def __len__(self) -> int:
+        return len(self._held)
+
+    def add(self, value: float) -> None:
+        bisect.insort(self._held, value)
+
+    def has_within(self, value: float, distance: float) -> bool:
+        at = bisect.bisect_left(self._held, value)
+        return any(abs(value - held) < distance for held in self._held[max(0, at - 1):at + 1])
+
+
 def _segment_hits_any_box(
     x1: float,
     y1: float,
     x2: float,
     y2: float,
-    boxes: list[tuple[str, float, float, float, float]],
+    boxes: _CardIndex,
     ignore_ids: set[str],
     pad: float = 8.0,
 ) -> bool:
     lx, rx = min(x1, x2), max(x1, x2)
     ty, by = min(y1, y2), max(y1, y2)
-    for bid, bx1, by1, bx2, by2 in boxes:
+    for bid, bx1, by1, bx2, by2 in boxes.near(lx - pad, ty - pad, rx + pad, by + pad):
         if bid in ignore_ids:
             continue
         if not (
@@ -818,10 +884,10 @@ def _route_orthogonal_edges(
         return []
 
     by_id = {n['id']: n for n in placed_nodes}
-    boxes = [
+    boxes = _CardIndex(
         (n['id'], n['x'], n['y'], n['x'] + n['width'], n['y'] + n['height'])
         for n in placed_nodes
-    ]
+    )
 
     # Count side attachments so unmapped ports distribute evenly along the card border
     side_slots: dict[tuple[str, str], list[int]] = defaultdict(list)
@@ -843,9 +909,9 @@ def _route_orthogonal_edges(
         side_slots[(e['target'], t_side)].append(idx)
 
     # Track used vertical channel X coordinates and horizontal corridor Y coordinates
-    used_lanes: list[float] = []
-    used_corridors: list[float] = []
-    used_labels: list[tuple[float, float, float, float]] = []
+    used_lanes = _Values()
+    used_corridors = _Values()
+    used_labels = _CardIndex()
 
     def _find_clear_vertical_lane(
         port_x: float,
@@ -862,7 +928,7 @@ def _route_orthogonal_edges(
                 else:
                     off = (attempt // 2) * pitch * (1 if attempt % 2 == 0 else -1)
                     tx = round(port_x + off, 1)
-                if pitch >= 4.0 and any(abs(tx - ux) < pitch * 0.7 for ux in used_lanes):
+                if pitch >= 4.0 and used_lanes.has_within(tx, pitch * 0.7):
                     continue
                 # 1. Horizontal exit/entry stub from port_x -> tx at port_y must NOT cross any box!
                 if _segment_hits_any_box(port_x, port_y, tx, port_y, boxes, {owner_id}, pad=3.0):
@@ -872,11 +938,11 @@ def _route_orthogonal_edges(
                     continue
                 # 2. Vertical run at tx from port_y -> target_y must NOT cross any box!
                 if not _segment_hits_any_box(tx, port_y, tx, target_y, boxes, set(), pad=4.0):
-                    used_lanes.append(tx)
+                    used_lanes.add(tx)
                     return tx
         # Fallback right next to card border (guaranteed inside the 140px+ column gutter)
         fallback_x = round(port_x + (preferred_dir or 1.0) * 14.0, 1)
-        used_lanes.append(fallback_x)
+        used_lanes.add(fallback_x)
         return fallback_x
 
     def _find_clear_corridor(
@@ -886,10 +952,10 @@ def _route_orthogonal_edges(
         for step_i in range(120):
             for sign in (1, -1) if step_i > 0 else (1,):
                 cy = round(pref_y + sign * step_i * 16.0, 1)
-                if any(abs(cy - uy) < 10.0 for uy in used_corridors):
+                if used_corridors.has_within(cy, 10.0):
                     continue
                 if not _segment_hits_any_box(x1, cy, x2, cy, boxes, set(), pad=8.0):
-                    used_corridors.append(cy)
+                    used_corridors.add(cy)
                     return cy
         # Guaranteed unobstructed fallback: above all boxes intersecting [x1, x2]
         xlo, xhi = min(x1, x2) - 6.0, max(x1, x2) + 6.0
@@ -898,7 +964,7 @@ def _route_orthogonal_edges(
             default=pref_y,
         )
         safe_y = round(blocking_min_y - 28.0 - (len(used_corridors) % 8) * 10.0, 1)
-        used_corridors.append(safe_y)
+        used_corridors.add(safe_y)
         return safe_y
 
     routed: list[dict[str, Any]] = []
@@ -1035,12 +1101,15 @@ def _route_orthogonal_edges(
                         or ly + pill_h / 2 < uy1
                         or ly - pill_h / 2 > uy2
                     )
-                    for ux1, uy1, ux2, uy2 in used_labels
+                    for _bid, ux1, uy1, ux2, uy2 in used_labels.near(
+                        lx - pill_w / 2, ly - pill_h / 2, lx + pill_w / 2, ly + pill_h / 2
+                    )
                 )
                 if not hit:
                     break
                 ly += 19.0
             used_labels.append((
+                '',
                 lx - pill_w / 2,
                 ly - pill_h / 2,
                 lx + pill_w / 2,
@@ -1081,89 +1150,57 @@ def _slice_scene_into_tiles(
     zones: list[dict[str, Any]],
     widgets: list[dict[str, Any]],
     canvas_bounds: dict[str, float],
+    extents: Mapping[str, list[tuple[float, float, float, float]]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Slice all positioned nodes, edges, zones, and widgets into spatial tiles."""
-    min_tx = int(math.floor(canvas_bounds['min_x'] / tile_size))
-    max_tx = int(math.floor(canvas_bounds['max_x'] / tile_size))
-    min_ty = int(math.floor(canvas_bounds['min_y'] / tile_size))
-    max_ty = int(math.floor(canvas_bounds['max_y'] / tile_size))
+    """Put every node, edge, zone and widget in the tiles it touches. ``extents`` gives a widget's own boxes where its outer box would say too much."""
+    def tile(value: float) -> int:
+        return int(math.floor(value / tile_size))
+
+    first = (tile(canvas_bounds['min_x']), tile(canvas_bounds['min_y']))
+    last = (tile(canvas_bounds['max_x']), tile(canvas_bounds['max_y']))
+    held: dict[tuple[int, int], dict[str, list[dict[str, Any]]]] = {}
+
+    def place(kind: str, item: dict[str, Any], extents: Iterable[tuple[float, float, float, float]]) -> None:
+        """Put the item in each tile one of its boxes touches, once."""
+        touched: set[tuple[int, int]] = set()
+        for left, top, right, bottom in extents:
+            for ty in range(max(first[1], tile(top)), min(last[1], tile(bottom)) + 1):
+                for tx in range(max(first[0], tile(left)), min(last[0], tile(right)) + 1):
+                    touched.add((ty, tx))
+        for at in touched:
+            held.setdefault(at, {'nodes': [], 'edges': [], 'zones': [], 'widgets': []})[kind].append(item)
+
+    def box(item: Mapping[str, Any]) -> tuple[float, float, float, float]:
+        return item['x'], item['y'], item['x'] + item['width'], item['y'] + item['height']
+
+    for node in nodes:
+        place('nodes', node, (box(node),))
+    for edge in edges:
+        b = edge['bounds']
+        place('edges', edge, ((b['min_x'], b['min_y'], b['max_x'], b['max_y']),))
+    for zone in zones:
+        place('zones', zone, (box(zone),))
+    for widget in widgets:
+        place('widgets', widget, (extents or {}).get(widget['id']) or (box(widget),))
+    held.setdefault((first[1], first[0]), {'nodes': [], 'edges': [], 'zones': [], 'widgets': []})
 
     manifest_tiles: list[dict[str, Any]] = []
     tiles_by_coord: dict[str, dict[str, Any]] = {}
-
-    for ty in range(min_ty, max_ty + 1):
-        for tx in range(min_tx, max_tx + 1):
-            bx1 = float(tx * tile_size)
-            by1 = float(ty * tile_size)
-            bx2 = float((tx + 1) * tile_size)
-            by2 = float((ty + 1) * tile_size)
-
-            t_nodes = [
-                n for n in nodes
-                if not (
-                    n['x'] + n['width'] < bx1
-                    or n['x'] > bx2
-                    or n['y'] + n['height'] < by1
-                    or n['y'] > by2
-                )
-            ]
-            t_edges = [
-                e for e in edges
-                if not (
-                    e['bounds']['max_x'] < bx1
-                    or e['bounds']['min_x'] > bx2
-                    or e['bounds']['max_y'] < by1
-                    or e['bounds']['min_y'] > by2
-                )
-            ]
-            t_zones = [
-                z for z in zones
-                if not (
-                    z['x'] + z['width'] < bx1
-                    or z['x'] > bx2
-                    or z['y'] + z['height'] < by1
-                    or z['y'] > by2
-                )
-            ]
-            t_widgets = [
-                w for w in widgets
-                if not (
-                    w['x'] + w['width'] < bx1
-                    or w['x'] > bx2
-                    or w['y'] + w['height'] < by1
-                    or w['y'] > by2
-                )
-            ]
-            if t_nodes or t_edges or t_zones or t_widgets or (tx == min_tx and ty == min_ty):
-                coord_key = f'{tx}:{ty}'
-                tile_hash = hashlib.sha256(
-                    f'{ddn_sha}:{view_id}:{tile_size}:{coord_key}'.encode('utf-8')
-                ).hexdigest()[:20]
-                tile_meta = {
-                    'tx': tx,
-                    'ty': ty,
-                    'coord': coord_key,
-                    'tile_key': tile_hash,
-                    'bounds': {
-                        'min_x': bx1,
-                        'min_y': by1,
-                        'max_x': bx2,
-                        'max_y': by2,
-                    },
-                    'node_ids': [n['id'] for n in t_nodes],
-                    'edge_ids': [e['id'] for e in t_edges],
-                    'node_count': len(t_nodes),
-                    'edge_count': len(t_edges),
-                }
-                manifest_tiles.append(tile_meta)
-                tiles_by_coord[coord_key] = {
-                    **tile_meta,
-                    'nodes': t_nodes,
-                    'edges': t_edges,
-                    'zones': t_zones,
-                    'widgets': t_widgets,
-                }
-
+    for (ty, tx), content in sorted(held.items()):
+        coord_key = f'{tx}:{ty}'
+        tile_meta = {
+            'tx': tx,
+            'ty': ty,
+            'coord': coord_key,
+            'tile_key': hashlib.sha256(f'{ddn_sha}:{view_id}:{tile_size}:{coord_key}'.encode('utf-8')).hexdigest()[:20],
+            'bounds': {'min_x': float(tx * tile_size), 'min_y': float(ty * tile_size), 'max_x': float((tx + 1) * tile_size), 'max_y': float((ty + 1) * tile_size)},
+            'node_ids': [n['id'] for n in content['nodes']],
+            'edge_ids': [e['id'] for e in content['edges']],
+            'node_count': len(content['nodes']),
+            'edge_count': len(content['edges']),
+        }
+        manifest_tiles.append(tile_meta)
+        tiles_by_coord[coord_key] = {**tile_meta, **content}
     return manifest_tiles, tiles_by_coord
 
 
@@ -1518,34 +1555,55 @@ def _compile_cube_matrix_or_grid(
 
 
 
-def _host_drawn(profile: str) -> bool:
-    """Whether ddn_render draws this profile with a drawing of its own (the process and Agile diagrams, charts and geographic charts)."""
+# Studio's own designers still draw and edit their documents with the graph engine below; every other document is drawn by ddn_render.
+DESIGNER_MODULES = ('scratchrobin.erd.', 'scratchrobin.cube.', 'scratchrobin.sql_builder.', 'scratchrobin.bi.', 'scratchrobin.screen.')
+EVERYWHERE = 64                       # a piece that touches more tiles than this is sent once, with the scene, and not in the tiles
+MINIMAP_BOXES = 10000
+
+
+def _host_drawn(profile: str, module: str = '') -> bool:
+    """Whether ddn_render draws this view: every document that is not one of Studio's own designer documents, and in those the types only ddn_render knows."""
     from ..ddn_render import chart_geo, scene as host_scene
+    if not module.startswith(DESIGNER_MODULES):
+        return True
     return bool(profile) and (profile in host_scene.PROCESS_MODULES or profile.startswith('chart.') or chart_geo.is_geo(profile))
 
 
 def _compile_host_drawing(
     ddn_text: str, ddn_sha: str, view_id: str, profile: str, views: list[dict[str, Any]], tile_size: int, review: bool = False,
-) -> dict[str, Any] | None:
-    """The view as one ``drawing`` widget carrying the host renderer's SVG, or ``None`` when the host renderer cannot draw it (the caller falls back)."""
+) -> dict[str, Any]:
+    """The view drawn by the host renderer, as ``drawing`` widgets: one for each piece of the drawing, placed in the tiles it paints."""
     from ..ddn_render import painter, scene as host_scene
-    try:
-        built = host_scene.build_scene(ddn_text, view_id, review=review)
-        x, y, width, height = painter.scene_bounds(built)
-        if width <= 0 or height <= 0 or not built.get('items'):
-            return None
-        svg = painter.draw_scene(built)
-    except Exception:  # noqa: BLE001 - a document the host renderer refuses is drawn by the graph engine as before
-        return None
-    inner = svg[svg.index('>') + 1:svg.rindex('</svg>')]
-    widget = {
-        'id': 'host-drawing', 'widget_kind': 'drawing', 'title': '', 'x': x, 'y': y, 'width': width, 'height': height, 'markup': inner,
-    }
-    # the tiles are large enough that a drawing touches at most four (the scene's padding straddles the origin); the client keeps one copy by id
-    size = max(int(tile_size), int(max(abs(x) + width, abs(y) + height)) + 1)
-    bounds = _compute_overall_bounds([], [], [], [widget], size)
-    manifest, by_coord = _slice_scene_into_tiles(ddn_sha, view_id, size, [], [], [], [widget], bounds)
-    scene = _assemble_scene(ddn_sha, view_id, profile, views, size, bounds, [], [], [], [widget], manifest, by_coord)
+    built = host_scene.build_scene(ddn_text, view_id, review=review)
+    x, y, width, height = painter.scene_bounds(built)
+    key = 'p' + hashlib.sha256(f'{ddn_sha}:{view_id}'.encode('utf-8')).hexdigest()[:10]
+    widgets, everywhere, extents = [], [], {}
+    boxes: dict[int, dict[str, Any]] = {}
+    for piece in painter.draw_pieces(built, key):
+        found = piece['extents']
+        left, top, right, bottom = min(e[0] for e in found), min(e[1] for e in found), max(e[2] for e in found), max(e[3] for e in found)
+        widget = {'id': piece['id'], 'widget_kind': 'drawing', 'title': '', 'x': round(left, 2), 'y': round(top, 2), 'width': round(right - left, 2),
+                  'height': round(bottom - top, 2), 'z': piece['z'], 'target': piece['target'], 'layer': piece['layer'], 'markup': piece['markup'],
+                  'shape': [round(side, 2) for side in piece['shape']]}
+        widgets.append(widget)
+        most = sum((e[2] - e[0]) // tile_size + (e[3] - e[1]) // tile_size + ((e[2] - e[0]) // tile_size) * ((e[3] - e[1]) // tile_size) + 1 for e in found[:400])
+        if most > EVERYWHERE and any((e[2] - e[0]) * (e[3] - e[1]) > EVERYWHERE * tile_size * tile_size for e in found):
+            everywhere.append(widget)
+        else:
+            extents[widget['id']] = found
+        item = built['items'][piece['item']]
+        if piece['layer'] == 'content' and isinstance(item.get('bounds'), Mapping) and len(boxes) < MINIMAP_BOXES:
+            b = item['bounds']
+            boxes.setdefault(piece['item'], {'id': widget['id'], 'x': b['x'], 'y': b['y'], 'w': b['width'], 'h': b['height'], 'color': '#2563eb'})
+    page = {'id': 'page', 'x': x, 'y': y, 'width': width, 'height': height}
+    bounds = _compute_overall_bounds([], [], [], [page], tile_size)
+    tiled = [w for w in widgets if w['id'] in extents]
+    manifest, by_coord = _slice_scene_into_tiles(ddn_sha, view_id, tile_size, [], [], [], tiled, bounds, extents)
+    scene = _assemble_scene(ddn_sha, view_id, profile, views, tile_size, bounds, [], [], [], widgets, manifest, by_coord)
+    scene['everywhere'] = everywhere
+    scene['minimap'] = list(boxes.values())
+    scene['summary']['item_count'] = len({w['target'] for w in widgets if w['target'] and w['layer'] == 'content'})
+    scene['page'] = {'x': x, 'y': y, 'width': width, 'height': height, 'paper': painter.paper_colour(built)}
     # what the host renderer found wrong with the document (the coded diagnostics only: the others describe the drawing, not the document)
     scene['diagnostics'] = [{'severity': 'warning', **d} for d in built.get('diagnostics', ()) if d.get('message')]
     return scene
@@ -1575,7 +1633,13 @@ def compile_studio_scene(
         if cached is not None:
             return cached
 
-    scanned = fast_scan_ddn(ddn_text or '')
+    from ..ddn_render import parse, short_form
+    try:
+        ddn_text = short_form.expanded(ddn_text or '')
+    except parse.DDNParseError as error:
+        from .service import DesignStoreError
+        raise DesignStoreError(str(error)) from None
+    scanned = fast_scan_ddn(ddn_text)
     module_hint = scanned['module_hint']
     views = scanned['views']
 
@@ -1627,7 +1691,7 @@ def compile_studio_scene(
         return scene
 
     if not views:
-        views = [{'id': 'main', 'profile': 'ddn@1', 'title': 'Main Diagram', 'include': [], 'include_empty': False}]
+        views = [{'id': 'main', 'profile': 'sbn@1', 'title': 'Main Diagram', 'include': [], 'include_empty': False}]
 
     sel_view_obj = next((v for v in views if v['id'] == req_view), views[0])
     sel_vid = sel_view_obj['id']
@@ -1639,11 +1703,19 @@ def compile_studio_scene(
             return cached
 
     # Views of a profile the host renderer (ddn_render) draws as the SBN reference does: one drawing, not nodes and lines
-    if _host_drawn(sel_profile):
-        drawing = _compile_host_drawing(ddn_text, ddn_sha, sel_vid, sel_profile, views, tile_size, review)
-        if drawing is not None:
-            if use_cache and not pinned_positions:
+    refused: list[dict[str, Any]] = []
+    if scanned['views'] and not pinned_positions and _host_drawn(sel_profile, module_hint):
+        try:
+            drawing = _compile_host_drawing(ddn_text, ddn_sha, sel_vid, sel_profile, views, tile_size, review)
+        except Exception as error:  # noqa: BLE001 - the graph engine still shows the document; the reader is told that this is not the proper drawing
+            logging.getLogger(__name__).exception('The %s view could not be drawn', sel_profile)
+            refused.append({'severity': 'error', 'code': 'SBN-DRAWING-FAILED', 'target': sel_vid,
+                            'message': f'This {sel_profile} view could not be drawn as its notation asks ({type(error).__name__}). A plain diagram is shown.'})
+        else:
+            if use_cache:
                 GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, drawing)
+                if not req_view:
+                    GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, '__default__', tile_size, drawing)
             return drawing
 
     # Cube Matrix / Aggregation Grid views
@@ -1863,6 +1935,7 @@ def compile_studio_scene(
         ddn_sha, sel_vid, sel_profile, views, tile_size,
         c_bounds, placed_nodes, routed_edges, zones, [], m_tiles, tiles_map,
     )
+    scene['diagnostics'] = refused
     if use_cache and not pinned_positions:
         GLOBAL_ROBIN_SCENE_CACHE.put(cache_sha, sel_vid, tile_size, scene)
         if not req_view:
@@ -1959,7 +2032,7 @@ def _assemble_scene(
         'tile_size': tile_size,
         'canvas_bounds': canvas_bounds,
         'views': [
-            {'id': v['id'], 'name': v.get('title') or v['id'], 'profile': v.get('profile', 'ddn@1')}
+            {'id': v['id'], 'name': v.get('title') or v['id'], 'profile': v.get('profile', 'sbn@1')}
             for v in views
         ],
         'summary': {
@@ -1989,7 +2062,13 @@ def slice_scene_response(
         # Default initial viewport burst: up to first 6 tiles so initial paint is instant
         selected_coords = list(tiles_map.keys())[:6]
     else:
-        selected_coords = [c for c in coords if c in tiles_map]
+        # a request for tiles gets tiles: the reader already has the rest
+        return {
+            'ddn_sha256': scene['ddn_sha256'],
+            'view_id': scene['view_id'],
+            'tile_size': scene['tile_size'],
+            'loaded_tiles': {c: tiles_map[c] for c in coords if c in tiles_map},
+        }
 
     return {
         'ddn_sha256': scene['ddn_sha256'],
@@ -2003,12 +2082,21 @@ def slice_scene_response(
         'diagnostics': scene['diagnostics'],
         'minimap': scene['minimap'],
         'tile_index': scene['tiles'],
+        'everywhere': scene.get('everywhere', []),
+        'page': scene.get('page'),
         'loaded_tiles': {c: tiles_map[c] for c in selected_coords},
     }
 
 
 def render_scene_to_svg(scene: dict[str, Any]) -> str:
     """Render any compiled Studio Scene into a crisp standalone vector SVG document."""
+    page = scene.get('page')
+    if page:                                                                   # a drawing of the host renderer, exactly as it drew it
+        from ..ddn_render.painter import number
+        box = ' '.join(number(page[k]) for k in ('x', 'y', 'width', 'height'))
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" width="{number(page["width"])}" height="{number(page["height"])}">'
+                f'<rect x="{number(page["x"])}" y="{number(page["y"])}" width="{number(page["width"])}" height="{number(page["height"])}" fill="{xml_escape(page["paper"])}"/>'
+                + ''.join(w['markup'] for w in sorted(scene['widgets'], key=lambda w: w['z'])) + '</svg>')
     cb = scene['canvas_bounds']
     vx, vy, vw, vh = cb['min_x'], cb['min_y'], cb['width'], cb['height']
     parts: list[str] = [

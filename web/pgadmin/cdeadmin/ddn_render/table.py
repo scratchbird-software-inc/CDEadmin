@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""The table in the body of a card (DDN rendering part 4, ``rendering-tables.md``): column widths, whether it fits, cells cut into lines, row heights, painting.
+"""The table in the body of a card (SBN rendering part 4, ``rendering-tables.md``): column widths, whether it fits, cells cut into lines, row heights, painting.
 
 Notes (section 6, Markdown blocks) are not here; the card draws a plain note. All measurement is :mod:`fonts` text width, so a table is the size the reference draws it.
 """

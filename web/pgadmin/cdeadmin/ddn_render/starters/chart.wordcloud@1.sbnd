@@ -1,0 +1,222 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "diagram"
+        metadata
+            x_record
+                label "diagram"
+                value 30
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "table"
+        metadata
+            x_record
+                label "table"
+                value 24
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "query"
+        metadata
+            x_record
+                label "query"
+                value 22
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "index"
+        metadata
+            x_record
+                label "index"
+                value 18
+
+element "r5" as "record"
+    with
+        id "r5"
+        title "view"
+        metadata
+            x_record
+                label "view"
+                value 16
+
+element "r6" as "record"
+    with
+        id "r6"
+        title "column"
+        metadata
+            x_record
+                label "column"
+                value 15
+
+element "r7" as "record"
+    with
+        id "r7"
+        title "key"
+        metadata
+            x_record
+                label "key"
+                value 14
+
+element "r8" as "record"
+    with
+        id "r8"
+        title "report"
+        metadata
+            x_record
+                label "report"
+                value 12
+
+element "r9" as "record"
+    with
+        id "r9"
+        title "chart"
+        metadata
+            x_record
+                label "chart"
+                value 12
+
+element "r10" as "record"
+    with
+        id "r10"
+        title "tile"
+        metadata
+            x_record
+                label "tile"
+                value 10
+
+element "r11" as "record"
+    with
+        id "r11"
+        title "schema"
+        metadata
+            x_record
+                label "schema"
+                value 10
+
+element "r12" as "record"
+    with
+        id "r12"
+        title "trigger"
+        metadata
+            x_record
+                label "trigger"
+                value 8
+
+element "r13" as "record"
+    with
+        id "r13"
+        title "backup"
+        metadata
+            x_record
+                label "backup"
+                value 8
+
+element "r14" as "record"
+    with
+        id "r14"
+        title "user"
+        metadata
+            x_record
+                label "user"
+                value 7
+
+element "r15" as "record"
+    with
+        id "r15"
+        title "role"
+        metadata
+            x_record
+                label "role"
+                value 6
+
+element "r16" as "record"
+    with
+        id "r16"
+        title "join"
+        metadata
+            x_record
+                label "join"
+                value 6
+
+view "view" as "chart.wordcloud@1"
+    with
+        id "view"
+        title "Words in the manual"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+                item
+                    id "r11"
+                item
+                    id "r12"
+                item
+                    id "r13"
+                item
+                    id "r14"
+                item
+                    id "r15"
+                item
+                    id "r16"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                    item
+                        id "r5"
+                    item
+                        id "r6"
+                    item
+                        id "r7"
+                    item
+                        id "r8"
+                    item
+                        id "r9"
+                    item
+                        id "r10"
+                    item
+                        id "r11"
+                    item
+                        id "r12"
+                    item
+                        id "r13"
+                    item
+                        id "r14"
+                    item
+                        id "r15"
+                    item
+                        id "r16"
+                mark "wordcloud"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"

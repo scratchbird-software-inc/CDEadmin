@@ -71,7 +71,7 @@ def _package(name, version, destination, cache, expected=None):
             shutil.rmtree(stage)
 
 
-# Public Diagram-Design-Notation layout (owner direction 2026-11-03).
+# Public ScratchBird-Notation layout (owner direction 2026-11-03).
 LIBRARY_LOCK = 'tooling/bootstrap/library-lock.json'
 OPTIMIZER_LOCK = 'tooling/optimizer/package-lock.json'
 NPM_SYSTEMS = {'Windows': 'win32', 'Darwin': 'darwin', 'Linux': 'linux'}

@@ -14,7 +14,7 @@ Before running any command, the AI agent **MUST** enforce these project rules (`
 
 1. **Never run builds, Python, Node, or ScratchBird Studio as `root` / `Administrator`.** Use `sudo` / elevated prompts *only* for OS package installation, `sysctl vm.max_map_count`, or setting `04755` on Electron's `chrome-sandbox` on Linux (ask the user if interactive elevation is required).
 2. **Never pass `--no-sandbox` to Electron** and **never globally weaken PowerShell `ExecutionPolicy`** (use per-invocation `powershell -ExecutionPolicy Bypass -File ...` if needed).
-3. **Clone and refresh the mandatory sister repository (`Diagram-Design-Notation`)** before every frontend build and before direct `pytest`, `jest`, or `webpack` runs (`tools/refresh_ddn.py`). Clean temporary DDN intake directories after builds.
+3. **Clone and refresh the mandatory sister repository (`ScratchBird-Notation`)** before every frontend build and before direct `pytest`, `jest`, or `webpack` runs (`tools/refresh_ddn.py`). Clean temporary SBN intake directories after builds.
 4. **Never start all 26 database engines simultaneously.** Distributed fixtures (`vitess`, `tidb`, `tikv`, `cassandra`, `yugabytedb`, `milvus`, `apache_ignite`, `opensearch`) consume substantial RAM. Start, seed, verify, and stop engines sequentially (`prepare all`) or start only the engine(s) requested by the developer.
 5. **Preserve existing developer state.** Never overwrite an existing `web/config_local.py` or `~/.cdeadmin/cdeadmin.db` (`%APPDATA%\CDEadmin\cdeadmin.db` on Windows). Always use the built-in `--dry-run` / automatic SQLite backup path when registering profiles.
 6. **Never hardcode `/home/<other-user>` paths or commit plaintext credentials.** Demo credentials documented below (`CDEadminDemo-2026!`, `ignite`, `immudb`) apply strictly to loopback-bound (`127.0.0.1`) disposable local test containers.
@@ -62,13 +62,13 @@ Run the non-destructive inspection command matching your current shell:
 
 ### 2.1 Cloning Both Required Repositories
 
-Clone `CDEadmin` and the public `Diagram-Design-Notation` (`ddn-next-1`) repository side by side:
+Clone `CDEadmin` and the public `ScratchBird-Notation` (`sbnd_v1.00`) repository side by side:
 
 - **Linux / WSL2 / macOS**:
   ```bash
   mkdir -p ~/src && cd ~/src
   git clone https://github.com/scratchbird-software-inc/CDEadmin.git
-  git clone https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git
+  git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
   cd ~/src/CDEadmin
   ```
   *(In WSL2, verify `pwd` starts with `/home/`, never `/mnt/c/`.)*
@@ -79,7 +79,7 @@ Clone `CDEadmin` and the public `Diagram-Design-Notation` (`ddn-next-1`) reposit
   Set-Location C:\src
   git config --global core.longpaths true
   git clone https://github.com/scratchbird-software-inc/CDEadmin.git
-  git clone https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git
+  git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
   Set-Location C:\src\CDEadmin
   ```
 
@@ -137,7 +137,7 @@ Clone `CDEadmin` and the public `Diagram-Design-Notation` (`ddn-next-1`) reposit
 
 #### Run Preflight & Build (Linux / WSL2)
 ```bash
-export SCRATCHROBIN_DDN_SOURCE="${SCRATCHROBIN_DDN_SOURCE:-$(cd ../Diagram-Design-Notation && pwd)}"
+export SCRATCHROBIN_DDN_SOURCE="${SCRATCHROBIN_DDN_SOURCE:-$(cd ../ScratchBird-Notation && pwd)}"
 export SCRATCHROBIN_DDN_WORK="/tmp/sr-ddn-intake"
 
 # 1. Verify prerequisites
@@ -179,7 +179,7 @@ sudo chmod 4755 runtime/node_modules/electron/dist/chrome-sandbox
 ```powershell
 $ErrorActionPreference = 'Stop'
 $Evidence = 'C:\dev-evidence\cdeadmin-native'
-$env:SCRATCHROBIN_DDN_SOURCE = 'C:\src\Diagram-Design-Notation'
+$env:SCRATCHROBIN_DDN_SOURCE = 'C:\src\ScratchBird-Notation'
 
 # Replace `python` with explicit CPython 3.14 path if multiple Pythons are installed
 python tools\development\native.py doctor --evidence $Evidence
@@ -202,7 +202,7 @@ brew install libpq openssl@3 krb5 pkg-config cmake bison icu4c libxml2 lz4 zstd 
 # Note: Homebrew prefix is /opt/homebrew on Apple Silicon (arm64) and /usr/local on Intel (x86_64);
 # tools/development/native.py resolves `brew --prefix` automatically.
 export SCRATCHROBIN_PYTHON=/absolute/path/to/python3.14
-export SCRATCHROBIN_DDN_SOURCE="$HOME/src/Diagram-Design-Notation"
+export SCRATCHROBIN_DDN_SOURCE="$HOME/src/ScratchBird-Notation"
 EVIDENCE="$HOME/dev-evidence/cdeadmin-native"
 
 bash tools/development/native.sh doctor --evidence "$EVIDENCE"
@@ -360,7 +360,7 @@ Stop ScratchBird Studio before running profile registration (the script creates 
 
 ### 5.3 Creating Additional Isolated Test Databases (`create_test_database.py`)
 
-When testing destructive DDL, schema diff, or DDN roundtrips, create isolated databases instead of modifying `cdeadmin_demo`:
+When testing destructive DDL, schema diff, or SBN roundtrips, create isolated databases instead of modifying `cdeadmin_demo`:
 
 ```bash
 # Server Mode (uses web/config_local.py):
@@ -418,7 +418,7 @@ Set `WORKSPACE_DIR` and `CDEADMIN_ROOT` (and `DDN_SOURCE`) to the developer's ac
 set -euo pipefail
 
 CDEADMIN_ROOT="${CDEADMIN_ROOT:-$HOME/src/CDEadmin}"
-DDN_SOURCE_DEFAULT="${SCRATCHROBIN_DDN_SOURCE:-$(cd "$CDEADMIN_ROOT/../Diagram-Design-Notation" 2>/dev/null && pwd || echo "$HOME/src/Diagram-Design-Notation")}"
+DDN_SOURCE_DEFAULT="${SCRATCHROBIN_DDN_SOURCE:-$(cd "$CDEADMIN_ROOT/../ScratchBird-Notation" 2>/dev/null && pwd || echo "$HOME/src/ScratchBird-Notation")}"
 DDN_WORK_DEFAULT="${SCRATCHROBIN_DDN_WORK:-/tmp/sr-ddn-intake}"
 BUNDLE_FILE="$CDEADMIN_ROOT/web/pgadmin/static/js/generated/app.bundle.js"
 ELECTRON_LOG="${SCRATCHROBIN_ELECTRON_LOG:-/tmp/scratchrobin-electron.log}"
@@ -637,7 +637,7 @@ param(
     [int]$Port = 5051,
     [switch]$NoOpen,
     [string]$NativeRepoPath = 'C:\src\CDEadmin',
-    [string]$DdnSourcePath = 'C:\src\Diagram-Design-Notation',
+    [string]$DdnSourcePath = 'C:\src\ScratchBird-Notation',
     [string]$WslDistribution = '',
     [string]$WslRepoPath = ''
 )
@@ -804,8 +804,8 @@ And each `<engine>.ps1` (e.g., `firebird.ps1`, `postgresql.ps1`, `mysql.ps1`, `m
 
 Before reporting setup completion to the developer, the AI agent **MUST** verify and report:
 
-1. `doctor` check passed (`bash tools/development/dev.sh doctor` on Linux/WSL2, or `native.py doctor` on Native Windows/macOS) — including verified `Diagram-Design-Notation` sibling checkout.
-2. Production frontend bundle (`web/pgadmin/static/js/generated/app.bundle.js`) exists and temporary DDN intake work directories have been cleaned.
+1. `doctor` check passed (`bash tools/development/dev.sh doctor` on Linux/WSL2, or `native.py doctor` on Native Windows/macOS) — including verified `ScratchBird-Notation` sibling checkout.
+2. Production frontend bundle (`web/pgadmin/static/js/generated/app.bundle.js`) exists and temporary SBN intake work directories have been cleaned.
 3. Requested Docker images are present (`dev.sh images`) and native client tools are bootstrapped (`tools/reference_engine_demos/runtime/connection_profiles.json` rendered on Linux/WSL2, or `.native/` populated on Native Windows/macOS).
 4. Requested test/example databases are seeded, verified (`evidence/<engine>.json` records `"status": "passed"`), and registered under the developer's active ScratchBird Studio user (`cdeadmin@localhost` for Desktop/Single-User Web, or `<email>` for Server Mode).
 5. Platform-matched launcher scripts (`start_robin` for **both** Electron and Web Browser + `<engine>` `start|stop|status` scripts + `ENGINE_CREDENTIALS.md`) exist in the developer's workspace directory and `status` succeeds with exit code `0`.

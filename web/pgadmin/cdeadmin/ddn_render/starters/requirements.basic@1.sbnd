@@ -1,0 +1,196 @@
+version sbnd_v1.00
+
+element "q1" as "req.requirement"
+    with
+        id "q1"
+        title "Customers sign in safely"
+        description "Only a customer with a valid password sees the order history."
+        metadata
+            x_requirement
+                id "R-1"
+                state "accepted"
+                owner "Web team"
+                acceptance "Test T-1 passes."
+
+element "q2" as "req.requirement"
+    with
+        id "q2"
+        title "Lock after failed attempts"
+        description "Five wrong passwords lock the account for ten minutes."
+        metadata
+            x_requirement
+                id "R-2"
+                state "accepted"
+                owner "Web team"
+                acceptance "Test T-2 passes."
+
+element "i1" as "req.implementation"
+    with
+        id "i1"
+        title "Sign-in module"
+        metadata
+            x_requirement
+                id "I-1"
+                state "accepted"
+                owner "Web team"
+                acceptance "Reviewed."
+
+element "i2" as "req.implementation"
+    with
+        id "i2"
+        title "Attempt counter"
+        metadata
+            x_requirement
+                id "I-2"
+                state "accepted"
+                owner "Web team"
+                acceptance "Reviewed."
+
+element "t1" as "req.test"
+    with
+        id "t1"
+        title "Wrong password is refused"
+        metadata
+            x_requirement
+                id "T-1"
+                state "accepted"
+                owner "Test team"
+                acceptance "Repeated on each release."
+
+element "t2" as "req.test"
+    with
+        id "t2"
+        title "Sixth attempt is locked"
+        metadata
+            x_requirement
+                id "T-2"
+                state "accepted"
+                owner "Test team"
+                acceptance "Repeated on each release."
+
+relation "r1" as "req.derives"
+    with
+        id "r1"
+        title "derived from"
+        endpoints
+            item
+                definition
+                    id "q2"
+            item
+                definition
+                    id "q1"
+
+relation "r2" as "req.satisfies"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "i1"
+            item
+                definition
+                    id "q1"
+
+relation "r3" as "req.satisfies"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "i2"
+            item
+                definition
+                    id "q2"
+
+relation "r4" as "req.verifies"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "t1"
+            item
+                definition
+                    id "q1"
+
+relation "r5" as "req.verifies"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "t2"
+            item
+                definition
+                    id "q2"
+
+view "view" as "requirements.basic@1"
+    with
+        id "view"
+        title "Sign-in of the web shop"
+        selection
+            include
+                item
+                    id "q1"
+                item
+                    id "q2"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+
+    use "q1" named "appearance:q1"
+        with
+            id "appearance:q1"
+            position
+                x 420
+                y 90
+
+    use "q2" named "appearance:q2"
+        with
+            id "appearance:q2"
+            position
+                x 420
+                y 350
+
+    use "i1" named "appearance:i1"
+        with
+            id "appearance:i1"
+            position
+                x 60
+                y 100
+
+    use "i2" named "appearance:i2"
+        with
+            id "appearance:i2"
+            position
+                x 60
+                y 360
+
+    use "t1" named "appearance:t1"
+        with
+            id "appearance:t1"
+            position
+                x 840
+                y 100
+
+    use "t2" named "appearance:t2"
+        with
+            id "appearance:t2"
+            position
+                x 840
+                y 360

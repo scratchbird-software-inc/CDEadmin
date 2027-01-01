@@ -5,17 +5,14 @@ import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import Alerts from './AlertRules';
-import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
-import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {postgresqlDashboardFiles, postgresqlFleetFiles} from '../cdeadmin_ui/integrations/ddn/postgresqlDashboard';
-import {currentPostgresqlNativeMetrics,postgresqlNativeMetricFiles} from '../cdeadmin_ui/integrations/ddn/postgresqlNativeMetrics';
+import {dashboardPage, monitoringAddress} from '../cdeadmin_ui/integrations/ddn/monitoringDashboard';
 import PostgresqlTrendView from './PostgresqlTrendView';
 import FirebirdHistoryView from './FirebirdHistoryView';
 
 export default function PostgresqlMonitoring({serverId, targetId, policyMode=false, engineMode=false, onNavigate}) {
   const [snapshot, setSnapshot] = useState(null);
-  const [publishedView, setPublishedView] = useState(null);
+  const [dashboard, setDashboard] = useState(null), [native, setNative] = useState(null);
   const [page, setPage] = useState('');
   const [display, setDisplay] = useState('dashboard');
   const [error, setError] = useState('');
@@ -31,16 +28,11 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
     heartbeat_enabled: false, heartbeat_timeout_seconds: null, history_enabled: false});
   const endpoint = useMemo(() => engineMode ? url_for('cdeadmin_postgresql_monitoring.fleet') : url_for('cdeadmin_postgresql_monitoring.monitoring', {sid: serverId}) +
     (targetId ? `?target_id=${encodeURIComponent(targetId)}` : ''), [serverId, targetId, engineMode]);
-  const definitionEndpoint = useMemo(() => {
-    const params = new URLSearchParams({published: '1'});
-    if(!engineMode) params.set('sid', serverId);
-    if(targetId) params.set('target_id', targetId);
-    return url_for('cdeadmin_postgresql_monitoring.definition') + `?${params}`;
-  }, [engineMode, serverId, targetId]);
+  const showPolicy = policyMode && !engineMode, showNative = !engineMode && display === 'native';
   useEffect(() => {
     if(!policyMode || engineMode)return;
     let live=true;
-    getApiInstance().get(url_for('cdeadmin_postgresql_monitoring.sources')).then(response => {
+    getApiInstance().get(monitoringAddress('postgresql', 'sources')).then(response => {
       if(live)setNativeSources(response.data.data);
     }).catch(() => {if(live)setNativeSources({state:'unavailable',sources:[]});});
     return () => {live=false;};
@@ -51,26 +43,20 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
       if(pending) return;
       pending = true;
       try {
-        const response = await getApiInstance().get(endpoint);
-        let published = null;
-        if(!policyMode || engineMode) {
-          const publication = (await getApiInstance().get(definitionEndpoint)).data.data;
-          if(publication.state === 'published') {
-            const libraries = await loadDDNLibraries();
-            const scope = engineMode ? 'engine' : targetId ? 'database' : 'server';
-            const live = engineMode ? postgresqlFleetFiles(response.data.data) : postgresqlDashboardFiles(response.data.data, 'PostgreSQL dashboard', scope);
-            published = await bindPublication(libraries, publication.snapshot, scope, live, 'postgresql');
-          }
+        const {data} = (await getApiInstance().get(showPolicy ? endpoint : monitoringAddress('postgresql', 'dashboard', {
+          ...(engineMode ? {} : {serverId, targetId}), ...(showNative ? {family: nativeFamily, page: nativePage} : {})}))).data;
+        if(active) {
+          setSnapshot(showPolicy ? data : data.observation); setDashboard(showPolicy ? null : data.dashboard);
+          setNative(data.native || null); setPollError('');
         }
-        if(active) { setSnapshot(response.data.data); setPublishedView(published); setPollError(''); }
       } catch(err) {
-        if(active) { setSnapshot(null); setPublishedView(null); setPollError(err.response?.data?.errormsg || 'Monitoring unavailable'); }
+        if(active) { setSnapshot(null); setDashboard(null); setNative(null); setPollError(err.response?.data?.errormsg || 'Monitoring unavailable'); }
       } finally { pending = false; }
     };
     read();
     const timer = setInterval(read, 5000);
     return () => { active = false; clearInterval(timer); };
-  }, [endpoint, definitionEndpoint, policyMode, engineMode, targetId]);
+  }, [endpoint, showPolicy, engineMode, serverId, targetId, showNative, nativeFamily, nativePage]);
   const change = async (stop=false) => {
     setBusy(true); setError('');
     try {
@@ -82,13 +68,8 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
     } catch(err) { setError(err.response?.data?.errormsg || 'Monitoring policy change failed'); }
     finally { setBusy(false); setCredentials((value) => ({...value, password: ''})); }
   };
-  const files = useMemo(() => engineMode ? postgresqlFleetFiles(snapshot) : postgresqlDashboardFiles(snapshot,
-    targetId ? 'PostgreSQL database dashboard' : 'PostgreSQL server dashboard',
-    targetId ? 'database' : 'server'), [snapshot, targetId, engineMode]);
-  const pages = useMemo(() => Array.from(((publishedView?.files || files)[publishedView?.entry || 'dashboard.ddn'] || '').matchAll(/view (dashboard(?:_page_\d+)?) /g), (match) => match[1]), [files, publishedView]);
-  const selectedPage = pages.includes(page) ? page : publishedView?.view || 'dashboard';
-  const displaySnapshot = useMemo(() => publishedView ? {...publishedView, view: selectedPage,
-    layoutState: selectedPage === publishedView.view ? publishedView.layoutState : undefined} : undefined, [publishedView, selectedPage]);
+  const pages = dashboard?.pages || [], shown = useMemo(() => dashboardPage(dashboard, page), [dashboard, page]);
+  const nativeShown = useMemo(() => dashboardPage(native), [native]);
   const active = snapshot && snapshot.state !== 'disabled';
   const valid = [['interval_seconds', targetId ? 5 : 15, 300], ['retain_samples', 1, 720],
     ['lease_seconds', 5, 86400], ['metadata_interval_seconds', 60, 3600]].every(([key, min, max]) =>
@@ -96,14 +77,8 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
     (!policy.heartbeat_enabled || policy.heartbeat_timeout_seconds === null ||
       (Number.isInteger(policy.heartbeat_timeout_seconds) && policy.heartbeat_timeout_seconds >= policy.interval_seconds + 5 &&
        policy.heartbeat_timeout_seconds <= 3600));
-  const nativeFrames=currentPostgresqlNativeMetrics(snapshot,targetId ? 'database' : 'server')?.sources || {};
-  const nativeNames=Object.keys(nativeFrames),selectedNative=nativeNames.includes(nativeFamily) ? nativeFamily : nativeNames[0] || '';
-  const nativePages=Math.max(1,Math.ceil((nativeFrames[selectedNative]?.rows?.length || 0)/10));
-  const selectedNativePage=nativePage<nativePages ? nativePage : 0;
-  const nativeFiles=useMemo(() => postgresqlNativeMetricFiles(snapshot,targetId ? 'database' : 'server',selectedNative,selectedNativePage),
-    [snapshot,targetId,selectedNative,selectedNativePage]);
   return <Box sx={{height: '100%', p: 1, overflow: 'auto'}}>
-    <FormReference formKey={policyMode && !engineMode ? 'postgresql-monitoring-policy' : 'postgresql-dashboard'} />
+    <FormReference formKey={showPolicy ? 'postgresql-monitoring-policy' : 'postgresql-dashboard'} />
     {(error || pollError) && <Alert severity="error">{error || pollError}</Alert>}
     {engineMode && onNavigate && snapshot && <TextField select size="small" label="Open dashboard" value=""
       sx={{width: '24rem', maxWidth: '100%', my: 1}} onChange={(event) => {
@@ -116,7 +91,7 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
           value={JSON.stringify([server.server_id, database.target_id, database.name])}>{server.name} / {database.name}</MenuItem>),
       ])}
     </TextField>}
-    {policyMode && !engineMode ? <Box sx={{display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 20rem))'}}>
+    {showPolicy ? <Box sx={{display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 20rem))'}}>
       {nativeSources?.state==='available' && <TextField select size="small" label="Additional native statistics families"
         disabled={busy || active} value={active ? snapshot?.policy?.native_metric_sources || [] : policy.native_metric_sources}
         slotProps={{select:{multiple:true}}} onChange={event => setPolicy({...policy,native_metric_sources:event.target.value})}
@@ -173,25 +148,25 @@ export default function PostgresqlMonitoring({serverId, targetId, policyMode=fal
         <MenuItem value="history">Persistent history</MenuItem>
         <MenuItem value="native">Additional native statistics</MenuItem>
       </TextField>}
-      {(engineMode || display === 'dashboard') && pages.length > 1 && <TextField select size="small" label="Dashboard page" value={selectedPage}
+      {(engineMode || display === 'dashboard') && pages.length > 1 && <TextField select size="small" label="Dashboard page" value={shown.view}
         sx={{minWidth: 160, my: 1}} onChange={(event) => setPage(event.target.value)}>
-        {publishedView && !pages.includes(publishedView.view) && <MenuItem value={publishedView.view}>Published view</MenuItem>}
+        {!pages.includes(shown.view) && <MenuItem value={shown.view}>Published view</MenuItem>}
         {pages.map((id, index) => <MenuItem key={id} value={id}>Page {index + 1} of {pages.length}</MenuItem>)}
       </TextField>}
-      {!engineMode && display==='native' ? <>
-        <TextField select size="small" label="Native statistics family" value={selectedNative} sx={{minWidth:240,my:1}}
+      {showNative ? native && <>
+        <TextField select size="small" label="Native statistics family" value={native.family} sx={{minWidth:240,my:1}}
           onChange={event => {setNativeFamily(event.target.value);setNativePage(0);}}>
-          {!nativeNames.length && <MenuItem value="">No current collected sources</MenuItem>}
-          {nativeNames.map(name => <MenuItem key={name} value={name}>{name}</MenuItem>)}
+          {!native.families.length && <MenuItem value="">No current collected sources</MenuItem>}
+          {native.families.map(name => <MenuItem key={name} value={name}>{name}</MenuItem>)}
         </TextField>
-        {nativePages>1 && <TextField select size="small" label="Native statistics page" value={selectedNativePage} sx={{minWidth:160,my:1}}
+        {native.family_pages>1 && <TextField select size="small" label="Native statistics page" value={native.family_page} sx={{minWidth:160,my:1}}
           onChange={event => setNativePage(Number(event.target.value))}>
-          {Array.from({length:nativePages},(_unused,index) => <MenuItem key={index} value={index}>Page {index+1} of {nativePages}</MenuItem>)}
+          {Array.from({length:native.family_pages},(_unused,index) => <MenuItem key={index} value={index}>Page {index+1} of {native.family_pages}</MenuItem>)}
         </TextField>}
-        <DDNViewerSurface files={nativeFiles} entry="dashboard.ddn" view="dashboard" presentation />
+        <DDNViewerSurface snapshot={nativeShown} presentation />
       </> : !engineMode && display === 'history' ? <FirebirdHistoryView key={endpoint} serverId={serverId} targetId={targetId} engine="postgresql" /> :
         !engineMode && display === 'trends' ? <PostgresqlTrendView key={endpoint} snapshot={snapshot} scope={targetId ? 'database' : 'server'} /> :
-          <DDNViewerSurface files={files} snapshot={displaySnapshot} entry="dashboard.ddn" view={selectedPage} presentation />}
+          shown && <DDNViewerSurface snapshot={shown} presentation />}
     </>}
   </Box>;
 }

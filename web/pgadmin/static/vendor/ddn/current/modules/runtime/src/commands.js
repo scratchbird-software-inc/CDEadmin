@@ -8,24 +8,24 @@ import { registrations } from './registry.js';
 import { prepareRuntimeProfiles, profileLoadingHost } from './profile-loading.js';
 import { completeProfileIds, standardCommandIds, getProfile } from '../../profiles/src/core.js';
 import { checkLifecycleMutation, affectedProtected, referenceGraph } from './guards.js';
-const nativeProfiles = ['ddn@1', 'mindmap.basic@1', 'concept.map@1', 'table.records@1'];
+const nativeProfiles = ['sbn@1', 'mindmap.basic@1', 'concept.map@1', 'table.records@1'];
 const nativeIds = standardCommandIds;
 const stringSchema = { type: 'string' }, numberSchema = { type: 'number' }, arraySchema = { type: 'array' }, referenceSchema = { type: 'object', required: ['file', 'id'], additionalProperties: false, properties: { file: stringSchema, id: stringSchema } };
 const argumentDefinitions = {
-    'ddn.add-dataset': { required: ['name', 'columns', 'rows'], properties: { name: stringSchema, columns: arraySchema, rows: arraySchema } },
-    'ddn.set-records': { required: ['columns', 'rows'], properties: { columns: arraySchema, rows: arraySchema } },
-    'ddn.add-view': { required: ['name', 'profile'], properties: { name: stringSchema, profile: { enum: completeProfileIds }, subtype: arraySchema } },
-    'ddn.create-element': { required: ['role'], properties: { view: referenceSchema, role: stringSchema, name: stringSchema, position: { type: 'object', required: ['x', 'y'], additionalProperties: false, properties: { x: numberSchema, y: numberSchema } } } },
-    'ddn.set-position': { required: ['x', 'y'], properties: { x: numberSchema, y: numberSchema } },
-    'ddn.set-size': { required: ['width', 'height'], properties: { width: numberSchema, height: numberSchema } },
-    'ddn.set-cell': { required: ['row', 'column', 'value'], properties: { row: { type: 'integer', minimum: 0 }, column: { type: ['integer', 'string'] }, value: {} } },
-    'ddn.add-row': { required: [], properties: {} },
-    'ddn.remove-row': { required: ['row'], properties: { row: { type: 'integer', minimum: 0 } } },
-    'ddn.set-columns': { required: ['columns'], properties: { columns: arraySchema } },
-    'ddn.add-note': { required: ['text'], properties: { text: stringSchema } },
-    'ddn.set-note': { required: ['text'], properties: { text: stringSchema } },
-    'ddn.set-draft': { required: ['text'], properties: { text: stringSchema, format: { enum: ['text', 'fields', 'table'] } } },
-    'ddn.set-table': { required: ['columns', 'rows'], properties: { columns: arraySchema, rows: arraySchema } },
+    'sbn.add-dataset': { required: ['name', 'columns', 'rows'], properties: { name: stringSchema, columns: arraySchema, rows: arraySchema } },
+    'sbn.set-records': { required: ['columns', 'rows'], properties: { columns: arraySchema, rows: arraySchema } },
+    'sbn.add-view': { required: ['name', 'profile'], properties: { name: stringSchema, profile: { enum: completeProfileIds }, subtype: arraySchema } },
+    'sbn.create-element': { required: ['role'], properties: { view: referenceSchema, role: stringSchema, name: stringSchema, position: { type: 'object', required: ['x', 'y'], additionalProperties: false, properties: { x: numberSchema, y: numberSchema } } } },
+    'sbn.set-position': { required: ['x', 'y'], properties: { x: numberSchema, y: numberSchema } },
+    'sbn.set-size': { required: ['width', 'height'], properties: { width: numberSchema, height: numberSchema } },
+    'sbn.set-cell': { required: ['row', 'column', 'value'], properties: { row: { type: 'integer', minimum: 0 }, column: { type: ['integer', 'string'] }, value: {} } },
+    'sbn.add-row': { required: [], properties: {} },
+    'sbn.remove-row': { required: ['row'], properties: { row: { type: 'integer', minimum: 0 } } },
+    'sbn.set-columns': { required: ['columns'], properties: { columns: arraySchema } },
+    'sbn.add-note': { required: ['text'], properties: { text: stringSchema } },
+    'sbn.set-note': { required: ['text'], properties: { text: stringSchema } },
+    'sbn.set-draft': { required: ['text'], properties: { text: stringSchema, format: { enum: ['text', 'fields', 'table'] } } },
+    'sbn.set-table': { required: ['columns', 'rows'], properties: { columns: arraySchema, rows: arraySchema } },
 };
 const argumentSchema = (id) => ({ type: 'object', additionalProperties: false, ...argumentDefinitions[id] });
 function checkedArguments(command, value) {
@@ -148,7 +148,7 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
             let loadingUnits = 0;
             if (intent.kind === 'profile-command') {
                 const profiles = [intent.profile];
-                if (intent.command === 'ddn.add-view') {
+                if (intent.command === 'sbn.add-view') {
                     const selected = asString(asRecord(intent.arguments).profile);
                     if (selected)
                         profiles.push(selected);
@@ -187,7 +187,7 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
             const unique = (file) => {
                 let id;
                 do {
-                    id = 'ddn-' + fingerprint([base, intent, file, ++identityOrdinal]).slice(0, 20);
+                    id = 'sbn-' + fingerprint([base, intent, file, ++identityOrdinal]).slice(0, 20);
                 } while (listRecords(decoded.normalized).some(entry => entry.file === file && (entry.ref.id === id || entry.record.name === id)));
                 return id;
             };
@@ -417,7 +417,7 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
                         } return columns.map((_, i) => i === at ? name : null); }));
                     }
                     else {
-                        const temporary = decodeSources({ entry: 'conversion.ddn', files: [{ id: 'conversion.ddn', text: 'data Body\n' + lines.map(l => '    ' + l).join('\n'), revision: '1', encoding: 'utf-8', writable: true }] });
+                        const temporary = decodeSources({ entry: 'conversion.sbnd', files: [{ id: 'conversion.sbnd', text: 'data Body\n' + lines.map(l => '    ' + l).join('\n'), revision: '1', encoding: 'utf-8', writable: true }] });
                         if (!temporary.syntaxValid)
                             throw Error(temporary.diagnostics.map(d => d.message).join('; '));
                         const data = listRecords(temporary.normalized).find(e => e.kind === 'data');
@@ -464,41 +464,41 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
                     }
                     if (!completeProfileIds.includes(intent.profile))
                         throw Error('Editing is unavailable for this profile');
-                    const args = checkedArguments(intent.command, intent.arguments), target = ['ddn.add-view', 'ddn.add-dataset'].includes(intent.command) ? undefined : find(decoded, intent.target);
+                    const args = checkedArguments(intent.command, intent.arguments), target = ['sbn.add-view', 'sbn.add-dataset'].includes(intent.command) ? undefined : find(decoded, intent.target);
                     switch (intent.command) {
-                        case 'ddn.add-dataset': {
+                        case 'sbn.add-dataset': {
                             if (!asString(args.name).trim())
                                 throw Error('A dataset needs a unique name');
                             append(snapshot.rootFile, 'data ' + quoteText(asString(args.name)) + '\n    with\n' + serializeProperties({ id: unique(snapshot.rootFile), columns: args.columns, rows: args.rows }, '        '));
                             break;
                         }
-                        case 'ddn.set-records':
+                        case 'sbn.set-records':
                             apply(replaceRecordData(decoded, target.ref, args.columns, args.rows));
                             break;
-                        case 'ddn.add-view': {
+                        case 'sbn.add-view': {
                             const profile = asString(args.profile);
                             if (!descriptor.profiles.includes(profile) || !asString(args.name).trim())
                                 throw Error('Choose an installed profile and a unique view name');
                             if (asArray(args.subtype).some(value => value !== 'erd') || asArray(args.subtype).length > 1)
                                 throw Error('Only the native ERD view subtype is registered for this command');
-                            const text = profile === 'ddn@1' && asArray(args.subtype).includes('erd') ? 'erd ' + quoteText(asString(args.name)) : 'view ' + quoteText(asString(args.name)) + ' as ' + quoteText(profile);
+                            const text = profile === 'sbn@1' && asArray(args.subtype).includes('erd') ? 'erd ' + quoteText(asString(args.name)) : 'view ' + quoteText(asString(args.name)) + ' as ' + quoteText(profile);
                             append(snapshot.rootFile, text);
                             break;
                         }
-                        case 'ddn.create-element':
+                        case 'sbn.create-element':
                             addElement(ref(args.view ?? intent.target), asString(args.role), typeof args.name === 'string' ? args.name : undefined, args.position);
                             break;
-                        case 'ddn.set-position':
+                        case 'sbn.set-position':
                             set(target.ref, 'position', { x: args.x, y: args.y });
                             // Keep unconnected palette items provisional even after moving
                             // them. Moving an existing item is an explicit manual pin.
                             if (target.kind === 'appearance' && target.record.pinned !== false)
                                 set(target.ref, 'pinned', true);
                             break;
-                        case 'ddn.set-size':
+                        case 'sbn.set-size':
                             set(target.ref, 'size', { width: args.width, height: args.height });
                             break;
-                        case 'ddn.set-draft': {
+                        case 'sbn.set-draft': {
                             apply(replaceDraftBody(decoded, target.ref, asString(args.text), asString(args.format, 'text')));
                             const pending = asArray(find(decoded, target.ref).record.incomplete).filter(value => asRecord(value).path !== 'draft');
                             if (asString(args.text).trim())
@@ -509,23 +509,23 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
                                 setInternal(occurrence, 'body', 'draft');
                             break;
                         }
-                        case 'ddn.set-table':
+                        case 'sbn.set-table':
                             table(target.ref, args.columns, args.rows);
                             break;
-                        case 'ddn.set-columns':
+                        case 'sbn.set-columns':
                             table(target.ref, args.columns, asRecord(target.record.data).rows ?? []);
                             break;
-                        case 'ddn.set-cell':
-                        case 'ddn.add-row':
-                        case 'ddn.remove-row': {
+                        case 'sbn.set-cell':
+                        case 'sbn.add-row':
+                        case 'sbn.remove-row': {
                             const data = asRecord(target.record.data), columns = asArray(data.columns), rows = clone(asArray(data.rows));
-                            if (intent.command === 'ddn.add-row')
+                            if (intent.command === 'sbn.add-row')
                                 rows.push(columns.map(() => null));
                             else {
                                 const row = Number(args.row);
                                 if (!Number.isInteger(row) || row < 0 || row >= rows.length)
                                     throw Error('Row is unavailable');
-                                if (intent.command === 'ddn.remove-row')
+                                if (intent.command === 'sbn.remove-row')
                                     rows.splice(row, 1);
                                 else {
                                     const column = typeof args.column === 'number' ? args.column : columns.findIndex(c => asRecord(c).id === args.column);
@@ -537,10 +537,10 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
                             table(target.ref, columns, rows);
                             break;
                         }
-                        case 'ddn.add-note':
+                        case 'sbn.add-note':
                             append(target.file, 'notes : Notes\n' + asString(args.text).split('\n').map(line => '    ' + line).join('\n'), target.ref);
                             break;
-                        case 'ddn.set-note':
+                        case 'sbn.set-note':
                             apply(replaceNoteBody(decoded, target.ref, asString(args.text)));
                             break;
                     }
@@ -770,13 +770,13 @@ export function createCommandService(runtime, authority, limits = { maxCommands:
     return service;
 }
 /** Descriptors disclose the native edit vocabulary; the runtime materializes its source-aware plans. */
-export function createNativeCommandPack() { return commandPack(nativeProfiles, 'ddn-native'); }
-export function createCompleteCommandPack() { return commandPack(completeProfileIds, 'ddn-complete'); }
-export function createModularCommandPack() { return commandPack(completeProfileIds, 'ddn-native', 'ddn-modular-commands'); }
+export function createNativeCommandPack() { return commandPack(nativeProfiles, 'sbn-native'); }
+export function createCompleteCommandPack() { return commandPack(completeProfileIds, 'sbn-complete'); }
+export function createModularCommandPack() { return commandPack(completeProfileIds, 'sbn-native', 'sbn-modular-commands'); }
 function commandPack(profiles, dependency, id = dependency + '-commands') {
-    return { manifest: { id, version: '1.0.0', api: '1.0', hash: fingerprint([nativeIds, profiles]), languages: ['ddn-next-1'], defaults: ['ddn-next-1'], profiles, dependencies: [dependency], capabilities: ['native.edit'] }, registrations: {
+    return { manifest: { id, version: '1.0.0', api: '1.0', hash: fingerprint([nativeIds, profiles]), languages: ['sbnd_v1.00'], defaults: ['sbnd_v1.00'], profiles, dependencies: [dependency], capabilities: ['native.edit'] }, registrations: {
             schemas: Object.fromEntries(nativeIds.map(id => [id + '.arguments', argumentSchema(id)])),
-            commands: nativeIds.map(id => ({ id, profiles, argumentSchemaId: id + '.arguments', propertyPaths: id === 'ddn.set-position' ? ['position'] : id === 'ddn.set-size' ? ['size'] : id === 'ddn.set-draft' ? ['draft', 'body'] : ['data', 'definitions', 'appearances'], editor: 'specialized', async prepare(input, intent) {
+            commands: nativeIds.map(id => ({ id, profiles, argumentSchemaId: id + '.arguments', propertyPaths: id === 'sbn.set-position' ? ['position'] : id === 'sbn.set-size' ? ['size'] : id === 'sbn.set-draft' ? ['draft', 'body'] : ['data', 'definitions', 'appearances'], editor: 'specialized', async prepare(input, intent) {
                     if (intent.kind !== 'profile-command' || intent.command !== id || !isRecord(intent.arguments))
                         return failure('invalid', [issue('command.arguments', 'Invalid native command arguments')]);
                     try {

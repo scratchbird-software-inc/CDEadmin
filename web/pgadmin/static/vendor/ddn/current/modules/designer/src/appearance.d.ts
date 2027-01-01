@@ -1,5 +1,5 @@
-import type { Json, Ref } from '@ddn/types';
-import type { Viewer } from '@ddn/types/browser';
+import type { Json, Ref } from '@sbn/types';
+import type { Viewer } from '@sbn/types/browser';
 import './messages-parts-en.js';
 type Panel = (title: string, build: (body: HTMLElement) => (() => Promise<void>)) => HTMLElement;
 type Commit = (ref: Ref, properties: Record<string, Json | undefined>) => Promise<void>;

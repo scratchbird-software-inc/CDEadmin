@@ -1,0 +1,79 @@
+version sbnd_v1.00
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Label jam"
+        metadata
+            x_check
+                group "Machine"
+                counts "Mon:1, Tue:4, Wed:5, Thu:6, Fri:12"
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Film ran out"
+        metadata
+            x_check
+                group "Machine"
+                note "Counted when the roll was changed"
+                counts "Mon:20, Wed:21, Fri:2"
+
+element "r3" as "object"
+    with
+        id "r3"
+        title "Belt slipped"
+        metadata
+            x_check
+                group "Machine"
+                counts "Tue:3, Thu:1"
+
+element "r4" as "object"
+    with
+        id "r4"
+        title "Boxes arrived late"
+        metadata
+            x_check
+                group "People"
+                counts "Mon:2, Tue:7, Fri:9"
+
+element "r5" as "object"
+    with
+        id "r5"
+        title "Long break"
+        metadata
+            x_check
+                group "People"
+                counts "Wed:1, Thu:15"
+
+element "r6" as "object"
+    with
+        id "r6"
+        title "Something else"
+        metadata
+            x_check
+                note "Write what happened on the back"
+
+view "view" as "check.sheet@1"
+    with
+        id "view"
+        title "Check sheet"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+        projection
+            options
+                sheet "Packing line stops"
+                period "week 12"
+                check_columns "Mon, Tue, Wed, Thu, Fri"

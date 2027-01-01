@@ -73,19 +73,19 @@ export function lineageCycles(datasets, links) {
 export function computeLineage(datasets, links) {
     const issues = [], title = new Map(datasets.map(d => [d.key, d.title || d.key]));
     for (const group of lineageCycles(datasets, links))
-        issues.push({ code: 'DDN-LINEAGE-CYCLE', key: group[0], message: group.length === 1 ? `"${title.get(group[0])}" is derived from itself` : `These datasets are derived from one another: ${group.map(k => `"${title.get(k)}"`).join(', ')}` });
+        issues.push({ code: 'SBN-LINEAGE-CYCLE', key: group[0], message: group.length === 1 ? `"${title.get(group[0])}" is derived from itself` : `These datasets are derived from one another: ${group.map(k => `"${title.get(k)}"`).join(', ')}` });
     for (const l of links) {
         if (l.confidence === undefined)
-            issues.push({ code: 'DDN-LINEAGE-CONFIDENCE', key: l.key, incomplete: true, message: `The link from "${title.get(l.from) ?? l.from}" to "${title.get(l.to) ?? l.to}" does not say how sure it is: set confidence to declared, observed or inferred` });
+            issues.push({ code: 'SBN-LINEAGE-CONFIDENCE', key: l.key, incomplete: true, message: `The link from "${title.get(l.from) ?? l.from}" to "${title.get(l.to) ?? l.to}" does not say how sure it is: set confidence to declared, observed or inferred` });
         else if (lineageConfidence(l.confidence) === undefined)
-            issues.push({ code: 'DDN-LINEAGE-CONFIDENCE', key: l.key, message: `The confidence of the link from "${title.get(l.from) ?? l.from}" to "${title.get(l.to) ?? l.to}" must be declared, observed or inferred` });
+            issues.push({ code: 'SBN-LINEAGE-CONFIDENCE', key: l.key, message: `The confidence of the link from "${title.get(l.from) ?? l.from}" to "${title.get(l.to) ?? l.to}" must be declared, observed or inferred` });
         if (l.extracted !== undefined && parseDay(l.extracted) === undefined)
-            issues.push({ code: 'DDN-LINEAGE-DATE', key: l.key, message: `The extracted day of the link from "${title.get(l.from) ?? l.from}" to "${title.get(l.to) ?? l.to}" must be a real day written YYYY-MM-DD` });
+            issues.push({ code: 'SBN-LINEAGE-DATE', key: l.key, message: `The extracted day of the link from "${title.get(l.from) ?? l.from}" to "${title.get(l.to) ?? l.to}" must be a real day written YYYY-MM-DD` });
     }
     const linked = new Set(links.flatMap(l => [l.from, l.to]));
     for (const d of datasets)
         if (!linked.has(d.key))
-            issues.push({ code: 'DDN-LINEAGE-ORPHAN', key: d.key, message: `"${d.title || d.key}" has no links: nothing is derived from it and it is derived from nothing` });
+            issues.push({ code: 'SBN-LINEAGE-ORPHAN', key: d.key, message: `"${d.title || d.key}" has no links: nothing is derived from it and it is derived from nothing` });
     return { issues };
 }
 //# sourceMappingURL=lineage.js.map

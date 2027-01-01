@@ -86,10 +86,6 @@ def run(output, ddn_work):
     if driver_rt.is_dir() and str(driver_rt) not in py_paths:
         py_paths.insert(0, str(driver_rt))
     env = {**os.environ, 'PYTHONPATH': os.pathsep.join(py_paths)}
-    if 'SCRATCHROBIN_DDN_SOURCE' not in env and not (ROOT.parent / 'Diagram-Design-Notation').exists():
-        candidate = Path('/home/dcalford/Sandbox/Diagram-Design-Notation')
-        if candidate.is_dir():
-            env['SCRATCHROBIN_DDN_SOURCE'] = str(candidate)
     staged_tools = _stage_release_tools(ddn_work.resolve().parent)
     if staged_tools is not None:
         env['PATH'] = str(staged_tools / 'usr/bin') + os.pathsep + env.get('PATH', '')

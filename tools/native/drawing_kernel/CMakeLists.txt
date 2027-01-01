@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(studio_drawing_kernel LANGUAGES CXX)
+# The result must equal the Python search to the last bit: no contracted multiply-add and no relaxed floating point.
+add_library(studio_drawing_kernel MODULE router.cpp)
+target_compile_features(studio_drawing_kernel PRIVATE cxx_std_17)
+set_target_properties(studio_drawing_kernel PROPERTIES CXX_VISIBILITY_PRESET hidden PREFIX "")
+if(MSVC)
+  target_compile_options(studio_drawing_kernel PRIVATE /fp:precise /W4)
+else()
+  target_compile_options(studio_drawing_kernel PRIVATE -O2 -ffp-contract=off -Wall -Wextra)
+endif()

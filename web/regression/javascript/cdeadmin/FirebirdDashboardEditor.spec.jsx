@@ -2,8 +2,6 @@ import { act, configure, getConfig, fireEvent, render, screen, waitFor } from '@
 import FirebirdDashboardEditor from 'sources/Dialogs/FirebirdDashboardEditor';
 import getApiInstance from 'sources/api_instance';
 import pgAdmin from 'sources/pgadmin';
-import { libraries } from './ddnTestRuntime';
-import { loadDDNLibraries } from 'sources/cdeadmin_ui/integrations/ddn/library';
 import { withTheme } from '../fake_theme';
 const previousAsyncTimeout = getConfig().asyncUtilTimeout;
 beforeAll(() => configure({
@@ -13,8 +11,9 @@ afterAll(() => configure({
   asyncUtilTimeout: previousAsyncTimeout
 }));
 jest.mock('sources/api_instance');
-jest.mock('sources/cdeadmin_ui/integrations/ddn/library');
-jest.mock('sources/url_for', () => () => '/definition');
+const mockDraft = {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', view: 'dashboard', files: {'dashboard.sbnd': 'observations Unavailable'}};
+const definition = '/cdeadmin/api/monitoring/firebird/definition';
+const session = persistence => ({state: () => ({persistence})});
 let mockProps;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
   DDNDesignerSurface: props => {
@@ -48,16 +47,7 @@ describe('separate Firebird dashboard draft editor', () => {
       }
     };
     api = {
-      get: jest.fn(async () => ({
-        data: {
-          data: {
-            assetRef: {
-              assetVersion: 0
-            },
-            snapshot: null
-          }
-        }
-      })),
+      get: jest.fn(async url => ({data: {data: url.includes('draft=1') ? {dashboard: mockDraft} : {assetRef: {assetVersion: 0}, snapshot: null}}})),
       put: jest.fn(async () => ({
         data: {
           data: {
@@ -69,7 +59,6 @@ describe('separate Firebird dashboard draft editor', () => {
         }
       }))
     };
-    loadDDNLibraries.mockResolvedValue(libraries);
     getApiInstance.mockReturnValue(api);
   });
   it('loads scoped definitions, seeds no live telemetry, saves only through definition route', async () => {
@@ -79,13 +68,14 @@ describe('separate Firebird dashboard draft editor', () => {
     await screen.findByRole('button', {
       name: 'Save test draft'
     });
-    expect(api.get).toHaveBeenCalledWith('/definition?sid=7&target_id=db');
-    expect(mockProps.snapshot.files['dashboard.ddn']).toContain('Unavailable');
+    expect(api.get).toHaveBeenCalledWith(`${definition}?sid=7&target_id=db`);
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/firebird/dashboard?sid=7&target_id=db&draft=1');
+    expect(mockProps.snapshot).toEqual(mockDraft);
     expect(screen.getByText('SR-F-001353')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {
       name: 'Save test draft'
     }));
-    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/definition?sid=7&target_id=db', {
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith(`${definition}?sid=7&target_id=db`, {
       schema: 'draft'
     }));
     unmount();
@@ -108,52 +98,24 @@ describe('separate Firebird dashboard draft editor', () => {
       window.removeEventListener('scratchrobin:open-app-surface', opened);
     }
   });
-  it('seeds PostgreSQL catalog identities without storing observed metric values', async () => {
-    loadDDNLibraries.mockResolvedValue(libraries);
-    api.get.mockResolvedValueOnce({
-      data: {
-        data: {
-          assetRef: {
-            assetVersion: 0
-          },
-          snapshot: null
-        }
-      }
-    });
-    api.get.mockResolvedValueOnce({
-      data: {
-        data: {
-          state: 'collecting',
-          sample_age_seconds: 1,
-          stale_after_seconds: 15,
-          samples: [{
-            scope: 'database',
-            status: 'available',
-            transaction_completed: true,
-            groups: {
-              database: {
-                status: 'available',
-                rows: [{
-                  datid: '42',
-                  datname: 'qa',
-                  xact_commit: '987654321'
-                }]
-              }
-            }
-          }]
-        }
-      }
-    });
-    const {
-      unmount
-    } = render(<Component engine="postgresql" serverId={7} targetId="postgresql-database:42" panelId="postgres-editor" />);
-    await screen.findByRole('button', {
-      name: 'Save test draft'
-    });
-    expect(mockProps.snapshot.files['dashboard.ddn']).toContain('database_42_7161_0');
-    expect(mockProps.snapshot.files['dashboard.ddn']).not.toContain('987654321');
-    expect(screen.getByText('SR-F-001380')).toBeInTheDocument();
-    expect(api.get).toHaveBeenCalledTimes(2);
+  it.each([['postgresql', 'SR-F-001380'], ['mysql', 'SR-F-001396'], ['mariadb', 'SR-F-001405']])('opens a %s draft under its own address and form', async (engine, form) => {
+    const {unmount} = render(<Component engine={engine} serverId={7} targetId="db:42" panelId="editor" />);
+    await screen.findByRole('button', {name: 'Save test draft'});
+    expect(api.get.mock.calls.map(([url]) => url)).toEqual([
+      `/cdeadmin/api/monitoring/${engine}/definition?sid=7&target_id=db%3A42`,
+      `/cdeadmin/api/monitoring/${engine}/dashboard?sid=7&target_id=db%3A42&draft=1`]);
+    expect(screen.getByText(form)).toBeInTheDocument();
+    unmount();
+  });
+  it('opens a saved draft as it was saved, and says why it cannot be published', async () => {
+    const saved = {...mockDraft, view: 'mine'};
+    api.get.mockResolvedValue({data: {data: {assetRef: {assetVersion: 2}, snapshot: saved}}});
+    api.put.mockResolvedValue({data: {data: {assetRef: {assetVersion: 3}, state: 'draft', problem: 'Panel x has no view.'}}});
+    const {unmount} = render(<Component serverId={7} panelId="editor" />);
+    fireEvent.click(await screen.findByRole('button', {name: 'Save test draft'}));
+    await screen.findByText(/cannot be published yet: Panel x has no view\./);
+    expect(mockProps.snapshot).toEqual(saved);
+    expect(api.get).toHaveBeenCalledTimes(1);
     unmount();
   });
   it('guards dirty and unapplied drafts while allowing clean close', async () => {
@@ -163,19 +125,24 @@ describe('separate Firebird dashboard draft editor', () => {
     await screen.findByRole('button', {
       name: 'Save test draft'
     });
-    act(() => mockProps.onReady({
-      isDirty: () => true, beforeClose: async()=>true
-    }));
+    act(() => mockProps.onReady(session('dirty')));
     closing('another');
     expect(close).not.toHaveBeenCalled();
     await closing('editor');
     expect(pgAdmin.Browser.notifier.confirm).toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
-    act(() => mockProps.onReady({
-      isDirty: () => false, beforeClose: async()=>false
-    }));
+    act(() => mockProps.onReady(session('clean')));
     await closing('editor');
     expect(close).toHaveBeenCalledWith('editor', true);
+    unmount();
+  });
+  it.each(['save-failed', 'external-conflict', 'saved-newer-edits'])('asks before closing after %s', async state => {
+    const {unmount} = render(<Component panelId="editor" />);
+    await screen.findByRole('button', {name: 'Save test draft'});
+    act(() => mockProps.onReady(session(state)));
+    await closing('editor');
+    expect(pgAdmin.Browser.notifier.confirm).toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
     unmount();
   });
   it('does not offer discard while a save is in flight', async () => {
@@ -215,9 +182,7 @@ describe('separate Firebird dashboard draft editor', () => {
     await screen.findByRole('button', {
       name: 'Save test draft'
     });
-    act(() => mockProps.onReady({
-      isDirty: () => true, beforeClose: async()=>true
-    }));
+    act(() => mockProps.onReady(session('dirty')));
     await act(async () => {
       await mockProps.saveAsset({});
     });
@@ -232,14 +197,12 @@ describe('separate Firebird dashboard draft editor', () => {
         }
       }
     }));
-    act(() => mockProps.onReady({
-      isDirty: () => false, beforeClose: async()=>false
-    }));
+    act(() => mockProps.onReady(session('clean')));
     fireEvent.click(screen.getByRole('button', {
       name: 'Publish saved revision'
     }));
     await screen.findByText('Published revision 1');
-    expect(api.post).toHaveBeenCalledWith('/definition', {
+    expect(api.post).toHaveBeenCalledWith(definition, {
       source_version: 1,
       expected_version: 0
     });

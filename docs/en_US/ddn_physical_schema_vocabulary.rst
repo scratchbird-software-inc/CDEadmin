@@ -1,15 +1,15 @@
-DDN physical-schema vocabulary (``x_record``)
+SBN physical-schema vocabulary (``x_record``)
 *********************************************
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 160 of 241 labels and names this page puts in emphasis or literal text are present in the application's source. **81 were not found**: "" as "record"", ""view"", "_erd.py", "_json", "// ScratchBird Studio mapping: scratchrobin.<engine", "<owning table uid", "<table uid", "A rename and a replacement are different plan shapes" and 73 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
 Status: ``scratchrobin.physical-schema@1``, a ScratchBird Studio consumer convention
-proposed to the DDN foundation under DDN-DB-004 (:doc:`ddn_database_roundtrip`).
-DDN's public ``index`` and ``constraint`` element roles exist, but their property
+proposed to the SBN foundation under DDN-DB-004 (:doc:`ddn_database_roundtrip`).
+SBN's public ``index`` and ``constraint`` element roles exist, but their property
 schemas carry no key columns, uniqueness, predicate or referential actions, so the
 facts below ride in the ``metadata.x_record`` of a companion record, exactly like the
 native identities and column facts the ERD emitters already publish. Nothing here is
-a DDN language change, and nothing relies on invented syntax.
+an SBN language change, and nothing relies on invented syntax.
 
 Stream B items B1 (contract) and B3 (diagram-delta to plan adapters) of
 :doc:`studio_master_plan` use this vocabulary. The code is
@@ -21,7 +21,7 @@ Stream B items B1 (contract) and B3 (diagram-delta to plan adapters) of
 What the ERD emitters publish today
 ===================================
 
-Every ``*_erd.py`` writes one workspace file ``relations.ddn`` whose header comment is
+Every ``*_erd.py`` writes one workspace file ``relations.sbnd`` whose header comment is
 ``// ScratchRobin mapping: scratchrobin.<engine>.relations``. This is the vocabulary
 that already exists and is not changed by this document.
 
@@ -29,7 +29,7 @@ that already exists and is not changed by this document.
    :header-rows: 1
    :widths: 24 76
 
-   * - DDN construct
+   * - SBN construct
      - Content
    * - ``element ... as "table"`` or ``"view"``
      - ``title`` (display label, presentation only) and ``members`` (field refs). One
@@ -50,11 +50,11 @@ that already exists and is not changed by this document.
        side is ``zeromany``; the referenced side is ``one`` when every foreign-key
        column is NOT NULL and ``zeroone`` otherwise. Uniqueness of the foreign key
        is not inspected. No marks are written when a column's nullability is not
-       known. DDN draws the marks in these ``ddn@1`` views as well as in
+       known. SBN draws the marks in these ``sbn@1`` views as well as in
        crow's-foot diagrams. A saved catalog design takes the marks on its next
        merge of the native catalog; a relation edited in the design is reported
        as a conflict instead.
-   * - ``view ... as "ddn@1"``
+   * - ``view ... as "sbn@1"``
      - ``relations_N`` pages of at most 25 relations plus their one-hop FK targets;
        the layout and legend are presentation only.
    * - annotation record (``element "relations.mapping_<id>" as "record"``)
@@ -72,7 +72,7 @@ The annotation envelope (identical for all six engines):
      exact_text_json  (only when a value contains CR, LF or NUL)
      record:
        subject_id    id of the annotated element
-       subject_kind  the element's DDN role: table | view | field | ref
+       subject_kind  the element's SBN role: table | view | field | ref
        ...           keys below
 
 Keys by subject, as emitted before this document:
@@ -309,7 +309,7 @@ catalog (no vocabulary has to be emitted for it); any other vocabulary on that r
 and any ``drop``, is refused. The review result then carries ``renames`` (columns first,
 then tables, because native renames run in order and name the table as it is at that
 point) while ``desired`` stays equal to ``baseline``: the caller sends ``renames`` to
-``sqlite_schema_rename_design`` to generate the rewritten desired DDN and then plans it
+``sqlite_schema_rename_design`` to generate the rewritten desired SBN and then plans it
 (``sqlite_rename.plan``). SQLite itself rewrites dependent indexes, views and triggers.
 
 DuckDB (``duckdb_schema_plan.plan``): ``create`` for a drafted index, ``drop`` for an
@@ -594,7 +594,7 @@ open items for Stream B (B1 vocabulary, B3 adapters); none is claimed by this do
    the Relations display through the shared diagram editor (``FirebirdERD``), whose
    *Review relational metadata changes* button calls ``sqlite_relational_review`` /
    ``duckdb_relational_review`` for the registered file and hands the reviewed baseline and
-   desired DDN to the existing native preview. For SQLite a review that carries ``renames``
+   desired SBN to the existing native preview. For SQLite a review that carries ``renames``
    first calls ``sqlite_schema_rename_design`` and previews with those exact renames. The
    review needs a user-object-only capture ("Include system objects" off). Browser
    verification against a live Studio session is still outstanding.
@@ -609,7 +609,7 @@ open items for Stream B (B1 vocabulary, B3 adapters); none is claimed by this do
    routines, triggers, sequences and domains.
 #. **Designer-originated elements.** The reader requires an annotation (with the draft
    uid) on a new index, constraint or foreign key. An unannotated ``index`` or
-   ``constraint`` element placed by the DDN designer is rejected rather than guessed;
+   ``constraint`` element placed by the SBN designer is rejected rather than guessed;
    a designer palette entry that writes the annotation is needed.
 #. **Expression equivalence.** Convergence after apply compares parsed expressions
    after removing the redundant string-literal casts PostgreSQL adds. Expressions that
@@ -619,7 +619,7 @@ open items for Stream B (B1 vocabulary, B3 adapters); none is claimed by this do
 #. **Foreign-key retarget across schemas for non-PostgreSQL engines**, and
    cross-database references.
 #. **Upstream.** The vocabulary is a ScratchBird Studio convention; it still has to be
-   proposed to and agreed with the DDN repository before DDN tooling (designer
+   proposed to and agreed with the SBN repository before SBN tooling (designer
    inspector, table-records view columns) can present it.
 
 Verification
@@ -641,7 +641,7 @@ Forward, edit, reverse and plan are exercised against real engines:
 * ``tools/tests/test_sqlite_physical_roundtrip.py`` (``sqlite3``) and
   ``tools/tests/test_duckdb_physical_roundtrip.py`` (``duckdb``): index create, replace
   or drop, table and column renames, DuckDB primary-key addition, opt-in rebuild-backed constraint additions, and the rejected edits.
-* ``tools/tests/physical_roundtrip.py`` edits the vocabulary through DDN's public
+* ``tools/tests/physical_roundtrip.py`` edits the vocabulary through SBN's public
   source-patch API (``tools/ddn_edit.mjs``), as a records-table edit would.
 
 The container runs PostgreSQL 16 and the PostgreSQL 18.3 catalog capture reads

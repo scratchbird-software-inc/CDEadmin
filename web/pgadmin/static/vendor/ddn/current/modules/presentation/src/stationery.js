@@ -1,5 +1,5 @@
 import { array, object, pathValue, str } from './model.js';
-const marker = 'ddn-decoration';
+const marker = 'sbn-decoration';
 const finite = (value, fallback, min, max) => typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 const color = (value, fallback) => typeof value === 'string' && /^(?:transparent|#[\da-f]{3}|#[\da-f]{6}|#[\da-f]{8})$/i.test(value) ? value : fallback;
 const defaults = { 'push-pin': '#df4545', 'round-pin': '#45a3da', 'paper-clip': '#5b83b4', 'binder-clip': '#3b414b', tape: '#e4c788' };
@@ -154,7 +154,7 @@ function shadow(bounds, input) {
  * not individual data marks or cells. */
 export function decoratePaper(entry) {
     const item = entry.item;
-    if (entry.definition.record.category === 'relation' || item.layer === 'relations' || item.primitives.some(primitive => 'paint' in primitive && (primitive.paint[marker] || primitive.paint['ddn-texture'])) || entry.definition.owner === 'view' && item.layer !== 'views')
+    if (entry.definition.record.category === 'relation' || item.layer === 'relations' || item.primitives.some(primitive => 'paint' in primitive && (primitive.paint[marker] || primitive.paint['sbn-texture'])) || entry.definition.owner === 'view' && item.layer !== 'views')
         return entry;
     const paper = str(pathValue(entry.effective, 'style.paper'), 'plain'), settings = entry.effective.shadow;
     const textureValue = pathValue(entry.effective, 'background.texture');
@@ -187,7 +187,7 @@ export function decoratePaper(entry) {
                 extent = union(extent, { ...sheet, width: w + 1, height: h + 1 });
             }
         }
-        const sheet = [p(outer.kind === 'path' ? outer.d : rectangle(surface), { ...outer.paint, fill, ...(texture ? { 'ddn-texture': texture } : {}) })];
+        const sheet = [p(outer.kind === 'path' ? outer.d : rectangle(surface), { ...outer.paint, fill, ...(texture ? { 'sbn-texture': texture } : {}) })];
         const band = Math.min(h * .13, 24);
         sheet.push(p(rectangle({ x: x + 1, y: y + 1, width: Math.max(0, w - 2), height: band }), { fill: shade(fill, .28), opacity: .48 }));
         if (paper === 'pad') {
@@ -204,7 +204,7 @@ export function decoratePaper(entry) {
         const index = outerIndex >= 0 ? outerIndex : primitives.findIndex(primitive => primitive.kind === 'path' && /z\s*$/i.test(primitive.d) && primitive.paint.fill !== 'none' || primitive.kind === 'ellipse' && primitive.bounds.width >= local.width * .75 && primitive.bounds.height >= local.height * .75);
         const target = primitives[index];
         if (target && 'paint' in target) {
-            primitives[index] = { ...target, paint: { ...target.paint, 'ddn-texture': texture } };
+            primitives[index] = { ...target, paint: { ...target.paint, 'sbn-texture': texture } };
             outerIndex = index;
         }
     }

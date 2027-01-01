@@ -31,7 +31,7 @@ class NativeDesignAssets:
         project = f'{self.engine}-designs-{owner}'
         reference = {'schemaVersion': 1, 'projectId': project, 'assetId': key,
                      'assetVersion': 0, 'assetType': 'ddn-workspace',
-                     'path': f'designs/{key}.ddn', 'displayName': f'{self.title} {kind} design'}
+                     'path': f'designs/{key}.sbnd', 'displayName': f'{self.title} {kind} design'}
         version = request.get('version')
         if version is not None and (type(version) is not int or version < 1):
             raise ProjectAssetError('Select a positive design revision')

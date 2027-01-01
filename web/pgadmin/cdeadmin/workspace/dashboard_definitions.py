@@ -21,7 +21,7 @@ class DashboardDefinitions:
     def __init__(self, assets, authorize, validator=None):
         self.assets = assets
         self.authorize = authorize
-        from .dashboard_validation import validate_dashboard
+        from .monitoring_dashboards.publication import validate_dashboard
         self.validate = validator or validate_dashboard
 
     def _identity(self, owner, sid, target):
@@ -33,7 +33,7 @@ class DashboardDefinitions:
         key = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
         reference = {'schemaVersion': 1, 'projectId': project, 'assetId': key,
                      'assetVersion': 0, 'assetType': 'ddn-workspace',
-                     'path': f'dashboards/{key}.ddn',
+                     'path': f'dashboards/{key}.sbnd',
                      'displayName': f"{ENGINE_NAMES[engine]} {scope['kind']} dashboard draft"}
         return scope, reference
 
@@ -124,7 +124,7 @@ class DashboardDefinitions:
             if (previous['version'] if previous else 0) != body['expected_version']:
                 raise ProjectAssetConflict('Dashboard publication has changed')
             published_ref = {**reference, 'assetId': reference['assetId'] + '-published',
-                             'path': f"dashboards/{reference['assetId']}.published.ddn",
+                             'path': f"dashboards/{reference['assetId']}.published.sbnd",
                              'assetVersion': body['expected_version'],
                              'displayName': f"{ENGINE_NAMES[scope.get('engine', 'firebird')]} {scope['kind']} published dashboard"}
             from sqlalchemy.exc import IntegrityError

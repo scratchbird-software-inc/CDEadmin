@@ -5,8 +5,8 @@ Owner direction, 28 December 2026. Status: **specification only; nothing is buil
 ## 1. What it is, and what it is not
 
 * An **SRSV file** is a zip archive with a fixed internal layout. It is a **full save and restore of one project**: each module's data and the general data sit in their own sub-paths.
-* It is **not** the Git form. Git holds the individual files that the archive contains (JSON-lines tables and DDN text files), so history and diffs work. The archive is the portable, optionally encrypted package of the same files.
-* DDN, DDNA and DDNN files are exchange formats for what a diagram looks like at one point in time. They hold only what is needed to draw. Everything else (task data, bindings, history, settings) is in the store, and therefore in the dump. Diagrams that DDN cannot yet draw are reported to the owner, never stored in the DDN as private extras (`AGENTS.md`).
+* It is **not** the Git form. Git holds the individual files that the archive contains (JSON-lines tables and SBN text files), so history and diffs work. The archive is the portable, optionally encrypted package of the same files.
+* SBN, SBNA and SBNN files are exchange formats for what a diagram looks like at one point in time. They hold only what is needed to draw. Everything else (task data, bindings, history, settings) is in the store, and therefore in the dump. Diagrams that SBN cannot yet draw are reported to the owner, never stored in the SBN as private extras (`AGENTS.md`).
 * It is a **full dump**: nothing else needs to be kept to restore a project. That includes secrets, so they are encrypted (section 6), never omitted and never written as plain text.
 * **Restore replaces.** There is no merge. A project may later live in several local stores or in a remote shared database, so the format describes data, not a particular store engine.
 
@@ -16,7 +16,7 @@ Owner direction, 28 December 2026. Status: **specification only; nothing is buil
 manifest.json                       the index and the checks (section 3)
 general/<table>.jsonl               data not owned by a module (settings, connections, people, permissions)
 <module>/<table>.jsonl              one file per table of a module, for example project_manager/plan_item.jsonl
-<module>/designs/<design-id>/<n>.ddn   a diagram's saved versions, as the DDN text, beside the tables that list them
+<module>/designs/<design-id>/<n>.sbnd   a diagram's saved versions, as the DDN text, beside the tables that list them
 <module>/blobs/<sha256>             a binary attachment, named by its content
 ```
 
@@ -38,7 +38,7 @@ Each module supplies, behind one interface, and the SRSV code knows nothing else
 * `restore(store, tables)`: empty the module's tables and load the dump, **in one transaction where the store allows it**, so a failed restore leaves the project as it was. Where the store cannot, the restore writes to a new store and switches only after every check passes.
 * `migrate(from_version, tables) -> tables`: brings an older dump up to the current schema. A dump **newer** than the running application is refused with the versions named.
 
-Rules: a module exports only what it owns; identifiers (UUIDv7 in the design store, ids in other stores) are kept exactly so references between tables, between modules and from DDN text still resolve; derived data that can be rebuilt (indexes, caches, rendered tiles, result sets of a refresh) is **not** dumped, and the manifest says so per table. Run history, audit entries and version history **are** dumped, since they are the record.
+Rules: a module exports only what it owns; identifiers (UUIDv7 in the design store, ids in other stores) are kept exactly so references between tables, between modules and from SBN text still resolve; derived data that can be rebuilt (indexes, caches, rendered tiles, result sets of a refresh) is **not** dumped, and the manifest says so per table. Run history, audit entries and version history **are** dumped, since they are the record.
 
 ## 5. What is not in the project dump
 
@@ -57,7 +57,7 @@ Rules: a module exports only what it owns; identifiers (UUIDv7 in the design sto
 
 ## 7. Git
 
-Git holds the same files without the zip: the JSON-lines tables and the DDN text, one file per table or diagram version, in the layout above. A project that is kept in Git can be packed into an SRSV and an SRSV can be unpacked into the Git layout; both ways are lossless. Secrets are **not** written to Git: encrypted values stay as ciphertext under a key that is not in the repository, and the module says which fields they are.
+Git holds the same files without the zip: the JSON-lines tables and the SBN text, one file per table or diagram version, in the layout above. A project that is kept in Git can be packed into an SRSV and an SRSV can be unpacked into the Git layout; both ways are lossless. Secrets are **not** written to Git: encrypted values stay as ciphertext under a key that is not in the repository, and the module says which fields they are.
 
 ## 8. Stores and the future
 

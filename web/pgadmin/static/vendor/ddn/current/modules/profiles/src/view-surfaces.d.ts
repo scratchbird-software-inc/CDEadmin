@@ -1,4 +1,4 @@
-/** Versioned view-surface recipes for the unreleased ddn-next-1 defaults. */
+/** Versioned view-surface recipes for the unreleased sbnd_v1.00 defaults. */
 export interface ViewSurfacePreset {
     readonly id: string;
     readonly label: string;

@@ -62,14 +62,14 @@ never alter native resource IDs, authority paths, parent ownership or grants.
 
 Firebird database menus expose native logical/physical Backup forms and a
 dedicated Export destination (SR-F-001348). Export now captures database or
-native-object-branch metadata as a DDN catalog document (or bounded multi-file
+native-object-branch metadata as an SBN catalog document (or bounded multi-file
 workspace for large captures), with paged preview,
 explicit refresh and exact-source download. The same form reads a local catalog
-DDN file or workspace JSON and compares its exact native records with the authorized database
+SBN file or workspace JSON and compares its exact native records with the authorized database
 generation. Differences are paged, with changed field names and explicit
 document-only/current-only states; no SQL execution or deletion is implied.
 Within the same form, a loaded catalog serves as a baseline for a second,
-edited desired DDN file. Native change preview refreshes the current catalog,
+edited desired SBN file. Native change preview refreshes the current catalog,
 reports three-way conflicts, and downloads a review plan or unblocked SQL.
 Structured planning covers canonical scalar and array domain creation, existing domain
 defaults/nullability/checks/comments,
@@ -93,16 +93,16 @@ or a database attachment. Existing native validation and confirmation remain.
 The main explorer sorts Firebird virtual branches first, then alphabetically
 within each group, including object sections.
 
-Firebird functional completion and DDN ownership
+Firebird functional completion and SBN ownership
 ================================================
 
 The owning workflow requirements are in ``firebird_functional_completion.rst``.
-ERD and dashboard display/editing use the Diagram-Design-Notation sister project.
+ERD and dashboard display/editing use the ScratchBird Notation sister project.
 Refresh its consumed snapshot before each build and commit-validation run as
 required by the repository ``AGENTS.md``; the old bundled Designer/runtime pair
 has been replaced with the sister project's current public integration boundary.
 
-Native network Firebird server/database menus expose a read-only DDN dashboard
+Native network Firebird server/database menus expose a read-only SBN dashboard
 (``SR-F-001351``) and a distinct collection-policy form (``SR-F-001352``).
 The latter starts/stops dedicated monitoring and optionally enables MGA-refresh
 heartbeats. It is not a dashboard layout editor. The former performs only scoped
@@ -112,12 +112,12 @@ remaining dashboard editor/fleet/history requirements.
 
 The Firebird engine-root context menu also opens ``SR-F-001351`` at engine scope,
 without requiring a selected server or connecting unmonitored endpoints. Its
-DDN panels distinguish registrations, collector coverage, service-visible files,
+SBN panels distinguish registrations, collector coverage, service-visible files,
 and stale/failed/unknown/permission-limited observations. This scope shares the
 read-only form; collection policy remains per server or registered database.
 
 Firebird engine/server/database menus expose **Edit dashboard draft...** in the
-separate ``SR-F-001353`` form, hosting DDN's unified editor ``SR-F-001350``.
+separate ``SR-F-001353`` form, hosting SBN's unified editor ``SR-F-001350``.
 It reads/saves scoped versioned layout drafts with no live collector feed and
 prompts before discarding unsaved source. Drafts are not automatically published.
 
@@ -133,7 +133,7 @@ Retained monitoring observations
 The passive dashboard links registered engine/server/database targets using
 current owner authorization. Navigation does not admit a collector or change its
 policy. ``SR-F-001354`` displays the selected metric over a bounded volatile
-sample window through DDN, with separate exact-value and gap details. Its point
+sample window through SBN, with separate exact-value and gap details. Its point
 chart never interpolates across collection gaps; source epochs and monotonic
 elapsed time identify reconnect boundaries. Collection and editing stay in their
 separate forms.
@@ -225,7 +225,7 @@ tree. Repeated registrations at the same port additionally show registration IDs
 interface names alone cannot distinguish two Firebird servers on different ports.
 
 The Firebird export workspace (SR-F-001348) includes a native object/branch
-selector, DDN capture, exact native metadata SQL and data-only/metadata-plus-data
+selector, SBN capture, exact native metadata SQL and data-only/metadata-plus-data
 archives. SQL preview lists blockers, external dependencies and creating-user
 requirements. Data capture releases its independent read-only snapshot before
 publishing a download. SR-F-001370, within that workspace, reviews a versioned
@@ -239,7 +239,7 @@ for PSQL; direct application retains complete native statements and one owned
 transaction. Column ADD and final-position statements are shown in these same
 phases, including their stable parent and column identities.
 
-SR-F-001371 identifies the native DDN schema review/application panel embedded
+SR-F-001371 identifies the native SBN schema review/application panel embedded
 in Firebird export (SR-F-001348). Supported-change detail is collapsed by default
 for compact presentation. The panel shows complete primary and final statements,
 source locations, scope, blockers and owned application receipts; it now includes
@@ -249,4 +249,4 @@ columns. The static reference remains visible when reused within the export form
 SR-F-001372 is the read-only statement SQL/plan inspection within the database
 monitoring activity form's Statements category. It uses the dedicated collector,
 revalidates the selected sampled identity and displays bounded native text through
-DDN. It offers no statement execution or session mutation controls.
+SBN. It offers no statement execution or session mutation controls.

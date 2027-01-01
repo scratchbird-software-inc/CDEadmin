@@ -23,7 +23,7 @@ export interface WhysLinkInput {
 }
 /** `incomplete` marks something that is only missing (a problem, a parent): a warning while the file is a draft, an error in a review. */
 export interface WhysIssue {
-    readonly code: 'DDN-WHYS-PROBLEM' | 'DDN-WHYS-CYCLE' | 'DDN-WHYS-PARENT' | 'DDN-WHYS-EVIDENCE' | 'DDN-WHYS-ACTION' | 'DDN-WHYS-STATUS';
+    readonly code: 'SBN-WHYS-PROBLEM' | 'SBN-WHYS-CYCLE' | 'SBN-WHYS-PARENT' | 'SBN-WHYS-EVIDENCE' | 'SBN-WHYS-ACTION' | 'SBN-WHYS-STATUS';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

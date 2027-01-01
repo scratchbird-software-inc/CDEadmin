@@ -128,7 +128,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 
 ### Limits for this database
 
-- **Seven entries in the menu of a database are always greyed out,** and no reason is shown: Dashboard, Monitoring policy, Dashboard designer, Catalog & DDN, Test data, Host utilities, and Import data archive (finding 169). So test data, and comparing a structure with a diagram and applying the differences, cannot be used yet. The dashboard, monitoring and host utilities entries in the menu of the server are separate and are not affected.
+- **Seven entries in the menu of a database are always greyed out,** and no reason is shown: Dashboard, Monitoring policy, Dashboard designer, Catalog & SBN, Test data, Host utilities, and Import data archive (finding 169). So test data, and comparing a structure with a diagram and applying the differences, cannot be used yet. The dashboard, monitoring and host utilities entries in the menu of the server are separate and are not affected.
 - **Changing an existing column.** The table form lets you edit it and then refuses to apply the change. Adding, dropping and renaming columns work (finding 167).
 - **Explain Plan.** The button can be clicked, but Studio always refuses the request for MariaDB (finding 174). Measuring a query works.
 - **SQL written from data rows.** The "copy as SQL" and "export SQL" commands of the data viewer put names in double quotes, which MariaDB normally refuses (finding 158).

@@ -1,0 +1,138 @@
+version sbnd_v1.00
+
+element "k1" as "object"
+    with
+        id "k1"
+        title "Add readme"
+        metadata
+            x_git
+                tag "v1.0"
+
+element "k2" as "object"
+    with
+        id "k2"
+        title "Search by ingredient"
+        metadata
+            x_git
+                branch "feature/search"
+
+element "k3" as "object"
+    with
+        id "k3"
+        title "Fix a spelling mistake"
+
+element "k4" as "object"
+    with
+        id "k4"
+        title "Sort the results"
+        metadata
+            x_git
+                branch "feature/search"
+
+element "k5" as "object"
+    with
+        id "k5"
+        title "Merge search"
+        metadata
+            x_git
+                tag "v1.1"
+
+element "k6" as "object"
+    with
+        id "k6"
+        title "Correct the oven times"
+        metadata
+            x_git
+                branch "fix/oven"
+
+element "k7" as "object"
+    with
+        id "k7"
+        title "Add bread recipes"
+
+element "k8" as "object"
+    with
+        id "k8"
+        title "Merge the correction"
+        metadata
+            x_git
+                tag "v1.2"
+
+relation "c1" as "assoc"
+    with
+        id "c1"
+        endpoints
+            item
+                definition
+                    id "k1"
+            item
+                definition
+                    id "k2"
+
+relation "c2" as "assoc"
+    with
+        id "c2"
+        title "reviewed"
+        endpoints
+            item
+                definition
+                    id "k4"
+            item
+                definition
+                    id "k5"
+
+relation "c3" as "assoc"
+    with
+        id "c3"
+        endpoints
+            item
+                definition
+                    id "k5"
+            item
+                definition
+                    id "k6"
+
+relation "c4" as "assoc"
+    with
+        id "c4"
+        endpoints
+            item
+                definition
+                    id "k6"
+            item
+                definition
+                    id "k8"
+
+view "view" as "git.history@1"
+    with
+        id "view"
+        title "Recipe book releases"
+        selection
+            include
+                item
+                    id "k1"
+                item
+                    id "k2"
+                item
+                    id "k3"
+                item
+                    id "k4"
+                item
+                    id "k5"
+                item
+                    id "k6"
+                item
+                    id "k7"
+                item
+                    id "k8"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+        projection
+            options
+                main_branch "main"

@@ -1,10 +1,10 @@
-"""The quantitative marks of the ``chart.*`` profiles (DDN ``rendering-chart-common.md`` and ``rendering-chart-bar.md``, and for the marks
+"""The quantitative marks of the ``chart.*`` profiles (SBN ``rendering-chart-common.md`` and ``rendering-chart-bar.md``, and for the marks
 those chapters do not yet cover, the reference tools' own drawing): bar, top-k, point, line, area (with layers, stacks, error intervals and a
 linear trend), pie, donut, gauge, funnel, radar, parallel coordinates and candlestick. The sample, distribution, dense and hierarchy marks
 are in ``chart_stats`` and ``chart_graph``.
 
 ScratchBird Studio's own implementation: records become points (filter, order, aggregate, transform) and every mark is drawn through
-:class:`datascene.DataScene`. Where DDN has not specified a mark, the diagnostic ``chart-mark-inferred`` says that it follows the reference tools.
+:class:`datascene.DataScene`. Where SBN has not specified a mark, the diagnostic ``chart-mark-inferred`` says that it follows the reference tools.
 """
 from __future__ import annotations
 
@@ -220,7 +220,7 @@ _OPERATION_FIELDS = {'histogram': ('bins', 'normalize', 'outside'), 'pareto': ()
 
 
 def chart_option_errors(profile: str, authored: Mapping[str, Any]) -> list[str]:
-    """DDN's ``chartOptionErrors`` (projection-rules.ts): the options a mark admits, checked against what the view authored."""
+    """SBN's ``chartOptionErrors`` (projection-rules.ts): the options a mark admits, checked against what the view authored."""
     specialized = profile[6:].split('@')[0]
     transform = authored.get('transform') if isinstance(authored.get('transform'), str) else ''
     operation = transform in ('histogram', 'pareto', 'waterfall', 'boxplot')
@@ -266,7 +266,7 @@ def draw_chart(scene: DataScene, profile: str) -> None:
     if settings.get('transform') is not None:
         authored['transform'] = settings['transform']
     for message in chart_option_errors(profile, authored):
-        scene.issue(message, 'DDN-CHART-OPTION')
+        scene.issue(message, 'SBN-CHART-OPTION')
     if settings.get('aggregate') not in (None, 'none') and mark not in ('bar', 'pie', 'donut', 'topk'):
         scene.issue('Aggregation does not apply to %s.' % mark)
     if settings.get('aggregate') == 'count' and settings.get('unit') is not None:
@@ -278,7 +278,7 @@ def draw_chart(scene: DataScene, profile: str) -> None:
         for d in data:
             depth = value_at(d.values, settings['depth'])
             if not finite(depth) or depth < 0 or depth > 2000:
-                scene.issue('Every extrusion depth must be finite and between 0 and 2000', 'DDN-CHART-DEPTH')
+                scene.issue('Every extrusion depth must be finite and between 0 and 2000', 'SBN-CHART-DEPTH')
     x_key = str(settings.get('x') or (layers[0].get('x') if layers else '') or '')
     y_key = str(settings.get('y') or (layers[0].get('y') if layers else '') or '')
     series_key = str(settings.get('series') or '')
@@ -324,7 +324,7 @@ def draw_chart(scene: DataScene, profile: str) -> None:
                 message = 'Record %s has no value for y (field %s).' % (d.source, y_key)
             else:
                 message = 'Record %s has a y value that is not a number (field %s).' % (d.source, y_key)
-            scene.issue(message, 'DDN-CHART-DATA', 'error', d.source)
+            scene.issue(message, 'SBN-CHART-DATA', 'error', d.source)
             continue
         series = value_at(d.values, series_key) if series_key else ''
         if series_key and not isinstance(series, str) and not finite(series):
@@ -632,7 +632,7 @@ def _cartesian(scene: DataScene, points: list[Point], plot: dict[str, float], se
             scene.add('Linear trend' if method == 'linear' else 'LOESS trend', plot, [path(points_path(ends), '#dc2626', 'none', **{'stroke-dasharray': '6 3'})], 'view',
                       [c for p in plotted for c in p.datum.contributors], 'Least-squares linear fit' if method == 'linear' else 'Local linear fit; tricube weights; 2/3 span; no robust iterations')
         except (ValueError, ArithmeticError) as error:
-            scene.issue(str(error), 'DDN-PJW04', 'warning')
+            scene.issue(str(error), 'SBN-PJW04', 'warning')
     if errors:
         for p in [q for q in plotted if not q.gap]:
             lo, hi = error_ends(p)
@@ -651,7 +651,7 @@ def _gauge_bands(option: Any) -> list[tuple[float, float, str]] | None:
     """The bands of a gauge as (from, to, colour); None when the option is not one to eight entries whose ``to`` rises strictly to 100."""
     if option is None:
         option = [{'to': 25}, {'to': 50}, {'to': 75}, {'to': 100}]
-    if isinstance(option, Mapping) and set(option) == {'items'}:  # a DDN list option arrives as {'items': [...]}
+    if isinstance(option, Mapping) and set(option) == {'items'}:  # an SBN list option arrives as {'items': [...]}
         option = option['items']
     if not isinstance(option, (list, tuple)) or not 1 <= len(option) <= 8:
         return None
@@ -808,7 +808,7 @@ def _radar(scene: DataScene, points: list[Point], plot: dict[str, float], settin
             continue
         unknown = any(unknown_at)
         if unknown:
-            scene.issue('Constant or missing axes are UNKNOWN at mid-height.', 'DDN-PJW04', 'warning')
+            scene.issue('Constant or missing axes are UNKNOWN at mid-height.', 'SBN-PJW04', 'warning')
         color = COLORS[si % 7]
         scene.add(name or mark, plot, [path(points_path(coords, mark == 'radar'), color, color if mark == 'radar' else 'none', **{'fill-opacity': 0.12}), *[ellipse(x, y, 3, '#fff', stroke=color, **{'stroke-width': 1.5}) if unknown_at[k] else ellipse(x, y, 3, color) for k, (x, y) in enumerate(coords)]],
                   members[0].datum.source, [c for p in members for c in p.datum.contributors])

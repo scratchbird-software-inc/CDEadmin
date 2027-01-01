@@ -248,7 +248,7 @@ def browser(app,output,sid,target,post,password,binary,driver_binary,online_copy
             native['definition']=(native['definition'].replace('varchar(80)','text') if copying else
                 native['definition'].replace(') ENGINE=',', `desktop_native_column` INT NULL) ENGINE='))
             altered=_json(_json(native));desired['files']={name:text.replace(original,altered) for name,text in desired['files'].items()}
-            files=[('MySQL baseline DDN file','desktop-baseline.json',baseline),('MySQL catalog DDN file','desktop-desired.json',desired)]
+            files=[('MySQL baseline SBN file','desktop-baseline.json',baseline),('MySQL catalog SBN file','desktop-desired.json',desired)]
             for aria,name,value in files:
                 filename=output/name;filename.write_text(json.dumps(value))
                 wait.until(lambda b:b.find_element(By.CSS_SELECTOR,'input[aria-label="'+aria+'"]')).send_keys(str(filename))
@@ -264,8 +264,8 @@ def browser(app,output,sid,target,post,password,binary,driver_binary,online_copy
             wait.until(lambda _b:consent.find_element(By.TAG_NAME,'input').is_selected())
             click('Start controlled ALTER')
             if copying:click('Allow reviewed copy cutover')
-            wait.until(lambda b:'Controlled job: terminal' in b.find_element(By.CSS_SELECTOR,'[aria-label="Controlled MySQL DDN change"]').text)
-            panel=driver.find_element(By.CSS_SELECTOR,'[aria-label="Controlled MySQL DDN change"]');assert 'Native outcome: committed' in panel.text
+            wait.until(lambda b:'Controlled job: terminal' in b.find_element(By.CSS_SELECTOR,'[aria-label="Controlled MySQL SBN change"]').text)
+            panel=driver.find_element(By.CSS_SELECTOR,'[aria-label="Controlled MySQL SBN change"]');assert 'Native outcome: committed' in panel.text
             click('Observe current native table');definition=field('Controlled ALTER current native definition')
             wait.until(lambda _b:('text' if copying else 'desktop_native_column') in definition.get_attribute('value'))
             driver.execute_script('arguments[0].scrollIntoView({block:"center"});',definition)

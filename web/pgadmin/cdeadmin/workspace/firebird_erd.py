@@ -117,10 +117,10 @@ def build_diagram(resources, provenance):
         label = 'Firebird relations — page ' + str(len(views) + 1)
         blocks.append(ddn.graph_view(view_id, label, [key(identity) for identity in sorted(selected)],
             [(edge, key(source), key(target)) for edge, source, target in edges]))
-        views.append({'id': view_id, 'label': label, 'entry': 'relations.ddn'})
+        views.append({'id': view_id, 'label': label, 'entry': 'relations.sbnd'})
     source = ddn.header(module) + '\n'.join(declarations + blocks)
     if len(source.encode('utf-16-le')) // 2 > MAX_DDN_UNITS or len(source.encode()) > MAX_BYTES:
         raise ValueError('Relational diagram exceeds the paired SBN document limit; select a smaller branch')
-    return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.ddn', 'view': views[0]['id'], 'files': {'relations.ddn': source}},
+    return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.sbnd', 'view': views[0]['id'], 'files': {'relations.sbnd': source}},
             'views': views, 'resource_mapping': mapping, 'warnings': warnings,
-            'filename': 'firebird-relations.ddn', 'deployment': 'diagram-only', 'foreign_keys': len(edges)}
+            'filename': 'firebird-relations.sbnd', 'deployment': 'diagram-only', 'foreign_keys': len(edges)}

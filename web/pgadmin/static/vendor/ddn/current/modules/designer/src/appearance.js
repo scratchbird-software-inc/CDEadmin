@@ -51,22 +51,22 @@ export function openAppearance(viewer, panel, commit) {
         label.textContent = t('appearance.applyTo');
         const scope = document.createElement('select');
         scope.setAttribute('aria-label', t('appearance.applyTo'));
-        scope.dataset.ddnLiveIgnore = '';
+        scope.dataset.sbnLiveIgnore = '';
         scopes.forEach((s, i) => scope.add(new Option(s.label, String(i))));
         label.append(scope);
         body.append(label);
         const targetLabel = document.createElement('p');
-        targetLabel.className = 'ddn-appearance-target';
+        targetLabel.className = 'sbn-appearance-target';
         body.append(targetLabel);
         const tabs = document.createElement('div');
-        tabs.className = 'ddn-appearance-tabs';
+        tabs.className = 'sbn-appearance-tabs';
         tabs.setAttribute('role', 'tablist');
         tabs.setAttribute('aria-label', t('appearance.sections'));
         body.append(tabs);
         const content = document.createElement('div');
         body.append(content);
         const message = document.createElement('p');
-        message.className = 'ddn-appearance-message';
+        message.className = 'sbn-appearance-message';
         message.setAttribute('role', 'status');
         body.append(message);
         let changes = {}, values = new Map(), chosen = 0, tab = 'Background', loading = false, ticket = 0;
@@ -79,9 +79,9 @@ export function openAppearance(viewer, panel, commit) {
             render(); }).catch(error => { message.textContent = error.message; }); }); container.append(button); };
         const preview = (container) => {
             const sample = document.createElement('div');
-            sample.className = 'ddn-appearance-preview';
+            sample.className = 'sbn-appearance-preview';
             sample.textContent = t('appearance.sample');
-            sample.style.cssText = 'min-height:88px;padding:12px;border:1px solid var(--ddn-ui-border);border-radius:4px;white-space:pre-line;overflow:hidden';
+            sample.style.cssText = 'min-height:88px;padding:12px;border:1px solid var(--sbn-ui-border);border-radius:4px;white-space:pre-line;overflow:hidden';
             container.append(sample);
             return () => {
                 const fill = String(effective('background.color', '#ffffff')), texture = textureBackground(effective('background.texture', null), fill);
@@ -117,7 +117,7 @@ export function openAppearance(viewer, panel, commit) {
             }
             if (tab === 'Background') {
                 const update = preview(content), grid = document.createElement('div');
-                grid.className = 'ddn-appearance-grid';
+                grid.className = 'sbn-appearance-grid';
                 content.append(grid);
                 const color = colourField(grid, t('appearance.backgroundColour'), String(effective('background.color', '#ffffff')));
                 color.addEventListener('input', () => { changed('background.color', color.value); update(); });
@@ -140,7 +140,7 @@ export function openAppearance(viewer, panel, commit) {
             }
             else if (tab === 'Font') {
                 const update = preview(content), grid = document.createElement('div');
-                grid.className = 'ddn-appearance-grid';
+                grid.className = 'sbn-appearance-grid';
                 content.append(grid);
                 const names = [...new Set(['sans', 'serif', 'mono', 'handwriting', ...listFonts(document).map(f => f.family), String(effective('style.font', 'sans'))])];
                 const family = select(grid, t('appearance.fontFamily'), 'Font family', names, String(effective('style.font', 'sans'))), size = numberField(grid, t('appearance.fontSize'), Number(effective('style.font_size', 16)) * .75, { min: 6, max: 48, step: .5 });
@@ -171,7 +171,7 @@ export function openAppearance(viewer, panel, commit) {
                     return; if (file.size > 32 * 1024 * 1024) {
                     message.textContent = t('appearance.error.fontPackSize');
                     return;
-                } void file.text().then(async (text) => { const pack = JSON.parse(text); if (pack?.format !== 'ddn-font-resources-1' || !Array.isArray(pack.resources))
+                } void file.text().then(async (text) => { const pack = JSON.parse(text); if (pack?.format !== 'sbn-font-resources-1' || !Array.isArray(pack.resources))
                     throw Error(t('appearance.error.fontPack')); await installFontResources(document, pack.resources); if (body.isConnected) {
                     if (body.ownerDocument !== document)
                         await installFontResources(body.ownerDocument, pack.resources);
@@ -182,7 +182,7 @@ export function openAppearance(viewer, panel, commit) {
                 const exportFonts = document.createElement('button');
                 exportFonts.type = 'button';
                 exportFonts.textContent = t('appearance.exportFonts');
-                exportFonts.addEventListener('click', () => download(document, 'ddn-font-resources.json', JSON.stringify({ format: 'ddn-font-resources-1', resources: getFontResources(document) }, null, 2)));
+                exportFonts.addEventListener('click', () => download(document, 'sbn-font-resources.json', JSON.stringify({ format: 'sbn-font-resources-1', resources: getFontResources(document) }, null, 2)));
                 content.append(exportFonts);
                 const note = document.createElement('p');
                 note.textContent = t('appearance.fontNote');
@@ -194,7 +194,7 @@ export function openAppearance(viewer, panel, commit) {
                 const selectedPreset = choices.find(p => Object.entries(p.properties).every(([path, value]) => JSON.stringify(effective(path, undefined)) === JSON.stringify(value)))?.id ?? '';
                 const pick = choiceField(content, t('appearance.preset'), choices.map(p => ({ value: p.id, label: p.name, description: t(p.id.startsWith('standard-') ? 'appearance.preset.standard' : p.scope === 'company' ? 'appearance.preset.company' : 'appearance.preset.user', { name: p.name }), preview: (document) => {
                         const sample = document.createElement('span');
-                        sample.className = 'ddn-choice-surface';
+                        sample.className = 'sbn-choice-surface';
                         sample.textContent = t('appearance.presetSample');
                         const fill = String(p.properties['background.color'] ?? '#ffffff'), texture = textureBackground(p.properties['background.texture'], fill);
                         sample.style.backgroundColor = fill;
@@ -212,7 +212,7 @@ export function openAppearance(viewer, panel, commit) {
                     message.textContent = t('appearance.presetApplied');
                 } });
                 const name = field(content, t('appearance.newPreset'), 'My appearance'), save = document.createElement('button');
-                name.dataset.ddnLiveIgnore = '';
+                name.dataset.sbnLiveIgnore = '';
                 save.type = 'button';
                 save.textContent = t('appearance.savePreset');
                 save.addEventListener('click', () => {
@@ -254,7 +254,7 @@ export function openAppearance(viewer, panel, commit) {
                 const exportButton = document.createElement('button');
                 exportButton.type = 'button';
                 exportButton.textContent = t('appearance.exportPresets');
-                exportButton.addEventListener('click', () => download(document, 'ddn-appearance-presets.json', serializePresetPack(library)));
+                exportButton.addEventListener('click', () => download(document, 'sbn-appearance-presets.json', serializePresetPack(library)));
                 content.append(exportButton);
                 const note = document.createElement('p');
                 note.textContent = t('appearance.presetNote');

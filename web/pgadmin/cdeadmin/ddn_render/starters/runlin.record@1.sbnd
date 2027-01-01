@@ -1,0 +1,109 @@
+version sbnd_v1.00
+
+element "J1" as "object"
+    with
+        id "J1"
+        title "Load"
+        metadata
+            x_runlin
+                kind "job"
+                id "j"
+
+element "D1" as "object"
+    with
+        id "D1"
+        title "Orders"
+        metadata
+            x_runlin
+                kind "dataset"
+
+element "D2" as "object"
+    with
+        id "D2"
+        title "Clean"
+        metadata
+            x_runlin
+                kind "dataset"
+                id "c"
+
+element "D3" as "object"
+    with
+        id "D3"
+        title "Spare"
+        metadata
+            x_runlin
+                kind "dataset"
+
+element "Q1" as "object"
+    with
+        id "Q1"
+        title "run-1"
+        metadata
+            x_runlin
+                kind "run"
+                job "Load"
+                state "completed"
+                started "Mon 01:00"
+                ended "Mon 01:10"
+                inputs "Orders"
+                outputs "Clean"
+
+element "Q2" as "object"
+    with
+        id "Q2"
+        title "run-2"
+        metadata
+            x_runlin
+                kind "run"
+                job "load"
+                state "failed"
+                inputs "Orders; Spare"
+
+element "E1" as "object"
+    with
+        id "E1"
+        title "Done"
+        metadata
+            x_runlin
+                kind "event"
+                run "run-1"
+                type "complete"
+                time "Mon 01:10"
+
+element "E2" as "object"
+    with
+        id "E2"
+        title "Stopped"
+        metadata
+            x_runlin
+                kind "event"
+                run "run-2"
+                type "fail"
+                note "Disk full"
+
+view "view" as "runlin.record@1"
+    with
+        id "view"
+        title "Run lineage record"
+        selection
+            include
+                item
+                    id "J1"
+                item
+                    id "D1"
+                item
+                    id "D2"
+                item
+                    id "D3"
+                item
+                    id "Q1"
+                item
+                    id "Q2"
+                item
+                    id "E1"
+                item
+                    id "E2"
+        projection
+            options
+                runlin_record "Demo"
+                runlin_namespace "shop"

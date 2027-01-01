@@ -5,7 +5,7 @@
  * straight-line distances between the centres of the two places of each step, times spag_scale when it is written) and the caption "p places, a alternatives, s steps". Rules: standard/codex/SPAG-RULES.md.
  */
 export declare const SPAG_PLACE_KIND = "place", SPAG_STEP_KIND = "step";
-export type SpagCode = 'DDN-SPAG-SCALE' | 'DDN-SPAG-KIND' | 'DDN-SPAG-STEP' | 'DDN-SPAG-ORDER' | 'DDN-SPAG-DUPLICATE' | 'DDN-SPAG-EMPTY';
+export type SpagCode = 'SBN-SPAG-SCALE' | 'SBN-SPAG-KIND' | 'SBN-SPAG-STEP' | 'SBN-SPAG-ORDER' | 'SBN-SPAG-DUPLICATE' | 'SBN-SPAG-EMPTY';
 export interface SpagPlaceInput {
     readonly key: string;
     readonly title: string;

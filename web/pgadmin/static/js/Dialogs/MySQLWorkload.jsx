@@ -1,8 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField, Typography} from '@mui/material';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {dashboardPanelFiles} from '../cdeadmin_ui/integrations/ddn/dashboardPanels';
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
 import {SqlMySQLPlanResult} from '../cdeadmin_ui/surfaces/SqlMySQLDiagnostics';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import UnifiedDataGrid from '../cdeadmin_ui/data/UnifiedDataGrid';
@@ -13,27 +12,6 @@ const fields = {schema_name: 'Schema', digest_text: 'Native normalized SQL', cou
   sum_timer_wait: 'Total latency (ps)', avg_timer_wait: 'Mean latency (ps)', sum_rows_examined: 'Rows examined',
   sum_created_tmp_tables: 'Temporary tables', sum_created_tmp_disk_tables: 'Disk temporary tables', first_seen: 'First seen', last_seen: 'Last seen'};
 const valueText = value => value == null ? 'Unavailable' : typeof value === 'object' ? JSON.stringify(value) : String(value);
-
-export function workloadDashboardFiles(snapshot) {
-  const rows = name => snapshot?.groups?.[name]?.status === 'available' ? snapshot.groups[name].rows : [];
-  return dashboardPanelFiles([
-    {id: 'coverage', title: 'MySQL workload coverage', rows: [
-      ['Scope', snapshot?.schema_name ?? 'Server'], ['Native identity', snapshot?.identity?.server_uuid],
-      ['Basis', 'Cumulative native summaries; timers in picoseconds; no inferred rates'],
-      ['Reset observation', 'FIRST_SEEN / observed decreases; undetected resets remain possible'],
-      ...Object.entries(snapshot?.groups || {}).map(([name, item]) => [name, item.status, item.scope, item.truncated ? 'Top 100; truncated' : '']),
-      ...rows('workload_settings').flatMap(row => Object.entries(row).map(([key, value]) => [key, valueText(value)])),
-      ...rows('workload_epoch').map(row => [row.variable_name, row.variable_value]),
-      ...rows('workload_consumers').map(row => [row.name, row.enabled]),
-      ...rows('workload_instruments').map(row => [row.family, `Enabled ${row.enabled_count}/${row.instrument_count}; timed ${row.timed_count}`]),
-    ]},
-    {id: 'waits', title: 'Server waits — not attributed to selected digest', rows:
-      rows('workload_waits').slice(0, 10).map(row => [row.event_name, row.sum_timer_wait, `picoseconds; count ${row.count_star}`])},
-    {id: 'indexes', title: 'Native index activity — not attributed to selected digest', rows:
-      rows('workload_indexes').slice(0, 10).map(row => [`${row.object_schema}.${row.object_name} / ${row.index_name ?? 'no index'}`,
-        row.sum_timer_wait, `picoseconds; reads ${row.count_read}; writes ${row.count_write}`])},
-  ], 'MySQL workload observations', 'scratchrobin.mysql.workload');
-}
 
 function NativeRows({rows, label}) {
   const keys = [...new Set((rows || []).flatMap(Object.keys))];
@@ -81,7 +59,7 @@ export default function MySQLWorkload({post, databaseTargetId=null}) {
     } finally {if(token === generation.current) setBusy(false);}
   };
   const digests = snapshot?.groups?.workload_digests;
-  const files = useMemo(() => workloadDashboardFiles(snapshot), [snapshot]);
+  const workload = useMemo(() => ({snapshot: snapshot || null}), [snapshot]);
   const choose = row => {setSelected(row); setSample(null); setPlan(null); setWaits(null);};
   const selectedRequest = selected ? {schema_name: selected.schema_name, digest: selected.digest} : {};
   const slowRequest = {confirmed: true, start_utc: start, end_utc: end};
@@ -125,7 +103,7 @@ export default function MySQLWorkload({post, databaseTargetId=null}) {
           exportable={false}
         />
       </Box>
-      <Box sx={{height: 480, overflow: 'auto', my: 1}}><DDNViewerSurface presentation files={files} entry="dashboard.ddn" view="dashboard" /></Box>
+      <Box sx={{height: 480, overflow: 'auto', my: 1}}><HostFigure name="mysql.workload" data={workload} /></Box>
       <Box component="details"><Box component="summary">All native wait and index observations / coverage</Box>
         {['workload_waits', 'workload_indexes', 'workload_consumers', 'workload_instruments', 'workload_settings', 'workload_epoch'].map(name => <Box key={name}>
           <Typography component="h4">{name}: {snapshot.groups[name]?.status} ({snapshot.groups[name]?.scope}){snapshot.groups[name]?.truncated ? ' — top 100, truncated' : ''}</Typography>

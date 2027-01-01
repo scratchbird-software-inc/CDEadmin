@@ -1,0 +1,76 @@
+version sbnd_v1.00
+
+element "a" as "object"
+    with
+        id "a"
+        title "Payment errors alert fires"
+        metadata
+            x_incident
+                time "2026-03-03T14:05:00Z"
+                kind "detected"
+                who "On-call engineer"
+
+element "b" as "object"
+    with
+        id "b"
+        title "The 13:50 release broke the gateway client"
+        metadata
+            x_incident
+                time "2026-03-03T14:12:00Z"
+                kind "hypothesis"
+                state "rejected"
+                who "Maria Santos"
+
+element "c" as "object"
+    with
+        id "c"
+        title "Switch traffic to the backup card network"
+        metadata
+            x_incident
+                time "2026-03-03T14:28:00Z"
+                kind "action"
+                state "done"
+                who "Ken Ito"
+                runbook "RB-12 Switch card network"
+
+element "d" as "object"
+    with
+        id "d"
+        title "Card payments are working again"
+        metadata
+            x_incident
+                time "2026-03-03T14:52:00Z"
+                kind "mitigated"
+
+element "e" as "object"
+    with
+        id "e"
+        title "Backup network switched off"
+        metadata
+            x_incident
+                time "2026-03-03T16:15:00Z"
+                kind "resolved"
+                who "Ken Ito"
+
+view "view" as "incident.timeline@1"
+    with
+        id "view"
+        title "Incident timeline"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "d"
+                item
+                    id "e"
+        projection
+            options
+                severity "sev2"
+                status "resolved"
+                impact "About 30 percent of card payments failed for 47 minutes"
+                lead "Maria Santos"

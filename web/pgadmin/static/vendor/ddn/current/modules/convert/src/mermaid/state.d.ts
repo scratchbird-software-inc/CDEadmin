@@ -27,11 +27,11 @@ export interface Transition {
     effect?: string;
 }
 export interface StateWrite {
-    /** The DDN profile; by default state.composite@1 when states nest, else state.flat@1. */
+    /** The SBN profile; by default state.composite@1 when states nest, else state.flat@1. */
     profile?: string;
     /** The source diagram type named in the result. */
     diagram?: string;
-    /** A layout direction already in DDN words (down, up, left, right). */
+    /** A layout direction already in SBN words (down, up, left, right). */
     layout?: string;
     /** Regions nest (each holds only its own states and names its parent) instead of holding every descendant. */
     tree?: boolean;

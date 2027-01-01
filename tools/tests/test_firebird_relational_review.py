@@ -73,7 +73,7 @@ def test_foreign_identity_and_edited_adapter_fields_block_handoff():
 
 
 @pytest.mark.parametrize('snapshot', [{}, {'format': 'ddn-source-workspace@1', 'files': {}, 'entry': 'a', 'view': 'v'},
-    {'format': 'ddn-source-workspace@1', 'files': {'../bad.ddn': ''}, 'entry': '../bad.ddn', 'view': 'v'}])
+    {'format': 'ddn-source-workspace@1', 'files': {'../bad.sbnd': ''}, 'entry': '../bad.sbnd', 'view': 'v'}])
 def test_invalid_source_envelopes_never_reach_native_processing(snapshot):
     with pytest.raises(ValueError): read_relations(snapshot)
 
@@ -81,7 +81,7 @@ def test_invalid_source_envelopes_never_reach_native_processing(snapshot):
 def test_graphical_type_nullable_and_comment_edits_prepare_native_review():
     current = capture(); original = current['diagram']['snapshot']
     desired = deepcopy(original)
-    desired['files']['relations.ddn'] = desired['files']['relations.ddn'].replace('datatype "BIGINT"', 'datatype "INT128"', 1).replace('nullable false', 'nullable true\n        description "Graphical comment"', 1)
+    desired['files']['relations.sbnd'] = desired['files']['relations.sbnd'].replace('datatype "BIGINT"', 'datatype "INT128"', 1).replace('nullable false', 'nullable true\n        description "Graphical comment"', 1)
     result = handoff(current['snapshot'], original, desired)
     facts = read_catalog(result['desired'])['rows']['column:Child:Exact"A']['native']
     assert facts['field_type'] == 26 and facts['not_null'] is None
@@ -93,7 +93,7 @@ def test_graphical_type_nullable_and_comment_edits_prepare_native_review():
 def test_graphical_and_native_conflicts_block_the_handoff():
     current = capture(); original = current['diagram']['snapshot']
     desired = edit(original, 'column:Child:Exact"A', field_type=8)
-    desired['files']['relations.ddn'] = desired['files']['relations.ddn'].replace('datatype "BIGINT"', 'datatype "INT128"', 1)
+    desired['files']['relations.sbnd'] = desired['files']['relations.sbnd'].replace('datatype "BIGINT"', 'datatype "INT128"', 1)
     with pytest.raises(ValueError, match='disagree'):
         handoff(current['snapshot'], original, desired)
 

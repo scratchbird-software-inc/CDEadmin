@@ -4,8 +4,8 @@
  "title": "Verifier",
  "purpose": "Checks a notation file on the host and says what is wrong and where.",
  "audited": {
-  "date": "2026-12-31",
-  "commit": "5f9308cfd",
+  "date": "2027-01-01",
+  "commit": "4abe7e33e",
   "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
  },
  "depends_on": [],
@@ -16,14 +16,17 @@
    "label": "Syntax, with the place",
    "state": "partly",
    "complexity": "complex",
-   "note": "Studio's reader accepts almost anything. In a small test a broken document produced no message. It does not say where a fault is.",
+   "note": "A mistake in the short form is reported with its line. In the long form Studio still passes over most mistakes without a message.",
    "evidence": [
     {
      "side": "host",
      "file": "web/pgadmin/cdeadmin/ddn_render/parse.py",
      "text": "def parse_tree(",
-     "hash": "3e0ddfd06f74aab5"
+     "hash": "383094a8773400ef"
     }
+   ],
+   "tests": [
+    "tools/tests/test_studio_scene_host_drawing.py::test_the_short_form_is_drawn_and_a_mistake_in_it_says_where"
    ]
   },
   {
@@ -46,7 +49,7 @@
      "side": "host",
      "file": "web/pgadmin/cdeadmin/ddn_render/review_rules.py",
      "text": "def diagnostics(",
-     "hash": "bb530c15e37cb819"
+     "hash": "6e1d48767e97e7d1"
     }
    ],
    "tests": [
@@ -94,16 +97,19 @@
    "id": "nt-ver-6",
    "requirement": "NT-VER-6",
    "label": "Check dashboards",
-   "state": "missing",
+   "state": "working",
    "complexity": "moderate",
-   "note": "It is done, by the notation project's verifier, before a dashboard is published.",
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/workspace/dashboard_validation.py",
+     "file": "web/pgadmin/cdeadmin/workspace/monitoring_dashboards/publication.py",
      "text": "def validate_dashboard(",
-     "hash": "cfd2808d38e1d469"
+     "hash": "bf2771165e81020c"
     }
+   ],
+   "tests": [
+    "tools/tests/test_monitoring_dashboards.py::test_what_a_layout_may_not_say",
+    "tools/tests/test_monitoring_dashboards.py::test_what_a_layout_may_say"
    ]
   },
   {

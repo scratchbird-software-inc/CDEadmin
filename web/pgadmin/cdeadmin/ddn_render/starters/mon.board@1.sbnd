@@ -1,0 +1,57 @@
+version sbnd_v1.00
+
+element "w1" as "object"
+    with
+        id "w1"
+        title "cpu"
+        metadata
+            x_mon
+                kind "source"
+                value 42
+                unit "%"
+                age 4
+                warn 70
+                crit 90
+
+element "w2" as "object"
+    with
+        id "w2"
+        title "disk free"
+        metadata
+            x_mon
+                kind "source"
+                value 18
+                unit "GB"
+                age 12
+                warn 25
+                crit 10
+                bad "below"
+
+element "w3" as "object"
+    with
+        id "w3"
+        title "Disk cleaned"
+        metadata
+            x_mon
+                kind "event"
+                time "11:55"
+                source "Disk Free"
+                severity "info"
+
+view "view" as "mon.board@1"
+    with
+        id "view"
+        title "Monitoring snapshot"
+        selection
+            include
+                item
+                    id "w1"
+                item
+                    id "w2"
+                item
+                    id "w3"
+        projection
+            options
+                mon_board "Demo"
+                mon_asof "noon"
+                mon_stale 10

@@ -1,0 +1,135 @@
+version sbnd_v1.00
+
+element "card" as "application"
+    with
+        id "card"
+        title "Travel card"
+        metadata
+            x_invariant
+                item
+                    after
+                        id "link1"
+                    label "card read"
+                    role "setting"
+
+element "gate" as "service"
+    with
+        id "gate"
+        title "Gate"
+
+element "host" as "service"
+    with
+        id "host"
+        title "Ticket office"
+
+relation "link1" as "uml.message"
+    with
+        id "link1"
+        title "hold card"
+        endpoints
+            item
+                definition
+                    id "card"
+            item
+                definition
+                    id "gate"
+        metadata
+            x_message
+                sort "asynch"
+
+relation "link2" as "uml.message"
+    with
+        id "link2"
+        title "check"
+        endpoints
+            item
+                definition
+                    id "gate"
+            item
+                definition
+                    id "host"
+        metadata
+            x_message
+                sort "asynch"
+
+relation "link3" as "uml.message"
+    with
+        id "link3"
+        title "valid"
+        endpoints
+            item
+                definition
+                    id "host"
+            item
+                definition
+                    id "gate"
+        metadata
+            x_message
+                sort "asynch"
+
+relation "link4" as "uml.message"
+    with
+        id "link4"
+        title "count"
+        endpoints
+            item
+                definition
+                    id "gate"
+            item
+                definition
+                    id "host"
+        metadata
+            x_message
+                sort "lost"
+
+relation "link5" as "uml.message"
+    with
+        id "link5"
+        title "open"
+        endpoints
+            item
+                definition
+                    id "gate"
+            item
+                definition
+                    id "card"
+        metadata
+            x_message
+                sort "asynch"
+
+element "refund" as "msc.hmscref"
+    with
+        id "refund"
+        title "Refund"
+        metadata
+            x_hmscref
+                params
+                    item "card"
+                    item "amount"
+
+view "view" as "msc.basic@1"
+    with
+        id "view"
+        title "Ticket gate"
+        selection
+            include
+                item
+                    id "card"
+                item
+                    id "gate"
+                item
+                    id "host"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "refund"
+        background
+            color "#ffffff"

@@ -341,6 +341,9 @@ _complete_bundle() {
         curl https://curl.se/ca/cacert.pem -o cacert.pem -s
     popd > /dev/null || exit
 
+    # the compiled part of the diagram drawing; without it diagrams are drawn by the slower Python code
+    python3 "${SOURCE_DIR}/tools/development/drawing_kernel.py" "${BUILD_ROOT}/drawing" || echo "WARNING: diagrams will be drawn by the slower Python code"
+
     # copy the web directory to the bundle as it is required by runtime
     cp -r "${SOURCE_DIR}/web" "${BUNDLE_DIR}/Contents/Resources/"
     cd "${BUNDLE_DIR}/Contents/Resources/web" || exit

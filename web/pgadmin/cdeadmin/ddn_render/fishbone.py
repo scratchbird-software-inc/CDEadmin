@@ -18,6 +18,8 @@ from . import parse, relations
 from .sequence import _fmt, _label, _line, _path, _polygon, method_caption
 
 PROFILES = ('fishbone.basic@1',)
+ROLES = ('quality.effect', 'quality.category', 'quality.cause')
+NOTE = 'Possible causes, not proven causality · branches are source relationships · repeated appearances retain one identity.'
 SLOPE, INDENT = 0.5, 28.0
 INK_BONE = '#334155'
 
@@ -33,6 +35,11 @@ class Branch:
     y: float = 0.0
     width: float = 0.0
     index: int = 0
+
+
+def note(items: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """The view's own footnote (section 4), under everything drawn."""
+    return method_caption(items, NOTE)
 
 
 def _scale(record: parse.Record, appearance: Mapping[str, Any]) -> float:
@@ -191,7 +198,7 @@ def build(nodes: Sequence[parse.Record], edges: Sequence[parse.Record], appearan
         for b in cat.children:
             frac = (b.y - tip[1]) / (joint[1] - tip[1])
             draw(b, left_col, (tip[0] + (joint[0] - tip[0]) * frac, b.y))
-    note = method_caption(items, 'Possible causes, not proven causality · branches are source relationships · repeated appearances retain one identity.')
-    if note:
-        items.append(note)
+    footnote = note(items)
+    if footnote:
+        items.append(footnote)
     return items

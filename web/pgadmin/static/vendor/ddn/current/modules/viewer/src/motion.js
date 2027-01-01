@@ -60,7 +60,7 @@ export function pathLength(d) {
     return Number.isFinite(length) ? length : 0;
 }
 const round = (n) => Math.round(n * 1000) / 1000;
-/** Appends the SMIL for a `ddn-motion` paint record to `group`, which already holds the route path. */
+/** Appends the SMIL for a `sbn-motion` paint record to `group`, which already holds the route path. */
 export function appendMotion(document, group, route, d, motion) {
     const m = (motion && typeof motion === 'object' && !Array.isArray(motion) ? motion : {});
     const ns = 'http://www.w3.org/2000/svg', el = (name, attrs) => { const e = document.createElementNS(ns, name); for (const [k, v] of Object.entries(attrs))
@@ -83,7 +83,7 @@ export function appendMotion(document, group, route, d, motion) {
         marker.setAttribute('fill', String(m.color));
         marker.setAttribute('pointer-events', 'none');
         marker.setAttribute('aria-hidden', 'true');
-        marker.setAttribute('data-ddn-motion-marker', '');
+        marker.setAttribute('data-sbn-motion-marker', '');
         marker.append(el('animateMotion', { path: d, dur: duration + 's', begin: round(-i * duration / rate) + 's', repeatCount: 'indefinite', rotate: 'auto' }));
         group.append(marker);
     }

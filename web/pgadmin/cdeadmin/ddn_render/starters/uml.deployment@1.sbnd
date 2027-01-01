@@ -1,0 +1,136 @@
+version sbnd_v1.00
+
+element "phone" as "uml.device"
+    with
+        id "phone"
+        title "Visitor phone"
+
+element "web" as "uml.node"
+    with
+        id "web"
+        title "Web server"
+
+element "run" as "uml.executionenv"
+    with
+        id "run"
+        title "Page runtime"
+
+element "site" as "uml.artifact"
+    with
+        id "site"
+        title "site.zip"
+
+element "db" as "uml.node"
+    with
+        id "db"
+        title "Database server"
+
+element "store" as "uml.artifact"
+    with
+        id "store"
+        title "orders.fdb"
+
+element "shop" as "uml.component"
+    with
+        id "shop"
+        title "Shop pages"
+
+relation "link1" as "uml.commpath"
+    with
+        id "link1"
+        title "HTTPS"
+        endpoints
+            item
+                definition
+                    id "phone"
+            item
+                definition
+                    id "web"
+        metadata
+            x_endlabels
+                source
+                    multiplicity "*"
+                target
+                    multiplicity "1"
+
+relation "link2" as "uml.commpath"
+    with
+        id "link2"
+        title "TCP"
+        endpoints
+            item
+                definition
+                    id "web"
+            item
+                definition
+                    id "db"
+        metadata
+            x_endlabels
+                source
+                    multiplicity "1"
+                target
+                    multiplicity "1..2"
+
+relation "link3" as "uml.manifest"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "site"
+            item
+                definition
+                    id "shop"
+
+view "view" as "uml.deployment@1"
+    with
+        id "view"
+        title "Where the shop runs"
+        selection
+            include
+                item
+                    id "phone"
+                item
+                    id "web"
+                item
+                    id "run"
+                item
+                    id "site"
+                item
+                    id "db"
+                item
+                    id "store"
+                item
+                    id "shop"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            gap 130
+        regions
+            item
+                id "region1"
+                scope
+                    id "web"
+                members
+                    item
+                        id "run"
+            item
+                id "region2"
+                scope
+                    id "run"
+                members
+                    item
+                        id "site"
+            item
+                id "region3"
+                scope
+                    id "db"
+                members
+                    item
+                        id "store"
+        background
+            color "#ffffff"

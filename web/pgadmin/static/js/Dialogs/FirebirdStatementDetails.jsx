@@ -1,27 +1,17 @@
-import {observationTable} from '../cdeadmin_ui/integrations/ddn/source';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, Button, MenuItem, TextField} from '@mui/material';
 import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-
-export function statementFiles(result) {
-  const rows=['sql_text','explained_plan'].map(field=>({source:field.replaceAll('_',' '),
-    text:result[field]?.value ?? 'Unavailable',truncated:result[field]?.truncated?'Yes':'No'}));
-  if(result.call_stack) rows.push({source:'Native PSQL call stack',text:result.call_stack.status==='available'?
-    (result.call_stack.rows?.length?result.call_stack.rows.map(row=>
-      `${row.call_id} caller=${row.caller_id ?? 'none'} ${row.package_name?row.package_name+'.':''}${row.object_name ?? 'dynamic SQL'} line=${row.source_line ?? 'unknown'} column=${row.source_column ?? 'unknown'}`).join('\n'):'No visible calls in this snapshot'):'Unavailable',
-  truncated:result.call_stack.truncated?'Yes':'No'});
-  return observationTable('statement.ddn','statement','Native statement inspection',rows,['source','text','truncated'],'scratchrobin.firebird.statement');
-}
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
 
 export default function FirebirdStatementDetails({serverId, targetId, sample, compiled=false}) {
   const [selected, setSelected] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const data = useMemo(() => ({result}), [result]);
   const alive = useRef(true);
   useEffect(() => {alive.current = true; return () => {alive.current = false;};}, []);
   const group = sample?.groups?.[compiled ? 'compiled_details' : 'statement_details'];
@@ -63,8 +53,7 @@ export default function FirebirdStatementDetails({serverId, targetId, sample, co
         ` Statement ${result.identity.statement_id}, attachment ${result.identity.attachment_id}.`)}
       {result.status !== 'available' && ' Refresh the activity snapshot and select the statement again.'}
     </Alert>}
-    {result?.status === 'available' && <DDNViewerSurface files={statementFiles(result)}
-      entry="statement.ddn" view="statement" presentation />}
+    {result?.status === 'available' && <HostFigure name="firebird.statement" data={data} />}
   </Box>;
 }
 FirebirdStatementDetails.propTypes = {serverId: PropTypes.number.isRequired,

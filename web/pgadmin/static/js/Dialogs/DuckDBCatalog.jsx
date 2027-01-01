@@ -151,7 +151,7 @@ export default function DuckDBCatalog({post, databaseTargetId}) {
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(shown.snapshot)], {type: 'application/json'}));
     const link = document.createElement('a'); link.href = url;
-    link.download = `duckdb-${display}.ddn-workspace.json`; link.click();
+    link.download = `duckdb-${display}.sbnd-workspace.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box sx={{...compactFormSx, p: 1, overflow: 'auto', flex: 1}}>
@@ -164,7 +164,7 @@ export default function DuckDBCatalog({post, databaseTargetId}) {
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => capture()}>Capture metadata</Button>
       <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
-      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json"
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".sbnd,.ddn,.json"
         aria-label="DuckDB catalog SBN file" onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = '';
           if(!file) return;

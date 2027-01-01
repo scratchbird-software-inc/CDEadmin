@@ -1,0 +1,308 @@
+version sbnd_v1.00
+
+element "g" as "object"
+    with
+        id "g"
+        title "Cut missed clinic visits by a quarter"
+        metadata
+            x_impact
+                kind "goal"
+                measure "Missed visits each month"
+                owner "Clinic manager"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Patients"
+        metadata
+            x_impact
+                kind "actor"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Reception staff"
+        metadata
+            x_impact
+                kind "actor"
+                owner "Front desk lead"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Doctors"
+        metadata
+            x_impact
+                kind "actor"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Remember the visit the day before"
+        metadata
+            x_impact
+                kind "impact"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Cancel early when they cannot come"
+        metadata
+            x_impact
+                kind "impact"
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "Rebook a freed slot the same day"
+        metadata
+            x_impact
+                kind "impact"
+
+element "i4" as "object"
+    with
+        id "i4"
+        title "Plan the day knowing who will arrive"
+        metadata
+            x_impact
+                kind "impact"
+
+element "d1" as "object"
+    with
+        id "d1"
+        title "Reminder text message"
+        metadata
+            x_impact
+                kind "deliverable"
+                status "shipped"
+                evidence "Pilot in March: missed visits fell from 40 to 31"
+
+element "d2" as "object"
+    with
+        id "d2"
+        title "Cancel link in the text"
+        metadata
+            x_impact
+                kind "deliverable"
+                status "building"
+
+element "d3" as "object"
+    with
+        id "d3"
+        title "Waiting list screen"
+        metadata
+            x_impact
+                kind "deliverable"
+                status "planned"
+                owner "Sam"
+
+element "d4" as "object"
+    with
+        id "d4"
+        title "Daily arrivals board"
+        metadata
+            x_impact
+                kind "deliverable"
+                status "idea"
+                note "Ask the doctors first"
+
+element "d5" as "object"
+    with
+        id "d5"
+        title "Printed appointment card"
+        metadata
+            x_impact
+                kind "deliverable"
+                status "shipped"
+                evidence "Card survey: 12 of 20 kept it"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "a1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "a2"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "a3"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "a1"
+            item
+                definition
+                    id "i1"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "a1"
+            item
+                definition
+                    id "i2"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "a2"
+            item
+                definition
+                    id "i3"
+
+relation "l7" as "assoc"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "a3"
+            item
+                definition
+                    id "i4"
+
+relation "l8" as "assoc"
+    with
+        id "l8"
+        endpoints
+            item
+                definition
+                    id "i1"
+            item
+                definition
+                    id "d1"
+
+relation "l9" as "assoc"
+    with
+        id "l9"
+        endpoints
+            item
+                definition
+                    id "i2"
+            item
+                definition
+                    id "d2"
+
+relation "l10" as "assoc"
+    with
+        id "l10"
+        endpoints
+            item
+                definition
+                    id "i3"
+            item
+                definition
+                    id "d3"
+
+relation "l11" as "assoc"
+    with
+        id "l11"
+        endpoints
+            item
+                definition
+                    id "i4"
+            item
+                definition
+                    id "d4"
+
+relation "l12" as "assoc"
+    with
+        id "l12"
+        endpoints
+            item
+                definition
+                    id "i1"
+            item
+                definition
+                    id "d5"
+
+view "view" as "impact.map@1"
+    with
+        id "view"
+        title "Impact map"
+        selection
+            include
+                item
+                    id "g"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "i4"
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "d3"
+                item
+                    id "d4"
+                item
+                    id "d5"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+                item
+                    id "l8"
+                item
+                    id "l9"
+                item
+                    id "l10"
+                item
+                    id "l11"
+                item
+                    id "l12"
+        projection
+            options

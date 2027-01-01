@@ -9,6 +9,7 @@
 
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
+import gettext from 'sources/gettext';
 import {Box} from '../../primitives/Layout';
 import {Button} from '../../primitives/Button';
 import {TextArea} from '../../primitives/Field';
@@ -21,10 +22,7 @@ import {
   validateDDNSnapshot,
 } from './contracts';
 import {DDNViewerSurface} from './DDNViewerSurface';
-import {
-  buildLocalFallbackScene,
-  serializeStudioSceneToSvg,
-} from './StudioTiledCanvas';
+import {DesignStoreClient} from './sharedDesignLibrary';
 
 const LABELS = Object.freeze({
   clean: 'Saved',
@@ -35,45 +33,8 @@ const LABELS = Object.freeze({
   'external-conflict': 'External conflict',
 });
 
-function applyPinnedPositionToDdn(ddnText, nodeId, x, y) {
-  const safeId = String(nodeId || '').replace(/"/g, '\\"');
-  const rx = Math.round(Number(x) * 100) / 100;
-  const ry = Math.round(Number(y) * 100) / 100;
-  const lines = String(ddnText || '').split(/\r?\n/);
-
-  // Remove any previous layout x_record for this subject id if inside a scratchrobin.layout block
-  const recordBlock = [
-    '',
-    'data "scratchrobin_pins" from "inline"',
-    '    with',
-    '        id "scratchrobin_pins"',
-    '    x_record',
-    '        with',
-    `            subject_id "${safeId}"`,
-    `            layout_x "${rx}"`,
-    `            layout_y "${ry}"`,
-    '            layout_pinned "true"',
-  ].join('\n');
-
-  if (ddnText.includes(`subject_id "${safeId}"`)) {
-    const subIdx = lines.findIndex((ln) =>
-      ln.includes(`subject_id "${safeId}"`)
-    );
-    if (subIdx >= 0) {
-      for (let i = subIdx + 1; i < Math.min(lines.length, subIdx + 6); i += 1) {
-        if (lines[i].trim().startsWith('layout_x ')) {
-          lines[i] = `            layout_x "${rx}"`;
-        } else if (lines[i].trim().startsWith('layout_y ')) {
-          lines[i] = `            layout_y "${ry}"`;
-        } else if (lines[i].trim().startsWith('layout_pinned ')) {
-          lines[i] = '            layout_pinned "true"';
-        }
-      }
-      return lines.join('\n');
-    }
-  }
-  return `${String(ddnText || '').trimEnd()}\n${recordBlock}\n`;
-}
+// The first view a file declares, or nothing: the host then chooses.
+const firstView = (text) => /^view\s+(?:"((?:[^"]|"")*)"|(\S+))/m.exec(text || '')?.slice(1).find(Boolean)?.replaceAll('""', '"');
 
 /**
  * ScratchBird Studio Native SBN Designer Surface.
@@ -90,6 +51,7 @@ export function DDNDesignerSurface(props) {
     saveAsset,
     executeCommand,
     onExport,
+    client: suppliedClient = null,
   } = props;
 
   const callbacks = useRef(props);
@@ -104,13 +66,12 @@ export function DDNDesignerSurface(props) {
         view: validated.view,
       };
     }
-    const validatedFiles = validateDDNFiles(files || {'model.ddn': 'version ddn-next-1\n'});
+    const validatedFiles = validateDDNFiles(files || {'model.sbnd': 'version sbnd_v1.00\n'});
     const entryName = Object.keys(validatedFiles)[0];
-    const parsed = buildLocalFallbackScene(validatedFiles[entryName] || '');
     return {
       files: {...validatedFiles},
       entry: entryName,
-      view: parsed.view_id || 'main',
+      view: firstView(validatedFiles[entryName]) || 'main',
     };
   }, [files, snapshot]);
 
@@ -131,7 +92,6 @@ export function DDNDesignerSurface(props) {
     entry: initialSeed.entry,
     view: initialSeed.view,
     persistence: 'clean',
-    lastSvg: '',
     revision: 1,
   });
 
@@ -150,10 +110,11 @@ export function DDNDesignerSurface(props) {
       entry: initialSeed.entry,
       view: initialSeed.view,
       persistence: 'clean',
-      lastSvg: '',
       revision: 1,
     };
   }, [initialSeed]);
+
+  const host = useMemo(() => suppliedClient || new DesignStoreClient(), [suppliedClient]);
 
   const controller = useMemo(() => {
     const subscribers = new Set();
@@ -189,19 +150,19 @@ export function DDNDesignerSurface(props) {
       state: buildState,
       getFiles: () => ({...latestRef.current.files}),
       getSnapshot: buildSnap,
-      isDirty: () => latestRef.current.persistence === 'dirty',
+      // Only a finished save leaves nothing to lose: not one under way, failed, in conflict or overtaken by newer edits.
+      isDirty: () => latestRef.current.persistence !== 'clean',
       async snapshot() {
         return buildSnap();
       },
       async beforeClose() {
-        return latestRef.current.persistence === 'dirty';
+        return latestRef.current.persistence !== 'clean';
       },
       async exportSVG() {
-        if (latestRef.current.lastSvg) return latestRef.current.lastSvg;
-        const text =
-          latestRef.current.files[latestRef.current.entry] || '';
-        const local = buildLocalFallbackScene(text, latestRef.current.view);
-        return serializeStudioSceneToSvg(local, local.loaded_tiles);
+        const {files: drawn, entry, view} = latestRef.current;
+        const svg = (await host.compileDdnScene({files: drawn, entry, view, includeSvg: true}))?.svg;
+        if (!svg) throw new Error(gettext('The server could not draw this diagram.'));
+        return svg;
       },
       async save(authorityFn) {
         const fn = authorityFn || callbacks.current.saveAsset;
@@ -259,7 +220,7 @@ export function DDNDesignerSurface(props) {
         callbacks.current.onChange?.(snap, {type: 'session'});
       },
     };
-  }, [readOnly]);
+  }, [host, readOnly]);
 
   useEffect(() => {
     if (readOnly) return undefined;
@@ -269,15 +230,22 @@ export function DDNDesignerSurface(props) {
   }, [controller, readOnly]);
 
   const handlePinNode = useCallback(
-    (nodeId, x, y) => {
-      if (readOnly) return;
-      const curText = latestRef.current.files[activeEntry] || '';
-      const updatedText = applyPinnedPositionToDdn(curText, nodeId, x, y);
-      const nextFiles = {...latestRef.current.files, [activeEntry]: updatedText};
-      setDraftFiles(nextFiles);
-      controller._notifySessionEdit(nextFiles, activeEntry, activeView);
+    async (nodeId, _x, _y, move) => {
+      if (readOnly || !move) return;
+      const revision = latestRef.current.revision;
+      try {
+        const moved = await host.compileDdnScene({
+          files: latestRef.current.files, entry: activeEntry, view: activeView, place: {target: nodeId, dx: move.dx, dy: move.dy},
+        });
+        if (!moved?.files || latestRef.current.revision !== revision) return;      // the source was edited meanwhile: that edit stands
+        setDraftFiles(moved.files);
+        controller._notifySessionEdit(moved.files, activeEntry, activeView);
+        setError(null);
+      } catch (failure) {
+        setError(failure);
+      }
     },
-    [activeEntry, activeView, controller, readOnly]
+    [activeEntry, activeView, controller, host, readOnly]
   );
 
   const handleSourceEdit = (evt) => {
@@ -292,6 +260,7 @@ export function DDNDesignerSurface(props) {
       <DDNViewerSurface
         files={files}
         snapshot={snapshot}
+        client={host}
         onExport={onExport}
         onError={props.onError}
         executeCommand={executeCommand}
@@ -380,9 +349,7 @@ export function DDNDesignerSurface(props) {
               latestRef.current.view = sel.view;
             }
           }}
-          onReady={(captured) => {
-            if (captured?.svg) latestRef.current.lastSvg = captured.svg;
-          }}
+          client={host}
           onExport={(svg) => {
             controller.snapshot().then((cap) => onExport?.(svg, cap));
           }}
@@ -417,6 +384,7 @@ DDNDesignerSurface.propTypes = {
   files: PropTypes.object,
   snapshot: PropTypes.object,
   assetRef: PropTypes.object,
+  client: PropTypes.object,
   readOnly: PropTypes.bool,
   saveAsset: PropTypes.func,
   executeCommand: PropTypes.func,

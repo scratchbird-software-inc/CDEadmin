@@ -192,7 +192,7 @@ def test_every_view_passes_the_notations_own_verifier():
         book = sbn.book(sr.assess(m['id']), words)
         documents[m['id']] = {'text': book.text(), 'views': book.names}
         documents['control'] = {'text': book.text().replace('chart.basic@1', 'chart.nonsense@1', 1), 'views': []}
-    done = subprocess.run(['node', str(ROOT / 'tools/status_report/capture.mjs')], input=json.dumps(documents), capture_output=True, text=True, timeout=120)
+    done = subprocess.run(['node', str(ROOT / 'tools/status_report/verify.mjs')], input=json.dumps(documents), capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr[-500:]
     found = json.loads(done.stdout)
     assert found.pop('control')['diagnostics']
@@ -326,7 +326,7 @@ def test_resources_name_no_person(monkeypatch):
     history.dates.cache_clear()
     history.read([sr.assess('notation_tools', results={'tests': {}})])
     formats = {a for args in asked for a in args if a.startswith('--format=')}
-    assert formats and all(set(f.removeprefix('--format=').split()) <= {'%H', '%ct'} for f in formats)
+    assert formats and all(set(f.removeprefix('--format=').split()) <= {'%H', '%ct', '%x01%H'} for f in formats)
 
 
 def test_the_browser_script_can_take_away_but_not_repair():
@@ -340,14 +340,14 @@ def test_the_browser_script_can_take_away_but_not_repair():
 def test_a_build_that_fails_leaves_the_old_report(tmp_path, monkeypatch):
     import pages
     old = tmp_path / 'report'
-    old.mkdir()
-    (old / 'style.css').write_text('old')
+    (old / 'status').mkdir(parents=True)
+    (old / 'status/report.css').write_text('old')
     def fails(*_args):
         raise SystemExit('refused')
     monkeypatch.setattr(pages, '_write', fails)
     with pytest.raises(SystemExit):
         pages.build(['data_developer'], old)
-    assert (old / 'style.css').read_text() == 'old'
+    assert (old / 'status/report.css').read_text() == 'old'
     (tmp_path / 'other').mkdir()
     (tmp_path / 'other/thesis.txt').write_text('mine')
     with pytest.raises(SystemExit, match='something other'):

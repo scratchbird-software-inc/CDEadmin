@@ -1111,7 +1111,7 @@ def seed_projects_and_bindings(
                   design_id, version, base_version, status,
                   ddn_text, ddn_sha256, dialect_version, note,
                   actor_id, saved_at, origin, loss_report
-                ) VALUES (?, 1, NULL, 'accepted', ?, ?, 'ddn-next-1', ?, ?, ?, 'local', NULL)
+                ) VALUES (?, 1, NULL, 'accepted', ?, ?, 'sbnd_v1.00', ?, ?, ?, 'local', NULL)
                 """,
                 (
                     design_id,
@@ -1189,7 +1189,7 @@ def seed_projects_and_bindings(
                 asset_type="cdeadmin.design.erd",
                 schema_name="cdeadmin.design.erd",
                 name=f"{pdef['name']} — ERD & Table Bindings ({len(all_project_tables)} tables)"[:250],
-                path=f"models/{pkey}.erd.ddn",
+                path=f"models/{pkey}.erd.sbnd",
                 content_obj={
                     "design_id": design_id,
                     "project_id": pkey,
@@ -1294,7 +1294,7 @@ def seed_projects_and_bindings(
                         asset_type="cdeadmin.design.erd",
                         schema_name="cdeadmin.design.erd",
                         name=f"{part_title} ({len(chunk_tables)} tables)"[:240],
-                        path=f"models/{pkey}-part-{chunk_idx}.erd.ddn",
+                        path=f"models/{pkey}-part-{chunk_idx}.erd.sbnd",
                         content_obj={"design_id": part_did, "project_id": pkey, "owned_tables": chunk_tables},
                         metadata_obj={"owned_table_count": len(chunk_tables)},
                         rb_json=part_rb,
@@ -1423,7 +1423,7 @@ def _upsert_simple_design(
           design_id, version, base_version, status,
           ddn_text, ddn_sha256, dialect_version, note,
           actor_id, saved_at, origin, loss_report
-        ) VALUES (?, 1, NULL, 'accepted', ?, ?, 'ddn-next-1', 'Seeded showcase design', ?, ?, 'local', NULL)
+        ) VALUES (?, 1, NULL, 'accepted', ?, ?, 'sbnd_v1.00', 'Seeded showcase design', ?, ?, 'local', NULL)
         """,
         (did, ddn_text, sha, user_id, now_iso),
     )
@@ -1812,7 +1812,7 @@ def _seed_project_screen_meshes(
         (
             f"{pkey}-screen-mesh",
             f"{pname} — Workspace & Entry Screen Mesh",
-            f"screens/{pkey}-desk.screen.ddn",
+            f"screens/{pkey}-desk.screen.sbnd",
             tables_by_name[primary_t],
             tables_by_name[secondary_t] if secondary_t else None,
             tables_by_name[child_t] if child_t else None,
@@ -1826,7 +1826,7 @@ def _seed_project_screen_meshes(
         mesh_specs.append((
             f"{pkey}-ops-screen-mesh",
             f"{pname} — {tables_by_name[alt_primary].orig_name[:44]} Screen Mesh",
-            f"screens/{pkey}-operations.screen.ddn",
+            f"screens/{pkey}-operations.screen.sbnd",
             tables_by_name[alt_primary],
             tables_by_name[alt_secondary],
             tables_by_name[alt_child] if alt_child else None,
@@ -1957,7 +1957,7 @@ def _seed_showcase_virtual_items(
         asset_type="cdeadmin.design.question",
         schema_name="cdeadmin.design.question",
         name=f"{pname} — Volume & Status Chart"[:240],
-        path=f"reports/graphs/{pkey}-chart.bi.ddn",
+        path=f"reports/graphs/{pkey}-chart.bi.sbnd",
         content_obj={"design_id": q_design_id, "primary_table": primary_table},
         metadata_obj={"report_category": "graphs"},
         rb_json=empty_rb,

@@ -1,4 +1,4 @@
-import type { Bounds, Primitive } from '@ddn/types';
+import type { Bounds, Primitive } from '@sbn/types';
 export declare const SHAPES: readonly ["rectangle", "rounded", "ellipse", "circle", "diamond", "hexagon", "parallelogram", "trapezoid", "cylinder", "document", "triangle", "cloud", "actor"];
 export type ShapeName = typeof SHAPES[number];
 export interface Paint {

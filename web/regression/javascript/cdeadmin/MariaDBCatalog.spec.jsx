@@ -8,9 +8,9 @@ jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
 jest.mock('sources/cdeadmin_ui/data/PagedDataGrid', () => function MockGrid(props) {return <div aria-label={props['aria-label']}>{props.rows.length} changes</div>;});
 const Component = withTheme(MariaDBCatalog);
 
-const capture = {snapshot: {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': 'native metadata'}},
+const capture = {snapshot: {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1', files: {'catalog.sbnd': 'native metadata'}},
   server_uid: 'native-server',
-  views: [{id: 'inventory_1', label: 'Native inventory', entry: 'catalog.ddn'}],
+  views: [{id: 'inventory_1', label: 'Native inventory', entry: 'catalog.sbnd'}],
   provenance: {coverage: 'partial', objects: 2, warnings: ['Visibility is partial']}};
 
 describe('MariaDB native catalog form', () => {
@@ -42,8 +42,8 @@ describe('MariaDB native catalog form', () => {
   it('reads current relation data only after explicit selection with the captured server UID and row budget', async () => {
     const catalog = {...capture, objects: [{resource_id: 'native-table', kind: 'table', name: 'Exact values'},
       {resource_id: 'native-sequence', kind: 'sequence', name: 'Never advance'}]};
-    const data = {snapshot: {format: 'ddn-source-workspace@1', entry: 'result-1.ddn', view: 'result_1',
-      files: {'result-1.ddn': 'exact native data'}}, views: [{id: 'result_1', label: 'Data page 1', entry: 'result-1.ddn'}],
+    const data = {snapshot: {format: 'ddn-source-workspace@1', entry: 'result-1.sbnd', view: 'result_1',
+      files: {'result-1.sbnd': 'exact native data'}}, views: [{id: 'result_1', label: 'Data page 1', entry: 'result-1.sbnd'}],
     acquisition: {rows: 1, relation: 'Exact values', mode: 'sample', server_uid: 'native-server'}, warnings: ['Explicit sample coverage']};
     const post = jest.fn().mockResolvedValueOnce(catalog).mockResolvedValueOnce(data);
     render(<Component post={post} databaseTargetId="mariadb-owned-target" />);

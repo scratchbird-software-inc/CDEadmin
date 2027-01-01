@@ -1,0 +1,10 @@
+version sbnd_v1.00
+
+view "view" as "canvas.empathy@1"
+    with
+        id "view"
+        title "Empathy map"
+        selection
+            include
+        projection
+            options

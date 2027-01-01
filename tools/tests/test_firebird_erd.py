@@ -27,7 +27,7 @@ def test_native_fields_and_fk_tuple_pass_paired_semantic_admission():
     diagram = result['diagram']
     assert diagram['foreign_keys'] == 1
     assert diagram['warnings'] == []
-    source = diagram['snapshot']['files']['relations.ddn']
+    source = diagram['snapshot']['files']['relations.sbnd']
     assert 'datatype "BIGINT"' in source and 'nullable false' in source
     assert 'nullable true' not in source
     process = subprocess.run(['node', str(Path(__file__).with_name('check_firebird_catalog_ddn.mjs'))],
@@ -54,7 +54,7 @@ def test_arrays_without_visible_bounds_are_never_labeled_scalar():
     rows = [row('table', 'T'), row('column', 'A', 'T', field_type=8, field_scale=0,
             position=0, alteration={'array': True})]
     diagram = build_diagram(rows, {'endpoint_id': 'e', 'database_target_id': 'd'})
-    source = diagram['snapshot']['files']['relations.ddn']
+    source = diagram['snapshot']['files']['relations.sbnd']
     assert '""shape"": ""array""' in source
     assert 'array bounds unavailable' in source
     assert diagram['warnings'] == ['Array bounds unavailable: T.A']
@@ -65,11 +65,11 @@ def test_native_array_dimension_count_discloses_missing_bounds():
             field_scale=0, position=0, dimensions='2', array_dimensions=[])]
     diagram = build_diagram(rows, {'endpoint_id': 'e', 'database_target_id': 'd'})
     assert diagram['warnings'] == ['Array bounds unavailable: T.A']
-    assert '""shape"": ""array""' in diagram['snapshot']['files']['relations.ddn']
+    assert '""shape"": ""array""' in diagram['snapshot']['files']['relations.sbnd']
 
 
 def test_domain_nonnull_is_preserved_without_the_domain_branch():
     rows = [row('table', 'T'), row('column', 'A', 'T', field_type=8,
             field_scale=0, domain='Required', position=0, domain_not_null='1')]
     diagram = build_diagram(rows, {'endpoint_id': 'e', 'database_target_id': 'd'})
-    assert 'nullable false' in diagram['snapshot']['files']['relations.ddn']
+    assert 'nullable false' in diagram['snapshot']['files']['relations.sbnd']

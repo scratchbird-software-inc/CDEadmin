@@ -112,20 +112,20 @@ def analyse(datasets: list[Mapping[str, Any]], links: list[Mapping[str, Any]]) -
     title = {d['key']: d['title'] or d['key'] for d in datasets}
     for group in _cycles([d['key'] for d in datasets], links):
         message = '"%s" is derived from itself' % title[group[0]] if len(group) == 1 else 'These datasets are derived from one another: ' + ', '.join('"%s"' % title[k] for k in group)
-        issues.append(make_issue('DDN-LINEAGE-CYCLE', message, group[0], error=True))
+        issues.append(make_issue('SBN-LINEAGE-CYCLE', message, group[0], error=True))
     for link in links:
         ends = '"%s" to "%s"' % (title.get(link['from'], link['from']), title.get(link['to'], link['to']))
         confidence = link['confidence']
         if confidence is _ABSENT:
-            issues.append(make_issue('DDN-LINEAGE-CONFIDENCE', 'The link from %s does not say how sure it is: set confidence to declared, observed or inferred' % ends, link['key'], incomplete=True))
+            issues.append(make_issue('SBN-LINEAGE-CONFIDENCE', 'The link from %s does not say how sure it is: set confidence to declared, observed or inferred' % ends, link['key'], incomplete=True))
         elif confidence not in DASH:
-            issues.append(make_issue('DDN-LINEAGE-CONFIDENCE', 'The confidence of the link from %s must be declared, observed or inferred' % ends, link['key'], error=True))
+            issues.append(make_issue('SBN-LINEAGE-CONFIDENCE', 'The confidence of the link from %s must be declared, observed or inferred' % ends, link['key'], error=True))
         if link['extracted'] is not _ABSENT and parse_day(link['extracted']) is None:
-            issues.append(make_issue('DDN-LINEAGE-DATE', 'The extracted day of the link from %s must be a real day written YYYY-MM-DD' % ends, link['key'], error=True))
+            issues.append(make_issue('SBN-LINEAGE-DATE', 'The extracted day of the link from %s must be a real day written YYYY-MM-DD' % ends, link['key'], error=True))
     linked = {k for link in links for k in (link['from'], link['to'])}
     for d in datasets:
         if d['key'] not in linked:
-            issues.append(make_issue('DDN-LINEAGE-ORPHAN', '"%s" has no links: nothing is derived from it and it is derived from nothing' % title[d['key']], d['key']))
+            issues.append(make_issue('SBN-LINEAGE-ORPHAN', '"%s" has no links: nothing is derived from it and it is derived from nothing' % title[d['key']], d['key']))
     return issues
 
 

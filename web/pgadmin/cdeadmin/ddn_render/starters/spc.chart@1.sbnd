@@ -1,0 +1,232 @@
+version sbnd_v1.00
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Reading 1"
+        metadata
+            x_spc
+                label "1"
+                value 10.2
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "Reading 2"
+        metadata
+            x_spc
+                label "2"
+                value 9.8
+
+element "p3" as "object"
+    with
+        id "p3"
+        title "Reading 3"
+        metadata
+            x_spc
+                label "3"
+                value 10.5
+
+element "p4" as "object"
+    with
+        id "p4"
+        title "Reading 4"
+        metadata
+            x_spc
+                label "4"
+                value 10.1
+
+element "p5" as "object"
+    with
+        id "p5"
+        title "Reading 5"
+        metadata
+            x_spc
+                label "5"
+                value 9.7
+
+element "p6" as "object"
+    with
+        id "p6"
+        title "Reading 6"
+        metadata
+            x_spc
+                label "6"
+                value 10.3
+
+element "p7" as "object"
+    with
+        id "p7"
+        title "Reading 7"
+        metadata
+            x_spc
+                label "7"
+                value 10
+
+element "p8" as "object"
+    with
+        id "p8"
+        title "Reading 8"
+        metadata
+            x_spc
+                label "8"
+                value 10.4
+
+element "p9" as "object"
+    with
+        id "p9"
+        title "Reading 9"
+        metadata
+            x_spc
+                label "9"
+                value 9.9
+
+element "p10" as "object"
+    with
+        id "p10"
+        title "Reading 10"
+        metadata
+            x_spc
+                label "10"
+                value 10.2
+
+element "p11" as "object"
+    with
+        id "p11"
+        title "Reading 11"
+        metadata
+            x_spc
+                label "11"
+                value 9.6
+
+element "p12" as "object"
+    with
+        id "p12"
+        title "Reading 12"
+        metadata
+            x_spc
+                label "12"
+                value 10.1
+
+element "p13" as "object"
+    with
+        id "p13"
+        title "Reading 13"
+        metadata
+            x_spc
+                label "13"
+                value 10.3
+
+element "p14" as "object"
+    with
+        id "p14"
+        title "Reading 14"
+        metadata
+            x_spc
+                label "14"
+                value 11.9
+
+element "p15" as "object"
+    with
+        id "p15"
+        title "Reading 15"
+        metadata
+            x_spc
+                label "15"
+                value 10.2
+
+element "p16" as "object"
+    with
+        id "p16"
+        title "Reading 16"
+        metadata
+            x_spc
+                label "16"
+                value 10
+
+element "p17" as "object"
+    with
+        id "p17"
+        title "Reading 17"
+        metadata
+            x_spc
+                label "17"
+                value 9.8
+
+element "p18" as "object"
+    with
+        id "p18"
+        title "Reading 18"
+        metadata
+            x_spc
+                label "18"
+                value 10.1
+
+element "p19" as "object"
+    with
+        id "p19"
+        title "Reading 19"
+        metadata
+            x_spc
+                label "19"
+                value 8.3
+
+element "p20" as "object"
+    with
+        id "p20"
+        title "Reading 20"
+        metadata
+            x_spc
+                label "20"
+                value 10.2
+
+view "view" as "spc.chart@1"
+    with
+        id "view"
+        title "Control chart"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "p4"
+                item
+                    id "p5"
+                item
+                    id "p6"
+                item
+                    id "p7"
+                item
+                    id "p8"
+                item
+                    id "p9"
+                item
+                    id "p10"
+                item
+                    id "p11"
+                item
+                    id "p12"
+                item
+                    id "p13"
+                item
+                    id "p14"
+                item
+                    id "p15"
+                item
+                    id "p16"
+                item
+                    id "p17"
+                item
+                    id "p18"
+                item
+                    id "p19"
+                item
+                    id "p20"
+        projection
+            options
+                unit "mm"
+                spc_baseline 12

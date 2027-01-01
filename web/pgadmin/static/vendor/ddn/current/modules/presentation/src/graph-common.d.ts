@@ -1,4 +1,4 @@
-import type { Bounds, Diagnostic, ModelSnapshot, Primitive } from '@ddn/types';
+import type { Bounds, Diagnostic, ModelSnapshot, Primitive } from '@sbn/types';
 import type { ProjectedRecord } from './project-core.js';
 import { type LocatedRecord, type DataRecord } from './model.js';
 import { type Point } from './graph-glyphs.js';

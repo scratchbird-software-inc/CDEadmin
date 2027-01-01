@@ -529,7 +529,7 @@ class CubeDesignerTests(unittest.TestCase):
                 ['git', 'init', git_dir], check=True, capture_output=True
             )
             store.link_git(
-                design_id, repository=git_dir, path='cubes/fulfillment.ddn'
+                design_id, repository=git_dir, path='cubes/fulfillment.sbnd'
             )
             exported = store.export_to_git(design_id, git_dir, commit=True)
             self.assertEqual(exported['sync_state'], 'synced')

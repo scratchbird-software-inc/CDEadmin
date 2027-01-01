@@ -414,7 +414,7 @@ def compute_server_layout(
     result = {
         'ddn_sha256': digest,
         'view_id': selected_view,
-        'profile': scene.get('profile', 'ddn@1'),
+        'profile': scene.get('profile', 'sbn@1'),
         'algorithm': 'scratchrobin-server-layered@1',
         'tile_size': tile_size,
         'canvas_bounds': scene['canvas_bounds'],
@@ -789,7 +789,7 @@ def build_four_level_erd_ddn(
         ddn.declaration(
             'view',
             'erd_all_levels',
-            'ddn@1',
+            'sbn@1',
             {
                 'title': title,
                 'selection': {
@@ -811,7 +811,7 @@ def build_four_level_erd_ddn(
             ddn.declaration(
                 'view',
                 f'erd_{lvl}',
-                'ddn@1',
+                'sbn@1',
                 {
                     'title': f'{title} ({lvl})',
                     'selection': {
@@ -1208,10 +1208,10 @@ def preview_erd_alter_plan(
         from ..workspace import firebird_relational_review
 
         orig_ws = ddn_text_to_workspace(
-            base_ddn, entry=f'{head_design["key"]}.ddn'
+            base_ddn, entry=f'{head_design["key"]}.sbnd'
         )
         des_ws = ddn_text_to_workspace(
-            des_ddn, entry=f'{head_design["key"]}.ddn'
+            des_ddn, entry=f'{head_design["key"]}.sbnd'
         )
         native_handoff = firebird_relational_review.handoff(
             catalog_snapshot,
@@ -1408,7 +1408,7 @@ class StoreDDNProcess:
         ddn_text = ver_obj['ddn_text']
         workspace = ddn_text_to_workspace(
             ddn_text,
-            entry=f'{design["key"]}.ddn',
+            entry=f'{design["key"]}.sbnd',
             view=view_id,
         )
         from .studio_scene_engine import compile_studio_scene, slice_scene_response

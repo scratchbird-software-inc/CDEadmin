@@ -100,7 +100,7 @@ export default function FirebirdSchemaPlan({baseline, post, generation, onCatalo
         setReview(null); setConfirmed(false); setAttempted(false); setReceiptId('');
       }} />
       <Button component="label" disabled={disabled || busy || !baseline}>{gettext('Read desired SBN')}
-        <input hidden type="file" accept=".ddn,.json,text/plain,application/json" aria-label={gettext('Desired SBN file')}
+        <input hidden type="file" accept=".sbnd,.ddn,.json,text/plain,application/json" aria-label={gettext('Desired SBN file')}
           disabled={disabled || busy || !baseline} onChange={load} />
       </Button>
       {filename && <span>{filename}</span>}

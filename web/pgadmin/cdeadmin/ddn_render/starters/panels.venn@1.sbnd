@@ -1,0 +1,87 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "Designers"
+        metadata
+            x_record
+                id "a"
+                row 0
+                column 0
+                items
+                    item
+                        id "s_ada"
+                    item
+                        id "s_grace"
+
+element "s_ada" as "note"
+    with
+        id "s_ada"
+        title "Ada"
+        metadata
+            x_sets
+                item "a"
+
+element "s_grace" as "note"
+    with
+        id "s_grace"
+        title "Grace"
+        metadata
+            x_sets
+                item "a"
+                item "b"
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Engineers"
+        metadata
+            x_record
+                id "b"
+                row 0
+                column 1
+                items
+                    item
+                        id "s_grace"
+                    item
+                        id "s_edsger"
+
+element "s_edsger" as "note"
+    with
+        id "s_edsger"
+        title "Edsger"
+        metadata
+            x_sets
+                item "b"
+
+view "view" as "panels.venn@1"
+    with
+        id "view"
+        title "Venn diagram"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "s_ada"
+                item
+                    id "s_grace"
+                item
+                    id "p2"
+                item
+                    id "s_edsger"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "p1"
+                        kind "text"
+                        title "Designers"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Engineers"
+                columns 2

@@ -1,4 +1,4 @@
-export const DRAFT_KEY = 'ddn.designer.draft.v1';
+export const DRAFT_KEY = 'sbn.designer.draft.v1';
 export function encodeDraftAsset(id, mime, bytes) {
     let binary = '';
     for (let index = 0; index < bytes.length; index += 8192)

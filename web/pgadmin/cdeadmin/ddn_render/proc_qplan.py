@@ -49,12 +49,12 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
         kind = node.get('kind')
         kind = kind.strip() if isinstance(kind, str) else kind
         if kind is not None and kind != '' and kind != KIND:
-            issues.append(make_issue('DDN-QPLAN-KIND', 'The kind of a step must be step', key, error=True))
+            issues.append(make_issue('SBN-QPLAN-KIND', 'The kind of a step must be step', key, error=True))
         lists = [items_of(node.get(n)) for n in ('characteristics', 'methods', 'criteria', 'evidence')]
         c, m, k, e = lists
         longer = [n for n, lst in (('methods', m), ('criteria', k), ('evidence', e)) if len(lst) > len(c)]
         if longer:
-            issues.append(make_issue('DDN-QPLAN-LISTS', '%s %s more items than characteristics (%d): the extra items are drawn with an empty characteristic'
+            issues.append(make_issue('SBN-QPLAN-LISTS', '%s %s more items than characteristics (%d): the extra items are drawn with an empty characteristic'
                                  % (', '.join(longer), 'have' if len(longer) > 1 else 'has', len(c)), key, error=True))
         rows = [{'characteristic': c[i] if i < len(c) else '', 'method': m[i] if i < len(m) else '', 'criterion': k[i] if i < len(k) else '',
                  'evidence': e[i] if i < len(e) else ''} for i in range(max(len(lst) for lst in lists))]
@@ -62,20 +62,20 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
             if not r['characteristic']:
                 continue
             if not r['criterion']:
-                issues.append(make_issue('DDN-QPLAN-CRITERION', 'Characteristic without an acceptance criterion (item %d: %s)' % (i + 1, r['characteristic']), key))
+                issues.append(make_issue('SBN-QPLAN-CRITERION', 'Characteristic without an acceptance criterion (item %d: %s)' % (i + 1, r['characteristic']), key))
             if not r['method']:
-                issues.append(make_issue('DDN-QPLAN-METHOD', 'Characteristic without a method (item %d: %s)' % (i + 1, r['characteristic']), key))
+                issues.append(make_issue('SBN-QPLAN-METHOD', 'Characteristic without a method (item %d: %s)' % (i + 1, r['characteristic']), key))
         controls = sum(1 for x in c if x)
         owner = clean_text(node.get('owner'))
         if controls and not owner:
-            issues.append(make_issue('DDN-QPLAN-OWNER', 'This step has controls but no owner', key))
+            issues.append(make_issue('SBN-QPLAN-OWNER', 'This step has controls but no owner', key))
         steps.append({'key': key, 'title': node['title'], 'number': clean_text(node.get('number')) or str(index + 1), 'owner': owner, 'note': clean_text(node.get('note')),
                       'rows': rows, 'controls': controls})
     seen_number: dict[str, str] = {}
     for st in steps:
         n = squash_text(st['number'])
         if n in seen_number:
-            issues.append(make_issue('DDN-QPLAN-DUPLICATE', 'The step number %s is used twice' % st['number'], st['key']))
+            issues.append(make_issue('SBN-QPLAN-DUPLICATE', 'The step number %s is used twice' % st['number'], st['key']))
         else:
             seen_number[n] = st['key']
     order = {st['key']: i for i, st in enumerate(steps)}
@@ -86,23 +86,23 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[Mapping[str, An
         a, z = link['from'], link['to']
         if a not in order or z not in order:
             if a in known and z in known:
-                issues.append(make_issue('DDN-QPLAN-LINK', 'A link must join two steps: this link is not drawn and not counted', at, error=True))
+                issues.append(make_issue('SBN-QPLAN-LINK', 'A link must join two steps: this link is not drawn and not counted', at, error=True))
             continue
         if a == z:
-            issues.append(make_issue('DDN-QPLAN-LINK', 'A step cannot feed itself: this link is not drawn and not counted', at, error=True))
+            issues.append(make_issue('SBN-QPLAN-LINK', 'A step cannot feed itself: this link is not drawn and not counted', at, error=True))
             continue
         if order[z] < order[a]:
-            issues.append(make_issue('DDN-QPLAN-LINK', 'A link must go to a later step in the order written: this link is not drawn and not counted', at, error=True))
+            issues.append(make_issue('SBN-QPLAN-LINK', 'A link must go to a later step in the order written: this link is not drawn and not counted', at, error=True))
             continue
         if (a, z) in seen:
-            issues.append(make_issue('DDN-QPLAN-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
+            issues.append(make_issue('SBN-QPLAN-DUPLICATE', 'This link is written twice; it is drawn and counted once', at))
             continue
         seen.add((a, z))
         kept.append({'key': link.get('key') or a + '\u0000' + z, 'from': a, 'to': z, 'number': len(kept) + 1})
     if not steps:
-        issues.append(make_issue('DDN-QPLAN-EMPTY', 'No step is written', None))
+        issues.append(make_issue('SBN-QPLAN-EMPTY', 'No step is written', None))
     if not clean_text(plan):
-        issues.append(make_issue('DDN-QPLAN-PLAN', 'No plan name is written', None, incomplete=True))
+        issues.append(make_issue('SBN-QPLAN-PLAN', 'No plan name is written', None, incomplete=True))
     return {'steps': steps, 'links': kept, 'controls': sum(st['controls'] for st in steps), 'issues': issues}
 
 

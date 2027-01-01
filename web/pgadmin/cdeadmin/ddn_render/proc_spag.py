@@ -85,25 +85,25 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
     issues: list[dict[str, Any]] = []
     scale = spag_scale(scale_in, unit_in)
     if scale['written'] and scale['value'] is None:
-        issues.append(_issue('DDN-SPAG-SCALE', 'spag_scale must be a finite number above 0', None, True))
+        issues.append(_issue('SBN-SPAG-SCALE', 'spag_scale must be a finite number above 0', None, True))
     elif scale['value'] is not None and not scale['unit']:
-        issues.append(_issue('DDN-SPAG-SCALE', 'spag_scale is written with no spag_unit', None))
+        issues.append(_issue('SBN-SPAG-SCALE', 'spag_scale is written with no spag_unit', None))
     elif not scale['written'] and scale['unit']:
-        issues.append(_issue('DDN-SPAG-SCALE', 'spag_unit is written with no spag_scale', None))
+        issues.append(_issue('SBN-SPAG-SCALE', 'spag_unit is written with no spag_scale', None))
     other: list[dict[str, str]] = []
     places: list[dict[str, str]] = []
     titles: set[str] = set()
     for p in places_in:
         kind = clean(p.get('kind'))
         if kind and kind != PLACE:
-            issues.append(_issue('DDN-SPAG-KIND', 'The kind of an object must be place', p['key'], True))
+            issues.append(_issue('SBN-SPAG-KIND', 'The kind of an object must be place', p['key'], True))
             other.append({'title': clean(p.get('title')), 'kind': kind})
             continue
         title = clean(p.get('title'))
         ident = same_text(title)
         if ident:
             if ident in titles:
-                issues.append(_issue('DDN-SPAG-DUPLICATE', 'Two places have the same title: ' + title, p['key']))
+                issues.append(_issue('SBN-SPAG-DUPLICATE', 'Two places have the same title: ' + title, p['key']))
             else:
                 titles.add(ident)
         places.append({'key': p['key'], 'title': title})
@@ -116,15 +116,15 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
         kind = clean(s.get('kind'))
         ends = {'from': title_of.get(s['from'], ''), 'to': title_of.get(s['to'], '')}
         if kind and kind != STEP:
-            issues.append(_issue('DDN-SPAG-KIND', 'The kind of a step must be step', s['key'], True))
+            issues.append(_issue('SBN-SPAG-KIND', 'The kind of a step must be step', s['key'], True))
             unread.append({**ends, 'why': 'kind ' + kind})
             continue
         if s['from'] not in known or s['to'] not in known:
-            issues.append(_issue('DDN-SPAG-STEP', 'A step must join two places', s['key'], True))
+            issues.append(_issue('SBN-SPAG-STEP', 'A step must join two places', s['key'], True))
             unread.append({**ends, 'why': 'an end is not a place'})
             continue
         if s['from'] == s['to']:
-            issues.append(_issue('DDN-SPAG-STEP', 'A step cannot start and end at the same place', s['key'], True))
+            issues.append(_issue('SBN-SPAG-STEP', 'A step cannot start and end at the same place', s['key'], True))
             unread.append({**ends, 'why': 'from a place to itself'})
             continue
         order = None
@@ -134,7 +134,7 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
             if (is_number(raw) and float(raw).is_integer()) if is_number(raw) else bool(_WHOLE.match(text)):
                 order = int(raw) if is_number(raw) else int(text)
             else:
-                issues.append(_issue('DDN-SPAG-STEP', 'The order of a step must be a whole number', s['key'], True))
+                issues.append(_issue('SBN-SPAG-STEP', 'The order of a step must be a whole number', s['key'], True))
         name = clean(s.get('path'))
         kept.append({'step': s, 'order': order, 'name': name, 'id': same_text(name)})
     groups: dict[str, dict[str, Any]] = {}
@@ -149,7 +149,7 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
         for k in ordered:
             if k['order'] is not None:
                 if k['order'] in seen:
-                    issues.append(_issue('DDN-SPAG-ORDER', 'Two steps of this path have the same order', k['step']['key']))
+                    issues.append(_issue('SBN-SPAG-ORDER', 'Two steps of this path have the same order', k['step']['key']))
                 seen.add(k['order'])
         steps: list[dict[str, Any]] = []
         for i, k in enumerate(ordered):
@@ -159,18 +159,18 @@ def analyse(places_in: Sequence[Mapping[str, Any]], steps_in: Sequence[Mapping[s
         for i in range(len(ordered) - 1):
             a, b = ordered[i], ordered[i + 1]
             if a['step']['to'] != b['step']['from']:
-                issues.append(_issue('DDN-SPAG-ORDER', 'The path is broken between steps %d and %d%s' % (i + 1, i + 2, ' of ' + g['name'] if g['name'] else ''), b['step']['key']))
+                issues.append(_issue('SBN-SPAG-ORDER', 'The path is broken between steps %d and %d%s' % (i + 1, i + 2, ' of ' + g['name'] if g['name'] else ''), b['step']['key']))
             if a['step']['from'] == b['step']['from'] and a['step']['to'] == b['step']['to'] and a['order'] == b['order']:
-                issues.append(_issue('DDN-SPAG-DUPLICATE', 'The same step is written twice', b['step']['key']))
+                issues.append(_issue('SBN-SPAG-DUPLICATE', 'The same step is written twice', b['step']['key']))
         measured = [s for s in steps if s['length'] is not None]
         units = 0.0
         for s in measured:
             units += s['length']
         alternatives.append({'name': g['name'], 'steps': steps, 'places': len({e for s in steps for e in (s['from'], s['to'])}), 'units': units, 'notMeasured': len(steps) - len(measured)})
     if not places:
-        issues.append(_issue('DDN-SPAG-EMPTY', 'No place is written', None))
+        issues.append(_issue('SBN-SPAG-EMPTY', 'No place is written', None))
     elif not alternatives:
-        issues.append(_issue('DDN-SPAG-EMPTY', 'No step is written', None))
+        issues.append(_issue('SBN-SPAG-EMPTY', 'No step is written', None))
     return {'scale': scale, 'places': places, 'other': other, 'unread': unread, 'alternatives': alternatives, 'issues': issues}
 
 

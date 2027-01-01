@@ -40,17 +40,17 @@ export function computeMvote(roundsIn, objectsIn, questionIn, allowanceIn) {
     for (const r of roundsIn) {
         const kind = clean(r.kind);
         if (kind && kind !== MVOTE_ROUND_KIND)
-            add('DDN-MVOTE-KIND', 'The kind of a round must be round', r.key, true);
+            add('SBN-MVOTE-KIND', 'The kind of a round must be round', r.key, true);
     }
     for (const o of objectsIn) {
         const kind = clean(o.kind);
         if (kind && kind !== MVOTE_ITEM_KIND && kind !== MVOTE_BALLOT_KIND)
-            add('DDN-MVOTE-KIND', 'The kind of an object must be item or ballot', o.key, true);
+            add('SBN-MVOTE-KIND', 'The kind of an object must be item or ballot', o.key, true);
     }
     // The nesting: a round inside a round, an object inside an object. The inner one is drawn as if it stood beside the outer one.
     const nested = new Set(), flag = (m, message) => { if (!nested.has(m)) {
         nested.add(m);
-        add('DDN-MVOTE-NEST', message, m, true);
+        add('SBN-MVOTE-NEST', message, m, true);
     } };
     for (const r of roundsIn)
         for (const m of r.members)
@@ -98,7 +98,7 @@ export function computeMvote(roundsIn, objectsIn, questionIn, allowanceIn) {
         itemObjs.forEach((o, i) => {
             const t = same(o.title);
             if (seenItems.has(t))
-                add('DDN-MVOTE-DUPLICATE', `Two items in this round have the same title: ${clean(o.title)}`, o.key);
+                add('SBN-MVOTE-DUPLICATE', `Two items in this round have the same title: ${clean(o.title)}`, o.key);
             else {
                 seenItems.add(t);
                 itemKeyByTitle.set(t, o.key);
@@ -112,12 +112,12 @@ export function computeMvote(roundsIn, objectsIn, questionIn, allowanceIn) {
             const voter = clean(o.voter), v = same(voter);
             if (v) {
                 if (voters.has(v))
-                    add('DDN-MVOTE-DUPLICATE', `The voter ${voter} has two ballots in this round`, o.key);
+                    add('SBN-MVOTE-DUPLICATE', `The voter ${voter} has two ballots in this round`, o.key);
                 voters.add(v);
             }
             const { votes, bad } = mvoteParseVotes(o.votes);
             if (bad.length)
-                add('DDN-MVOTE-VOTES', 'Votes must read Title:number with a finite number that is not negative', o.key, true);
+                add('SBN-MVOTE-VOTES', 'Votes must read Title:number with a finite number that is not negative', o.key, true);
             const unmatched = new Set();
             let sum = 0, any = false;
             for (const vote of votes) {
@@ -136,12 +136,12 @@ export function computeMvote(roundsIn, objectsIn, questionIn, allowanceIn) {
                     extra.cells[b].push(vote.value);
                     if (!unmatched.has(norm)) {
                         unmatched.add(norm);
-                        add('DDN-MVOTE-VOTES', `Vote for an item that is not in this round: ${vote.title}`, o.key, true);
+                        add('SBN-MVOTE-VOTES', `Vote for an item that is not in this round: ${vote.title}`, o.key, true);
                     }
                 }
             }
             if (allowance !== undefined && any && sum > allowance)
-                add('DDN-MVOTE-OVER', 'Votes used exceeds the allowance written', o.key);
+                add('SBN-MVOTE-OVER', 'Votes used exceeds the allowance written', o.key);
             return { key: o.key, voter, title: clean(o.title), used: any ? sum : undefined, notRead: bad };
         });
         const total = (cells) => { const all = cells.flat(); return all.length ? all.reduce((s, x) => s + x, 0) : undefined; };
@@ -149,17 +149,17 @@ export function computeMvote(roundsIn, objectsIn, questionIn, allowanceIn) {
         const extras = extraList.map(x => ({ text: x.text, cells: x.cells, total: total(x.cells) }));
         const at = g.key ?? undefined;
         if (!itemObjs.length)
-            add('DDN-MVOTE-EMPTY', 'This round has no item', at);
+            add('SBN-MVOTE-EMPTY', 'This round has no item', at);
         if (!ballotObjs.length)
-            add('DDN-MVOTE-EMPTY', 'This round has no ballot', at);
+            add('SBN-MVOTE-EMPTY', 'This round has no ballot', at);
         return { key: g.key, heading: g.heading, items, extras, ballots };
     });
     if (!rounds.length)
-        add('DDN-MVOTE-EMPTY', 'No round, item or ballot is written');
+        add('SBN-MVOTE-EMPTY', 'No round, item or ballot is written');
     if (!question)
-        add('DDN-MVOTE-QUESTION', 'No question is written', undefined, false, true);
+        add('SBN-MVOTE-QUESTION', 'No question is written', undefined, false, true);
     if (anyBallot && !allowanceText)
-        add('DDN-MVOTE-ALLOWANCE', 'Ballots are written but no allowance', undefined, false, true);
+        add('SBN-MVOTE-ALLOWANCE', 'Ballots are written but no allowance', undefined, false, true);
     return { rounds, issues, allowance };
 }
 // The words and numbers the renderer draws.

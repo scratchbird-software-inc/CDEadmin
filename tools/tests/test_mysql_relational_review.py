@@ -140,11 +140,11 @@ def test_native_relationship_reader_captures_stable_endpoints_but_labels_are_pre
     source=ddn.header(module)+''.join(ddn.relation_object(name,name,'table','mysql:ep:target:'+name,{'resource_id':name,'native_json':'{}'},[],module) for name in ('source','target'))
     source+=ddn.relation_edge('fk','display label','source','target','fk',{'native_json':'[]'},module)
     source+=ddn.graph_view('v','Native',['source','target'],[('fk','source','target')])
-    snapshot=ddn.workspace({'relations.ddn':source},'relations.ddn','v')
+    snapshot=ddn.workspace({'relations.sbnd':source},'relations.sbnd','v')
     result=read_relations(snapshot,engine='mysql')
     edges=next(row['graphical_relationships'] for row in result.values() if 'graphical_relationships' in row)
     assert edges==[{'uid':'fk','from_ref':'source','to_ref':'target','kind':'ref','enforcement':'database','native_json':'[]','source':'source','target':'target'}]
-    snapshot['files']['relations.ddn']=source.replace('display label','new presentation label')
+    snapshot['files']['relations.sbnd']=source.replace('display label','new presentation label')
     updated=read_relations(snapshot,engine='mysql')
     assert next(row['graphical_relationships'] for row in updated.values() if 'graphical_relationships' in row)==edges
 
@@ -159,7 +159,7 @@ def test_new_graphical_columns_reach_explicit_native_admission_through_current_d
     source+=ddn.declaration('element','new-field','field',{'title':'n`é','content':{'datatype':'varchar(80)','nullable':True},'description':"owner's note"})
     source=source.replace('members empty list','members\n            item\n                id "new-field"')
     source+=ddn.graph_view('v','Native',['t'])
-    snapshot=ddn.workspace({'relations.ddn':source},'relations.ddn','v')
+    snapshot=ddn.workspace({'relations.sbnd':source},'relations.sbnd','v')
     desired=read_relations(snapshot,engine='mysql')['table']
     before={**desired,'name':'t','kind':'table','fields':{}}
     desired={**desired,'name':'t','kind':'table'}
@@ -178,5 +178,5 @@ def test_unchanged_native_field_names_survive_display_escaping_and_shortening(ti
     field = ddn.native_field('f', title, 'native-field-uid', {'datatype': 'int'})
     source = ddn.header(module) + ddn.relation_object('t', 'Native', 'table', 'mysql:ep:target:table',
         {'resource_id': 'table', 'native_json': '{}'}, [field], module) + ddn.graph_view('v', 'Native', ['t'])
-    row = read_relations(ddn.workspace({'relations.ddn': source}, 'relations.ddn', 'v'), engine='mysql')['table']
+    row = read_relations(ddn.workspace({'relations.sbnd': source}, 'relations.sbnd', 'v'), engine='mysql')['table']
     assert row['fields']['native-field-uid']['_label'] == title

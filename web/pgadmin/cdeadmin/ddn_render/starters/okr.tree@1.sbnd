@@ -1,0 +1,216 @@
+version sbnd_v1.00
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "Make checkout quick and easy"
+        metadata
+            x_okr
+                kind "objective"
+                owner "Maria"
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Cut the median checkout time"
+        metadata
+            x_okr
+                kind "result"
+                start 90
+                current 63
+                target 45
+                unit "seconds"
+                owner "Tom"
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Raise the share of paid orders"
+        metadata
+            x_okr
+                kind "result"
+                start 62
+                current 68
+                target 80
+                unit "percent"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Remove the address step"
+        metadata
+            x_okr
+                kind "initiative"
+                status "In progress"
+                owner "Tom"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Offer saved cards"
+        metadata
+            x_okr
+                kind "initiative"
+                status "Planned"
+
+element "o2" as "object"
+    with
+        id "o2"
+        title "Make support easy to reach"
+        metadata
+            x_okr
+                kind "objective"
+                owner "Priya"
+
+element "r3" as "object"
+    with
+        id "r3"
+        title "Reduce old open tickets"
+        metadata
+            x_okr
+                kind "result"
+                start 120
+                current 66
+                target 30
+                unit "tickets"
+
+element "r4" as "object"
+    with
+        id "r4"
+        title "Reach a better customer rating"
+        metadata
+            x_okr
+                kind "result"
+                start 3.8
+                current 4
+                target 4.5
+                unit "stars"
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "Hire two support agents"
+        metadata
+            x_okr
+                kind "initiative"
+                status "Done"
+                note "Both started in January"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "o1"
+            item
+                definition
+                    id "r1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "o1"
+            item
+                definition
+                    id "r2"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "r1"
+            item
+                definition
+                    id "i1"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "r2"
+            item
+                definition
+                    id "i2"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "o2"
+            item
+                definition
+                    id "r3"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "o2"
+            item
+                definition
+                    id "r4"
+
+relation "l7" as "assoc"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "o2"
+            item
+                definition
+                    id "i3"
+
+view "view" as "okr.tree@1"
+    with
+        id "view"
+        title "OKR tree"
+        selection
+            include
+                item
+                    id "o1"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "o2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "i3"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+        projection
+            options
+                period "2026 Q1"

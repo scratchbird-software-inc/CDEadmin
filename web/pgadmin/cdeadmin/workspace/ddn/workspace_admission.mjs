@@ -1,10 +1,10 @@
 // Use only the adopted public source/model/runtime APIs. No source-controlled IO.
-import {createVerifier, createNativeRuntimeOptions, createCompleteRuntimeOptions, verifyDecodedSources} from '../../../static/vendor/ddn/current/complete/ddn-verifier.js';
+import {createVerifier, createNativeRuntimeOptions, createCompleteRuntimeOptions, verifyDecodedSources} from '../../../static/vendor/ddn/current/complete/sbn-verifier.js';
 import {decodeSources, allNodes} from '../../../static/vendor/ddn/current/modules/language/src/index.js';
 import {listRecords, normalizedFiles} from '../../../static/vendor/ddn/current/modules/model/src/index.js';
 
 export const WORKSPACE_FORMAT = 'ddn-source-workspace@1';
-export const CONTRACT = 'ddn-next-1';
+export const CONTRACT = 'sbnd_v1.00';
 export const sourceSet = snapshot => ({entry: snapshot.entry, files: Object.entries(snapshot.files).map(([id, text]) =>
   ({id, text, revision: '1', encoding: 'utf-8', writable: true}))});
 export function mapping(record) {
@@ -46,7 +46,7 @@ export async function admitWorkspace(snapshot, modulePrefix=null, {verify=true}=
   for(const [filename, text] of Object.entries(snapshot.files)) {
     if(typeof text !== 'string' || !text.trim() || text.length > 2000000 ||
        filename.startsWith('/') || /[\\:\0]/.test(filename) ||
-       filename.split('/').some(part => !part || part === '.' || part === '..') || !filename.endsWith('.ddn')) {
+       filename.split('/').some(part => !part || part === '.' || part === '..') || !filename.endsWith('.sbnd')) {
       throw failure('Invalid source-workspace file');
     }
   }
@@ -61,7 +61,7 @@ export async function admitWorkspace(snapshot, modulePrefix=null, {verify=true}=
     if(!decoded.syntaxValid || decoded.diagnostics.some(d => d.severity === 'error')) {
       throw failure('Invalid SBN source', decoded.diagnostics);
     }
-    const native = new Set(['ddn@1','mindmap.basic@1','concept.map@1','table.records@1']);
+    const native = new Set(['sbn@1','mindmap.basic@1','concept.map@1','table.records@1']);
     const options = listRecords(decoded.normalized).every(row => row.kind !== 'view' || native.has(row.record.profile)) ?
       createNativeRuntimeOptions() : createCompleteRuntimeOptions();
     const verifier = verify ? createVerifier(options) : undefined;

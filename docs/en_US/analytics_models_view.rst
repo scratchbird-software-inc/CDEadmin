@@ -278,7 +278,7 @@ Decisions for the owner
 * Authoring new in-model reports and schedules is dropped; confirm that BI
   subscriptions are the intended home.
 
-DDN-backed Cube Designer (2026-11-10)
+SBN-backed Cube Designer (2026-11-10)
 -------------------------------------
 
 Alongside the live runtime ``BIModelsTool`` view above, ScratchBird Studio provides
@@ -287,10 +287,10 @@ activity ``activity.cubes``, form references ``SR-F-010021``–``SR-F-010023``)
 built on ``DesignStore``, ``StoreDDNProcess`` and the shared
 ``DDNViewerSurface``:
 
-* **Full dimensional DDN profile**: cube designs use the reviewed consumer
+* **Full dimensional SBN profile**: cube designs use the reviewed consumer
   profile ``cube.dimensional@1`` together with ``matrix.relations@1``
   (dimension usage matrix) and ``table.records@1`` (aggregation rule grid).
-  Store-to-DDN and DDN-to-store conversion in
+  Store-to-SBN and SBN-to-store conversion in
   ``web/pgadmin/cdeadmin/design_store/cube_ddn.py`` is lossless with UUIDv7
   element identities.
 * **First-release store scope**: ``semantic_models/models.py`` and
@@ -303,11 +303,11 @@ built on ``DesignStore``, ``StoreDDNProcess`` and the shared
   hierarchies, perspectives, translations, semi-additive measures, and external
   SML/Ossie export are deferred beyond the first release.
 * **Save points, acceptance, active drift and Git**: drafts, in-progress and
-  in-review checkpoints stay in ``designs.db`` (and Git as DDN text) without
+  in-review checkpoints stay in ``designs.db`` (and Git as SBN text) without
   altering the active runtime cube. Accepting a version applies it to
   ``SemanticModelService``; leaving an accepted version branches a minor-bump
   draft or rolls back to an earlier accepted version; changes accepted by
-  others are merged through 3-way DDN diff before acceptance; materialized
+  others are merged through 3-way SBN diff before acceptance; materialized
   aggregate database changes are highlighted for native-operation review and
   never executed automatically.
 
@@ -327,7 +327,7 @@ Post-first-release Cube modeling and SML/Ossie interchange (2026-11-11)
   portable window/rollup subqueries with null-safe dimension joins.
   Materialization previews emit explicit grain warnings whenever a
   semi-additive measure's time dimension is omitted from ``grain_dimensions``.
-* **Perspectives and translations**: cube models and DDN documents round-trip
+* **Perspectives and translations**: cube models and SBN documents round-trip
   named ``perspectives`` (enforced by ``validate_query`` when a query names a
   perspective) and BCP-47 ``translations`` resolved by ``localize_model``.
 * **External SML v1.8 and Apache Ossie v0.2.0 export**:

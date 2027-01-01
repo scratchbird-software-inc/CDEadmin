@@ -20,7 +20,6 @@ import os
 from pathlib import Path
 import secrets
 import shutil
-import subprocess
 import sys
 import time
 from types import SimpleNamespace
@@ -37,27 +36,9 @@ def _cell(val):
 
 
 def _generate_mariadb_dashboard_draft(snapshot, scope):
-    """Build a MariaDB dashboard DDN draft from a live collector snapshot via mysqlDashboard.js."""
-    node_script = """
-import fs from 'node:fs';
-import {mysqlDashboardFiles} from './web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js';
-const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-const files = mysqlDashboardFiles(input.snapshot, input.scope, 'mariadb');
-process.stdout.write(JSON.stringify({
-  format: 'ddn-source-workspace@1',
-  entry: 'dashboard.ddn',
-  view: 'dashboard',
-  files,
-}));
-"""
-    out = subprocess.check_output(
-        ['node', '--input-type=module', '-e', node_script],
-        input=json.dumps({'snapshot': snapshot, 'scope': scope}),
-        cwd=str(ROOT),
-        text=True,
-        timeout=30,
-    )
-    return json.loads(out)
+    """A MariaDB dashboard draft from a live collector answer, as the editor starts from it."""
+    from pgadmin.cdeadmin.workspace.monitoring_dashboards.publication import draft
+    return draft('mariadb', scope, json.loads(json.dumps(snapshot)))
 
 
 def _create_isolated_app(data_dir: Path):
@@ -1407,9 +1388,9 @@ def run_qualification(output_dir: Path, work_dir: Path) -> dict:
 
                 # Generate DDN dashboard source from live MariaDB collector snapshot & publish via HTTP /definition!
                 dash_draft = _generate_mariadb_dashboard_draft(snap_data, 'database')
-                assert 'Aria_pagecache_read_requests' in dash_draft['files']['dashboard.ddn']
-                assert 'mariadb_wsrep_summary_0' in dash_draft['files']['dashboard.ddn']
-                assert 'mariadb_engines_' in dash_draft['files']['dashboard.ddn']
+                assert 'Aria_pagecache_read_requests' in dash_draft['files']['dashboard.sbnd']
+                assert 'mariadb_wsrep_summary_0' in dash_draft['files']['dashboard.sbnd']
+                assert 'mariadb_engines_' in dash_draft['files']['dashboard.sbnd']
 
                 read_def = http_client.get(
                     f'/cdeadmin/api/monitoring/mariadb/definition?sid={srv_id}&target_id={http_tid}'

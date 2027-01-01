@@ -1,0 +1,105 @@
+version sbnd_v1.00
+
+element "desc" as "uaf.archdesc"
+    with
+        id "desc"
+        title "Flood warning"
+        description "How the region warns people."
+
+element "public" as "uaf.viewpoint"
+    with
+        id "public"
+        title "Residents"
+        description "What do I hear, and when?"
+
+element "staff" as "uaf.viewpoint"
+    with
+        id "staff"
+        title "Warning room"
+        description "Who decides?"
+
+element "m1" as "uaf.modelref"
+    with
+        id "m1"
+        title "Warning steps"
+        description "Operational model."
+
+element "m2" as "uaf.modelref"
+    with
+        id "m2"
+        title "System parts"
+        description "Systems model."
+
+relation "link1" as "uaf.supports"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "desc"
+            item
+                definition
+                    id "public"
+
+relation "link2" as "uaf.supports"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "desc"
+            item
+                definition
+                    id "staff"
+
+relation "link3" as "uaf.mapsto"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "m1"
+            item
+                definition
+                    id "desc"
+
+relation "link4" as "uaf.mapsto"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "m2"
+            item
+                definition
+                    id "desc"
+
+view "view" as "uaf.summary@1"
+    with
+        id "view"
+        title "Flood warning at a glance"
+        selection
+            include
+                item
+                    id "desc"
+                item
+                    id "public"
+                item
+                    id "staff"
+                item
+                    id "m1"
+                item
+                    id "m2"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

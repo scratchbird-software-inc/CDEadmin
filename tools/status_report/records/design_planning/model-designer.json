@@ -824,8 +824,8 @@
     {
      "side": "screen",
      "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/StudioTiledCanvas.jsx",
-     "text": "const mStart = e.source_mark === 'many' ?",
-     "hash": "e4544c64789e00a8"
+     "text": "const HostDrawingSvg =",
+     "hash": "cf3b063317095bfb"
     },
     {
      "side": "host",

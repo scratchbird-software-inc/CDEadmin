@@ -9,7 +9,7 @@
 
 """Server-computed SBN dataflow workspace for the Visual SQL Builder and BI.
 
-Builds a verified ``ddn-source-workspace@1`` graph (``ddn@1``) using
+Builds a verified ``ddn-source-workspace@1`` graph (``sbn@1``) using
 ScratchBird Studio's shared SBN encoder (``ddn_source``) and server-side Sugiyama
 layout engine (``design_store.shared_ddn.compute_server_layout``) so the
 client renders query/CTE dataflow, joins, set operations and fan-out warnings
@@ -27,7 +27,7 @@ from pgadmin.cdeadmin.sdk import sql_builder as sdk_sql_builder
 from . import ddn_source
 
 MODULE = 'scratchrobin.sql_builder.flow'
-ENTRY_FILE = 'query-flow.ddn'
+ENTRY_FILE = 'query-flow.sbnd'
 VIEW_ID = 'query_flow'
 
 _IDENT_CLEAN = re.compile(r'[^A-Za-z0-9_]+')

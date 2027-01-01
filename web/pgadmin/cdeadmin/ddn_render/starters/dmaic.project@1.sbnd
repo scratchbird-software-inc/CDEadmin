@@ -1,0 +1,200 @@
+version sbnd_v1.00
+
+element "sd" as "container"
+    with
+        id "sd"
+        title "define"
+        metadata
+            x_dmaic
+                phase "define"
+                gate "passed"
+                gate_note "Sponsor reviewed, 4 March"
+        members
+            item
+                id "d1"
+            item
+                id "d2"
+
+element "sm" as "container"
+    with
+        id "sm"
+        title "measure"
+        metadata
+            x_dmaic
+                phase "measure"
+                gate "passed"
+                gate_note "Data checked, 18 March"
+        members
+            item
+                id "m1"
+            item
+                id "m2"
+
+element "sa" as "container"
+    with
+        id "sa"
+        title "analyze"
+        metadata
+            x_dmaic
+                phase "analyze"
+                gate "passed"
+                gate_note "Findings reviewed, 1 April"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+
+element "si" as "container"
+    with
+        id "si"
+        title "improve"
+        metadata
+            x_dmaic
+                phase "improve"
+        members
+            item
+                id "i1"
+            item
+                id "i2"
+
+element "sc" as "container"
+    with
+        id "sc"
+        title "control"
+        metadata
+            x_dmaic
+                phase "control"
+        members
+            item
+                id "c1"
+            item
+                id "c2"
+
+element "d1" as "object"
+    with
+        id "d1"
+        title "Project charter"
+        metadata
+            x_dmaic
+                kind "artifact"
+                note "Goal: cut late deliveries by a third"
+
+element "d2" as "object"
+    with
+        id "d2"
+        title "Customer complaints"
+        metadata
+            x_dmaic
+                kind "evidence"
+                note "Late arrivals are the top complaint"
+
+element "m1" as "object"
+    with
+        id "m1"
+        title "Average delay per delivery"
+        metadata
+            x_dmaic
+                kind "measure"
+                baseline 12.5
+                target 8
+                unit "min"
+
+element "m2" as "object"
+    with
+        id "m2"
+        title "Two weeks of delivery logs"
+        metadata
+            x_dmaic
+                kind "evidence"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Delays grouped by loading dock"
+        metadata
+            x_dmaic
+                kind "analysis"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Dock 3 holds most late loads"
+        metadata
+            x_dmaic
+                kind "evidence"
+                note "Only one person loads it"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Add a second loader at dock 3"
+        metadata
+            x_dmaic
+                kind "action"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Delay during the pilot"
+        metadata
+            x_dmaic
+                kind "measure"
+                baseline 12.5
+                target 8
+                unit "min"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Check late deliveries every week"
+        metadata
+            x_dmaic
+                kind "action"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Control plan"
+        metadata
+            x_dmaic
+                kind "artifact"
+
+view "view" as "dmaic.project@1"
+    with
+        id "view"
+        title "DMAIC project"
+        selection
+            include
+                item
+                    id "sd"
+                item
+                    id "sm"
+                item
+                    id "sa"
+                item
+                    id "si"
+                item
+                    id "sc"
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "m1"
+                item
+                    id "m2"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "c1"
+                item
+                    id "c2"
+        projection
+            options

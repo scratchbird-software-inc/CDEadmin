@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'web'))
 
+from pgadmin.cdeadmin.workspace import ddn_source
 from pgadmin.cdeadmin.ddn_render import chart_geo, scene as scene_module  # noqa: E402
 
 SQUARE = {'type': 'Feature', 'id': 'A', 'geometry': {'type': 'Polygon', 'coordinates': [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]]}}
@@ -20,13 +21,13 @@ COLLECTION = {'type': 'FeatureCollection', 'features': [SQUARE, SECOND]}
 
 
 def document(profile, rows=(), geography=None, **options):
-    out = ['version ddn-next-1', '']
+    out = ['version sbnd_v1.00', '']
     for i, row in enumerate(rows, 1):
         out.append('element "c::r%d" as "record"\n    with\n        id "c::r%d"\n        title "r%d"\n        metadata\n            x_record' % (i, i, i))
         out.extend('                %s %s' % (k, json.dumps(v)) for k, v in row.items())
         out.append('')
     if geography is not None:
-        out.append('element "g" as "record"\n    with\n        id "g"\n        title "g"\n        metadata\n            x_record\n                geography %s\n' % json.dumps(json.dumps(geography)))
+        out.append('element "g" as "record"\n    with\n        id "g"\n        title "g"\n        metadata\n            x_record\n                geography %s\n' % ddn_source.quoted(json.dumps(geography)))
         options = {'geography': 'g', **options}
     ids = ''.join('                    item\n                        id "c::r%d"\n' % i for i in range(1, len(rows) + 1))
     opts = ''.join('                %s %s\n' % (k, json.dumps(v)) for k, v in options.items())

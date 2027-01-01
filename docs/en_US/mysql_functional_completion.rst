@@ -28,7 +28,7 @@ CMP-MY-04 (execution plan) is the ``explain_for_connection`` operation on the
 ``server`` and ``session`` kinds (``mysql_live_plans``) and has operation
 entries. CMP-MY-05 (online schema change) has **no** ``operations.json`` or
 ``tools.json`` entry: it is reached through the ``MySQLControlledChange`` panel
-(``static/js/Dialogs/``) from the catalog/DDN workspace via the
+(``static/js/Dialogs/``) from the catalog/SBN workspace via the
 mysql_online_ddl and mysql_schema browser actions, which the unified UI design
 counts as a legacy panel, not as descriptor-declared surfacing. CMP-MY-10 (schema
 deployment) is a supported local operator/CI command line
@@ -98,17 +98,17 @@ MYSQL-COMP-04: Data operations and maintenance
   MySQL Shell backup/restore with rediscovery and independent verification.
   Describe implicit DDL commits and nontransactional engine effects accurately.
 
-MYSQL-COMP-05: DDN roundtrip
+MYSQL-COMP-05: SBN roundtrip
   Capture selected objects, databases and server metadata/data on independent
   connections. Preserve native definitions, exact identifiers/types/options,
-  dependencies, security and scope/permission observations. Expose DDN views
+  dependencies, security and scope/permission observations. Expose SBN views
   through the sister project's tools. Generate native definitions and reviewed
   semantic diff/apply plans with target/digest/revalidation and rediscovery.
   View filtering never authorizes deletion. MySQL catalog reads do not imply
   an atomic DDL snapshot; partial observations cannot authorize destructive apply.
 
 MYSQL-COMP-06: Monitoring and dashboards
-  Provide engine/server/database display-only DDN dashboards and separately
+  Provide engine/server/database display-only SBN dashboards and separately
   authorized dashboard editing. Collect on dedicated connections, using either
   registration credentials or configurable monitoring credentials. Configure
   heartbeat and sample/retention/lease policies. Refresh transaction scope for
@@ -128,8 +128,8 @@ MYSQL-COMP-07: Forms and routing
 MYSQL-COMP-08: Qualification
   Run native and browser acceptance on the exact engine, including independent
   sessions/databases, restricted privileges, disconnect/cancel, native object
-  lifecycle, backup/restore, DDN roundtrip/apply and collector credentials.
-  Refresh consumed DDN before builds and commit qualification, preserve logs
+  lifecycle, backup/restore, SBN roundtrip/apply and collector credentials.
+  Refresh consumed SBN before builds and commit qualification, preserve logs
   outside the repository and clean owned disposable fixtures. Unit tests or
   old activation gates alone do not establish full support.
 
@@ -201,7 +201,7 @@ and uninterrupted measurement windows are not inferred. Workload collection
 uses the existing metadata cadence and continues under the separate policy
 without an open viewer. MariaDB retains its own collector behavior.
 
-The DDN display shows server waits and scoped native index activity. These
+The SBN display shows server waits and scoped native index activity. These
 aggregates are not attributed to a selected digest. Digest drilldown separately
 joins directly nested waits still present in both native long history rings;
 disabled, denied, evicted and stage-nested events remain coverage gaps. Existing
@@ -295,7 +295,7 @@ accepted implementation scope. The broader MySQL product matrix remains open.
 Controlled DDN table changes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The database **MySQL metadata and DDN diagrams** workspace retains its existing
+The database **MySQL metadata and SBN diagrams** workspace retains its existing
 baseline/desired/live comparison, native validation and durable review. Select
 **Controlled native ALTER** to bind an explicit INSTANT, INPLACE or COPY algorithm,
 LOCK expectation, metadata-lock wait and runtime budget to one existing table.
@@ -337,7 +337,7 @@ scripts and flags are not accepted from the browser. Passwords use a private
 option file whose cleanup belongs to the independent supervisor; they do not
 enter command arguments, reviews or saved policy.
 
-The admitted copy profile covers InnoDB under UTF-8 DDN statement context on a
+The admitted copy profile covers InnoDB under UTF-8 SBN statement context on a
 standalone instance or an asynchronous source with explicitly registered replica
 channels. Native incoming/group replication and unadmitted reported replicas
 refuse this copy profile; native ALTER remains a separate workflow. Native
@@ -473,7 +473,7 @@ continuity. Scheduled failure backoff remains valid outage-duration evidence.
 Findings carry exact values, source/sample identities and diagnostic next steps;
 no automatic remediation is dispatched.
 
-Silence/unsilence controls are owner- and grant-authorized. DDN dashboards expose
+Silence/unsilence controls are owner- and grant-authorized. SBN dashboards expose
 current read-only alert bindings. A bounded independent delivery worker rechecks
 the grant, scope, silence and admitted destination before authenticated TLS SMTP
 submission. Existing durable idempotent report-delivery occurrences retain
@@ -487,7 +487,7 @@ actual SMTP JSON attachments and lost acknowledgement, native InnoDB contention,
 status-counter reset, stopped/failed replication, denied measurements and live
 registration revocation. Existing interactive transactions, savepoints and
 warning areas remain intact. Built-desktop acceptance qualifies rule setup,
-firing/delivery receipts, silence/unsilence, a read-only DDN findings display and
+firing/delivery receipts, silence/unsilence, a read-only SBN findings display and
 collector stop/release. These receipts close ``CMP-MY-08`` on Linux. Three accepted
 comparison workflows and broader MySQL inventory/recovery/lifecycle gaps remain
 open; owner-deferred history and platform-team acceptance remain separate.
@@ -522,7 +522,7 @@ Versioned native schema deployment automation
 
 ``tools/cdeadmin_mysql_deploy.py`` now provides capture, versioned packaging,
 headless plan/validation, durable review, explicitly approved apply and original
-receipt lookup over the existing MySQL DDN services. Each environment retains
+receipt lookup over the existing MySQL SBN services. Each environment retains
 its own exact native baseline/desired pair and owner/registration/target/server
 binding. Artifact and ticket hashes, native review matching and recompilation of
 the artifact's intended operations prevent relabelled or cross-environment
@@ -873,13 +873,13 @@ Global/persistent variable forms now retain explicit NULL and DOUBLE inputs.
 DOUBLE casts bounded decimal/scientific text in MySQL, with native rounding,
 bounds and overflow handling. It does not pass through the application's
 DECIMAL(65,30) conversion. NULL is distinct from empty text and native DEFAULT.
-Runtime DDN NULL application uses an explicit native ``IS NULL`` observation;
+Runtime SBN NULL application uses an explicit native ``IS NULL`` observation;
 Performance Schema string values cannot establish that distinction. Persisted
 NULL identity is not inferred from those strings, and a native acknowledgement
 remains separate from unconfirmed persisted-value identity.
 
 ``tools/cdeadmin_mysql_variable_metadata_qualification.py --output
-<outside-repo>`` reconciles actual metadata/navigation/server DDN, typed native
+<outside-repo>`` reconciles actual metadata/navigation/server SBN, typed native
 assignments, persistence and runtime NULL rediscovery with both drivers. It
 checks private completion in default and ANSI_QUOTES/NO_BACKSLASH_ESCAPES modes
 using independently observed, nonzero native statement counters; source row
@@ -1451,7 +1451,7 @@ validate JavaScript or other opaque external-language code. MariaDB retains its
 own native quoting rules. MySQL's MLE JavaScript runtime and language validation
 depend on an unavailable Enterprise implementation and are post beta under
 ``MY-POST-BETA-MLE`` in :doc:`six_engine_remaining_work`. Native community library
-declarations and their DDN/catalog handling remain separate beta workflows.
+declarations and their SBN/catalog handling remain separate beta workflows.
 The retained native qualification
 checks both connector implementations while preserving pending data/savepoints,
 and the workspace qualifier checks authenticated HTTP and visible source-check
@@ -1545,20 +1545,20 @@ native error 3512; independent stock C and pure clients reproduce that refusal
 in NO_BACKSLASH_ESCAPES mode. The adapter does not silently change SQL mode or
 replace literal values with expressions having different grammar/collation rules.
 
-The October 16 implementation adds native server/security/storage DDN review
-and application, typed relation-data DDN import, named durable test-data recipes
+The October 16 implementation adds native server/security/storage SBN review
+and application, typed relation-data SBN import, named durable test-data recipes
 and MySQL persistent monitoring history. These complement the existing editor,
-SQL history, database DDN and graphical design, backup/restore, maintenance,
+SQL history, database SBN and graphical design, backup/restore, maintenance,
 dashboard/collector and connection ownership workflows.
 
-Server DDN changes use explicit ``native.mysql_change`` instructions while the
+Server SBN changes use explicit ``native.mysql_change`` instructions while the
 captured facts remain immutable. The server UUID, registered endpoint, exact
 native address, current section visibility and reviewed baseline are checked
 before each statement. Missing selections never request deletion. Accounts,
 role/default-role edges, global/database/table/column/routine grants, native
 plugins/components, tablespaces, resource groups, selected system variables and
 replication channels use engine-specific compilers. Authentication secrets are
-excluded; new DDN accounts are locked and authentication is administered
+excluded; new SBN accounts are locked and authentication is administered
 separately. An unavailable account identity cannot authorize a privilege change.
 Routine privileges use effective native ``SHOW GRANTS`` observations rather
 than assuming private grant-table storage encoding identifies an account.
@@ -1569,7 +1569,7 @@ unconfirmed replies or failed rediscovery. Native server operations are not an
 atomic transaction; advisory locks coordinate ScratchBird Studio only. Recent receipts
 can be reopened after restart. Repeated requests never dispatch again.
 
-Data import reads the paired DDN public workspace contract and preserves native
+Data import reads the paired SBN public workspace contract and preserves native
 column order, types, character sets, spatial SRIDs and invisible columns. It
 retains explicit AUTO_INCREMENT values including zero, omits generated columns,
 and binds exact integers, decimals, dates/times, JSON, opaque text, binary,
@@ -1583,10 +1583,10 @@ from durable reviews before dispatch and never appear in public receipts.
 
 Named test-data recipes use immutable project-asset revisions with owner,
 endpoint and registered-database binding and optimistic version checks. Reading
-a recipe, historical SQL or a DDN document never executes SQL. Human form
+a recipe, historical SQL or an SBN document never executes SQL. Human form
 validation remains assigned to the UX team.
 
-Reproducible gates (refresh DDN first; evidence belongs outside the repository)::
+Reproducible gates (refresh SBN first; evidence belongs outside the repository)::
 
     python tools/cdeadmin_mysql_tasks_gate.py --output /work/mysql-tasks --ddn-work /work/ddn --mysqlsh /path/to/mysqlsh
     python tools/cdeadmin_mysql_catalog_completeness_gate.py --output /work/mysql-catalog
@@ -1911,7 +1911,7 @@ character set or SQL mode within a parameterized multi-statement batch.
 The existing consolidated administration receipt covers 105 declared tasks.
 Three additional spatial-reference-system tasks have separate native
 qualification; this does not expand the older receipt's recorded scope. Independent
-catalog reconciliation compares 30 categories plus native DDN child facts for
+catalog reconciliation compares 30 categories plus native SBN child facts for
 privileged and restricted accounts and checks navigator reachability. These are
 separate from broader product, browser and platform acceptance.
 
@@ -2782,7 +2782,7 @@ unknown mutations are never replayed automatically. Ordinary AUTO_INCREMENT
 advancement is not a schema change; concurrent external DDL is not fenced.
 The navigator retains full native trigger fields, including body, definer,
 order and stored language context. Native MySQL owns execution, privileges and
-ordering compatibility. Existing explicit DROP/CREATE and DDN workflows remain
+ordering compatibility. Existing explicit DROP/CREATE and SBN workflows remain
 separate from native ALTER, which MySQL does not provide.
 
 The combined ``tools/cdeadmin_mysql_routines_qualification.py`` command covers
@@ -3001,7 +3001,7 @@ Installed-interface metadata preservation
 -----------------------------------------
 
 Native plugin discovery now keeps all eleven PLUGINS fields in both the explorer
-and server DDN exchange, retaining the established short metadata aliases.
+and server SBN exchange, retaining the established short metadata aliases.
 Runtime loadable functions also enter the bounded server capture with their
 native return/type/library and exact usage count. Built-in/service NULL libraries
 are preserved. Counter changes do not become migration intent; observed runtime
@@ -3010,7 +3010,7 @@ Native denied access remains an explicit unavailable section. Metadata capture
 uses independently owned connections and does not probe the user's session.
 
 The owning qualification is ``tools/cdeadmin_mysql_installed_catalog_qualification.py``.
-It compares native facts, explorer inspection and server DDN through both
+It compares native facts, explorer inspection and server SBN through both
 connector implementations and authenticated workspace requests, including a
 restricted native principal. This closes these metadata-loss gaps, not the full
 ``INV-MYSQL`` or ``MY-DIAGNOSTICS`` inventory. The recorded shared UI,
@@ -3083,7 +3083,7 @@ are declared in ``ui_descriptors/mysql/tools.json`` and resolved through the
 shared menu loader. Their handlers and native workflows are unchanged. Source
 readers retain verified-endpoint and owner gates; retained native job and host
 views retain owner access during a SQL outage. Database actions carry the
-selected database target. Collection configuration and the DDN dashboard
+selected database target. Collection configuration and the SBN dashboard
 editor remain independent of the display-only viewer.
 
 This migration replaces 25 handwritten menu appenders, not any native operation
@@ -3096,18 +3096,18 @@ role/temporary-object diagnostics and protected password delivery stay open.
 Native replication receiver catalog
 -------------------------------------
 
-Explorer discovery and server/DDN capture share an explicit projection of all
+Explorer discovery and server/SBN capture share an explicit projection of all
 27 fields in MySQL9.7's replication_connection_configuration table. This adds
 receiver identity, network binding/namespace, TLS paths and choices, compression,
 retry/heartbeat settings, automatic failover and GTID-only state to the explorer;
 server exchange no longer drops the fields omitted by its earlier11-column
 projection. Fields retain native names and enum values. CONNECTION_RETRY_COUNT
-is projected as exact decimal text so browser/DDN readers preserve unsigned
+is projected as exact decimal text so browser/SBN readers preserve unsigned
 64-bit values. TLS_CIPHERSUITES preserves native NULL versus an empty string.
 SSL_KEY is a file path; no key file, source password or credential store is read.
 
 The native qualification covers both connectors, default and quoted Unicode
-channel identities, all27 fields, DDN readback and generation-bound authenticated
+channel identities, all27 fields, SBN readback and generation-bound authenticated
 inspection. Restricted native grants produce explicit partial coverage. The
 native table is perpetual and remains observable when Performance Schema
 instrumentation is disabled; that case is tested independently. Dedicated
@@ -3135,7 +3135,7 @@ Receiver configuration, applier configuration, receiver status and applier
 status are queried independently. Receiver-only access preserves its known
 fields when applier reads are denied. Applier-only or status-only access can
 still discover the channel's native identity without inventing a host, port
-or policy. Server/DDN capture merges these observations onto the canonical
+or policy. Server/SBN capture merges these observations onto the canonical
 channel object; it does not turn each native table into another object.
 Applier configuration participates in configuration comparisons. Transient
 status stays outside that comparison and cannot become a migration instruction.
@@ -3144,7 +3144,7 @@ The reads remain observational, with no atomic channel-generation claim.
 Native pure/C and authenticated API qualification covers four channels,
 nullable/quoted policy accounts, OFF/LOCAL/UUID assignment, primary-key policy
 variants, stopped and active SQL-applier observations, independent native grants,
-DDN exchange and disabled instrumentation. Warnings, ROW_COUNT and savepoints
+SBN exchange and disabled instrumentation. Warnings, ROW_COUNT and savepoints
 on the separate original connection remain unchanged. Native worker/coordinator
 and the wider receiver-status inventory remain separate follow-up work; this
 qualification does not claim event delivery or full replication completion.
@@ -3162,7 +3162,7 @@ Receiver, coordinator and worker inspection now projects all20,15 and24 native
 MySQL9.7 status fields, respectively. Wide IDs/counters and timestamps use text;
 multiple workers retain their native identities and order. Each table remains
 independently authorized. An observed empty worker list is distinct from a
-failed read. Live inspection retains native diagnostic messages; schema/DDN
+failed read. Live inspection retains native diagnostic messages; schema/SBN
 exchange replaces their contents with explicit redaction/null/empty facts.
 Transient status does not become desired configuration or a migration command.
 Native pure/C, authenticated inspection, mixed-grant discovery and disabled
@@ -3223,11 +3223,11 @@ post-acknowledgement observation failures never trigger automatic replay.
 Discovery independently reads all six source fields and four managed fields,
 including exact native identities, weights and configuration. A successful empty
 list differs from a denied read; failover-only visibility can discover a channel
-without inventing its connection options. DDN retains both collections on the
+without inventing its connection options. SBN retains both collections on the
 canonical channel and includes their known configuration in comparison guards.
 Explicit native change instructions use the same compiler. Apply checks the
 required section visibility and actual source/managed postconditions; an existing
-channel row alone cannot establish success. A missing DDN selection is still
+channel row alone cannot establish success. A missing SBN selection is still
 never deletion intent. Original query-session diagnostics and savepoints are
 preserved by independent execution and capture.
 
@@ -3241,7 +3241,7 @@ the reported managed name and case. Unmanaged add/delete use native unsigned
 configuration inspection does not establish source election or data delivery.
 
 ``tools/cdeadmin_mysql_failover_qualification.py`` covers pure/C native effects,
-independent read/mutation grants, DDN plan/apply, native conversion/refusal,
+independent read/mutation grants, SBN plan/apply, native conversion/refusal,
 stale review, post-acknowledgement loss, restart durability and disabled
 instrumentation. Its ``--application`` mode exercises authenticated typed
 validate/plan/apply and single-use plans after native task admission.

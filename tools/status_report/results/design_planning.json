@@ -1,8 +1,8 @@
 {
  "collected_at": "2027-01-01",
  "revision": {
-  "commit": "05d0dfc03",
-  "date": "2026-12-31",
+  "commit": "4abe7e33e",
+  "date": "2027-01-01",
   "uncommitted_code": true
  },
  "tests": {
@@ -19,6 +19,7 @@
   "tools/tests/test_data_dictionary.py::test_the_comment_statements_run_on_a_real_duckdb": "passed",
   "tools/tests/test_data_dictionary.py::test_the_dictionary_is_generated_from_the_model_with_types_keys_and_references": "passed",
   "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch": "passed",
+  "tools/tests/test_diagram_edit.py::test_a_moved_element_lands_where_it_was_dropped_and_only_it_is_pinned": "passed",
   "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix": "passed",
   "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion": "passed",
   "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog": "passed",
@@ -27,6 +28,7 @@
   "tools/tests/test_markdown_documents.py::test_every_publish_format_is_a_real_file_of_that_format_with_the_text_in_it": "passed",
   "tools/tests/test_markdown_documents.py::test_search_finds_documents_and_dictionary_descriptions_and_refuses_a_useless_query": "passed",
   "tools/tests/test_markdown_documents.py::test_the_text_is_read_into_blocks_and_never_into_markup": "passed",
+  "tools/tests/test_new_diagram.py::test_every_type_of_the_notation_can_be_started_and_drawn": "passed",
   "tools/tests/test_screen_mesh_designer.py::test_all_twelve_wireframe_roles_navigation_and_ddn_runtime": "passed",
   "tools/tests/test_screen_mesh_designer.py::test_f4_destructive_screenshot_redaction_purges_unredacted_bytes": "passed",
   "tools/tests/test_screen_mesh_designer.py::test_http_routes_create_import_save_screenshot_redact_and_usage": "passed",
@@ -44,8 +46,7 @@
   "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database": "passed",
   "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element": "passed",
   "web/regression/javascript/cdeadmin/DesignShortcutHandoff.spec.jsx::opens the catalog import for a database when the shortcut was posted before the ERD navigator mounted": "passed",
-  "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::starts crow's foot by default and lists the other ERD notations as unavailable": "passed",
-  "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that SBN verifies for every available notation": "passed",
+  "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::offers every diagram type of the host, filed by method and kind": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::draws the host blocks, marks a broken link broken with its reason, and offers only documents": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file": "passed",

@@ -26,7 +26,7 @@ def constraint(source, target):
 def test_equal_names_in_different_schemas_have_distinct_identity_and_edge():
     result = build_diagram([relation(100, 'a'), relation(200, 'b', 'partitioned-table'), constraint(100, 200)], PROVENANCE)
     assert result['foreign_keys'] == 1
-    source = result['snapshot']['files']['relations.ddn']
+    source = result['snapshot']['files']['relations.sbnd']
     assert 'a.same [table]' in source and 'b.same [partitioned-table]' in source
     assert 'integer[]' in source and '""shape"": ""array""' in source and 'nullable false' in source
     assert 'fk (id) -> (id)' in source
@@ -47,7 +47,7 @@ def test_projection_pagination_keeps_complete_source_and_stable_mapping():
     result = build_diagram([relation(i, 'a') for i in range(1, 60)], PROVENANCE)
     assert len(result['views']) == 3
     assert len(result['resource_mapping']) == 59 * 3
-    assert result['snapshot']['files']['relations.ddn'].count(' as "table"') == 59
+    assert result['snapshot']['files']['relations.sbnd'].count(' as "table"') == 59
 
 
 def test_page_expansion_is_one_hop_and_independent_of_edge_order():
@@ -62,7 +62,7 @@ def test_page_expansion_is_one_hop_and_independent_of_edge_order():
     forward = build_diagram(rows + edges, PROVENANCE)
     reverse = build_diagram(rows + list(reversed(edges)), PROVENANCE)
     def first_view(result):
-        source = result['snapshot']['files']['relations.ddn']
+        source = result['snapshot']['files']['relations.sbnd']
         return source[source.index('view "relations_1" '):source.index('view "relations_2" ')]
     assert first_view(forward) == first_view(reverse)
     assert first_view(forward).count('    use "n_') == 51

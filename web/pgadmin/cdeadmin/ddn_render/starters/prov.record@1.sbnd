@@ -1,0 +1,98 @@
+version sbnd_v1.00
+
+element "E1" as "object"
+    with
+        id "E1"
+        title "Data"
+        metadata
+            x_prov
+                kind "entity"
+                id "d"
+
+element "E2" as "object"
+    with
+        id "E2"
+        title "Report"
+        metadata
+            x_prov
+                kind "entity"
+                id "rep"
+
+element "T1" as "object"
+    with
+        id "T1"
+        title "Write"
+        metadata
+            x_prov
+                kind "activity"
+                started "Mon"
+                ended "Tue"
+
+element "A1" as "object"
+    with
+        id "A1"
+        title "Ana"
+        metadata
+            x_prov
+                kind "agent"
+
+element "R1" as "object"
+    with
+        id "R1"
+        title ""
+        metadata
+            x_prov
+                kind "relation"
+                type "used"
+                from "Write"
+                to "Data"
+                role "input"
+
+element "R2" as "object"
+    with
+        id "R2"
+        title ""
+        metadata
+            x_prov
+                kind "relation"
+                type "generated"
+                from "Report"
+                to "Write"
+                time "Tue"
+
+element "R3" as "object"
+    with
+        id "R3"
+        title "Ana wrote it"
+        metadata
+            x_prov
+                kind "relation"
+                type "associated"
+                from "write"
+                to "Ana"
+                role "author"
+
+view "view" as "prov.record@1"
+    with
+        id "view"
+        title "Provenance record"
+        selection
+            include
+                item
+                    id "E1"
+                item
+                    id "E2"
+                item
+                    id "T1"
+                item
+                    id "A1"
+                item
+                    id "R1"
+                item
+                    id "R2"
+                item
+                    id "R3"
+        projection
+            options
+                prov_record "Demo"
+                prov_note "A short note"

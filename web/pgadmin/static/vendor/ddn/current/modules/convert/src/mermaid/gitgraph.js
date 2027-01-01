@@ -1,4 +1,4 @@
-// Mermaid gitGraph → DDN git history (git.history@1): commits in source order, one lane per branch, branch-off / merge / cherry-pick arrows, tags.
+// Mermaid gitGraph → SBN git history (git.history@1): commits in source order, one lane per branch, branch-off / merge / cherry-pick arrows, tags.
 import { Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'git.history@1';
 /** Read `key: value` pairs, where a value is a "quoted string" or a single word. */
@@ -14,7 +14,7 @@ export function gitGraph(lines, title, notes) {
     const first = lines[0];
     const header = /^gitgraph\s*(?:(LR|TB|BT)\s*)?:?\s*$/i.exec(first?.text.trim() ?? '');
     if (header?.[1] && header[1].toUpperCase() !== 'LR')
-        notes.approximated(first.n, `Direction ${header[1].toUpperCase()} not carried: DDN draws git history left to right`);
+        notes.approximated(first.n, `Direction ${header[1].toUpperCase()} not carried: SBN draws git history left to right`);
     const commits = [], arrows = [], names = new Names();
     const viewName = names.fresh(title ?? 'Git history');
     const branches = new Map([['main', { name: 'main', line: 0 }]]);
@@ -24,7 +24,7 @@ export function gitGraph(lines, title, notes) {
     const add = (b, id, label, tag, line) => {
         const shown = id ?? label;
         if (!id)
-            notes.approximated(line, `${label}: Mermaid gives this commit a generated id, so DDN names it "${shown}"`);
+            notes.approximated(line, `${label}: Mermaid gives this commit a generated id, so SBN names it "${shown}"`);
         const commit = { name: names.fresh(shown), title: shown, branch: b.name, ...(tag ? { tag } : {}), line };
         if (!b.head && b.base)
             arrows.push({ from: b.base, to: commit.name, line });
@@ -48,7 +48,7 @@ export function gitGraph(lines, title, notes) {
             const a = attributes(m[1]);
             const type = a.get('type');
             if (type && type.toUpperCase() !== 'NORMAL')
-                notes.dropped(n, `Commit type ${type} not carried (DDN draws every commit alike)`);
+                notes.dropped(n, `Commit type ${type} not carried (SBN draws every commit alike)`);
             if (a.has('msg'))
                 notes.dropped(n, 'Commit message (msg) not carried');
             counter++;
@@ -89,7 +89,7 @@ export function gitGraph(lines, title, notes) {
             }
             const before = current.head, base = current.base;
             const commit = add(current, a.get('id'), `Merge ${name} into ${current.name}`, a.get('tag'), n);
-            // The first parent is the previous commit on the lane (drawn by DDN); only a different second parent needs an arrow.
+            // The first parent is the previous commit on the lane (drawn by SBN); only a different second parent needs an arrow.
             const firstParent = before ?? base;
             if (from !== firstParent)
                 arrows.push({ from, to: commit.name, line: n });
@@ -112,9 +112,9 @@ export function gitGraph(lines, title, notes) {
     }
     for (const b of branches.values())
         if (!b.head && b.name !== 'main')
-            notes.approximated(b.line, `Branch "${b.name}" has no commits, so DDN draws no lane for it`);
+            notes.approximated(b.line, `Branch "${b.name}" has no commits, so SBN draws no lane for it`);
     if (!commits.length)
-        return { ddn: '', diagram: 'gitGraph', report: [...notes.list, { line: first?.n ?? 0, kind: 'unsupported', message: 'The gitGraph has no commits, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'gitGraph', report: [...notes.list, { line: first?.n ?? 0, kind: 'unsupported', message: 'The gitGraph has no commits, so there is nothing to draw' }] };
     const out = new Writer();
     out.line(0, `view ${q(viewName)} as ${PROFILE}`);
     for (const c of commits) {
@@ -124,6 +124,6 @@ export function gitGraph(lines, title, notes) {
     }
     for (const a of arrows)
         out.line(1, `connect ${q(a.from)} to ${q(a.to)} as assoc`);
-    return { ddn: out.toString(), diagram: 'gitGraph', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'gitGraph', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=gitgraph.js.map

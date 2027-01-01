@@ -65,7 +65,7 @@ Structural failures, including relation enumeration and publication memberships,
 block the catalog instead of returning partial structural metadata. Optional
 security/configuration failures retain safe diagnostics and warnings. Authentication
 mapping and database-creation-authority failures participate in coverage too.
-DDN export preserves partial coverage, and metadata search returns coverage and
+SBN export preserves partial coverage, and metadata search returns coverage and
 warnings so an unsuccessful search cannot imply inaccessible metadata is absent.
 Embedded SEC$USERS enumeration is unavailable in the qualified local fixture and
 is explicitly marked partial; network-only security administration is not tested

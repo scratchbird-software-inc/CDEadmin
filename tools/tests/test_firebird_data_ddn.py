@@ -36,10 +36,10 @@ def test_paged_sources_preserve_all_rows_and_omission_is_not_empty():
     assert len(result['views']) == 3
     assert len(json.loads(read(result['download_text']))['tables'][0]['rows']) == 205
     edited = deepcopy(result['snapshot'])
-    source = edited['files']['data.ddn']
+    source = edited['files']['data.sbnd']
     start = source.index('element "rows_1.r_0_0"')
     end = source.index('element "rows_1.r_0_1"')
-    edited['files']['data.ddn'] = source[:start]+source[end:]
+    edited['files']['data.sbnd'] = source[:start]+source[end:]
     with pytest.raises(ValueError):
         read(json.dumps(edited))
 
@@ -62,13 +62,13 @@ def test_row_uid_must_agree_with_canonical_export_ordinal():
     document, _ = fixture()
     result = build(document)
     edited = deepcopy(result['snapshot'])
-    edited['files']['data.ddn'] = edited['files']['data.ddn'].replace('firebird-data:0:0', 'firebird-data:0:999')
+    edited['files']['data.sbnd'] = edited['files']['data.sbnd'].replace('firebird-data:0:0', 'firebird-data:0:999')
     with pytest.raises(ValueError):
         read(json.dumps(edited))
 
 
 def test_single_source_ddn_header_accepts_legal_line_break():
     document, current = fixture()
-    source = build(document)['snapshot']['files']['data.ddn'].replace('\n', '\r\n')
+    source = build(document)['snapshot']['files']['data.sbnd'].replace('\n', '\r\n')
     result = preview(source, current)
     assert result['operations'][0]['values'] == {'ID':42, 'VALUE':7}

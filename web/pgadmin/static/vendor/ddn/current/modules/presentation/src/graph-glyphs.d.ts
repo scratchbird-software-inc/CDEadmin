@@ -1,4 +1,4 @@
-import type { Bounds, Json, Primitive } from '@ddn/types';
+import type { Bounds, Json, Primitive } from '@sbn/types';
 import { type DataRecord } from './model.js';
 export type Point = readonly [
     number,

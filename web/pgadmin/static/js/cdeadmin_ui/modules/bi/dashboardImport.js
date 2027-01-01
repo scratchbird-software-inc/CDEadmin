@@ -12,7 +12,7 @@
  * (web/pgadmin/cdeadmin/bi/dashboard_ddn.py). The converter takes a
  * ddn-source-workspace@1 snapshot: {format, entry, files: {path: text}}.
  * A person provides either the saved snapshot (a .json file) or the
- * dashboard.ddn source itself, which is wrapped as a one-file snapshot. The
+ * dashboard.sbnd source itself, which is wrapped as a one-file snapshot. The
  * server decides whether it is a monitoring dashboard and reports what the
  * conversion cannot represent; nothing here interprets SBN.
  */
@@ -20,7 +20,7 @@
 import gettext from 'sources/gettext';
 
 export const DDN_FORMAT = 'ddn-source-workspace@1';
-export const DDN_ENTRY = 'dashboard.ddn';
+export const DDN_ENTRY = 'dashboard.sbnd';
 
 const isPlain = (value) => value && typeof value === 'object' && !Array.isArray(value);
 
@@ -28,7 +28,7 @@ const isPlain = (value) => value && typeof value === 'object' && !Array.isArray(
 export function snapshotFromText(fileName, text) {
   const body = String(text ?? '');
   if(!body.trim()) throw new Error(gettext('The file is empty.'));
-  if(/\.json$/i.test(fileName) || (!/\.ddn$/i.test(fileName) && body.trimStart().startsWith('{'))) {
+  if(/\.json$/i.test(fileName) || (!/\.(sbnd|ddn)$/i.test(fileName) && body.trimStart().startsWith('{'))) {
     let parsed;
     try {
       parsed = JSON.parse(body);

@@ -74,10 +74,10 @@ def build_diagram(resources, provenance):
         view = 'relations_' + str(len(views) + 1); label = 'DuckDB relations — page ' + str(len(views) + 1)
         blocks.append(ddn.graph_view(view, label, [key(identity) for identity in sorted(selected)],
             [(edge, key(source), key(target)) for edge, source, target in edges]))
-        views.append({'id': view, 'label': label, 'entry': 'relations.ddn'})
+        views.append({'id': view, 'label': label, 'entry': 'relations.sbnd'})
     source = ddn.header(module) + '\n'.join(declarations + blocks)
     if len(source.encode('utf8')) > MAX_BYTES or len(source.encode('utf-16-le')) // 2 > MAX_DDN_UNITS:
         raise ValueError('DuckDB diagram exceeds the paired SBN document bound')
-    return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.ddn', 'view': views[0]['id'], 'files': {'relations.ddn': source}},
+    return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.sbnd', 'view': views[0]['id'], 'files': {'relations.sbnd': source}},
             'views': views, 'warnings': warnings, 'resource_mapping': mapping,
             'deployment': 'diagram-only', 'foreign_keys': len(edges)}

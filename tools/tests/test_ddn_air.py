@@ -29,27 +29,27 @@ def found(result):
 
 
 def diagnostics_of(case, review=False):
-    text = (conformance.CONFORMANCE / 'ddn' / (case + '.ddn')).read_text()
-    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, review=review)['diagnostics'] if d.get('code', '').startswith('DDN-AIR')]
+    text = (conformance.CONFORMANCE / 'sbn' / (case + '.sbnd')).read_text()
+    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, review=review)['diagnostics'] if d.get('code', '').startswith('SBN-AIR')]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_ai_risk_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'air.risk@1']
         self.assertEqual(len(names), 26)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
     def test_diagnostics_of_drawn_cases(self):
-        self.assertTrue(any(c == 'DDN-AIR-SYSTEM' and sev == 'warning' for c, sev, _ in diagnostics_of('1428-air-no-system')))
-        self.assertTrue(any(c == 'DDN-AIR-EMPTY' and sev == 'warning' for c, sev, _ in diagnostics_of('1429-air-no-risks')))
-        self.assertTrue(any(c == 'DDN-AIR-STAKEHOLDER' and sev == 'error' for c, sev, _ in diagnostics_of('1416-air-stakeholder-unknown')))
-        self.assertTrue(any(c == 'DDN-AIR-STAGE' and sev == 'error' for c, sev, _ in diagnostics_of('1417-air-stage-unknown')))
-        self.assertTrue(any(c == 'DDN-AIR-STAGES' and sev == 'error' for c, sev, _ in diagnostics_of('1419-air-stages-repeat')))
+        self.assertTrue(any(c == 'SBN-AIR-SYSTEM' and sev == 'warning' for c, sev, _ in diagnostics_of('1428-air-no-system')))
+        self.assertTrue(any(c == 'SBN-AIR-EMPTY' and sev == 'warning' for c, sev, _ in diagnostics_of('1429-air-no-risks')))
+        self.assertTrue(any(c == 'SBN-AIR-STAKEHOLDER' and sev == 'error' for c, sev, _ in diagnostics_of('1416-air-stakeholder-unknown')))
+        self.assertTrue(any(c == 'SBN-AIR-STAGE' and sev == 'error' for c, sev, _ in diagnostics_of('1417-air-stage-unknown')))
+        self.assertTrue(any(c == 'SBN-AIR-STAGES' and sev == 'error' for c, sev, _ in diagnostics_of('1419-air-stages-repeat')))
 
     def test_a_missing_system_or_response_is_an_error_in_a_review(self):
-        for case, code in (('1428-air-no-system', 'DDN-AIR-SYSTEM'), ('1421-air-response-missing', 'DDN-AIR-RESPONSE')):
+        for case, code in (('1428-air-no-system', 'SBN-AIR-SYSTEM'), ('1421-air-response-missing', 'SBN-AIR-RESPONSE')):
             self.assertEqual({sev for c, sev, _ in diagnostics_of(case) if c == code}, {'warning'})
             self.assertEqual({sev for c, sev, _ in diagnostics_of(case, review=True) if c == code}, {'error'})
 
@@ -77,19 +77,19 @@ class Checks(unittest.TestCase):
 
     def test_system_purpose_and_empty(self):
         r = a.analyse([], '', ' ', '')
-        self.assertEqual(found(r), [('DDN-AIR-EMPTY', 'warning', None), ('DDN-AIR-SYSTEM', 'warning', None), ('DDN-AIR-SYSTEM', 'warning', None)])
-        self.assertEqual([i.get('incomplete') for i in r['issues'] if i['code'] == 'DDN-AIR-SYSTEM'], [True, True])
+        self.assertEqual(found(r), [('SBN-AIR-EMPTY', 'warning', None), ('SBN-AIR-SYSTEM', 'warning', None), ('SBN-AIR-SYSTEM', 'warning', None)])
+        self.assertEqual([i.get('incomplete') for i in r['issues'] if i['code'] == 'SBN-AIR-SYSTEM'], [True, True])
 
     def test_wrong_values_are_errors_and_never_incomplete(self):
         r = a.analyse([stake('s'), risk('a', kind='x', response='Mitigate', status='late', stage='nope', stakeholders='ghost')], 'S', 'P', 'design; Design')
-        self.assertEqual(found(r), [('DDN-AIR-KIND', 'error', 'a'), ('DDN-AIR-RESPONSE', 'error', 'a'), ('DDN-AIR-STAGE', 'error', 'a'),
-                                    ('DDN-AIR-STAGES', 'error', None), ('DDN-AIR-STAKEHOLDER', 'error', 'a'), ('DDN-AIR-STATUS', 'error', 'a')])
+        self.assertEqual(found(r), [('SBN-AIR-KIND', 'error', 'a'), ('SBN-AIR-RESPONSE', 'error', 'a'), ('SBN-AIR-STAGE', 'error', 'a'),
+                                    ('SBN-AIR-STAGES', 'error', None), ('SBN-AIR-STAKEHOLDER', 'error', 'a'), ('SBN-AIR-STATUS', 'error', 'a')])
         self.assertFalse(any(i.get('incomplete') for i in r['issues']))
 
     def test_missing_response_is_incomplete_and_the_others_are_warnings(self):
         r = a.analyse([stake('s'), risk('a', response=''), risk('b', response='accept', evaluation=''), risk('c', response='avoid'), risk('d', stage='', stakeholders='')], 'S', 'P', 'design')
-        self.assertEqual(found(r), [('DDN-AIR-ACTION', 'warning', 'c'), ('DDN-AIR-EVALUATION', 'warning', 'b'), ('DDN-AIR-RESPONSE', 'warning', 'a'),
-                                    ('DDN-AIR-STAGE', 'warning', 'd'), ('DDN-AIR-STAKEHOLDER', 'warning', 'd')])
+        self.assertEqual(found(r), [('SBN-AIR-ACTION', 'warning', 'c'), ('SBN-AIR-EVALUATION', 'warning', 'b'), ('SBN-AIR-RESPONSE', 'warning', 'a'),
+                                    ('SBN-AIR-STAGE', 'warning', 'd'), ('SBN-AIR-STAKEHOLDER', 'warning', 'd')])
         self.assertEqual([i['target'] for i in r['issues'] if i.get('incomplete')], ['a'])
 
     def test_stage_is_not_checked_without_air_stages(self):
@@ -101,7 +101,7 @@ class Checks(unittest.TestCase):
 
     def test_duplicates_ignore_capitals_and_spaces(self):
         r = a.analyse([stake('S One'), stake('s  one'), risk('R 1', title='Same  risk', stakeholders='s one'), risk('r2', title='same risk', stakeholders='s one')], 'S', 'P', '')
-        self.assertEqual(found(r), [('DDN-AIR-DUPLICATE', 'warning', 'r2'), ('DDN-AIR-DUPLICATE', 'warning', 's  one')])
+        self.assertEqual(found(r), [('SBN-AIR-DUPLICATE', 'warning', 'r2'), ('SBN-AIR-DUPLICATE', 'warning', 's  one')])
 
 
 if __name__ == '__main__':

@@ -74,7 +74,7 @@ export default function MariaDBCatalog({post, databaseTargetId, focusImport = fa
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(shown.snapshot)], {type: 'application/json'}));
     const link = document.createElement('a'); link.href = url;
-    link.download = `mariadb-${display}.ddn-workspace.json`; link.click();
+    link.download = `mariadb-${display}.sbnd-workspace.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box sx={{...compactFormSx, p: 1, overflow: 'auto', flex: 1}}>
@@ -89,7 +89,7 @@ export default function MariaDBCatalog({post, databaseTargetId, focusImport = fa
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => capture()}>Capture metadata</Button>
       <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
-      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MariaDB catalog SBN file"
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".sbnd,.ddn,.json" aria-label="MariaDB catalog SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = ++serial.current; event.target.value = '';
           if(!file) return;

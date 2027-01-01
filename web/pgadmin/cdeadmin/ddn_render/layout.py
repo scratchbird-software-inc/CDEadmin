@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Where the elements of a view go when the author has not placed them (DDN rendering part 7, ``rendering-layout.md``).
+"""Where the elements of a view go when the author has not placed them (SBN rendering part 7, ``rendering-layout.md``).
 
 ``graph_layout(nodes, links, ...)`` is pure and deterministic: every loop is bounded by the number of elements or a fixed count and declaration order breaks every tie.
 Algorithms: grid, ladder, circular, grouped, tree, spanning_tree, radial, mindmap, layered (with bands by group), star, fit_grid and organic. A pinned element keeps
@@ -70,6 +70,8 @@ def graph_layout(nodes: Sequence[LayoutNode], links: Sequence[LayoutLink], setti
     gap, row_gap = max(8.0, settings.gap), max(8.0, settings.row_gap)
     width, height = max(node.bounds[2] for node in nodes), max(node.bounds[3] for node in nodes)
     step_x, step_y = width + gap, height + row_gap
+    if settings.algorithm == 'auto':                                   # the standard, rendering-layout.md section 2
+        settings.algorithm = 'layered' if links else 'grid'
     algorithm = settings.algorithm or 'grid'
     columns = max(1, int(settings.columns))
     direction = settings.direction or 'right'

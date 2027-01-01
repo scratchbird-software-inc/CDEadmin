@@ -1,0 +1,66 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "Visit"
+        metadata
+            x_record
+                label "Visit"
+                value 1000
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "Sign up"
+        metadata
+            x_record
+                label "Sign up"
+                value 600
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "Trial"
+        metadata
+            x_record
+                label "Trial"
+                value 300
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "Pay"
+        metadata
+            x_record
+                label "Pay"
+                value 90
+
+view "view" as "chart.funnel@1"
+    with
+        id "view"
+        title "Funnel chart"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                mark "funnel"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"

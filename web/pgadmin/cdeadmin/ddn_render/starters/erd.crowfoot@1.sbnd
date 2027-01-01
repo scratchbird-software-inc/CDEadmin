@@ -1,0 +1,268 @@
+version sbnd_v1.00
+
+element "member" as "entity"
+    with
+        id "member"
+        title "Member"
+        members
+            item
+                id "member_0"
+            item
+                id "member_1"
+            item
+                id "member_2"
+
+element "member_0" as "field"
+    with
+        id "member_0"
+        title "member no"
+        content
+            parent "member"
+            ordinal 0
+            datatype "integer"
+            key "primary"
+
+element "member_1" as "field"
+    with
+        id "member_1"
+        title "name"
+        content
+            parent "member"
+            ordinal 1
+            datatype "text"
+
+element "member_2" as "field"
+    with
+        id "member_2"
+        title "joined"
+        content
+            parent "member"
+            ordinal 2
+            datatype "date"
+
+element "loan" as "entity"
+    with
+        id "loan"
+        title "Loan"
+        members
+            item
+                id "loan_0"
+            item
+                id "loan_1"
+            item
+                id "loan_2"
+
+element "loan_0" as "field"
+    with
+        id "loan_0"
+        title "loan no"
+        content
+            parent "loan"
+            ordinal 0
+            datatype "integer"
+            key "primary"
+
+element "loan_1" as "field"
+    with
+        id "loan_1"
+        title "borrowed on"
+        content
+            parent "loan"
+            ordinal 1
+            datatype "date"
+
+element "loan_2" as "field"
+    with
+        id "loan_2"
+        title "due on"
+        content
+            parent "loan"
+            ordinal 2
+            datatype "date"
+
+element "copy" as "entity"
+    with
+        id "copy"
+        title "Copy"
+        members
+            item
+                id "copy_0"
+            item
+                id "copy_1"
+
+element "copy_0" as "field"
+    with
+        id "copy_0"
+        title "barcode"
+        content
+            parent "copy"
+            ordinal 0
+            datatype "text"
+            key "primary"
+
+element "copy_1" as "field"
+    with
+        id "copy_1"
+        title "shelf"
+        content
+            parent "copy"
+            ordinal 1
+            datatype "text"
+
+element "book" as "entity"
+    with
+        id "book"
+        title "Book"
+        members
+            item
+                id "book_0"
+            item
+                id "book_1"
+            item
+                id "book_2"
+
+element "book_0" as "field"
+    with
+        id "book_0"
+        title "isbn"
+        content
+            parent "book"
+            ordinal 0
+            datatype "text"
+            key "primary"
+
+element "book_1" as "field"
+    with
+        id "book_1"
+        title "title"
+        content
+            parent "book"
+            ordinal 1
+            datatype "text"
+
+element "book_2" as "field"
+    with
+        id "book_2"
+        title "year"
+        content
+            parent "book"
+            ordinal 2
+            datatype "integer"
+
+element "author" as "entity"
+    with
+        id "author"
+        title "Author"
+        members
+            item
+                id "author_0"
+            item
+                id "author_1"
+
+element "author_0" as "field"
+    with
+        id "author_0"
+        title "author no"
+        content
+            parent "author"
+            ordinal 0
+            datatype "integer"
+            key "primary"
+
+element "author_1" as "field"
+    with
+        id "author_1"
+        title "name"
+        content
+            parent "author"
+            ordinal 1
+            datatype "text"
+
+relation "r1" as "ref"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "member"
+            item
+                definition
+                    id "loan"
+        title "borrows"
+        properties
+            source_mark "one"
+            target_mark "zeromany"
+
+relation "r2" as "ref"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "loan"
+            item
+                definition
+                    id "copy"
+        title "is for"
+        properties
+            source_mark "zeromany"
+            target_mark "one"
+
+relation "r3" as "ref"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "copy"
+            item
+                definition
+                    id "book"
+        title "is a copy of"
+        properties
+            source_mark "many"
+            target_mark "one"
+
+relation "r4" as "ref"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "book"
+            item
+                definition
+                    id "author"
+        title "written by"
+        properties
+            source_mark "zeromany"
+            target_mark "one"
+
+view "view" as "erd.crowfoot@1"
+    with
+        id "view"
+        title "Library loans"
+        selection
+            include
+                item
+                    id "member"
+                item
+                    id "loan"
+                item
+                    id "copy"
+                item
+                    id "book"
+                item
+                    id "author"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+        layout
+            algorithm "layered"
+            direction "right"
+            gap 150

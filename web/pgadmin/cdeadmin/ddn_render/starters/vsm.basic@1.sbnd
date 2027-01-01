@@ -1,0 +1,272 @@
+version sbnd_v1.00
+
+element "ctl" as "vsm.control"
+    with
+        id "ctl"
+        title "Planning"
+
+element "sup" as "vsm.customer"
+    with
+        id "sup"
+        title "Supplier"
+
+element "cus" as "vsm.customer"
+    with
+        id "cus"
+        title "Customer"
+
+element "p1" as "vsm.process"
+    with
+        id "p1"
+        title "Pick"
+        metadata
+            x_vsm
+                va 4
+                nva 60
+                unit "min"
+
+element "i1" as "vsm.inventory"
+    with
+        id "i1"
+        title "40 boxes"
+
+element "p2" as "vsm.process"
+    with
+        id "p2"
+        title "Pack"
+        metadata
+            x_vsm
+                va 6
+                nva 90
+                unit "min"
+
+element "m" as "vsm.supermarket"
+    with
+        id "m"
+        title "Packed goods"
+
+element "p3" as "vsm.process"
+    with
+        id "p3"
+        title "Ship"
+        metadata
+            x_vsm
+                va 2
+                nva 30
+                unit "min"
+
+element "k" as "vsm.kaizen"
+    with
+        id "k"
+        title "Shorter walk"
+
+relation "r1" as "vsm.einfo"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "cus"
+            item
+                definition
+                    id "ctl"
+
+relation "r2" as "vsm.einfo"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "ctl"
+            item
+                definition
+                    id "sup"
+
+relation "r3" as "vsm.minfo"
+    with
+        id "r3"
+        title "daily plan"
+        endpoints
+            item
+                definition
+                    id "ctl"
+            item
+                definition
+                    id "p2"
+
+relation "r4" as "vsm.material"
+    with
+        id "r4"
+        title "goods"
+        endpoints
+            item
+                definition
+                    id "sup"
+            item
+                definition
+                    id "p1"
+
+relation "r5" as "vsm.push"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "p1"
+            item
+                definition
+                    id "i1"
+
+relation "r6" as "vsm.push"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "i1"
+            item
+                definition
+                    id "p2"
+
+relation "r7" as "vsm.material"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "p2"
+            item
+                definition
+                    id "m"
+
+relation "r8" as "vsm.pull"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "m"
+            item
+                definition
+                    id "p3"
+
+relation "r9" as "vsm.material"
+    with
+        id "r9"
+        title "parcels"
+        endpoints
+            item
+                definition
+                    id "p3"
+            item
+                definition
+                    id "cus"
+
+view "view" as "vsm.basic@1"
+    with
+        id "view"
+        title "From order to parcel"
+        selection
+            include
+                item
+                    id "ctl"
+                item
+                    id "sup"
+                item
+                    id "cus"
+                item
+                    id "p1"
+                item
+                    id "i1"
+                item
+                    id "p2"
+                item
+                    id "m"
+                item
+                    id "p3"
+                item
+                    id "k"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+
+    use "sup" named "appearance:sup"
+        with
+            id "appearance:sup"
+            position
+                x 60
+                y 90
+
+    use "ctl" named "appearance:ctl"
+        with
+            id "appearance:ctl"
+            position
+                x 500
+                y 90
+
+    use "cus" named "appearance:cus"
+        with
+            id "appearance:cus"
+            position
+                x 980
+                y 90
+
+    use "p1" named "appearance:p1"
+        with
+            id "appearance:p1"
+            position
+                x 60
+                y 360
+
+    use "i1" named "appearance:i1"
+        with
+            id "appearance:i1"
+            position
+                x 290
+                y 375
+
+    use "p2" named "appearance:p2"
+        with
+            id "appearance:p2"
+            position
+                x 500
+                y 360
+
+    use "m" named "appearance:m"
+        with
+            id "appearance:m"
+            position
+                x 740
+                y 360
+            size
+                width 90
+                height 90
+
+    use "p3" named "appearance:p3"
+        with
+            id "appearance:p3"
+            position
+                x 980
+                y 360
+
+    use "k" named "appearance:k"
+        with
+            id "appearance:k"
+            position
+                x 210
+                y 220

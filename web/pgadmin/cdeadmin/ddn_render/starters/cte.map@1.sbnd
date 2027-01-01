@@ -1,0 +1,107 @@
+version sbnd_v1.00
+
+element "a" as "object"
+    with
+        id "a"
+        title "Sign-in is protected"
+        metadata
+            x_cte
+                kind "control"
+                id "AC-1"
+                version "2"
+                scope "Web"
+                owner "IT"
+                review "draft"
+                note "Draft"
+
+element "b" as "object"
+    with
+        id "b"
+        title "Backups are tested"
+        metadata
+            x_cte
+                kind "control"
+                id "BK-1"
+
+element "x" as "object"
+    with
+        id "x"
+        title "Policy"
+        metadata
+            x_cte
+                kind "evidence"
+                id "EV-1"
+                version "3"
+                date "May"
+                source "Wiki"
+                owner "Ana"
+
+element "y" as "object"
+    with
+        id "y"
+        title "Restore log"
+        metadata
+            x_cte
+                kind "evidence"
+                id "EV-2"
+
+relation "l1" as "sysml.trace"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "x"
+
+relation "l2" as "sysml.trace"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "y"
+        metadata
+            x_cte
+                coverage "monthly"
+
+relation "l3" as "sysml.trace"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "y"
+
+view "view" as "cte.map@1"
+    with
+        id "view"
+        title "Control-to-evidence map"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "x"
+                item
+                    id "y"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+        projection
+            options
+                cte_map "Demo"
+                cte_scope "Web shop"

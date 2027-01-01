@@ -38,12 +38,12 @@ export function computeAffinity(groupsIn, notesIn) {
     for (const g of groupsIn) {
         const kind = clean(g.kind);
         if (kind && kind !== AFFINITY_GROUP_KIND)
-            issues.push({ code: 'DDN-AFFINITY-KIND', message: `The kind of a group must be ${AFFINITY_GROUP_KIND}, and "${kind}" is not`, key: g.key, error: true });
+            issues.push({ code: 'SBN-AFFINITY-KIND', message: `The kind of a group must be ${AFFINITY_GROUP_KIND}, and "${kind}" is not`, key: g.key, error: true });
     }
     for (const n of notesIn) {
         const kind = clean(n.kind);
         if (kind && kind !== AFFINITY_NOTE_KIND)
-            issues.push({ code: 'DDN-AFFINITY-KIND', message: `The kind of a note must be ${AFFINITY_NOTE_KIND}, and "${kind}" is not`, key: n.key, error: true });
+            issues.push({ code: 'SBN-AFFINITY-KIND', message: `The kind of a note must be ${AFFINITY_NOTE_KIND}, and "${kind}" is not`, key: n.key, error: true });
     }
     // The nesting: a group inside a group or inside a note, a note inside a note.
     const nested = new Set();
@@ -51,17 +51,17 @@ export function computeAffinity(groupsIn, notesIn) {
         for (const m of g.members)
             if (groupKeys.has(m) && !nested.has(m)) {
                 nested.add(m);
-                issues.push({ code: 'DDN-AFFINITY-NEST', message: 'A group cannot be inside another group: it is drawn as a group of its own, after the others; write it at the top level', key: m, error: true });
+                issues.push({ code: 'SBN-AFFINITY-NEST', message: 'A group cannot be inside another group: it is drawn as a group of its own, after the others; write it at the top level', key: m, error: true });
             }
     for (const n of notesIn)
         for (const m of n.members ?? []) {
             if (noteKeys.has(m) && !nested.has(m)) {
                 nested.add(m);
-                issues.push({ code: 'DDN-AFFINITY-NEST', message: 'A note cannot be inside another note: it is drawn after its holder; write it beside it', key: m, error: true });
+                issues.push({ code: 'SBN-AFFINITY-NEST', message: 'A note cannot be inside another note: it is drawn after its holder; write it beside it', key: m, error: true });
             }
             else if (groupKeys.has(m) && !nested.has(m)) {
                 nested.add(m);
-                issues.push({ code: 'DDN-AFFINITY-NEST', message: 'A group cannot be inside a note: it is drawn as a group of its own; write it at the top level', key: m, error: true });
+                issues.push({ code: 'SBN-AFFINITY-NEST', message: 'A group cannot be inside a note: it is drawn as a group of its own; write it at the top level', key: m, error: true });
             }
         }
     // Which group holds which note: the first group that lists it. The notes nested in a note follow it. A note is placed once.
@@ -109,11 +109,11 @@ export function computeAffinity(groupsIn, notesIn) {
         for (const name of note.also) {
             const at = firstWithTitle.get(same(name));
             if (at === undefined) {
-                issues.push({ code: 'DDN-AFFINITY-ALSO', message: `The also name "${name}" matches no group: write the title of a group`, key: note.key });
+                issues.push({ code: 'SBN-AFFINITY-ALSO', message: `The also name "${name}" matches no group: write the title of a group`, key: note.key });
                 continue;
             }
             if (own !== undefined && same(groupBlocks[own].heading) === same(name)) {
-                issues.push({ code: 'DDN-AFFINITY-ALSO', message: `The also name "${name}" is the group this note is already in: name another group`, key: note.key, error: true });
+                issues.push({ code: 'SBN-AFFINITY-ALSO', message: `The also name "${name}" is the group this note is already in: name another group`, key: note.key, error: true });
                 continue;
             }
             alsoCounts[at]++;
@@ -132,7 +132,7 @@ export function computeAffinity(groupsIn, notesIn) {
         if (!t)
             continue;
         if (titles.has(t))
-            issues.push({ code: 'DDN-AFFINITY-DUPLICATE', message: 'This group has the same title as an earlier group (ignoring capitals)', key: b.key });
+            issues.push({ code: 'SBN-AFFINITY-DUPLICATE', message: 'This group has the same title as an earlier group (ignoring capitals)', key: b.key });
         titles.add(t);
     }
     for (const b of groupBlocks) {
@@ -142,17 +142,17 @@ export function computeAffinity(groupsIn, notesIn) {
             if (!t)
                 continue;
             if (seen.has(t))
-                issues.push({ code: 'DDN-AFFINITY-DUPLICATE', message: 'This note has the same text as an earlier note in the same group (ignoring capitals)', key: n.key });
+                issues.push({ code: 'SBN-AFFINITY-DUPLICATE', message: 'This note has the same text as an earlier note in the same group (ignoring capitals)', key: n.key });
             seen.add(t);
         }
     }
     if (!all.length)
-        issues.push({ code: 'DDN-AFFINITY-EMPTY', message: 'This record has no note yet: add the notes that were written' });
+        issues.push({ code: 'SBN-AFFINITY-EMPTY', message: 'This record has no note yet: add the notes that were written' });
     for (const b of groupBlocks)
         if (!b.notes.length)
-            issues.push({ code: 'DDN-AFFINITY-EMPTY', message: 'This group has no note: put the notes written for this group inside it', key: b.key });
+            issues.push({ code: 'SBN-AFFINITY-EMPTY', message: 'This group has no note: put the notes written for this group inside it', key: b.key });
     for (const n of loose)
-        issues.push({ code: 'DDN-AFFINITY-UNGROUPED', message: 'This note is in no group: write it inside a group', key: n.key, incomplete: true });
+        issues.push({ code: 'SBN-AFFINITY-UNGROUPED', message: 'This note is in no group: write it inside a group', key: n.key, incomplete: true });
     return { blocks, groups: groupBlocks.length, notes: all.length, pins: all.filter(n => n.pin).length, issues };
 }
 //# sourceMappingURL=affinity.js.map

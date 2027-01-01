@@ -1,0 +1,116 @@
+version sbnd_v1.00
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "Saved searches"
+        metadata
+            x_quadrant
+                x 0.2
+                y 0.85
+
+element "o2" as "object"
+    with
+        id "o2"
+        title "Renewal reminders"
+        metadata
+            x_quadrant
+                x 0.34
+                y 0.68
+
+element "o3" as "object"
+    with
+        id "o3"
+        title "Self-service kiosk"
+        metadata
+            x_quadrant
+                x 0.78
+                y 0.86
+
+element "o4" as "object"
+    with
+        id "o4"
+        title "Reading room booking"
+        metadata
+            x_quadrant
+                x 0.62
+                y 0.64
+
+element "o5" as "object"
+    with
+        id "o5"
+        title "New shelf labels"
+        metadata
+            x_quadrant
+                x 0.16
+                y 0.3
+
+element "o6" as "object"
+    with
+        id "o6"
+        title "Seasonal posters"
+        metadata
+            x_quadrant
+                x 0.36
+                y 0.16
+
+element "o7" as "object"
+    with
+        id "o7"
+        title "Move the archive"
+        metadata
+            x_quadrant
+                x 0.86
+                y 0.24
+
+element "n1" as "note"
+    with
+        id "n1"
+        title "Scores agreed by the library team in the spring meeting"
+
+relation "c1" as "assoc"
+    with
+        id "c1"
+        title "builds on"
+        endpoints
+            item
+                definition
+                    id "o2"
+            item
+                definition
+                    id "o4"
+
+view "view" as "quadrant.chart@1"
+    with
+        id "view"
+        title "Library improvements by effort and value"
+        selection
+            include
+                item
+                    id "o1"
+                item
+                    id "o2"
+                item
+                    id "o3"
+                item
+                    id "o4"
+                item
+                    id "o5"
+                item
+                    id "o6"
+                item
+                    id "o7"
+                item
+                    id "n1"
+                item
+                    id "c1"
+        projection
+            options
+                x_low "Low effort"
+                x_high "High effort"
+                y_low "Low value"
+                y_high "High value"
+                q1 "Plan"
+                q2 "Quick wins"
+                q3 "If time allows"
+                q4 "Reconsider"

@@ -45,14 +45,14 @@ describe('Firebird SBN metadata export', () => {
   });
   it('previews every static data page using its own entry file', async () => {
     const post = jest.fn().mockResolvedValue({contents:'data', table_count:1, row_count:205,
-      ddn:{snapshot:{format:'ddn-source-workspace@1',entry:'data.ddn',view:'data_1',files:{}},
-        views:[{id:'data_1',entry:'data.ddn',label:'First'}, {id:'data_2',entry:'data-2.ddn',label:'Second'}]}});
+      ddn:{snapshot:{format:'ddn-source-workspace@1',entry:'data.sbnd',view:'data_1',files:{}},
+        views:[{id:'data_1',entry:'data.sbnd',label:'First'}, {id:'data_2',entry:'data-2.sbnd',label:'Second'}]}});
     render(<Component post={post} generation="g" />);
     fireEvent.click(screen.getByRole('button', {name:'Capture data archive'}));
     await screen.findByRole('button', {name:'Download static data SBN'});
     fireEvent.mouseDown(screen.getByRole('combobox', {name:'Static data page'}));
     fireEvent.click(await screen.findByRole('option', {name:'Second'}));
-    expect(screen.getByTestId('ddn-preview')).toHaveAttribute('data-entry','data-2.ddn');
+    expect(screen.getByTestId('ddn-preview')).toHaveAttribute('data-entry','data-2.sbnd');
   });
   it('captures only on request and displays coverage before downloading', async () => {
     const post = jest.fn(async () => ({snapshot: {view: 'inventory_1'}, views: [{id: 'inventory_1', label: 'Page 1'}], provenance: {objects: 2, coverage: 'partial',
@@ -69,13 +69,13 @@ describe('Firebird SBN metadata export', () => {
     expect(screen.getByText('SR-F-001348')).toBeInTheDocument();
   });
   it('previews the selected file and downloads the complete workspace', async () => {
-    const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1',
-      files: {'catalog.ddn': 'first', 'catalog-2.ddn': 'second'}};
+    const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1',
+      files: {'catalog.sbnd': 'first', 'catalog-2.sbnd': 'second'}};
     const download = JSON.stringify(snapshot);
     const post = jest.fn().mockResolvedValue({snapshot, download_text: download,
-      filename: 'firebird-catalog.ddn-workspace.json', provenance: {objects: 150},
-      views: [{id: 'inventory_1', label: 'Page 1', entry: 'catalog.ddn'},
-        {id: 'inventory_2', label: 'Page 2', entry: 'catalog-2.ddn'}]});
+      filename: 'firebird-catalog.sbnd-workspace.json', provenance: {objects: 150},
+      views: [{id: 'inventory_1', label: 'Page 1', entry: 'catalog.sbnd'},
+        {id: 'inventory_2', label: 'Page 2', entry: 'catalog-2.sbnd'}]});
     const createURL = URL.createObjectURL, revokeURL = URL.revokeObjectURL;
     URL.createObjectURL = jest.fn(() => 'blob:test');
     URL.revokeObjectURL = jest.fn();
@@ -86,7 +86,7 @@ describe('Firebird SBN metadata export', () => {
       await screen.findByTestId('ddn-preview');
       fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Inventory page'}));
       fireEvent.click(await screen.findByRole('option', {name: 'Page 2'}));
-      expect(screen.getByTestId('ddn-preview')).toHaveAttribute('data-entry', 'catalog-2.ddn');
+      expect(screen.getByTestId('ddn-preview')).toHaveAttribute('data-entry', 'catalog-2.sbnd');
       fireEvent.click(screen.getByRole('button', {name: 'Download SBN'}));
       expect(URL.createObjectURL.mock.calls[0][0].size).toBe(new Blob([download]).size);
       expect(click).toHaveBeenCalled();
@@ -116,9 +116,9 @@ describe('Firebird SBN metadata export', () => {
         changes: [{resource_id: 't', name: 'TABLE_A', kind: 'table', status: 'changed', fields: ['native.ddl']}],
         warnings: ['Missing objects do not authorize deletion.']});
       render(<Component post={post} generation="current" />);
-      const file = {name: 'catalog.ddn', size: 10, arrayBuffer: async () => Buffer.from('ddn source')};
+      const file = {name: 'catalog.sbnd', size: 10, arrayBuffer: async () => Buffer.from('ddn source')};
       fireEvent.change(screen.getByLabelText('Catalog SBN file'), {target: {files: [file]}});
-      await screen.findByText('catalog.ddn');
+      await screen.findByText('catalog.sbnd');
       expect(post).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', {name: 'Compare with database catalog'}));
       await screen.findByText('TABLE_A');
@@ -131,7 +131,7 @@ describe('Firebird SBN metadata export', () => {
   });
   it('rejects oversized local documents without reading or sending them', async () => {
     const post = jest.fn();
-    const file = {name: 'large.ddn', size: 8 * 1024 * 1024 + 1, arrayBuffer: jest.fn()};
+    const file = {name: 'large.sbnd', size: 8 * 1024 * 1024 + 1, arrayBuffer: jest.fn()};
     render(<Component post={post} generation="current" />);
     fireEvent.change(screen.getByLabelText('Catalog SBN file'), {target: {files: [file]}});
     await screen.findByText('Catalog document exceeds 8 MiB.');

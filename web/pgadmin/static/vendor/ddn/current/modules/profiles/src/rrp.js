@@ -15,34 +15,34 @@ export const rrpList = (value) => typeof value === 'string' ? value.split(';').m
 export function computeRrp(inputs, plan, levelsText) {
     const issues = [], levels = rrpList(levelsText), names = levels.map(rrpSame);
     if (!clean(plan))
-        issues.push({ code: 'DDN-RRP-PLAN', message: 'No plan name is written (rrp_plan)', incomplete: true });
+        issues.push({ code: 'SBN-RRP-PLAN', message: 'No plan name is written (rrp_plan)', incomplete: true });
     if (!levels.length)
-        issues.push({ code: 'DDN-RRP-LEVELS', message: 'No levels are written (rrp_levels): no assessment can be read', incomplete: true });
+        issues.push({ code: 'SBN-RRP-LEVELS', message: 'No levels are written (rrp_levels): no assessment can be read', incomplete: true });
     else if (new Set(names).size < 2)
-        issues.push({ code: 'DDN-RRP-LEVELS', message: 'rrp_levels needs at least two different names', error: true });
+        issues.push({ code: 'SBN-RRP-LEVELS', message: 'rrp_levels needs at least two different names', error: true });
     else if (new Set(names).size < names.length)
-        issues.push({ code: 'DDN-RRP-LEVELS', message: 'rrp_levels names a level twice: the first one is used', error: true });
+        issues.push({ code: 'SBN-RRP-LEVELS', message: 'rrp_levels names a level twice: the first one is used', error: true });
     const seen = new Set(), counts = { mitigate: 0, avoid: 0, transfer: 0, accept: 0, escalate: 0 };
     let lower = 0, same = 0, higher = 0;
     const rows = inputs.map((s, i) => {
         const kind = clean(s.kind);
         if (kind && kind !== RRP_KIND)
-            issues.push({ code: 'DDN-RRP-KIND', message: 'The kind of a plan must be plan', key: s.key, error: true });
+            issues.push({ code: 'SBN-RRP-KIND', message: 'The kind of a plan must be plan', key: s.key, error: true });
         const response = clean(s.response), known = RRP_RESPONSES.includes(response), status = clean(s.status);
         if (!response)
-            issues.push({ code: 'DDN-RRP-RESPONSE', message: 'This plan has no response', key: s.key, incomplete: true });
+            issues.push({ code: 'SBN-RRP-RESPONSE', message: 'This plan has no response', key: s.key, incomplete: true });
         else if (!known)
-            issues.push({ code: 'DDN-RRP-RESPONSE', message: `The response "${response}" is not one of avoid, mitigate, transfer, accept, escalate`, key: s.key, error: true });
+            issues.push({ code: 'SBN-RRP-RESPONSE', message: `The response "${response}" is not one of avoid, mitigate, transfer, accept, escalate`, key: s.key, error: true });
         else
             counts[response]++;
         if (status && !RRP_STATUSES.includes(status))
-            issues.push({ code: 'DDN-RRP-STATUS', message: `The status "${status}" is not one of planned, active, closed`, key: s.key, error: true });
+            issues.push({ code: 'SBN-RRP-STATUS', message: `The status "${status}" is not one of planned, active, closed`, key: s.key, error: true });
         const before = clean(s.before), after = clean(s.after), at = (t) => levels.length && t ? names.indexOf(rrpSame(t)) : -1, bl = at(before), al = at(after);
         for (const [word, text, level] of [['before', before, bl], ['after', after, al]]) {
             if (!text)
-                issues.push({ code: 'DDN-RRP-STATE', message: `The ${word} assessment is missing`, key: s.key });
+                issues.push({ code: 'SBN-RRP-STATE', message: `The ${word} assessment is missing`, key: s.key });
             else if (levels.length && level < 0)
-                issues.push({ code: 'DDN-RRP-STATE', message: `The ${word} assessment "${text}" is not one of the levels`, key: s.key, error: true });
+                issues.push({ code: 'SBN-RRP-STATE', message: `The ${word} assessment "${text}" is not one of the levels`, key: s.key, error: true });
         }
         const change = bl < 0 || al < 0 ? '' : al < bl ? 'lower' : al > bl ? 'higher' : 'same';
         if (change === 'lower')
@@ -53,26 +53,26 @@ export function computeRrp(inputs, plan, levelsText) {
             higher++;
         const actions = rrpList(s.actions), owner = clean(s.owner), trigger = clean(s.trigger), accepted = clean(s.accepted_by), evidence = clean(s.evidence), id = clean(s.id);
         if (response === 'accept' && !accepted)
-            issues.push({ code: 'DDN-RRP-ACCEPT', message: 'Residual risk accepted by no named person', key: s.key });
+            issues.push({ code: 'SBN-RRP-ACCEPT', message: 'Residual risk accepted by no named person', key: s.key });
         if (actions.length && !owner)
-            issues.push({ code: 'DDN-RRP-OWNER', message: 'This plan has actions and no owner', key: s.key });
+            issues.push({ code: 'SBN-RRP-OWNER', message: 'This plan has actions and no owner', key: s.key });
         if (!trigger)
-            issues.push({ code: 'DDN-RRP-TRIGGER', message: 'This plan has no trigger', key: s.key });
+            issues.push({ code: 'SBN-RRP-TRIGGER', message: 'This plan has no trigger', key: s.key });
         if (change === 'higher')
-            issues.push({ code: 'DDN-RRP-HIGHER', message: 'Residual assessment above the starting assessment', key: s.key });
+            issues.push({ code: 'SBN-RRP-HIGHER', message: 'Residual assessment above the starting assessment', key: s.key });
         if (status === 'closed' && !evidence)
-            issues.push({ code: 'DDN-RRP-CLOSED', message: 'Closed without follow-up evidence', key: s.key });
+            issues.push({ code: 'SBN-RRP-CLOSED', message: 'Closed without follow-up evidence', key: s.key });
         if (id) {
             const k = rrpSame(id);
             if (seen.has(k))
-                issues.push({ code: 'DDN-RRP-DUPLICATE', message: `The plan identifier ${id} is used twice`, key: s.key });
+                issues.push({ code: 'SBN-RRP-DUPLICATE', message: `The plan identifier ${id} is used twice`, key: s.key });
             else
                 seen.add(k);
         }
         return { key: s.key, number: i + 1, title: clean(s.title), id, response, known, owner, trigger, actions, before, after, beforeLevel: bl, afterLevel: al, change, acceptedBy: accepted, evidence, status, note: clean(s.note) };
     });
     if (!rows.length)
-        issues.push({ code: 'DDN-RRP-EMPTY', message: 'No plan is written' });
+        issues.push({ code: 'SBN-RRP-EMPTY', message: 'No plan is written' });
     return { levels, rows, counts, lower, same, higher, issues };
 }
 /** "8 plans: 3 mitigate, 1 avoid, 1 transfer, 2 accept, 1 escalate; 4 lower, 2 same, 1 higher": zero counts are left out ("1 plan"); a plan with a missing or unknown response is in the first number only; the part after the semicolon is left out when no plan has a Change word. */

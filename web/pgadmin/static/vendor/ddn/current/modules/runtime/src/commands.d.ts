@@ -1,5 +1,5 @@
-import type { AuthorityProvider, CancelToken, CommandService, CommitResult, Pack, TaskOptions } from '@ddn/types';
-import type { Runtime } from '@ddn/types';
+import type { AuthorityProvider, CancelToken, CommandService, CommitResult, Pack, TaskOptions } from '@sbn/types';
+import type { Runtime } from '@sbn/types';
 /** Internal browser-edit grouping. It does not change the public command ABI. */
 export interface CommandHistoryGroup {
     /** True only while this session still owns the current source revision. */

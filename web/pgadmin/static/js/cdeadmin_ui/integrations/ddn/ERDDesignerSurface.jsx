@@ -431,7 +431,7 @@ export function ERDDesignerSurface({
   const [gitOpen, setGitOpen] = useState(false);
   const [gitDraft, setGitDraft] = useState({
     repository: '',
-    path: `designs/${designId}.ddn`,
+    path: `designs/${designId}.sbnd`,
     branch: 'main',
     commit: false,
     note: '',

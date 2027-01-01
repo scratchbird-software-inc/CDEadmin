@@ -1,0 +1,102 @@
+version sbnd_v1.00
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Council"
+        metadata
+            x_stakeholder
+                kind "stakeholder"
+                x 5
+                y 4
+                role "Grants the permit"
+                concerns "Traffic and the look of the street"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Residents"
+        metadata
+            x_stakeholder
+                kind "stakeholder"
+                x 4
+                y 2
+                role "Live next to the site"
+                concerns "Noise during the building work"
+
+element "s3" as "object"
+    with
+        id "s3"
+        title "Developer"
+        metadata
+            x_stakeholder
+                kind "stakeholder"
+                x 3
+                y 5
+                role "Wants to build"
+                concerns "A permit before the autumn"
+
+relation "r1" as "assoc"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "s3"
+            item
+                definition
+                    id "s1"
+        metadata
+            x_stakeholder
+                type "applies to"
+                direction "directed"
+
+relation "r2" as "assoc"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "s3"
+        metadata
+            x_stakeholder
+                type "decides on"
+                direction "directed"
+
+relation "r3" as "assoc"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "s2"
+            item
+                definition
+                    id "s1"
+        metadata
+            x_stakeholder
+                type "writes to"
+
+view "view" as "stakeholder.map@1"
+    with
+        id "view"
+        title "Stakeholder map"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+        projection
+            options

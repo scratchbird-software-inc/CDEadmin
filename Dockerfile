@@ -18,6 +18,7 @@ RUN apk add --no-cache \
     autoconf \
     automake \
     bash \
+    cmake \
     g++ \
     git \
     libc6-compat \
@@ -36,8 +37,12 @@ RUN apk add --no-cache \
 COPY tools/refresh_ddn.py /cdeadmin/tools/refresh_ddn.py
 COPY tools/dependency_patches/ /cdeadmin/tools/dependency_patches/
 COPY tools/development/docker/prepare_ddn.py /cdeadmin/tools/development/docker/prepare_ddn.py
+COPY tools/development/drawing_kernel.py /cdeadmin/tools/development/drawing_kernel.py
+COPY tools/native/drawing_kernel/ /cdeadmin/tools/native/drawing_kernel/
 # Create the CDEadmin build directory and copy the source into it.
 COPY web /cdeadmin/web
+# The compiled part of the diagram drawing; it needs libstdc++ in the final image.
+RUN python3 /cdeadmin/tools/development/drawing_kernel.py /tmp/drawing
 WORKDIR /cdeadmin/web
 
 # Build the JS vendor code in the app-builder, and then remove the vendor source.
@@ -172,6 +177,7 @@ RUN apk update && apk upgrade && \
         krb5-libs \
         libcurl \
         libjpeg-turbo \
+        libstdc++ \
         shadow \
         sudo \
         tzdata \

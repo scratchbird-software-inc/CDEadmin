@@ -21,7 +21,7 @@ export interface SupInput {
     readonly agreed?: unknown;
     readonly note?: unknown;
 }
-export type SupCode = 'DDN-SUP-RECORD' | 'DDN-SUP-KIND' | 'DDN-SUP-STATUS' | 'DDN-SUP-AGREED' | 'DDN-SUP-PARTY' | 'DDN-SUP-COMMITMENT' | 'DDN-SUP-DISPUTED' | 'DDN-SUP-EVIDENCE' | 'DDN-SUP-DUPLICATE' | 'DDN-SUP-EMPTY';
+export type SupCode = 'SBN-SUP-RECORD' | 'SBN-SUP-KIND' | 'SBN-SUP-STATUS' | 'SBN-SUP-AGREED' | 'SBN-SUP-PARTY' | 'SBN-SUP-COMMITMENT' | 'SBN-SUP-DISPUTED' | 'SBN-SUP-EVIDENCE' | 'SBN-SUP-DUPLICATE' | 'SBN-SUP-EMPTY';
 /** `incomplete` marks something that is only missing (the record name, a party name, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface SupIssue {
     readonly code: SupCode;

@@ -170,13 +170,13 @@ Docker catalog**, **Electron desktop setup**, and **processes for creating new
 test databases** — see [../../docs/DEVELOPER_SETUP.md](../../docs/DEVELOPER_SETUP.md) and [../../docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md](../../docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md).
 
 In the Linux execution environment, clone **both** `CDEadmin` and the mandatory
-public `Diagram-Design-Notation` (`ddn-next-1`) sister repository side by side:
+public `ScratchBird-Notation` (`sbnd_v1.00`) sister repository side by side:
 
 ```bash
 mkdir -p ~/src
 cd ~/src
 git clone https://github.com/scratchbird-software-inc/CDEadmin.git
-git clone https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
 cd CDEadmin
 git rev-parse HEAD
 export SCRATCHROBIN_PYTHON=/absolute/path/to/python3.14
@@ -256,8 +256,8 @@ bash tools/development/dev.sh frontend
 bash tools/development/dev.sh clients
 ```
 
-The DDN freshness protocol (see the repository `AGENTS.md`) is automated on
-this path: `frontend` refreshes the consumed DDN runtime/tool snapshot before
+The SBN freshness protocol (see the repository `AGENTS.md`) is automated on
+this path: `frontend` refreshes the consumed SBN runtime/tool snapshot before
 building. To refresh explicitly — required before any direct webpack, pytest
 or Jest invocation — run:
 
@@ -295,7 +295,8 @@ bash tools/development/dev.sh ddn
   OpenSSL (it sits beside MySQL Shell's other private libraries; see
   `tools/reference_engine_demos/README.md`). The split remains so setup
   stages load none of the engine runtime's private libraries.
-- `frontend` refreshes the consumed DDN snapshot (the `ddn` action), then uses
+- `drawing` compiles the C++ part of the diagram drawing (needs `cmake` and a C++ compiler). Without it diagrams are drawn by the Python code, more slowly.
+- `frontend` refreshes the consumed SBN snapshot (the `ddn` action), runs `drawing`, then uses
   `corepack yarn install --immutable`, compiles the theme, and
   builds production assets. Peer warnings must be assessed separately from a
   successful build. Do not use a blind Yarn upgrade or `npm audit fix --force`.
@@ -485,14 +486,14 @@ python3 tools/cdeadmin_verify.py --tier live --engines immudb --allow-permanent
 
 | Tier | Runs | Proves | Does not prove |
 | --- | --- | --- | --- |
-| quick | preflight, DDN refresh, descriptor gate, ESLint and pycodestyle on files changed against upstream, family render suite | the tree is consistent and every engine form renders | behaviour against a server |
+| quick | preflight, SBN refresh, descriptor gate, ESLint and pycodestyle on files changed against upstream, family render suite | the tree is consistent and every engine form renders | behaviour against a server |
 | unit | quick, `make check-gates`, every `tools/tests` test (as `native_verify.py` runs them), the whole Jest suite | unit and contract behaviour | live engines; browser behaviour |
 | live | per engine: start its demo if needed, verify it, run `test_ui_descriptor_roundtrip_<engine>.py` with settings from the demo profiles | forms plan, apply and read back on the reference demo | other versions and topologies |
 | browser | `native_verify.py`'s sandboxed launcher (own data directory and port) and headless browser | the built workbench mounts without console errors | that any form works; it uses the last bundle built |
 
 Rules the runner keeps:
 
-- The DDN refresh runs first: `AGENTS.md` requires it before any test run that
+- The SBN refresh runs first: `AGENTS.md` requires it before any test run that
   validates a commit. `--skip-ddn` is allowed, but the report then says the run
   does not validate a commit. If the refresh changes vendored files, the report
   says so; commit them separately.

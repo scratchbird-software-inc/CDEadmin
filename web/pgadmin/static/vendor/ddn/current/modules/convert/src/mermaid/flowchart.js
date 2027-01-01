@@ -1,4 +1,4 @@
-// Mermaid flowchart / graph → DDN documented flowchart (flow.documented@2). Meaning is carried; layout is DDN's.
+// Mermaid flowchart / graph → SBN documented flowchart (flow.documented@2). Meaning is carried; layout is SBN's.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'flow.documented@2';
 // Opening → [closing, shape]; longest openings first.
@@ -212,7 +212,7 @@ export function writeFlowchart(nodes, edges, groups, direction, title, notes, di
             return false;
         }
         if (edge.kind === 'invisible') {
-            notes.dropped(edge.line, `Invisible link ${edge.from} ~~~ ${edge.to} not carried (DDN does the layout)`);
+            notes.dropped(edge.line, `Invisible link ${edge.from} ~~~ ${edge.to} not carried (SBN does the layout)`);
             return false;
         }
         return true;
@@ -275,15 +275,15 @@ export function writeFlowchart(nodes, edges, groups, direction, title, notes, di
         const name = ids.get(node.id), text = node.text ?? node.id;
         const kind = role(node);
         out.line(1, `element ${q(name)} as ${kind}` + (text !== name ? ' : ' + q(text) : ''));
-        // DDN's review check asks more of a finished flowchart than Mermaid does; say where this one falls short.
+        // SBN's review check asks more of a finished flowchart than Mermaid does; say where this one falls short.
         if (kind !== 'flow.end' && !outgoing.get(node.id))
-            notes.approximated(node.line, `${node.id} leads nowhere; DDN's review check asks every step to reach an end`);
+            notes.approximated(node.line, `${node.id} leads nowhere; SBN's review check asks every step to reach an end`);
         if (kind !== 'flow.start' && !incoming.get(node.id))
-            notes.approximated(node.line, `Nothing leads to ${node.id}; DDN's review check asks every step to be reachable from a start`);
+            notes.approximated(node.line, `Nothing leads to ${node.id}; SBN's review check asks every step to be reachable from a start`);
         if (kind === 'flow.decision') {
             const branches = kept.filter(e => e.from === node.id);
             if (branches.length < 2 || branches.some(e => !e.text))
-                notes.approximated(node.line, `${node.id}: DDN's review check asks a decision for two or more labelled branches`);
+                notes.approximated(node.line, `${node.id}: SBN's review check asks a decision for two or more labelled branches`);
         }
         if (inGroup.has(node.id))
             out.line(2, 'with').block(3, { id: name });
@@ -299,6 +299,6 @@ export function writeFlowchart(nodes, edges, groups, direction, title, notes, di
             notes.dropped(edge.line, `${edge.from} → ${edge.to}: ${edge.kind} line style not carried`);
         out.line(1, `connect ${q(ids.get(edge.from))} to ${q(ids.get(edge.to))} as flow.next` + (edge.text ? ' : ' + q(edge.text) : ''));
     }
-    return { ddn: out.toString(), diagram, profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram, profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=flowchart.js.map

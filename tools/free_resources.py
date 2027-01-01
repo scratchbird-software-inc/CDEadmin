@@ -65,6 +65,16 @@ def as_json(value) -> bytes:
     return (json.dumps(value, indent=1, sort_keys=True, ensure_ascii=False) + '\n').encode()
 
 
+def diagram_types(standard: Path) -> dict:
+    """What Studio needs to know of every diagram type: its name, where it is filed, what it may hold and its own default values."""
+    contracts = json.loads((standard / 'codex/profile-contracts.json').read_bytes())
+    names = {row['id']: row.get('name') or row['label'] for group in ('views', 'methods') for row in json.loads((standard / 'codex/view-workarea-application.json').read_bytes())[group]}
+    return {name: {'label': about['label'], 'projection': about['projection'], 'method': names[about['lineage'][0]], 'kind': names[about['lineage'][1]],
+                   'scope': about['scope'], 'elements': about['primary_palette'] if about['projection'] == 'graph' else [], 'relations': about['relation_roles'],
+                   'defaults': {key: value['value'] for key, value in about['defaults'].items() if 'value' in value}}
+            for name, about in contracts.items()}
+
+
 def fetch(standard: Path) -> None:
     record: dict = {}
 
@@ -92,7 +102,7 @@ def fetch(standard: Path) -> None:
     revision = subprocess.run(['git', '-C', str(standard), 'rev-parse', 'HEAD'], check=True, capture_output=True, text=True).stdout.strip()
     if subprocess.run(['git', '-C', str(standard), 'status', '--porcelain', '--', '.'], check=True, capture_output=True, text=True).stdout.strip():
         raise SystemExit('the standard has changes that are not committed, so its revision would not name these files')
-    where = 'Diagram-Design-Notation %s, standard/' % revision
+    where = 'ScratchBird-Notation %s, standard/' % revision
     reference = standard / 'presentation/reference'
     for name in ('roles.json', 'marks.json'):
         put(TABLES / 'standard' / name, (reference / name).read_bytes(), source=where + 'presentation/reference/' + name, licence='PostgreSQL')
@@ -100,6 +110,9 @@ def fetch(standard: Path) -> None:
     shapes = json.loads((reference / 'shapes.json').read_bytes())['roles']
     put(TABLES / 'standard/shape-formulas.json', as_json({role: {k: v for k, v in entry.items() if k != 'drawings'} for role, entry in shapes.items()}),
         source=where + 'presentation/reference/shapes.json', licence='PostgreSQL', change='the sample drawings are left out')
+
+    put(TABLES / 'standard/diagram-types.json', as_json(diagram_types(standard)), source=where + 'codex/profile-contracts.json and codex/view-workarea-application.json',
+        licence='PostgreSQL', change='the names, filing, permitted items and default values only')
 
     version, url = TABLER
     archive = tarfile.open(fileobj=io.BytesIO(get(url)))

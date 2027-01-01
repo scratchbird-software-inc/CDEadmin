@@ -103,7 +103,7 @@ def sized_note(note: parse.Record, appearance: Mapping[str, Any], view: parse.Re
     for i, row in enumerate(lines):
         prims.append(s.label(row, offset, 18 + 0.8 * size + 1.25 * size * i, size, spec.text_colour, **{'font-weight': 600}))
     prims.append({'kind': 'ellipse', 'bounds': {'x': w - 17, 'y': 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': card_module.STATUS_FILL.get(spec.status, card_module.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     if n['overflow']:
         prims.append(s.box(w - 26, h - 20, 24, 18, spec.fill, 'none', 0))
         prims.append(s.label(card_module.ELLIPSIS, w - 23, h - 7, 14, spec.text_colour))
@@ -165,7 +165,7 @@ def note_card(spec: Any, x: float, y: float) -> tuple[list[dict[str, Any]], floa
         prims.append({'kind': 'text', 'runs': [{'text': text, 'x': x + 52, 'y': y + 18 + 0.8 * size + 1.25 * size * k, 'fontKey': spec.font,
                                                 'style': {'font-size': size, 'fill': spec.text_colour, 'font-weight': 600, **dict(spec.text_style)}}]})
     prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     if dropped or header > height:
         prims.append({'kind': 'rect', 'bounds': {'x': x + width - 26, 'y': y + height - 20, 'width': 24, 'height': 18}, 'paint': {'fill': spec.fill, 'stroke': 'none', 'stroke-width': 0}})
         prims.append({'kind': 'text', 'runs': [{'text': card.ELLIPSIS, 'x': x + width - 23, 'y': y + height - 7, 'fontKey': spec.font, 'style': {'font-size': 14, 'fill': spec.text_colour}}]})

@@ -1,4 +1,4 @@
-import type { Diagnostic, ModelSnapshot, Ref } from '@ddn/types';
+import type { Diagnostic, ModelSnapshot, Ref } from '@sbn/types';
 /** Only schema-declared references form dependencies; arbitrary JSON data never does. */
 export declare function referenceGraph(normalized: unknown): Map<string, Set<string>>;
 /** Source edits and provider updates cannot manufacture lifecycle transitions or attribution. */

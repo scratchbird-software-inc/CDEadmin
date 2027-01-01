@@ -98,6 +98,28 @@ class MiscModule(PgAdminModule):
             )
         )
 
+        self.preference.register(
+            'diagrams', 'diagram_host_memory',
+            gettext('Server memory for a diagram (MiB)'), 'integer', 1024,
+            min_val=64, max_val=1048576,
+            category_label=gettext('Diagrams'),
+            help_str=gettext(
+                'The most memory the server may use to draw one diagram. '
+                'Raise it to draw larger diagrams. There is no limit on the '
+                'number of elements.'
+            )
+        )
+        self.preference.register(
+            'diagrams', 'diagram_browser_memory',
+            gettext('Browser memory for a diagram (MiB)'), 'integer', 256,
+            min_val=16, max_val=65536,
+            category_label=gettext('Diagrams'),
+            help_str=gettext(
+                'The browser keeps the parts of a diagram you have looked at '
+                'up to this size, and asks the server again for the rest.'
+            )
+        )
+
         profile_options = [
             {'label': gettext('Classic compatibility'), 'value': 'classic'},
             {'label': gettext('ScratchBird Studio standard'),

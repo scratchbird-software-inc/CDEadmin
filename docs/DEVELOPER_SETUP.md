@@ -2,9 +2,9 @@
 
 This document provides complete, step-by-step instructions for a new developer cloning the repository for the first time:
 
-1. **Cloning the repository and mandatory sister repository (`Diagram-Design-Notation`)**
+1. **Cloning the repository and mandatory sister repository (`ScratchBird-Notation`)**
 2. **Installing exact host prerequisites, Python 3.14, Node 22, Go 1.25.5+, JDK 17+, and Docker Engine**
-3. **Building the backend, DDN-refreshed frontend bundle, native client tools, and Electron desktop runtime**
+3. **Building the backend, SBN-refreshed frontend bundle, native client tools, and Electron desktop runtime**
 4. **Downloading and managing all 29 pinned Docker images used across the 26 reference-engine profiles**
 5. **Creating, seeding, verifying, and registering test databases** — both the canonical `cdeadmin_demo` estate, isolated developer test databases (`dev.sh create-db`), and adding new engine test fixtures
 
@@ -17,7 +17,7 @@ This document provides complete, step-by-step instructions for a new developer c
 
 ## 1. Repository Layout & Cloning
 
-ScratchBird Studio's frontend and schema/diagram tools consume the standalone open **Diagram-Design-Notation (`ddn-next-1`)** library before every build and commit-validating test run. Clone **both** repositories side by side in a local Linux filesystem directory (on WSL2, always use `/home/<user>/...`, never `/mnt/c/...`):
+ScratchBird Studio's frontend and schema/diagram tools consume the standalone open **ScratchBird Notation (`sbnd_v1.00`)** library before every build and commit-validating test run. Clone **both** repositories side by side in a local Linux filesystem directory (on WSL2, always use `/home/<user>/...`, never `/mnt/c/...`):
 
 ```bash
 mkdir -p ~/src
@@ -26,16 +26,16 @@ cd ~/src
 # 1. Clone ScratchBird Studio on the shared development branch (master)
 git clone https://github.com/scratchbird-software-inc/CDEadmin.git
 
-# 2. Clone the mandatory public Diagram-Design-Notation sister repository next to it
-git clone https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git
+# 2. Clone the public ScratchBird Notation repository next to it
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
 
 cd ~/src/CDEadmin
 ```
 
-By default, `tools/refresh_ddn.py` reads `../Diagram-Design-Notation` (`subtree project/ddn`). If you place that checkout elsewhere or want an explicit disposable build directory for DDN capture, export:
+By default, `tools/refresh_ddn.py` reads `../ScratchBird-Notation` (`subtree project/sbn`). If you place that checkout elsewhere or want an explicit disposable build directory for SBN capture, export:
 
 ```bash
-export SCRATCHROBIN_DDN_SOURCE="$HOME/src/Diagram-Design-Notation"
+export SCRATCHROBIN_DDN_SOURCE="$HOME/src/ScratchBird-Notation"
 export SCRATCHROBIN_DDN_WORK="/tmp/sr-ddn-intake"
 ```
 
@@ -91,7 +91,7 @@ sudo apt install -y \
    ```bash
    bash tools/development/dev.sh doctor
    ```
-   Confirm every required line prints `OK:` (including `DDN sister checkout`).
+   Confirm every required line prints `OK:` (including `SBN sister checkout`).
 
 ---
 
@@ -104,7 +104,7 @@ Run the three build stages in order from the repository root:
 #          compile patched MySQL 9.7.0 & MariaDB 12.2.2 C connectors, and run `pip check`
 bash tools/development/dev.sh python
 
-# Stage 2: Refresh standalone DDN (`tools/refresh_ddn.py`), run `corepack yarn install --immutable`,
+# Stage 2: Refresh the notation library (`tools/refresh_ddn.py`), run `corepack yarn install --immutable`,
 #          and build the production React/Webpack assets (uses 8 GiB Node heap by default;
 #          override with CDEADMIN_NODE_HEAP_MB=8192 if needed)
 bash tools/development/dev.sh frontend
@@ -115,7 +115,7 @@ bash tools/development/dev.sh frontend
 bash tools/development/dev.sh clients
 ```
 
-> **Mandatory DDN Freshness Rule:** `dev.sh frontend` automatically refreshes DDN before building. Whenever you invoke `pytest`, `corepack yarn test`, or `webpack` directly instead of `dev.sh frontend`, run `bash tools/development/dev.sh ddn` first.
+> **Mandatory SBN Freshness Rule:** `dev.sh frontend` automatically refreshes SBN before building. Whenever you invoke `pytest`, `corepack yarn test`, or `webpack` directly instead of `dev.sh frontend`, run `bash tools/development/dev.sh ddn` first.
 
 ### 3.1 Configuring & Launching the Web Server Mode (`127.0.0.1:5051`)
 
@@ -261,7 +261,7 @@ PGADMIN_SERVER_MODE=OFF .venv/bin/python tools/reference_engine_demos/register_d
 
 ### Process B: Create New Isolated Test Databases (`dev.sh create-db`)
 
-When developing schema comparison, DDN roundtrip migrations, destructive DDL operations, or custom fixtures, **do not overwrite `cdeadmin_demo`**. Use `bash tools/development/dev.sh create-db` (`tools/reference_engine_demos/create_test_database.py`) to create an isolated test database, optionally seed it with the field-service schema, apply custom SQL/DDL, and register it directly under your ScratchBird Studio account:
+When developing schema comparison, SBN roundtrip migrations, destructive DDL operations, or custom fixtures, **do not overwrite `cdeadmin_demo`**. Use `bash tools/development/dev.sh create-db` (`tools/reference_engine_demos/create_test_database.py`) to create an isolated test database, optionally seed it with the field-service schema, apply custom SQL/DDL, and register it directly under your ScratchBird Studio account:
 
 ```bash
 # 1. Preview what will be created (--dry-run makes zero changes):
@@ -357,7 +357,7 @@ does not depend on your shell: the tracked SQLite library first on
 `CDEADMIN_FIREBIRD_CLIENT_LIBRARY`), and `PYTHONPATH=web:tools/tests`. Use it
 instead of calling pytest directly.
 
-Always refresh DDN before running tests directly:
+Always refresh SBN before running tests directly:
 
 ```bash
 source .venv/bin/activate
@@ -374,7 +374,7 @@ bash tools/development/test.sh tools/tests/test_reference_engine_demos.py
 (cd web && corepack yarn test regression/javascript/cdeadmin/ProjectShell.spec.jsx)
 
 # 4. Unified repository verification runner (`quick`, `unit`, `live`, `browser`):
-make verify                               # quick tier (DDN refresh, lint, descriptor & render gates)
+make verify                               # quick tier (SBN refresh, lint, descriptor & render gates)
 make verify TIERS="quick unit"            # + check-gates, Python suites, full Jest suite
 make verify TIERS=live ENGINES=postgresql,firebird,mariadb
 make verify TIERS=browser                 # headless browser mount verification
@@ -425,7 +425,7 @@ and the roundtrip tests of engines not yet in scope.
 | --- | --- |
 | `manage.py: error: Run configure first to set application paths.` | Run `bash tools/development/dev.sh configure` and `bash tools/development/dev.sh init` before `dev.sh run` or `dev.sh register`. |
 | `chrome-sandbox is not configured correctly ... exited with signal SIGTRAP` | Run `sudo chown root:root runtime/node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 runtime/node_modules/electron/dist/chrome-sandbox`. Never use `--no-sandbox`. |
-| `FileNotFoundError` / DDN refresh failure during `dev.sh frontend` or `dev.sh ddn` | Clone `https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git` into `../Diagram-Design-Notation` (or set `SCRATCHROBIN_DDN_SOURCE`). |
+| `FileNotFoundError` / SBN refresh failure during `dev.sh frontend` or `dev.sh ddn` | Clone `https://github.com/scratchbird-software-inc/ScratchBird-Notation.git` into `../ScratchBird-Notation` (or set `SCRATCHROBIN_DDN_SOURCE`). |
 | `ModuleNotFoundError: No module named 'config'` when running `pytest` | Run tests with `bash tools/development/test.sh ...`, which sets `PYTHONPATH` and the library paths. |
 | SQLite helper tests skip, or FTS5 `insttoken` is refused | The interpreter's SQLite is not the tracked 3.53.0 file (a managed Python embeds its own). Build the reference interpreter (`dev.sh interpreter`) and recreate `.venv` from it. |
 | Server container is `running` in `dev.sh status`, but `cdeadmin_demo` tables are missing | Starting a container only launches the engine; run `bash tools/development/dev.sh seed <engine>` and `verify <engine>`. |

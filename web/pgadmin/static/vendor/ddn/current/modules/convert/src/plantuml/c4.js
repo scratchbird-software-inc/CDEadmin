@@ -1,6 +1,6 @@
-// PlantUML C4 diagram (the C4-PlantUML macros) → DDN C4 views (c4.context@1, c4.container@1, c4.component@1, c4.dynamic@1,
-// c4.deployment@1). The macros are read here; the DDN is written by the Mermaid C4 converter's writer, so both notations
-// produce the same DDN for the same model.
+// PlantUML C4 diagram (the C4-PlantUML macros) → SBN C4 views (c4.context@1, c4.container@1, c4.component@1, c4.dynamic@1,
+// c4.deployment@1). The macros are read here; the SBN is written by the Mermaid C4 converter's writer, so both notations
+// produce the same SBN for the same model.
 import {} from '../common.js';
 import { writeC4, PROFILES } from '../mermaid/c4.js';
 import { plain } from './common.js';
@@ -91,7 +91,7 @@ export function fromPlantUmlC4(lines, context) {
     if (context.footer)
         notes.dropped(first, 'Footer not carried');
     if (context.direction)
-        notes.dropped(first, 'The layout direction is not carried; DDN lays the diagram out itself');
+        notes.dropped(first, 'The layout direction is not carried; SBN lays the diagram out itself');
     for (const { n, text } of calls) {
         const t = text.trim();
         let m;
@@ -107,7 +107,7 @@ export function fromPlantUmlC4(lines, context) {
         const fn = m[1], opens = !!m[3];
         const known = ELEMENT.test(fn) || BOUNDARY[fn] || NODE.test(fn) || REL.test(fn);
         if (!known && SETTING.test(fn)) {
-            notes.dropped(n, `"${fn}" is a styling, legend or layout setting; DDN lays the diagram out itself`);
+            notes.dropped(n, `"${fn}" is a styling, legend or layout setting; SBN lays the diagram out itself`);
             continue;
         }
         const { positional: a, named } = args(m[2]);
@@ -189,7 +189,7 @@ export function fromPlantUmlC4(lines, context) {
         if (nd.parent && nd.parent.alias.endsWith('#'))
             delete nd.parent;
     if (!nodes.size && !boundaries.size)
-        return { ddn: '', diagram: 'c4', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The C4 diagram has no elements to convert' }] };
+        return { sbn: '', diagram: 'c4', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The C4 diagram has no elements to convert' }] };
     if (!named)
         notes.approximated(first, `The C4 level is not written in the text (the !include line that names it is not followed); it is read from the macros used, as ${mode === 'context' ? 'a system context' : 'a ' + mode} view`);
     return { ...writeC4(mode, profile, 'c4', context.title, nodes, boundaries, rels, notes), diagram: 'c4' };

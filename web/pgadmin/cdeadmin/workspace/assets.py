@@ -23,6 +23,7 @@ import re
 import uuid
 from datetime import datetime
 
+from pgadmin.cdeadmin.workspace.sbn_format import upgrade_asset
 from pgadmin.cdeadmin.workspace.ai_interface_assets import (
     AIInterfaceAssetValidationError,
     validate_ai_interface_asset,
@@ -310,10 +311,20 @@ def _path(value):
     return value
 
 
+def _stored_content(row):
+    """The content of an asset or one of its versions; what was saved stays as it was saved, and older notation is converted here."""
+    content = json.loads(row.content)
+    return upgrade_asset(content) if row.schema_name == 'cdeadmin.ddn-asset.v1' else content
+
+
 def _ddn_snapshot(value):
     from .ddn_source import validate_workspace
     if not isinstance(value, dict):
         raise ProjectAssetError('SBN snapshot must be an object')
+    try:
+        value = upgrade_asset(value)
+    except ValueError as error:
+        raise ProjectAssetError(str(error)) from None
     source_keys = {'format', 'entry', 'view', 'files'}
     sidecars = set(value) - source_keys
     # Native design storage retains its baseline as content, not size-limited
@@ -4377,7 +4388,7 @@ class ProjectAssetService:
         if access is not None:
             value['access'] = access
         if include_content:
-            value['content'] = json.loads(row.content)
+            value['content'] = _stored_content(row)
         return value
 
     @staticmethod
@@ -4402,7 +4413,7 @@ class ProjectAssetService:
             'created_at': _iso(getattr(row, 'created_at', None)),
         }
         if include_content:
-            value['content'] = json.loads(row.content)
+            value['content'] = _stored_content(row)
         return value
 
     @staticmethod

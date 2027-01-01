@@ -630,7 +630,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'title': 'Checkpoints & Git',
     'sectionIcon': 'tib.section_governance',
     'usedOn': 'Shared identically across ERD \u00b7 Cube \u00b7 BI \u00b7 Screen Mesh Designers \u00b7 Project Assets',
-    'summary': 'Directed save-point checkpoints in designs.db, RBAC status progression (Draft -> In-Progress -> In-Review -> Accepted), Git .ddn sync, and Where Used lineage.',
+    'summary': 'Directed save-point checkpoints in designs.db, RBAC status progression (Draft -> In-Progress -> In-Review -> Accepted), Git .sbnd sync, and Where Used lineage.',
     'heroActions': [
       'tib.gov.save_draft',
       'tib.gov.accept_version'
@@ -2563,7 +2563,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.gov.export_ddn',
     'label': 'Export SBN',
-    'hint': 'Export standalone .ddn source document.',
+    'hint': 'Export standalone .sbnd source document.',
     'icon': 'tib.ddn_export',
     'sectionId': 'SEC-GOV',
     'sectionTitle': 'Checkpoints & Git',

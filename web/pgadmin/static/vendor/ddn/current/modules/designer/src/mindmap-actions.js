@@ -20,11 +20,11 @@ export function mindmapSelection(handle, selected = handle.selectedEntry()) {
 /** Screen-sized editing controls live outside the capture scene. */
 export function mountMindmapActions(viewer, handle, bounds, actions) {
     const document = handle.ownerDocument, bar = document.createElement('div'), css = document.createElement('style');
-    bar.className = 'ddn-mindmap-actions';
+    bar.className = 'sbn-mindmap-actions';
     bar.setAttribute('role', 'toolbar');
     label(bar, 'mindmap.actions', 'aria-label');
     bar.hidden = true;
-    css.textContent = '.ddn-mindmap-actions{position:absolute;z-index:8;display:flex;justify-content:space-evenly;align-items:center;gap:4px;height:30px;pointer-events:none!important}.ddn-mindmap-actions[hidden]{display:none}.ddn-mindmap-actions>button{pointer-events:auto;flex:none;display:grid;place-items:center;min-width:26px;width:26px;height:26px;padding:0;border:1px solid var(--ddn-ui-border);border-radius:50%;background:var(--ddn-ui-surface);color:var(--ddn-ui-text);font-size:15px;line-height:1;box-shadow:0 1px 4px #14243626}.ddn-mindmap-actions>button:hover{border-color:var(--ddn-ui-accent);background:var(--ddn-ui-surface-alt)}.ddn-mindmap-actions>button:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:2px}';
+    css.textContent = '.sbn-mindmap-actions{position:absolute;z-index:8;display:flex;justify-content:space-evenly;align-items:center;gap:4px;height:30px;pointer-events:none!important}.sbn-mindmap-actions[hidden]{display:none}.sbn-mindmap-actions>button{pointer-events:auto;flex:none;display:grid;place-items:center;min-width:26px;width:26px;height:26px;padding:0;border:1px solid var(--sbn-ui-border);border-radius:50%;background:var(--sbn-ui-surface);color:var(--sbn-ui-text);font-size:15px;line-height:1;box-shadow:0 1px 4px #14243626}.sbn-mindmap-actions>button:hover{border-color:var(--sbn-ui-accent);background:var(--sbn-ui-surface-alt)}.sbn-mindmap-actions>button:focus-visible{outline:var(--sbn-ui-focus-width,2px) solid var(--sbn-ui-accent);outline-offset:2px}';
     handle.container.append(css);
     handle.overlays.append(bar);
     let signature = '', disposed = false;

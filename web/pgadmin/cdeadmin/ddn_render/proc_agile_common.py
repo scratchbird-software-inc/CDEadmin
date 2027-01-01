@@ -174,6 +174,6 @@ def note_glyph(note: parse.Record, view: parse.Record, index: int, at: tuple[flo
     for i, text in enumerate(lines):
         prims.append(label(text, gx + 52, gy + 30.8 + i * spec.size * 1.25, spec.size, colour, **{'font-weight': 600}))
     prims.append({'kind': 'ellipse', 'bounds': {'x': gx + width - 17, 'y': gy + 9, 'width': 7.0, 'height': 7.0},
-                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': card.STATUS_FILL.get(spec.status, card.STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     x, y, w, _h = at
     return item(note.id, x, y, w, height, prims)

@@ -19,7 +19,7 @@ BLUE, GREEN, BROWN = '#337DB7', '#34976E', '#AC6538'
 
 
 def document(rows, mark, **options):
-    out = ['version ddn-next-1', '']
+    out = ['version sbnd_v1.00', '']
     for i, row in enumerate(rows, 1):
         out.append('element "c::r%d" as "record"\n    with\n        id "c::r%d"\n        title "r%d"\n        metadata\n            x_record' % (i, i, i))
         out.extend('                %s %s' % (k, json.dumps(v)) for k, v in row.items())

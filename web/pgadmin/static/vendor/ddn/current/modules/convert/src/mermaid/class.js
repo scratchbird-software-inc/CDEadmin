@@ -1,4 +1,4 @@
-// Mermaid classDiagram → DDN UML class diagram (uml.structure@2): classes, interfaces, enumerations, members, relations.
+// Mermaid classDiagram → SBN UML class diagram (uml.structure@2): classes, interfaces, enumerations, members, relations.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'uml.structure@2';
 // Mermaid relation tokens. "left" marks sit at the first class, "right" marks at the second.
@@ -78,7 +78,7 @@ export function classDiagram(lines, title, notes) {
         }
         if ((m = /^note(?:\s+for\s+(\S+))?\s+"(.*)"$/.exec(t))) {
             comments.push((m[1] ? `Note for ${m[1]}: ` : 'Note: ') + m[2].replace(/\\n/g, ' '));
-            notes.approximated(n, 'Note kept as a comment in the DDN text');
+            notes.approximated(n, 'Note kept as a comment in the SBN text');
             continue;
         }
         if (/^(classDef|cssClass|style|click|link|callback|direction|accTitle|accDescr)\b/.test(t)) {
@@ -99,7 +99,7 @@ export function classDiagram(lines, title, notes) {
     }
     return writeClassDiagram({ classes, relations, comments }, title, notes);
 }
-/** Write the DDN for a class model (shared by the Mermaid and PlantUML converters). */
+/** Write the SBN for a class model (shared by the Mermaid and PlantUML converters). */
 export function writeClassDiagram(model, title, notes) {
     const { classes, relations, comments, packages } = model, exact = model.exact === true;
     const names = new Names(), out = new Writer();
@@ -110,7 +110,7 @@ export function writeClassDiagram(model, title, notes) {
     for (const k of classes.values())
         if (roleLess(k))
             notes.approximated(k.line, `${k.id}: stereotype «${k.stereotype}» kept as a note in its name`);
-    // Members are file-level field definitions owned by their class (DDN draws the visibility mark and type).
+    // Members are file-level field definitions owned by their class (SBN draws the visibility mark and type).
     for (const k of classes.values())
         k.members.forEach((member, ordinal) => {
             const given = member.parsed;
@@ -257,7 +257,7 @@ export function writeClassDiagram(model, title, notes) {
         if (exact && role === 'uml.generalization') {
             const reaches = (a, b, seen = new Set()) => a === b || (!seen.has(a) && (seen.add(a), (parents.get(a) ?? []).some(p => reaches(p, b, seen))));
             if (reaches(to, from)) {
-                notes.unsupported(r.line, `${from} to ${to}: this inheritance would make a cycle, which DDN does not allow`);
+                notes.unsupported(r.line, `${from} to ${to}: this inheritance would make a cycle, which SBN does not allow`);
                 continue;
             }
             parents.set(from, [...(parents.get(from) ?? []), to]);
@@ -272,6 +272,6 @@ export function writeClassDiagram(model, title, notes) {
         if (Object.keys(marks).length || keepEnds || Object.keys(hollow).length || assocClass || linkNotes)
             out.line(2, 'with').block(3, { ...(Object.keys(marks).length ? { properties: marks } : {}), ...(Object.keys(hollow).length ? { qualifiers: hollow } : {}), ...(keepEnds || assocClass ? { metadata: { ...(keepEnds ? { x_endlabels: ends } : {}), ...assocClass } } : {}), ...linkNotes });
     }
-    return { ddn: out.toString(), diagram: 'classDiagram', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'classDiagram', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=class.js.map

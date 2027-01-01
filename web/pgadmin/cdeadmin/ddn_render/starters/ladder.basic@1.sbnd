@@ -1,0 +1,140 @@
+version sbnd_v1.00
+
+element "start" as "ladder.contact"
+    with
+        id "start"
+        title "Start"
+
+element "stop" as "ladder.contact"
+    with
+        id "stop"
+        title "Stop"
+        metadata
+            x_contact
+                form "nc"
+
+element "hold" as "ladder.contact"
+    with
+        id "hold"
+        title "Motor"
+
+element "motor" as "ladder.coil"
+    with
+        id "motor"
+        title "Motor"
+
+element "over" as "ladder.contact"
+    with
+        id "over"
+        title "Overheated"
+
+element "alarm" as "ladder.coil"
+    with
+        id "alarm"
+        title "Alarm"
+        metadata
+            x_coil
+                mode "set"
+
+element "reset" as "ladder.contact"
+    with
+        id "reset"
+        title "Reset"
+
+element "clear" as "ladder.coil"
+    with
+        id "clear"
+        title "Alarm"
+        metadata
+            x_coil
+                mode "reset"
+
+relation "r1" as "ladder.series"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "stop"
+
+relation "r2" as "ladder.series"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "hold"
+            item
+                definition
+                    id "stop"
+
+relation "r3" as "ladder.series"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "stop"
+            item
+                definition
+                    id "motor"
+
+relation "r4" as "ladder.series"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "over"
+            item
+                definition
+                    id "alarm"
+
+relation "r5" as "ladder.series"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "reset"
+            item
+                definition
+                    id "clear"
+
+view "view" as "ladder.basic@1"
+    with
+        id "view"
+        title "Motor with start and stop buttons"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "stop"
+                item
+                    id "hold"
+                item
+                    id "motor"
+                item
+                    id "over"
+                item
+                    id "alarm"
+                item
+                    id "reset"
+                item
+                    id "clear"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+        layout
+            algorithm "ladder"

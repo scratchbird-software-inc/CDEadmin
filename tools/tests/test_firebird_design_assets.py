@@ -7,8 +7,8 @@ from pgadmin.cdeadmin.workspace.assets import (
 from pgadmin.cdeadmin.workspace.firebird_design_assets import FirebirdDesignAssets
 
 SCOPE = {'endpoint_id': 'endpoint', 'database_target_id': 'db'}
-SNAPSHOT = {'format': 'ddn-source-workspace@1', 'entry': 'catalog.ddn', 'view': 'inventory',
-            'files': {'catalog.ddn': 'version ddn-next-1\nerd inventory\n    with\n        id inventory\n    Catalog\n'}}
+SNAPSHOT = {'format': 'ddn-source-workspace@1', 'entry': 'catalog.sbnd', 'view': 'inventory',
+            'files': {'catalog.sbnd': 'version sbnd_v1.00\nerd inventory\n    with\n        id inventory\n    Catalog\n'}}
 
 
 def fixture():
@@ -26,13 +26,13 @@ def test_baseline_layout_and_historical_revision_are_preserved_with_current_cas(
     with pytest.raises(ProjectAssetConflict):
         designs.apply(1, SCOPE, 'save', body)
     body['assetRef'] = saved['assetRef']
-    body['snapshot']['files']['catalog.ddn'] += '\n// authored annotation and appearance'
+    body['snapshot']['files']['catalog.sbnd'] += '\n// authored annotation and appearance'
     second = designs.apply(1, SCOPE, 'save', body)
     old = designs.apply(1, SCOPE, 'read', {'kind': 'catalog', 'version': 1})
     assert old['version'] == 1 and old['assetRef']['assetVersion'] == 2
     assert old['snapshot'] == old['baseline'] == SNAPSHOT
     assert second['baseline'] == SNAPSHOT
-    assert 'authored' in second['snapshot']['files']['catalog.ddn']
+    assert 'authored' in second['snapshot']['files']['catalog.sbnd']
     assert designs.apply(1, SCOPE, 'read', {'kind': 'relations'})['version'] == 0
 
 
@@ -51,7 +51,7 @@ def test_cross_scope_and_invalid_save_never_create_project():
 def test_large_baseline_is_asset_content_not_truncated_metadata():
     designs, _ = fixture()
     initial = designs.apply(1, SCOPE, 'read', {'kind': 'relations'})
-    source = {**SNAPSHOT, 'files': {'catalog.ddn': SNAPSHOT['files']['catalog.ddn'] + '\n//' + 'x' * 300000}}
+    source = {**SNAPSHOT, 'files': {'catalog.sbnd': SNAPSHOT['files']['catalog.sbnd'] + '\n//' + 'x' * 300000}}
     saved = designs.apply(1, SCOPE, 'save', {'kind': 'relations', 'assetRef': initial['assetRef'],
         'snapshot': source, 'baseline': source})
     assert saved['snapshot'] == saved['baseline'] == source

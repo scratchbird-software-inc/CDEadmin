@@ -15,9 +15,9 @@ export already builds the relations diagram: table and view declarations
 with their fields, and one relation per foreign key with crow's-foot marks.
 This module picks that export by the endpoint's engine and says where each
 relation sits (host, instance, database and the containers of its native
-path); the browser groups them in nested SBN regions and merges them into
-the diagram with SBN's own source functions. Nothing here edits a diagram,
-and no native SQL is run beyond the export's own catalog capture.
+path); ``diagram_edit`` groups them in nested SBN regions and merges them
+into the diagram. No native SQL is run beyond the export's own catalog
+capture.
 """
 import hashlib
 
@@ -59,8 +59,10 @@ def _export(service, server, engine, target):
 
 
 def catalog_diagram(service, server, request):
+    """The relations of a database, or, with a ``diagram``, that diagram with them added (``resource_ids`` picks some of them)."""
     if (not isinstance(request, dict) or
-            set(request) != {'database_target_id'} or
+            not {'database_target_id'} <= set(request) <= {'database_target_id', 'diagram', 'resource_ids'} or
+            ('resource_ids' in request and 'diagram' not in request) or
             not isinstance(request['database_target_id'], str) or
             not request['database_target_id']):
         raise ValueError('Select a registered database')
@@ -84,17 +86,21 @@ def catalog_diagram(service, server, request):
     name = database['display_name'] if database else target
     regions, relations = _regions(host, endpoint_id, server.name, port,
                                   target, name, diagram['relations'])
-    return {
+    contribution = {
         'engine': engine,
         'database': {'id': target, 'name': name},
         # One objects file per endpoint and database; adding the database
         # again replaces it, while the diagram's view keeps its layout.
-        'file': f'objects/{engine}-{_digest(endpoint_id, target)}.ddn',
+        'file': f'objects/{engine}-{_digest(endpoint_id, target)}.sbnd',
         'snapshot': diagram['snapshot'],
         'regions': regions,
         'relations': relations,
         'warnings': list(diagram.get('warnings', [])),
     }
+    if 'diagram' not in request:
+        return contribution
+    from .diagram_edit import add_catalog
+    return add_catalog(request['diagram'], contribution, request.get('resource_ids'))
 
 
 def _digest(*parts):

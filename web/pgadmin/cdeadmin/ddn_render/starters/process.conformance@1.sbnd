@@ -1,0 +1,165 @@
+version sbnd_v1.00
+
+element "r" as "object"
+    with
+        id "r"
+        title "Received"
+        metadata
+            x_pconformance
+                kind "state"
+                initial "yes"
+
+element "p" as "object"
+    with
+        id "p"
+        title "Paid"
+        metadata
+            x_pconformance
+                kind "state"
+
+element "s" as "object"
+    with
+        id "s"
+        title "Shipped"
+        metadata
+            x_pconformance
+                kind "state"
+                final "yes"
+
+element "C1-1" as "object"
+    with
+        id "C1-1"
+        metadata
+            x_pconformance
+                kind "event"
+                case "C1"
+                activity "Pay"
+                at "2026-03-02T08:00"
+
+element "C1-2" as "object"
+    with
+        id "C1-2"
+        metadata
+            x_pconformance
+                kind "event"
+                case "C1"
+                activity "Ship"
+                at "2026-03-02T08:10"
+
+element "C2-1" as "object"
+    with
+        id "C2-1"
+        metadata
+            x_pconformance
+                kind "event"
+                case "C2"
+                activity "Pay"
+                at "2026-03-02T08:00"
+
+element "C2-2" as "object"
+    with
+        id "C2-2"
+        metadata
+            x_pconformance
+                kind "event"
+                case "C2"
+                activity "Return"
+                at "2026-03-02T08:10"
+
+element "C3-1" as "object"
+    with
+        id "C3-1"
+        metadata
+            x_pconformance
+                kind "event"
+                case "C3"
+                activity "Pay"
+                at "2026-03-02T08:00"
+
+element "C4-1" as "object"
+    with
+        id "C4-1"
+        metadata
+            x_pconformance
+                kind "event"
+                case "C4"
+                activity "Ship"
+                at "2026-03-02T08:00"
+
+relation "t1" as "assoc"
+    with
+        id "t1"
+        endpoints
+            item
+                definition
+                    id "r"
+            item
+                definition
+                    id "p"
+        metadata
+            x_pconformance
+                kind "step"
+                activity "Pay"
+
+relation "t2" as "assoc"
+    with
+        id "t2"
+        endpoints
+            item
+                definition
+                    id "p"
+            item
+                definition
+                    id "s"
+        metadata
+            x_pconformance
+                kind "step"
+                activity "Ship"
+
+relation "t3" as "assoc"
+    with
+        id "t3"
+        endpoints
+            item
+                definition
+                    id "s"
+            item
+                definition
+                    id "p"
+        metadata
+            x_pconformance
+                kind "step"
+                activity "Return"
+
+view "view" as "process.conformance@1"
+    with
+        id "view"
+        title "Process conformance analysis"
+        selection
+            include
+                item
+                    id "r"
+                item
+                    id "p"
+                item
+                    id "s"
+                item
+                    id "C1-1"
+                item
+                    id "C1-2"
+                item
+                    id "C2-1"
+                item
+                    id "C2-2"
+                item
+                    id "C3-1"
+                item
+                    id "C4-1"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+        projection
+            options

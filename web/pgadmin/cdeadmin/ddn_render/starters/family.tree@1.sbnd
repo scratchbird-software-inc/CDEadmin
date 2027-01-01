@@ -1,0 +1,82 @@
+version sbnd_v1.00
+
+element "a" as "family.person"
+    with
+        id "a"
+        title "Alex"
+        metadata
+            x_birth 1948
+            x_death 2019
+
+element "b" as "family.person"
+    with
+        id "b"
+        title "Miriam"
+        metadata
+            x_birth 1951
+
+element "u" as "family.union"
+    with
+        id "u"
+        title "A+M"
+
+element "c" as "family.person"
+    with
+        id "c"
+        title "Sam"
+        metadata
+            x_birth 1976
+
+relation "r1" as "family.partner_of"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "u"
+
+relation "r2" as "family.partner_of"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "u"
+
+relation "r3" as "family.parent_of"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "u"
+            item
+                definition
+                    id "c"
+
+view "view" as "family.tree@1"
+    with
+        id "view"
+        title "Family tree"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "u"
+                item
+                    id "c"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"

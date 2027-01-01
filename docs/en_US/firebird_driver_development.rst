@@ -183,9 +183,9 @@ Use the supported Python 3.14 runtime and pinned driver 1.10.11:
 
 The exact Firebird Docker image must be available for the container gates.
 Each gate owns its server, databases, files and security changes. The runner
-refreshes DDN before each gate and records receipt hashes and source bindings.
+refreshes SBN before each gate and records receipt hashes and source bindings.
 It collects all gate results and returns failure for missing tasks, failed
-gates, source changes or a changed DDN snapshot. Only explicit successful native
+gates, source changes or a changed SBN snapshot. Only explicit successful native
 task receipts contribute coverage. The generic verifier's partial task list
 alone cannot close the network dialect. Form validation and whole-product
 acceptance remain separate responsibilities.

@@ -23,7 +23,7 @@ export interface CohortPeriodInput {
     readonly note?: unknown;
     readonly members?: readonly string[];
 }
-export type CohortCode = 'DDN-COHORT-SIZE' | 'DDN-COHORT-PERIOD' | 'DDN-COHORT-OVER' | 'DDN-COHORT-DUPLICATE-PERIOD' | 'DDN-COHORT-DUPLICATE' | 'DDN-COHORT-KIND' | 'DDN-COHORT-OUTSIDE' | 'DDN-COHORT-EMPTY';
+export type CohortCode = 'SBN-COHORT-SIZE' | 'SBN-COHORT-PERIOD' | 'SBN-COHORT-OVER' | 'SBN-COHORT-DUPLICATE-PERIOD' | 'SBN-COHORT-DUPLICATE' | 'SBN-COHORT-KIND' | 'SBN-COHORT-OUTSIDE' | 'SBN-COHORT-EMPTY';
 /** `error` marks a wrong value; an issue without it is a warning. An issue with no key belongs to the whole view. */
 export interface CohortIssue {
     readonly code: CohortCode;

@@ -1,10 +1,16 @@
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import MySQLMonitoring, {mysqlDashboardFiles} from 'sources/Dialogs/MySQLMonitoring';
+import MySQLMonitoring from 'sources/Dialogs/MySQLMonitoring';
 import getApiInstance from 'sources/api_instance';
 import {withTheme} from '../fake_theme';
 
+const mockDashboard = {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', view: 'dashboard', pages: ['dashboard'], version: 0,
+  files: {'dashboard.sbnd': 'version sbnd_v1.00\n'}};
+// The policy is read from the collector's own address; a dashboard comes with its data from the dashboard address.
+const answer = (url, observation, dashboard = mockDashboard) => ({data: {data: url.includes('/dashboard') ? {observation, dashboard} : observation}});
+
 jest.mock('sources/api_instance');
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
+  HostFigure: props => <div data-testid="host-figure">{props.name}</div>,
   DDNViewerSurface: props => <div data-testid="viewer" data-read-only={props.presentation} />,
 }));
 
@@ -13,7 +19,7 @@ describe('MariaDB dedicated monitoring controls', () => {
   let api, originalHeight;
   beforeEach(() => {
     originalHeight = window.innerHeight; window.innerHeight = 1200;
-    api = {get: jest.fn(async () => ({data: {data: {state: 'disabled', samples: []}}})),
+    api = {get: jest.fn(async url => answer(url, {state: 'disabled', samples: []})),
       post: jest.fn(async () => ({data: {data: {state: 'collecting'}}})),
       delete: jest.fn(async () => ({data: {data: {state: 'disabled'}}}))};
     getApiInstance.mockReturnValue(api);
@@ -21,16 +27,16 @@ describe('MariaDB dedicated monitoring controls', () => {
   afterEach(() => {window.innerHeight = originalHeight;});
   it('keeps native dashboard views display-only', async () => {
     render(<Component engine="mariadb" serverId={7} targetId="mysql:demo" />);
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mariadb/7?target_id=mysql%3Ademo'));
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mariadb/dashboard?sid=7&target_id=mysql%3Ademo'));
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
     expect(api.post).not.toHaveBeenCalled();
   });
   it('engine dashboards stay display-only even if policyMode is supplied', async () => {
     render(<Component engine="mariadb" engineMode policyMode />);
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mariadb'));
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/mariadb/dashboard'));
     expect(screen.queryByRole('button', {name: 'Start collection'})).toBeNull();
-    expect(screen.getByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
+    expect(await screen.findByTestId('viewer')).toHaveAttribute('data-read-only', 'true');
     expect(api.post).not.toHaveBeenCalled();
   });
   it('opens retained trend views without changing collector policy', async () => {
@@ -96,24 +102,7 @@ describe('MariaDB dedicated monitoring controls', () => {
   });
 });
 
-describe('MariaDB native dashboard freshness', () => {
-  const current = {state: 'collecting', sample_age_seconds: 1, stale_after_seconds: 15,
-    samples: [{scope: 'database', status: 'partial', transaction_completed: true,
-      identity: {database_name: 'demo'}, groups: {settings: {status: 'available', scope: 'server',
-        rows: [{max_connections: 'NATIVE_VISIBLE_SETTING'}]}, activity: {status: 'unavailable'}}}]};
-  it('publishes visible values and distinguishes unavailable groups', () => {
-    const source = mysqlDashboardFiles(current, 'database', 'mariadb')['dashboard.ddn'];
-    expect(source).toContain('NATIVE_VISIBLE_SETTING');
-    expect(source).toContain('unavailable');
-  });
-  it.each(['stale', 'incomplete', 'failed', 'scope'])('does not publish %s values as current', reason => {
-    const snapshot = JSON.parse(JSON.stringify(current));
-    if(reason === 'stale') snapshot.sample_age_seconds = 100;
-    if(reason === 'incomplete') snapshot.samples[0].transaction_completed = false;
-    if(reason === 'failed') snapshot.samples[0].status = 'unavailable';
-    if(reason === 'scope') snapshot.samples[0].scope = 'server';
-    expect(mysqlDashboardFiles(snapshot, 'database', 'mariadb')['dashboard.ddn']).not.toContain('NATIVE_VISIBLE_SETTING');
-  });
+describe('MariaDB monitoring policy', () => {
   it('reopens the active native policy and dedicated account without exposing a password or MySQL role host', async () => {
     const api = {get: jest.fn()};
     getApiInstance.mockReturnValue(api);

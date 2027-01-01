@@ -39,23 +39,23 @@ export function computePdpc(inputs, links) {
     // One objective.
     const objectives = inputs.filter(n => kinds.get(n.key) === 'objective');
     if (objectives.length > 1)
-        issues.push({ code: 'DDN-PDPC-OBJECTIVE', message: `A chart has exactly one objective, and ${objectives.length} nodes are kind objective`, key: objectives[1].key });
+        issues.push({ code: 'SBN-PDPC-OBJECTIVE', message: `A chart has exactly one objective, and ${objectives.length} nodes are kind objective`, key: objectives[1].key });
     else if (!objectives.length && inputs.length)
-        issues.push({ code: 'DDN-PDPC-OBJECTIVE', message: 'A chart needs one node with x_pdpc.kind objective', key: inputs[0].key, incomplete: true });
+        issues.push({ code: 'SBN-PDPC-OBJECTIVE', message: 'A chart needs one node with x_pdpc.kind objective', key: inputs[0].key, incomplete: true });
     // Parents: the objective has none, a step has the objective, a failure a step and a countermeasure a failure; never two.
     for (const n of nodes) {
         const wanted = PDPC_PARENT_KIND[n.kind];
         if (!wanted) {
             if (n.parents.length)
-                issues.push({ code: 'DDN-PDPC-PARENT', message: 'The objective is the top of the chart and cannot have a parent', key: n.key });
+                issues.push({ code: 'SBN-PDPC-PARENT', message: 'The objective is the top of the chart and cannot have a parent', key: n.key });
             continue;
         }
         if (n.parents.some(p => kinds.get(p) !== wanted))
-            issues.push({ code: 'DDN-PDPC-PARENT', message: `A ${n.kind} hangs under a ${wanted}, and this one is linked from something else`, key: n.key });
+            issues.push({ code: 'SBN-PDPC-PARENT', message: `A ${n.kind} hangs under a ${wanted}, and this one is linked from something else`, key: n.key });
         else if (n.parents.length > 1)
-            issues.push({ code: 'DDN-PDPC-PARENT', message: `This node has ${n.parents.length} parents; a ${n.kind} hangs under exactly one ${wanted}`, key: n.key });
+            issues.push({ code: 'SBN-PDPC-PARENT', message: `This node has ${n.parents.length} parents; a ${n.kind} hangs under exactly one ${wanted}`, key: n.key });
         else if (!n.parents.length)
-            issues.push({ code: 'DDN-PDPC-ORPHAN', message: `This ${n.kind} has no parent: connect it to the ${wanted} it hangs under`, key: n.key });
+            issues.push({ code: 'SBN-PDPC-ORPHAN', message: `This ${n.kind} has no parent: connect it to the ${wanted} it hangs under`, key: n.key });
     }
     // A cycle: a node that can be reached again from itself.
     const reaches = (from, target) => { const seen = new Set(), stack = [...children.get(from)]; while (stack.length) {
@@ -69,19 +69,19 @@ export function computePdpc(inputs, links) {
     } return false; };
     const inCycle = inputs.filter(n => reaches(n.key, n.key));
     if (inCycle.length)
-        issues.push({ code: 'DDN-PDPC-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key });
+        issues.push({ code: 'SBN-PDPC-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key });
     // A failure with no countermeasure under it; a feasible mark only on a countermeasure, as yes or no.
     for (const n of nodes)
         if (n.kind === 'failure' && !n.children.some(c => kinds.get(c) === 'countermeasure'))
-            issues.push({ code: 'DDN-PDPC-UNCOVERED', message: 'This failure has no countermeasure under it', key: n.key });
+            issues.push({ code: 'SBN-PDPC-UNCOVERED', message: 'This failure has no countermeasure under it', key: n.key });
     for (const input of inputs) {
         const written = clean(input.feasible);
         if (!written)
             continue;
         if (kinds.get(input.key) !== 'countermeasure')
-            issues.push({ code: 'DDN-PDPC-FEASIBLE', message: 'A feasible mark is read on a countermeasure only', key: input.key });
+            issues.push({ code: 'SBN-PDPC-FEASIBLE', message: 'A feasible mark is read on a countermeasure only', key: input.key });
         else if (written !== 'yes' && written !== 'no')
-            issues.push({ code: 'DDN-PDPC-FEASIBLE', message: 'feasible is yes or no; any other word is not drawn', key: input.key });
+            issues.push({ code: 'SBN-PDPC-FEASIBLE', message: 'feasible is yes or no; any other word is not drawn', key: input.key });
     }
     return { nodes, steps: nodes.filter(n => n.kind === 'step').length, failures: nodes.filter(n => n.kind === 'failure').length, countermeasures: nodes.filter(n => n.kind === 'countermeasure').length, issues };
 }

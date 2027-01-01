@@ -16,8 +16,8 @@ import {Box, Stack} from '../primitives/Layout';
 import {Select} from '../primitives/Choice';
 import {Badge, Banner} from '../feedback/Indicators';
 import {EmptyState} from '../feedback/EmptyState';
-import {DDNViewerSurface} from '../integrations/ddn/DDNViewerSurface';
-import {collectGeometries, geometryWorkspace} from './resultGeometry';
+import {HostFigure} from '../integrations/ddn/HostFigure';
+import {collectGeometries, geometryMap} from './resultGeometry';
 
 /**
  * `geometryColumns` are the names of the result's geometry columns; `column` the
@@ -29,7 +29,7 @@ export default function SqlResultGeometryPanel({rows, geometryColumns, column, r
     const source = rowIndex !== null && rows[rowIndex] ? [rows[rowIndex]] : rows;
     return chosen ? collectGeometries(source, chosen) : null;
   }, [rows, chosen, rowIndex]);
-  const workspace = useMemo(() => (found ? geometryWorkspace(found.features, found.srid) : null), [found]);
+  const map = useMemo(() => (found ? geometryMap(found.features, found.srid) : null), [found]);
 
   if(!geometryColumns.length) {
     return <Box sx={{p: 1.5}}><EmptyState message={gettext('This result has no geometry column.')} /></Box>;
@@ -51,8 +51,8 @@ export default function SqlResultGeometryPanel({rows, geometryColumns, column, r
       <div>{gettext('%s values could not be drawn:', found.problems.length)}</div>
       {found.problems.slice(0, 10).map((item) => <div key={item.row}>{gettext('Row %s: %s', item.row, item.reason)}</div>)}
     </Banner>}
-    {workspace
-      ? <Box style={{height: 320, overflow: 'auto'}}><DDNViewerSurface snapshot={workspace} presentation /></Box>
+    {map
+      ? <Box style={{height: 320, overflow: 'auto'}}><HostFigure name="map" data={map} /></Box>
       : <EmptyState message={gettext('There is no geometry to draw.')} />}
   </Box>;
 }

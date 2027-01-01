@@ -66,35 +66,35 @@ export function computeOst(inputs, links) {
     for (const n of inputs) {
         const w = written(n);
         if (!w)
-            issues.push({ code: 'DDN-OST-KIND', message: 'This node has no kind: set x_ost.kind to outcome, opportunity, solution, assumption or test (it is drawn plain)', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-OST-KIND', message: 'This node has no kind: set x_ost.kind to outcome, opportunity, solution, assumption or test (it is drawn plain)', key: n.key, incomplete: true });
         else if (!kinds.get(n.key))
-            issues.push({ code: 'DDN-OST-KIND', message: `"${w}" is not a kind: use outcome, opportunity, solution, assumption or test (it is drawn plain)`, key: n.key, error: true });
+            issues.push({ code: 'SBN-OST-KIND', message: `"${w}" is not a kind: use outcome, opportunity, solution, assumption or test (it is drawn plain)`, key: n.key, error: true });
     }
     // Exactly one outcome.
     const outcomes = nodes.filter(n => n.kind === 'outcome');
     if (inputs.length && outcomes.length !== 1)
-        issues.push({ code: 'DDN-OST-OUTCOME', message: outcomes.length ? `This tree has ${outcomes.length} outcomes; it has exactly one` : 'This tree has no outcome: set x_ost.kind outcome on the node at the top', ...outcomes.length ? { key: outcomes[0].key } : {}, incomplete: true });
+        issues.push({ code: 'SBN-OST-OUTCOME', message: outcomes.length ? `This tree has ${outcomes.length} outcomes; it has exactly one` : 'This tree has no outcome: set x_ost.kind outcome on the node at the top', ...outcomes.length ? { key: outcomes[0].key } : {}, incomplete: true });
     // Parents: the outcome has none; an opportunity hangs under the outcome or an opportunity, a solution under an opportunity, an assumption under a solution, a test under an assumption; never two.
     const wanted = { outcome: 'nothing', opportunity: 'the outcome or an opportunity', solution: 'an opportunity', assumption: 'a solution', test: 'an assumption' };
     for (const n of nodes) {
         if (!n.kind) {
             if (!n.parents.length)
-                issues.push({ code: 'DDN-OST-ORPHAN', message: 'This node has no parent: connect it to the node above it', key: n.key });
+                issues.push({ code: 'SBN-OST-ORPHAN', message: 'This node has no parent: connect it to the node above it', key: n.key });
             continue;
         }
         const allowed = OST_PARENT_KINDS[n.kind];
         if (n.kind === 'outcome') {
             if (n.parents.length)
-                issues.push({ code: 'DDN-OST-PARENT', message: 'The outcome is at the top of the tree and cannot have a parent', key: n.key, error: true });
+                issues.push({ code: 'SBN-OST-PARENT', message: 'The outcome is at the top of the tree and cannot have a parent', key: n.key, error: true });
             continue;
         }
         const known = n.parents.filter(p => kinds.get(p));
         if (known.some(p => !allowed.includes(kinds.get(p))))
-            issues.push({ code: 'DDN-OST-PARENT', message: `A ${n.kind} hangs under ${wanted[n.kind]}, and this one is linked from something else`, key: n.key, error: true });
+            issues.push({ code: 'SBN-OST-PARENT', message: `A ${n.kind} hangs under ${wanted[n.kind]}, and this one is linked from something else`, key: n.key, error: true });
         else if (n.parents.length > 1)
-            issues.push({ code: 'DDN-OST-PARENT', message: `This node has ${n.parents.length} parents; it hangs under exactly one`, key: n.key, error: true });
+            issues.push({ code: 'SBN-OST-PARENT', message: `This node has ${n.parents.length} parents; it hangs under exactly one`, key: n.key, error: true });
         else if (!n.parents.length)
-            issues.push({ code: 'DDN-OST-ORPHAN', message: `This ${n.kind} has no parent: connect it to ${wanted[n.kind]}`, key: n.key });
+            issues.push({ code: 'SBN-OST-ORPHAN', message: `This ${n.kind} has no parent: connect it to ${wanted[n.kind]}`, key: n.key });
     }
     // A cycle: a node that can be reached again from itself.
     const reaches = (from, target) => { const seen = new Set(), stack = [...children.get(from)]; while (stack.length) {
@@ -108,25 +108,25 @@ export function computeOst(inputs, links) {
     } return false; };
     const inCycle = inputs.filter(n => reaches(n.key, n.key));
     if (inCycle.length)
-        issues.push({ code: 'DDN-OST-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key, error: true });
+        issues.push({ code: 'SBN-OST-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key, error: true });
     // Evidence, source and status are only for some kinds, with fixed words.
     for (const n of nodes) {
         if (n.evidence) {
             if (n.kind && n.kind !== 'opportunity')
-                issues.push({ code: 'DDN-OST-EVIDENCE', message: `Evidence is written on opportunities only, and this node is ${n.kind === 'assumption' ? 'an' : 'a'} ${n.kind}`, key: n.key });
+                issues.push({ code: 'SBN-OST-EVIDENCE', message: `Evidence is written on opportunities only, and this node is ${n.kind === 'assumption' ? 'an' : 'a'} ${n.kind}`, key: n.key });
             else if (n.kind === 'opportunity' && !OST_EVIDENCE.includes(n.evidence))
-                issues.push({ code: 'DDN-OST-EVIDENCE', message: `"${n.evidence}" is not an evidence word: use customer (observed from customers directly) or inferred (inferred or machine suggested), or leave evidence out`, key: n.key });
+                issues.push({ code: 'SBN-OST-EVIDENCE', message: `"${n.evidence}" is not an evidence word: use customer (observed from customers directly) or inferred (inferred or machine suggested), or leave evidence out`, key: n.key });
         }
         if (n.kind === 'opportunity' && n.evidence === 'customer' && !n.source)
-            issues.push({ code: 'DDN-OST-SOURCE', message: 'This opportunity claims customer evidence but records no source: set x_ost.source, for example "interview 4"', key: n.key });
+            issues.push({ code: 'SBN-OST-SOURCE', message: 'This opportunity claims customer evidence but records no source: set x_ost.source, for example "interview 4"', key: n.key });
         if (n.status) {
             if (n.kind && n.kind !== 'test')
-                issues.push({ code: 'DDN-OST-STATUS', message: `A status is written on tests only, and this node is ${n.kind === 'assumption' ? 'an' : 'a'} ${n.kind}`, key: n.key });
+                issues.push({ code: 'SBN-OST-STATUS', message: `A status is written on tests only, and this node is ${n.kind === 'assumption' ? 'an' : 'a'} ${n.kind}`, key: n.key });
             else if (n.kind === 'test' && !OST_STATUS.includes(n.status))
-                issues.push({ code: 'DDN-OST-STATUS', message: `"${n.status}" is not a status: use planned, running or done`, key: n.key });
+                issues.push({ code: 'SBN-OST-STATUS', message: `"${n.status}" is not a status: use planned, running or done`, key: n.key });
         }
         if (n.kind === 'assumption' && !n.children.some(c => kinds.get(c) === 'test'))
-            issues.push({ code: 'DDN-OST-UNTESTED', message: 'This assumption has no test: add a test under it', key: n.key });
+            issues.push({ code: 'SBN-OST-UNTESTED', message: 'This assumption has no test: add a test under it', key: n.key });
     }
     const count = (kind) => nodes.filter(n => n.kind === kind).length;
     return { nodes, opportunities: count('opportunity'), solutions: count('solution'), assumptions: count('assumption'), tests: count('test'), done: nodes.filter(n => n.kind === 'test' && n.status === 'done').length, issues };

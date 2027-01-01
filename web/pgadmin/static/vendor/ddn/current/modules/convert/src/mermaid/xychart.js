@@ -1,4 +1,4 @@
-// Mermaid xychart-beta → DDN chart.basic@1 (bar and line marks; several series of different kinds use one layer each).
+// Mermaid xychart-beta → SBN chart.basic@1 (bar and line marks; several series of different kinds use one layer each).
 import { label, Names, Notes, Writer } from '../common.js';
 import { splitList, toNumber, writeChart } from './pie.js';
 export function xychart(lines, title, notes) {
@@ -10,7 +10,7 @@ export function xychart(lines, title, notes) {
     if (header?.[1]?.trim() && !horizontal)
         notes.unsupported(first, 'Header text not understood: ' + header[1].trim());
     if (horizontal)
-        notes.dropped(first, 'Horizontal orientation is not carried; DDN draws the chart upright');
+        notes.dropped(first, 'Horizontal orientation is not carried; SBN draws the chart upright');
     /** The optional quoted or bare title, then what follows it. */
     const titled = (rest) => {
         const m = /^("[^"]*"|'[^']*'|[^\[\d"'-][^\[]*?)?\s*(\[.*|-?[\d.].*)?$/.exec(rest.trim());
@@ -32,7 +32,7 @@ export function xychart(lines, title, notes) {
         if ((m = /^x-axis\b\s*(.*)$/.exec(t))) {
             const { name, tail } = titled(m[1]);
             if (name)
-                notes.dropped(n, `x-axis title "${name}" not carried (DDN has no x-axis title)`);
+                notes.dropped(n, `x-axis title "${name}" not carried (SBN has no x-axis title)`);
             if (tail.startsWith('[') && tail.endsWith(']'))
                 categories = splitList(tail.slice(1, -1)).map(c => label(c));
             else if (tail)
@@ -46,7 +46,7 @@ export function xychart(lines, title, notes) {
                 notes.approximated(n, 'y-axis title is shown as the chart unit label');
             }
             if (tail)
-                notes.dropped(n, `y-axis range ${tail} not carried (DDN scales the axis from the data)`);
+                notes.dropped(n, `y-axis range ${tail} not carried (SBN scales the axis from the data)`);
             continue;
         }
         if ((m = /^(bar|line)\b\s*(.*)$/.exec(t))) {
@@ -68,7 +68,7 @@ export function xychart(lines, title, notes) {
     const points = Math.max(0, ...series.map(s => s.values.length));
     if (!points) {
         notes.unsupported(first, 'The chart has no bar or line data to draw');
-        return { ddn: '', diagram: 'xychart-beta', report: notes.list };
+        return { sbn: '', diagram: 'xychart-beta', report: notes.list };
     }
     // One category label per position; unlabelled or repeated positions get distinct labels so the records stay separate.
     const labels = [], seen = new Set();
@@ -107,7 +107,7 @@ export function xychart(lines, title, notes) {
     })));
     const ragged = new Set(series.map(s => s.values.length)).size > 1;
     const names = new Names(), out = new Writer();
-    out.line(0, 'version ddn-next-1').blank();
+    out.line(0, 'version sbnd_v1.00').blank();
     writeChart(out, names, {
         profile: 'chart.basic@1', viewName: names.fresh(heading ?? 'Chart'), ...(heading ? { title: heading } : {}),
         rows,
@@ -117,12 +117,12 @@ export function xychart(lines, title, notes) {
             ...(multiple ? { series: 'metadata.x_record.series' } : {}),
             ...(kinds.size > 1 ? { layers: series.map(s => ({ mark: s.kind })) } : {}),
             ...(ragged ? { series_missing: 'gap' } : {}),
-            // DDN always labels the y axis; without a Mermaid y-axis title it would show the raw field path, so say "Value".
+            // SBN always labels the y axis; without a Mermaid y-axis title it would show the raw field path, so say "Value".
             unit: yTitle ?? 'Value',
         },
     });
     if (!yTitle)
-        notes.approximated(lines[0]?.n ?? 0, 'DDN always labels the y axis; with no y-axis title in Mermaid it is labelled "Value"');
-    return { ddn: out.toString(), diagram: 'xychart-beta', profile: 'chart.basic@1', report: notes.list };
+        notes.approximated(lines[0]?.n ?? 0, 'SBN always labels the y axis; with no y-axis title in Mermaid it is labelled "Value"');
+    return { sbn: out.toString(), diagram: 'xychart-beta', profile: 'chart.basic@1', report: notes.list };
 }
 //# sourceMappingURL=xychart.js.map

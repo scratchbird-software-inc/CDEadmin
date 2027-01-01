@@ -60,7 +60,7 @@ def export_workspace(metadata, records):
         source += '\n'.join(lines) + ddn.table_view('result_' + str(page), title, refs, definitions)
         if len(source.encode('utf-16-le')) // 2 > 2000000:
             raise ResultLimitError('SBN result file exceeds its document limit')
-        files['result-' + str(page) + '.ddn'] = source
+        files['result-' + str(page) + '.sbnd'] = source
     if native_payload is not None:
         # Keep the binary type representation once per workspace instead of
         # duplicating it in every page's provenance. These static records have
@@ -71,13 +71,13 @@ def export_workspace(metadata, records):
             ordinal = start // (1024 * 1024) + 1
             facts = {'ordinal': ordinal, 'encoding': 'arrow-ipc-base64',
                      'data': base64.b64encode(native_payload[start:start + 1024 * 1024]).decode('ascii')}
-            files['native-values-' + str(ordinal) + '.ddn'] = header + ddn.record_definition(
+            files['native-values-' + str(ordinal) + '.sbnd'] = header + ddn.record_definition(
                 'p_' + str(ordinal), 'Native typed values', facts, module=module, block='native_payload')
     try:
         ddn.connect_files(files)
     except ValueError as error:
         raise ResultLimitError(str(error)) from error
-    result = encoded({'format': 'ddn-source-workspace@1', 'entry': 'result-1.ddn',
+    result = encoded({'format': 'ddn-source-workspace@1', 'entry': 'result-1.sbnd',
                       'view': 'result_1', 'files': files}).encode('utf8')
     if len(result) > 8 * 1024 * 1024:
         raise ResultLimitError('SBN result exceeds 8 MiB')

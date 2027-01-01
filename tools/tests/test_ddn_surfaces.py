@@ -34,7 +34,7 @@ def view(profile, options, title='V', extra=''):
 
 
 def build(*parts):
-    return scene_module.build_scene('version ddn-next-1\n\n' + '\n'.join(parts))
+    return scene_module.build_scene('version sbnd_v1.00\n\n' + '\n'.join(parts))
 
 
 def texts(scene):

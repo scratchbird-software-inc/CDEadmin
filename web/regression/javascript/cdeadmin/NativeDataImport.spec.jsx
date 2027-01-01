@@ -16,7 +16,7 @@ const PLAN = {layout: {path: ['public', 'orders'], native_version: '16.2'}, row_
 const REVIEW = {review_id: 'rev1', review_digest: 'dig', state: 'reviewed'};
 
 function file(text) {
-  const f = new File([text], 'data.ddn');
+  const f = new File([text], 'data.sbnd');
   f.text = () => Promise.resolve(text);
   return f;
 }

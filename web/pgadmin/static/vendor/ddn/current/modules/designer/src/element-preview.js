@@ -12,7 +12,7 @@ export function elementPreview(document, role, profile) {
     svg.dataset.role = role;
     svg.dataset.profile = profile;
     const render = roleDescriptor(role)?.render ?? {}, fill = str(render.fill, '#f8fafc'), stroke = str(render.colour, '#475569');
-    const native = ['ddn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile);
+    const native = ['sbn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile);
     const centred = ['external_actor', 'uml.actor', 'uml.usecase', 'dfd.process', 'dfd.store'].includes(role) || role.startsWith('flow.') || role.startsWith('state.');
     const textOnly = role === 'ui.label';
     const bounds = textOnly ? { x: 0, y: 0, width: 40, height: 20 } : native ? { x: 0, y: 0, width: 180, height: 100 } : graphNodeDimensions(role, profile, { x: 0, y: 0, width: 180, height: 90 });

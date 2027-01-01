@@ -25,7 +25,7 @@ export interface CteLinkInput {
     readonly to: string;
     readonly coverage?: unknown;
 }
-export type CteCode = 'DDN-CTE-MAP' | 'DDN-CTE-KIND' | 'DDN-CTE-REVIEW' | 'DDN-CTE-LINK' | 'DDN-CTE-UNMAPPED' | 'DDN-CTE-UNUSED' | 'DDN-CTE-REVIEWED' | 'DDN-CTE-DUPLICATE' | 'DDN-CTE-EMPTY';
+export type CteCode = 'SBN-CTE-MAP' | 'SBN-CTE-KIND' | 'SBN-CTE-REVIEW' | 'SBN-CTE-LINK' | 'SBN-CTE-UNMAPPED' | 'SBN-CTE-UNUSED' | 'SBN-CTE-REVIEWED' | 'SBN-CTE-DUPLICATE' | 'SBN-CTE-EMPTY';
 /** `incomplete` marks something that is only missing (the map name): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface CteIssue {
     readonly code: CteCode;

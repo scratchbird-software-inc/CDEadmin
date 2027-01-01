@@ -1,18 +1,16 @@
-import { metricRows, libraries } from './ddnTestRuntime';
-import { loadDDNLibraries } from 'sources/cdeadmin_ui/integrations/ddn/library';
-import { firebirdDashboardFiles } from 'sources/cdeadmin_ui/integrations/ddn/firebirdDashboard';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import FirebirdMonitoring from 'sources/Dialogs/FirebirdMonitoring';
-import url_for from 'sources/url_for';
 import getApiInstance from 'sources/api_instance';
 import { withTheme } from '../fake_theme';
+const mockDashboard = {format: 'ddn-source-workspace@1', entry: 'dashboard.sbnd', view: 'dashboard', pages: ['dashboard'], version: 0,
+  files: {'dashboard.sbnd': 'version sbnd_v1.00\n'}};
+// The policy is read from the collector's own address; a dashboard comes with its data from the dashboard address.
+const answer = (url, observation, dashboard = mockDashboard) => ({data: {data: url.includes('/dashboard') ? {observation, dashboard} : observation}});
 jest.mock('sources/api_instance');
-jest.mock('sources/url_for', () => jest.fn(() => '/monitoring/7'));
-jest.mock('sources/cdeadmin_ui/integrations/ddn/library', () => ({
-  loadDDNLibraries: jest.fn()
-}));
+jest.mock('sources/url_for', () => jest.fn(name => name.endsWith('.fleet') ? '/cdeadmin/api/monitoring/firebird' : '/monitoring/7'));
 let mockViewerProps;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
+  HostFigure: props => <div data-testid="host-figure">{props.name}</div>,
   DDNViewerSurface: props => {
     mockViewerProps = props;
     return <div data-testid="read-only-ddn" />;
@@ -25,14 +23,7 @@ describe('Firebird monitoring destinations', () => {
     originalHeight = window.innerHeight;
     window.innerHeight = 1200;
     api = {
-      get: jest.fn(async () => ({
-        data: {
-          data: {
-            state: 'disabled',
-            samples: []
-          }
-        }
-      })),
+      get: jest.fn(async url => answer(url, {state: 'disabled', samples: []})),
       post: jest.fn(async () => ({
         data: {
           data: {
@@ -58,7 +49,7 @@ describe('Firebird monitoring destinations', () => {
       unmount
     } = render(<Component serverId={7} targetId="target" />);
     await screen.findAllByTestId('read-only-ddn');
-    expect(api.get).toHaveBeenCalledWith('/monitoring/7?target_id=target');
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/firebird/dashboard?sid=7&target_id=target');
     expect(screen.queryByRole('button', {
       name: 'Start collection'
     })).toBeNull();
@@ -72,73 +63,35 @@ describe('Firebird monitoring destinations', () => {
       unmount
     } = render(<Component engineMode policyMode />);
     await screen.findAllByTestId('read-only-ddn');
-    expect(url_for).toHaveBeenCalledWith('cdeadmin_monitoring.fleet');
+    expect(api.get).toHaveBeenCalledWith('/cdeadmin/api/monitoring/firebird/dashboard');
     expect(screen.queryByRole('button')).toBeNull();
     expect(api.post).not.toHaveBeenCalled();
     unmount();
   });
-  it('loads a published revision and binds authorized live values without editor controls', async () => {
-    loadDDNLibraries.mockResolvedValue(libraries);
-    const published = {
-      format: 'ddn-source-workspace@1',
-      entry: 'dashboard.ddn',
-      view: 'dashboard',
-      files: firebirdDashboardFiles(null, 'Saved custom server layout', 'server')
-    };
-    api.get.mockImplementation(async url => ({
-      data: {
-        data: url.includes('published=1') ? {
-          state: 'published',
-          version: 3,
-          snapshot: published
-        } : {
-          state: 'collecting',
-          sample_age_seconds: 1,
-          stale_after_seconds: 45,
-          samples: [{
-            status: 'available',
-            groups: {
-              version: {
-                status: 'available',
-                values: 'Live Firebird 5'
-              }
-            }
-          }]
-        }
-      }
-    }));
-    const {
-      unmount
-    } = render(<Component serverId={7} />);
+  it('shows the published revision as the host filled it in, without editor controls', async () => {
+    api.get.mockImplementation(async url => answer(url, {state: 'collecting', samples: [{status: 'available', groups: {}}]}, {...mockDashboard, version: 3}));
+    const {unmount} = render(<Component serverId={7} />);
     await screen.findByText('Published layout revision 3');
-    expect(mockViewerProps.presentation).toBe(true);
-    expect(metricRows(mockViewerProps.snapshot).flat()).toContain('Live Firebird 5');
-    expect(mockViewerProps.snapshot.files['dashboard.ddn']).not.toContain('Live Firebird 5');
-    expect(mockViewerProps.snapshot.files['dashboard.ddn']).toContain('Saved custom server layout');
-    expect(screen.getByRole('checkbox', {
-      name: 'Recent observations'
-    })).toBeInTheDocument();
+    const {format, entry, view, files} = mockDashboard;
+    expect(mockViewerProps).toMatchObject({presentation: true, snapshot: {format, entry, view, files}});
+    expect(screen.getByRole('checkbox', {name: 'Recent observations'})).toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledTimes(1);
     expect(api.post).not.toHaveBeenCalled();
-    expect(published.files['dashboard.ddn']).not.toContain('Live Firebird 5');
     unmount();
   });
   it('drills down with registered target identities and never starts collection', async () => {
     const navigate = jest.fn();
-    api.get.mockResolvedValue({
-      data: {
-        data: {
-          state: 'disabled',
-          servers: [{
-            server_id: 7,
-            name: 'Instance',
-            databases: [{
-              target_id: 'registered-id',
-              name: 'Database alias'
-            }]
-          }]
-        }
-      }
-    });
+    api.get.mockImplementation(async url => answer(url, {
+      state: 'disabled',
+      servers: [{
+        server_id: 7,
+        name: 'Instance',
+        databases: [{
+          target_id: 'registered-id',
+          name: 'Database alias'
+        }]
+      }]
+    }));
     const {
       unmount
     } = render(<Component engineMode onNavigate={navigate} />);
@@ -160,17 +113,13 @@ describe('Firebird monitoring destinations', () => {
     unmount();
   });
   it('opens retained observations without a policy mutation', async () => {
-    api.get.mockResolvedValue({
-      data: {
-        data: {
-          state: 'stopped',
-          samples: [{
-            status: 'unavailable',
-            scope: 'server'
-          }]
-        }
-      }
-    });
+    api.get.mockImplementation(async url => answer(url, {
+      state: 'stopped',
+      samples: [{
+        status: 'unavailable',
+        scope: 'server'
+      }]
+    }));
     const {
       unmount
     } = render(<Component serverId={7} />);

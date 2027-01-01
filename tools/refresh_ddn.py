@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture the public Diagram-Design-Notation repository's current DDN without editing it."""
+"""Capture the public ScratchBird-Notation repository's current tools without editing it."""
 import argparse
 import json
 import os
@@ -14,13 +14,12 @@ def _default_ddn_source() -> Path:
     env_source = os.environ.get('SCRATCHROBIN_DDN_SOURCE')
     if env_source:
         return Path(env_source)
-    sibling = ROOT.parent / 'Diagram-Design-Notation'
-    if sibling.exists():
-        return sibling
-    alt_sibling = ROOT.parent.parent / 'Sandbox' / 'Diagram-Design-Notation'
-    if alt_sibling.exists():
-        return alt_sibling
-    return sibling
+    # A checkout made before the rename of 2026-12-31 keeps its old folder name.
+    for parent in (ROOT.parent, ROOT.parent.parent / 'Sandbox'):
+        for name in ('ScratchBird-Notation', 'Diagram-Design-Notation'):
+            if (parent / name / 'project/sbn').is_dir():
+                return parent / name
+    return ROOT.parent / 'ScratchBird-Notation'
 
 
 DEFAULT_SOURCE = _default_ddn_source()

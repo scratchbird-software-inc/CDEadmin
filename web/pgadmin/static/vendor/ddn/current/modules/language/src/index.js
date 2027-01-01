@@ -1,7 +1,7 @@
 import { asArray, asRecord, asString, findRecord, getPath, isRecord, listRecords, normalizeLocation, recordRef, resolveReference, safePath, setPath, suggest, withRecordIndex, withSuggestions } from '../../model/src/index.js';
 import { coreTypes, knownProfiles, profiles, roleTypes, shapes } from './schema.js';
 const aliases = { look: 'style.look', font: 'style.font', 'font-size': 'style.font_size', status: 'design.state', paper: 'style.paper' };
-const recipeProfiles = { erd: 'ddn@1', mindmap: 'mindmap.basic@1', bar: 'chart.basic@1' };
+const recipeProfiles = { erd: 'sbn@1', mindmap: 'mindmap.basic@1', bar: 'chart.basic@1' };
 const rootKeys = { definition: 'definitions', view: 'views', placement: 'placements', appearance: 'appearances', data: 'data', source: 'sources', asset: 'assets', template: 'templates', publication: 'publications', selection: 'selections' };
 const prohibited = new Set(['__proto__', 'constructor', 'prototype']);
 function array(record, key) {
@@ -335,26 +335,26 @@ function resolveSourceReference(bundle, site, scoped = []) {
     site.spelling = 'id';
     return candidates[0];
 }
-/** The DDN file-format family, identified by the version line. */
-const familyVersions = new Set(['ddn-next-1', 'ddna-next-1', 'ddnn-next-1']);
+/** The SBN file-format family, identified by the version line. */
+const familyVersions = new Set(['sbnd_v1.00', 'sbna_v1.00', 'sbnn_v1.00']);
 function familyMember(version) {
-    return version === 'ddna-next-1' ? 'ddna' : version === 'ddnn-next-1' ? 'ddnn' : 'ddn';
+    return version === 'sbna_v1.00' ? 'sbna' : version === 'sbnn_v1.00' ? 'sbnn' : 'sbn';
 }
-/** Root statements each companion admits besides `version` (DDNN and DDNA content arrives in later steps). */
-const companionStatements = { ddna: ['version', 'animation'], ddnn: ['version', 'text'] };
-/** DDNA step actions (item 1.18). */
-const ddnaEffects = ['show', 'hide', 'highlight', 'dim', 'flow'];
-/** DDNN: `text @key` in DDN takes its text from a DDNN entry. Keys have no dots, so they also work in table cells. */
-const ddnnKey = /^[A-Za-z0-9_][A-Za-z0-9_/-]*$/;
-const ddnnReference = /^text\s+@([A-Za-z0-9_][A-Za-z0-9_/-]*)\s*$/;
-/** Reads the `text` entries of one DDNN file (the decoder reports its structural errors separately). */
-function scanDdnn(file, source) {
+/** Root statements each companion admits besides `version` (SBNN and SBNA content arrives in later steps). */
+const companionStatements = { sbna: ['version', 'animation'], sbnn: ['version', 'text'] };
+/** SBNA step actions (item 1.18). */
+const sbnaEffects = ['show', 'hide', 'highlight', 'dim', 'flow'];
+/** SBNN: `text @key` in SBN takes its text from an SBNN entry. Keys have no dots, so they also work in table cells. */
+const sbnnKey = /^[A-Za-z0-9_][A-Za-z0-9_/-]*$/;
+const sbnnReference = /^text\s+@([A-Za-z0-9_][A-Za-z0-9_/-]*)\s*$/;
+/** Reads the `text` entries of one SBNN file (the decoder reports its structural errors separately). */
+function scanSbnn(file, source) {
     const entries = [], all = source.split('\n');
     let offset = 0;
     const starts = all.map(line => { const at = offset; offset += line.length + 1; return at; });
     for (let i = 0; i < all.length; i++) {
         const line = all[i].replace(/\r$/, '').replace(/^﻿/, ''), match = /^text\s+(\S+)\s*(?::(.*))?$/.exec(line);
-        if (!match || !ddnnKey.test(match[1]))
+        if (!match || !sbnnKey.test(match[1]))
             continue;
         let j = i + 1;
         while (j < all.length && (!all[j].trim() || /^\s/.test(all[j])))
@@ -371,11 +371,11 @@ function scanDdnn(file, source) {
     return entries;
 }
 /**
- * The DDNN newline symbol. In Markdown text `\n` is a hard break. In a single-line slot it becomes U+2028
+ * The SBNN newline symbol. In Markdown text `\n` is a hard break. In a single-line slot it becomes U+2028
  * LINE SEPARATOR, an explicit break that text layout keeps; an ordinary newline in data is still shown as a
  * space. `\\` is a backslash.
  */
-function ddnnSymbols(text, markdown) {
+function sbnnSymbols(text, markdown) {
     return markdown ? text.replace(/(^|[^\\])\\n/g, '$1\\\n') : text.replace(/\\(\\|n)/g, (_, c) => c === 'n' ? '\u2028' : '\\');
 }
 class Decoder {
@@ -388,10 +388,10 @@ class Decoder {
     bundle;
     sourceMap = new Map();
     parsed = new Set();
-    // DDNN entries of every selected DDNN file, and the keys DDN text used (item 1.18).
-    ddnnEntries = [];
-    ddnnUsed = new Map();
-    // The DDN file that includes each companion; DDNA names resolve there (item 1.18).
+    // SBNN entries of every selected SBNN file, and the keys SBN text used (item 1.18).
+    sbnnEntries = [];
+    sbnnUsed = new Map();
+    // The SBN file that includes each companion; SBNA names resolve there (item 1.18).
     includedBy = new Map();
     animationNames = new Set();
     animationSites = [];
@@ -416,7 +416,7 @@ class Decoder {
             entry = normalizeLocation(entry);
         }
         catch { }
-        this.bundle = { version: 'ddn-next-1', entry, files: [] };
+        this.bundle = { version: 'sbnd_v1.00', entry, files: [] };
         for (const f of input.files) {
             let id = f.id;
             try {
@@ -503,9 +503,9 @@ class Decoder {
         const previousIds = new Set(previousNodes.map(x => x.ref?.id));
         const candidates = previousNodes.filter(x => x.kind === node.kind && x.ref && !this.usedIds.has(x.ref.id));
         const exact = (node.identityKey ? candidates.find(x => x.identityKey === node.identityKey) : undefined) || candidates.find(x => x.raw === node.raw) || (name ? candidates.find(x => findRecord(this.options.previous?.normalized, x.ref)?.name === name) : undefined) || candidates.find(x => x.start === node.start && !this.current.text.includes(x.raw));
-        let value = exact?.ref?.id || 'ddn-' + node.kind.replace(/[^a-z0-9]/g, '') + '-' + (++this.serial);
+        let value = exact?.ref?.id || 'sbn-' + node.kind.replace(/[^a-z0-9]/g, '') + '-' + (++this.serial);
         while (this.usedIds.has(value) || (!exact && (previousIds.has(value) || this.reservedIds.has(value))))
-            value = 'ddn-' + node.kind + '-' + (++this.serial);
+            value = 'sbn-' + node.kind + '-' + (++this.serial);
         this.usedIds.add(value);
         return value;
     }
@@ -663,12 +663,12 @@ class Decoder {
                     const valueWords = words(raw);
                     if (valueWords[0]?.raw === 'parameter' && owner === 'template_record')
                         value = { parameter: decodeText(raw.slice(valueWords[1]?.start ?? raw.length)) };
-                    else if (ddnnReference.test(raw.trim()) && variants(shape).some(v => v.type === 'string' || Array.isArray(v.type) && v.type.includes('string')))
-                        value = this.ddnnText(ddnnReference.exec(raw.trim())[1], line, false);
+                    else if (sbnnReference.test(raw.trim()) && variants(shape).some(v => v.type === 'string' || Array.isArray(v.type) && v.type.includes('string')))
+                        value = this.sbnnText(sbnnReference.exec(raw.trim())[1], line, false);
                     else {
                         value = owner === 'data_record' && path === 'key' ? [decodeText(raw)] : this.value(raw, shape, n.valueStart);
                         if (typeof value === 'string' && value.includes('\\n'))
-                            this.diagnostic('ddnn.newline-literal', 'The newline symbol \\n works only in DDNN text; here it is shown as written', line, node.ref, 'warning');
+                            this.diagnostic('sbnn.newline-literal', 'The newline symbol \\n works only in SBNN text; here it is shown as written', line, node.ref, 'warning');
                     }
                 }
                 else {
@@ -870,9 +870,9 @@ class Decoder {
             try {
                 const row = fields ? [decodeText(line.text)] : parseTableRow(line.text, selected);
                 (fields ? [line.text] : splitDelimited(line.text, '.')).forEach((cell, c) => {
-                    const reference = ddnnReference.exec(cell.trim()), type = asRecord(selected[c]).type;
+                    const reference = sbnnReference.exec(cell.trim()), type = asRecord(selected[c]).type;
                     if (reference && (type === undefined || type === 'text'))
-                        row[c] = this.ddnnText(reference[1], line, false);
+                        row[c] = this.sbnnText(reference[1], line, false);
                 });
                 rows.push(row);
                 let offset = line.contentStart;
@@ -923,34 +923,34 @@ class Decoder {
     statement(index, end, ctx, node) {
         const line = this.ls[index], w = words(line.text), keyword = w[0].raw;
         node.kind = keyword;
-        // A DDNA or DDNN companion admits only its own root statements.
+        // An SBNA or SBNN companion admits only its own root statements.
         const member = familyMember(this.doc.version);
-        if (ctx.kind === 'file' && member !== 'ddn' && keyword !== 'include' && !(companionStatements[member] ?? []).includes(keyword)) {
+        if (ctx.kind === 'file' && member !== 'sbn' && keyword !== 'include' && !(companionStatements[member] ?? []).includes(keyword)) {
             this.diagnostic('family.statement', `${keyword} is not a ${member.toUpperCase()} statement; a ${member.toUpperCase()} file holds only ${member.toUpperCase()} content`, line);
             return;
         }
-        if (member === 'ddna' && ctx.kind === 'file' && keyword === 'animation') {
+        if (member === 'sbna' && ctx.kind === 'file' && keyword === 'animation') {
             node.kind = 'animation';
             this.parseAnimation(index, end, line);
             return;
         }
-        if (member === 'ddnn' && ctx.kind === 'file' && keyword === 'text') {
+        if (member === 'sbnn' && ctx.kind === 'file' && keyword === 'text') {
             const match = /^text\s+(\S+)\s*(?::(.*))?$/.exec(line.text.trim()), body = this.rawBody(index + 1, end);
-            if (!match || !ddnnKey.test(match[1])) {
-                this.diagnostic('ddnn.key', 'A DDNN entry is `text KEY` with a key of letters, digits, _, - and /', line);
+            if (!match || !sbnnKey.test(match[1])) {
+                this.diagnostic('sbnn.key', 'An SBNN entry is `text KEY` with a key of letters, digits, _, - and /', line);
                 return;
             }
             if (match[2] !== undefined && body.trim())
-                this.diagnostic('ddnn.both', 'A DDNN entry has either text after the colon or an indented body, not both', line);
+                this.diagnostic('sbnn.both', 'An SBNN entry has either text after the colon or an indented body, not both', line);
             node.kind = 'text';
             array(this.doc, 'texts').push({ key: match[1], text: match[2] !== undefined ? match[2].trim() : body });
             return;
         }
         const columnHeader = keyword === 'erd' && w.some(x => x.raw === 'as');
         const parts = titleParts(line.text, columnHeader), head = parts.head, ws = words(head);
-        const titleReference = parts.title !== undefined ? ddnnReference.exec(parts.title.trim()) : null;
+        const titleReference = parts.title !== undefined ? sbnnReference.exec(parts.title.trim()) : null;
         if (titleReference)
-            parts.title = this.ddnnText(titleReference[1], line, false);
+            parts.title = this.sbnnText(titleReference[1], line, false);
         if (parts.at !== undefined) {
             node.titleStart = line.contentStart + parts.at;
             node.titleEnd = line.end - line.eol.length;
@@ -978,8 +978,8 @@ class Decoder {
         if (keyword === 'include') {
             if (ctx.kind !== 'file')
                 throw Error('include is a file declaration');
-            if (familyMember(this.doc.version) !== 'ddn') {
-                this.diagnostic('family.include', 'A DDNA or DDNN file cannot include other files', line);
+            if (familyMember(this.doc.version) !== 'sbn') {
+                this.diagnostic('family.include', 'An SBNA or SBNN file cannot include other files', line);
                 return;
             }
             array(this.doc, 'includes').push(normalizeLocation(decodeText(tail(1)), this.current.id));
@@ -1033,7 +1033,7 @@ class Decoder {
                 throw Error('Workarea name must not be empty');
             node.kind = 'workarea';
             nameSpan(1, as < 0 ? ws.length : as);
-            const record = { id: this.id(node, name), name, method: as < 0 ? 'ddn' : decodeText(tail(as + 1)) };
+            const record = { id: this.id(node, name), name, method: as < 0 ? 'sbn' : decodeText(tail(as + 1)) };
             if (parts.title !== undefined)
                 record.title = parts.title;
             this.doc.workarea = record;
@@ -1051,7 +1051,7 @@ class Decoder {
             const as = clause('as');
             if (keyword === 'view' && as < 0 || keyword === 'document' && as < 0)
                 throw Error('An explicit view/document requires as');
-            const recipe = keyword in recipeProfiles ? keyword : { 'ddn::erd': 'erd', 'ddn::mindmap': 'mindmap', 'ddn::bar': 'bar' }[decodeText(tail(as + 1))];
+            const recipe = keyword in recipeProfiles ? keyword : { 'sbn::erd': 'erd', 'sbn::mindmap': 'mindmap', 'sbn::bar': 'bar' }[decodeText(tail(as + 1))];
             const profile = recipe ? recipeProfiles[recipe] : decodeText(tail(as + 1));
             const name = decodeText(tail(1, as < 0 ? ws.length : as));
             if (!name)
@@ -1411,8 +1411,8 @@ class Decoder {
             node.kind = 'notes';
             const inline = this.rawBody(index + 1, end);
             if (bodyReference && inline.trim())
-                this.diagnostic('ddnn.both', 'These notes take their text from DDNN; remove the indented body or the text reference', line);
-            const note = { text: bodyReference ? this.ddnnText(bodyReference[2], line, true) : inline, format: 'markdown' };
+                this.diagnostic('sbnn.both', 'These notes take their text from SBNN; remove the indented body or the text reference', line);
+            const note = { text: bodyReference ? this.sbnnText(bodyReference[2], line, true) : inline, format: 'markdown' };
             if (parts.title !== undefined)
                 note.title = parts.title;
             if (ctx.kind === 'element') {
@@ -1427,7 +1427,7 @@ class Decoder {
                 array(ctx.record, 'notes').push(note);
             }
             else if (ctx.kind === 'file') {
-                const view = this.add('view', { profile: 'ddn@1', subtype: ['notes'], notes: [note], ...(parts.title !== undefined ? { title: parts.title } : {}) }, node, name || undefined);
+                const view = this.add('view', { profile: 'sbn@1', subtype: ['notes'], notes: [note], ...(parts.title !== undefined ? { title: parts.title } : {}) }, node, name || undefined);
                 const placement = this.node(line, end, 'placement');
                 this.add('placement', { target: { file: this.current.id, id: asString(view.id) } }, placement);
             }
@@ -1517,8 +1517,8 @@ class Decoder {
         this.bundle.files.push({ location: file, document: this.doc });
         this.sequence(0, this.ls.length, -1, { kind: 'file', record: this.doc, owner: 'file' }, this.syntax.nodes);
         const member = familyMember(this.doc.version);
-        if (member !== 'ddn' && file === this.bundle.entry)
-            this.diagnostic('family.entry', `A ${member.toUpperCase()} file is a companion: open the DDN file that includes it`);
+        if (member !== 'sbn' && file === this.bundle.entry)
+            this.diagnostic('family.entry', `A ${member.toUpperCase()} file is a companion: open the SBN file that includes it`);
         const includes = asArray(this.doc.includes).filter((x) => typeof x === 'string');
         for (const include of includes)
             if (!this.includedBy.has(include))
@@ -1639,7 +1639,7 @@ class Decoder {
                 continue;
             const template = site.scope ? findRecord(this.bundle, site.scope) : undefined;
             const fragment = asRecord(template?.fragment);
-            const scoped = template ? listRecords({ version: 'ddn-next-1', entry: site.file, files: [{ location: site.file, document: fragment }] }) : [];
+            const scoped = template ? listRecords({ version: 'sbnd_v1.00', entry: site.file, files: [{ location: site.file, document: fragment }] }) : [];
             const match = resolveSourceReference(this.bundle, site, scoped);
             if (match) {
                 site.reference.id = match.ref.id;
@@ -1664,7 +1664,7 @@ class Decoder {
                 delete binding.field.incomplete;
             this.diagnostics = this.diagnostics.filter(d => !(d.target?.file === target.file && d.target.id === target.id && ['field.domain', 'field.key', 'field.constraints'].includes(d.code)));
             const template = binding.scope ? findRecord(this.bundle, binding.scope) : undefined;
-            const scoped = template ? listRecords({ version: 'ddn-next-1', entry: binding.file, files: [{ location: binding.file, document: asRecord(template.fragment) }] }) : [];
+            const scoped = template ? listRecords({ version: 'sbnd_v1.00', entry: binding.file, files: [{ location: binding.file, document: asRecord(template.fragment) }] }) : [];
             const incomplete = (path, value, reason) => { const raw = typeof value === 'string' ? value : JSON.stringify(value); array(binding.field, 'incomplete').push({ path, raw, reason }); this.diagnostics.push({ code: 'field.' + path.split('.').at(-1), severity: 'warning', message: reason, target }); };
             const resolve = (value) => {
                 if (isRecord(value))
@@ -2027,17 +2027,17 @@ class Decoder {
             if (item.kind === 'definition')
                 expand(item.file, item.record);
     }
-    /** A DDNA duration: milliseconds, or a number followed by ms or s; 1 ms to 10 minutes. */
-    ddnaDuration(raw, line) {
+    /** An SBNA duration: milliseconds, or a number followed by ms or s; 1 ms to 10 minutes. */
+    sbnaDuration(raw, line) {
         const match = /^(\d+(?:\.\d+)?)\s*(ms|s)?$/.exec(raw.trim()), ms = match ? Number(match[1]) * (match[2] === 's' ? 1000 : 1) : NaN;
         if (!(ms >= 1 && ms <= 600000)) {
-            this.diagnostic('ddna.duration', 'A duration is a number of milliseconds (800 or 800ms) or seconds (1.5s), from 1 ms to 10 minutes', line);
+            this.diagnostic('sbna.duration', 'A duration is a number of milliseconds (800 or 800ms) or seconds (1.5s), from 1 ms to 10 minutes', line);
             return undefined;
         }
         return ms;
     }
-    /** A DDN name used in a DDNA file; unqualified names resolve in the DDN file that includes it. */
-    ddnaReference(raw, line, offset) {
+    /** An SBN name used in an SBNA file; unqualified names resolve in the SBN file that includes it. */
+    sbnaReference(raw, line, offset) {
         try {
             const ref = this.reference(raw.trim(), line.contentStart + offset);
             if (splitDelimited(raw, '::').length === 1)
@@ -2045,7 +2045,7 @@ class Decoder {
             return ref;
         }
         catch (error) {
-            this.diagnostic('ddna.reference', error instanceof Error ? error.message : String(error), line);
+            this.diagnostic('sbna.reference', error instanceof Error ? error.message : String(error), line);
             return undefined;
         }
     }
@@ -2056,11 +2056,11 @@ class Decoder {
     parseAnimation(index, end, line) {
         const name = decodeText(line.text.trim().slice('animation'.length).trim()).normalize('NFC');
         if (!name) {
-            this.diagnostic('ddna.name', 'An animation needs a name: animation NAME', line);
+            this.diagnostic('sbna.name', 'An animation needs a name: animation NAME', line);
             return;
         }
         if (this.animationNames.has(name))
-            this.diagnostic('ddna.duplicate', 'Another animation is already named ' + name, line);
+            this.diagnostic('sbna.duplicate', 'Another animation is already named ' + name, line);
         this.animationNames.add(name);
         const record = { name, steps: [] };
         const site = (l) => ({ file: this.current.id, revision: this.current.revision, start: l.contentStart, end: l.end - l.eol.length });
@@ -2072,14 +2072,14 @@ class Decoder {
             const w = words(l.text), head = w[0].raw, rest = w[1] ? l.text.slice(w[1].start).trim() : '', offset = w[1]?.start ?? l.text.length;
             if (step && l.indent > stepIndent) {
                 if (head === 'duration') {
-                    const ms = this.ddnaDuration(rest, l);
+                    const ms = this.sbnaDuration(rest, l);
                     if (ms !== undefined)
                         step.duration = ms;
                 }
-                else if (ddnaEffects.includes(head)) {
-                    const target = rest ? this.ddnaReference(rest, l, offset) : undefined;
+                else if (sbnaEffects.includes(head)) {
+                    const target = rest ? this.sbnaReference(rest, l, offset) : undefined;
                     if (!rest)
-                        this.diagnostic('ddna.action', `${head} needs the name of an element or connector`, l);
+                        this.diagnostic('sbna.action', `${head} needs the name of an element or connector`, l);
                     if (target) {
                         const action = { effect: head, target };
                         array(step, 'actions').push(action);
@@ -2087,19 +2087,19 @@ class Decoder {
                     }
                 }
                 else
-                    this.diagnostic('ddna.statement', `${head} is not a step action: use show, hide, highlight, dim, flow or duration`, l);
+                    this.diagnostic('sbna.statement', `${head} is not a step action: use show, hide, highlight, dim, flow or duration`, l);
                 continue;
             }
             step = undefined;
             if (head === 'view') {
-                const view = rest ? this.ddnaReference(rest, l, offset) : undefined;
+                const view = rest ? this.sbnaReference(rest, l, offset) : undefined;
                 if (view) {
                     record.view = view;
                     this.animationSites.push({ record, key: 'view', source: site(l) });
                 }
             }
             else if (head === 'duration') {
-                const ms = this.ddnaDuration(rest, l);
+                const ms = this.sbnaDuration(rest, l);
                 if (ms !== undefined)
                     record.duration = ms;
             }
@@ -2111,10 +2111,10 @@ class Decoder {
                 array(record, 'steps').push(step);
             }
             else
-                this.diagnostic('ddna.statement', `${head} is not part of an animation: use view, duration or step`, l);
+                this.diagnostic('sbna.statement', `${head} is not part of an animation: use view, duration or step`, l);
         }
         if (!record.view)
-            this.diagnostic('ddna.view', 'An animation names the view it plays in: view NAME', line);
+            this.diagnostic('sbna.view', 'An animation names the view it plays in: view NAME', line);
         array(this.doc, 'animations').push(record);
     }
     /** After names resolve: the view is a view, flow targets are connectors, and targets are shown in the view. */
@@ -2139,7 +2139,7 @@ class Decoder {
                 const ref = asRecord(site.record.view);
                 currentView = key(ref);
                 if (ref.id !== undefined && !views.has(currentView))
-                    this.diagnostics.push({ code: 'ddna.view', severity: 'error', message: asString(ref.name, asString(ref.id)) + ' is not a view', source: site.source });
+                    this.diagnostics.push({ code: 'sbna.view', severity: 'error', message: asString(ref.name, asString(ref.id)) + ' is not a view', source: site.source });
                 continue;
             }
             const ref = asRecord(site.record.target);
@@ -2147,7 +2147,7 @@ class Decoder {
                 continue;
             const target = findRecord(this.bundle, { file: asString(ref.file), id: asString(ref.id) }), view = views.get(currentView);
             if (site.effect === 'flow' && !(target && (target.category === 'relation' || Array.isArray(target.endpoints)))) {
-                this.diagnostics.push({ code: 'ddna.flow', severity: 'error', message: 'flow needs a connector; ' + asString(ref.name, asString(ref.id)) + ' is not one', source: site.source });
+                this.diagnostics.push({ code: 'sbna.flow', severity: 'error', message: 'flow needs a connector; ' + asString(ref.name, asString(ref.id)) + ' is not one', source: site.source });
                 continue;
             }
             if (!view || !target)
@@ -2156,38 +2156,38 @@ class Decoder {
             const ends = asArray(target.endpoints).map(end => { const e = asRecord(end); return key(e.definition ?? e.target ?? e); });
             const visible = shown.has(key(ref)) || ends.length >= 2 && ends.every(end => shown.has(end));
             if (!visible)
-                this.diagnostics.push({ code: 'ddna.not-shown', severity: 'warning', message: asString(ref.name, asString(ref.id)) + ' is not shown in the animation’s view, so this action has no effect', source: site.source });
+                this.diagnostics.push({ code: 'sbna.not-shown', severity: 'warning', message: asString(ref.name, asString(ref.id)) + ' is not shown in the animation’s view, so this action has no effect', source: site.source });
         }
     }
-    ddnnText(key, line, markdown) {
-        const entry = this.ddnnEntries.find(e => e.key === key);
+    sbnnText(key, line, markdown) {
+        const entry = this.sbnnEntries.find(e => e.key === key);
         if (!entry) {
-            this.diagnostic('ddnn.missing', 'No DDNN entry has the key ' + key, line, undefined, 'error', suggest(key, this.ddnnEntries.map(e => e.key)));
+            this.diagnostic('sbnn.missing', 'No SBNN entry has the key ' + key, line, undefined, 'error', suggest(key, this.sbnnEntries.map(e => e.key)));
             return '';
         }
-        this.ddnnUsed.set(key, entry.file);
-        return ddnnSymbols(entry.text, markdown);
+        this.sbnnUsed.set(key, entry.file);
+        return sbnnSymbols(entry.text, markdown);
     }
-    /** Reads every DDNN file first, so DDN text can use its entries while it is decoded. */
+    /** Reads every SBNN file first, so SBN text can use its entries while it is decoded. */
     scanCompanions() {
         for (const [file, source] of this.sourceMap)
-            if (/^﻿?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?ddnn-next-1/.test(source.text))
-                this.ddnnEntries.push(...scanDdnn(file, source.text));
+            if (/^﻿?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?sbnn_v1.00/.test(source.text))
+                this.sbnnEntries.push(...scanSbnn(file, source.text));
     }
     checkCompanions() {
         const at = (entry) => ({ file: entry.file, revision: this.sourceMap.get(entry.file).revision, start: entry.start, end: entry.end });
         const seen = new Map();
-        for (const entry of this.ddnnEntries.filter(e => this.parsed.has(e.file))) {
+        for (const entry of this.sbnnEntries.filter(e => this.parsed.has(e.file))) {
             if (seen.has(entry.key))
-                this.diagnostics.push({ code: 'ddnn.duplicate', severity: 'error', message: `The DDNN key ${entry.key} is defined more than once (also in ${seen.get(entry.key).file})`, source: at(entry) });
+                this.diagnostics.push({ code: 'sbnn.duplicate', severity: 'error', message: `The SBNN key ${entry.key} is defined more than once (also in ${seen.get(entry.key).file})`, source: at(entry) });
             else
                 seen.set(entry.key, entry);
-            if (!this.ddnnUsed.has(entry.key))
-                this.diagnostics.push({ code: 'ddnn.unused', severity: 'warning', message: 'No DDN text uses the DDNN key ' + entry.key, source: at(entry) });
+            if (!this.sbnnUsed.has(entry.key))
+                this.diagnostics.push({ code: 'sbnn.unused', severity: 'warning', message: 'No SBN text uses the SBNN key ' + entry.key, source: at(entry) });
         }
-        for (const [key, file] of this.ddnnUsed)
+        for (const [key, file] of this.sbnnUsed)
             if (!this.parsed.has(file))
-                this.diagnostics.push({ code: 'ddnn.not-included', severity: 'error', message: `The DDNN key ${key} is in ${file}, which no DDN file includes` });
+                this.diagnostics.push({ code: 'sbnn.not-included', severity: 'error', message: `The SBNN key ${key} is in ${file}, which no SBN file includes` });
     }
     run() { this.scanCompanions(); this.parseFile(this.bundle.entry); this.checkCompanions(); withRecordIndex(this.bundle, () => this.resolve()); this.checkAnimations(); this.resolveFieldBindings(); this.expandTemplates(); this.resolveFieldBindings(); withRecordIndex(this.bundle, () => this.resolveChildren()); const checked = listRecords(this.bundle).filter(r => typeof r.record.id === 'string' && r.record.id.length > 0).map(r => r.ref); const unavailable = this.diagnostics.filter(d => ['include.missing', 'reference.unresolved', 'version.unsupported'].includes(d.code)).map(d => d.message); return { syntaxValid: !this.diagnostics.some(d => d.severity === 'error' && /^(syntax|property|table)\./.test(d.code)), normalized: this.bundle, documents: this.documents, diagnostics: this.diagnostics, coverage: { scope: { kind: 'workarea' }, complete: !this.diagnostics.some(d => d.severity === 'error'), checked, unavailable }, references: this.references }; }
 }
@@ -2206,7 +2206,7 @@ export function decodeSources(input, options = {}) {
 }
 function decodeSourcesOnce(input, options) {
     if (options.cancel?.aborted)
-        return { syntaxValid: false, normalized: { version: 'ddn-next-1', entry: input.entry, files: [] }, documents: [], diagnostics: [{ code: 'decode.cancelled', severity: 'info', message: 'Decoding was cancelled' }], coverage: { scope: { kind: 'workarea' }, complete: false, checked: [], unavailable: ['cancelled'] }, references: [] };
+        return { syntaxValid: false, normalized: { version: 'sbnd_v1.00', entry: input.entry, files: [] }, documents: [], diagnostics: [{ code: 'decode.cancelled', severity: 'info', message: 'Decoding was cancelled' }], coverage: { scope: { kind: 'workarea' }, complete: false, checked: [], unavailable: ['cancelled'] }, references: [] };
     return new Decoder(input, options).run();
 }
 export function allNodes(result) { const flatten = (nodes) => nodes.flatMap(n => [n, ...flatten(n.children)]); return result.documents.flatMap(d => flatten(d.nodes)); }

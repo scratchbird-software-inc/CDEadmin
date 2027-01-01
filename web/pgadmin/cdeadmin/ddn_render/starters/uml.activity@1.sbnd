@@ -1,0 +1,265 @@
+version sbnd_v1.00
+
+element "start" as "flow.start"
+    with
+        id "start"
+        title "Order arrives"
+        metadata
+            x_partition
+                lane "office"
+
+element "check" as "flow.process"
+    with
+        id "check"
+        title "Check order"
+        metadata
+            x_partition
+                lane "office"
+
+element "ok" as "flow.decision"
+    with
+        id "ok"
+        title "In stock?"
+        metadata
+            x_partition
+                lane "office"
+
+element "fork" as "flow.forkjoin"
+    with
+        id "fork"
+        title ""
+        metadata
+            x_partition
+                lane "store"
+
+element "pack" as "flow.process"
+    with
+        id "pack"
+        title "Pack goods"
+        metadata
+            x_partition
+                lane "store"
+
+element "bill" as "flow.process"
+    with
+        id "bill"
+        title "Write invoice"
+        metadata
+            x_partition
+                lane "office"
+
+element "inv" as "flow.objectnode"
+    with
+        id "inv"
+        title "Invoice"
+        metadata
+            x_partition
+                lane "office"
+
+element "join" as "flow.forkjoin"
+    with
+        id "join"
+        title ""
+        metadata
+            x_partition
+                lane "store"
+
+element "stop" as "flow.end"
+    with
+        id "stop"
+        title "Order closed"
+        metadata
+            x_partition
+                lane "store"
+
+relation "link1" as "uml.flow"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "check"
+
+relation "link2" as "uml.flow"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "check"
+            item
+                definition
+                    id "ok"
+
+relation "link3" as "uml.flow"
+    with
+        id "link3"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "fork"
+
+relation "link4" as "uml.flow"
+    with
+        id "link4"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "stop"
+
+relation "link5" as "uml.flow"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "fork"
+            item
+                definition
+                    id "pack"
+
+relation "link6" as "uml.flow"
+    with
+        id "link6"
+        endpoints
+            item
+                definition
+                    id "fork"
+            item
+                definition
+                    id "bill"
+
+relation "link7" as "uml.flow"
+    with
+        id "link7"
+        endpoints
+            item
+                definition
+                    id "bill"
+            item
+                definition
+                    id "inv"
+
+relation "link8" as "uml.flow"
+    with
+        id "link8"
+        endpoints
+            item
+                definition
+                    id "inv"
+            item
+                definition
+                    id "join"
+
+relation "link9" as "uml.flow"
+    with
+        id "link9"
+        endpoints
+            item
+                definition
+                    id "pack"
+            item
+                definition
+                    id "join"
+
+relation "link10" as "uml.flow"
+    with
+        id "link10"
+        endpoints
+            item
+                definition
+                    id "join"
+            item
+                definition
+                    id "stop"
+
+view "view" as "uml.activity@1"
+    with
+        id "view"
+        title "Handling an order"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "check"
+                item
+                    id "ok"
+                item
+                    id "fork"
+                item
+                    id "pack"
+                item
+                    id "bill"
+                item
+                    id "inv"
+                item
+                    id "join"
+                item
+                    id "stop"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+                item
+                    id "link7"
+                item
+                    id "link8"
+                item
+                    id "link9"
+                item
+                    id "link10"
+        layout
+            direction "down"
+            gap 80
+            row_gap 56
+        regions
+            item
+                id "office"
+                name "Office"
+                role "partition"
+                members
+                    item
+                        id "start"
+                    item
+                        id "check"
+                    item
+                        id "ok"
+                    item
+                        id "bill"
+                    item
+                        id "inv"
+            item
+                id "store"
+                name "Store room"
+                role "partition"
+                members
+                    item
+                        id "fork"
+                    item
+                        id "pack"
+                    item
+                        id "join"
+                    item
+                        id "stop"
+        background
+            color "#ffffff"

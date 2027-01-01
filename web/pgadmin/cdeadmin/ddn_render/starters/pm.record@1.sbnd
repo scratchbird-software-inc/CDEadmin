@@ -1,0 +1,116 @@
+version sbnd_v1.00
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "The shop site was slow"
+        metadata
+            x_pm
+                kind "event"
+                time "09:00"
+                source "Monitor"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "The team added servers"
+        metadata
+            x_pm
+                kind "event"
+                time "10:30"
+                source "Log"
+                note "Two servers"
+
+element "e3" as "object"
+    with
+        id "e3"
+        title "The site was normal again"
+        metadata
+            x_pm
+                kind "event"
+                time "11:00"
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "No load test"
+        metadata
+            x_pm
+                kind "factor"
+                category "Process"
+                evidence "Checklist"
+
+element "f2" as "object"
+    with
+        id "f2"
+        title "Late alarm"
+        metadata
+            x_pm
+                kind "factor"
+                evidence "Alarm settings"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Add a load test"
+        metadata
+            x_pm
+                kind "action"
+                owner "Ana"
+                due "31 May"
+                status "open"
+                addresses "No load test"
+                evidence "Plan"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Page sooner"
+        metadata
+            x_pm
+                kind "action"
+                owner "Ben"
+                due "June"
+                status "done"
+                addresses "Late alarm; No load test"
+                evidence "Alarm settings of 2 June"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Write steps"
+        metadata
+            x_pm
+                kind "action"
+                owner "Cleo"
+                status "in progress"
+                addresses "late alarm"
+
+view "view" as "pm.record@1"
+    with
+        id "view"
+        title "Postmortem"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "f1"
+                item
+                    id "f2"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+        projection
+            options
+                pm_title "Slow shop"
+                pm_incident "INC-7"
+                pm_summary "The site was slow."
+                pm_impact "All shoppers."

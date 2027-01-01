@@ -1,0 +1,164 @@
+version sbnd_v1.00
+
+element "a" as "container"
+    with
+        id "a"
+        title "Data analysis"
+        metadata
+            x_capability
+                kind "capability"
+                current "Working"
+                target "Expert"
+        members
+            item
+                id "ac0"
+            item
+                id "ac1"
+            item
+                id "ac2"
+            item
+                id "ac3"
+
+element "ac0" as "object"
+    with
+        id "ac0"
+        title "Sales model"
+        metadata
+            x_capability
+                kind "evidence"
+                source "Manager review"
+
+element "ac1" as "object"
+    with
+        id "ac1"
+        title "Statistics course"
+        metadata
+            x_capability
+                kind "evidence"
+                source "Course record"
+
+element "ac2" as "object"
+    with
+        id "ac2"
+        title "Modelling course"
+        metadata
+            x_capability
+                kind "action"
+                owner "Dana"
+                due "June 2026"
+                status "in-progress"
+
+element "ac3" as "object"
+    with
+        id "ac3"
+        title "Finance analysis"
+        metadata
+            x_capability
+                kind "action"
+                owner "Dana"
+                due "Third quarter"
+                status "planned"
+
+element "b" as "container"
+    with
+        id "b"
+        title "Presenting"
+        metadata
+            x_capability
+                kind "capability"
+                current "Basic"
+                target "Working"
+        members
+            item
+                id "bc0"
+            item
+                id "bc1"
+            item
+                id "bc2"
+
+element "bc0" as "object"
+    with
+        id "bc0"
+        title "January update"
+        metadata
+            x_capability
+                kind "evidence"
+                source "Meeting notes"
+
+element "bc1" as "object"
+    with
+        id "bc1"
+        title "Speaking club"
+        metadata
+            x_capability
+                kind "action"
+                owner "Dana"
+                due "Spring 2026"
+                status "done"
+
+element "bc2" as "object"
+    with
+        id "bc2"
+        title "Voice workshop"
+        metadata
+            x_capability
+                kind "action"
+                owner "Dana"
+                due "March 2026"
+                status "dropped"
+
+element "c" as "container"
+    with
+        id "c"
+        title "Coaching"
+        metadata
+            x_capability
+                kind "capability"
+                current "Strong"
+                target "Strong"
+        members
+            item
+                id "cc0"
+
+element "cc0" as "object"
+    with
+        id "cc0"
+        title "Mentoring notes"
+        metadata
+            x_capability
+                kind "action"
+                owner "Sam"
+                due "July 2026"
+                status "done"
+
+view "view" as "capability.plan@1"
+    with
+        id "view"
+        title "Capability development plan"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "ac0"
+                item
+                    id "ac1"
+                item
+                    id "ac2"
+                item
+                    id "ac3"
+                item
+                    id "b"
+                item
+                    id "bc0"
+                item
+                    id "bc1"
+                item
+                    id "bc2"
+                item
+                    id "c"
+                item
+                    id "cc0"
+        projection
+            options
+                levels "Basic; Working; Strong; Expert"

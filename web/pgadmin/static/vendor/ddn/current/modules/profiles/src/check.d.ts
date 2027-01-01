@@ -14,7 +14,7 @@ export interface CheckRowInput {
     readonly note?: unknown;
     readonly counts?: unknown;
 }
-export type CheckCode = 'DDN-CHECK-COLUMNS' | 'DDN-CHECK-COUNTS' | 'DDN-CHECK-DUPLICATE' | 'DDN-CHECK-KIND' | 'DDN-CHECK-EMPTY';
+export type CheckCode = 'SBN-CHECK-COLUMNS' | 'SBN-CHECK-COUNTS' | 'SBN-CHECK-DUPLICATE' | 'SBN-CHECK-KIND' | 'SBN-CHECK-EMPTY';
 /** `incomplete` marks something that is only missing (the columns): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface CheckIssue {
     readonly code: CheckCode;

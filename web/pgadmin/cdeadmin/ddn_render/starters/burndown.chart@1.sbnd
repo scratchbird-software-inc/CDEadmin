@@ -1,0 +1,132 @@
+version sbnd_v1.00
+
+element "d1" as "object"
+    with
+        id "d1"
+        title "Day d1"
+        metadata
+            x_burndown
+                day "1"
+                remaining 40
+                ideal 40
+
+element "d2" as "object"
+    with
+        id "d2"
+        title "Day d2"
+        metadata
+            x_burndown
+                day "2"
+                remaining 38
+                ideal 36
+
+element "d3" as "object"
+    with
+        id "d3"
+        title "Day d3"
+        metadata
+            x_burndown
+                day "3"
+                remaining 35
+                ideal 32
+
+element "d4" as "object"
+    with
+        id "d4"
+        title "Day d4"
+        metadata
+            x_burndown
+                day "4"
+                remaining 36
+                ideal 28
+
+element "d5" as "object"
+    with
+        id "d5"
+        title "Day d5"
+        metadata
+            x_burndown
+                day "5"
+                remaining 28
+                ideal 24
+
+element "d6" as "object"
+    with
+        id "d6"
+        title "Day d6"
+        metadata
+            x_burndown
+                day "6"
+                remaining 22
+                ideal 20
+
+element "d7" as "object"
+    with
+        id "d7"
+        title "Day d7"
+        metadata
+            x_burndown
+                day "7"
+                remaining 17
+                ideal 16
+
+element "d8" as "object"
+    with
+        id "d8"
+        title "Day d8"
+        metadata
+            x_burndown
+                day "8"
+                remaining 9
+                ideal 12
+
+element "d9" as "object"
+    with
+        id "d9"
+        title "Day d9"
+        metadata
+            x_burndown
+                day "9"
+                remaining 4
+                ideal 8
+
+element "d10" as "object"
+    with
+        id "d10"
+        title "Day d10"
+        metadata
+            x_burndown
+                day "10"
+                remaining 0
+                ideal 4
+
+view "view" as "burndown.chart@1"
+    with
+        id "view"
+        title "Burndown chart"
+        selection
+            include
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "d3"
+                item
+                    id "d4"
+                item
+                    id "d5"
+                item
+                    id "d6"
+                item
+                    id "d7"
+                item
+                    id "d8"
+                item
+                    id "d9"
+                item
+                    id "d10"
+        projection
+            options
+                unit "story points"
+                sprint "Sprint 7"

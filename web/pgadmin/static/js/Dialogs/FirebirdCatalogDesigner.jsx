@@ -8,9 +8,8 @@ import FirebirdDesignStorage from './FirebirdDesignStorage';
 import {refreshDesign} from '../cdeadmin_ui/integrations/ddn/designMerge';
 
 export function nativeCatalogSnapshot(value) {
-  validateDDNSnapshot(value);
-  const {format, entry, view, files} = value;
-  return {format, entry, view, files};
+  const {format, entry, view, files} = validateDDNSnapshot(value);
+  return {format, entry, view, files: {...files}};
 }
 
 export default function FirebirdCatalogDesigner({baseline, disabled, onReview, post, databaseTargetId, engine='firebird',storage=true}) {
@@ -24,7 +23,7 @@ export default function FirebirdCatalogDesigner({baseline, disabled, onReview, p
     if (!baseline) return null;
     try {
       return nativeCatalogSnapshot(baseline.trimStart().startsWith('{') ? JSON.parse(baseline) : {
-        format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': baseline},
+        format: 'ddn-source-workspace@1', entry: 'catalog.sbnd', view: 'inventory_1', files: {'catalog.sbnd': baseline},
       });
     } catch {return null;}
   }, [baseline]);

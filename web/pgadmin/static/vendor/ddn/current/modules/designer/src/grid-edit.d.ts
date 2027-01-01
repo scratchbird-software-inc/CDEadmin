@@ -1,4 +1,4 @@
-import type { Json } from '@ddn/types';
+import type { Json } from '@sbn/types';
 /**
  * Pure edits of the `grid` settings of a view (rendering-grid.md): columns, cells, merges. No DOM, so the same rules are tested in node.
  * Every function returns a new value; an invalid request returns `{ error }` and changes nothing.

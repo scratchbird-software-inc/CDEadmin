@@ -39,7 +39,7 @@ firing observation. Pending queued deliveries are checked again for silence,
 grant expiry, owner/registration changes and the admitted route. A transport
 already in flight can complete after a silence or stop request.
 
-Dashboards display findings through DDN observation bindings; collection policy
+Dashboards display findings through SBN observation bindings; collection policy
 administration remains in its separate screen. Published bindings contain no
 retained telemetry and receive unavailable values when current evidence is lost.
 

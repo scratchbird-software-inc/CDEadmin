@@ -1,4 +1,4 @@
-// Mermaid timeline → DDN. Periods that are all years or ISO dates become dated records on a time axis (timeline.basic@1);
+// Mermaid timeline → SBN. Periods that are all years or ISO dates become dated records on a time axis (timeline.basic@1);
 // any other periods ("Industrial Revolution", "17th century") become ordered panels (panels.basic@1), which keep the labels exactly.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const YEAR = /^\d{4}$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -41,7 +41,7 @@ export function timeline(lines, title, notes) {
         periods.push(previous);
     }
     if (!periods.length)
-        return { ddn: '', diagram: 'timeline', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The timeline has no periods, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'timeline', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The timeline has no periods, so there is nothing to draw' }] };
     const dated = periods.every(p => YEAR.test(p.text) || (DATE.test(p.text) && validDate(p.text)));
     return dated ? asDates(periods, heading, notes) : asPanels(periods, heading, notes);
 }
@@ -58,14 +58,14 @@ function asDates(periods, heading, notes) {
     }
     const sorted = records.every((r, i) => i === 0 || records[i - 1].date <= r.date);
     if (!sorted)
-        notes.approximated(periods[0].line, 'The periods are not in date order; DDN places them on the time axis by date, not by source order');
+        notes.approximated(periods[0].line, 'The periods are not in date order; SBN places them on the time axis by date, not by source order');
     out.line(0, `view ${q(viewName)} as ${profile}`).line(1, 'with');
     out.block(2, { projection: { options: { records: records.map(r => ({ id: r.name })), start: 'metadata.x_record.start', end: 'metadata.x_record.end', label: 'title' } } });
     for (const r of records) {
         out.line(1, `element ${q(r.name)} as activity` + (r.name !== r.text ? ' : ' + q(r.text) : ''));
         out.line(2, 'with').block(3, { id: r.name, metadata: { x_record: { start: r.date, end: r.date, period: r.period.text, ...(r.period.section ? { section: r.period.section } : {}) } } });
     }
-    return { ddn: out.toString(), diagram: 'timeline', profile, report: notes.list };
+    return { sbn: out.toString(), diagram: 'timeline', profile, report: notes.list };
 }
 function asPanels(periods, heading, notes) {
     const profile = 'panels.basic@1', names = new Names(), out = new Writer();
@@ -92,7 +92,7 @@ function asPanels(periods, heading, notes) {
         row += Math.ceil(g.periods.length / columns);
     }
     if (panels.length > 80 || row > 101) {
-        return { ddn: '', diagram: 'timeline', report: [...notes.list, { line: periods[0].line, kind: 'unsupported', message: 'The timeline is too large for one DDN panel view (at most 80 panels)' }] };
+        return { sbn: '', diagram: 'timeline', report: [...notes.list, { line: periods[0].line, kind: 'unsupported', message: 'The timeline is too large for one SBN panel view (at most 80 panels)' }] };
     }
     notes.approximated(periods[0].line, 'Periods are not dates, so they are drawn as ordered panels, not on a time axis');
     out.line(0, `view ${q(viewName)} as ${profile}`).line(1, 'with');
@@ -105,6 +105,6 @@ function asPanels(periods, heading, notes) {
         out.line(1, `element ${q(p.id)} as note : ${q(p.title)}`);
         out.line(2, 'with').block(3, { id: p.id, metadata: { x_record: { id: p.id, row: p.row, column: p.column, rowspan: 1, colspan: p.span, items: p.items.map(id => ({ id })) } } });
     }
-    return { ddn: out.toString(), diagram: 'timeline', profile, report: notes.list };
+    return { sbn: out.toString(), diagram: 'timeline', profile, report: notes.list };
 }
 //# sourceMappingURL=timeline.js.map

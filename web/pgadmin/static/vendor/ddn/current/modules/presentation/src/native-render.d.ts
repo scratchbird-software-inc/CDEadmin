@@ -1,4 +1,4 @@
-import type { Bounds, Primitive } from '@ddn/types';
+import type { Bounds, Primitive } from '@sbn/types';
 import { type DataRecord } from './model.js';
 export declare const nativeCode: (role: string) => string;
 /** Small semantic symbols use retained primitives and stay independent of browser assets. */

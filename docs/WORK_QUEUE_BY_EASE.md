@@ -4,11 +4,11 @@
 
 *Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day.*
 
-**Purpose (owner, 3 December 2026):** analytics is paused until the DDN team is ready with the new work. In the meantime, do the easiest outstanding work first, in this order, until only the hardest is left or DDN is ready.
+**Purpose (owner, 3 December 2026):** analytics is paused until the SBN team is ready with the new work. In the meantime, do the easiest outstanding work first, in this order, until only the hardest is left or SBN is ready.
 
 **How the ordering was made.** From `docs/ALPHA04_WORK_ORDER.md` (foundations F1 to F13, the waves), the "gaps found" lists in the screen documents, the "verify" rows in the specifications, and a quick look at the code for a few items. Ease means: how much of it is already decided, how self-contained it is, how little it needs a live system or another team, and how easy it is to prove it works. It is an estimate from the specifications and a quick look, **not a full code audit**; an item can move when its code is opened.
 
-**Blocked, so not on the list:** everything in Analytics (paused); everything that waits on the DDN team (landscape, whiteboard, mind maps, the notations, the ERD's return, the screen mesh, the DDN behaviours in `docs/DESIGN_PLANNING.md` section 6); the ScratchBird connector (a moving target, `docs/SCRATCHBIRD_SUPPORT.md`).
+**Blocked, so not on the list:** everything in Analytics (paused); everything that waits on the SBN team (landscape, whiteboard, mind maps, the notations, the ERD's return, the screen mesh, the SBN behaviours in `docs/DESIGN_PLANNING.md` section 6); the ScratchBird connector (a moving target, `docs/SCRATCHBIRD_SUPPORT.md`).
 
 ## Tier 1: documents only (no code)
 
@@ -25,7 +25,7 @@
 
 * Draw the **contact groups** screen (HR-NAG-CFG-06, HR-D34), the one parity row without a screen.
 * Add a **screen model for cubes** (hierarchies, KPI bands, perspectives, translations, allocation rule) to `docs/CUBES.md` and draw it in a later mockup round (DP-D25).
-* The **whiteboard pen and sticky note** wait on the DDN team (GAP-DP-06, the one gap left open).
+* The **whiteboard pen and sticky note** wait on the SBN team (GAP-DP-06, the one gap left open).
 
 ## Tier 2: small, self-contained code with tests
 

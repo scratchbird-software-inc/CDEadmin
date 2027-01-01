@@ -8,10 +8,10 @@ import {
 
 const sampleWorkspace = {
   format: 'ddn-source-workspace@1',
-  entry: 'sales.ddn',
+  entry: 'sales.sbnd',
   view: 'main',
   files: {
-    'sales.ddn': 'version ddn-next-1\nelement "019a0000-0000-7000-8000-000000000001" as "table"\n    with\n        id "019a0000-0000-7000-8000-000000000001"\n        title "customers"\n',
+    'sales.sbnd': 'version sbnd_v1.00\nelement "019a0000-0000-7000-8000-000000000001" as "table"\n    with\n        id "019a0000-0000-7000-8000-000000000001"\n        title "customers"\n',
   },
 };
 
@@ -26,7 +26,7 @@ function makeFakeApi() {
       version: {
         version: 1,
         status: 'draft',
-        ddn_text: sampleWorkspace.files['sales.ddn'],
+        ddn_text: sampleWorkspace.files['sales.sbnd'],
       },
     },
     workspace: sampleWorkspace,

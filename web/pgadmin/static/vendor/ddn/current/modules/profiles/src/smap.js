@@ -18,15 +18,15 @@ export const smapCaption = (perspectives, objectives, hypotheses) => `${plural(p
 function judge(kind, want, what, key, issues) {
     const written = typeof kind === 'string' ? kind.trim() : kind;
     if (written === undefined || written === null || written === '') {
-        issues.push({ code: 'DDN-SMAP-KIND', message: `This ${what} has no kind: write x_smap.kind ${want}`, key, incomplete: true });
+        issues.push({ code: 'SBN-SMAP-KIND', message: `This ${what} has no kind: write x_smap.kind ${want}`, key, incomplete: true });
         return;
     }
     if (written === want)
         return;
     if (written === 'perspective' || written === 'objective')
-        issues.push({ code: 'DDN-SMAP-PERSPECTIVE', message: `${what === 'objective' ? 'An' : 'A'} ${what} must be of kind ${want}, not ${written}`, key, error: true });
+        issues.push({ code: 'SBN-SMAP-PERSPECTIVE', message: `${what === 'objective' ? 'An' : 'A'} ${what} must be of kind ${want}, not ${written}`, key, error: true });
     else
-        issues.push({ code: 'DDN-SMAP-KIND', message: `The kind of this ${what} must be perspective or objective`, key, error: true });
+        issues.push({ code: 'SBN-SMAP-KIND', message: `The kind of this ${what} must be perspective or objective`, key, error: true });
 }
 export function computeSmap(bands, inputs, links) {
     const issues = [];
@@ -47,30 +47,30 @@ export function computeSmap(bands, inputs, links) {
             }
         }
         if (!mine.length)
-            issues.push({ code: 'DDN-SMAP-EMPTY', message: 'This perspective has no objectives', key: band.key });
+            issues.push({ code: 'SBN-SMAP-EMPTY', message: 'This perspective has no objectives', key: band.key });
     }
     for (const n of inputs) {
         judge(n.kind, 'objective', 'objective', n.key, issues);
         if (!holder.has(n.key))
-            issues.push({ code: 'DDN-SMAP-PERSPECTIVE', message: 'This objective is in no perspective: put it inside one; it is drawn under the map', key: n.key, error: true });
+            issues.push({ code: 'SBN-SMAP-PERSPECTIVE', message: 'This objective is in no perspective: put it inside one; it is drawn under the map', key: n.key, error: true });
     }
     const seen = new Set(), kept = [];
     for (const link of links) {
         if (!keys.has(link.from) || !keys.has(link.to))
             continue;
         if (link.from === link.to) {
-            issues.push({ code: 'DDN-SMAP-SELF', message: 'An objective cannot be a hypothesis for itself: this link is not drawn and not counted', key: link.key ?? link.from, error: true });
+            issues.push({ code: 'SBN-SMAP-SELF', message: 'An objective cannot be a hypothesis for itself: this link is not drawn and not counted', key: link.key ?? link.from, error: true });
             continue;
         }
         const id = link.from + '\u0000' + link.to;
         if (seen.has(id)) {
-            issues.push({ code: 'DDN-SMAP-DUPLICATE', message: 'This hypothesis is written twice; it is drawn and counted once', key: link.key ?? link.from });
+            issues.push({ code: 'SBN-SMAP-DUPLICATE', message: 'This hypothesis is written twice; it is drawn and counted once', key: link.key ?? link.from });
             continue;
         }
         seen.add(id);
         kept.push(link);
         if (!clean(link.hypothesis))
-            issues.push({ code: 'DDN-SMAP-HYPOTHESIS', message: 'This link has no hypothesis text: say in words what you believe, because a bare arrow can be read as proven', key: link.key ?? link.from, incomplete: true });
+            issues.push({ code: 'SBN-SMAP-HYPOTHESIS', message: 'This link has no hypothesis text: say in words what you believe, because a bare arrow can be read as proven', key: link.key ?? link.from, incomplete: true });
     }
     const touched = new Set();
     for (const link of kept) {
@@ -80,7 +80,7 @@ export function computeSmap(bands, inputs, links) {
     if (inputs.length >= 2)
         for (const n of inputs)
             if (!touched.has(n.key))
-                issues.push({ code: 'DDN-SMAP-ORPHAN', message: 'This objective has no hypothesis in or out: link it to another objective or remove it', key: n.key });
+                issues.push({ code: 'SBN-SMAP-ORPHAN', message: 'This objective has no hypothesis in or out: link it to another objective or remove it', key: n.key });
     const objectives = inputs.map((n, index) => ({ key: n.key, title: n.title, owner: clean(n.owner), note: clean(n.note), perspective: holder.get(n.key), index }));
     const result = kept.map(l => ({ key: l.key ?? l.from + '\u0000' + l.to, from: l.from, to: l.to, hypothesis: clean(l.hypothesis), strength: clean(l.strength), opposite: seen.has(l.to + '\u0000' + l.from) }));
     return { bands: bands.map(b => ({ key: b.key, title: b.title, objectives: held.get(b.key) ?? [] })), objectives, loose: objectives.filter(o => !o.perspective).map(o => o.key), links: result, issues };

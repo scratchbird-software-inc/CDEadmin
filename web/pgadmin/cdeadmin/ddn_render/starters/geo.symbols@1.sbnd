@@ -1,0 +1,115 @@
+version sbnd_v1.00
+
+element "geography" as "record"
+    with
+        id "geography"
+        title "Geography"
+        metadata
+            x_record
+                geography
+                    type "FeatureCollection"
+                    features
+                        item
+                            type "Feature"
+                            id "A"
+                            properties
+                            geometry
+                                type "Polygon"
+                                coordinates
+                                    item
+                                        item
+                                            item -20
+                                            item 10
+                                        item
+                                            item 10
+                                            item 10
+                                        item
+                                            item 10
+                                            item 35
+                                        item
+                                            item -20
+                                            item 35
+                                        item
+                                            item -20
+                                            item 10
+                        item
+                            type "Feature"
+                            id "B"
+                            properties
+                            geometry
+                                type "Polygon"
+                                coordinates
+                                    item
+                                        item
+                                            item 20
+                                            item -20
+                                        item
+                                            item 60
+                                            item -20
+                                        item
+                                            item 60
+                                            item 10
+                                        item
+                                            item 20
+                                            item 10
+                                        item
+                                            item 20
+                                            item -20
+                        item
+                            type "Feature"
+                            id "C"
+                            properties
+                            geometry
+                                type "Polygon"
+                                coordinates
+                                    item
+                                        item
+                                            item -60
+                                            item -40
+                                        item
+                                            item -30
+                                            item -40
+                                        item
+                                            item -45
+                                            item -10
+                                        item
+                                            item -60
+                                            item -40
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "Record 1"
+        metadata
+            x_record
+                longitude 0
+                latitude 0
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "Record 2"
+        metadata
+            x_record
+                longitude 170
+                latitude 0
+
+view "view" as "geo.symbols@1"
+    with
+        id "view"
+        title "Symbol map"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+        projection
+            options
+                geography "geography"
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                method "orthographic"

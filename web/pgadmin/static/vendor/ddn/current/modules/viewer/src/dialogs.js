@@ -14,29 +14,29 @@ export function createStandardDialog(host, options) {
     const document = host.ownerDocument, window = document.defaultView, modal = options.modal !== false;
     const stack = stacks.get(document) ?? [];
     stacks.set(document, stack);
-    const containing = host.closest('.ddn-ui-dialog') ?? document.activeElement?.closest('.ddn-ui-dialog');
+    const containing = host.closest('.sbn-ui-dialog') ?? document.activeElement?.closest('.sbn-ui-dialog');
     const parent = stack.find(item => item.element === containing);
-    host = host.closest('.ddn-ui-dialog') && containing && dialogHosts.get(containing) || host;
+    host = host.closest('.sbn-ui-dialog') && containing && dialogHosts.get(containing) || host;
     installUITheme(host);
     const previousFocus = document.activeElement;
     const layer = document.createElement('div');
-    layer.className = 'ddn-ui-layer';
+    layer.className = 'sbn-ui-layer';
     layer.dataset.modal = String(modal);
     const element = document.createElement('section');
-    element.className = 'ddn-ui-dialog';
+    element.className = 'sbn-ui-dialog';
     element.tabIndex = -1;
     element.setAttribute('role', 'dialog');
     if (modal)
         element.setAttribute('aria-modal', 'true');
     const header = document.createElement('header'), heading = document.createElement('h3');
-    header.className = 'ddn-ui-dialog-header';
-    heading.id = `ddn-ui-dialog-${++nextId}`;
+    header.className = 'sbn-ui-dialog-header';
+    heading.id = `sbn-ui-dialog-${++nextId}`;
     element.setAttribute('aria-labelledby', heading.id);
     let move;
     if (options.movable !== false) {
         move = document.createElement('button');
         move.type = 'button';
-        move.className = 'ddn-ui-dialog-move';
+        move.className = 'sbn-ui-dialog-move';
         const label = document.createElement('span');
         label.id = heading.id;
         label.textContent = options.title;
@@ -50,7 +50,7 @@ export function createStandardDialog(host, options) {
         heading.textContent = options.title;
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
-    dismiss.className = 'ddn-ui-dialog-dismiss';
+    dismiss.className = 'sbn-ui-dialog-dismiss';
     dismiss.textContent = '×';
     labelled(dismiss, 'ui.dialog.close', 'aria-label', { title: options.title });
     if (!modal) {
@@ -59,13 +59,13 @@ export function createStandardDialog(host, options) {
     else
         header.append(heading, dismiss);
     const body = document.createElement('div');
-    body.className = 'ddn-ui-dialog-body';
+    body.className = 'sbn-ui-dialog-body';
     const error = document.createElement('div');
-    error.className = 'ddn-ui-dialog-error';
+    error.className = 'sbn-ui-dialog-error';
     error.setAttribute('role', 'alert');
     error.hidden = true;
     const footer = document.createElement('footer');
-    footer.className = 'ddn-ui-dialog-footer';
+    footer.className = 'sbn-ui-dialog-footer';
     const cancel = document.createElement('button');
     cancel.type = 'button';
     if (options.cancelLabel !== undefined)
@@ -133,7 +133,7 @@ export function createStandardDialog(host, options) {
         if (drag && move?.hasPointerCapture(drag.id))
             move.releasePointerCapture(drag.id);
         drag = undefined;
-        move?.classList.remove('ddn-ui-dragging');
+        move?.classList.remove('sbn-ui-dragging');
     }
     function close() {
         if (closed)
@@ -203,7 +203,7 @@ export function createStandardDialog(host, options) {
         const bounds = element.getBoundingClientRect(), frame = layer.getBoundingClientRect();
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: bounds.left - frame.left, top: bounds.top - frame.top };
         move.setPointerCapture(event.pointerId);
-        move.classList.add('ddn-ui-dragging');
+        move.classList.add('sbn-ui-dragging');
         event.preventDefault();
         move.focus({ preventScroll: true });
     });
@@ -231,7 +231,7 @@ export function createStandardDialog(host, options) {
             applyButton.textContent = options.applyLabel;
         else
             labelled(applyButton, 'ui.dialog.apply');
-        applyButton.dataset.ddnApply = '';
+        applyButton.dataset.sbnApply = '';
         applyButton.addEventListener('click', async () => {
             if (closed || applyButton.disabled)
                 return;
@@ -270,7 +270,7 @@ export function createStandardDialog(host, options) {
                 return;
             const frame = layer.getBoundingClientRect(), gap = parseFloat(window.getComputedStyle(layer).paddingLeft) || 0;
             const maxWidth = Math.max(0, frame.width - parseFloat(element.style.left) - gap), maxHeight = Math.max(0, frame.height - parseFloat(element.style.top) - gap);
-            element.dataset.ddnResized = '';
+            element.dataset.sbnResized = '';
             element.style.width = Math.min(maxWidth, Math.max(Math.min(280, maxWidth), width)) + 'px';
             const minHeight = Math.min(maxHeight, Math.max(180, header.getBoundingClientRect().height + footer.getBoundingClientRect().height + 80));
             element.style.height = Math.min(maxHeight, Math.max(minHeight, height)) + 'px';
@@ -307,18 +307,18 @@ export function numberField(container, label, value, options) {
     const document = container.ownerDocument, window = document.defaultView;
     installUITheme(container);
     const wrapper = document.createElement('div');
-    wrapper.className = 'ddn-ui-number-field';
+    wrapper.className = 'sbn-ui-number-field';
     const title = document.createElement('label');
     title.textContent = label;
     const row = document.createElement('div');
-    row.className = 'ddn-ui-number-controls';
+    row.className = 'sbn-ui-number-controls';
     const range = document.createElement('input');
     range.type = 'range';
     labelled(range, 'ui.number.slider', 'aria-label', { label });
     const input = document.createElement('input');
     input.type = 'number';
     input.setAttribute('aria-label', label);
-    input.id = 'ddn-ui-number-' + (++nextId);
+    input.id = 'sbn-ui-number-' + (++nextId);
     title.htmlFor = input.id;
     for (const control of [range, input]) {
         control.min = String(min);
@@ -360,7 +360,7 @@ export function colourField(container, label, value, options = {}) {
     const document = container.ownerDocument, window = document.defaultView;
     installUITheme(container);
     const row = document.createElement('div');
-    row.className = 'ddn-ui-colour-field';
+    row.className = 'sbn-ui-colour-field';
     const wrapper = document.createElement('label');
     wrapper.append(document.createTextNode(label));
     const input = document.createElement('input');
@@ -409,22 +409,22 @@ export function colourField(container, label, value, options = {}) {
         hex.spellcheck = false;
         const picker = textField(dialog.body, t('ui.colour.rgbPicker'), 'color');
         const channels = document.createElement('div');
-        channels.className = 'ddn-ui-colour-channels';
+        channels.className = 'sbn-ui-colour-channels';
         dialog.body.append(channels);
         const red = numberField(channels, t('ui.colour.red'), colour.r, { min: 0, max: 255 }), green = numberField(channels, t('ui.colour.green'), colour.g, { min: 0, max: 255 }), blue = numberField(channels, t('ui.colour.blue'), colour.b, { min: 0, max: 255 }), alpha = numberField(channels, t('ui.colour.alpha'), colour.a, { min: 0, max: 1, step: .01 });
         alpha.step = 'any';
         const presets = document.createElement('div');
-        presets.className = 'ddn-ui-colour-swatches';
+        presets.className = 'sbn-ui-colour-swatches';
         presets.setAttribute('role', 'group');
         presets.setAttribute('aria-label', t('ui.colour.presets'));
         const previews = document.createElement('div');
-        previews.className = 'ddn-ui-colour-previews';
+        previews.className = 'sbn-ui-colour-previews';
         function preview(title, value) {
             const block = document.createElement('div'), name = document.createElement('span');
-            name.className = 'ddn-ui-colour-preview-label';
+            name.className = 'sbn-ui-colour-preview-label';
             name.textContent = title;
             const checkers = document.createElement('div');
-            checkers.className = 'ddn-ui-colour-preview';
+            checkers.className = 'sbn-ui-colour-preview';
             const paint = document.createElement('span');
             paint.setAttribute('role', 'img');
             paint.setAttribute('aria-label', t('ui.colour.previewOf', { title }));

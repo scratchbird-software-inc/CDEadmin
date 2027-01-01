@@ -49,7 +49,7 @@ export default function PostgresqlServerCatalog({post}) {
   const shown = display === 'relations' ? selectedDocument?.diagram : selectedDocument;
   const download = (single=false) => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(single ? shown.snapshot : result)], {type: 'application/json'}));
-    const link = document.createElement('a'); link.href = url; link.download = single ? 'postgresql-catalog.ddn-workspace.json' : 'postgresql-server-ddn-bundle.json'; link.click();
+    const link = document.createElement('a'); link.href = url; link.download = single ? 'postgresql-catalog.sbnd-workspace.json' : 'postgresql-server-ddn-bundle.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box sx={{p: 1, overflow: 'auto', flex: 1}}>

@@ -5,9 +5,9 @@ export function withBrowserExecutor(options) {
     const host = globalThis;
     const executor = createWorkerExecutor({
         createWorker: () => {
-            if (!host.__ddnCreateWorker)
+            if (!host.__sbnCreateWorker)
                 throw new Error('No local worker factory supplied');
-            return host.__ddnCreateWorker(options);
+            return host.__sbnCreateWorker(options);
         },
         fallback: createComputeExecutor(options),
     });

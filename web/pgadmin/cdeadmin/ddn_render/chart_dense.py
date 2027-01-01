@@ -1,5 +1,5 @@
 """The dense marks (heatmap, densityheatmap, calendar, wordcloud) of the chart profiles: ScratchBird Studio's own implementation of the reference
-tools' ``drawDense`` (DDN has not written a chapter for these marks yet)."""
+tools' ``drawDense`` (SBN has not written a chapter for these marks yet)."""
 from __future__ import annotations
 
 import datetime
@@ -35,7 +35,7 @@ def draw_dense(scene, points, mark, plot, add_point):
         _wordcloud(scene, points, plot)
         return
     if mark == 'densityheatmap' and (all(p.x == points[0].x for p in points) or all(p.y == points[0].y for p in points)):
-        scene.issue('Density heatmap is UNKNOWN when either coordinate has zero range.', 'DDN-PJ132')
+        scene.issue('Density heatmap is UNKNOWN when either coordinate has zero range.', 'SBN-PJ132')
         return
     if mark == 'densityheatmap':
         _density(scene, points, plot)
@@ -92,7 +92,7 @@ def _wordcloud(scene, points, plot):
                 found = b
                 break
         if found is None:
-            scene.issue('Word %s does not fit and is omitted.' % _js(p.x), 'DDN-PJW04', 'warning', p.datum.source)
+            scene.issue('Word %s does not fit and is omitted.' % _js(p.x), 'SBN-PJW04', 'warning', p.datum.source)
             omitted.append(_js(p.x))
             continue
         occupied.append(found)

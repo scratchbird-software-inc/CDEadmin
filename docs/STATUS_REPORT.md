@@ -2,7 +2,9 @@
 
 *Written 31 December 2026 from the owner's decisions of that day. The Data Developer module was the pilot. The other modules were audited on the same day by reading the code.*
 
-The status report says what works, what is partly done and what has not been started, and why the work is being done. It is a set of plain HTML pages with diagrams, made from records kept in `tools/status_report/`. Parts of it will appear in the documentation, the website and the wiki. Nothing is published until the owner approves it.
+The status report says what works, what is partly done and what has not been started, and why the work is being done. It is made by a program from records kept in `tools/status_report/`, and it is the folder `status` of the project website (owner, 1 January 2027). It has the frame, the menus and the colour schemes of the site, and stands in its main menu. Nothing is published until the owner approves it.
+
+**No other page of the website says how far the program is.** Such a statement grows old as the work goes on; the report is made again from the code. `tools/tests/test_website.py` checks this.
 
 ## 1. Tone
 
@@ -40,7 +42,7 @@ The owner has decided the names below. The logos stay the same. **The rename is 
 | SBSec | The security utility |
 | SBMgr | The instance manager on each node |
 | SBcMgr | The cluster version of SBMgr |
-| ScratchBird Notation, SBN | Formerly DDN. Files will end in `.sbn`, `.sbna` and `.sbnn`. They stay `.ddn` until the notation's own tools accept the new endings |
+| ScratchBird Notation, SBNotation, SBN | Formerly DDN. Files end in `.sbnd` (diagrams), `.sbna` (animation) and `.sbnn` (notes). Studio writes these and still opens `.ddn` |
 
 ## 4. Stages
 
@@ -97,10 +99,11 @@ The owner signs off for now. Others may be able to later, so a record holds the 
 | Command | What it does |
 | --- | --- |
 | `make status-report-check` | Checks the records against the code and has the notation's verifier read every diagram |
-| `python tools/status_report/status_report.py update --out DIR --screens DIR --work DIR` | Does all of the below in one go: runs the linked tests, checks the records, keeps today's figures, and writes the pages and the website resources |
+| `make status-report` | Does all of the below in one go: runs the linked tests, checks the records, keeps today's figures, and puts the new report in `website/status/` in place of the old one. Test output and photographs are in `STATUS_WORK` (by default `temp-workarea/status-report` beside the repository) |
+| `make status-report STATUS_OUT=DIR` | The same, and leaves the website as it is: `DIR` gets a copy of the whole website with the new report in it |
 | `python tools/status_report/status_report.py collect --jest FILE --junit FILE` | Takes test outcomes from Jest (`--json --outputFile`) and pytest (`--junitxml`) |
 | `python tools/status_report/status_report.py reaudit AREA` | Records that the changed code of an area has been read again |
-| `python tools/status_report/status_report.py build --out DIR --screens DIR` | Draws the diagrams and writes the pages, outside the repository |
+| `python tools/status_report/status_report.py build --screens DIR [--out DIR]` | Draws the diagrams and writes the pages from the outcomes collected last. Takes about a minute |
 
 `check` fails when the code a control points at is gone, or a linked test no longer exists. It lists code that changed and needs reading again, and every button the program shows that has no record yet, so a new control cannot go unnoticed. New goals in a module's specification appear on its page as goals with no control. A new control has no figure until it is recorded with a complexity.
 
@@ -115,7 +118,9 @@ Beside the pages for each module, the report has pages that go across all of the
 | Actions and icons | Every action, with the icon it has, one that is drawn and not shown yet, or a mark that one must be drawn |
 | Coverage | What is judged and what is not (section 9) |
 
-The diagrams are written as notation text, checked by the notation's verifier, and drawn by its reference viewer in Chromium. `SR_PLAYWRIGHT` names the folder that holds the `playwright` package. The viewer itself is GPL and is not part of the pages: they hold only the pictures.
+The diagrams are written as notation text and drawn on the host by Studio's own renderer. `make status-report-check` has the notation project's verifier read them as well (`verify.mjs`), so that they are right for its tools too. Only the review in a browser needs `SR_PLAYWRIGHT`, the folder that holds the `playwright` package.
+
+The report is in English. The frame around it follows the language of the reader, and says so. When the menus or the footer of the site change, `tools/website/build.py` renews the frame of the report's pages without making the report again.
 
 The check is not yet part of `make check-gates` or `verify_all.sh`. That follows when the owner has approved the pilot.
 

@@ -55,28 +55,13 @@ Studio began as the tool for building **ScratchBird**, our Convergent Data Engin
 
 ## What works today
 
-This is taken from an audit of **31 December 2026**. An AI read the code of every module and ran its tests. A control counts only when it does its whole job; one that is half done counts as not done.
-
-| Part | Done | Controls or jobs that work |
-| :--- | :--- | :--- |
-| **Data & Engine Manager** | 27% | 156 of 396 |
-| **Project Manager** | 18% | 114 of 311 |
-| **Analytics** | 46% | 107 of 176 |
-| **Design & Planning** | 18% | 56 of 185 |
-| **Reporting** | 37% | 60 of 110 |
-| **Data Developer** | 32% | 107 of 214 |
-| **Health Reporter** | 17% | 35 of 165 |
-| **User Dashboard** | 27% | 30 of 94 |
-| **Other database engines** | 18% | 119 of 385 |
-| **Notation tools** | 25% | 15 of 40 |
-
-The percentage is weighted by how large each piece of work is, so it does not match a simple count.
+Some of it works, some is half done, and some is only planned. The **[status report](https://scratchbird-software-inc.github.io/CDEadmin/status/)** says which, for every part of Studio. A program makes it from the source code and the test results, so we give no figures here: they would soon be out of date.
 
 What to know before you try it:
 
-- **It is unfinished, and we would rather say so.** Most screens have parts that work beside parts that do not. We found over 200 faults while making this audit, and they are listed in [docs/ALPHA400_FINDINGS.md](docs/ALPHA400_FINDINGS.md). Please add to the list.
-- **There are 41 known security faults that are not fixed yet.** We publish the number and not the details. Do not run this build where other people can reach it.
-- **Only one module, Data Developer, has been tried from start to end in a browser.** The others were checked by reading the code and running tests.
+- **It is unfinished, and we would rather say so.** Most screens have parts that work beside parts that do not. The faults we know of are listed in [docs/ALPHA400_FINDINGS.md](docs/ALPHA400_FINDINGS.md). Please add to the list.
+- **There are known security faults that are not fixed yet.** The status report gives their number, and we do not publish the details. Do not run this build where other people can reach it.
+- **Little of it has been tried by a person from start to end.** Most of what the report says comes from reading the code and running tests.
 - **PostgreSQL still opens an older tree and menu.** Moving it to the same tree as the other databases is planned.
 - **Some work still needs a database vendor's own command-line tool.** We are replacing those one by one. Each database has its own page: [PostgreSQL](wiki/Engine-PostgreSQL.md), [MySQL](wiki/Engine-MySQL.md), [MariaDB](wiki/Engine-MariaDB.md), [Firebird](wiki/Engine-Firebird.md), [SQLite](wiki/Engine-SQLite.md), [DuckDB](wiki/Engine-DuckDB.md), and [all six side by side](wiki/Engine-Status-Matrix.md).
 - **These parts send data out, and start switched off:** alerts, e-mailed reports, embedded dashboards, the dashboard server and AI drafting. A person has to turn each one on. Git and copying data send it only where you tell them to.
@@ -116,13 +101,13 @@ Studio is a Python/Flask server with a React interface and an Electron desktop s
 - `runtime/` is the desktop shell. `tools/` holds the development launchers, demo databases and checks. `docs/` holds the specifications and guides.
 - `master` is the shared development branch; the website is published from `gh-pages`, kept separate.
 - Start with [CONTRIBUTING.md](CONTRIBUTING.md), [docs/DEVELOPER_SETUP.md](docs/DEVELOPER_SETUP.md) and [tools/development/README.md](tools/development/README.md). The architecture is in [docs/en_US/cdeadmin_architecture.rst](docs/en_US/cdeadmin_architecture.rst); the Analytics design is in [docs/ANALYTICS_MODULE.md](docs/ANALYTICS_MODULE.md).
-- Diagrams use **ScratchBird Notation (SBN, formerly DDN)**, a separate open project; the build refreshes it for you (`bash tools/development/dev.sh ddn`).
+- Diagrams use [**ScratchBird Notation (SBN, formerly DDN)**](https://github.com/scratchbird-software-inc/ScratchBird-Notation), a separate open project; the build refreshes it for you (`bash tools/development/dev.sh ddn`).
 
 Minimal Linux / WSL2 build:
 
 ```bash
 git clone https://github.com/scratchbird-software-inc/CDEadmin.git
-git clone https://github.com/scratchbird-software-inc/Diagram-Design-Notation.git
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
 cd CDEadmin
 bash tools/development/dev.sh doctor
 bash tools/development/dev.sh python && bash tools/development/dev.sh frontend && bash tools/development/dev.sh clients
@@ -131,7 +116,7 @@ make verify
 
 ## The name
 
-ScratchBird Studio was called **ScratchRobin** (Robin for short) until 31 December 2026. SBStudio is the short form. The repository is still named `CDEadmin`, and some file names, settings and saved-file formats keep the old names, so that existing set-ups and saved work still open. The diagram notation is also changing its name, from Diagram Design Notation (DDN) to **ScratchBird Notation (SBN)**; its files still end in `.ddn`.
+ScratchBird Studio was called **ScratchRobin** (Robin for short) until 31 December 2026. SBStudio is the short form. The repository is still named `CDEadmin`, and some file names, settings and saved-file formats keep the old names, so that existing set-ups and saved work still open. The diagram notation changed its name too, from Diagram Design Notation (DDN) to [**ScratchBird Notation (SBN)**](https://scratchbird-software-inc.github.io/ScratchBird-Notation/). Its files end in `.sbnd`, `.sbna` and `.sbnn`; designs saved as `.ddn` still open.
 
 ## How it is made
 

@@ -1,0 +1,235 @@
+version sbnd_v1.00
+
+element "start" as "flow.start"
+    with
+        id "start"
+        title "Count day"
+
+element "count" as "flow.process"
+    with
+        id "count"
+        title "Count each shelf"
+
+element "same" as "flow.decision"
+    with
+        id "same"
+        title "Matches the system?"
+
+element "a" as "flow.connector"
+    with
+        id "a"
+        title "A"
+
+element "save" as "flow.storage"
+    with
+        id "save"
+        title "Stock records"
+
+element "end" as "flow.end"
+    with
+        id "end"
+        title "Count closed"
+
+element "out" as "flow.offpage"
+    with
+        id "out"
+        title "To page 2"
+        metadata
+            x_continuation
+                key "P2"
+                side "out"
+
+element "in" as "flow.offpage"
+    with
+        id "in"
+        title "From page 1"
+        metadata
+            x_continuation
+                key "P2"
+                side "in"
+
+element "fix" as "flow.process"
+    with
+        id "fix"
+        title "Recount and correct"
+
+element "why" as "flow.annotation"
+    with
+        id "why"
+        title "Two people count each shelf"
+
+relation "r1" as "flow.next"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "count"
+
+relation "r2" as "flow.next"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "count"
+            item
+                definition
+                    id "same"
+
+relation "r3" as "flow.next"
+    with
+        id "r3"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "same"
+            item
+                definition
+                    id "a"
+
+relation "r4" as "flow.next"
+    with
+        id "r4"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "same"
+            item
+                definition
+                    id "out"
+
+relation "r5" as "flow.next"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "save"
+
+relation "r6" as "flow.next"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "save"
+            item
+                definition
+                    id "end"
+
+relation "r7" as "flow.continues"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "out"
+            item
+                definition
+                    id "in"
+        metadata
+            x_continuation
+                key "P2"
+
+relation "r8" as "flow.next"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "in"
+            item
+                definition
+                    id "fix"
+
+relation "r9" as "flow.next"
+    with
+        id "r9"
+        endpoints
+            item
+                definition
+                    id "fix"
+            item
+                definition
+                    id "save"
+
+relation "r10" as "flow.annotation"
+    with
+        id "r10"
+        endpoints
+            item
+                definition
+                    id "why"
+            item
+                definition
+                    id "count"
+
+view "view" as "flow.documented@2"
+    with
+        id "view"
+        title "Monthly stock count"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "count"
+                item
+                    id "same"
+                item
+                    id "a"
+                item
+                    id "save"
+                item
+                    id "end"
+                item
+                    id "out"
+                item
+                    id "in"
+                item
+                    id "fix"
+                item
+                    id "why"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+
+    use "r1" named "appearance:r1"
+        with
+            id "appearance:r1"
+            route
+                target_side "west"
+                target_fraction 0.35
+
+    use "r10" named "appearance:r10"
+        with
+            id "appearance:r10"
+            route
+                target_side "west"
+                target_fraction 0.7

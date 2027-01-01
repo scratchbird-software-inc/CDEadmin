@@ -7,20 +7,27 @@
 #
 ##########################################################################
 
-"""The view-wide connector planner (DDN rendering part 6b-3, ``rendering-planner.md``): the router of section 3 and the nudging and side ordering of section 4.
+"""The view-wide connector planner (SBN rendering part 6b-3, ``rendering-planner.md``): the router of section 3 and the nudging and side ordering of section 4.
 
 ``route_connectors(boxes, connectors)`` is pure geometry. The router grows each box by a margin, builds a grid from the obstacle edges, the gap middles and the stub
 lines, finds every connector by a cheapest-path search over (grid point, heading), routes shortest first and then once more with the others in place, then spreads
 lines that share a corridor and places free ends among the fixed ones. The cost constants and tie rules are the specification's, so the lines equal the reference's.
+
+Two things keep it fast without changing a result. The search looks only at the routed segments on the grid line of a step and keeps the cost of a step for the whole
+search. A trial arrangement is judged by the crossings of the lines it moves, looked up from a table: every other crossing is the same in each trial.
+The search itself also exists as native code (``kernel.py``), used when it has been built; the Python search here gives the same routes.
 """
 
 from __future__ import annotations
 
+import bisect
 import heapq
 import itertools
 import math
 from dataclasses import dataclass
 from typing import Optional, Sequence
+
+from . import kernel, nearby
 
 Point = tuple[float, float]
 Box = tuple[float, float, float, float]
@@ -123,12 +130,13 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
         ys.update((g[1], g[1] + g[3]))
 
     def gaps(lo, hi, into: set[float]) -> None:
-        spans = sorted(((lo(g), hi(g)) for g in grown), key=lambda s: s[0])
-        for i in range(len(spans)):
-            for j in range(len(spans)):
-                gap = spans[j][0] - spans[i][1]
-                if gap > 0 and not any(s[0] < spans[j][0] and s[1] > spans[i][1] for s in spans):
-                    into.add((spans[i][1] + spans[j][0]) / 2)
+        # past the end of a span, the gap reaches to the lowest start among the spans that end later; any of them starting sooner would cover it
+        nearest, ends_later = math.inf, math.inf
+        for end, group in itertools.groupby(sorted(((hi(g), lo(g)) for g in grown), reverse=True), key=lambda s: s[0]):
+            if ends_later > end and ends_later != math.inf:
+                into.add((end + ends_later) / 2)
+            nearest = min(nearest, min(start for _, start in group))
+            ends_later = nearest
 
     gaps(lambda g: g[0], lambda g: g[0] + g[2], xs)
     gaps(lambda g: g[1], lambda g: g[1] + g[3], ys)
@@ -154,14 +162,16 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
         return None
     W = len(X)
 
-    def inside(x: float, y: float) -> bool:
-        return any(g[0] + TOLERANCE < x < g[0] + g[2] - TOLERANCE and g[1] + TOLERANCE < y < g[1] + g[3] - TOLERANCE for g in grown)
-
     def open_segment(x0: float, y0: float, x1: float, y1: float) -> bool:
         lx, hx, ly, hy = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
         return not any(lx < g[0] + g[2] - TOLERANCE and hx > g[0] + TOLERANCE and ly < g[1] + g[3] - TOLERANCE and hy > g[1] + TOLERANCE for g in grown)
 
-    free = [[not inside(X[i], Y[j]) for i in range(W)] for j in range(len(Y))]
+    free = [[True] * W for _ in Y]
+    for g in grown:
+        first, last = bisect.bisect_right(X, g[0] + TOLERANCE), bisect.bisect_left(X, g[0] + g[2] - TOLERANCE)
+        for j in range(bisect.bisect_right(Y, g[1] + TOLERANCE), bisect.bisect_left(Y, g[1] + g[3] - TOLERANCE)):
+            if last > first:
+                free[j][first:last] = [False] * (last - first)
     link: dict[tuple[int, int, int], bool] = {}
 
     def can_move(i: int, j: int, d: int) -> bool:
@@ -174,33 +184,14 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
         return link[key]
 
     def index(v: float, values: list[float]) -> int:
-        for n, x in enumerate(values):
-            if abs(x - v) < 0.02:
+        n = bisect.bisect_right(values, v - 0.02)
+        while n < len(values) and values[n] < v + 0.02:
+            if abs(values[n] - v) < 0.02:
                 return n
+            n += 1
         return -1
 
     placed: list[tuple[Point, Point, int]] = []
-
-    def seg_cross(a: Point, b: Point, s: tuple[Point, Point, int]) -> bool:
-        step_h = abs(a[1] - b[1]) < TOLERANCE
-        seg_h = abs(s[0][1] - s[1][1]) < TOLERANCE
-        if step_h == seg_h:
-            return False
-        if step_h:
-            along, fixed_step, lo, hi, at = s[0][0], a[1], min(s[0][1], s[1][1]), max(s[0][1], s[1][1]), (a[0], b[0])
-        else:
-            along, fixed_step, lo, hi, at = s[0][1], a[0], min(s[0][0], s[1][0]), max(s[0][0], s[1][0]), (a[1], b[1])
-        if not (lo + TOLERANCE < fixed_step < hi - TOLERANCE):
-            return False
-        start, end = at
-        return start + TOLERANCE < along <= end + TOLERANCE if end > start else start - TOLERANCE > along >= end - TOLERANCE
-
-    def shares(a: Point, b: Point, s: tuple[Point, Point, int]) -> float:
-        if abs(a[1] - b[1]) < TOLERANCE and abs(s[0][1] - s[1][1]) < TOLERANCE and abs(a[1] - s[0][1]) < TOLERANCE:
-            return max(0.0, min(max(a[0], b[0]), max(s[0][0], s[1][0])) - max(min(a[0], b[0]), min(s[0][0], s[1][0])))
-        if abs(a[0] - b[0]) < TOLERANCE and abs(s[0][0] - s[1][0]) < TOLERANCE and abs(a[0] - s[0][0]) < TOLERANCE:
-            return max(0.0, min(max(a[1], b[1]), max(s[0][1], s[1][1])) - max(min(a[1], b[1]), min(s[0][1], s[1][1])))
-        return 0.0
 
     def hugs(a: Point, b: Point) -> bool:
         for g in grown:
@@ -211,10 +202,27 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
                 return True
         return False
 
-    def touches(p: Point, o: tuple[Point, Point, int]) -> bool:
-        lx, hx = min(o[0][0], o[1][0]) - TOLERANCE, max(o[0][0], o[1][0]) + TOLERANCE
-        ly, hy = min(o[0][1], o[1][1]) - TOLERANCE, max(o[0][1], o[1][1]) + TOLERANCE
-        return lx <= p[0] <= hx and ly <= p[1] <= hy
+    hugged: dict[tuple[int, int, int], bool] = {}
+
+    def by_line(others: Sequence[tuple[Point, Point, int]], axis: int, values: list[float]) -> list[list[tuple]]:
+        """For each grid line across ``axis``, the segments that reach it, in routing order, as (what a step there can meet, place or start, end).
+
+        A step along the line crosses a segment that runs across it (``CROSS``), shares a stretch with one that runs along it (``SHARE``), or only touches it
+        at its far point; a crossing segment that the step does not cross can still be touched."""
+        found: list[list[tuple]] = [[] for _ in values]
+        other = 1 - axis
+        for p, q, _ in others:
+            lo, hi = (p[axis], q[axis]) if p[axis] <= q[axis] else (q[axis], p[axis])
+            start, end = (p[other], q[other]) if p[other] <= q[other] else (q[other], p[other])
+            runs_along = abs(p[axis] - q[axis]) < TOLERANCE
+            for n in range(bisect.bisect_left(values, lo - 2 * TOLERANCE), bisect.bisect_right(values, hi + 2 * TOLERANCE)):
+                v = values[n]
+                crosses = not runs_along and lo + TOLERANCE < v < hi - TOLERANCE
+                shares = runs_along and abs(p[other] - q[other]) >= TOLERANCE and abs(v - p[axis]) < TOLERANCE
+                touches = lo - TOLERANCE <= v <= hi + TOLERANCE
+                if crosses or shares or touches:
+                    found[n].append((crosses, shares, touches, p[other], start, end))
+        return found
 
     def search(k: int) -> Optional[list[Point]]:
         s, t = ends[k]
@@ -223,6 +231,34 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
             return None
         start_dir, end_dir = DIRECTION[s['side']], (DIRECTION[t['side']] + 2) % 4
         others = [p for p in placed if p[2] != k]
+        rows, columns = by_line(others, 1, Y), by_line(others, 0, X)
+        steps: dict[int, tuple[float, tuple[float, ...]]] = {}
+
+        def step_cost(i: int, j: int, d: int, a: Point, b: Point) -> tuple[float, tuple[float, ...]]:
+            """The length of a step and what it adds for margins and routed lines, each amount apart so that they are summed in the same order every time."""
+            length = abs(b[0] - a[0]) + abs(b[1] - a[1])
+            extra = []
+            key = (i, j, d)
+            if key not in hugged:
+                hugged[key] = hugs(a, b)
+            if hugged[key]:
+                extra.append(length * 0.5)
+            along = d & 1                                            # a step east or west runs along a row
+            begin, far = a[along], b[along]
+            lo, hi = (begin, far) if begin <= far else (far, begin)
+            for crosses, shares, touches, place, start, end in (columns[i] if along else rows[j]):
+                if crosses and (begin + TOLERANCE < place <= far + TOLERANCE if far > begin else begin - TOLERANCE > place >= far - TOLERANCE):
+                    extra.append(crossing_cost)
+                    continue
+                if shares:
+                    shared = (hi if hi < end else end) - (lo if lo > start else start)
+                    if shared > 0:
+                        extra.append(shared * 0.5)
+                        continue
+                if touches and start - TOLERANCE <= far <= end + TOLERANCE:
+                    extra.append(crossing_cost / 2)
+            return length, tuple(extra)
+
         best: dict[int, float] = {}
         origin: dict[int, int] = {}
         start = (sj * W + si) * 4 + start_dir
@@ -242,18 +278,13 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
                 if d == (direction + 2) % 4 or not can_move(i, j, d):
                     continue
                 ni, nj = i + STEP[d][0], j + STEP[d][1]
-                a, b = (X[i], Y[j]), (X[ni], Y[nj])
-                length = abs(b[0] - a[0]) + abs(b[1] - a[1])
-                c = cost + length + (0 if d == direction else bend_cost)
-                if hugs(a, b):
-                    c += length * 0.5
-                for o in others:
-                    if seg_cross(a, b, o):
-                        c += crossing_cost
-                    elif shares(a, b, o) > 0:
-                        c += shares(a, b, o) * 0.5
-                    elif touches(b, o):
-                        c += crossing_cost / 2
+                at = node * 4 + d
+                known = steps.get(at)
+                if known is None:
+                    known = steps[at] = step_cost(i, j, d, (X[i], Y[j]), (X[ni], Y[nj]))
+                c = cost + known[0] + (0 if d == direction else bend_cost)
+                for amount in known[1]:
+                    c += amount
                 nst = (nj * W + ni) * 4 + d
                 if c < best.get(nst, math.inf):
                     best[nst] = c
@@ -294,14 +325,19 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
         r = simplify([ends[k][0]['at'], *routes[k], ends[k][1]['at']])
         placed.extend((r[i - 1], r[i], k) for i in range(1, len(r)))
 
-    for k in order:
-        routes[k] = search(k)
-        record(k)
-    for k in order:
-        again = search(k)
-        if again:
-            routes[k] = again
+    found = kernel.route(X, Y, grown, [(index(s['stub'][0], X), index(s['stub'][1], Y), DIRECTION[s['side']], index(t['stub'][0], X), index(t['stub'][1], Y),
+                                         (DIRECTION[t['side']] + 2) % 4) for s, t in ends], [(*s['at'], *t['at']) for s, t in ends], order, bend_cost, crossing_cost)
+    if found is not None:
+        routes = found
+    else:
+        for k in order:
+            routes[k] = search(k)
             record(k)
+        for k in order:
+            again = search(k)
+            if again:
+                routes[k] = again
+                record(k)
 
     lines: list[list[Point]] = []
     for k, r in enumerate(routes):
@@ -314,29 +350,158 @@ def route_connectors(boxes: Sequence[Box], connectors: Sequence[Connector], *, m
             line[len(line) - 1:len(line) - 1] = [t['stub'], t['stub']]
         lines.append(line)
 
-    _nudge(lines, [(pair[0]['fixed'], pair[1]['fixed']) for pair in ends], grown, spacing)
-    _order_sides(lines, [[{'box': connectors[k].source.box, 'side': ends[k][0]['side'], 'fixed': ends[k][0]['fixed']},
+    drawn = _Drawn(lines)
+    _nudge(lines, drawn, [(pair[0]['fixed'], pair[1]['fixed']) for pair in ends], grown, spacing)
+    _order_sides(lines, drawn, [[{'box': connectors[k].source.box, 'side': ends[k][0]['side'], 'fixed': ends[k][0]['fixed']},
                           {'box': connectors[k].target.box, 'side': ends[k][1]['side'], 'fixed': ends[k][1]['fixed']}] for k in range(len(connectors))], boxes, spacing)
     return [Routed(routes[k] is not None, lines[k], ends[k][0]['side'], ends[k][1]['side']) for k in range(len(connectors))]
 
 
-def _crossing_count(lines: Sequence[Sequence[Point]]) -> int:
-    def t(p: Point, q: Point, r: Point) -> int:
-        v = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
-        return (v > 0) - (v < 0)
+Segment = tuple[float, float, float, float, Point, Point]
 
+
+def _segments(line: Sequence[Point]) -> list[Segment]:
+    """The segments of a line with their bounds, a hair wider than they are."""
+    return [(min(p[0], q[0]) - 1e-6, max(p[0], q[0]) + 1e-6, min(p[1], q[1]) - 1e-6, max(p[1], q[1]) + 1e-6, p, q) for p, q in zip(line, line[1:])]
+
+
+def _crossings(one: Sequence[Segment], two: Sequence[Segment]) -> int:
+    """How often the segments of one set properly cross those of the other."""
     count = 0
-    for a in range(len(lines)):
-        for b in range(a + 1, len(lines)):
-            for i in range(1, len(lines[a])):
-                for k in range(1, len(lines[b])):
-                    p, q, r, u = lines[a][i - 1], lines[a][i], lines[b][k - 1], lines[b][k]
-                    if t(p, q, r) * t(p, q, u) < 0 and t(r, u, p) * t(r, u, q) < 0:
-                        count += 1
+    for lx, hx, ly, hy, p, q in one:
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        for ax, bx, ay, by, r, u in two:
+            if ax > hx or bx < lx or ay > hy or by < ly:
+                continue
+            side_r = dx * (r[1] - p[1]) - dy * (r[0] - p[0])
+            side_u = dx * (u[1] - p[1]) - dy * (u[0] - p[0])
+            if not (side_r > 0 > side_u or side_r < 0 < side_u):
+                continue
+            ex, ey = u[0] - r[0], u[1] - r[1]
+            side_p = ex * (p[1] - r[1]) - ey * (p[0] - r[0])
+            side_q = ex * (q[1] - r[1]) - ey * (q[0] - r[0])
+            if side_p > 0 > side_q or side_p < 0 < side_q:
+                count += 1
     return count
 
 
-def _nudge(lines: list[list[Point]], fixed: Sequence[tuple[bool, bool]], grown: Sequence[Box], spacing: float) -> None:
+def _crossing_count(lines: Sequence[Sequence[Point]]) -> int:
+    """How often the lines of a set cross each other."""
+    known = _Drawn(())
+    count = 0
+    for line in lines:
+        count += known.crossings(_segments(line), ())
+        known.add(line)
+    return count
+
+
+class _Drawn:
+    """Lines by number, and the crossings of a few segments with them. A line that changes is added again; its old segments stay in the index and are passed over."""
+
+    def __init__(self, lines: Sequence[Sequence[Point]]):
+        native = kernel.library()
+        self.native = kernel.Drawn(native) if native is not None else None
+        self.squares = nearby._Squares()
+        self.segments: list[tuple[int, int, Segment]] = []          # the line, which version of it, the segment
+        self.version: list[int] = []
+        for line in lines:
+            self.add(line)
+
+    def _index(self, number: int, line: Sequence[Point]) -> None:
+        if self.native is not None:
+            self.native.set(number, line)
+            return
+        for s in _segments(line):
+            self.squares.add(s[0], s[2], s[1], s[3])
+            self.segments.append((number, self.version[number], s))
+
+    def add(self, line: Sequence[Point]) -> None:
+        self.version.append(0)
+        self._index(len(self.version) - 1, line)
+
+    def change(self, number: int, line: Sequence[Point]) -> None:
+        self.version[number] += 1
+        self._index(number, line)
+
+    def crossings(self, one: Sequence[Segment], without: Sequence[int]) -> int:
+        if not one:
+            return 0
+        if self.native is not None:                                 # the segments of one line follow each other, so its points are enough
+            return self.native.crossings([one[0][4], *(s[5] for s in one)], tuple(without))
+        count = 0
+        segments, version = self.segments, self.version
+        for s in one:
+            near = []
+            for n in self.squares.near(s[0], s[2], s[1], s[3]):
+                number, made, other = segments[n]
+                if made == version[number] and number not in without:
+                    near.append(other)
+            count += _crossings((s,), near)
+        return count
+
+
+class _Trials:
+    """The crossings of a few lines, each of which may take one of several shapes, among themselves and with all the lines that stay as they are."""
+
+    def __init__(self, drawn: _Drawn, moved: Sequence[int]):
+        self.drawn, self.moved = drawn, frozenset(moved)
+        self.shapes: dict[tuple[int, object], list[Segment]] = {}
+        self.alone: dict[tuple[int, object], int] = {}
+        self.pairs: dict[tuple, int] = {}
+
+    def add(self, member: int, place: object, line: Sequence[Point]) -> None:
+        self.shapes[member, place] = _segments(line)
+
+    def count(self, places: Sequence[object]) -> int:
+        """The crossings when member ``n`` takes ``places[n]``."""
+        keys = list(enumerate(places))
+        total = 0
+        for n, key in enumerate(keys):
+            total += self._alone(key)
+            for other in keys[:n]:
+                total += self._between(other, key)
+        return total
+
+    def _alone(self, key: tuple[int, object]) -> int:
+        if key not in self.alone:
+            self.alone[key] = self.drawn.crossings(self.shapes[key], self.moved)
+        return self.alone[key]
+
+    def _between(self, one: tuple[int, object], two: tuple[int, object]) -> int:
+        if (one, two) not in self.pairs:
+            self.pairs[one, two] = _crossings(self.shapes[one], self.shapes[two])
+        return self.pairs[one, two]
+
+
+    def fewest(self, places: Sequence[Sequence[object]], best: int) -> Optional[tuple[int, ...]]:
+        """The first choice of different places, one for each member, with fewer than ``best`` crossings and the fewest of all; None when there is none.
+        ``places[n]`` holds the places member ``n`` may take. The choices are tried as combinations of place numbers and then the orders of each."""
+        members = range(len(places))
+        alone = [[self._alone((n, place)) for place in places[n]] for n in members]
+        least = sum(min(row) for row in alone)
+        between: dict[tuple[int, int, int, int], int] = {}
+        chosen = None
+        for pick in itertools.combinations(range(len(places[0])), len(places)):
+            if best <= least:
+                break
+            for order in itertools.permutations(pick):
+                count = 0
+                for n in members:
+                    count += alone[n][order[n]]
+                if count >= best:
+                    continue
+                for n in members:
+                    for m in range(n):
+                        key = (m, order[m], n, order[n])
+                        if key not in between:
+                            between[key] = self._between((m, places[m][order[m]]), (n, places[n][order[n]]))
+                        count += between[key]
+                if count < best:
+                    best, chosen = count, order
+        return chosen
+
+
+def _nudge(lines: list[list[Point]], drawn: _Drawn, fixed: Sequence[tuple[bool, bool]], grown: Sequence[Box], spacing: float) -> None:
     """Section 4: spread segments of different connectors that lie on one line and overlap."""
     for axis in (0, 1):
         refs = []
@@ -404,29 +569,35 @@ def _nudge(lines: list[list[Point]], fixed: Sequence[tuple[bool, bool]], grown: 
 
                 slot_set = slots(len(members), False)
 
-                def apply(order: list[dict], sign: int, offsets: list[float]) -> None:
-                    for n, r in enumerate(order):
-                        offset = sign * offsets[n]
-                        pts = lines[r['line']]
-                        for idx in (r['i'], r['i'] + 1):
-                            p = pts[idx]
-                            pts[idx] = (p[0] + offset, p[1]) if axis == 0 else (p[0], p[1] + offset)
+                def shifted(r: dict, offset: float) -> list[Point]:
+                    pts = list(lines[r['line']])
+                    for idx in (r['i'], r['i'] + 1):
+                        p = pts[idx]
+                        pts[idx] = (p[0] + offset, p[1]) if axis == 0 else (p[0], p[1] + offset)
+                    return pts
 
                 chosen, chosen_slots = members, slot_set
                 if len(members) <= 5:
                     best = math.inf
+                    trials = _Trials(drawn, [r['line'] for r in members])
                     for mirror in ((False, True) if pinned_here and len(members) % 2 else (False,)):
                         offsets = slots(len(members), mirror)
-                        for candidate in itertools.permutations(members):
-                            apply(list(candidate), 1, offsets)
-                            count = _crossing_count(lines)
-                            apply(list(candidate), -1, offsets)
+                        for n, r in enumerate(members):
+                            for offset in offsets:
+                                trials.add(n, offset, shifted(r, offset))
+                        for candidate in itertools.permutations(range(len(members))):
+                            places = [0.0] * len(members)
+                            for slot, n in enumerate(candidate):
+                                places[n] = offsets[slot]
+                            count = trials.count(places)
                             if count < best:
-                                best, chosen, chosen_slots = count, list(candidate), offsets
-                apply(list(chosen), 1, chosen_slots)
+                                best, chosen, chosen_slots = count, [members[n] for n in candidate], offsets
+                for r, offset in zip(chosen, chosen_slots):
+                    lines[r['line']][:] = shifted(r, offset)
+                    drawn.change(r['line'], lines[r['line']])
 
 
-def _order_sides(lines: list[list[Point]], info: Sequence[Sequence[dict]], boxes: Sequence[Box], spacing: float) -> None:
+def _order_sides(lines: list[list[Point]], drawn: _Drawn, info: Sequence[Sequence[dict]], boxes: Sequence[Box], spacing: float) -> None:
     """Section 4, side ordering: free ends of a box side are placed among its fixed ends in the order that gives the fewest crossings (at most four free ends)."""
     groups: dict[tuple[int, str], list[tuple[int, int]]] = {}
     for line, pair in enumerate(info):
@@ -456,27 +627,43 @@ def _order_sides(lines: list[list[Point]], info: Sequence[Sequence[dict]], boxes
         if len(slots) < len(free):
             continue
 
-        def move(m: tuple[int, int], to: float) -> float:
-            pts = lines[m[0]]
-            i = 0 if m[1] == 0 else len(pts) - 1
-            j = 1 if m[1] == 0 else len(pts) - 2
-            origin = pts[i][along]
+        def moved(pts: Sequence[Point], end: int, to: float) -> list[Point]:
+            out = list(pts)
+            i, j = (0, 1) if end == 0 else (len(out) - 1, len(out) - 2)
+            origin = out[i][along]
             for idx in (i, j):
-                p = pts[idx]
-                pts[idx] = (p[0], p[1] - origin + to) if along else (p[0] - origin + to, p[1])
-            return origin
+                p = out[idx]
+                out[idx] = (p[0], p[1] - origin + to) if along else (p[0] - origin + to, p[1])
+            return out
 
-        original = [end_point(lines[m[0]], m[1])[along] for m in free]
-        best, chosen = _crossing_count(lines), None
+        # the members of one trial: a line, with one free end here or both
+        trial_lines = list(dict.fromkeys(m[0] for m in free))
+        ends_of = [[n for n, m in enumerate(free) if m[0] == line] for line in trial_lines]
+        trials = _Trials(drawn, trial_lines)
+        for member, line in enumerate(trial_lines):
+            trials.add(member, None, lines[line])
+
+        def shape(member: int, order: Sequence[float] | dict[int, float]) -> tuple[float, ...]:
+            place = tuple(order[n] for n in ends_of[member])
+            if (member, place) not in trials.shapes:
+                pts = lines[trial_lines[member]]
+                for n, to in zip(ends_of[member], place):
+                    pts = moved(pts, free[n][1], to)
+                trials.add(member, place, pts)
+            return place
+
+        best, chosen = trials.count([None] * len(trial_lines)), None
+        if best and len(trial_lines) == len(free):                    # every line has one end here: the order of its members is that of the free ends
+            order = trials.fewest([[shape(n, {n: v}) for v in slots] for n in range(len(free))], best)
+            best, chosen = 0, [slots[n] for n in order] if order else None
         for pick in itertools.combinations(slots, len(free)):
+            if best == 0:
+                break
             for order in itertools.permutations(pick):
-                for n, m in enumerate(free):
-                    move(m, order[n])
-                count = _crossing_count(lines)
+                count = trials.count([shape(member, order) for member in range(len(trial_lines))])
                 if count < best:
                     best, chosen = count, order
-                for n, m in enumerate(free):
-                    move(m, original[n])
         if chosen:
             for n, m in enumerate(free):
-                move(m, chosen[n])
+                lines[m[0]][:] = moved(lines[m[0]], m[1], chosen[n])
+                drawn.change(m[0], lines[m[0]])

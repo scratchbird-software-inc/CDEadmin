@@ -64,7 +64,7 @@ export class DataScene {
         const text = options.resolve?.(view.ref, { view: view.ref }).properties.find(property => property.path === 'text.color');
         this.allowTextOverride = !options.resolve || !!text && !text.origin.startsWith('standard:');
     }
-    issue(message, code = 'DDN-DATA-PROJECTION', severity = 'error', target = this.view.ref) {
+    issue(message, code = 'SBN-DATA-PROJECTION', severity = 'error', target = this.view.ref) {
         this.result.diagnostics.push({ code, severity, message, target });
         if (severity === 'error')
             this.result.unavailable.push(`${code}:${refKey(target)}`);
@@ -73,7 +73,7 @@ export class DataScene {
         const validBounds = (value) => Object.values(value).every(finite) && value.width >= 0 && value.height >= 0;
         const invalid = !validBounds(bounds) || primitives.some(primitive => primitive.kind === 'path' ? /NaN|Infinity/.test(primitive.d) : primitive.kind === 'text' ? primitive.runs.some(run => !finite(run.x) || !finite(run.y)) : !validBounds(primitive.bounds));
         if (invalid) {
-            this.issue('Projection calculations exceeded finite geometry bounds.', 'DDN-PROJECTION-RANGE', 'error', source.ref);
+            this.issue('Projection calculations exceeded finite geometry bounds.', 'SBN-PROJECTION-RANGE', 'error', source.ref);
             return;
         }
         const occurrence = `data:${refKey(this.view.ref)}:${this.count++}`;

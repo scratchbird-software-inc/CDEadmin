@@ -27,29 +27,29 @@ def found(result):
 
 
 def diagnostics_of(case, **kw):
-    text = (conformance.CONFORMANCE / 'ddn' / (case + '.ddn')).read_text()
-    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, **kw)['diagnostics'] if d.get('code', '').startswith('DDN-RRP')]
+    text = (conformance.CONFORMANCE / 'sbn' / (case + '.sbnd')).read_text()
+    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, **kw)['diagnostics'] if d.get('code', '').startswith('SBN-RRP')]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_response_plan_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'rrp.plan@1']
         self.assertEqual(len(names), 28)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
     def test_diagnostics_of_drawn_cases(self):
-        self.assertTrue(any(c == 'DDN-RRP-PLAN' and sev == 'warning' for c, sev, _ in diagnostics_of('1472-rrp-no-plan')))
-        self.assertTrue(any(c == 'DDN-RRP-LEVELS' and sev == 'error' for c, sev, _ in diagnostics_of('1470-rrp-levels-repeat')))
-        self.assertTrue(any(c == 'DDN-RRP-EMPTY' and sev == 'warning' for c, sev, _ in diagnostics_of('1481-rrp-no-plans')))
+        self.assertTrue(any(c == 'SBN-RRP-PLAN' and sev == 'warning' for c, sev, _ in diagnostics_of('1472-rrp-no-plan')))
+        self.assertTrue(any(c == 'SBN-RRP-LEVELS' and sev == 'error' for c, sev, _ in diagnostics_of('1470-rrp-levels-repeat')))
+        self.assertTrue(any(c == 'SBN-RRP-EMPTY' and sev == 'warning' for c, sev, _ in diagnostics_of('1481-rrp-no-plans')))
 
     def test_a_missing_plan_name_is_an_error_in_a_review(self):
-        self.assertEqual([sev for c, sev, _ in diagnostics_of('1472-rrp-no-plan', review=True) if c == 'DDN-RRP-PLAN'], ['error'])
+        self.assertEqual([sev for c, sev, _ in diagnostics_of('1472-rrp-no-plan', review=True) if c == 'SBN-RRP-PLAN'], ['error'])
 
     def test_a_missing_response_is_an_error_in_a_review_only(self):
-        self.assertEqual({sev for c, sev, _ in diagnostics_of('1474-rrp-response-missing') if c == 'DDN-RRP-RESPONSE'}, {'warning'})
-        self.assertEqual({sev for c, sev, _ in diagnostics_of('1474-rrp-response-missing', review=True) if c == 'DDN-RRP-RESPONSE'}, {'error'})
+        self.assertEqual({sev for c, sev, _ in diagnostics_of('1474-rrp-response-missing') if c == 'SBN-RRP-RESPONSE'}, {'warning'})
+        self.assertEqual({sev for c, sev, _ in diagnostics_of('1474-rrp-response-missing', review=True) if c == 'SBN-RRP-RESPONSE'}, {'error'})
 
 
 class Lists(unittest.TestCase):
@@ -67,30 +67,30 @@ class Checks(unittest.TestCase):
 
     def test_levels_checks(self):
         res = r.analyse([plan('a')], '', '')
-        self.assertEqual({(i['code'], i['severity'], i.get('incomplete', False)) for i in res['issues'] if i['code'] != 'DDN-RRP-STATE'},
-                         {('DDN-RRP-PLAN', 'warning', True), ('DDN-RRP-LEVELS', 'warning', True)})
-        self.assertEqual(found(r.analyse([], 'P', 'one'))[0:1], [('DDN-RRP-EMPTY', 'warning', None)])
-        self.assertIn(('DDN-RRP-LEVELS', 'error', None), found(r.analyse([], 'P', 'one; ONE')))
+        self.assertEqual({(i['code'], i['severity'], i.get('incomplete', False)) for i in res['issues'] if i['code'] != 'SBN-RRP-STATE'},
+                         {('SBN-RRP-PLAN', 'warning', True), ('SBN-RRP-LEVELS', 'warning', True)})
+        self.assertEqual(found(r.analyse([], 'P', 'one'))[0:1], [('SBN-RRP-EMPTY', 'warning', None)])
+        self.assertIn(('SBN-RRP-LEVELS', 'error', None), found(r.analyse([], 'P', 'one; ONE')))
         two = r.analyse([plan('a')], 'P', 'low; high; Low')
-        self.assertIn(('DDN-RRP-LEVELS', 'error', None), found(two))
+        self.assertIn(('SBN-RRP-LEVELS', 'error', None), found(two))
         self.assertEqual(two['rows'][0]['after_level'], 0)             # the first of two equal names is used
 
     def test_a_wrong_value_is_an_error_and_never_incomplete(self):
         res = r.analyse([plan('a', kind='risk', response='ignore', status='open', before='huge')], 'P', LEVELS)
         errors = [i for i in res['issues'] if i['severity'] == 'error']
-        self.assertEqual(sorted(i['code'] for i in errors), ['DDN-RRP-KIND', 'DDN-RRP-RESPONSE', 'DDN-RRP-STATE', 'DDN-RRP-STATUS'])
+        self.assertEqual(sorted(i['code'] for i in errors), ['SBN-RRP-KIND', 'SBN-RRP-RESPONSE', 'SBN-RRP-STATE', 'SBN-RRP-STATUS'])
         self.assertFalse(any(i.get('incomplete') for i in errors))
         self.assertEqual(res['counts'], {w: 0 for w in r.RESPONSES})
 
     def test_only_a_missing_response_is_incomplete(self):
         res = r.analyse([plan('a', response=''), plan('b', before='')], 'P', LEVELS)
-        self.assertEqual([(i['code'], i['target']) for i in res['issues'] if i.get('incomplete')], [('DDN-RRP-RESPONSE', 'a')])
-        self.assertIn(('DDN-RRP-STATE', 'warning', 'b'), found(res))
+        self.assertEqual([(i['code'], i['target']) for i in res['issues'] if i.get('incomplete')], [('SBN-RRP-RESPONSE', 'a')])
+        self.assertIn(('SBN-RRP-STATE', 'warning', 'b'), found(res))
 
     def test_warnings(self):
         res = r.analyse([plan('a', response='accept', actions='x', trigger='', after='high', before='low'), plan('b', status='closed', id='R1'), plan('c', id=' r1 ')], 'P', LEVELS)
-        self.assertEqual(found(res), [('DDN-RRP-ACCEPT', 'warning', 'a'), ('DDN-RRP-CLOSED', 'warning', 'b'), ('DDN-RRP-DUPLICATE', 'warning', 'c'),
-                                      ('DDN-RRP-HIGHER', 'warning', 'a'), ('DDN-RRP-OWNER', 'warning', 'a'), ('DDN-RRP-TRIGGER', 'warning', 'a')])
+        self.assertEqual(found(res), [('SBN-RRP-ACCEPT', 'warning', 'a'), ('SBN-RRP-CLOSED', 'warning', 'b'), ('SBN-RRP-DUPLICATE', 'warning', 'c'),
+                                      ('SBN-RRP-HIGHER', 'warning', 'a'), ('SBN-RRP-OWNER', 'warning', 'a'), ('SBN-RRP-TRIGGER', 'warning', 'a')])
 
     def test_caption(self):
         res = r.analyse([plan('a'), plan('b', response='accept', accepted_by='x', after='high'), plan('c', response='?', after='high', before='low')], 'P', LEVELS)

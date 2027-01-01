@@ -266,7 +266,7 @@ export function drawGeo(scene, supplied) {
     for (const item of projected) {
         const datum = matches.get(item.feature.id), value = datum ? valueAtGeo(datum.values, yKey) : undefined, primitives = [];
         if (mark === 'choropleth' && !datum)
-            scene.issue(`No record matches feature ${item.feature.id || '(unnamed)'}.`, 'DDN-GEO-UNMATCHED', 'warning');
+            scene.issue(`No record matches feature ${item.feature.id || '(unnamed)'}.`, 'SBN-GEO-UNMATCHED', 'warning');
         for (const polygon of item.polygons)
             primitives.push(path(polygon.map(ring => pointsPath(ring.map(screen), true)).join(''), mark === 'choropleth' ? '#D5DFEB' : '#8DA0B8', finite(value) ? geographicColor(value) : '#FFFFFF', { 'fill-rule': 'evenodd', 'stroke-width': mark === 'choropleth' ? .8 : 1 }));
         for (const line of item.lines)
@@ -280,7 +280,7 @@ export function drawGeo(scene, supplied) {
     if (mark === 'choropleth')
         for (const [key, datum] of matches)
             if (!geo.some(feature => feature.id === key))
-                scene.issue(`Record ${key} has no geographic feature.`, 'DDN-GEO-UNMATCHED', 'warning', datum.source.ref);
+                scene.issue(`Record ${key} has no geographic feature.`, 'SBN-GEO-UNMATCHED', 'warning', datum.source.ref);
     if (settings.graticule && !cartesian) {
         const primitives = [];
         for (let longitude = -180; longitude <= 180; longitude += 10) {

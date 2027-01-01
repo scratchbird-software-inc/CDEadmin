@@ -3,7 +3,9 @@ import FirebirdServerCatalog, {catalogBundle} from 'sources/Dialogs/FirebirdServ
 import {withTheme} from '../fake_theme';
 import {TextEncoder} from 'util';
 
+const mockOverview = jest.fn();
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
+  useHostFigure: (name, data) => mockOverview(name, data),
   DDNViewerSurface: ({snapshot}) => <div data-testid="catalog-view">{JSON.stringify(snapshot)}</div>,
 }));
 
@@ -11,9 +13,24 @@ describe('Registered server catalog capture', () => {
   const Component = withTheme(FirebirdServerCatalog);
   const endpoint = {endpoint_id: 'endpoint', display_name: 'Server'};
   const targets = [{target_id: 'one', label: 'First'}, {target_id: 'two', label: 'Second'}];
-  const catalog = target => ({target_id: target, snapshot: {files: {'catalog.ddn': 'native facts'}},
+  const catalog = target => ({target_id: target, snapshot: {files: {'catalog.sbnd': 'native facts'}},
     provenance: {endpoint_id: 'endpoint', database_target_id: target, coverage: 'visible-catalog', objects: 3}});
   beforeAll(() => {global.TextEncoder = TextEncoder;});
+  beforeEach(() => mockOverview.mockImplementation((_name, data) => ({workspace: data && {files: {'server.sbnd': 'made by the host'}}, error: ''})));
+  it('asks the host for the overview with names and states only, and waits for it before a download', async () => {
+    const post = jest.fn().mockResolvedValue(catalog('one'));
+    const {rerender} = render(<Component endpoint={endpoint} targets={targets} post={post} />);
+    fireEvent.click(screen.getByLabelText('First'));
+    fireEvent.click(screen.getByText('Capture selected database catalogs'));
+    expect(await screen.findByText(/First: captured/)).toBeVisible();
+    expect(mockOverview).toHaveBeenLastCalledWith('firebird.catalogs', {endpoint_id: 'endpoint', entries: [
+      {target_id: 'one', label: 'First', status: 'captured', coverage: 'visible-catalog', objects: 3}]});
+    expect(screen.getByTestId('catalog-view')).toHaveTextContent('made by the host');
+    mockOverview.mockReturnValue({workspace: undefined, error: 'No answer'});
+    rerender(<Component endpoint={{...endpoint}} targets={targets} post={post} />);
+    expect(screen.getByText('No answer')).toBeVisible();
+    expect(screen.getByText('Download server catalog bundle')).toBeDisabled();
+  });
   it('retains partial success and hides credential-bearing errors', async () => {
     const post = jest.fn().mockResolvedValueOnce(catalog('one')).mockRejectedValueOnce({response: {status: 403}, message: 'secret'});
     render(<Component endpoint={endpoint} targets={targets} post={post} />);
@@ -62,6 +79,5 @@ describe('Registered server catalog capture', () => {
     expect(bundle.complete).toBe(false);
     expect(bundle.entries[0].catalog).toBe(entries[0].catalog);
     expect(bundle.consistency).toContain('not an atomic');
-    expect(bundle.overview.files['server.ddn']).toContain('id "db_0"');
   });
 });

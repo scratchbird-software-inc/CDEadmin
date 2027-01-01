@@ -1,0 +1,160 @@
+version sbnd_v1.00
+
+element "reader" as "c4.person"
+    with
+        id "reader"
+        title "Reader"
+        description "Borrows books and looks at the list of loans."
+
+element "web" as "c4.container"
+    with
+        id "web"
+        title "Web pages"
+        properties
+            platform "Python"
+
+element "search" as "c4.component"
+    with
+        id "search"
+        title "Search"
+        description "Finds books by word."
+        properties
+            platform "module"
+
+element "loans" as "c4.component"
+    with
+        id "loans"
+        title "Loans"
+        description "Starts and ends a loan."
+        properties
+            platform "module"
+
+element "sign" as "c4.component"
+    with
+        id "sign"
+        title "Sign-in"
+        description "Checks the library card."
+        properties
+            platform "module"
+
+element "db" as "c4.store"
+    with
+        id "db"
+        title "Library data"
+        description "Books, readers, loans."
+        properties
+            platform "Firebird"
+
+relation "link1" as "c4.rel"
+    with
+        id "link1"
+        title "signs in"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "sign"
+        properties
+            transport "HTTPS"
+
+relation "link2" as "c4.rel"
+    with
+        id "link2"
+        title "looks for a book"
+        endpoints
+            item
+                definition
+                    id "reader"
+            item
+                definition
+                    id "search"
+        properties
+            transport "HTTPS"
+
+relation "link3" as "c4.rel"
+    with
+        id "link3"
+        title "allows"
+        endpoints
+            item
+                definition
+                    id "sign"
+            item
+                definition
+                    id "loans"
+
+relation "link4" as "c4.rel"
+    with
+        id "link4"
+        title "reads"
+        endpoints
+            item
+                definition
+                    id "search"
+            item
+                definition
+                    id "db"
+        properties
+            transport "SQL"
+
+relation "link5" as "c4.rel"
+    with
+        id "link5"
+        title "writes"
+        endpoints
+            item
+                definition
+                    id "loans"
+            item
+                definition
+                    id "db"
+        properties
+            transport "SQL"
+
+view "view" as "c4.component@1"
+    with
+        id "view"
+        title "Components of the web pages"
+        selection
+            include
+                item
+                    id "reader"
+                item
+                    id "web"
+                item
+                    id "search"
+                item
+                    id "loans"
+                item
+                    id "sign"
+                item
+                    id "db"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 190
+            row_gap 70
+        regions
+            item
+                id "region1"
+                scope
+                    id "web"
+                members
+                    item
+                        id "search"
+                    item
+                        id "loans"
+                    item
+                        id "sign"
+        background
+            color "#ffffff"

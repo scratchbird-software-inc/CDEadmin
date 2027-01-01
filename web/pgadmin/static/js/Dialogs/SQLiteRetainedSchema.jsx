@@ -110,7 +110,7 @@ export default function SQLiteRetainedSchema({post,ensureSession,sessionId,datab
         disabled={locked} onGenerate={alter} />
       <FirebirdCatalogDesigner engine="sqlite" baseline={baseline} disabled={locked} storage={false}
         onReview={(value,original)=>{setBaseline(original);setDesired(value);setAlterations([]);setPreview(null);setReceipt(null);setConfirmed(false);live.current=false;}} />
-      <Button component="label" disabled={locked}>Load desired session SBN<input hidden type="file" aria-label="Desired original-session SBN file" accept=".json,.ddn" onChange={async event=>{
+      <Button component="label" disabled={locked}>Load desired session SBN<input hidden type="file" aria-label="Desired original-session SBN file" accept=".json,.sbnd,.ddn" onChange={async event=>{
         const file=event.target.files?.[0],token=serial.current;if(!file)return;
         try {const value=await file.text();if(token===serial.current && active.current){setDesired(value);setAlterations([]);setPreview(null);setReceipt(null);setConfirmed(false);live.current=false;}}
         catch(failure){if(token===serial.current && active.current)setError(failure.message);}

@@ -1,0 +1,146 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title 1
+        metadata
+            x_record
+                label 1
+                value 1
+
+element "r2" as "record"
+    with
+        id "r2"
+        title 1.5
+        metadata
+            x_record
+                label 1.5
+                value 2
+
+element "r3" as "record"
+    with
+        id "r3"
+        title 2
+        metadata
+            x_record
+                label 2
+                value 2
+
+element "r4" as "record"
+    with
+        id "r4"
+        title 2.5
+        metadata
+            x_record
+                label 2.5
+                value 3
+
+element "r5" as "record"
+    with
+        id "r5"
+        title 3
+        metadata
+            x_record
+                label 3
+                value 3
+
+element "r6" as "record"
+    with
+        id "r6"
+        title 3.5
+        metadata
+            x_record
+                label 3.5
+                value 3
+
+element "r7" as "record"
+    with
+        id "r7"
+        title 4
+        metadata
+            x_record
+                label 4
+                value 4
+
+element "r8" as "record"
+    with
+        id "r8"
+        title 8
+        metadata
+            x_record
+                label 8
+                value 9
+
+element "r9" as "record"
+    with
+        id "r9"
+        title 9
+        metadata
+            x_record
+                label 9
+                value 9
+
+element "r10" as "record"
+    with
+        id "r10"
+        title 10
+        metadata
+            x_record
+                label 10
+                value 10
+
+view "view" as "chart.densityheatmap@1"
+    with
+        id "view"
+        title "Density heatmap"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                    item
+                        id "r5"
+                    item
+                        id "r6"
+                    item
+                        id "r7"
+                    item
+                        id "r8"
+                    item
+                        id "r9"
+                    item
+                        id "r10"
+                mark "densityheatmap"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                x_type "number"
+                bin_count 4

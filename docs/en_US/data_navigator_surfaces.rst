@@ -527,11 +527,11 @@ map library or a network request.
 
 GRV-01. **Graph** is a right-drawer view of the active result set (View/Results
 menu item *Graph*, the Graph control of the result toolbar). It is a hand-off of
-the result's rows to the shared DDN chart path (``DDNViewerSurface`` over the
+the result's rows to the shared SBN chart path (``DDNViewerSurface`` over the
 host scene engine, the path Analytics displays and reports use). The editor owns
 no chart component and does not use Chart.js. Rows are not sent back to the host:
 the host reads the active result set's own view (after the result's filters and
-sorts) and writes the DDN document there (``report_templates.display_ddn.report_ddn``,
+sorts) and writes the SBN document there (``report_templates.display_ddn.report_ddn``,
 the one-shot chart writer reports already use).
 
 GRV-02. **Capabilities kept from the Graph Visualiser.** Chart type: line, stacked
@@ -540,7 +540,7 @@ array, or the row number. Y axis (the value for a pie): one or more numeric
 columns; several Y columns are several series. The chart is made when the person
 presses Generate, it is redrawn from the current result when the result changes
 (the choices that still name a column are kept), and the controls collapse. Stacked
-line is a stacked area (DDN ``area`` with ``stack``) because DDN draws a stacked
+line is a stacked area (SBN ``area`` with ``stack``) because SBN draws a stacked
 line as filled. Zoom to original is the viewer's Fit; Download is the viewer's SVG
 export (the Query Tool saved PNG; SVG is the form the shared viewer produces).
 
@@ -548,15 +548,15 @@ GRV-03. **Bounds and honesty.** A chart draws at most 500 rows (the report chart
 limit); the panel says how many rows the result has and how many were drawn, and a
 pie of more than 500 slices is refused with that reason. The Query Tool preference
 set for graphs (show data points, different point styles, mouse tracking, line
-width) is not carried: the shared viewer draws marks with DDN's own defaults, and a
-display option that DDN does not state is not applied (see ``display_ddn``). A
+width) is not carried: the shared viewer draws marks with SBN's own defaults, and a
+display option that SBN does not state is not applied (see ``display_ddn``). A
 column the chart cannot use (no numeric Y, a non-numeric Y chosen) is refused with
 the reason, never drawn as something else. Values reach the host as stored in the
 result buffer; numbers are read as numbers, other values as text.
 
 GRV-04. **Host action.** ``result_chart`` (SQL surface action) takes ``chart_type``
 (``line``, ``stacked_line``, ``bar``, ``stacked_bar``, ``pie``), ``x`` (a column
-name or ``<Row Number>``) and ``y`` (list of column names) and returns the DDN
+name or ``<Row Number>``) and ``y`` (list of column names) and returns the SBN
 workspace (``files``, ``entry``, ``view``), the number of rows in the view and the
 number drawn. It never modifies the result, session or history. A request that
 names an unknown column, no Y column, or a non-numeric Y column is a refusal with
@@ -564,7 +564,7 @@ the reason.
 
 GEO-01. **Geometry** is a right-drawer view (Result menu *Show Geometry*, and the
 cell menu item *Show Geometry* on a geometry cell). It shows the geometry values
-of one geometry column of the active result as outlines, through DDN
+of one geometry column of the active result as outlines, through SBN
 ``geo.outline@1`` over the shared viewer (the same view the MySQL spatial staging
 dialog uses). The cell menu item draws the selected cell's value alone; the Result
 menu item draws the column. There is no tile layer, no network request and no
@@ -667,7 +667,7 @@ Implemented in that commit:
 Recorded verification: 16 targeted JavaScript tests passed across Data Viewer,
 SQL Editor and record editing. Tests include adaptive sizing, bookmarks,
 keyboard navigation/page movement and focused help. The descriptor gate passed:
-159 tests passed and 66 skipped. DDN refresh verified source revision
+159 tests passed and 66 skipped. SBN refresh verified source revision
 ``a0a26c621cc1d52572701f73854d1c3cb6aeaa82``. Existing lint errors remain; the
 recorded changed-file count decreased from 12 to 9 errors (two warnings remain).
 This is not a clean full-project lint claim.
@@ -925,7 +925,7 @@ See :doc:`data_navigator_outstanding_work` for the current handoff checklist.
 
 On resuming work, read this document, inspect the current source and ledger, and
 continue outstanding requirements without treating the mockups as implemented.
-Preserve uncommitted files. Refresh DDN before build/commit-validation tests as
+Preserve uncommitted files. Refresh SBN before build/commit-validation tests as
 required by ``AGENTS.md``. Keep disposable files in the designated work area.
 
 Live acceptance for these two surfaces covers PostgreSQL, MySQL, MariaDB,

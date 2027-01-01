@@ -58,19 +58,19 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, stages_text: Any) -
     counts = [0] * len(stages)
     seen: set[str] = set()
     if not _clean(board):
-        issues.append(make_issue('DDN-REQ-BOARD', 'No record name is written (req_board)', None, incomplete=True))
+        issues.append(make_issue('SBN-REQ-BOARD', 'No record name is written (req_board)', None, incomplete=True))
     if not stages:
-        issues.append(make_issue('DDN-REQ-STAGES', 'No stages are written (req_stages): no stage can be read', None, incomplete=True))
+        issues.append(make_issue('SBN-REQ-STAGES', 'No stages are written (req_stages): no stage can be read', None, incomplete=True))
     elif len(set(names)) < 2:
-        issues.append(make_issue('DDN-REQ-STAGES', 'req_stages needs at least two different names', None, error=True))
+        issues.append(make_issue('SBN-REQ-STAGES', 'req_stages needs at least two different names', None, error=True))
     elif len(set(names)) < len(names):
-        issues.append(make_issue('DDN-REQ-STAGES', 'req_stages names a stage twice: the first one is used', None, error=True))
+        issues.append(make_issue('SBN-REQ-STAGES', 'req_stages names a stage twice: the first one is used', None, error=True))
     rows: list[dict[str, Any]] = []
     for i, node in enumerate(inputs):
         key = node['key']
         kind, stage, owner, evidence, ident = (_clean(node.get(n)) for n in ('kind', 'stage', 'owner', 'evidence', 'id'))
         if kind and kind != KIND:
-            issues.append(make_issue('DDN-REQ-KIND', 'The kind of a request must be request', key, error=True))
+            issues.append(make_issue('SBN-REQ-KIND', 'The kind of a request must be request', key, error=True))
         written = items_of(node.get('provided'))
         have = {_same(t) for t in written}
         listed = items_of(node.get('needs'))
@@ -78,32 +78,32 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, stages_text: Any) -
         needs = [{'text': t, 'provided': _same(t) in have} for t in listed]
         extras = [t for t in written if _same(t) not in wanted]
         for t in extras:
-            issues.append(make_issue('DDN-REQ-PROVIDED', 'The provided item "%s" matches no needs item' % t, key))
+            issues.append(make_issue('SBN-REQ-PROVIDED', 'The provided item "%s" matches no needs item' % t, key))
         at = names.index(_same(stage)) if stage and stages and _same(stage) in names else -1
         if not stage:
-            issues.append(make_issue('DDN-REQ-STAGE', 'This request has no stage', key))
+            issues.append(make_issue('SBN-REQ-STAGE', 'This request has no stage', key))
         elif stages and at < 0:
-            issues.append(make_issue('DDN-REQ-STAGE', 'The stage "%s" is not one of the stages' % stage, key, error=True))
+            issues.append(make_issue('SBN-REQ-STAGE', 'The stage "%s" is not one of the stages' % stage, key, error=True))
         if at >= 0:
             counts[at] += 1
         p = sum(1 for n in needs if n['provided'])
         if stages and stage and _same(stage) == names[-1]:
             if p < len(needs):
-                issues.append(make_issue('DDN-REQ-FULFILLED', 'Fulfilled with information outstanding', key))
+                issues.append(make_issue('SBN-REQ-FULFILLED', 'Fulfilled with information outstanding', key))
             if not evidence:
-                issues.append(make_issue('DDN-REQ-FULFILLED', 'Fulfilled without evidence', key))
+                issues.append(make_issue('SBN-REQ-FULFILLED', 'Fulfilled without evidence', key))
         if not owner:
-            issues.append(make_issue('DDN-REQ-OWNER', 'This request has no owner', key))
+            issues.append(make_issue('SBN-REQ-OWNER', 'This request has no owner', key))
         if ident:
             k = _same(ident)
             if k in seen:
-                issues.append(make_issue('DDN-REQ-DUPLICATE', 'The request identifier %s is used twice' % ident, key))
+                issues.append(make_issue('SBN-REQ-DUPLICATE', 'The request identifier %s is used twice' % ident, key))
             else:
                 seen.add(k)
         rows.append({'key': key, 'number': i + 1, 'title': _clean(node.get('title')), 'id': ident, 'requester': _clean(node.get('requester')), 'owner': owner,
                      'needs': needs, 'extras': extras, 'provided': p, 'stage': stage, 'stage_index': at, 'evidence': evidence, 'note': _clean(node.get('note'))})
     if not rows:
-        issues.append(make_issue('DDN-REQ-EMPTY', 'No request is written', None))
+        issues.append(make_issue('SBN-REQ-EMPTY', 'No request is written', None))
     return {'stages': stages, 'rows': rows, 'counts': counts, 'issues': issues}
 
 
@@ -289,7 +289,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

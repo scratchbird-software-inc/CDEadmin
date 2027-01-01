@@ -12,7 +12,7 @@ export interface SpcInput {
 }
 /** `incomplete` marks something only missing (a value, a baseline): a warning while the file is a draft, an error in a review. `error` marks a wrong value. */
 export interface SpcIssue {
-    readonly code: 'DDN-SPC-VALUE' | 'DDN-SPC-BASELINE' | 'DDN-SPC-EMPTY' | 'DDN-SPC-DUPLICATE';
+    readonly code: 'SBN-SPC-VALUE' | 'SBN-SPC-BASELINE' | 'SBN-SPC-EMPTY' | 'SBN-SPC-DUPLICATE';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

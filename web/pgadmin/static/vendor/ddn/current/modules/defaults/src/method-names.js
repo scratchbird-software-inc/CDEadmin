@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Generated from the adopted codex; run profiles/tools/generate.py.
 // Method IDs, slugs and display names from view-workarea-application.json.
-export const methodNamesSourceHash = "24ba69c924981fd0d299f656a546e4244ac8ab5f012173465aea917e4ef34b5e";
+export const methodNamesSourceHash = "0f96c505b465d1eb98f45d36b6bf05393fbfd413425548c253e8236da711a74a";
 export const methodNames = Object.freeze({
-    "MT01": "ddn",
+    "MT01": "sbn",
     "MT02": "uml",
     "MT03": "chen",
     "MT04": "flowchart",
@@ -27,7 +27,7 @@ export const methodNames = Object.freeze({
     "MT22": "chebotko"
 });
 export const methodLabels = Object.freeze({
-    "MT01": "DDN",
+    "MT01": "SBN",
     "MT02": "UML",
     "MT03": "Chen",
     "MT04": "Flowchart",

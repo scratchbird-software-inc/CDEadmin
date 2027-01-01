@@ -48,7 +48,7 @@ export function fromPlantUmlEr(lines, context) {
             return;
         }
         comments.push('Note: ' + text);
-        notes.approximated(n, 'A note that is not attached to anything is kept as a comment in the DDN text');
+        notes.approximated(n, 'A note that is not attached to anything is kept as a comment in the SBN text');
     };
     const closeNote = () => {
         if (!noteBlock)
@@ -84,7 +84,7 @@ export function fromPlantUmlEr(lines, context) {
                 continue;
             const { extraKeys, mandatory, ...plainAttribute } = attribute;
             if (extraKeys.length)
-                notes.approximated(n, `${open.id}.${attribute.name}: a column has one key in DDN; ${extraKeys.join(', ')} is kept in its comment`);
+                notes.approximated(n, `${open.id}.${attribute.name}: a column has one key in SBN; ${extraKeys.join(', ')} is kept in its comment`);
             if (mandatory)
                 mandatoryMarks.push(n);
             open.attributes.push(plainAttribute);
@@ -185,7 +185,7 @@ export function fromPlantUmlEr(lines, context) {
                     notes.unsupported(n, 'A note link that does not end at an entity is not carried');
                 continue;
             }
-            notes.unsupported(n, `${a} to ${b}: a link without crow's-foot marks cannot be drawn (DDN's ERD needs a cardinality at each end): ${t}`);
+            notes.unsupported(n, `${a} to ${b}: a link without crow's-foot marks cannot be drawn (SBN's ERD needs a cardinality at each end): ${t}`);
             continue;
         }
         notes.unsupported(n, 'Statement not understood: ' + t);
@@ -197,10 +197,10 @@ export function fromPlantUmlEr(lines, context) {
     for (const [id, note] of floating)
         if (!note.used) {
             comments.push(`Note ${id}: ${note.text}`);
-            notes.approximated(note.line, `Note ${id} is not attached to anything; kept as a comment in the DDN text`);
+            notes.approximated(note.line, `Note ${id} is not attached to anything; kept as a comment in the SBN text`);
         }
     if (!entities.size)
-        return { ddn: '', diagram: 'er', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The entity diagram has no entities: nothing to convert' }] };
+        return { sbn: '', diagram: 'er', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The entity diagram has no entities: nothing to convert' }] };
     if (context.header)
         notes.dropped(lines[0]?.n ?? 0, 'Header text not carried');
     if (context.footer)

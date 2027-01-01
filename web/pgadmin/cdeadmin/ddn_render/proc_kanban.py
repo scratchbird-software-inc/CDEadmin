@@ -75,16 +75,16 @@ def issues(chosen: list[parse.Record]) -> list[dict[str, Any]]:
                 continue
             first = owner.get(member)
             if first is not None and first != column.id:
-                out.append({'code': 'DDN-KANBAN-COLUMN', 'severity': 'error', 'message': 'A card can be in only one column', 'target': column.id})
+                out.append({'code': 'SBN-KANBAN-COLUMN', 'severity': 'error', 'message': 'A card can be in only one column', 'target': column.id})
             elif first is None:
                 owner[member] = column.id
                 held += 1
         wip = c.settings(column, 'x_kanban').get('wip')
         if isinstance(wip, (int, float)) and not isinstance(wip, bool) and held > wip:
-            out.append({'code': 'DDN-KANBAN-WIP', 'severity': 'warning', 'message': 'Column holds %d cards but its limit is %s' % (held, _shown(wip)), 'target': column.id})
+            out.append({'code': 'SBN-KANBAN-WIP', 'severity': 'warning', 'message': 'Column holds %d cards but its limit is %s' % (held, _shown(wip)), 'target': column.id})
     for n in chosen:
         if n.role == 'object' and n.id not in owner:
-            out.append({'code': 'DDN-KANBAN-NOCOLUMN', 'severity': 'warning', 'message': 'This card is in no column; it is listed under the board', 'target': n.id})
+            out.append({'code': 'SBN-KANBAN-NOCOLUMN', 'severity': 'warning', 'message': 'This card is in no column; it is listed under the board', 'target': n.id})
     return out
 
 

@@ -25,27 +25,27 @@ def found(result):
 
 
 def diagnostics_of(case, **kw):
-    text = (conformance.CONFORMANCE / 'ddn' / (case + '.ddn')).read_text()
-    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, **kw)['diagnostics'] if d.get('code', '').startswith('DDN-CHG')]
+    text = (conformance.CONFORMANCE / 'sbn' / (case + '.sbnd')).read_text()
+    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, **kw)['diagnostics'] if d.get('code', '').startswith('SBN-CHG')]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_change_log_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'chg.log@1']
         self.assertEqual(len(names), 28)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
     def test_diagnostics_of_drawn_cases(self):
-        self.assertTrue(any(code == 'DDN-CHG-LOG' and sev == 'warning' for code, sev, _ in diagnostics_of('1591-chg-no-log')))
-        self.assertTrue(any(code == 'DDN-CHG-STATUS' and sev == 'error' for code, sev, _ in diagnostics_of('1585-chg-status-unknown')))
-        self.assertTrue(any(code == 'DDN-CHG-OUTCOME' and sev == 'error' for code, sev, _ in diagnostics_of('1587-chg-outcome-unknown')))
-        self.assertTrue(any(code == 'DDN-CHG-NOAPPROVAL' and sev == 'warning' for code, sev, _ in diagnostics_of('1579-chg-no-approval')))
+        self.assertTrue(any(code == 'SBN-CHG-LOG' and sev == 'warning' for code, sev, _ in diagnostics_of('1591-chg-no-log')))
+        self.assertTrue(any(code == 'SBN-CHG-STATUS' and sev == 'error' for code, sev, _ in diagnostics_of('1585-chg-status-unknown')))
+        self.assertTrue(any(code == 'SBN-CHG-OUTCOME' and sev == 'error' for code, sev, _ in diagnostics_of('1587-chg-outcome-unknown')))
+        self.assertTrue(any(code == 'SBN-CHG-NOAPPROVAL' and sev == 'warning' for code, sev, _ in diagnostics_of('1579-chg-no-approval')))
 
     def test_a_missing_log_name_is_an_error_in_a_review(self):
-        self.assertEqual([d[1] for d in diagnostics_of('1591-chg-no-log', review=True) if d[0] == 'DDN-CHG-LOG'], ['error'])
-        self.assertEqual([d[1] for d in diagnostics_of('1591-chg-no-log') if d[0] == 'DDN-CHG-LOG'], ['warning'])
+        self.assertEqual([d[1] for d in diagnostics_of('1591-chg-no-log', review=True) if d[0] == 'SBN-CHG-LOG'], ['error'])
+        self.assertEqual([d[1] for d in diagnostics_of('1591-chg-no-log') if d[0] == 'SBN-CHG-LOG'], ['warning'])
 
 
 class Items(unittest.TestCase):
@@ -63,21 +63,21 @@ class Checks(unittest.TestCase):
 
     def test_log_name_is_incomplete_and_empty_is_a_warning(self):
         r = c.analyse([], '')
-        self.assertEqual(found(r), [('DDN-CHG-EMPTY', 'warning', None), ('DDN-CHG-LOG', 'warning', None)])
-        self.assertTrue(next(i for i in r['issues'] if i['code'] == 'DDN-CHG-LOG')['incomplete'])
-        self.assertNotIn('incomplete', next(i for i in r['issues'] if i['code'] == 'DDN-CHG-EMPTY'))
+        self.assertEqual(found(r), [('SBN-CHG-EMPTY', 'warning', None), ('SBN-CHG-LOG', 'warning', None)])
+        self.assertTrue(next(i for i in r['issues'] if i['code'] == 'SBN-CHG-LOG')['incomplete'])
+        self.assertNotIn('incomplete', next(i for i in r['issues'] if i['code'] == 'SBN-CHG-EMPTY'))
 
     def test_wrong_values_are_errors(self):
         r = c.analyse([rec('a', kind='x', status='odd', outcome='odd', approvals='nocolon; Bob: maybe')], 'L')
-        self.assertEqual([i['code'] for i in r['issues'] if i['severity'] == 'error'], ['DDN-CHG-KIND', 'DDN-CHG-STATUS', 'DDN-CHG-OUTCOME', 'DDN-CHG-APPROVAL', 'DDN-CHG-APPROVAL'])
+        self.assertEqual([i['code'] for i in r['issues'] if i['severity'] == 'error'], ['SBN-CHG-KIND', 'SBN-CHG-STATUS', 'SBN-CHG-OUTCOME', 'SBN-CHG-APPROVAL', 'SBN-CHG-APPROVAL'])
         self.assertTrue(all('incomplete' not in i for i in r['issues']))
 
     def test_warnings(self):
         r = c.analyse([rec('a', id='C1', status='closed', plan='', affected='', approvals='Ann: rejected', met='z'),
                        rec('b', id='c1', status='proposed', outcome='failed')], 'L')
-        self.assertEqual(found(r), [('DDN-CHG-AFFECTED', 'warning', 'a'), ('DDN-CHG-CLOSED', 'warning', 'a'), ('DDN-CHG-DUPLICATE', 'warning', 'b'),
-                                    ('DDN-CHG-MET', 'warning', 'a'), ('DDN-CHG-NOAPPROVAL', 'warning', 'a'), ('DDN-CHG-OUTCOMEEARLY', 'warning', 'b'),
-                                    ('DDN-CHG-PLAN', 'warning', 'a'), ('DDN-CHG-REJECTED', 'warning', 'a')])
+        self.assertEqual(found(r), [('SBN-CHG-AFFECTED', 'warning', 'a'), ('SBN-CHG-CLOSED', 'warning', 'a'), ('SBN-CHG-DUPLICATE', 'warning', 'b'),
+                                    ('SBN-CHG-MET', 'warning', 'a'), ('SBN-CHG-NOAPPROVAL', 'warning', 'a'), ('SBN-CHG-OUTCOMEEARLY', 'warning', 'b'),
+                                    ('SBN-CHG-PLAN', 'warning', 'a'), ('SBN-CHG-REJECTED', 'warning', 'a')])
 
     def test_approval_splits_at_the_last_colon(self):
         a = c.analyse([rec('a', approvals='Team: Ann: approved')], 'L')['rows'][0]['approvals'][0]

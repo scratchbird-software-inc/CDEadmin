@@ -1,0 +1,101 @@
+version sbnd_v1.00
+
+element "station" as "uaf.resourceperformer"
+    with
+        id "station"
+        title "River station"
+
+element "gauge" as "uaf.resource"
+    with
+        id "gauge"
+        title "Water gauge"
+
+element "power" as "uaf.resource"
+    with
+        id "power"
+        title "Solar panel"
+
+element "measure" as "uaf.resourcefunction"
+    with
+        id "measure"
+        title "Measure level"
+
+element "radio" as "uaf.technology"
+    with
+        id "radio"
+        title "Long-range radio"
+        description "Low power, short messages."
+
+relation "link1" as "uaf.performs"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "station"
+            item
+                definition
+                    id "measure"
+
+relation "link2" as "uaf.supports"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "gauge"
+            item
+                definition
+                    id "measure"
+
+relation "link3" as "uaf.supports"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "power"
+            item
+                definition
+                    id "gauge"
+
+relation "link4" as "uaf.supports"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "radio"
+            item
+                definition
+                    id "station"
+
+view "view" as "uaf.resources@1"
+    with
+        id "view"
+        title "What a river station needs"
+        selection
+            include
+                item
+                    id "station"
+                item
+                    id "gauge"
+                item
+                    id "power"
+                item
+                    id "measure"
+                item
+                    id "radio"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

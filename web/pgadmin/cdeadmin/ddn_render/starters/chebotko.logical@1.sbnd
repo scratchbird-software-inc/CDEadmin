@@ -1,0 +1,191 @@
+version sbnd_v1.00
+
+element "t1" as "table"
+    with
+        id "t1"
+        title "videos_by_user"
+        members
+            item
+                id "t1c0"
+            item
+                id "t1c1"
+            item
+                id "t1c2"
+            item
+                id "t1c3"
+            item
+                id "t1c4"
+            item
+                id "t1c5"
+        metadata
+            x_chebotko
+                queries
+                    item "Q1: find the videos a user added, newest day first"
+
+element "t1c0" as "field"
+    with
+        id "t1c0"
+        title "user_id"
+        content
+            parent
+                id "t1"
+            ordinal 0
+        properties
+            datatype "uuid"
+            key "partition"
+
+element "t1c1" as "field"
+    with
+        id "t1c1"
+        title "day"
+        content
+            parent
+                id "t1"
+            ordinal 1
+        properties
+            datatype "date"
+            key "clustering"
+            sort "desc"
+
+element "t1c2" as "field"
+    with
+        id "t1c2"
+        title "video_id"
+        content
+            parent
+                id "t1"
+            ordinal 2
+        properties
+            datatype "uuid"
+            key "clustering"
+            sort "asc"
+
+element "t1c3" as "field"
+    with
+        id "t1c3"
+        title "user_name"
+        content
+            parent
+                id "t1"
+            ordinal 3
+        properties
+            datatype "text"
+        metadata
+            x_member
+                static true
+
+element "t1c4" as "field"
+    with
+        id "t1c4"
+        title "title"
+        content
+            parent
+                id "t1"
+            ordinal 4
+        properties
+            datatype "text"
+
+element "t1c5" as "field"
+    with
+        id "t1c5"
+        title "tags"
+        content
+            parent
+                id "t1"
+            ordinal 5
+        properties
+            datatype "text"
+            shape "set"
+
+element "t2" as "table"
+    with
+        id "t2"
+        title "comments_by_video"
+        members
+            item
+                id "t2c0"
+            item
+                id "t2c1"
+            item
+                id "t2c2"
+            item
+                id "t2c3"
+            item
+                id "t2c4"
+        metadata
+            x_chebotko
+                queries
+                    item "Q2: find the comments on a video, newest first"
+                    item "Q3: find the newest comment of a video"
+
+element "t2c0" as "field"
+    with
+        id "t2c0"
+        title "video_id"
+        content
+            parent
+                id "t2"
+            ordinal 0
+        properties
+            datatype "uuid"
+            key "partition"
+
+element "t2c1" as "field"
+    with
+        id "t2c1"
+        title "sent"
+        content
+            parent
+                id "t2"
+            ordinal 1
+        properties
+            datatype "timeuuid"
+            key "clustering"
+            sort "desc"
+
+element "t2c2" as "field"
+    with
+        id "t2c2"
+        title "video_title"
+        content
+            parent
+                id "t2"
+            ordinal 2
+        properties
+            datatype "text"
+        metadata
+            x_member
+                static true
+
+element "t2c3" as "field"
+    with
+        id "t2c3"
+        title "user_id"
+        content
+            parent
+                id "t2"
+            ordinal 3
+        properties
+            datatype "uuid"
+
+element "t2c4" as "field"
+    with
+        id "t2c4"
+        title "text"
+        content
+            parent
+                id "t2"
+            ordinal 4
+        properties
+            datatype "text"
+
+view "view" as "chebotko.logical@1"
+    with
+        id "view"
+        title "Chebotko logical"
+        selection
+            include
+                item
+                    id "t1"
+                item
+                    id "t2"

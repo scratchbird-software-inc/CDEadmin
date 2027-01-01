@@ -1,7 +1,7 @@
-// Mermaid treemap-beta → DDN chart.treemap@1. Indented nodes become dotted paths; each valued leaf is one record.
+// Mermaid treemap-beta → SBN chart.treemap@1. Indented nodes become dotted paths; each valued leaf is one record.
 import { label, Names, Notes, Writer } from '../common.js';
 import { toNumber, writeChart } from './pie.js';
-/** DDN splits a hierarchy path at ".", so a dot inside a name is written as a one-dot leader. */
+/** SBN splits a hierarchy path at ".", so a dot inside a name is written as a one-dot leader. */
 const segment = (name) => name.replace(/\./g, '․');
 export function treemap(lines, title, notes) {
     const first = lines[0]?.n ?? 0;
@@ -46,7 +46,7 @@ export function treemap(lines, title, notes) {
             return;
         }
         if (node.name.includes('.'))
-            notes.approximated(node.line, `"." in "${node.name}" is written as a one-dot leader, because DDN reads "." as a level separator`);
+            notes.approximated(node.line, `"." in "${node.name}" is written as a one-dot leader, because SBN reads "." as a level separator`);
         if (node.children.length) {
             if (node.value !== undefined)
                 notes.dropped(node.line, `Value on "${node.name}" not carried: a group's size is the sum of what it holds`);
@@ -58,7 +58,7 @@ export function treemap(lines, title, notes) {
             return;
         }
         if (here.length > 3) {
-            notes.unsupported(node.line, `"${node.name}" is nested ${here.length} levels deep; DDN treemaps hold at most three levels`);
+            notes.unsupported(node.line, `"${node.name}" is nested ${here.length} levels deep; SBN treemaps hold at most three levels`);
             return;
         }
         const key = here.join('.');
@@ -72,14 +72,14 @@ export function treemap(lines, title, notes) {
     roots.forEach(r => walk(r, []));
     if (!rows.length) {
         notes.unsupported(first, 'The treemap has no valued leaves to draw');
-        return { ddn: '', diagram: 'treemap-beta', report: notes.list };
+        return { sbn: '', diagram: 'treemap-beta', report: notes.list };
     }
     const names = new Names(), out = new Writer();
-    out.line(0, 'version ddn-next-1').blank();
+    out.line(0, 'version sbnd_v1.00').blank();
     writeChart(out, names, {
         profile: 'chart.treemap@1', viewName: names.fresh(heading ?? 'Treemap'), ...(heading ? { title: heading } : {}), rows,
         options: { mark: 'treemap', x: 'metadata.x_record.path', y: 'metadata.x_record.value' },
     });
-    return { ddn: out.toString(), diagram: 'treemap-beta', profile: 'chart.treemap@1', report: notes.list };
+    return { sbn: out.toString(), diagram: 'treemap-beta', profile: 'chart.treemap@1', report: notes.list };
 }
 //# sourceMappingURL=treemap.js.map

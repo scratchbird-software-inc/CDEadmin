@@ -1,0 +1,10 @@
+version sbnd_v1.00
+
+view "view" as "canvas.pest@1"
+    with
+        id "view"
+        title "PEST analysis"
+        selection
+            include
+        projection
+            options

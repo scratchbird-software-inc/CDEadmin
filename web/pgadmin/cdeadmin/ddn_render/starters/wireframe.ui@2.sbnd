@@ -1,0 +1,138 @@
+version sbnd_v1.00
+
+element "orders" as "ui.frame"
+    with
+        id "orders"
+        title "Orders"
+
+element "tabs" as "ui.tabs"
+    with
+        id "tabs"
+        title "Orders"
+        metadata
+            x_ui
+                options
+                    item "Open"
+                    item "Delivered"
+                    item "Returned"
+
+element "find" as "ui.input"
+    with
+        id "find"
+        title "Find an order"
+        metadata
+            x_ui
+                placeholder "Order number or customer"
+
+element "status" as "ui.dropdown"
+    with
+        id "status"
+        title "Status"
+        metadata
+            x_ui
+                options
+                    item "All statuses"
+                    item "Waiting"
+                    item "Packed"
+                    item "Sent"
+
+element "mine" as "ui.checkbox"
+    with
+        id "mine"
+        title "Only my orders"
+        metadata
+            x_ui
+                checked true
+
+element "grid" as "ui.grid"
+    with
+        id "grid"
+        title "Open orders"
+        metadata
+            x_ui
+                columns
+                    item
+                        name "Order"
+                        width 1
+                        datatype "integer"
+                    item
+                        name "Customer"
+                        width 2
+                        datatype "text"
+                    item
+                        name "Due"
+                        width 1
+                        datatype "date"
+                    item
+                        name "Total"
+                        width 1
+                        datatype "decimal"
+
+element "map" as "ui.image"
+    with
+        id "map"
+        title "Delivery map"
+        members
+            item
+                id "stop"
+
+element "stop" as "ui.region"
+    with
+        id "stop"
+        title "Next stop"
+        metadata
+            x_ui
+                bounds
+                    x 0.62
+                    y 0.15
+                    width 0.3
+                    height 0.27
+
+element "open" as "ui.button"
+    with
+        id "open"
+        title "Open order"
+
+view "view" as "wireframe.ui@2"
+    with
+        id "view"
+        title "Order overview screen"
+        selection
+            include
+                item
+                    id "orders"
+                item
+                    id "tabs"
+                item
+                    id "find"
+                item
+                    id "status"
+                item
+                    id "mine"
+                item
+                    id "grid"
+                item
+                    id "map"
+                item
+                    id "open"
+        regions
+            item
+                id "r"
+                name "Orders"
+                scope
+                    id "orders"
+                members
+                    item
+                        id "tabs"
+                    item
+                        id "find"
+                    item
+                        id "status"
+                    item
+                        id "mine"
+                    item
+                        id "grid"
+                    item
+                        id "map"
+                    item
+                        id "open"

@@ -1,0 +1,284 @@
+version sbnd_v1.00
+
+element "e1" as "epk.event"
+    with
+        id "e1"
+        title "Contract signed"
+
+element "and1" as "epk.connector"
+    with
+        id "and1"
+        title ""
+        metadata
+            x_epc
+                operator "and"
+
+element "f1" as "epk.function"
+    with
+        id "f1"
+        title "Prepare the desk"
+
+element "f2" as "epk.function"
+    with
+        id "f2"
+        title "Create the accounts"
+
+element "and2" as "epk.connector"
+    with
+        id "and2"
+        title ""
+        metadata
+            x_epc
+                operator "and"
+
+element "e2" as "epk.event"
+    with
+        id "e2"
+        title "Workplace ready"
+
+element "hr" as "epk.orgunit"
+    with
+        id "hr"
+        title "Office services"
+
+element "admin" as "epk.role"
+    with
+        id "admin"
+        title "System administrator"
+
+element "list" as "epk.infoobject"
+    with
+        id "list"
+        title "Access list"
+
+element "next" as "epk.processlink"
+    with
+        id "next"
+        title "First day"
+
+relation "r1" as "epk.next"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "and1"
+
+relation "r2" as "epk.next"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "and1"
+            item
+                definition
+                    id "f1"
+
+relation "r3" as "epk.next"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "and1"
+            item
+                definition
+                    id "f2"
+
+relation "r4" as "epk.next"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "and2"
+
+relation "r5" as "epk.next"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "f2"
+            item
+                definition
+                    id "and2"
+
+relation "r6" as "epk.next"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "and2"
+            item
+                definition
+                    id "e2"
+
+relation "r7" as "epk.assigned"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "hr"
+            item
+                definition
+                    id "f1"
+
+relation "r8" as "epk.assigned"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "admin"
+            item
+                definition
+                    id "f2"
+
+relation "r9" as "epk.infoflow"
+    with
+        id "r9"
+        endpoints
+            item
+                definition
+                    id "list"
+            item
+                definition
+                    id "f2"
+
+relation "r10" as "epk.links"
+    with
+        id "r10"
+        endpoints
+            item
+                definition
+                    id "next"
+            item
+                definition
+                    id "e2"
+
+view "view" as "epc.complete@1"
+    with
+        id "view"
+        title "New employee starts"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "and1"
+                item
+                    id "f1"
+                item
+                    id "f2"
+                item
+                    id "and2"
+                item
+                    id "e2"
+                item
+                    id "hr"
+                item
+                    id "admin"
+                item
+                    id "list"
+                item
+                    id "next"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+
+    use "e1" named "appearance:e1"
+        with
+            id "appearance:e1"
+            position
+                x 460
+                y 80
+
+    use "and1" named "appearance:and1"
+        with
+            id "appearance:and1"
+            position
+                x 526
+                y 210
+
+    use "f1" named "appearance:f1"
+        with
+            id "appearance:f1"
+            position
+                x 330
+                y 310
+
+    use "f2" named "appearance:f2"
+        with
+            id "appearance:f2"
+            position
+                x 590
+                y 310
+
+    use "and2" named "appearance:and2"
+        with
+            id "appearance:and2"
+            position
+                x 526
+                y 450
+
+    use "e2" named "appearance:e2"
+        with
+            id "appearance:e2"
+            position
+                x 460
+                y 560
+
+    use "hr" named "appearance:hr"
+        with
+            id "appearance:hr"
+            position
+                x 60
+                y 310
+
+    use "admin" named "appearance:admin"
+        with
+            id "appearance:admin"
+            position
+                x 860
+                y 250
+
+    use "list" named "appearance:list"
+        with
+            id "appearance:list"
+            position
+                x 860
+                y 370
+
+    use "next" named "appearance:next"
+        with
+            id "appearance:next"
+            position
+                x 800
+                y 560

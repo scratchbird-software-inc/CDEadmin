@@ -1,0 +1,71 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "g1.a"
+        metadata
+            x_record
+                label "g1.a"
+                to "g2.c"
+                value 3
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "g1.b"
+        metadata
+            x_record
+                label "g1.b"
+                to "g2.d"
+                value 2
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "g1.a"
+        metadata
+            x_record
+                label "g1.a"
+                to "g1.b"
+                value 1
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "g2.c"
+        metadata
+            x_record
+                label "g2.c"
+                to "g3.e"
+                value 4
+
+view "view" as "chart.edgebundle@1"
+    with
+        id "view"
+        title "Bundled edges"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                mark "edgebundle"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                target "metadata.x_record.to"

@@ -142,7 +142,7 @@ export function fromPlantUmlSequence(lines, context) {
     };
     const noteText = (head, text, n, what) => {
         pending.push(`${what} ${head}${text ? ': ' + text : ''}`);
-        notes.approximated(n, `${what} kept as a comment in the DDN text`);
+        notes.approximated(n, `${what} kept as a comment in the SBN text`);
     };
     const targets = (list, n) => list.split(',').map(x => x.trim()).filter(Boolean).map(x => titleOf(ref(x, n))).join(', ');
     /** `over A, B : text` / `left of A` tails: the targets and the text (undefined when the body follows on later lines). */
@@ -339,19 +339,19 @@ export function fromPlantUmlSequence(lines, context) {
             const top = stack.pop();
             if (top.box) {
                 pending.push(`Box ${top.box.name ? '"' + top.box.name + '" ' : ''}groups lifelines: ${top.box.members.map(titleOf).join(', ')}`);
-                notes.approximated(top.box.line, 'Box grouping of participants kept as a comment in the DDN text');
+                notes.approximated(top.box.line, 'Box grouping of participants kept as a comment in the SBN text');
             }
             continue;
         }
         if ((m = /^==\s*(.*?)\s*==$/.exec(t))) {
             pending.push('Divider: ' + clean(m[1], n));
-            notes.approximated(n, 'Divider kept as a comment in the DDN text');
+            notes.approximated(n, 'Divider kept as a comment in the SBN text');
             continue;
         }
         if (/^\.\.\.[^.]*\.\.\.$|^\.\.\.$/.test(t)) {
             const d = clean(t.replace(/^\.\.\.|\.\.\.$/g, ''), n);
             pending.push('Delay' + (d ? ': ' + d : ''));
-            notes.approximated(n, 'Delay kept as a comment in the DDN text');
+            notes.approximated(n, 'Delay kept as a comment in the SBN text');
             continue;
         }
         if (/^\|\|\|$|^\|\|\d+\|\|$/.test(t)) {
@@ -396,7 +396,7 @@ export function fromPlantUmlSequence(lines, context) {
         if (marker === 'x' && (leftGate || rightGate))
             sort = 'lost';
         else if (marker === 'x')
-            notes.approximated(n, 'A cross at the arrow end (lost message) is drawn as an ordinary message: DDN lost messages end at a gateway');
+            notes.approximated(n, 'A cross at the arrow end (lost message) is drawn as an ordinary message: SBN lost messages end at a gateway');
         else if (marker === 'o')
             notes.dropped(n, 'Circle at the arrow end not carried');
         if (other)
@@ -439,8 +439,8 @@ export function fromPlantUmlSequence(lines, context) {
     for (const d of deferred)
         notes.dropped(lines[lines.length - 1]?.n ?? 0, `Activation of ${titleOf(d.id)} with no message after it not carried`);
     if (!messages.length && !participants.size)
-        return { ddn: '', diagram: 'sequence', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The PlantUML sequence diagram has no participants or messages' }] };
-    // An activation never ended runs to the end of the diagram (DDN needs both anchors).
+        return { sbn: '', diagram: 'sequence', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The PlantUML sequence diagram has no participants or messages' }] };
+    // An activation never ended runs to the end of the diagram (SBN needs both anchors).
     const finish = messages[messages.length - 1];
     if (finish)
         for (const p of participants.values())

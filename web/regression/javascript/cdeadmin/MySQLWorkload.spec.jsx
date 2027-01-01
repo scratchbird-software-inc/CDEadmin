@@ -1,9 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import MySQLWorkload, { workloadDashboardFiles } from 'sources/Dialogs/MySQLWorkload';
+import MySQLWorkload from 'sources/Dialogs/MySQLWorkload';
 import { withTheme } from '../fake_theme';
-import viewer, { setupDDNDOM } from './ddnTestRuntime';
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => <div data-testid="workload-viewer">{props.files['dashboard.ddn']}</div>
+  HostFigure: props => <div data-testid="workload-viewer">{props.name} {JSON.stringify(props.data)}</div>
 }));
 const Component = withTheme(MySQLWorkload);
 const row = {
@@ -26,7 +25,6 @@ const snapshot = {
   }
 };
 describe('MySQL workload investigation', () => {
-  beforeAll(setupDDNDOM);
   it('does no native I/O until refresh and preserves exact native counters and escaped normalized SQL', async () => {
     const post = jest.fn(async () => snapshot);
     render(<Component post={post} />);
@@ -37,7 +35,7 @@ describe('MySQL workload investigation', () => {
     await screen.findByText('9007199254740993');
     expect(screen.getByText('18446744073709551615')).toBeVisible();
     expect(document.querySelector('img')).toBeNull();
-    expect(screen.getByTestId('workload-viewer')).toHaveTextContent('undetected resets remain possible');
+    expect(screen.getByTestId('workload-viewer')).toHaveTextContent('"count_star":"9007199254740993"');
     expect(post).toHaveBeenCalledWith({
       action: 'mysql_workload_snapshot',
       request: {
@@ -179,31 +177,5 @@ describe('MySQL workload investigation', () => {
       name: 'Selected digest waits'
     })).getByText('9')).toBeVisible();
     expect(post.mock.calls[1][0].action).toBe('mysql_workload_waits');
-  });
-  it('uses SBN data-only quoting and does not label cumulative counts as rates', async () => {
-    const files = workloadDashboardFiles({
-      groups: {
-        workload_waits: {
-          status: 'available',
-          rows: [{
-            event_name: 'wait "quoted" <script>',
-            sum_timer_wait: '999999999999999999',
-            count_star: '3'
-          }]
-        }
-      }
-    });
-    expect(files['dashboard.ddn']).toContain('999999999999999999');
-    expect(files['dashboard.ddn']).toContain('picoseconds; count 3');
-    expect(files['dashboard.ddn']).not.toContain('x_record.rate: "3"');
-    const workspace = await viewer.createWorkspace(files);
-    try {
-      expect((await workspace.render({
-        entry: 'dashboard.ddn',
-        view: 'dashboard'
-      })).diagnostics.filter(row => row.severity === 'error')).toEqual([]);
-    } finally {
-      workspace.destroy();
-    }
   });
 });

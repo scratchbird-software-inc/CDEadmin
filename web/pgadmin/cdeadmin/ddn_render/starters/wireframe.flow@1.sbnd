@@ -1,0 +1,210 @@
+version sbnd_v1.00
+
+element "home" as "ui.frame"
+    with
+        id "home"
+        title "Home"
+
+element "search" as "ui.input"
+    with
+        id "search"
+        title "Search recipes"
+        metadata
+            x_ui
+                placeholder "Ingredient or dish"
+
+element "banner" as "ui.image"
+    with
+        id "banner"
+        title "Dish of the day"
+        members
+            item
+                id "offer"
+
+element "offer" as "ui.region"
+    with
+        id "offer"
+        title "Today"
+        metadata
+            x_ui
+                bounds
+                    x 0.55
+                    y 0.1
+                    width 0.38
+                    height 0.3
+
+element "recipe" as "ui.frame"
+    with
+        id "recipe"
+        title "Recipe"
+
+element "cook" as "ui.button"
+    with
+        id "cook"
+        title "Start cooking"
+
+element "back" as "ui.button"
+    with
+        id "back"
+        title "Back"
+
+element "timer" as "ui.frame"
+    with
+        id "timer"
+        title "Cooking timer"
+
+element "sound" as "ui.radio"
+    with
+        id "sound"
+        title "Ring when done"
+        metadata
+            x_ui
+                checked true
+
+element "finish" as "ui.button"
+    with
+        id "finish"
+        title "Finish"
+
+relation "n1" as "navigation"
+    with
+        id "n1"
+        endpoints
+            item
+                definition
+                    id "search"
+            item
+                definition
+                    id "recipe"
+        metadata
+            x_ui
+                trigger "click"
+                action "navigate"
+
+relation "n2" as "navigation"
+    with
+        id "n2"
+        endpoints
+            item
+                definition
+                    id "banner"
+                member
+                    id "offer"
+            item
+                definition
+                    id "recipe"
+        metadata
+            x_ui
+                trigger "click"
+                url "/today"
+
+relation "n3" as "navigation"
+    with
+        id "n3"
+        endpoints
+            item
+                definition
+                    id "cook"
+            item
+                definition
+                    id "timer"
+        metadata
+            x_ui
+                trigger "click"
+                action "overlay"
+
+relation "n4" as "navigation"
+    with
+        id "n4"
+        endpoints
+            item
+                definition
+                    id "back"
+            item
+                definition
+                    id "home"
+        metadata
+            x_ui
+                trigger "click"
+                action "back"
+
+relation "n5" as "navigation"
+    with
+        id "n5"
+        endpoints
+            item
+                definition
+                    id "finish"
+            item
+                definition
+                    id "home"
+        metadata
+            x_ui
+                trigger "click"
+                action "navigate"
+
+view "view" as "wireframe.flow@1"
+    with
+        id "view"
+        title "Recipe app screen flow"
+        selection
+            include
+                item
+                    id "home"
+                item
+                    id "search"
+                item
+                    id "banner"
+                item
+                    id "recipe"
+                item
+                    id "cook"
+                item
+                    id "back"
+                item
+                    id "timer"
+                item
+                    id "sound"
+                item
+                    id "finish"
+                item
+                    id "n1"
+                item
+                    id "n2"
+                item
+                    id "n3"
+                item
+                    id "n4"
+                item
+                    id "n5"
+        regions
+            item
+                id "r1"
+                name "Home"
+                scope
+                    id "home"
+                members
+                    item
+                        id "search"
+                    item
+                        id "banner"
+            item
+                id "r2"
+                name "Recipe"
+                scope
+                    id "recipe"
+                members
+                    item
+                        id "cook"
+                    item
+                        id "back"
+            item
+                id "r3"
+                name "Cooking timer"
+                scope
+                    id "timer"
+                members
+                    item
+                        id "sound"
+                    item
+                        id "finish"

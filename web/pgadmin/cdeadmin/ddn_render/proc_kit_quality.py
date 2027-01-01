@@ -158,7 +158,7 @@ def bounds(x: float, y: float, w: float, h: float) -> dict[str, float]:
 # A note of a process or Agile diagram stands beside the drawing at x = right + 24, 220 wide and as high as the note card of the reference's own projection. That card is
 # not the note shape of the generic view: it is the plain card the reference measures for a role the profile does not draw (a rectangle without icon or type text, the
 # type column still reserved: 26 wide), at the cell its element takes in the 3-column grid of 236 x 156 elements (cells 300 x 220). Only its height is used here; the
-# reference keeps its primitives, drawn where that grid puts it, so the note's primitives are those of the card at that cell (DDN findings: the scene of a note is the
+# reference keeps its primitives, drawn where that grid puts it, so the note's primitives are those of the card at that cell (SBN findings: the scene of a note is the
 # projection's card, not a drawing of the profile).
 
 NOTE_TYPE_COLUMN = 26.0
@@ -191,7 +191,7 @@ def _note_card(record: parse.Record, appearance: Mapping[str, Any], view: parse.
         prims.append(label(line, x + offset, y + 18 + 0.8 * size + 1.25 * size * i, size, {'font-weight': 600}))
         prims[-1]['runs'][0]['style']['fill'] = spec.text_colour
     prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     return item(record.id, bounds(x, y, width, height), prims)
 
 

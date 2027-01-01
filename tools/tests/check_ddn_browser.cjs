@@ -9,22 +9,22 @@ const browser=process.env.DDN_BROWSER || path.join(cache,shells.at(-1)||'','chro
 if(!fs.existsSync(browser) || !process.env.TMPDIR) throw Error('Set DDN_BROWSER and TMPDIR to the qualified browser and artifact directory.');
 const profile=fs.mkdtempSync(path.join(process.env.TMPDIR,'ddn-browser-')),errors=fs.openSync(path.join(process.env.TMPDIR,'ddn-browser.log'),'w');
 const fixtures=process.env.DDN_BROWSER_FIXTURES?JSON.parse(fs.readFileSync(process.env.DDN_BROWSER_FIXTURES,'utf8')):[];
-const source='version ddn-next-1\nerd main\n    with\n        id main\n    Alpha\n';
+const source='version sbnd_v1.00\nerd main\n    with\n        id main\n    Alpha\n';
 let child,timer;const hangs=[];
 const scriptJSON=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const page=`<!doctype html><meta charset="utf-8"><div id="host" style="width:1200px;height:850px"></div><img src="/hang" hidden>
-<script src="/vendor/modular/ddn-fonts.js"></script><script src="/vendor/modular/ddn-loader.js"></script>
+<script src="/vendor/modular/sbn-fonts.js"></script><script src="/vendor/modular/sbn-loader.js"></script>
 <script type="module">
 import {listRecords} from '/vendor/modules/model/src/index.js';
 const check=(value,message)=>{if(!value)throw Error(message);};
 try {
- const loader=globalThis.DDN_LOADER;await loader.prepareEntry('worker');const api=await loader.loadEntry('api:viewer');
+ const loader=globalThis.SBN_LOADER;await loader.prepareEntry('worker');const api=await loader.loadEntry('api:viewer');
  const runtime=api.createRuntime(api.createBrowserRuntimeOptions()),viewer=api.createViewer(document.getElementById('host'),{runtime,controls:'host'});
- const sources=(files,entry='model.ddn')=>({entry,files:Object.entries(files).map(([id,text])=>({id,text,revision:'one',encoding:'utf-8',writable:true}))});
- const input=sources({'model.ddn':${scriptJSON(source)}});
+ const sources=(files,entry='model.sbnd')=>({entry,files:Object.entries(files).map(([id,text])=>({id,text,revision:'one',encoding:'utf-8',writable:true}))});
+ const input=sources({'model.sbnd':${scriptJSON(source)}});
  const opened=await viewer.open(input);check(opened.snapshot && !opened.diagnostics.some(item=>item.severity==='error'),'native open');
  const capture=async selection=>{await viewer.navigate({kind:'expand-view',target:{file:selection.entry,id:selection.view}});const result=await viewer.capture({scope:{kind:'view',target:{file:selection.entry,id:selection.view}},format:'svg',extent:'content',includePreview:false,partial:'label',stale:'label'});check(result.ok,'capture failed: '+JSON.stringify(result));const text=await result.artifacts[0].blob.text();check(!new DOMParser().parseFromString(text,'image/svg+xml').querySelector('parsererror'),'invalid SVG XML');return {text,manifest:result.manifest};};
- check((await capture({entry:'model.ddn',view:'main'})).text.includes('Alpha'),'native SVG label');
+ check((await capture({entry:'model.sbnd',view:'main'})).text.includes('Alpha'),'native SVG label');
  const checked=[];
  for(const fixture of ${scriptJSON(fixtures)}) {
    const opened=await viewer.open(sources(fixture.files,fixture.entry));check(opened.snapshot && !opened.diagnostics.some(item=>item.severity==='error'),'fixture open: '+fixture.name);
@@ -36,16 +36,16 @@ try {
  }
  // Read-only work above has not loaded the editor entry.
  check(![...document.scripts].some(item=>item.src.includes('designer.html')),'unexpected editor shell');
- const designerApi=await loader.loadEntry('api:designer');await viewer.open(input);await viewer.navigate({kind:'expand-view',target:{file:'model.ddn',id:'main'}});
+ const designerApi=await loader.loadEntry('api:designer');await viewer.open(input);await viewer.navigate({kind:'expand-view',target:{file:'model.sbnd',id:'main'}});
  const designer=designerApi.createDesigner(viewer,{authority:{authorize:async action=>({allowed:action==='model.edit',principal:'test',grants:['model.edit']})}});
  const file=runtime.sources().files[0];const prepared=await designer.commands.prepare({kind:'edit-source',patches:[{file:file.id,base:file.revision,start:0,end:file.text.length,text:file.text.replace('Alpha','Beta')}]});
  check(prepared.ok,'command prepare');check(runtime.sources().files[0].text.includes('Alpha'),'prepare mutated source');
  check((await designer.commands.commit(prepared.command.id)).ok,'command commit');
- const artifacts=await designer.save();const saved=Object.fromEntries(await Promise.all(artifacts.map(async item=>[item.name,await item.blob.text()])));check(saved['model.ddn'].includes('Beta'),'save lost edits');
+ const artifacts=await designer.save();const saved=Object.fromEntries(await Promise.all(artifacts.map(async item=>[item.name,await item.blob.text()])));check(saved['model.sbnd'].includes('Beta'),'save lost edits');
  check((await designer.commands.undo()).ok,'undo');check(runtime.sources().files[0].text.includes('Alpha'),'undo source');
  check((await designer.commands.redo()).ok,'redo');check(runtime.sources().files[0].text.includes('Beta'),'redo source');
  designer.destroy();viewer.destroy();runtime.destroy();
- await fetch('/result',{method:'POST',body:JSON.stringify({pass:true,contract:'ddn-next-1',fixtures:checked,sourceSave:true,undoRedo:true,svgXML:true})});
+ await fetch('/result',{method:'POST',body:JSON.stringify({pass:true,contract:'sbnd_v1.00',fixtures:checked,sourceSave:true,undoRedo:true,svgXML:true})});
 } catch(error) {await fetch('/result',{method:'POST',body:JSON.stringify({pass:false,error:error.message,stack:error.stack})});}
 </script>`;
 const server=http.createServer((req,res)=> {

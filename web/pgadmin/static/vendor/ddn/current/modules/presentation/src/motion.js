@@ -24,6 +24,6 @@ export function withMotion(primitives, properties) {
     const motion = motionPaint(properties, str(path.paint.stroke, '#64748b'));
     if (!motion)
         return primitives;
-    return primitives.map((p, i) => i === route ? { ...path, paint: { ...path.paint, 'ddn-motion': motion } } : p);
+    return primitives.map((p, i) => i === route ? { ...path, paint: { ...path.paint, 'sbn-motion': motion } } : p);
 }
 //# sourceMappingURL=motion.js.map

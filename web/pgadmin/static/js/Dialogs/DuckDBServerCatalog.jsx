@@ -35,7 +35,7 @@ export default function DuckDBServerCatalog({post, engine = 'duckdb'}) {
     const body = JSON.stringify(single ? shown.snapshot : result);
     const url = URL.createObjectURL(new Blob([body], {type: 'application/json'}));
     const link = document.createElement('a'); link.href = url;
-    link.download = single ? `${engine}-catalog.ddn-workspace.json` : `${engine}-registered-files-ddn-bundle.json`;
+    link.download = single ? `${engine}-catalog.sbnd-workspace.json` : `${engine}-registered-files-ddn-bundle.json`;
     link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box sx={{...compactFormSx, p: 1, overflow: 'auto', flex: 1}}>

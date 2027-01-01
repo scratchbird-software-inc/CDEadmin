@@ -1,0 +1,277 @@
+version sbnd_v1.00
+
+element "bike" as "sysml.block"
+    with
+        id "bike"
+        title "Bicycle"
+        members
+            item
+                id "bike-mass"
+            item
+                id "bike-frame"
+            item
+                id "bike-wheel"
+            item
+                id "bike-owner"
+            item
+                id "bike-brake"
+
+element "bike-mass" as "field"
+    with
+        id "bike-mass"
+        title "mass"
+        content
+            parent
+                id "bike"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_block
+                compartment "values"
+            x_unit
+                unit "kg"
+
+element "frame" as "sysml.block"
+    with
+        id "frame"
+        title "Frame"
+        members
+            item
+                id "frame-size"
+
+element "frame-size" as "field"
+    with
+        id "frame-size"
+        title "size"
+        content
+            parent
+                id "frame"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_block
+                compartment "values"
+            x_unit
+                unit "cm"
+
+element "wheel" as "sysml.block"
+    with
+        id "wheel"
+        title "Wheel"
+        members
+            item
+                id "wheel-d"
+
+element "wheel-d" as "field"
+    with
+        id "wheel-d"
+        title "diameter"
+        content
+            parent
+                id "wheel"
+            ordinal 0
+            datatype "Number"
+        metadata
+            x_block
+                compartment "values"
+            x_unit
+                unit "mm"
+
+element "limit" as "sysml.constraint"
+    with
+        id "limit"
+        title "Load limit"
+        properties
+            definition "load + mass <= 130"
+
+element "bike-frame" as "field"
+    with
+        id "bike-frame"
+        title "frame"
+        content
+            parent
+                id "bike"
+            ordinal 1
+            datatype "Frame"
+        metadata
+            x_block
+                compartment "parts"
+            x_part
+                multiplicity "1"
+
+element "bike-wheel" as "field"
+    with
+        id "bike-wheel"
+        title "wheels"
+        content
+            parent
+                id "bike"
+            ordinal 2
+            datatype "Wheel"
+        metadata
+            x_block
+                compartment "parts"
+            x_part
+                multiplicity "2"
+
+element "bike-owner" as "field"
+    with
+        id "bike-owner"
+        title "owner"
+        content
+            parent
+                id "bike"
+            ordinal 3
+            datatype "Rider"
+        metadata
+            x_block
+                compartment "references"
+
+element "bike-brake" as "field"
+    with
+        id "bike-brake"
+        title "brake(force)"
+        content
+            parent
+                id "bike"
+            ordinal 4
+        metadata
+            x_block
+                compartment "operations"
+            x_member
+                kind "operation"
+                visibility "public"
+
+element "length" as "sysml.valuetype"
+    with
+        id "length"
+        title "Length"
+
+element "axle" as "sysml.interfaceblock"
+    with
+        id "axle"
+        title "Axle fit"
+        members
+            item
+                id "axle-force"
+
+element "axle-force" as "core::Port"
+    with
+        id "axle-force"
+        title "force"
+        content
+            owner
+                id "axle"
+            direction "inout"
+
+element "front" as "sysml.block"
+    with
+        id "front"
+        title "Front wheel"
+
+relation "link1" as "sysml.composition"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "bike"
+            item
+                definition
+                    id "frame"
+
+relation "link2" as "sysml.composition"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "bike"
+            item
+                definition
+                    id "wheel"
+
+relation "link3" as "uml.generalization"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "front"
+            item
+                definition
+                    id "wheel"
+
+relation "link4" as "assoc"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "bike"
+            item
+                definition
+                    id "limit"
+
+relation "link5" as "assoc"
+    with
+        id "link5"
+        title "measured in"
+        endpoints
+            item
+                definition
+                    id "wheel"
+            item
+                definition
+                    id "length"
+
+relation "link6" as "assoc"
+    with
+        id "link6"
+        title "fits"
+        endpoints
+            item
+                definition
+                    id "wheel"
+            item
+                definition
+                    id "axle"
+
+view "view" as "sysml.bdd@2"
+    with
+        id "view"
+        title "Bicycle blocks in detail"
+        selection
+            include
+                item
+                    id "bike"
+                item
+                    id "frame"
+                item
+                    id "wheel"
+                item
+                    id "limit"
+                item
+                    id "length"
+                item
+                    id "axle"
+                item
+                    id "front"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+                item
+                    id "link6"
+        layout
+            direction "down"
+            gap 70
+            row_gap 90
+        background
+            color "#ffffff"

@@ -1,0 +1,81 @@
+version sbnd_v1.00
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Ana"
+        metadata
+            x_air
+                kind "stakeholder"
+                interest "Reads the mail"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Ben"
+        metadata
+            x_air
+                kind "stakeholder"
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Mail is lost"
+        metadata
+            x_air
+                kind "risk"
+                stakeholders "Ana"
+                stage "run"
+                framework "MAP 1.1"
+                evaluation "Tested"
+                response "mitigate"
+                action "Keep a copy"
+                status "open"
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Wrong folder"
+        metadata
+            x_air
+                kind "risk"
+                stakeholders "Ana; Ben"
+                stage "design"
+                framework "MEASURE 2.5"
+                evaluation "Checked"
+                response "accept"
+                status "done"
+
+element "r3" as "object"
+    with
+        id "r3"
+        title "Sorting is slow"
+        metadata
+            x_air
+                kind "risk"
+                stakeholders "Ben"
+                stage "run"
+                evaluation "Timed"
+                response "monitor"
+
+view "view" as "air.risk@1"
+    with
+        id "view"
+        title "AI risk assessment"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+        projection
+            options
+                air_system "Demo"
+                air_purpose "Sorts mail"
+                air_stages "design; run"

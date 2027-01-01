@@ -24,7 +24,7 @@
 
 **Production** · the real database your business depends on. Do not point an alpha build at it.
 
-**ScratchBird Notation (SBN)** · an open text format for describing diagrams and designs, formerly Diagram Design Notation (DDN). Studio uses it to save and compare your designs. Its files still end in `.ddn`.
+**ScratchBird Notation (SBN)** · an open text format for describing diagrams and designs, formerly Diagram Design Notation (DDN). Studio uses it to save and compare your designs. Its files end in `.sbnd` (diagrams), `.sbna` (animation) and `.sbnn` (notes); designs saved as `.ddn` still open. See [the notation's website](https://scratchbird-software-inc.github.io/ScratchBird-Notation/).
 
 **ScratchBird Studio (SBStudio)** · this application, called Studio in these pages. It was named ScratchRobin (Robin) until 31 December 2026, and some settings and saved files keep that name.
 

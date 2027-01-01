@@ -1,0 +1,163 @@
+version sbnd_v1.00
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Express checkout"
+        metadata
+            x_dod
+                kind "scope"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Refund by email"
+        metadata
+            x_dod
+                kind "scope"
+                note "Added late in the sprint"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Automated tests pass"
+        metadata
+            x_dod
+                kind "criterion"
+                checked "yes"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "A second person reviewed the change"
+        metadata
+            x_dod
+                kind "criterion"
+                checked "yes"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Help pages are updated"
+        metadata
+            x_dod
+                kind "criterion"
+                checked "no"
+
+element "c4" as "object"
+    with
+        id "c4"
+        title "Checked with a screen reader"
+        metadata
+            x_dod
+                kind "criterion"
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "Test run 482 passed"
+        metadata
+            x_dod
+                kind "evidence"
+                source "build server, run 482"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "Review comments resolved"
+        metadata
+            x_dod
+                kind "evidence"
+                source "pull request 311"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "c1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "s2"
+            item
+                definition
+                    id "c1"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "c2"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "c1"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "c2"
+
+view "view" as "dod.sheet@1"
+    with
+        id "view"
+        title "Definition of Done sheet"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+        projection
+            options
+                version "3.2"
+                increment "Release 12"

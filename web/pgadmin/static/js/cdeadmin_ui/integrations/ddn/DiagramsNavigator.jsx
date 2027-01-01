@@ -21,11 +21,10 @@ import {Dialog} from '../../overlays/Dialog';
 import {EmptyState} from '../../feedback/EmptyState';
 import {ProgressOverlay} from '../../feedback/ProgressOverlay';
 import FormReference from '../../navigation/FormReference';
-import {loadDDNLibraries} from './library';
+import {DesignStoreClient} from './sharedDesignLibrary';
 import {PROJECT_ASSET_OPEN_EVENT, openProjectAsset, setDiagramChoices} from './toDiagramMenu';
 import {
-  DEFAULT_DIAGRAM_NOTATION, DIAGRAM_NOTATIONS, createDiagram, diagramNotation,
-  listDiagrams,
+  DEFAULT_DIAGRAM_NOTATION, createDiagram, listDiagrams,
 } from './diagrams';
 
 export const DIAGRAM_CREATE_EVENT = 'cdeadmin:diagram-create';
@@ -48,9 +47,11 @@ function takePendingCreate() {
 
 const WRITABLE = new Set(['owner', 'manager', 'editor']);
 
-export function DiagramsNavigator({client: suppliedClient, libraries,
+export function DiagramsNavigator({client: suppliedClient, host: suppliedHost,
   onOpenDiagram=openProjectAsset}) {
   const client = useMemo(() => suppliedClient ?? new ProjectAssetClient(), [suppliedClient]);
+  const host = useMemo(() => suppliedHost ?? new DesignStoreClient(), [suppliedHost]);
+  const [types, setTypes] = useState([]);
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -92,6 +93,11 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
     });
   }, [refresh]);
   useEffect(() => {
+    let active = true;
+    host.diagramTypes().then((rows) => active && setTypes(rows)).catch((typesError) => active && setError(typesError.message));
+    return () => { active = false; };
+  }, [host]);
+  useEffect(() => {
     const listener = () => { takePendingCreate(); beginCreate(); };
     window.addEventListener(DIAGRAM_CREATE_EVENT, listener);
     return () => window.removeEventListener(DIAGRAM_CREATE_EVENT, listener);
@@ -108,7 +114,7 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
         }
         await client.createProject(projectId, {name: draft.projectName.trim() || projectId});
       }
-      const {payload} = await createDiagram(client, libraries ?? await loadDDNLibraries(), {
+      const {payload} = await createDiagram(client, host, {
         projectId, name: draft.name, notation: draft.notation});
       const loaded = await refresh();
       setOpen(false);
@@ -120,7 +126,13 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
     } finally { setSaving(false); }
   };
 
-  const notation = diagramNotation(draft.notation);
+  const notation = types.find((item) => item.id === draft.notation);
+  const distinct = (rows, key) => [...new Set(rows.map((item) => item[key]))];
+  const filed = notation ?? types[0];
+  const kinds = distinct(types.filter((item) => item.method === filed?.method), 'kind');
+  const offered = types.filter((item) => item.method === filed?.method && item.kind === filed?.kind);
+  const chooseFirst = (matches) => setDraft((current) => ({...current, notation: types.find(matches)?.id ?? current.notation}));
+  const typeLabel = (id) => types.find((item) => item.id === id)?.label ?? id;
   const total = groups.reduce((count, group) => count + group.diagrams.length, 0);
   return <Box component="section" aria-label="Diagrams"
     sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
@@ -141,7 +153,7 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
             warning={projectError} icon={<Icon iconKey="object.schema" decorative />} />
           {diagrams.map((asset) => <TreeRow level={2} key={asset.asset_id} label={asset.name}
             icon={<Icon iconKey="tool.erd" decorative />}
-            trailing={diagramNotation(asset.metadata.diagram.notation)?.label ?? asset.metadata.diagram.notation}
+            trailing={typeLabel(asset.metadata.diagram.notation)}
             onOpen={() => onOpenDiagram(project, asset)} />)}
         </Box>)}
       <ProgressOverlay message={loading ? 'Loading diagrams' : ''} />
@@ -166,10 +178,14 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
           <TextField label="Project name" value={draft.projectName}
             onChange={(event) => setDraft((current) => ({...current, projectName: event.target.value}))} />
         </>}
-        <Select label="Notation" value={draft.notation}
-          options={DIAGRAM_NOTATIONS.map((item) => ({value: item.id, disabled: !item.available,
-            label: item.available ? item.label : `${item.label} (no catalog mapping yet)`}))}
-          helperText={notation?.available ? 'The notation of the first view. SBN can add views in other notations later.' : notation?.reason}
+        <Select label="Method" value={filed?.method ?? ''} options={distinct(types, 'method').map((value) => ({value, label: value}))}
+          onChange={(value) => chooseFirst((item) => item.method === value)} />
+        <Select label="Kind of diagram" value={filed?.kind ?? ''} options={kinds.map((value) => ({value, label: value}))}
+          onChange={(value) => chooseFirst((item) => item.method === filed.method && item.kind === value)} />
+        <Select label="Diagram type" value={notation ? draft.notation : ''}
+          options={offered.map((item) => ({value: item.id, label: item.label}))}
+          helperText={notation?.catalog ? 'Starts empty. Add a database or its tables with To Diagram in the navigator.' :
+            'Starts with a small example. Change it in the source, or delete what you do not need.'}
           onChange={(value) => setDraft((current) => ({...current, notation: value}))} />
       </Box>
     </Dialog>
@@ -178,6 +194,6 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
 
 DiagramsNavigator.propTypes = {
   client: PropTypes.object,
-  libraries: PropTypes.object,
+  host: PropTypes.object,
   onOpenDiagram: PropTypes.func,
 };

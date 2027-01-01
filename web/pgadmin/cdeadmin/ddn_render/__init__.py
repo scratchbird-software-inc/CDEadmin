@@ -7,4 +7,4 @@
 #
 ##########################################################################
 
-"""Server-side DDN rendering: the fonts and text measurement the DDN rendering specification fixes, and the painter that turns a scene into SVG."""
+"""Server-side SBN rendering: the fonts and text measurement the SBN rendering specification fixes, and the painter that turns a scene into SVG."""

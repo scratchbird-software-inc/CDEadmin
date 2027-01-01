@@ -49,18 +49,18 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
     events: list[dict[str, Any]] = []
     others: list[dict[str, Any]] = []
     if not clean_text(board):
-        issues.append(make_issue('DDN-MON-BOARD', 'No snapshot name is written (mon_board)', None, incomplete=True))
+        issues.append(make_issue('SBN-MON-BOARD', 'No snapshot name is written (mon_board)', None, incomplete=True))
     if not clean_text(asof):
-        issues.append(make_issue('DDN-MON-BOARD', 'No as-of moment is written (mon_asof)', None, incomplete=True))
+        issues.append(make_issue('SBN-MON-BOARD', 'No as-of moment is written (mon_asof)', None, incomplete=True))
     stale = None
     if stale_option is not None:
         stale = _num(stale_option)
         if stale is None or stale <= 0:
-            issues.append(make_issue('DDN-MON-VALUE', 'mon_stale must be a finite number above 0 (minutes), and %s is not one' % js_text(stale_option), None, error=True))
+            issues.append(make_issue('SBN-MON-VALUE', 'mon_stale must be a finite number above 0 (minutes), and %s is not one' % js_text(stale_option), None, error=True))
             stale = None
 
     def bad(key: str, message: str) -> None:
-        issues.append(make_issue('DDN-MON-VALUE', message, key, error=True))
+        issues.append(make_issue('SBN-MON-VALUE', message, key, error=True))
 
     def numeric(key: str, name: str, v: Any) -> float | None:
         if v is None:
@@ -77,13 +77,13 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
         if kind == 'event':
             severity, source = clean_text(node.get('severity')), clean_text(node.get('source'))
             if severity and severity not in SEVERITIES:
-                issues.append(make_issue('DDN-MON-SEVERITY', 'The severity "%s" is not info, warning or critical' % severity, key, error=True))
+                issues.append(make_issue('SBN-MON-SEVERITY', 'The severity "%s" is not info, warning or critical' % severity, key, error=True))
             if source and _same(source) not in titles:
-                issues.append(make_issue('DDN-MON-SOURCE', 'The source "%s" matches no source title' % source, key))
+                issues.append(make_issue('SBN-MON-SOURCE', 'The source "%s" matches no source title' % source, key))
             events.append({'key': key, 'title': clean_text(node.get('title')), 'time': clean_text(node.get('time')), 'source': source, 'severity': severity, 'note': clean_text(node.get('note'))})
             continue
         if kind and kind != 'source':
-            issues.append(make_issue('DDN-MON-KIND', 'The kind must be source or event', key, error=True))
+            issues.append(make_issue('SBN-MON-KIND', 'The kind must be source or event', key, error=True))
             others.append({'key': key, 'title': clean_text(node.get('title')), 'kind': kind})
             continue
         title = clean_text(node.get('title'))
@@ -96,17 +96,17 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
         direction = 'below' if bad_word == 'below' else 'above'
         bad_ok = not bad_word or bad_word in ('above', 'below')
         if not bad_ok:
-            issues.append(make_issue('DDN-MON-THRESHOLD', 'bad must be above or below, and "%s" is neither' % bad_word, key, error=True))
+            issues.append(make_issue('SBN-MON-THRESHOLD', 'bad must be above or below, and "%s" is neither' % bad_word, key, error=True))
         if warn is not None and crit is not None and (round12(warn) > round12(crit) if direction == 'above' else round12(warn) < round12(crit)):
-            issues.append(make_issue('DDN-MON-THRESHOLD', 'With bad above, warn must not be greater than crit' if direction == 'above' else 'With bad below, warn must not be less than crit', key, error=True))
+            issues.append(make_issue('SBN-MON-THRESHOLD', 'With bad above, warn must not be greater than crit' if direction == 'above' else 'With bad below, warn must not be less than crit', key, error=True))
         if title:
             k = _same(title)
             if k in seen:
-                issues.append(make_issue('DDN-MON-DUPLICATE', 'Two sources are called "%s"' % title, key))
+                issues.append(make_issue('SBN-MON-DUPLICATE', 'Two sources are called "%s"' % title, key))
             else:
                 seen.add(k)
         if node.get('value') is None:
-            issues.append(make_issue('DDN-MON-VALUE', 'This source has no value', key))
+            issues.append(make_issue('SBN-MON-VALUE', 'This source has no value', key))
 
         def hit(t: float, v: float) -> bool:
             return round12(v) >= round12(t) if direction == 'above' else round12(v) <= round12(t)
@@ -128,14 +128,14 @@ def analyse(inputs: Sequence[Mapping[str, Any]], board: Any, asof: Any, stale_op
         if round12(lo) < round12(hi):
             rng = {'min': lo, 'max': hi}
         elif node.get('min') is not None or node.get('max') is not None:
-            issues.append(make_issue('DDN-MON-RANGE', 'min (%s) must be less than max (%s)' % (shown_number(lo), shown_number(hi)), key, error=True))
+            issues.append(make_issue('SBN-MON-RANGE', 'min (%s) must be less than max (%s)' % (shown_number(lo), shown_number(hi)), key, error=True))
         off = '' if value is None or rng is None else 'low' if round12(value) < round12(rng['min']) else 'high' if round12(value) > round12(rng['max']) else ''
         sources.append({'key': key, 'title': title, 'unit': clean_text(node.get('unit')), 'observed': clean_text(node.get('observed')), 'note': clean_text(node.get('note')), 'value': value,
                         'written': js_text(node.get('value')) if value is None and node.get('value') is not None else '', 'age': age,
                         'age_written': js_text(node.get('age')) if age is None and node.get('age') is not None else '', 'warn': warn, 'crit': crit, 'bad': direction,
                         'state': state, 'fresh': fresh, 'range': rng, 'off': off, 'scale': any(node.get(n) is not None for n in ('value', 'warn', 'crit', 'min', 'max'))})
     if not sources and not events and not others:
-        issues.append(make_issue('DDN-MON-EMPTY', 'No source and no event is written', None))
+        issues.append(make_issue('SBN-MON-EMPTY', 'No source and no event is written', None))
     counts = {'ok': sum(1 for x in sources if x['state'] == 'ok'), 'warning': sum(1 for x in sources if x['state'] == 'warning'),
               'critical': sum(1 for x in sources if x['state'] == 'critical'), 'stale': sum(1 for x in sources if x['fresh'] == 'stale')}
     return {'sources': sources, 'events': events, 'others': others, 'stale': stale, 'counts': counts, 'issues': issues}
@@ -391,7 +391,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

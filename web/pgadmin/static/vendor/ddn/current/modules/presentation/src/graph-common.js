@@ -185,7 +185,7 @@ export function resolvedText(entries, profile) {
     return entries.map(entry => {
         if (entry.standalone)
             return entry;
-        if (['ddn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile) && entry.definition.record.category !== 'relation')
+        if (['sbn@1', 'mindmap.basic@1', 'concept.map@1'].includes(profile) && entry.definition.record.category !== 'relation')
             return entry;
         if ((profile === 'erd.crowfoot@1' || profile === 'cube.dimensional@1' || profile === 'bi.analytics@1') && ['columns', 'draft', 'notes'].includes(str(entry.appearance?.record.body, str(entry.effective.body))))
             return entry;

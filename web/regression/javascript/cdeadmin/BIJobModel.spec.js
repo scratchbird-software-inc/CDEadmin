@@ -168,7 +168,7 @@ describe('BI job displays', () => {
   });
 
   it('offers the chart types the server draws', () => {
-    expect(CHART_TYPES.map((c) => c.value)).toEqual(expect.arrayContaining(['table', 'bar', 'line', 'pie', 'kpi']));
+    expect(CHART_TYPES.map((c) => c.value)).toEqual(expect.arrayContaining(['table', 'bar', 'line', 'pie', 'number']));
   });
 
   it('carries the grouping into the API form and back', () => {
@@ -238,7 +238,7 @@ describe('BI job export download', () => {
     expect(clicked).toEqual(['job_export.zip']);
     expect(made[0].size).toBe(8);
     expect(made[0].type).toBe('application/zip');
-    downloadBundle({content_b64: btoa('version'), filename: 'job.ddn', media_type: 'text/plain'}, doc);
+    downloadBundle({content_b64: btoa('version'), filename: 'job.sbnd', media_type: 'text/plain'}, doc);
     expect(made[1].type).toBe('text/plain');
     expect(global.URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
   });

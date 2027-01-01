@@ -46,7 +46,7 @@ def graphical(connection, provider, route, evidence):
     edited = deepcopy(original)
     from hashlib import sha256
     field = 'n_' + sha256(b'column:DDN_GRAPH:V').hexdigest()
-    edits=[{'target':{'file':'relations.ddn','id':field},'path':path,'value':value}
+    edits=[{'target':{'file':'relations.sbnd','id':field},'path':path,'value':value}
            for path,value in [('content.datatype','BIGINT'),('content.nullable',False),('description','Edited through DDN')]]
     changed=subprocess.run(['node',str(ROOT/'tools/ddn_edit.mjs')],input=json.dumps({'snapshot':edited,'edits':edits}),text=True,capture_output=True,timeout=30,check=True)
     edited=json.loads(changed.stdout)

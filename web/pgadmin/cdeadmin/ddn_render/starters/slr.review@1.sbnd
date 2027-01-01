@@ -1,0 +1,61 @@
+version sbnd_v1.00
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Pages answer quickly"
+        metadata
+            x_slr
+                kind "objective"
+                id "S-1"
+                window "Month"
+                unit "ms"
+                target 800
+                goal "atmost"
+                observed 742
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "Few errors"
+        metadata
+            x_slr
+                kind "objective"
+                id "S-2"
+                window "Month"
+                unit "%"
+                target 0.5
+                goal "atmost"
+                observed 0.62
+
+element "p3" as "object"
+    with
+        id "p3"
+        title "Site is up"
+        metadata
+            x_slr
+                kind "objective"
+                id "S-3"
+                window "Month"
+                target 99.9
+                goal "atleast"
+                good 43178
+                total 43200
+                min 99
+                max 100
+
+view "view" as "slr.review@1"
+    with
+        id "view"
+        title "Service-level review"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+        projection
+            options
+                slr_review "Demo"

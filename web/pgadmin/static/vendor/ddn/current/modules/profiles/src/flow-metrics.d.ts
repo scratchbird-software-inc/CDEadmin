@@ -24,7 +24,7 @@ export interface FlowItem {
     readonly status: FlowStatus;
 }
 export interface FlowIssue {
-    readonly code: 'DDN-FLOW-CUTOFF' | 'DDN-FLOW-DATES' | 'DDN-FLOW-AFTERCUTOFF';
+    readonly code: 'SBN-FLOW-CUTOFF' | 'SBN-FLOW-DATES' | 'SBN-FLOW-AFTERCUTOFF';
     readonly message: string;
     readonly key?: string;
 }

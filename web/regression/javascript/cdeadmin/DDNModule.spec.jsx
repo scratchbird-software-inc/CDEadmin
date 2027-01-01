@@ -40,10 +40,10 @@ function host(client) {
 const asset = {
   asset_type: 'ddn-workspace', access: 'editor', editor_capable: true,
   assetRef: {schemaVersion: 1, projectId: 'project-one', assetId: 'diagram-one',
-    assetType: 'ddn-workspace', assetVersion: 2, path: 'diagram.ddn',
+    assetType: 'ddn-workspace', assetVersion: 2, path: 'diagram.sbnd',
     displayName: 'Diagram'},
-  content: {format: 'ddn-source-workspace@1', entry: 'diagram.ddn', view: 'main',
-    files: {'diagram.ddn': 'diagram main {}'}},
+  content: {format: 'ddn-source-workspace@1', entry: 'diagram.sbnd', view: 'main',
+    files: {'diagram.sbnd': 'diagram main {}'}},
 };
 
 describe('SBN first-party module hosting', () => {
@@ -167,7 +167,7 @@ it('preserves native baseline attachments through generic project editing withou
   const descriptor=architecture.surfaces.descriptor('diagram.ddn.designer',{toolInstanceId:'native-design',restoreRef:'diagram-one',projectId:'project-one'});
   const designer=await architecture.surfaces.restore(descriptor,{services:{[PROJECT_ASSET_SERVICE_ID]:client}});
   expect(Object.keys(designer.props.snapshot).sort()).toEqual(['entry','files','format','view']);
-  const authored={...baseline,files:{'diagram.ddn':baseline.files['diagram.ddn']+'\n// authored'}};
+  const authored={...baseline,files:{'diagram.sbnd':baseline.files['diagram.sbnd']+'\n// authored'}};
   await designer.props.saveAsset({assetRef:asset.assetRef,snapshot:authored});
   expect(client.saveDDNAsset).toHaveBeenCalledWith({assetRef:asset.assetRef,metadata,snapshot:{...authored,mysqlDesign:{baseline}}});
 });

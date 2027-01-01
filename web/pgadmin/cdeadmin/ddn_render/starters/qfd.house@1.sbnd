@@ -1,0 +1,207 @@
+version sbnd_v1.00
+
+element "n1" as "object"
+    with
+        id "n1"
+        title "Keeps drinks hot"
+        metadata
+            x_qfd
+                kind "need"
+                weight 5
+                links "Wall thickness:9, Seal force:3"
+
+element "n2" as "object"
+    with
+        id "n2"
+        title "Does not leak"
+        metadata
+            x_qfd
+                kind "need"
+                weight 5
+                links "Seal force:9, Opening width:1, Parts that come apart:3"
+
+element "n3" as "object"
+    with
+        id "n3"
+        title "Fits a cup holder"
+        metadata
+            x_qfd
+                kind "need"
+                weight 4
+                links "Base diameter:9, Empty mass:1"
+                note "In a car"
+
+element "n4" as "object"
+    with
+        id "n4"
+        title "Easy to clean"
+        metadata
+            x_qfd
+                kind "need"
+                weight 3
+                links "Opening width:9, Parts that come apart:9, Seal force:1"
+
+element "n5" as "object"
+    with
+        id "n5"
+        title "Light to carry"
+        metadata
+            x_qfd
+                kind "need"
+                weight 2
+                links "Empty mass:9, Wall thickness:3"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Wall thickness"
+        metadata
+            x_qfd
+                kind "characteristic"
+                unit "mm"
+                direction "up"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Seal force"
+        metadata
+            x_qfd
+                kind "characteristic"
+                unit "N"
+                direction "up"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Base diameter"
+        metadata
+            x_qfd
+                kind "characteristic"
+                unit "mm"
+                direction "target"
+
+element "c4" as "object"
+    with
+        id "c4"
+        title "Opening width"
+        metadata
+            x_qfd
+                kind "characteristic"
+                unit "mm"
+                direction "up"
+
+element "c5" as "object"
+    with
+        id "c5"
+        title "Empty mass"
+        metadata
+            x_qfd
+                kind "characteristic"
+                unit "g"
+                direction "down"
+
+element "c6" as "object"
+    with
+        id "c6"
+        title "Parts that come apart"
+        metadata
+            x_qfd
+                kind "characteristic"
+                direction "up"
+
+relation "r1" as "assoc"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "c1"
+            item
+                definition
+                    id "c5"
+        metadata
+            x_qfd
+                correlation "negative"
+
+relation "r2" as "assoc"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "c2"
+            item
+                definition
+                    id "c4"
+        metadata
+            x_qfd
+                correlation "negative"
+
+relation "r3" as "assoc"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "c1"
+            item
+                definition
+                    id "c3"
+        metadata
+            x_qfd
+                correlation "positive"
+
+relation "r4" as "assoc"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "c4"
+            item
+                definition
+                    id "c6"
+        metadata
+            x_qfd
+                correlation "positive"
+
+view "view" as "qfd.house@1"
+    with
+        id "view"
+        title "House of quality"
+        selection
+            include
+                item
+                    id "n1"
+                item
+                    id "n2"
+                item
+                    id "n3"
+                item
+                    id "n4"
+                item
+                    id "n5"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "c5"
+                item
+                    id "c6"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+        projection
+            options
+                qfd_strengths "blank 0, weak 1, medium 3, strong 9"

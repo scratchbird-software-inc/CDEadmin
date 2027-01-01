@@ -1,4 +1,4 @@
-// Mermaid journey → DDN journey map (panels.journey@1): sections become phase columns, tasks become the actions lane,
+// Mermaid journey → SBN journey map (panels.journey@1): sections become phase columns, tasks become the actions lane,
 // and each phase gets one emotion value (1..5) from the task scores.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'panels.journey@1';
@@ -28,7 +28,7 @@ export function journey(lines, title, notes) {
             continue;
         }
         if (score < 1 || score > 5) {
-            notes.unsupported(n, `Task "${parts[0]}" has score ${score}; DDN journey values run from 1 to 5, so the task was left out`);
+            notes.unsupported(n, `Task "${parts[0]}" has score ${score}; SBN journey values run from 1 to 5, so the task was left out`);
             continue;
         }
         const task = { text: label(parts[0]), score, actors: (parts[2] ?? '').split(',').map(label).filter(Boolean), line: n };
@@ -47,7 +47,7 @@ export function journey(lines, title, notes) {
             notes.dropped(p.line, `Section "${p.title}" has no tasks, so no phase was made for it`);
     const total = filled.reduce((sum, p) => sum + p.tasks.length, 0);
     if (!total)
-        return { ddn: '', diagram: 'journey', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The journey has no tasks, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'journey', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The journey has no tasks, so there is nothing to draw' }] };
     // A phase is a section; a diagram with fewer than two sections uses each task as its own phase so the scores stay exact.
     let columns = filled;
     if (filled.length < 2) {
@@ -56,15 +56,15 @@ export function journey(lines, title, notes) {
             notes.dropped(filled[0].line, `Section "${filled[0].title}" not carried: each task is drawn as its own phase`);
     }
     if (columns.length < 2 || columns.length > 8) {
-        const why = columns.length < 2 ? 'a DDN journey map needs at least 2 phases (sections), and this one has 1 task' : `a DDN journey map has 2 to 8 phases, and this one has ${columns.length}`;
-        return { ddn: '', diagram: 'journey', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: `The journey cannot be drawn: ${why}` }] };
+        const why = columns.length < 2 ? 'an SBN journey map needs at least 2 phases (sections), and this one has 1 task' : `an SBN journey map has 2 to 8 phases, and this one has ${columns.length}`;
+        return { sbn: '', diagram: 'journey', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: `The journey cannot be drawn: ${why}` }] };
     }
     if (loose.length && filled.length > 1)
         notes.approximated(loose[0].line, 'Tasks before the first section are drawn as a phase with no name');
     if (filled.length < 2 && columns.length >= 2)
         notes.approximated(columns[0].line, 'The journey has fewer than two sections, so each task is drawn as its own phase');
     if (filled.flatMap(p => p.tasks).some(task => task.actors.length))
-        notes.approximated(columns[0].line, 'Actors are kept as text in each task\'s description; DDN journey lanes have no actor field');
+        notes.approximated(columns[0].line, 'Actors are kept as text in each task\'s description; SBN journey lanes have no actor field');
     notes.approximated(columns[0].line, 'The touchpoints and opportunities lanes are left empty: Mermaid journeys have neither');
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(heading ?? 'Journey');
@@ -105,6 +105,6 @@ export function journey(lines, title, notes) {
         out.line(1, `element ${q(p.id)} as note : ${q(p.title)}`);
         out.line(2, 'with').block(3, { id: p.id, metadata: { x_record: { id: p.id.slice(p.id.lastIndexOf('::') + 2), row: p.row, column: p.column, rowspan: 1, colspan: p.span, items: p.items.map(id => ({ id })) } } });
     }
-    return { ddn: out.toString(), diagram: 'journey', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'journey', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=journey.js.map

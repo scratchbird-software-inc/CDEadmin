@@ -131,7 +131,7 @@ def capture(provider, route, resource_id, *, endpoint_id, target_id, mode='sampl
             'views': [{'id': 'result_' + str(number), 'label': 'Data page ' + str(number), 'entry': filename}
                       for number, filename in enumerate((name for name in snapshot['files'] if name.startswith('result-')), 1)],
             'sha256': hashlib.sha256(encoded).hexdigest(),
-            'filename': 'duckdb-relation-data.ddn-workspace.json',
+            'filename': 'duckdb-relation-data.sbnd-workspace.json',
             'warnings': ['This is a bounded sample; more rows were observed.'] if exceeded else []}
     finally:
         if timer.is_alive():

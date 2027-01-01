@@ -60,7 +60,7 @@ function jsonData(value, sorted) {
             return JSON.stringify(item);
         if (typeof item === 'number') {
             if (!Number.isFinite(item))
-                throw new TypeError('DDN values must be finite');
+                throw new TypeError('SBN values must be finite');
             return JSON.stringify(item);
         }
         if (!item || typeof item !== 'object' || (!Array.isArray(item) && Object.getPrototypeOf(item) !== Object.prototype && Object.getPrototypeOf(item) !== null))

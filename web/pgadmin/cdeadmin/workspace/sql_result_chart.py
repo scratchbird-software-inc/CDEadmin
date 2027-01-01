@@ -33,8 +33,8 @@ CHART_TYPES: dict[str, tuple[str, bool]] = {
 }
 ROW_NUMBER = '<Row Number>'
 ROW_NUMBER_COLUMN = 'Row Number'
-ENTRY = 'result_chart.ddn'
-VIEWER_ENTRY = 'result_chart_viewer.ddn'
+ENTRY = 'result_chart.sbnd'
+VIEWER_ENTRY = 'result_chart_viewer.sbnd'
 VIEW = 'display_view'
 
 

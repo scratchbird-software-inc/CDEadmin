@@ -259,30 +259,30 @@ export function createVerifier(runtimeOptions) {
             onAbort(handler) { destroyListeners.add(handler); const stop = options.cancel?.onAbort(handler); return () => { destroyListeners.delete(handler); stop?.(); }; },
         } });
     const capabilities = [];
-    if (versions.api !== '1.0' || versions.language !== 'ddn-next-1' || versions.defaults !== 'ddn-next-1')
-        capabilities.push(issue('DDN-VERSION', 'Unsupported utility API, language or defaults version'));
+    if (versions.api !== '1.0' || versions.language !== 'sbnd_v1.00' || versions.defaults !== 'sbnd_v1.00')
+        capabilities.push(issue('SBN-VERSION', 'Unsupported utility API, language or defaults version'));
     const ids = new Set();
     for (const pack of packs) {
         if (ids.has(pack.manifest.id))
-            capabilities.push(issue('DDN-PACK-DUPLICATE', 'Duplicate pack ' + pack.manifest.id));
+            capabilities.push(issue('SBN-PACK-DUPLICATE', 'Duplicate pack ' + pack.manifest.id));
         ids.add(pack.manifest.id);
         if (versions.packs[pack.manifest.id] !== undefined && versions.packs[pack.manifest.id] !== pack.manifest.version)
-            capabilities.push(issue('DDN-PACK-VERSION', 'Installed pack differs from selected version: ' + pack.manifest.id));
+            capabilities.push(issue('SBN-PACK-VERSION', 'Installed pack differs from selected version: ' + pack.manifest.id));
         if (pack.manifest.api !== versions.api || !pack.manifest.languages.includes(versions.language) || !pack.manifest.defaults.includes(versions.defaults))
-            capabilities.push(issue('DDN-PACK-VERSION', 'Incompatible pack ' + pack.manifest.id));
+            capabilities.push(issue('SBN-PACK-VERSION', 'Incompatible pack ' + pack.manifest.id));
     }
     for (const id of Object.keys(versions.packs))
         if (!ids.has(id))
-            capabilities.push(issue('DDN-PACK-MISSING', 'Selected pack is unavailable: ' + id));
+            capabilities.push(issue('SBN-PACK-MISSING', 'Selected pack is unavailable: ' + id));
     for (const pack of packs)
         for (const dependency of pack.manifest.dependencies)
             if (!ids.has(dependency))
-                capabilities.push(issue('DDN-PACK-DEPENDENCY', 'Missing pack dependency ' + dependency));
+                capabilities.push(issue('SBN-PACK-DEPENDENCY', 'Missing pack dependency ' + dependency));
     const graph = new Map(packs.map(p => [p.manifest.id, p.manifest.dependencies]));
     const walked = new Set(), active = new Set();
     function checkPack(id) {
         if (active.has(id)) {
-            capabilities.push(issue('DDN-PACK-CYCLE', 'Pack dependency cycle at ' + id));
+            capabilities.push(issue('SBN-PACK-CYCLE', 'Pack dependency cycle at ' + id));
             return;
         }
         if (walked.has(id))
@@ -295,22 +295,22 @@ export function createVerifier(runtimeOptions) {
     }
     for (const id of graph.keys())
         checkPack(id);
-    const seenRules = new Set(['ddn.structure', 'ddn.lifecycle']);
+    const seenRules = new Set(['sbn.structure', 'sbn.lifecycle']);
     for (const rule of rules) {
         if (seenRules.has(rule.id))
-            capabilities.push(issue('DDN-RULE-DUPLICATE', 'Duplicate rule ' + rule.id));
+            capabilities.push(issue('SBN-RULE-DUPLICATE', 'Duplicate rule ' + rule.id));
         seenRules.add(rule.id);
         if (!rule.id || !rule.version || typeof rule.evaluate !== 'function' || !Array.isArray(rule.readPaths) || rule.readPaths.some(path => typeof path !== 'string') || !Array.isArray(rule.levels) || rule.levels.some(level => !levelOrder.includes(level)) || !Array.isArray(rule.purposes) || !Array.isArray(rule.profiles))
-            capabilities.push(issue('DDN-RULE-REGISTRATION', 'Malformed rule registration: ' + rule.id));
+            capabilities.push(issue('SBN-RULE-REGISTRATION', 'Malformed rule registration: ' + rule.id));
     }
     const seenProfiles = new Set();
     for (const pack of packs)
         for (const profile of pack.registrations.profiles) {
             if (seenProfiles.has(profile.id))
-                capabilities.push(issue('DDN-PROFILE-DUPLICATE', 'Duplicate profile ' + profile.id));
+                capabilities.push(issue('SBN-PROFILE-DUPLICATE', 'Duplicate profile ' + profile.id));
             seenProfiles.add(profile.id);
             if (!pack.manifest.profiles.includes(profile.id) || !Array.isArray(profile.ruleIds) || profile.ruleIds.some(id => typeof id !== 'string' || !id))
-                capabilities.push(issue('DDN-PROFILE-REGISTRATION', 'Malformed or undeclared profile ' + profile.id));
+                capabilities.push(issue('SBN-PROFILE-REGISTRATION', 'Malformed or undeclared profile ' + profile.id));
         }
     const cache = new Map();
     // Snapshots verifySources has just built from its own fingerprint; verify
@@ -320,7 +320,7 @@ export function createVerifier(runtimeOptions) {
     async function verify(inputArgument, optionsArgument, decodeDiagnostics = []) {
         const requestId = 'verify-' + (++serial);
         const started = Date.now();
-        let input = { contract: 'ddn-next-1', rootFile: '', revision: { model: '', sources: {}, data: {} }, versions, semanticFingerprint: '', normalized: null, coverage: { scope: { kind: 'workarea' }, complete: false, checked: [], unavailable: [] } };
+        let input = { contract: 'sbnd_v1.00', rootFile: '', revision: { model: '', sources: {}, data: {} }, versions, semanticFingerprint: '', normalized: null, coverage: { scope: { kind: 'workarea' }, complete: false, checked: [], unavailable: [] } };
         let options = { scope: { kind: 'workarea' }, purpose: '', level: 'decode' };
         const diagnostics = [];
         const missing = new Set();
@@ -330,7 +330,7 @@ export function createVerifier(runtimeOptions) {
         let outcome = 'valid';
         let complete = true;
         let pendingWork = 0;
-        const ruleVersions = { 'ddn.structure': '1.0.0', 'ddn.lifecycle': '1.0.0' };
+        const ruleVersions = { 'sbn.structure': '1.0.0', 'sbn.lifecycle': '1.0.0' };
         const schemaAccount = (units) => {
             pendingWork += units;
             context.check();
@@ -365,8 +365,8 @@ export function createVerifier(runtimeOptions) {
                 throw new Error('Unknown verification level');
             if (!validScope(options.scope) || typeof options.purpose !== 'string' || !options.purpose)
                 throw Error('Verification requires an explicit valid scope and purpose');
-            if (capabilities.length || input.contract !== 'ddn-next-1' || !equal(input.versions, versions)) {
-                diagnostics.push(...capabilities, issue('DDN-VERSION', 'Snapshot version set must match this verifier'));
+            if (capabilities.length || input.contract !== 'sbnd_v1.00' || !equal(input.versions, versions)) {
+                diagnostics.push(...capabilities, issue('SBN-VERSION', 'Snapshot version set must match this verifier'));
                 outcome = 'unsupported';
                 complete = false;
                 missing.add('compatible-version-set');
@@ -404,7 +404,7 @@ export function createVerifier(runtimeOptions) {
                 context.accountMemory(bytes);
             }
             if (!builtSnapshots.has(inputArgument) && input.semanticFingerprint !== fingerprint(input.normalized)) {
-                diagnostics.push(issue('DDN-SNAPSHOT-FINGERPRINT', 'Snapshot semantic fingerprint does not match its data'));
+                diagnostics.push(issue('SBN-SNAPSHOT-FINGERPRINT', 'Snapshot semantic fingerprint does not match its data'));
                 outcome = 'invalid';
                 complete = false;
                 return report();
@@ -441,11 +441,11 @@ export function createVerifier(runtimeOptions) {
             const schemaReferences = [];
             const files = new Map(fileRows.map(f => [f.location, f]));
             if (!isRecord(input.normalized) || input.normalized.entry !== input.rootFile)
-                diagnostics.push(issue('DDN-ENTRY', 'Snapshot root must match the normalized entry file'));
+                diagnostics.push(issue('SBN-ENTRY', 'Snapshot root must match the normalized entry file'));
             if (files.size !== fileRows.length)
-                diagnostics.push(issue('DDN-FILE-DUPLICATE', 'Physical file locations must be unique'));
+                diagnostics.push(issue('SBN-FILE-DUPLICATE', 'Physical file locations must be unique'));
             if (!files.has(input.rootFile))
-                diagnostics.push(issue('DDN-ENTRY', 'The entry file is unavailable'));
+                diagnostics.push(issue('SBN-ENTRY', 'The entry file is unavailable'));
             const reachable = new Set(), pending = [input.rootFile];
             while (pending.length) {
                 const name = pending.pop();
@@ -467,7 +467,7 @@ export function createVerifier(runtimeOptions) {
                         if (location)
                             pending.push(location);
                         else
-                            diagnostics.push(issue('DDN-INCLUDE-PATH', 'Invalid include location ' + value));
+                            diagnostics.push(issue('SBN-INCLUDE-PATH', 'Invalid include location ' + value));
                     }
             }
             // Ignore inactive file-owned data before applying the diagnostic cap,
@@ -494,9 +494,9 @@ export function createVerifier(runtimeOptions) {
             const standaloneViews = wa.mode === 'standalone' ? records.filter(record => reachable.has(record.file) && (record.owner === 'view_definition' || record.owner === 'document')) : undefined;
             const activeWorkarea = records.find(record => record.file === input.rootFile && record.owner === 'workarea');
             if (standaloneViews && standaloneViews.length > 1)
-                diagnostics.push(issue('DDN-STANDALONE-VIEWS', 'A standalone workarea can contain only one view or document across its included files', activeWorkarea?.ref));
-            const method = typeof wa.method === 'string' ? wa.method : 'ddn';
-            const allowedForeign = typeof wa.allow_foreign_views === 'boolean' ? wa.allow_foreign_views : method === 'ddn';
+                diagnostics.push(issue('SBN-STANDALONE-VIEWS', 'A standalone workarea can contain only one view or document across its included files', activeWorkarea?.ref));
+            const method = typeof wa.method === 'string' ? wa.method : 'sbn';
+            const allowedForeign = typeof wa.allow_foreign_views === 'boolean' ? wa.allow_foreign_views : method === 'sbn';
             const byIdentity = new Set(), byName = new Set();
             for (const record of records) {
                 if (!reachable.has(record.file))
@@ -504,12 +504,12 @@ export function createVerifier(runtimeOptions) {
                 await context.checkpoint(1);
                 const k = refKey(record.ref);
                 if (byIdentity.has(k))
-                    diagnostics.push(issue('DDN-ID-DUPLICATE', 'Stable identity is repeated in its physical file', record.ref));
+                    diagnostics.push(issue('SBN-ID-DUPLICATE', 'Stable identity is repeated in its physical file', record.ref));
                 byIdentity.add(k);
                 if (typeof record.record.name === 'string') {
                     const nk = record.file + '\0' + record.record.name.normalize('NFC');
                     if (byName.has(nk))
-                        diagnostics.push(issue('DDN-NAME-DUPLICATE', 'Declared names must be unique within a physical file', record.ref));
+                        diagnostics.push(issue('SBN-NAME-DUPLICATE', 'Declared names must be unique within a physical file', record.ref));
                     byName.add(nk);
                 }
             }
@@ -524,7 +524,7 @@ export function createVerifier(runtimeOptions) {
                     continue;
                 const named = namedInFile.get(record.file + '\0' + record.ref.id.normalize('NFC'));
                 if (named && named.id !== record.ref.id)
-                    diagnostics.push({ code: 'DDN-NAME-ID-COLLISION', severity: 'warning', message: 'The id "' + record.ref.id + '" is also the name of another item in this file; a reference spelled "' + record.ref.id + '" resolves to that name', target: record.ref });
+                    diagnostics.push({ code: 'SBN-NAME-ID-COLLISION', severity: 'warning', message: 'The id "' + record.ref.id + '" is also the name of another item in this file; a reference spelled "' + record.ref.id + '" resolves to that name', target: record.ref });
             }
             // Field names in an element's table are unique (item 1.16).
             for (const record of records) {
@@ -539,7 +539,7 @@ export function createVerifier(runtimeOptions) {
                     if (typeof name !== 'string' || !name)
                         continue;
                     if (seen.has(name))
-                        diagnostics.push({ code: 'DDN-FIELD-DUPLICATE', severity: 'warning', message: 'Field "' + name + '" appears more than once', target: record.ref });
+                        diagnostics.push({ code: 'SBN-FIELD-DUPLICATE', severity: 'warning', message: 'Field "' + name + '" appears more than once', target: record.ref });
                     seen.add(name);
                 }
             }
@@ -549,7 +549,7 @@ export function createVerifier(runtimeOptions) {
                     continue;
                 const theme = getPath(record.record, 'style.theme');
                 if (typeof theme === 'string' && !themeNames.includes(theme))
-                    diagnostics.push({ code: 'DDN-THEME-UNKNOWN', severity: 'warning', message: 'Unknown theme "' + theme + '"; it is drawn as default. Registered themes: ' + themeNames.join(', '), target: record.ref });
+                    diagnostics.push({ code: 'SBN-THEME-UNKNOWN', severity: 'warning', message: 'Unknown theme "' + theme + '"; it is drawn as default. Registered themes: ' + themeNames.join(', '), target: record.ref });
             }
             // refines and implements run from a more detailed modelling level to a less detailed one.
             const levels = ['conceptual', 'logical', 'physical', 'deployment'];
@@ -566,7 +566,7 @@ export function createVerifier(runtimeOptions) {
                 const ends = Array.isArray(record.record.endpoints) ? record.record.endpoints : [];
                 const from = levelOf(ends[0], record.file), to = levelOf(ends[1], record.file);
                 if (from && to && levels.indexOf(from) < levels.indexOf(to))
-                    diagnostics.push({ code: 'DDN-LEVEL-DIRECTION', severity: 'warning', message: record.record.role + ' should run from the more detailed level to the less detailed one; this one runs ' + from + ' → ' + to, target: record.ref });
+                    diagnostics.push({ code: 'SBN-LEVEL-DIRECTION', severity: 'warning', message: record.record.role + ' should run from the more detailed level to the less detailed one; this one runs ' + from + ' → ' + to, target: record.ref });
             }
             await context.checkpoint(pendingWork);
             pendingWork = 0;
@@ -590,7 +590,7 @@ export function createVerifier(runtimeOptions) {
                     }
             }
             else {
-                diagnostics.push(issue('DDN-SCOPE', 'Requested scope does not resolve'));
+                diagnostics.push(issue('SBN-SCOPE', 'Requested scope does not resolve'));
                 complete = false;
             }
             const referenceDiagnostics = [];
@@ -611,7 +611,7 @@ export function createVerifier(runtimeOptions) {
                 const destination = resolveRecord(records, reference.file, reference.value);
                 const file = typeof reference.value.file === 'string' ? reference.value.file : reference.file;
                 if (!reachable.has(file) || !destination) {
-                    referenceDiagnostics.push({ owner, diagnostic: issue('DDN-REFERENCE', 'Reference does not resolve within the supplied include closure' + (reference.path ? ' at ' + reference.path : ''), owner?.ref) });
+                    referenceDiagnostics.push({ owner, diagnostic: issue('SBN-REFERENCE', 'Reference does not resolve within the supplied include closure' + (reference.path ? ' at ' + reference.path : ''), owner?.ref) });
                     continue;
                 }
                 if (owner) {
@@ -620,7 +620,7 @@ export function createVerifier(runtimeOptions) {
                     dependencies.set(refKey(owner.ref), set);
                 }
                 if (typeof reference.value.revision === 'string' && reference.value.revision !== input.revision.sources[file])
-                    referenceDiagnostics.push({ owner, diagnostic: issue('DDN-REFERENCE-REVISION', 'Pinned reference revision is unavailable', owner?.ref) });
+                    referenceDiagnostics.push({ owner, diagnostic: issue('SBN-REFERENCE-REVISION', 'Pinned reference revision is unavailable', owner?.ref) });
             }
             // Item checks include containing views so their graph-wide constraints participate.
             if (target && target.owner === 'definition') {
@@ -711,11 +711,11 @@ export function createVerifier(runtimeOptions) {
                 for (const rule of rules) {
                     if (!rule.levels.includes(options.level) || rule.purposes.length && !rule.purposes.includes('*') && !rule.purposes.includes(options.purpose))
                         continue;
-                    if (rule.profiles.length && !records.some(record => selected.has(refKey(record.ref)) && record.owner === 'view_definition' && rule.profiles.includes(typeof record.record.profile === 'string' ? record.record.profile : 'ddn@1')))
+                    if (rule.profiles.length && !records.some(record => selected.has(refKey(record.ref)) && record.owner === 'view_definition' && rule.profiles.includes(typeof record.record.profile === 'string' ? record.record.profile : 'sbn@1')))
                         continue;
                     await evaluate(rule, options);
                     for (const view of records.filter(record => selected.has(refKey(record.ref)) && record.owner === 'view_definition')) {
-                        const descriptor = profileDescriptors.get(typeof view.record.profile === 'string' ? view.record.profile : 'ddn@1');
+                        const descriptor = profileDescriptors.get(typeof view.record.profile === 'string' ? view.record.profile : 'sbn@1');
                         if (descriptor?.ruleIds.includes(rule.id) && ![...evaluated.values()].some(entry => entry.rule.id === rule.id && entry.result.coverage.checked.some(ref => refKey(ref) === refKey(view.ref))))
                             await evaluate(rule, { ...options, scope: { kind: 'view', target: view.ref } });
                     }
@@ -732,7 +732,7 @@ export function createVerifier(runtimeOptions) {
                     continue;
                 const owner = file && path ? containingRecord(records, file.location, path[2]) : undefined;
                 if (options.scope.kind === 'workarea' || !owner || selected.has(refKey(owner.ref)))
-                    diagnostics.push(issue('DDN-SCHEMA-' + error.keyword.toUpperCase(), error.path + ': ' + error.message, owner?.ref));
+                    diagnostics.push(issue('SBN-SCHEMA-' + error.keyword.toUpperCase(), error.path + ': ' + error.message, owner?.ref));
             }
             const scopeRecords = records.filter(r => selected.has(refKey(r.ref)));
             const requiredRules = new Map();
@@ -743,10 +743,10 @@ export function createVerifier(runtimeOptions) {
                 if (state === 'accepted') {
                     const acceptance = record.record.acceptance;
                     if (!isRecord(acceptance) || validateSchema('acceptance_entry', acceptance).length)
-                        diagnostics.push(issue('DDN-ACCEPTANCE', 'Accepted content requires valid acceptance time and user attribution', record.ref));
+                        diagnostics.push(issue('SBN-ACCEPTANCE', 'Accepted content requires valid acceptance time and user attribution', record.ref));
                 }
                 else if (record.record.acceptance !== undefined)
-                    diagnostics.push(issue('DDN-ACCEPTANCE-STATE', 'Only accepted content may have a current acceptance event', record.ref));
+                    diagnostics.push(issue('SBN-ACCEPTANCE-STATE', 'Only accepted content may have a current acceptance event', record.ref));
                 if (record.owner === 'definition' && record.record.category === 'relation') {
                     const ends = Array.isArray(record.record.endpoints) ? record.record.endpoints.filter(isRecord) : [];
                     for (const end of ends) {
@@ -758,18 +758,18 @@ export function createVerifier(runtimeOptions) {
                         if (end.member !== undefined && owner?.owner === 'data') {
                             // A dataset endpoint's member is one of its declared columns.
                             if (!isRecord(end.member) || !datasetHasColumn(owner, end.member.id))
-                                diagnostics.push(issue('DDN-MEMBER-ENDPOINT', 'Endpoint member must be a declared column of its dataset', record.ref));
+                                diagnostics.push(issue('SBN-MEMBER-ENDPOINT', 'Endpoint member must be a declared column of its dataset', record.ref));
                         }
                         else if (end.member !== undefined && owner) {
                             const member = resolveRecord(records, record.file, end.member);
                             const members = Array.isArray(owner.record.members) ? owner.record.members : [];
                             if (!member || !members.some(ref => resolveRecord(records, owner.file, ref) === member))
-                                diagnostics.push(issue('DDN-MEMBER-ENDPOINT', 'Endpoint member must belong to its endpoint definition', record.ref));
+                                diagnostics.push(issue('SBN-MEMBER-ENDPOINT', 'Endpoint member must belong to its endpoint definition', record.ref));
                         }
                     }
                 }
                 if (record.owner === 'view_definition') {
-                    const profileId = typeof record.record.profile === 'string' ? record.record.profile : 'ddn@1';
+                    const profileId = typeof record.record.profile === 'string' ? record.record.profile : 'sbn@1';
                     const descriptor = profileDescriptors.get(profileId);
                     const native = getProfile(profileId);
                     if (!descriptor) {
@@ -777,9 +777,9 @@ export function createVerifier(runtimeOptions) {
                         continue;
                     }
                     if (!allowedForeign && methodNames[descriptor.method] !== method)
-                        diagnostics.push(issue('DDN-WORKAREA-METHOD', 'View profile is not admitted by the active workarea method', record.ref));
+                        diagnostics.push(issue('SBN-WORKAREA-METHOD', 'View profile is not admitted by the active workarea method', record.ref));
                     if (Array.isArray(wa.allowed_profiles) && wa.allowed_profiles.length && !wa.allowed_profiles.includes(profileId))
-                        diagnostics.push(issue('DDN-WORKAREA-PROFILE', 'View profile is excluded by workarea allowed_profiles', record.ref));
+                        diagnostics.push(issue('SBN-WORKAREA-PROFILE', 'View profile is excluded by workarea allowed_profiles', record.ref));
                     if (!descriptor.ruleIds.length || !descriptor.ruleIds.every(id => rules.some(rule => rule.id === id)))
                         missing.add('rules:' + profileId);
                     if (levelOrder.indexOf(options.level) >= 2)
@@ -807,14 +807,14 @@ export function createVerifier(runtimeOptions) {
             }
             for (const [child, owners] of ownership)
                 if (new Set(owners).size > 1)
-                    diagnostics.push(issue('DDN-MEMBER-OWNER', 'A semantic member has more than one owner', scopeRecords.find(x => refKey(x.ref) === child)?.ref));
+                    diagnostics.push(issue('SBN-MEMBER-OWNER', 'A semantic member has more than one owner', scopeRecords.find(x => refKey(x.ref) === child)?.ref));
             // Ownership cycles are independent of where occurrences happen to be placed.
             for (const start of ownership.keys()) {
                 const path = new Set();
                 let current = start;
                 while (current) {
                     if (path.has(current)) {
-                        diagnostics.push(issue('DDN-OWNERSHIP-CYCLE', 'Semantic ownership cannot be cyclic'));
+                        diagnostics.push(issue('SBN-OWNERSHIP-CYCLE', 'Semantic ownership cannot be cyclic'));
                         break;
                     }
                     path.add(current);
@@ -825,7 +825,7 @@ export function createVerifier(runtimeOptions) {
             if (standaloneViews?.length === 0 && (levelOrder.indexOf(options.level) >= 3 || ['in-review', 'accepted'].includes(status(wa)))) {
                 incomplete = true;
                 missing.add('standalone-view');
-                diagnostics.push({ code: 'DDN-STANDALONE-VIEW-MISSING', severity: 'warning', message: 'A standalone workarea needs one view or document before review', ...(activeWorkarea ? { target: activeWorkarea.ref } : {}) });
+                diagnostics.push({ code: 'SBN-STANDALONE-VIEW-MISSING', severity: 'warning', message: 'A standalone workarea needs one view or document before review', ...(activeWorkarea ? { target: activeWorkarea.ref } : {}) });
             }
             for (const record of scopeRecords) {
                 const pending = record.record.incomplete;
@@ -850,7 +850,7 @@ export function createVerifier(runtimeOptions) {
                         if (checks.length) {
                             incomplete = true;
                             missing.add('complete:' + refKey(record.ref));
-                            diagnostics.push({ code: 'DDN-COMPLETENESS', severity: 'warning', message: checks.map(c => c.message).join('; '), target: record.ref });
+                            diagnostics.push({ code: 'SBN-COMPLETENESS', severity: 'warning', message: checks.map(c => c.message).join('; '), target: record.ref });
                         }
                     }
                     if (options.purpose === 'physical-schema' && (record.record.role === 'entity' || record.record.role === 'table')) {
@@ -898,7 +898,7 @@ export function createVerifier(runtimeOptions) {
                 if (result.outcome === 'incomplete')
                     incomplete = true;
                 if (result.outcome === 'invalid' && !severity(result.diagnostics))
-                    diagnostics.push(issue('DDN-RULE-INVALID', 'Rule ' + rule.id + ' rejected the scope'));
+                    diagnostics.push(issue('SBN-RULE-INVALID', 'Rule ' + rule.id + ' rejected the scope'));
             }
             for (const id of requiredRules.keys())
                 if (!executed.has(id))
@@ -938,7 +938,7 @@ export function createVerifier(runtimeOptions) {
                     else if (!['svg', 'png', 'json', 'markdown', 'csv'].includes(format)) {
                         missing.add('output:' + format);
                         outcome = 'unsupported';
-                        diagnostics.push({ code: 'DDN-PUBLICATION-OUTPUT', severity: 'warning', message: 'No native publication adapter evidence is available for ' + format, target: document.ref });
+                        diagnostics.push({ code: 'SBN-PUBLICATION-OUTPUT', severity: 'warning', message: 'No native publication adapter evidence is available for ' + format, target: document.ref });
                     }
                 }
                 if (!options.measurement) {
@@ -947,7 +947,7 @@ export function createVerifier(runtimeOptions) {
                 }
                 else if (!equal(options.measurement.revision, input.revision) || !equal(options.measurement.versions, input.versions)) {
                     outcome = 'stale';
-                    diagnostics.push(issue('DDN-MEASUREMENT-STALE', 'Publication measurements do not belong to this snapshot'));
+                    diagnostics.push(issue('SBN-MEASUREMENT-STALE', 'Publication measurements do not belong to this snapshot'));
                 }
                 else if (typeof options.measurement.fingerprint !== 'string' || !options.measurement.fingerprint.trim() || typeof options.measurement.fontGeneration !== 'string' || !options.measurement.fontGeneration
                     || options.measurement.measurements === undefined || !options.measurement.coverage || !equal(options.measurement.coverage.scope, options.scope) || !options.measurement.coverage.complete
@@ -976,11 +976,11 @@ export function createVerifier(runtimeOptions) {
             if (error instanceof ComputationStopped) {
                 outcome = error.outcome;
                 missing.add(options.level);
-                diagnostics.push(issue('DDN-' + outcome.toUpperCase(), error.message));
+                diagnostics.push(issue('SBN-' + outcome.toUpperCase(), error.message));
             }
             else {
                 outcome = 'invalid';
-                diagnostics.push(issue('DDN-VERIFY-INPUT', error instanceof Error ? error.message : 'Invalid verification input'));
+                diagnostics.push(issue('SBN-VERIFY-INPUT', error instanceof Error ? error.message : 'Invalid verification input'));
             }
             return report();
         }
@@ -996,26 +996,26 @@ export function createVerifier(runtimeOptions) {
             const input = freeze(boundedClone(inputArgument, context, count => units += count));
             const transition = freeze(boundedClone(transitionArgument, context, count => units += count));
             await context.checkpoint(units + 1);
-            if (!input || input.contract !== 'ddn-next-1' || !equal(input.versions, versions) || !isRecord(input.normalized) || input.normalized.entry !== input.rootFile || input.semanticFingerprint !== fingerprint(input.normalized))
+            if (!input || input.contract !== 'sbnd_v1.00' || !equal(input.versions, versions) || !isRecord(input.normalized) || input.normalized.entry !== input.rootFile || input.semanticFingerprint !== fingerprint(input.normalized))
                 throw Error('Transition requires a current consistent snapshot');
             if (!transition || !validRef(transition.target) || !Array.isArray(transition.grants) || transition.grants.some(grant => typeof grant !== 'string'))
                 throw Error('Malformed transition request');
             const record = resolveRecord(indexRecords(input.normalized), transition.target.file, transition.target);
             if (!record || !['definition', 'view_definition', 'document', 'workarea'].includes(record.owner) || !reachedFiles(input).has(record.file) || record.owner === 'workarea' && record.file !== input.rootFile)
-                return { allowed: false, diagnostics: [issue('DDN-TRANSITION-TARGET', 'Transition target does not resolve', transition.target)] };
+                return { allowed: false, diagnostics: [issue('SBN-TRANSITION-TARGET', 'Transition target does not resolve', transition.target)] };
             if (status(record.record) !== transition.from)
-                diagnostics.push(issue('DDN-TRANSITION-STALE', 'Current lifecycle state differs from the supplied base', transition.target));
+                diagnostics.push(issue('SBN-TRANSITION-STALE', 'Current lifecycle state differs from the supplied base', transition.target));
             if (!['draft', 'in-progress', 'in-review', 'accepted'].includes(transition.from) || !['draft', 'in-progress', 'in-review', 'accepted'].includes(transition.to))
-                return freeze({ allowed: false, diagnostics: [issue('DDN-TRANSITION', 'Unknown lifecycle state', transition.target)] });
+                return freeze({ allowed: false, diagnostics: [issue('SBN-TRANSITION', 'Unknown lifecycle state', transition.target)] });
             if (transition.from === transition.to)
                 return { allowed: diagnostics.length === 0, diagnostics };
             const matrix = { 'draft': ['in-progress'], 'in-progress': ['in-review'], 'in-review': ['in-progress', 'accepted'], 'accepted': ['in-review', 'in-progress'] };
             if (!matrix[transition.from]?.includes(transition.to))
-                diagnostics.push(issue('DDN-TRANSITION', 'Requested lifecycle transition is not permitted', transition.target));
+                diagnostics.push(issue('SBN-TRANSITION', 'Requested lifecycle transition is not permitted', transition.target));
             if (transition.from === 'accepted' && !transition.grants.includes('lifecycle.reopen'))
-                diagnostics.push(issue('DDN-TRANSITION-AUTHORITY', 'Reopening accepted content requires lifecycle.reopen authority', transition.target));
+                diagnostics.push(issue('SBN-TRANSITION-AUTHORITY', 'Reopening accepted content requires lifecycle.reopen authority', transition.target));
             if (transition.to === 'in-review' && !transition.grants.includes('lifecycle.review'))
-                diagnostics.push(issue('DDN-TRANSITION-AUTHORITY', 'Review transition requires lifecycle.review authority', transition.target));
+                diagnostics.push(issue('SBN-TRANSITION-AUTHORITY', 'Review transition requires lifecycle.review authority', transition.target));
             if (transition.to === 'in-review' || transition.to === 'accepted') {
                 const report = transition.report;
                 if (!report || report.outcome !== 'valid' || !report.reviewEligible || !['review', 'publication'].includes(report.level) || !validScope(report.scope)
@@ -1023,38 +1023,38 @@ export function createVerifier(runtimeOptions) {
                     || !Array.isArray(report.missing) || report.missing.length || !Array.isArray(report.diagnostics) || severity(report.diagnostics)
                     || !equal(report.revision, input.revision) || report.dependencyFingerprint !== input.semanticFingerprint || !equal(report.versions, input.versions)
                     || !Array.isArray(report.coverage.checked) || !report.coverage.checked.some(r => equal(r, transition.target)))
-                    diagnostics.push(issue('DDN-TRANSITION-EVIDENCE', 'Current complete review verification covering the target is required', transition.target));
+                    diagnostics.push(issue('SBN-TRANSITION-EVIDENCE', 'Current complete review verification covering the target is required', transition.target));
                 if (report) {
                     const remaining = options.budget ? { ...options.budget, elapsedMs: Math.max(0, options.budget.elapsedMs - (Date.now() - started)), workUnits: Math.max(0, options.budget.workUnits - context.stats.workUnits) } : undefined;
                     const actual = await verify(input, { ...options, ...(remaining ? { budget: remaining } : {}), scope: report.scope, purpose: report.purpose, level: 'review' });
                     await context.checkpoint(actual.stats.workUnits);
                     if (!actual.reviewEligible || actual.outcome !== 'valid' || !actual.coverage.checked.some(r => equal(r, transition.target)))
-                        diagnostics.push(issue('DDN-TRANSITION-EVIDENCE', 'The current model does not pass independently recomputed review verification', transition.target));
-                    const known = new Map([['ddn.structure', '1.0.0'], ['ddn.lifecycle', '1.0.0'], ...rules.map(rule => [rule.id, rule.version])]);
+                        diagnostics.push(issue('SBN-TRANSITION-EVIDENCE', 'The current model does not pass independently recomputed review verification', transition.target));
+                    const known = new Map([['sbn.structure', '1.0.0'], ['sbn.lifecycle', '1.0.0'], ...rules.map(rule => [rule.id, rule.version])]);
                     if (!isRecord(report.ruleVersions) || Object.entries(report.ruleVersions).some(([id, version]) => known.get(id) !== version)
                         || Object.entries(actual.ruleVersions).some(([id, version]) => report.ruleVersions?.[id] !== version))
-                        diagnostics.push(issue('DDN-TRANSITION-EVIDENCE', 'Review rule versions do not match the current required rules', transition.target));
+                        diagnostics.push(issue('SBN-TRANSITION-EVIDENCE', 'Review rule versions do not match the current required rules', transition.target));
                 }
             }
             if (transition.to === 'accepted') {
                 const event = transition.acceptance;
                 if (!event || typeof event.user !== 'string' || !event.user.trim() || typeof event.authorityContext !== 'string' || !event.authorityContext.trim() || typeof event.timestamp !== 'string' || validateSchema('instant', event.timestamp).length)
-                    diagnostics.push(issue('DDN-TRANSITION-ACCEPTANCE', 'Acceptance requires user, offset-qualified timestamp and authority context', transition.target));
+                    diagnostics.push(issue('SBN-TRANSITION-ACCEPTANCE', 'Acceptance requires user, offset-qualified timestamp and authority context', transition.target));
                 if (!transition.grants.includes('lifecycle.accept'))
-                    diagnostics.push(issue('DDN-TRANSITION-AUTHORITY', 'Acceptance requires lifecycle.accept authority', transition.target));
+                    diagnostics.push(issue('SBN-TRANSITION-AUTHORITY', 'Acceptance requires lifecycle.accept authority', transition.target));
             }
             context.check();
             return freeze({ allowed: diagnostics.length === 0, diagnostics });
         }
         catch (error) {
-            return freeze({ allowed: false, diagnostics: [...diagnostics, issue(error instanceof ComputationStopped ? 'DDN-' + error.outcome.toUpperCase() : 'DDN-TRANSITION-INPUT', error instanceof Error ? error.message : 'Invalid transition input')] });
+            return freeze({ allowed: false, diagnostics: [...diagnostics, issue(error instanceof ComputationStopped ? 'SBN-' + error.outcome.toUpperCase() : 'SBN-TRANSITION-INPUT', error instanceof Error ? error.message : 'Invalid transition input')] });
         }
     }
     async function verifySourceSet(inputArgument, optionsArgument, supplied, sink) {
         const started = Date.now();
-        let input = { entry: 'unavailable.ddn', files: [] };
+        let input = { entry: 'unavailable.sbnd', files: [] };
         let options = { scope: { kind: 'workarea' }, level: 'decode', purpose: '' };
-        let normalized = { version: 'ddn-next-1', entry: input.entry, files: [] };
+        let normalized = { version: 'sbnd_v1.00', entry: input.entry, files: [] };
         let sourceUnits = 0;
         let diagnostics = [];
         let coverage = { scope: options.scope, complete: false, checked: [], unavailable: [] };
@@ -1085,10 +1085,10 @@ export function createVerifier(runtimeOptions) {
         }
         catch (error) {
             stopped = error instanceof ComputationStopped ? error.outcome : 'invalid';
-            diagnostics = [issue('DDN-DECODE-' + stopped.toUpperCase(), error instanceof Error ? error.message : 'Source decoding failed')];
+            diagnostics = [issue('SBN-DECODE-' + stopped.toUpperCase(), error instanceof Error ? error.message : 'Source decoding failed')];
         }
         const digest = fingerprint(normalized);
-        const snapshot = { contract: 'ddn-next-1', rootFile: input.entry, revision: { model: digest, sources: Object.fromEntries(input.files.map(f => [f.id, f.revision])), data: {} }, versions, semanticFingerprint: digest, normalized, coverage };
+        const snapshot = { contract: 'sbnd_v1.00', rootFile: input.entry, revision: { model: digest, sources: Object.fromEntries(input.files.map(f => [f.id, f.revision])), data: {} }, versions, semanticFingerprint: digest, normalized, coverage };
         const remaining = task.budget ? { ...task.budget, elapsedMs: Math.max(0, task.budget.elapsedMs - (Date.now() - started)), workUnits: Math.max(0, task.budget.workUnits - sourceUnits) } : undefined;
         builtSnapshots.add(snapshot);
         const result = await verify(snapshot, { ...task, ...(remaining ? { budget: remaining } : {}) }, diagnostics);

@@ -28,10 +28,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_ngt_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')) if conformance.profile_of(os.path.basename(f)[:-4]) == 'ngt.record@1')
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')) if conformance.profile_of(os.path.basename(f)[:-5]) == 'ngt.record@1')
         self.assertEqual(len(names), 22)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
@@ -55,27 +55,27 @@ class Checks(unittest.TestCase):
     def test_clean_record(self):
         r = proc_ngt.analyse([lst('p', 'a', title='Ana')], [idea('a', 'Ana:3'), idea('b', 'Ana:2')], 'Q?', 'scale')
         self.assertEqual([i['key'] for i in r['ideas']], ['b'])
-        self.assertEqual(found(r), [('DDN-NGT-PRIVATE', 'warning', 'b')])
+        self.assertEqual(found(r), [('SBN-NGT-PRIVATE', 'warning', 'b')])
         r = proc_ngt.analyse([], [idea('a', 'Ana:3, Ben:1'), idea('b', 'Ana:2.5')], 'Q?', 'scale')
         self.assertEqual([i['total'] for i in r['ideas']], [4.0, 2.5])
         self.assertEqual(r['participants'], ['Ana', 'Ben'])
-        self.assertEqual(found(r), [('DDN-NGT-PARTICIPANT', 'warning', None)])
+        self.assertEqual(found(r), [('SBN-NGT-PARTICIPANT', 'warning', None)])
         self.assertEqual(r['issues'][0]['message'], 'Ben ranked only 1 of 2 ideas')
 
     def test_missing_question_scale_and_ideas(self):
         r = proc_ngt.analyse([], [idea('a', 'Ana:3')])
         codes = {i['code']: i for i in r['issues']}
-        self.assertTrue(codes['DDN-NGT-QUESTION']['incomplete'] and codes['DDN-NGT-SCALE']['incomplete'])
-        self.assertEqual(found(proc_ngt.analyse([], [], 'Q', 's')), [('DDN-NGT-EMPTY', 'warning', None)])
+        self.assertTrue(codes['SBN-NGT-QUESTION']['incomplete'] and codes['SBN-NGT-SCALE']['incomplete'])
+        self.assertEqual(found(proc_ngt.analyse([], [], 'Q', 's')), [('SBN-NGT-EMPTY', 'warning', None)])
 
     def test_kinds_ranks_and_nesting_are_errors(self):
         r = proc_ngt.analyse([lst('p', 'a', 'q', kind='team'), lst('q')], [idea('a', 'Ana 3', kind='thing'), idea('b', 'Ana:1, ana:2', members=['a'])], 'Q', 's')
         got = found(r)
-        self.assertIn(('DDN-NGT-KIND', 'error', 'p'), got)
-        self.assertIn(('DDN-NGT-KIND', 'error', 'a'), got)
-        self.assertIn(('DDN-NGT-NEST', 'error', 'q'), got)
-        self.assertIn(('DDN-NGT-NEST', 'error', 'a'), got)
-        self.assertIn(('DDN-NGT-RANKS', 'warning', 'b'), got)
+        self.assertIn(('SBN-NGT-KIND', 'error', 'p'), got)
+        self.assertIn(('SBN-NGT-KIND', 'error', 'a'), got)
+        self.assertIn(('SBN-NGT-NEST', 'error', 'q'), got)
+        self.assertIn(('SBN-NGT-NEST', 'error', 'a'), got)
+        self.assertIn(('SBN-NGT-RANKS', 'warning', 'b'), got)
         self.assertEqual(next(i for i in r['ideas'] if i['key'] == 'b')['total'], 3.0)
 
     def test_the_first_list_holds_an_idea(self):

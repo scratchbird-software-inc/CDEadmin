@@ -1,4 +1,4 @@
-import type { Json, Ref } from '@ddn/types';
+import type { Json, Ref } from '@sbn/types';
 import { type SchemaNode } from '../../profiles/src/schema-core.js';
 import './messages-parts-en.js';
 export interface FieldEditor {

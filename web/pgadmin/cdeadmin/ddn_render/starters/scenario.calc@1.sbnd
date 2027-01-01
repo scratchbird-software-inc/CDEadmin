@@ -1,0 +1,208 @@
+version sbnd_v1.00
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Selling price"
+        metadata
+            x_scenario
+                kind "input"
+                name "price"
+                value 20
+                unit "USD"
+
+element "i2" as "object"
+    with
+        id "i2"
+        metadata
+            x_scenario
+                kind "input"
+                name "units"
+                value 100
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "Discount"
+        metadata
+            x_scenario
+                kind "input"
+                name "discount"
+                value 0.1
+
+element "i4" as "object"
+    with
+        id "i4"
+        metadata
+            x_scenario
+                kind "input"
+                name "cost"
+                value 12
+                unit "USD"
+
+element "c1" as "object"
+    with
+        id "c1"
+        metadata
+            x_scenario
+                kind "calc"
+                name "revenue"
+                formula "price * units * (1 - discount)"
+                unit "USD"
+
+element "c2" as "object"
+    with
+        id "c2"
+        metadata
+            x_scenario
+                kind "calc"
+                name "spend"
+                formula "cost * units"
+                unit "USD"
+
+element "c3" as "object"
+    with
+        id "c3"
+        metadata
+            x_scenario
+                kind "calc"
+                name "profit"
+                formula "revenue - spend"
+                unit "USD"
+
+element "c4" as "object"
+    with
+        id "c4"
+        metadata
+            x_scenario
+                kind "calc"
+                name "margin"
+                formula "profit / revenue"
+
+element "s1" as "container"
+    with
+        id "s1"
+        title "Bigger discount"
+        metadata
+            x_scenario
+                kind "scenario"
+        members
+            item
+                id "s1o"
+            item
+                id "s1b"
+
+element "s1o" as "object"
+    with
+        id "s1o"
+        metadata
+            x_scenario
+                kind "override"
+                input "discount"
+                value 0.2
+
+element "s1b" as "object"
+    with
+        id "s1b"
+        metadata
+            x_scenario
+                kind "observed"
+                calc "profit"
+                value 400
+                tool "Spreadsheet"
+
+element "s2" as "container"
+    with
+        id "s2"
+        title "Lower cost"
+        metadata
+            x_scenario
+                kind "scenario"
+        members
+            item
+                id "s2o"
+            item
+                id "s2b"
+
+element "s2o" as "object"
+    with
+        id "s2o"
+        metadata
+            x_scenario
+                kind "override"
+                input "cost"
+                value 10
+
+element "s2b" as "object"
+    with
+        id "s2b"
+        metadata
+            x_scenario
+                kind "observed"
+                calc "revenue"
+                value 1805.5
+                tool "Spreadsheet"
+
+element "b1" as "object"
+    with
+        id "b1"
+        metadata
+            x_scenario
+                kind "observed"
+                calc "margin"
+                value 0.33
+                tool "Spreadsheet"
+
+element "w1" as "object"
+    with
+        id "w1"
+        title "Discount sweep"
+        metadata
+            x_scenario
+                kind "sweep"
+                input "discount"
+                from 0.1
+                to 0.3
+                step 0.1
+                plot "margin"
+
+view "view" as "scenario.calc@1"
+    with
+        id "view"
+        title "Scenario calculations"
+        selection
+            include
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "i4"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "c4"
+                item
+                    id "s1"
+                item
+                    id "s1o"
+                item
+                    id "s1b"
+                item
+                    id "s2"
+                item
+                    id "s2o"
+                item
+                    id "s2b"
+                item
+                    id "b1"
+                item
+                    id "w1"
+        projection
+            options

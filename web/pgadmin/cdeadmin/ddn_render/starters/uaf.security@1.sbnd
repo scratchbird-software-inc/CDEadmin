@@ -1,0 +1,127 @@
+version sbnd_v1.00
+
+element "send" as "uaf.asset"
+    with
+        id "send"
+        title "Message channel"
+        description "Only real warnings may go out."
+
+element "room" as "uaf.securityelement"
+    with
+        id "room"
+        title "Warning room"
+
+element "fake" as "uaf.threat"
+    with
+        id "fake"
+        title "False warning"
+        metadata
+            x_diagram
+                code "T1"
+
+element "lost" as "uaf.threat"
+    with
+        id "lost"
+        title "Lost connection"
+        metadata
+            x_diagram
+                code "T2"
+
+element "two" as "uaf.securitycontrol"
+    with
+        id "two"
+        title "Two people approve"
+
+element "spare" as "uaf.securitycontrol"
+    with
+        id "spare"
+        title "Second line"
+
+relation "link1" as "uaf.mitigates"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "two"
+            item
+                definition
+                    id "fake"
+
+relation "link2" as "uaf.mitigates"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "spare"
+            item
+                definition
+                    id "lost"
+
+relation "link3" as "uaf.supports"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "room"
+            item
+                definition
+                    id "send"
+
+relation "link4" as "uaf.mapsto"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "fake"
+            item
+                definition
+                    id "send"
+
+relation "link5" as "uaf.mapsto"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "lost"
+            item
+                definition
+                    id "send"
+
+view "view" as "uaf.security@1"
+    with
+        id "view"
+        title "Protecting the warning system"
+        selection
+            include
+                item
+                    id "send"
+                item
+                    id "room"
+                item
+                    id "fake"
+                item
+                    id "lost"
+                item
+                    id "two"
+                item
+                    id "spare"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

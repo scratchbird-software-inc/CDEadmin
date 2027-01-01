@@ -1,0 +1,687 @@
+{
+ "activity": [
+  {
+   "id": "findings",
+   "label": "Policy attention findings",
+   "fields": [
+    "code",
+    "severity",
+    "reason",
+    "value",
+    "threshold",
+    "observed_at"
+   ]
+  },
+  {
+   "id": "attachment_details",
+   "label": "Attachments",
+   "fields": [
+    "attachment_id",
+    "user",
+    "role",
+    "remote_protocol",
+    "remote_address",
+    "timestamp",
+    "state",
+    "system_flag"
+   ]
+  },
+  {
+   "id": "transaction_details",
+   "label": "Transactions",
+   "fields": [
+    "transaction_id",
+    "attachment_id",
+    "timestamp",
+    "state",
+    "isolation_mode",
+    "read_only",
+    "lock_timeout",
+    "auto_commit",
+    "auto_undo"
+   ]
+  },
+  {
+   "id": "statement_details",
+   "label": "Statements",
+   "fields": [
+    "statement_id",
+    "attachment_id",
+    "transaction_id",
+    "timestamp",
+    "state",
+    "statement_timeout",
+    "compiled_statement_id"
+   ]
+  },
+  {
+   "id": "compiled_details",
+   "label": "Compiled statement identities",
+   "fields": [
+    "compiled_statement_id",
+    "object_name",
+    "object_type",
+    "package_name",
+    "stat_id"
+   ]
+  },
+  {
+   "id": "compiled_counts",
+   "label": "Visible compiled statement count",
+   "fields": [
+    "count"
+   ]
+  },
+  {
+   "id": "wire_counts",
+   "label": "Visible wire encryption coverage",
+   "fields": [
+    "transport",
+    "encrypted",
+    "count"
+   ]
+  },
+  {
+   "id": "protection_details",
+   "label": "Backup, encryption and replica state",
+   "fields": [
+    "crypt_state",
+    "crypt_page",
+    "replica_mode",
+    "backup_state",
+    "sec_database"
+   ]
+  },
+  {
+   "id": "role_details",
+   "label": "Visible roles",
+   "fields": [
+    "role_name",
+    "owner_name",
+    "system_flag"
+   ]
+  },
+  {
+   "id": "crypt_identity",
+   "label": "Native encryption plugin and key names",
+   "fields": [
+    "plugin_name",
+    "key_name"
+   ]
+  },
+  {
+   "id": "creator_details",
+   "label": "Visible database creators",
+   "fields": [
+    "user",
+    "user_type"
+   ]
+  },
+  {
+   "id": "global_mapping_details",
+   "label": "Visible global authentication mappings",
+   "fields": [
+    "map_name",
+    "map_using",
+    "map_plugin",
+    "map_db",
+    "map_from_type",
+    "map_from",
+    "map_to_type",
+    "map_to"
+   ]
+  },
+  {
+   "id": "grant_details",
+   "label": "Visible grants",
+   "fields": [
+    "user",
+    "grantor",
+    "privilege",
+    "grant_option",
+    "relation_name",
+    "field_name",
+    "user_type",
+    "object_type"
+   ]
+  },
+  {
+   "id": "mapping_details",
+   "label": "Local authentication mappings",
+   "fields": [
+    "map_name",
+    "map_using",
+    "map_plugin",
+    "map_db",
+    "map_from_type",
+    "map_from",
+    "map_to_type",
+    "map_to"
+   ]
+  },
+  {
+   "id": "client_details",
+   "label": "Client transport",
+   "fields": [
+    "attachment_id",
+    "remote_protocol",
+    "auth_method",
+    "wire_encrypted",
+    "wire_compressed",
+    "wire_crypt_plugin",
+    "client_version",
+    "remote_version"
+   ]
+  },
+  {
+   "id": "file_details",
+   "label": "Secondary files and shadows",
+   "fields": [
+    "file_name",
+    "file_sequence",
+    "file_start",
+    "file_length",
+    "file_flags",
+    "shadow_number"
+   ]
+  },
+  {
+   "id": "page_inventory",
+   "label": "Native allocated page inventory",
+   "fields": [
+    "pages_used",
+    "pages_free"
+   ]
+  },
+  {
+   "id": "backup_details",
+   "label": "Native physical backup history",
+   "fields": [
+    "backup_id",
+    "timestamp",
+    "backup_level",
+    "guid",
+    "scn",
+    "file_name"
+   ]
+  },
+  {
+   "id": "publication_details",
+   "label": "Publications",
+   "fields": [
+    "publication_name",
+    "owner_name",
+    "system_flag",
+    "active_flag",
+    "auto_enable"
+   ]
+  },
+  {
+   "id": "publication_table_details",
+   "label": "Publication tables",
+   "fields": [
+    "publication_name",
+    "table_name"
+   ]
+  },
+  {
+   "id": "security_counts",
+   "label": "Visible security inventory",
+   "fields": [
+    "kind",
+    "count"
+   ]
+  },
+  {
+   "id": "user_counts",
+   "label": "Visible user plugin counts",
+   "fields": [
+    "plugin",
+    "active",
+    "admin",
+    "count"
+   ]
+  },
+  {
+   "id": "schema_counts",
+   "label": "Table and view counts",
+   "fields": [
+    "kind",
+    "system_flag",
+    "count"
+   ]
+  },
+  {
+   "id": "schema_health",
+   "label": "Schema health observations",
+   "fields": [
+    "kind",
+    "name",
+    "condition"
+   ]
+  },
+  {
+   "id": "configuration_details",
+   "label": "Effective operational configuration",
+   "fields": [
+    "config_name",
+    "config_value",
+    "config_default",
+    "config_is_set",
+    "config_source"
+   ]
+  },
+  {
+   "id": "table_details",
+   "label": "Table record activity (name order)",
+   "fields": [
+    "table_name",
+    "record_stat_id",
+    "rate_status",
+    "rate_gap_reason",
+    "record_seq_reads_per_second",
+    "record_idx_reads_per_second",
+    "record_inserts_per_second",
+    "record_updates_per_second",
+    "record_deletes_per_second",
+    "record_backouts_per_second",
+    "record_purges_per_second",
+    "record_expunges_per_second",
+    "record_waits_per_second",
+    "record_conflicts_per_second",
+    "backversion_reads_per_second"
+   ]
+  }
+ ],
+ "ranking": {
+  "table_details": [
+   "record_seq_reads_per_second",
+   "record_idx_reads_per_second",
+   "record_inserts_per_second",
+   "record_updates_per_second",
+   "record_deletes_per_second",
+   "record_waits_per_second",
+   "record_conflicts_per_second",
+   "backversion_reads_per_second"
+  ],
+  "schema_counts": [
+   "count"
+  ],
+  "user_counts": [
+   "count"
+  ],
+  "wire_counts": [
+   "count"
+  ],
+  "endpoint_databases": [
+   "allocated_bytes",
+   "memory_used",
+   "user_attachments",
+   "page_reads_per_second",
+   "page_writes_per_second",
+   "oldest_age_seconds"
+  ],
+  "version_distribution": [
+   "count"
+  ]
+ },
+ "trends": {
+  "firebird": [
+   {
+    "id": "io.page_reads",
+    "label": "Page reads / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "io.page_writes",
+    "label": "Page writes / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_inserts",
+    "label": "Record inserts / second (not commits)",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_updates",
+    "label": "Record updates / second (not commits)",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_deletes",
+    "label": "Record deletes / second (not commits)",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "attachments.user",
+    "label": "Visible user attachments",
+    "scope": "database"
+   },
+   {
+    "id": "transactions.visible_total",
+    "label": "Visible transactions",
+    "scope": "database"
+   },
+   {
+    "id": "memory.memory_used",
+    "label": "Database memory used (bytes)",
+    "scope": "database"
+   },
+   {
+    "id": "io.page_fetches",
+    "label": "page fetches / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "io.page_marks",
+    "label": "page marks / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_seq_reads",
+    "label": "record seq reads / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_idx_reads",
+    "label": "record idx reads / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_backouts",
+    "label": "record backouts / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_purges",
+    "label": "record purges / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_expunges",
+    "label": "record expunges / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_locks",
+    "label": "record locks / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_waits",
+    "label": "record waits / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_conflicts",
+    "label": "record conflicts / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.backversion_reads",
+    "label": "backversion reads / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.fragment_reads",
+    "label": "fragment reads / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_rpt_reads",
+    "label": "record rpt reads / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "records.record_imgc",
+    "label": "record imgc / second",
+    "scope": "database",
+    "rate": true
+   },
+   {
+    "id": "memory.memory_allocated",
+    "label": "memory allocated (bytes)",
+    "scope": "database"
+   },
+   {
+    "id": "memory.max_memory_used",
+    "label": "max memory used (bytes)",
+    "scope": "database"
+   },
+   {
+    "id": "memory.max_memory_allocated",
+    "label": "max memory allocated (bytes)",
+    "scope": "database"
+   },
+   {
+    "id": "attachments.active_user",
+    "label": "Visible active user attachments",
+    "scope": "database"
+   },
+   {
+    "id": "attachments.idle_user",
+    "label": "Visible idle user attachments",
+    "scope": "database"
+   },
+   {
+    "id": "transactions.active",
+    "label": "Visible transactions: active",
+    "scope": "database"
+   },
+   {
+    "id": "transactions.read_only",
+    "label": "Visible transactions: read only",
+    "scope": "database"
+   },
+   {
+    "id": "transactions.oldest_age_seconds",
+    "label": "Visible transactions: oldest age seconds",
+    "scope": "database"
+   },
+   {
+    "id": "derived.allocated_bytes",
+    "label": "Allocated database space (bytes)",
+    "scope": "database",
+    "derived": true
+   },
+   {
+    "id": "derived.configured_cache_bytes",
+    "label": "Configured page cache (bytes)",
+    "scope": "database",
+    "derived": true
+   },
+   {
+    "id": "derived.next_minus_oit",
+    "label": "Next minus OIT (transaction numbers)",
+    "scope": "database",
+    "derived": true
+   },
+   {
+    "id": "derived.next_minus_oat",
+    "label": "Next minus OAT (transaction numbers)",
+    "scope": "database",
+    "derived": true
+   },
+   {
+    "id": "derived.next_minus_ost",
+    "label": "Next minus OST (transaction numbers)",
+    "scope": "database",
+    "derived": true
+   },
+   {
+    "id": "connection_count",
+    "label": "Service-visible attachments",
+    "scope": "server"
+   }
+  ],
+  "mysql": [
+   {
+    "id": "Threads_connected",
+    "label": "Server connections (includes collectors)"
+   },
+   {
+    "id": "Threads_running",
+    "label": "Server running threads"
+   },
+   {
+    "id": "Questions",
+    "label": "Questions / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Com_select",
+    "label": "Com_select / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Com_insert",
+    "label": "Com_insert / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Com_update",
+    "label": "Com_update / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Com_delete",
+    "label": "Com_delete / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Com_commit",
+    "label": "Com_commit / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Com_rollback",
+    "label": "Com_rollback / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Bytes_received",
+    "label": "Bytes_received / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Bytes_sent",
+    "label": "Bytes_sent / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Slow_queries",
+    "label": "Slow_queries / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Innodb_row_lock_waits",
+    "label": "Innodb_row_lock_waits / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Innodb_rows_read",
+    "label": "Innodb_rows_read / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Innodb_rows_inserted",
+    "label": "Innodb_rows_inserted / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Innodb_rows_updated",
+    "label": "Innodb_rows_updated / second (server-wide)",
+    "rate": true
+   },
+   {
+    "id": "Innodb_rows_deleted",
+    "label": "Innodb_rows_deleted / second (server-wide)",
+    "rate": true
+   }
+  ],
+  "postgresql": [
+   {
+    "id": "numbackends",
+    "label": "Connected backends (includes collector)"
+   },
+   {
+    "id": "xact_commit",
+    "label": "Commits / second",
+    "rate": true
+   },
+   {
+    "id": "xact_rollback",
+    "label": "Rollbacks / second",
+    "rate": true
+   },
+   {
+    "id": "blks_read",
+    "label": "Blocks read / second",
+    "rate": true
+   },
+   {
+    "id": "blks_hit",
+    "label": "PostgreSQL buffer hits / second",
+    "rate": true
+   },
+   {
+    "id": "tup_returned",
+    "label": "Tuples returned / second",
+    "rate": true
+   },
+   {
+    "id": "tup_fetched",
+    "label": "Tuples fetched / second",
+    "rate": true
+   },
+   {
+    "id": "tup_inserted",
+    "label": "Tuples inserted / second",
+    "rate": true
+   },
+   {
+    "id": "tup_updated",
+    "label": "Tuples updated / second",
+    "rate": true
+   },
+   {
+    "id": "tup_deleted",
+    "label": "Tuples deleted / second",
+    "rate": true
+   },
+   {
+    "id": "temp_files",
+    "label": "Temporary files / second",
+    "rate": true
+   },
+   {
+    "id": "temp_bytes",
+    "label": "Temporary bytes / second",
+    "rate": true
+   },
+   {
+    "id": "deadlocks",
+    "label": "Deadlocks / second",
+    "rate": true
+   }
+  ]
+ }
+}

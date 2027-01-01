@@ -3,12 +3,12 @@ import './messages-ui-en.js';
 import { fontFamily } from './fonts.js';
 import { textureBackground } from './texture.js';
 const synchronizers = new WeakMap();
-const css = `.ddn-choice-field{display:block;min-width:0;margin:8px 0}.ddn-appearance-grid>.ddn-choice-field{grid-column:1/-1}.ddn-choice-title{display:block;margin-bottom:5px;font-size:12px;font-weight:600}.ddn-choice-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}.ddn-choice-options button.ddn-choice{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-width:0;min-height:64px;padding:7px;border:1px solid var(--ddn-ui-border,#8796aa);border-radius:7px;background:var(--ddn-ui-field,var(--ddn-ui-surface,#fff));color:var(--ddn-ui-text,#182637);font-size:11px;text-align:center;white-space:normal}.ddn-choice-options button.ddn-choice[aria-pressed=true]{border-color:var(--ddn-ui-accent,#7660dc);box-shadow:inset 0 0 0 1px var(--ddn-ui-accent,#7660dc);background:var(--ddn-ui-selected,var(--ddn-ui-surface,#fff))}.ddn-choice-options button.ddn-choice:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent,#7660dc);outline-offset:2px}.ddn-choice-preview{display:flex;align-items:center;justify-content:center;height:38px;min-width:0;overflow:hidden;pointer-events:none}.ddn-choice-preview>svg{width:100%;height:38px}.ddn-choice-caption{overflow-wrap:anywhere;line-height:1.3}.ddn-choice-field[data-compact=true] .ddn-choice-options{grid-template-columns:repeat(auto-fit,minmax(66px,1fr))}.ddn-choice-field[data-compact=true] .ddn-choice{min-height:42px}.ddn-choice-native{display:none!important}.ddn-choice-surface{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:3px;box-sizing:border-box;background:#fff;color:#283548;font-size:13px}.ddn-choice-field:has(select:disabled){opacity:.55}.ddn-choice-field:has(select:disabled) button{pointer-events:none}`;
+const css = `.sbn-choice-field{display:block;min-width:0;margin:8px 0}.sbn-appearance-grid>.sbn-choice-field{grid-column:1/-1}.sbn-choice-title{display:block;margin-bottom:5px;font-size:12px;font-weight:600}.sbn-choice-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}.sbn-choice-options button.sbn-choice{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-width:0;min-height:64px;padding:7px;border:1px solid var(--sbn-ui-border,#8796aa);border-radius:7px;background:var(--sbn-ui-field,var(--sbn-ui-surface,#fff));color:var(--sbn-ui-text,#182637);font-size:11px;text-align:center;white-space:normal}.sbn-choice-options button.sbn-choice[aria-pressed=true]{border-color:var(--sbn-ui-accent,#7660dc);box-shadow:inset 0 0 0 1px var(--sbn-ui-accent,#7660dc);background:var(--sbn-ui-selected,var(--sbn-ui-surface,#fff))}.sbn-choice-options button.sbn-choice:focus-visible{outline:var(--sbn-ui-focus-width,2px) solid var(--sbn-ui-accent,#7660dc);outline-offset:2px}.sbn-choice-preview{display:flex;align-items:center;justify-content:center;height:38px;min-width:0;overflow:hidden;pointer-events:none}.sbn-choice-preview>svg{width:100%;height:38px}.sbn-choice-caption{overflow-wrap:anywhere;line-height:1.3}.sbn-choice-field[data-compact=true] .sbn-choice-options{grid-template-columns:repeat(auto-fit,minmax(66px,1fr))}.sbn-choice-field[data-compact=true] .sbn-choice{min-height:42px}.sbn-choice-native{display:none!important}.sbn-choice-surface{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:3px;box-sizing:border-box;background:#fff;color:#283548;font-size:13px}.sbn-choice-field:has(select:disabled){opacity:.55}.sbn-choice-field:has(select:disabled) button{pointer-events:none}`;
 function install(document) {
-    if (document.querySelector('style[data-ddn-choices]'))
+    if (document.querySelector('style[data-sbn-choices]'))
         return;
     const style = document.createElement('style');
-    style.dataset.ddnChoices = '';
+    style.dataset.sbnChoices = '';
     style.textContent = css;
     document.head.append(style);
 }
@@ -28,7 +28,7 @@ export function choicePreview(document, value, kind) {
         return svg(document, add => { add('rect', { x: 19, y: 5, width: 50, height: 28, rx: 2, fill: 'none', stroke: 'currentColor' }); add('circle', { cx: v[0] === 'l' ? 19 : v[0] === 'r' ? 69 : 44, cy: v[1] === 't' ? 5 : v[1] === 'b' ? 33 : 19, r: 3, fill: 'currentColor' }); });
     if (key.includes('texture') || ['paper', 'linen', 'grid', 'dots'].includes(v) && key === 'kind') {
         const sample = document.createElement('span');
-        sample.className = 'ddn-choice-surface';
+        sample.className = 'sbn-choice-surface';
         sample.style.backgroundColor = '#f7efdc';
         const texture = textureBackground(v === 'none' ? null : { kind: v, color: '#705c40', opacity: .38, scale: v === 'dots' ? 12 : 24, seed: 3 }, '#f7efdc');
         if (texture) {
@@ -40,7 +40,7 @@ export function choicePreview(document, value, kind) {
     }
     if (key.includes('font')) {
         const sample = document.createElement('span');
-        sample.className = 'ddn-choice-surface';
+        sample.className = 'sbn-choice-surface';
         sample.textContent = 'Aa Bb 123';
         sample.style.fontFamily = fontFamily(value);
         sample.style.fontSize = '18px';
@@ -125,18 +125,18 @@ export function choiceField(container, label, choices, value, options = {}) {
     const document = container.ownerDocument;
     install(document);
     const wrapper = document.createElement('div');
-    wrapper.className = 'ddn-choice-field';
+    wrapper.className = 'sbn-choice-field';
     if (options.compact)
         wrapper.dataset.compact = 'true';
     const title = document.createElement('span');
-    title.className = 'ddn-choice-title';
+    title.className = 'sbn-choice-title';
     title.textContent = label;
     const group = document.createElement('div');
-    group.className = 'ddn-choice-options';
+    group.className = 'sbn-choice-options';
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', label);
     const select = document.createElement('select');
-    select.className = 'ddn-choice-native';
+    select.className = 'sbn-choice-native';
     select.hidden = true;
     select.tabIndex = -1;
     select.setAttribute('aria-hidden', 'true');
@@ -149,16 +149,16 @@ export function choiceField(container, label, choices, value, options = {}) {
         select.append(option);
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'ddn-choice';
+        button.className = 'sbn-choice';
         button.dataset.choiceValue = choice.value;
         button.setAttribute('aria-label', choice.label ?? choice.value);
         button.title = choice.description ?? choice.label ?? choice.value;
         const preview = document.createElement('span');
-        preview.className = 'ddn-choice-preview';
+        preview.className = 'sbn-choice-preview';
         preview.setAttribute('aria-hidden', 'true');
         preview.append(choice.preview?.(document) ?? choicePreview(document, choice.value, options.kind ?? label));
         const caption = document.createElement('span');
-        caption.className = 'ddn-choice-caption';
+        caption.className = 'sbn-choice-caption';
         caption.textContent = choice.label ?? choice.value;
         button.append(preview, caption);
         group.append(button);

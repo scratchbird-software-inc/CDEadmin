@@ -1,0 +1,131 @@
+version sbnd_v1.00
+
+element "src" as "object"
+    with
+        id "src"
+        title ""
+        metadata
+            x_stock
+                kind "cloud"
+
+element "pop" as "object"
+    with
+        id "pop"
+        title "Rabbits"
+        metadata
+            x_stock
+                kind "stock"
+                initial 100
+                unit "rabbits"
+                note "Counted in spring."
+
+element "snk" as "object"
+    with
+        id "snk"
+        title ""
+        metadata
+            x_stock
+                kind "cloud"
+
+element "b" as "object"
+    with
+        id "b"
+        title "Birth rate"
+        metadata
+            x_stock
+                kind "constant"
+                value 0.4
+                symbol "birth_rate"
+                unit "per year"
+
+element "d" as "object"
+    with
+        id "d"
+        title "Death rate"
+        metadata
+            x_stock
+                kind "constant"
+                value 0.1
+                symbol "death_rate"
+                unit "per year"
+
+element "k" as "object"
+    with
+        id "k"
+        title "Capacity"
+        metadata
+            x_stock
+                kind "constant"
+                value 500
+                unit "rabbits"
+
+element "cr" as "object"
+    with
+        id "cr"
+        title "Crowding"
+        metadata
+            x_stock
+                kind "auxiliary"
+                formula "Rabbits / Capacity"
+
+relation "f1" as "assoc"
+    with
+        id "f1"
+        endpoints
+            item
+                definition
+                    id "src"
+            item
+                definition
+                    id "pop"
+        metadata
+            x_stock
+                rate "birth_rate * Rabbits * (1 - Crowding)"
+                name "Births"
+                unit "rabbits per year"
+
+relation "f2" as "assoc"
+    with
+        id "f2"
+        endpoints
+            item
+                definition
+                    id "pop"
+            item
+                definition
+                    id "snk"
+        metadata
+            x_stock
+                rate "death_rate * Rabbits"
+                name "Deaths"
+                unit "rabbits per year"
+
+view "view" as "stock.flow@1"
+    with
+        id "view"
+        title "Stock-and-flow diagram"
+        selection
+            include
+                item
+                    id "src"
+                item
+                    id "pop"
+                item
+                    id "snk"
+                item
+                    id "b"
+                item
+                    id "d"
+                item
+                    id "k"
+                item
+                    id "cr"
+                item
+                    id "f1"
+                item
+                    id "f2"
+        projection
+            options
+                step 0.5
+                horizon 10
+                report_every 5

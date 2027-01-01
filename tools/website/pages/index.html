@@ -5,7 +5,7 @@ layout: landing
 -->
 <h1 t>One window.<br>Many databases.</h1>
 <p class="lead" t>Browse tables, write SQL, draw how the data fits together and turn it into charts. ScratchBird Studio keeps what is special about each database. It is free and open source.</p>
-<div class="ctas"><a class="cta main" href="@@WIKI@@/Getting-Started" t>Get started</a><a class="cta" href="tour.html" t>See the pictures</a><a class="cta" href="status.html" t>See how far it is</a></div>
+<div class="ctas"><a class="cta main" href="@@WIKI@@/Getting-Started" t>Get started</a><a class="cta" href="tour.html" t>See the pictures</a><a class="cta" href="status/index.html" t>See how far it is</a></div>
 <div class="note"><p t><strong>It is not finished.</strong> Alpha 0.4 is still being prepared. It will be for trying out and for telling us what is wrong. Use it only with databases you can afford to lose.</p></div>
 <figure class="sheet"><button class="zoom" type="button"><img src="assets/screenshots/10-sql-editor.png" width="1280" height="1024" t-alt="The main window: a tree of databases on the left, and an SQL query with its result on the right"></button><figcaption t>The SQL editor with a query and its result. Real screen, taken from the program.</figcaption></figure>
 
@@ -13,11 +13,11 @@ layout: landing
 <ul class="cards">
 <li><h3 t>Explore</h3><p t>A tree shows the servers, databases and tables you can reach. Open a table to see its rows.</p></li>
 <li><h3 t>Ask</h3><p t>An SQL editor that knows the language of the database you are connected to, with the result below it.</p></li>
-<li><h3 t>Design</h3><p t>Draw a database as a diagram, or start a design from nothing. Turning a design into changes to a real database does not work well yet.</p></li>
+<li><h3 t>Design</h3><p t>Draw a database as a diagram, or start a design from nothing.</p></li>
 <li><h3 t>Answer</h3><p t>Bring data from several databases together, and show it as charts and dashboards.</p></li>
 <li><h3 t>Move</h3><p t>Copy data between databases, prepare test data, and keep scripts and designs in Git.</p></li>
 <li><h3 t>Watch</h3><p t>See how a server is doing, plan the work around it, and write reports.</p></li>
-</ul><p t>Some of this works today, some is half done, and some is only planned. <a href="modules.html">See each module and how far it is</a>.</p></section>
+</ul><p t>Some of this works today, some is half done, and some is only planned. <a href="status/index.html">The status report</a> says which.</p></section>
 
 <section><h2 t>Each database stays itself</h2>
 <p t>A tool that treats every database the same leaves out what makes each one different. We try the other way: the tree, the forms, the menus and the SQL editor follow the database you open.</p>
@@ -25,9 +25,8 @@ layout: landing
 <div class="ctas"><a class="cta" href="engines.html" t>The databases, one by one</a></div></section>
 
 <section><h2 t>How far is it?</h2>
-<p t>On {date}, an AI read the code of every module and ran its tests. A control counts here only when it does its whole job.</p>
-<dl class="facts"><div><dt t>controls and jobs that work, of {total} planned</dt><dd>@@works_n@@</dd></div><div><dt t>faults we know of and have listed</dt><dd>@@faults_n@@</dd></div><div><dt t>security faults that are not fixed yet</dt><dd>@@security_n@@</dd></div></dl>
-<div class="ctas"><a class="cta" href="status.html" t>The status of every module</a></div></section>
+<p t>A program reads the code and the results of its tests, and writes a report from them: what works, what is half done, what is missing and what we know is wrong. It is the only place on this site with such figures, so that they cannot disagree.</p>
+<div class="ctas"><a class="cta" href="status/index.html" t>The status report</a></div></section>
 
 <section><h2 t>Why we are making it</h2>
 <p t>ScratchBird Studio began as a tool for building ScratchBird, a Convergent Data Engine. To build that, we need to see how other database engines really behave, and to compare them.</p>

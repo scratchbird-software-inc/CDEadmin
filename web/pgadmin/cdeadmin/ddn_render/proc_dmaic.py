@@ -116,7 +116,7 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
             return
         for name in ('baseline', 'target'):
             if _given(x.get(name)) and not is_number(x.get(name)):
-                out.append(_diagnostic('DDN-DMAIC-NUMBER', '%s: the %s must be a number' % (title_of(entry), name), entry.id, error=True))
+                out.append(_diagnostic('SBN-DMAIC-NUMBER', '%s: the %s must be a number' % (title_of(entry), name), entry.id, error=True))
     placed: dict[str, str] = {}
     in_container: set[str] = set()
     claimed: dict[str, parse.Record] = {}
@@ -125,11 +125,11 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
         written = text_of(setting(container, 'x_dmaic').get('phase'))
         phase: str | None = None
         if not written:
-            out.append(_diagnostic('DDN-DMAIC-PHASE', 'A phase needs x_dmaic.phase: define, measure, analyze, improve or control', container.id, incomplete=True))
+            out.append(_diagnostic('SBN-DMAIC-PHASE', 'A phase needs x_dmaic.phase: define, measure, analyze, improve or control', container.id, incomplete=True))
         elif written not in PHASES:
-            out.append(_diagnostic('DDN-DMAIC-PHASE', '"%s" is not a DMAIC phase: use define, measure, analyze, improve or control' % written, container.id, error=True))
+            out.append(_diagnostic('SBN-DMAIC-PHASE', '"%s" is not a DMAIC phase: use define, measure, analyze, improve or control' % written, container.id, error=True))
         elif written in claimed:
-            out.append(_diagnostic('DDN-DMAIC-PHASE', 'Two containers are the %s phase; their entries are drawn together in it' % written, container.id, error=True))
+            out.append(_diagnostic('SBN-DMAIC-PHASE', 'Two containers are the %s phase; their entries are drawn together in it' % written, container.id, error=True))
             phase = written
         else:
             claimed[written] = container
@@ -138,7 +138,7 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
             if member not in by_id:
                 continue
             if member in in_container:
-                out.append(_diagnostic('DDN-DMAIC-PHASE', 'An entry can be in only one phase', container.id, error=True))
+                out.append(_diagnostic('SBN-DMAIC-PHASE', 'An entry can be in only one phase', container.id, error=True))
                 continue
             in_container.add(member)
             build_entry(by_id[member])
@@ -152,19 +152,19 @@ def issues(view: parse.Record, document: Mapping[str, Any]) -> list[dict[str, An
         if entry.id not in built:
             build_entry(entry)
         if entry.id not in in_container:
-            out.append(_diagnostic('DDN-DMAIC-PHASE', 'This entry is in no phase; it is listed under the picture', entry.id, incomplete=True))
+            out.append(_diagnostic('SBN-DMAIC-PHASE', 'This entry is in no phase; it is listed under the picture', entry.id, incomplete=True))
     for phase in PHASES:
         if not held[phase]:
-            out.append(_diagnostic('DDN-DMAIC-EMPTY', 'The %s phase has no entries' % phase, claimed[phase].id if phase in claimed else None))
+            out.append(_diagnostic('SBN-DMAIC-EMPTY', 'The %s phase has no entries' % phase, claimed[phase].id if phase in claimed else None))
     open_gates: list[str] = []
     for phase in PHASES:
         owner = claimed.get(phase)
         passed = phase != 'control' and owner is not None and text_of(setting(owner, 'x_dmaic').get('gate')) == 'passed'
         if passed and owner is not None:
             if open_gates:
-                out.append(_diagnostic('DDN-DMAIC-ORDER', 'The %s gate is passed but the %s gate is still open' % (phase, open_gates[0]), owner.id))
+                out.append(_diagnostic('SBN-DMAIC-ORDER', 'The %s gate is passed but the %s gate is still open' % (phase, open_gates[0]), owner.id))
             if not any(text_of(setting(e, 'x_dmaic').get('kind')) in ('evidence', 'artifact') for e in held[phase]):
-                out.append(_diagnostic('DDN-DMAIC-EVIDENCE', 'The %s gate is passed but the phase has no entry of kind evidence or artifact to review' % phase, owner.id))
+                out.append(_diagnostic('SBN-DMAIC-EVIDENCE', 'The %s gate is passed but the phase has no entry of kind evidence or artifact to review' % phase, owner.id))
         else:
             open_gates.append(phase)
     return out

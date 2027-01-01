@@ -10,16 +10,16 @@ import { registrations } from '../../runtime/src/registry.js';
 import { t } from '../../viewer/src/i18n.js';
 import './messages-parts-en.js';
 const wizardStyle = `
-.ddn-document-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
-.ddn-ui-dialog .ddn-document-choice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;min-width:0;padding:18px 12px;border-radius:12px;white-space:normal;text-align:center}
-.ddn-document-choice>.ddn-ui-icon{width:36px;height:36px;color:var(--ddn-ui-accent)}
-.ddn-document-choice strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
-.ddn-document-choice small{font-size:11px;line-height:1.4;color:var(--ddn-ui-muted)}
-.ddn-setup-section{margin:12px 0 0}.ddn-setup-section h4{margin:0 0 6px;font-size:12px;font-weight:650}
-.ddn-setup-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}.ddn-setup-row input[type=text]{flex:1 1 10em;min-width:8em}
-.ddn-setup-row .ddn-setup-type{font-size:11px;color:var(--ddn-ui-muted)}.ddn-setup-members{display:flex;flex-wrap:wrap;gap:8px;width:100%;font-size:12px}
-.ddn-setup-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-@media(max-width:340px){.ddn-document-choices{grid-template-columns:1fr}.ddn-ui-dialog .ddn-document-choice{padding:12px}.ddn-document-choice>.ddn-ui-icon{width:28px;height:28px}}
+.sbn-document-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.sbn-ui-dialog .sbn-document-choice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;min-width:0;padding:18px 12px;border-radius:12px;white-space:normal;text-align:center}
+.sbn-document-choice>.sbn-ui-icon{width:36px;height:36px;color:var(--sbn-ui-accent)}
+.sbn-document-choice strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.sbn-document-choice small{font-size:11px;line-height:1.4;color:var(--sbn-ui-muted)}
+.sbn-setup-section{margin:12px 0 0}.sbn-setup-section h4{margin:0 0 6px;font-size:12px;font-weight:650}
+.sbn-setup-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}.sbn-setup-row input[type=text]{flex:1 1 10em;min-width:8em}
+.sbn-setup-row .sbn-setup-type{font-size:11px;color:var(--sbn-ui-muted)}.sbn-setup-members{display:flex;flex-wrap:wrap;gap:8px;width:100%;font-size:12px}
+.sbn-setup-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+@media(max-width:340px){.sbn-document-choices{grid-template-columns:1fr}.sbn-ui-dialog .sbn-document-choice{padding:12px}.sbn-document-choice>.sbn-ui-icon{width:28px;height:28px}}
 `;
 /** Document hosts own replacement and persistence; this wizard only chooses new source. */
 export function newDiagramDialog(viewer, create) {
@@ -39,7 +39,7 @@ export function newDiagramDialog(viewer, create) {
         const sheet = document.createElement('style');
         sheet.textContent = wizardStyle;
         dialog.body.prepend(sheet);
-        dialog.element.style.setProperty('--ddn-ui-dialog-width', '480px');
+        dialog.element.style.setProperty('--sbn-ui-dialog-width', '480px');
     };
     const readName = (input) => {
         if (!input.value.trim()) {
@@ -61,14 +61,14 @@ export function newDiagramDialog(viewer, create) {
         style(dialog);
         const name = field(dialog.body, t('newDiagram.workareaName'), workareaName);
         const choices = document.createElement('div');
-        choices.className = 'ddn-document-choices';
+        choices.className = 'sbn-document-choices';
         for (const [value, caption, icon, description] of [
             ['workarea', t('newDiagram.createWorkarea'), 'layers', t('newDiagram.createWorkarea.hint')],
             ['standalone', t('newDiagram.createStandalone'), 'fit', t('newDiagram.createStandalone.hint')],
         ]) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'ddn-document-choice';
+            button.className = 'sbn-document-choice';
             button.setAttribute('aria-label', caption);
             const title = document.createElement('strong');
             title.textContent = caption;
@@ -150,27 +150,27 @@ export function newDiagramDialog(viewer, create) {
                     await viewer.navigate({ kind: 'fit-view', target: target.ref });
             } });
         style(dialog);
-        dialog.element.style.setProperty('--ddn-ui-dialog-width', '560px');
+        dialog.element.style.setProperty('--sbn-ui-dialog-width', '560px');
         const name = field(dialog.body, t('newDiagram.workareaName'), workareaName);
         const viewsSection = document.createElement('section');
-        viewsSection.className = 'ddn-setup-section';
+        viewsSection.className = 'sbn-setup-section';
         const viewsHeading = document.createElement('h4');
         viewsHeading.textContent = t('newDiagram.viewsHeading');
         const list = document.createElement('div');
         list.setAttribute('role', 'list');
         list.setAttribute('aria-label', t('newDiagram.views'));
         const viewActions = document.createElement('div');
-        viewActions.className = 'ddn-setup-actions';
+        viewActions.className = 'sbn-setup-actions';
         viewsSection.append(viewsHeading, list, viewActions);
         const dataSection = document.createElement('section');
-        dataSection.className = 'ddn-setup-section';
+        dataSection.className = 'sbn-setup-section';
         const dataHeading = document.createElement('h4');
         dataHeading.textContent = t('newDiagram.dataHeading');
         const dataList = document.createElement('div');
         dataList.setAttribute('role', 'list');
         dataList.setAttribute('aria-label', t('newDiagram.dataSources'));
         const dataActions = document.createElement('div');
-        dataActions.className = 'ddn-setup-actions';
+        dataActions.className = 'sbn-setup-actions';
         dataSection.append(dataHeading, dataList, dataActions);
         const firstLabel = document.createElement('label'), first = document.createElement('select');
         first.setAttribute('aria-label', t('newDiagram.openFirst'));
@@ -186,7 +186,7 @@ export function newDiagramDialog(viewer, create) {
             inputs.length = 0;
             planned.forEach((view, i) => {
                 const row = document.createElement('div');
-                row.className = 'ddn-setup-row';
+                row.className = 'sbn-setup-row';
                 row.setAttribute('role', 'listitem');
                 const input = document.createElement('input');
                 input.type = 'text';
@@ -196,11 +196,11 @@ export function newDiagramDialog(viewer, create) {
                 row.append(input);
                 if (view.dashboard) {
                     const kind = document.createElement('span');
-                    kind.className = 'ddn-setup-type';
+                    kind.className = 'sbn-setup-type';
                     kind.textContent = t('newDiagram.dashboard');
                     row.append(kind);
                     const members = document.createElement('div');
-                    members.className = 'ddn-setup-members';
+                    members.className = 'sbn-setup-members';
                     planned.forEach((other, j) => { if (j === i || other.dashboard)
                         return; const l = document.createElement('label'), box = document.createElement('input'); box.type = 'checkbox'; box.checked = view.dashboard.has(j); box.addEventListener('change', () => { if (box.checked)
                         view.dashboard.add(j);
@@ -212,7 +212,7 @@ export function newDiagramDialog(viewer, create) {
                 }
                 else {
                     const kind = document.createElement('span');
-                    kind.className = 'ddn-setup-type';
+                    kind.className = 'sbn-setup-type';
                     kind.textContent = view.profile ? profileDisplayName(view.profile) : t('newDiagram.noType');
                     row.append(kind);
                     button(t(view.profile ? 'newDiagram.changeType' : 'newDiagram.chooseTypeButton'), () => { readRows(); pickType(profile => { view.profile = profile; render(); }); }, row, t('newDiagram.typeOfView', { n: i + 1 }));
@@ -228,7 +228,7 @@ export function newDiagramDialog(viewer, create) {
             first.value = planned[Number(previous)] ? previous : '0';
             dataList.replaceChildren(...plannedData.map((data, i) => {
                 const row = document.createElement('div');
-                row.className = 'ddn-setup-row';
+                row.className = 'sbn-setup-row';
                 row.setAttribute('role', 'listitem');
                 const text = document.createElement('span');
                 text.textContent = t('newDiagram.dataSummary', { name: data.name, columns: data.columns.length, rows: data.rows.length });
@@ -264,12 +264,12 @@ export function newDiagramDialog(viewer, create) {
                 const view = handle.scene()?.entries.find(entry => entry.definition.owner === 'view');
                 if (view) {
                     handle.select(view.definition.ref, view.item.occurrence);
-                    handle.container.dispatchEvent(new CustomEvent('ddn:action', { detail: { action: 'activate-view-tools' } }));
+                    handle.container.dispatchEvent(new CustomEvent('sbn:action', { detail: { action: 'activate-view-tools' } }));
                 }
             } });
         type = viewTypePicker(dialog.body, profiles, t('newDiagram.diagramType'));
         const settings = document.createElement('div');
-        settings.className = 'ddn-view-type-settings';
+        settings.className = 'sbn-view-type-settings';
         const name = field(settings, t('newDiagram.viewName'), viewName === workareaName ? viewName + ' View' : viewName);
         dialog.body.append(settings);
         const update = () => {

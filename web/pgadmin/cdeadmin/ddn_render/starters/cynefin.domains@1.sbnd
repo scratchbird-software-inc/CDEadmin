@@ -1,0 +1,116 @@
+version sbnd_v1.00
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Power cut during a show"
+        metadata
+            x_cynefin
+                domain "chaotic"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "New youth programme"
+        metadata
+            x_cynefin
+                domain "complex"
+
+element "s3" as "object"
+    with
+        id "s3"
+        title "Falling ticket sales"
+        metadata
+            x_cynefin
+                domain "complex"
+
+element "s4" as "object"
+    with
+        id "s4"
+        title "Yearly accounts"
+        metadata
+            x_cynefin
+                domain "complicated"
+
+element "s5" as "object"
+    with
+        id "s5"
+        title "Stage lighting plan"
+        metadata
+            x_cynefin
+                domain "complicated"
+
+element "s6" as "object"
+    with
+        id "s6"
+        title "Locking up at night"
+        metadata
+            x_cynefin
+                domain "clear"
+
+element "s7" as "object"
+    with
+        id "s7"
+        title "Selling tickets at the door"
+        metadata
+            x_cynefin
+                domain "clear"
+
+element "s8" as "object"
+    with
+        id "s8"
+        title "Complaints with no pattern yet"
+        metadata
+            x_cynefin
+                domain "confusion"
+
+relation "c1" as "assoc"
+    with
+        id "c1"
+        title "stabilised, then probed"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "s3"
+
+relation "c2" as "assoc"
+    with
+        id "c2"
+        title "written down as a checklist"
+        endpoints
+            item
+                definition
+                    id "s5"
+            item
+                definition
+                    id "s7"
+
+view "view" as "cynefin.domains@1"
+    with
+        id "view"
+        title "Situations in a community theatre"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "s4"
+                item
+                    id "s5"
+                item
+                    id "s6"
+                item
+                    id "s7"
+                item
+                    id "s8"
+                item
+                    id "c1"
+                item
+                    id "c2"

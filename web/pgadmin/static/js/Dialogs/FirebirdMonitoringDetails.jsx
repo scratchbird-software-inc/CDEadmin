@@ -1,25 +1,16 @@
-import {observationTable} from '../cdeadmin_ui/integrations/ddn/source';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, Button} from '@mui/material';
 import getApiInstance from '../api_instance';
 import url_for from 'sources/url_for';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
-import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-
-export function monitoringDetailFiles(result) {
-  const fields = result.operation === 'accounts' ?
-    ['user_name', 'plugin', 'active', 'admin', 'first_name', 'middle_name', 'last_name'] :
-    result.operation === 'receipts' ? ['operation_id', 'operation_kind', 'database', 'stage',
-      'unknown_outcome', 'post_state_required', 'server_completed', 'service_handle_released', 'updated_at'] : ['name', 'value'];
-  const rows = (result.rows || []).slice(0, 100);
-  return observationTable('details.ddn','details','Authorized native details',rows,fields,'scratchrobin.firebird.monitoring.details');
-}
+import {HostFigure} from '../cdeadmin_ui/integrations/ddn';
 
 export default function FirebirdMonitoringDetails({serverId, targetId, sample}) {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const data = useMemo(() => ({result}), [result]);
   const alive = useRef(true);
   useEffect(() => {alive.current = true; return () => {alive.current = false;};}, []);
   const inspect = async (operation) => {
@@ -50,7 +41,7 @@ export default function FirebirdMonitoringDetails({serverId, targetId, sample}) 
     {result?.status === 'available' && (result.operation === 'server-log' ?
       <Box component="pre" aria-label="Native server log prefix" sx={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 400, overflow: 'auto'}}>
         {result.text || 'No text returned.'}
-      </Box> : <DDNViewerSurface files={monitoringDetailFiles(result)} entry="details.ddn" view="details" presentation />)}
+      </Box> : <HostFigure name="firebird.details" data={data} />)}
   </Box>;
 }
 FirebirdMonitoringDetails.propTypes = {serverId: PropTypes.number.isRequired,

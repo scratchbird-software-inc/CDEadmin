@@ -20,7 +20,7 @@ export interface AirInput {
     readonly status?: unknown;
     readonly note?: unknown;
 }
-export type AirCode = 'DDN-AIR-SYSTEM' | 'DDN-AIR-KIND' | 'DDN-AIR-RESPONSE' | 'DDN-AIR-STAKEHOLDER' | 'DDN-AIR-STAGE' | 'DDN-AIR-STAGES' | 'DDN-AIR-EVALUATION' | 'DDN-AIR-ACTION' | 'DDN-AIR-STATUS' | 'DDN-AIR-DUPLICATE' | 'DDN-AIR-EMPTY';
+export type AirCode = 'SBN-AIR-SYSTEM' | 'SBN-AIR-KIND' | 'SBN-AIR-RESPONSE' | 'SBN-AIR-STAKEHOLDER' | 'SBN-AIR-STAGE' | 'SBN-AIR-STAGES' | 'SBN-AIR-EVALUATION' | 'SBN-AIR-ACTION' | 'SBN-AIR-STATUS' | 'SBN-AIR-DUPLICATE' | 'SBN-AIR-EMPTY';
 /** `incomplete` marks something that is only missing (the system, the purpose, a response): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface AirIssue {
     readonly code: AirCode;

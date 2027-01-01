@@ -1,0 +1,127 @@
+version sbnd_v1.00
+
+element "river" as "uaf.opnode"
+    with
+        id "river"
+        title "River station"
+
+element "room" as "uaf.opnode"
+    with
+        id "room"
+        title "Warning room"
+
+element "duty" as "uaf.opperformer"
+    with
+        id "duty"
+        title "Duty officer"
+
+element "read" as "uaf.opactivity"
+    with
+        id "read"
+        title "Read water level"
+        metadata
+            x_diagram
+                number "1"
+
+element "decide" as "uaf.opactivity"
+    with
+        id "decide"
+        title "Decide on a warning"
+        metadata
+            x_diagram
+                number "2"
+
+element "level" as "uaf.opexchange"
+    with
+        id "level"
+        title "Water level"
+        description "Every five minutes."
+
+relation "link1" as "uaf.performs"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "river"
+            item
+                definition
+                    id "read"
+
+relation "link2" as "uaf.performs"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "duty"
+            item
+                definition
+                    id "decide"
+
+relation "link3" as "uaf.performs"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "room"
+            item
+                definition
+                    id "decide"
+
+relation "link4" as "uaf.supports"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "read"
+            item
+                definition
+                    id "level"
+
+relation "link5" as "uaf.supports"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "level"
+            item
+                definition
+                    id "decide"
+
+view "view" as "uaf.operational@1"
+    with
+        id "view"
+        title "Flood warning: who does what"
+        selection
+            include
+                item
+                    id "river"
+                item
+                    id "room"
+                item
+                    id "duty"
+                item
+                    id "read"
+                item
+                    id "decide"
+                item
+                    id "level"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

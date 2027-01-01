@@ -489,7 +489,7 @@ export function BIDesignerSurface({
   const [gitOpen, setGitOpen] = useState(false);
   const [gitDraft, setGitDraft] = useState({
     repoRoot: '',
-    path: 'bi/design.ddn',
+    path: 'bi/design.sbnd',
     branch: 'main',
     note: '',
     driftResult: null,

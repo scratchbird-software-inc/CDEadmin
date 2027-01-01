@@ -178,12 +178,13 @@ verify:
 	$(PYTHON) tools/cdeadmin_verify.py $(foreach tier,$(TIERS),--tier $(tier)) \
 		$(if $(ENGINES),--engines $(ENGINES),)
 
-# The whole status report: tests, browser review (when SR_APP_URL names a copy made for it), history, pages and website resources. STATUS_OUT is a folder outside the repository.
+# The whole status report: tests, browser review (when SR_APP_URL names a copy made for it), history, pages and website resources.
+# Without STATUS_OUT the report becomes the folder "status" of the website. STATUS_OUT=/some/folder writes a copy of the website with the report there instead.
+STATUS_WORK ?= $(abspath ..)/temp-workarea/status-report
 status-report:
-	@test -n "$(STATUS_OUT)" || (echo "Name a folder outside the repository: make status-report STATUS_OUT=/some/folder" && exit 1)
-	$(PYTHON) tools/status_report/status_report.py update --out $(STATUS_OUT)/output/pilot --screens $(STATUS_OUT)/screens --work $(STATUS_OUT)/update
+	$(PYTHON) tools/status_report/status_report.py update $(if $(STATUS_OUT),--out $(STATUS_OUT)) --screens $(STATUS_WORK)/screens --work $(STATUS_WORK)/update
 
-# The status report's records against the code, and its diagrams against the notation's verifier (docs/STATUS_REPORT.md). Not in check-gates until the pilot is approved.
+# The status report's records against the code, and its diagrams against the notation's verifier (docs/STATUS_REPORT.md). Not in check-gates yet.
 status-report-check:
 	$(PYTHON) tools/status_report/status_report.py check
 	$(PYTHON) -m pytest -q -p no:cacheprovider tools/tests/test_status_report.py

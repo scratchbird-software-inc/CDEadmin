@@ -28,10 +28,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_affinity_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'affinity.record@1']
         self.assertEqual(len(names), 20)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -48,25 +48,25 @@ class AffinityChecks(unittest.TestCase):
         r = affinity.analyse([group('g', 'G', ['b'])], [note('a', 'first'), note('b', 'second')])
         self.assertEqual([b['heading'] for b in r['blocks']], ['G', 'Ungrouped'])
         self.assertEqual([n['number'] for n in r['blocks'][1]['notes']], [1])
-        self.assertEqual(found(r), [('DDN-AFFINITY-UNGROUPED', 'warning', 'a')])
+        self.assertEqual(found(r), [('SBN-AFFINITY-UNGROUPED', 'warning', 'a')])
 
     def test_also_names_dedupe_match_and_diagnose(self):
         r = affinity.analyse([group('g1', 'Easier', ['a']), group('g2', 'Other', ['b'])],
                              [note('a', 'x', also=' other , OTHER, Easier, nowhere,'), note('b', 'y')])
         self.assertEqual(r['blocks'][0]['notes'][0]['also'], ['other', 'Easier', 'nowhere'])
         self.assertEqual([b['alsoCount'] for b in r['blocks']], [0, 1])
-        self.assertEqual(found(r), [('DDN-AFFINITY-ALSO', 'error', 'a'), ('DDN-AFFINITY-ALSO', 'warning', 'a')])
+        self.assertEqual(found(r), [('SBN-AFFINITY-ALSO', 'error', 'a'), ('SBN-AFFINITY-ALSO', 'warning', 'a')])
 
     def test_kind_nesting_duplicates_and_empty(self):
         r = affinity.analyse([group('g', 'A', ['h', 'a', 'a2'], kind='box'), group('h', 'a')], [note('a', 'T', kind='card', members=['a2']), note('a2', 't')])
         codes = found(r)
-        self.assertIn(('DDN-AFFINITY-KIND', 'error', 'g'), codes)
-        self.assertIn(('DDN-AFFINITY-KIND', 'error', 'a'), codes)
-        self.assertIn(('DDN-AFFINITY-NEST', 'error', 'h'), codes)
-        self.assertIn(('DDN-AFFINITY-DUPLICATE', 'warning', 'h'), codes)
-        self.assertIn(('DDN-AFFINITY-DUPLICATE', 'warning', 'a2'), codes)
-        self.assertIn(('DDN-AFFINITY-EMPTY', 'warning', 'h'), codes)
-        self.assertEqual([c for c in found(affinity.analyse([], [])) ], [('DDN-AFFINITY-EMPTY', 'warning', None)])
+        self.assertIn(('SBN-AFFINITY-KIND', 'error', 'g'), codes)
+        self.assertIn(('SBN-AFFINITY-KIND', 'error', 'a'), codes)
+        self.assertIn(('SBN-AFFINITY-NEST', 'error', 'h'), codes)
+        self.assertIn(('SBN-AFFINITY-DUPLICATE', 'warning', 'h'), codes)
+        self.assertIn(('SBN-AFFINITY-DUPLICATE', 'warning', 'a2'), codes)
+        self.assertIn(('SBN-AFFINITY-EMPTY', 'warning', 'h'), codes)
+        self.assertEqual([c for c in found(affinity.analyse([], [])) ], [('SBN-AFFINITY-EMPTY', 'warning', None)])
 
     def test_captions_and_count_lines(self):
         self.assertEqual(affinity.caption(1, 1, 1), '1 group, 1 note, 1 pin')

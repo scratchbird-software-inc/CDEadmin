@@ -1,0 +1,53 @@
+version sbnd_v1.00
+
+element "t1" as "record"
+    with
+        id "t1"
+        title "Design"
+        metadata
+            x_record
+                label "Design"
+                start "2026-01-05"
+                end "2026-01-16"
+
+element "t2" as "record"
+    with
+        id "t2"
+        title "Build"
+        metadata
+            x_record
+                label "Build"
+                start "2026-01-12"
+                end "2026-02-13"
+
+element "t3" as "record"
+    with
+        id "t3"
+        title "Test"
+        metadata
+            x_record
+                label "Test"
+                start "2026-02-02"
+                end "2026-02-27"
+
+view "view" as "timeline.basic@1"
+    with
+        id "view"
+        title "Timeline"
+        selection
+            include
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+        projection
+            options
+                records
+                    item
+                        id "t1"
+                    item
+                        id "t2"
+                    item
+                        id "t3"

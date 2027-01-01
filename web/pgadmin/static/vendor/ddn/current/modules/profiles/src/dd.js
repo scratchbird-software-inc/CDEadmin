@@ -26,9 +26,9 @@ export function computeDd(phases, inputs, links) {
     for (const phase of phases) {
         const kind = typeof phase.kind === 'string' ? phase.kind.trim() : phase.kind;
         if (kind === undefined || kind === null || kind === '')
-            issues.push({ code: 'DDN-DD-KIND', message: 'This phase has no kind: write x_dd.kind phase', key: phase.key, incomplete: true });
+            issues.push({ code: 'SBN-DD-KIND', message: 'This phase has no kind: write x_dd.kind phase', key: phase.key, incomplete: true });
         else if (kind !== 'phase')
-            issues.push({ code: 'DDN-DD-KIND', message: 'The kind of a phase must be phase', key: phase.key, error: true });
+            issues.push({ code: 'SBN-DD-KIND', message: 'The kind of a phase must be phase', key: phase.key, error: true });
         const mine = [];
         for (const member of phase.members) {
             if (!keys.has(member) || taken.has(member))
@@ -39,12 +39,12 @@ export function computeDd(phases, inputs, links) {
         }
         const word = clean(phase.phase), known = DD_PHASES.includes(word) ? word : undefined;
         if (!known) {
-            issues.push(word ? { code: 'DDN-DD-PHASE', message: `The phase word "${word}" is not discover, define, develop or deliver: this phase is drawn after the four`, key: phase.key, error: true } : { code: 'DDN-DD-PHASE', message: 'This phase has no x_dd.phase: write discover, define, develop or deliver; it is drawn after the four', key: phase.key, incomplete: true });
+            issues.push(word ? { code: 'SBN-DD-PHASE', message: `The phase word "${word}" is not discover, define, develop or deliver: this phase is drawn after the four`, key: phase.key, error: true } : { code: 'SBN-DD-PHASE', message: 'This phase has no x_dd.phase: write discover, define, develop or deliver; it is drawn after the four', key: phase.key, incomplete: true });
             extras.push({ input: phase, role: 'unknown', records: mine });
             continue;
         }
         if (fixed.has(known)) {
-            issues.push({ code: 'DDN-DD-PHASE', message: `The phase ${known} is written twice: the second one is drawn after the four`, key: phase.key, error: true });
+            issues.push({ code: 'SBN-DD-PHASE', message: `The phase ${known} is written twice: the second one is drawn after the four`, key: phase.key, error: true });
             extras.push({ input: phase, role: 'repeat', records: mine });
             continue;
         }
@@ -65,32 +65,32 @@ export function computeDd(phases, inputs, links) {
     for (const n of inputs) {
         const kind = clean(n.kind);
         if (!kind)
-            issues.push({ code: 'DDN-DD-KIND', message: 'This record has no kind: write x_dd.kind research, problem, concept or evidence', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-DD-KIND', message: 'This record has no kind: write x_dd.kind research, problem, concept or evidence', key: n.key, incomplete: true });
         else if (!DD_KINDS.includes(kind))
-            issues.push({ code: 'DDN-DD-KIND', message: 'The kind of a record must be research, problem, concept or evidence', key: n.key, error: true });
+            issues.push({ code: 'SBN-DD-KIND', message: 'The kind of a record must be research, problem, concept or evidence', key: n.key, error: true });
         if (!taken.has(n.key))
-            issues.push({ code: 'DDN-DD-PHASE', message: 'This record is in no phase: put it inside one; it is drawn in a column marked No phase', key: n.key, error: true });
+            issues.push({ code: 'SBN-DD-PHASE', message: 'This record is in no phase: put it inside one; it is drawn in a column marked No phase', key: n.key, error: true });
     }
     const deliver = fixed.get('deliver');
     if (deliver && deliver.records.length && !deliver.records.some(k => clean(inputs.find(n => n.key === k)?.kind) === 'evidence'))
-        issues.push({ code: 'DDN-DD-EVIDENCE', message: 'The deliver phase has records but no evidence record: add what shows it worked', key: deliver.input.key });
+        issues.push({ code: 'SBN-DD-EVIDENCE', message: 'The deliver phase has records but no evidence record: add what shows it worked', key: deliver.input.key });
     const seen = new Set(), kept = [];
     for (const link of links) {
         if (!keys.has(link.from) || !keys.has(link.to))
             continue;
         if (link.from === link.to) {
-            issues.push({ code: 'DDN-DD-SELF', message: 'A record cannot lead to itself: this arrow is not drawn and not counted', key: link.key ?? link.from, error: true });
+            issues.push({ code: 'SBN-DD-SELF', message: 'A record cannot lead to itself: this arrow is not drawn and not counted', key: link.key ?? link.from, error: true });
             continue;
         }
         const id = link.from + '\u0000' + link.to;
         if (seen.has(id)) {
-            issues.push({ code: 'DDN-DD-DUPLICATE', message: 'This arrow is written twice; it is drawn and counted once', key: link.key ?? link.from });
+            issues.push({ code: 'SBN-DD-DUPLICATE', message: 'This arrow is written twice; it is drawn and counted once', key: link.key ?? link.from });
             continue;
         }
         seen.add(id);
         kept.push({ key: link.key ?? id, from: link.from, to: link.to, why: clean(link.why), number: kept.length + 1 });
         if (!clean(link.why))
-            issues.push({ code: 'DDN-DD-WHY', message: 'This arrow has no why text: say in words what led from one record to the other', key: link.key ?? link.from, incomplete: true });
+            issues.push({ code: 'SBN-DD-WHY', message: 'This arrow has no why text: say in words what led from one record to the other', key: link.key ?? link.from, incomplete: true });
     }
     const touched = new Set();
     for (const link of kept) {
@@ -100,7 +100,7 @@ export function computeDd(phases, inputs, links) {
     if (inputs.length >= 2)
         for (const n of inputs)
             if (!touched.has(n.key))
-                issues.push({ code: 'DDN-DD-ORPHAN', message: 'This record has no arrow in or out: connect it to another record or remove it', key: n.key });
+                issues.push({ code: 'SBN-DD-ORPHAN', message: 'This record has no arrow in or out: connect it to another record or remove it', key: n.key });
     return { columns, records, links: kept, rounds: new Set(records.map(r => r.round).filter(Boolean)).size, issues };
 }
 //# sourceMappingURL=dd.js.map

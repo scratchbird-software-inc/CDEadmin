@@ -150,7 +150,7 @@ pin_ddn_reference() {
     # The DDN conformance data is the reference the renderer is tested against. Use the revision the vendored DDN copy records
     # (source.revision in its manifest), not whatever the DDN project committed last: read-only 'git archive' of the DDN checkout.
     local ddn=${SCRATCHROBIN_DDN_SOURCE:-}
-    [[ -n $ddn ]] || for candidate in "$(dirname "$root")/Diagram-Design-Notation" "$HOME/Sandbox/Diagram-Design-Notation"; do
+    [[ -n $ddn ]] || for candidate in "$(dirname "$root")"/{ScratchBird-Notation,Diagram-Design-Notation} "$HOME"/Sandbox/{ScratchBird-Notation,Diagram-Design-Notation}; do
         [[ -d $candidate/.git ]] && ddn=$candidate && break
     done
     [[ -n $ddn ]] || die "the DDN checkout was not found (set SCRATCHROBIN_DDN_SOURCE)"
@@ -158,7 +158,7 @@ pin_ddn_reference() {
     local target="$1/ddn-reference"
     mkdir -p "$target"
     # DDN loads role icons by role family (role-icons*.ts); archiving only role-icons.ts leaves the cards without their icons.
-    git -C "$ddn" archive "$rev" standard 'project/ddn/packages/presentation/src/role-icons*.ts' | tar -x -C "$target"
+    git -C "$ddn" archive "$rev" standard 'project/sbn/packages/presentation/src/role-icons*.ts' | tar -x -C "$target"
     export CDEADMIN_DDN_CONFORMANCE="$target/standard/conformance"
     echo "ddn_reference_revision: $rev" >> "$1/ddn-reference.txt"
 }

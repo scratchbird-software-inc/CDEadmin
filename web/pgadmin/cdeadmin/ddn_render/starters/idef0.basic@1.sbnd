@@ -1,0 +1,242 @@
+version sbnd_v1.00
+
+element "a1" as "idef0.activity"
+    with
+        id "a1"
+        title "Accept the order"
+        members
+            item
+                id "a1.i"
+            item
+                id "a1.c"
+            item
+                id "a1.o"
+            item
+                id "a1.m"
+        metadata
+            x_idef0
+                node "A1"
+
+element "a2" as "idef0.activity"
+    with
+        id "a2"
+        title "Pack the goods"
+        members
+            item
+                id "a2.i"
+            item
+                id "a2.c"
+            item
+                id "a2.o"
+            item
+                id "a2.m"
+        metadata
+            x_idef0
+                node "A2"
+
+element "a3" as "idef0.activity"
+    with
+        id "a3"
+        title "Deliver the goods"
+        members
+            item
+                id "a3.i"
+            item
+                id "a3.c"
+            item
+                id "a3.o"
+            item
+                id "a3.m"
+        metadata
+            x_idef0
+                node "A3"
+
+element "a1.i" as "core::Port"
+    with
+        id "a1.i"
+        title "Order"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "input"
+
+element "a1.c" as "core::Port"
+    with
+        id "a1.c"
+        title "Price list"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "control"
+
+element "a1.o" as "core::Port"
+    with
+        id "a1.o"
+        title "Accepted order"
+        content
+            direction "output"
+        metadata
+            x_icom
+                type "output"
+
+element "a1.m" as "core::Port"
+    with
+        id "a1.m"
+        title "Sales staff"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "mechanism"
+
+element "a2.i" as "core::Port"
+    with
+        id "a2.i"
+        title "Accepted order"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "input"
+
+element "a2.c" as "core::Port"
+    with
+        id "a2.c"
+        title "Packing rules"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "control"
+
+element "a2.o" as "core::Port"
+    with
+        id "a2.o"
+        title "Parcel"
+        content
+            direction "output"
+        metadata
+            x_icom
+                type "output"
+
+element "a2.m" as "core::Port"
+    with
+        id "a2.m"
+        title "Warehouse staff"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "mechanism"
+
+element "a3.i" as "core::Port"
+    with
+        id "a3.i"
+        title "Parcel"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "input"
+
+element "a3.c" as "core::Port"
+    with
+        id "a3.c"
+        title "Delivery plan"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "control"
+
+element "a3.o" as "core::Port"
+    with
+        id "a3.o"
+        title "Delivered goods"
+        content
+            direction "output"
+        metadata
+            x_icom
+                type "output"
+
+element "a3.m" as "core::Port"
+    with
+        id "a3.m"
+        title "Van"
+        content
+            direction "input"
+        metadata
+            x_icom
+                type "mechanism"
+
+relation "r1" as "idef0.flow"
+    with
+        id "r1"
+        title "Accepted order"
+        endpoints
+            item
+                definition
+                    id "a1"
+                member
+                    id "a1.o"
+            item
+                definition
+                    id "a2"
+                member
+                    id "a2.i"
+
+relation "r2" as "idef0.flow"
+    with
+        id "r2"
+        title "Parcel"
+        endpoints
+            item
+                definition
+                    id "a2"
+                member
+                    id "a2.o"
+            item
+                definition
+                    id "a3"
+                member
+                    id "a3.i"
+
+relation "r3" as "idef0.flow"
+    with
+        id "r3"
+        title "Delivery address"
+        endpoints
+            item
+                definition
+                    id "a1"
+                member
+                    id "a1.o"
+            item
+                definition
+                    id "a3"
+                member
+                    id "a3.c"
+        metadata
+            x_tunnel
+                end true
+
+view "view" as "idef0.basic@1"
+    with
+        id "view"
+        title "Fulfil an order"
+        selection
+            include
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"

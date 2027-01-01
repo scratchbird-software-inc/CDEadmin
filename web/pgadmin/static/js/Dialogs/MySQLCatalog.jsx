@@ -104,7 +104,7 @@ export default function MySQLCatalog({post, databaseTargetId, focusImport=false}
   const shown = display === 'relations' ? result?.diagram : display === 'data' ? dataCapture : result;
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(shown.snapshot)], {type: 'application/json'}));
-    const link = document.createElement('a'); link.href = url; link.download = `mysql-${display}.ddn-workspace.json`; link.click();
+    const link = document.createElement('a'); link.href = url; link.download = `mysql-${display}.sbnd-workspace.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box sx={{...compactFormSx, p: 1, overflow: 'auto', flex: 1}}>
@@ -119,7 +119,7 @@ export default function MySQLCatalog({post, databaseTargetId, focusImport=false}
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => run()}>Capture metadata</Button>
       <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
-      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MySQL catalog SBN file"
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".sbnd,.ddn,.json" aria-label="MySQL catalog SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = ++serial.current;
           event.target.value = '';
@@ -132,7 +132,7 @@ export default function MySQLCatalog({post, databaseTargetId, focusImport=false}
       <Button disabled={busy || !source || !databaseTargetId} onClick={() => run(true)}>Compare with live catalog</Button>
       <Button disabled={busy || !(source || result?.snapshot) || !databaseTargetId} onClick={generate}>Generate native SQL</Button>
       <Button disabled={busy || !metadata?.script_available} onClick={downloadSQL}>Download native SQL</Button>
-      <Button component="label" disabled={busy}>Read baseline SBN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MySQL baseline SBN file"
+      <Button component="label" disabled={busy}>Read baseline SBN<input hidden disabled={busy} type="file" accept=".sbnd,.ddn,.json" aria-label="MySQL baseline SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = ++serial.current; event.target.value = '';
           if(!file) return;

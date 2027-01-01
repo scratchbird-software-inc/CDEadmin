@@ -1,0 +1,179 @@
+version sbnd_v1.00
+
+element "s" as "flow.start"
+    with
+        id "s"
+        title "Order confirmed"
+
+element "ask" as "flow.choreotask"
+    with
+        id "ask"
+        title "Propose a date"
+        metadata
+            x_bands
+                item "Shop"
+                item "Customer"
+
+element "g" as "flow.gateway"
+    with
+        id "g"
+        title "Date suits?"
+        metadata
+            x_gateway
+                type "exclusive"
+
+element "ok" as "flow.choreotask"
+    with
+        id "ok"
+        title "Confirm the date"
+        metadata
+            x_bands
+                item "Customer"
+                item "Shop"
+
+element "book" as "flow.choreotask"
+    with
+        id "book"
+        title "Book the van"
+        metadata
+            x_bands
+                item "Shop"
+                item "Carrier"
+
+element "no" as "flow.choreotask"
+    with
+        id "no"
+        title "Cancel the delivery"
+        metadata
+            x_bands
+                item "Customer"
+                item "Shop"
+
+element "e" as "flow.end"
+    with
+        id "e"
+        title "Delivery booked"
+
+element "x" as "flow.end"
+    with
+        id "x"
+        title "No delivery"
+        metadata
+            x_event
+                type "cancel"
+
+relation "r1" as "uml.flow"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "s"
+            item
+                definition
+                    id "ask"
+
+relation "r2" as "uml.flow"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "ask"
+            item
+                definition
+                    id "g"
+
+relation "r3" as "uml.flow"
+    with
+        id "r3"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "ok"
+
+relation "r4" as "uml.flow"
+    with
+        id "r4"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "g"
+            item
+                definition
+                    id "no"
+
+relation "r5" as "uml.flow"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "book"
+
+relation "r6" as "uml.flow"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "book"
+            item
+                definition
+                    id "e"
+
+relation "r7" as "uml.flow"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "no"
+            item
+                definition
+                    id "x"
+
+view "view" as "bpmn.choreography@1"
+    with
+        id "view"
+        title "Agreeing a delivery date"
+        selection
+            include
+                item
+                    id "s"
+                item
+                    id "ask"
+                item
+                    id "g"
+                item
+                    id "ok"
+                item
+                    id "book"
+                item
+                    id "no"
+                item
+                    id "e"
+                item
+                    id "x"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"

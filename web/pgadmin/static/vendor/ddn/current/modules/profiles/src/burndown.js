@@ -38,9 +38,9 @@ export function computeBurndown(inputs, unit, sprint) {
     const days = inputs.map(n => {
         const label = dayLabel(n.day);
         if (!label)
-            issues.push({ code: 'DDN-BURNDOWN-DAY', message: 'This element has no day label: set x_burndown.day', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-BURNDOWN-DAY', message: 'This element has no day label: set x_burndown.day', key: n.key, incomplete: true });
         else if (seen.has(label))
-            issues.push({ code: 'DDN-BURNDOWN-DUPLICATE', message: `Two days are labelled "${label}"`, key: n.key });
+            issues.push({ code: 'SBN-BURNDOWN-DUPLICATE', message: `Two days are labelled "${label}"`, key: n.key });
         else
             seen.add(label);
         const check = (name, value) => {
@@ -48,16 +48,16 @@ export function computeBurndown(inputs, unit, sprint) {
                 return undefined;
             if (valid(value))
                 return value;
-            issues.push({ code: 'DDN-BURNDOWN-NUMBER', message: `${name} is a number that is not negative, and ${typeof value === 'number' ? String(value) : '"' + String(value) + '"'} is not one`, key: n.key, error: true });
+            issues.push({ code: 'SBN-BURNDOWN-NUMBER', message: `${name} is a number that is not negative, and ${typeof value === 'number' ? String(value) : '"' + String(value) + '"'} is not one`, key: n.key, error: true });
             return undefined;
         };
         return { key: n.key, title: n.title, label, remaining: check('remaining', n.remaining), ideal: check('ideal', n.ideal) };
     });
     if (!inputs.length)
-        issues.push({ code: 'DDN-BURNDOWN-EMPTY', message: 'This chart has no days: add one element for each day with x_burndown.day and remaining' });
+        issues.push({ code: 'SBN-BURNDOWN-EMPTY', message: 'This chart has no days: add one element for each day with x_burndown.day and remaining' });
     const withIdeal = inputs.filter(n => n.ideal !== undefined && n.ideal !== null).length;
     if (withIdeal > 0 && withIdeal < inputs.length)
-        issues.push({ code: 'DDN-BURNDOWN-IDEAL', message: `${withIdeal} of ${inputs.length} days have an ideal value, so the dashed line has gaps` });
+        issues.push({ code: 'SBN-BURNDOWN-IDEAL', message: `${withIdeal} of ${inputs.length} days have an ideal value, so the dashed line has gaps` });
     const largest = Math.max(0, ...days.flatMap(d => [d.remaining, d.ideal]).filter((v) => v !== undefined));
     return { unit: clean(unit), sprint: clean(sprint), days, count: inputs.length, ...burndownAxis(largest), issues };
 }

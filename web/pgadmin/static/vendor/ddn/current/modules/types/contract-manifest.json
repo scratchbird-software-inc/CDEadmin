@@ -2,31 +2,31 @@
   "format": 1,
   "specification": "WIS1.1",
   "api": "1.0",
-  "language": "ddn-next-1",
+  "language": "sbnd_v1.00",
   "identitySource": {
     "source": "standard/utilities/contracts/modules.json",
-    "sha256": "33a9a307d4e6f52467415989b01444f9917645923c87a2a4d07ed2712bf57c65"
+    "sha256": "ff332e92c65f9692184fffc91b919d3e8d0e2c4b926bc6bd46c879cb05f2e44d"
   },
-  "scope": "Declaration-only DDN utility ABI. No parser, renderer or factory implementation is included.",
+  "scope": "Declaration-only SBN utility ABI. No parser, renderer or factory implementation is included.",
   "files": [
     {
       "source": "standard/utilities/contracts/core.d.ts",
-      "target": "project/ddn/packages/types/src/core.d.ts",
-      "sha256": "a109bc4d1320cccf38107dbb0f5a3409863060bd83a9ec72c0a0fcad89d1e351"
+      "target": "project/sbn/packages/types/src/core.d.ts",
+      "sha256": "dfb9c3c46af47539d3c8a8383e4570604f67f0169b92a84562b25e14ab817976"
     },
     {
       "source": "standard/utilities/contracts/scene.d.ts",
-      "target": "project/ddn/packages/types/src/scene.d.ts",
+      "target": "project/sbn/packages/types/src/scene.d.ts",
       "sha256": "436eca454289feda8899107d6568d3b8c8a2a972feedce50ddc14b138659ffe8"
     },
     {
       "source": "standard/utilities/contracts/browser.d.ts",
-      "target": "project/ddn/packages/types/src/browser.d.ts",
-      "sha256": "aaff361abb6d9598632ee1ebc1297894f079558c93ff1c39556fa269d4340056"
+      "target": "project/sbn/packages/types/src/browser.d.ts",
+      "sha256": "c797d0406ea723bdeb3e6f9f7e01adecef819ebd13455d9f9d53905c7f915ef2"
     }
   ],
   "entry": {
-    "target": "project/ddn/packages/types/src/index.d.ts",
+    "target": "project/sbn/packages/types/src/index.d.ts",
     "sha256": "7fbff36a3bbaefbd753fc82a88de4ba02996e1c76c51e9aaa61ea5a0984c67ab",
     "scope": "Core and scene types without DOM dependencies; browser types use the separate browser subpath."
   }

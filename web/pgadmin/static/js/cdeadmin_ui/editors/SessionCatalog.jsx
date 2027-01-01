@@ -46,7 +46,7 @@ export default function SessionCatalog({post, ensureSession, databaseTargetId, d
   const denied = catalog?.observations?.filter(item => !item.available) || [];
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(catalog.document.snapshot)], {type: 'application/json'}));
-    const link = document.createElement('a'); link.href = url; link.download = engine+'-session-catalog.ddn-workspace.json'; link.click();
+    const link = document.createElement('a'); link.href = url; link.download = engine+'-session-catalog.sbnd-workspace.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <Box component="details" sx={{mt: 1, mb: 1}}><summary>Session catalog</summary>

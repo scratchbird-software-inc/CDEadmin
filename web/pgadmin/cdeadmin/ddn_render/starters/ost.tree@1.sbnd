@@ -1,0 +1,429 @@
+version sbnd_v1.00
+
+element "o" as "object"
+    with
+        id "o"
+        title "More new customers finish setting up their account"
+        metadata
+            x_ost
+                kind "outcome"
+                owner "Onboarding team"
+
+element "a" as "object"
+    with
+        id "a"
+        title "People get stuck on the identity check"
+        metadata
+            x_ost
+                kind "opportunity"
+                evidence "customer"
+                source "Interview 2"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Photos of documents are often rejected"
+        metadata
+            x_ost
+                kind "opportunity"
+                evidence "customer"
+                source "Support call notes"
+                owner "Tom"
+
+element "b" as "object"
+    with
+        id "b"
+        title "The welcome email lands in the spam folder"
+        metadata
+            x_ost
+                kind "opportunity"
+                evidence "inferred"
+                source "AI summary of complaints"
+
+element "c" as "object"
+    with
+        id "c"
+        title "People do not know what to do first"
+        metadata
+            x_ost
+                kind "opportunity"
+                source "Team workshop"
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Show a sample photo before the upload"
+        metadata
+            x_ost
+                kind "solution"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Offer a short video call instead"
+        metadata
+            x_ost
+                kind "solution"
+                owner "Priya"
+
+element "s3" as "object"
+    with
+        id "s3"
+        title "Send the email from the shop address"
+        metadata
+            x_ost
+                kind "solution"
+
+element "s4" as "object"
+    with
+        id "s4"
+        title "A checklist of three steps"
+        metadata
+            x_ost
+                kind "solution"
+
+element "x1" as "object"
+    with
+        id "x1"
+        title "People look at the sample"
+        metadata
+            x_ost
+                kind "assumption"
+
+element "x2" as "object"
+    with
+        id "x2"
+        title "Staff can take twenty calls a day"
+        metadata
+            x_ost
+                kind "assumption"
+
+element "x3" as "object"
+    with
+        id "x3"
+        title "Mail filters trust our domain"
+        metadata
+            x_ost
+                kind "assumption"
+
+element "x4" as "object"
+    with
+        id "x4"
+        title "People tick the steps off"
+        metadata
+            x_ost
+                kind "assumption"
+
+element "t1" as "object"
+    with
+        id "t1"
+        title "Show the sample to ten new users"
+        metadata
+            x_ost
+                kind "test"
+                status "planned"
+
+element "t2" as "object"
+    with
+        id "t2"
+        title "Offer calls for one week"
+        metadata
+            x_ost
+                kind "test"
+                status "done"
+                result "Seven of ten users took a call"
+
+element "t3" as "object"
+    with
+        id "t3"
+        title "Run the calls with two staff"
+        metadata
+            x_ost
+                kind "test"
+                status "running"
+                result "Six calls so far"
+
+element "t4" as "object"
+    with
+        id "t4"
+        title "Send 200 emails from the new address"
+        metadata
+            x_ost
+                kind "test"
+                status "running"
+
+element "t5" as "object"
+    with
+        id "t5"
+        title "Watch five people use the checklist"
+        metadata
+            x_ost
+                kind "test"
+                status "done"
+                result "Four ticked every step"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "o"
+            item
+                definition
+                    id "a"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "o"
+            item
+                definition
+                    id "b"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "o"
+            item
+                definition
+                    id "c"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "a1"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "a1"
+            item
+                definition
+                    id "s1"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "s2"
+
+relation "l7" as "assoc"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "s3"
+
+relation "l8" as "assoc"
+    with
+        id "l8"
+        endpoints
+            item
+                definition
+                    id "c"
+            item
+                definition
+                    id "s4"
+
+relation "l9" as "assoc"
+    with
+        id "l9"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "x1"
+
+relation "l10" as "assoc"
+    with
+        id "l10"
+        endpoints
+            item
+                definition
+                    id "s2"
+            item
+                definition
+                    id "x2"
+
+relation "l11" as "assoc"
+    with
+        id "l11"
+        endpoints
+            item
+                definition
+                    id "s3"
+            item
+                definition
+                    id "x3"
+
+relation "l12" as "assoc"
+    with
+        id "l12"
+        endpoints
+            item
+                definition
+                    id "s4"
+            item
+                definition
+                    id "x4"
+
+relation "l13" as "assoc"
+    with
+        id "l13"
+        endpoints
+            item
+                definition
+                    id "x1"
+            item
+                definition
+                    id "t1"
+
+relation "l14" as "assoc"
+    with
+        id "l14"
+        endpoints
+            item
+                definition
+                    id "x2"
+            item
+                definition
+                    id "t2"
+
+relation "l15" as "assoc"
+    with
+        id "l15"
+        endpoints
+            item
+                definition
+                    id "x2"
+            item
+                definition
+                    id "t3"
+
+relation "l16" as "assoc"
+    with
+        id "l16"
+        endpoints
+            item
+                definition
+                    id "x3"
+            item
+                definition
+                    id "t4"
+
+relation "l17" as "assoc"
+    with
+        id "l17"
+        endpoints
+            item
+                definition
+                    id "x4"
+            item
+                definition
+                    id "t5"
+
+view "view" as "ost.tree@1"
+    with
+        id "view"
+        title "Opportunity solution tree"
+        selection
+            include
+                item
+                    id "o"
+                item
+                    id "a"
+                item
+                    id "a1"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "s4"
+                item
+                    id "x1"
+                item
+                    id "x2"
+                item
+                    id "x3"
+                item
+                    id "x4"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "t3"
+                item
+                    id "t4"
+                item
+                    id "t5"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+                item
+                    id "l8"
+                item
+                    id "l9"
+                item
+                    id "l10"
+                item
+                    id "l11"
+                item
+                    id "l12"
+                item
+                    id "l13"
+                item
+                    id "l14"
+                item
+                    id "l15"
+                item
+                    id "l16"
+                item
+                    id "l17"
+        projection
+            options

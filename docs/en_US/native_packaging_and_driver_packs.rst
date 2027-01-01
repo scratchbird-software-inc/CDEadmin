@@ -48,7 +48,7 @@ Locked owner decisions (2026-11-13)
      imports, packaged templates/catalogs, desktop sidecar startup and dynamic
      ``.srpack`` loading in under a minute.
    * **Release and nightly qualification:** ``Nuitka --standalone --lto=yes``
-     compiles ScratchBird Studio's Python backend and server-side DDN layout/tiling
+     compiles ScratchBird Studio's Python backend and server-side SBN layout/tiling
      libraries into native C/machine code while exporting standard
      ``libpython3.14`` C-API symbols for ``.srpack`` extension modules.
 
@@ -93,7 +93,7 @@ Core executable requirements
    excluded unless ``PGADMIN_TESTING_MODE == '1'``.
 2. **Seekable Zstandard asset and catalog pack (``AssetResolver``).**
    SQL/Jinja2 templates, ``ui_descriptors``, compiled ``.mo`` translations (with
-   source ``.po`` files omitted), and the refreshed DDN ``current/`` snapshot
+   source ``.po`` files omitted), and the refreshed SBN ``current/`` snapshot
    are served from ``assets.pack.zst`` via CPython 3.14's standard-library
    ``compression.zstd`` module and a custom Jinja2 ``FrozenPackLoader``.
    Lightweight ``provider_manifest.json`` and connection descriptors stay in
@@ -291,8 +291,8 @@ OS dynamic linker and signing invariants
 Build pipeline and phased execution order
 =========================================
 
-Every frozen build and pack build preserves the mandatory DDN intake freshness
-gate (``tools/refresh_ddn.py`` against the public ``Diagram-Design-Notation``
+Every frozen build and pack build preserves the mandatory SBN intake freshness
+gate (``tools/refresh_ddn.py`` against the public ``ScratchBird-Notation``
 repository) as **Stage 1** before frontend bundling (Stage 2,
 ``NODE_ENV=production`` without shipped sourcemaps), asset/catalog zstd packing
 (Stage 3), custom CPython 3.14 + SQLite 3.53.0 compilation and Core freezing

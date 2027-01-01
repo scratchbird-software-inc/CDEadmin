@@ -1,0 +1,101 @@
+version sbnd_v1.00
+
+element "g1" as "tree.gate"
+    with
+        id "g1"
+        title "Outage"
+        metadata
+            x_gate
+                type "or"
+
+element "g2" as "tree.gate"
+    with
+        id "g2"
+        title "Power cut"
+        metadata
+            x_gate
+                type "and"
+
+element "e1" as "tree.event"
+    with
+        id "e1"
+        title "Grid down"
+
+element "e2" as "tree.event"
+    with
+        id "e2"
+        title "Generator fails"
+
+element "e3" as "tree.event"
+    with
+        id "e3"
+        title "Operator error"
+
+relation "r1" as "tree.input"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "g1"
+            item
+                definition
+                    id "g2"
+
+relation "r2" as "tree.input"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "g1"
+            item
+                definition
+                    id "e3"
+
+relation "r3" as "tree.input"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "g2"
+            item
+                definition
+                    id "e1"
+
+relation "r4" as "tree.input"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "g2"
+            item
+                definition
+                    id "e2"
+
+view "view" as "fault.tree@1"
+    with
+        id "view"
+        title "Fault tree"
+        selection
+            include
+                item
+                    id "g1"
+                item
+                    id "g2"
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"

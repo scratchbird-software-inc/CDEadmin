@@ -1,0 +1,153 @@
+version sbnd_v1.00
+
+element "a" as "analysis.task"
+    with
+        id "a"
+        title "Sign the lease"
+        metadata
+            x_estimate 3
+
+element "b" as "analysis.task"
+    with
+        id "b"
+        title "Order the shelves"
+        metadata
+            x_estimate 10
+
+element "c" as "analysis.task"
+    with
+        id "c"
+        title "Paint the walls"
+        metadata
+            x_estimate 4
+
+element "d" as "analysis.task"
+    with
+        id "d"
+        title "Hire a helper"
+        metadata
+            x_estimate 7
+
+element "e" as "analysis.task"
+    with
+        id "e"
+        title "Set up the shelves"
+        metadata
+            x_estimate 2
+
+element "f" as "analysis.task"
+    with
+        id "f"
+        title "Open the shop"
+        metadata
+            x_estimate 1
+
+relation "r1" as "analysis.precedes"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "b"
+
+relation "r2" as "analysis.precedes"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "c"
+
+relation "r3" as "analysis.precedes"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "d"
+
+relation "r4" as "analysis.precedes"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "b"
+            item
+                definition
+                    id "e"
+
+relation "r5" as "analysis.precedes"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "c"
+            item
+                definition
+                    id "e"
+
+relation "r6" as "analysis.precedes"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "e"
+            item
+                definition
+                    id "f"
+
+relation "r7" as "analysis.precedes"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "d"
+            item
+                definition
+                    id "f"
+
+view "view" as "pert.cpm@1"
+    with
+        id "view"
+        title "Opening a small shop"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "d"
+                item
+                    id "e"
+                item
+                    id "f"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"

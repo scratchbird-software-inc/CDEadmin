@@ -31,7 +31,7 @@ export interface DdLinkInput {
     readonly to: string;
     readonly why?: unknown;
 }
-export type DdCode = 'DDN-DD-PHASE' | 'DDN-DD-KIND' | 'DDN-DD-SELF' | 'DDN-DD-DUPLICATE' | 'DDN-DD-WHY' | 'DDN-DD-EVIDENCE' | 'DDN-DD-ORPHAN';
+export type DdCode = 'SBN-DD-PHASE' | 'SBN-DD-KIND' | 'SBN-DD-SELF' | 'SBN-DD-DUPLICATE' | 'SBN-DD-WHY' | 'SBN-DD-EVIDENCE' | 'SBN-DD-ORPHAN';
 /** `incomplete` marks something that is only missing (a kind, a why text): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface DdIssue {
     readonly code: DdCode;

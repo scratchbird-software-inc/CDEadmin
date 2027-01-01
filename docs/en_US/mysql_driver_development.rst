@@ -13,7 +13,7 @@ Native catalog exchange
 MySQL catalog capture uses an independently owned connection and an explicit
 registered database target. It verifies ``DATABASE()`` and exact server version,
 captures native ``SHOW CREATE`` definitions and visible information-schema child
-facts, and exports documentary DDN under ``scratchrobin.mysql.catalog@1``.
+facts, and exports documentary SBN under ``scratchrobin.mysql.catalog@1``.
 Identifiers use escaped backticks; catalog predicates use bound parameters.
 Capture is bounded to 20,000 facts and 8 MiB, with streamed catalog rows.
 Permission-denied sections remain explicit observations; other query failures
@@ -21,7 +21,7 @@ abort capture. Definitions withheld by the server remain unavailable, never
 empty authoritative definitions. Catalog visibility is privilege-filtered and
 DDL is not an atomic snapshot, so capture never asserts full coverage or backup
 equivalence. Row data and account secrets are excluded from this metadata path.
-Imported documentary DDN may be compared, but comparison grants no execution.
+Imported documentary SBN may be compared, but comparison grants no execution.
 
 SQL history
 -----------
@@ -72,7 +72,7 @@ Registration credentials are the default; dedicated credentials are submitted
 only on start and the password is cleared after either success or failure.
 Heartbeat timeout is optional and must exceed the sampling interval by at least
 five seconds. Target changes discard credentials and outstanding responses.
-Dashboard viewers use the DDN presentation surface without policy or editing
+Dashboard viewers use the SBN presentation surface without policy or editing
 controls. Only a fresh, completed observation for the selected scope supplies
 current metric values; failed, stale and mismatched samples remain unavailable.
 An action failure remains visible when subsequent background polling succeeds.
@@ -97,7 +97,7 @@ from generated compositions rather than untrusted native labels.
 
 Dashboard drafts and publications use the shared versioned project-asset store,
 with engine/owner/endpoint/target identity in the asset key. Editing is a separate
-authorized context action. Publication validates DDN and a finite MySQL metric
+authorized context action. Publication validates SBN and a finite MySQL metric
 binding contract, strips sampled values, and uses expected publication versions.
 Viewers reauthorize both definition and observations; unavailable bindings never
 retain a previously sampled or draft-authored value. Native metric record keys
@@ -355,10 +355,10 @@ unqualified admission profiles remain open under ``MY-DIAGNOSTICS``. This receip
 does not establish browser diagnostics coverage or close the independent native
 inventory.
 
-DDN to native metadata export
+SBN to native metadata export
 -----------------------------
 
-A MySQL catalog DDN document can produce a downloadable native metadata script
+A MySQL catalog SBN document can produce a downloadable native metadata script
 without executing it. Only native MySQL catalog modules and exact recorded
 endpoint/database identities are admitted. Imported definitions are user input;
 export does not certify their grammar or authorize their execution. A selected
@@ -403,7 +403,7 @@ before an explorer workspace can bootstrap.
 Saved relational designs
 ------------------------
 
-MySQL relational captures open in the same sister-project DDN designer used by
+MySQL relational captures open in the same sister-project SBN designer used by
 Firebird. Editing a diagram never executes SQL. Native baseline and authored
 workspace are stored together in immutable revisions of an owner-scoped project
 asset. MySQL and Firebird use different project namespaces and baseline keys;
@@ -414,18 +414,18 @@ alongside the current reference for a subsequent compare-and-swap save.
 Use the registered native MySQL database context for every read/save; ownership,
 engine and route/database checks occur before asset access. The designer can
 save/download manual layouts and native facts, then merge a newer capture using
-the existing DDN three-way merge tools. A saved diagram is an authored asset,
+the existing SBN three-way merge tools. A saved diagram is an authored asset,
 not permission to apply metadata. Database-switch responses cannot replace the
 new target's design, and empty visual selections never request deletion.
 
-Selected relation data to DDN
+Selected relation data to SBN
 -----------------------------
 
 Data inclusion is explicit and separate from metadata capture. Select one exact
 native user table/view identity in an owned registered database, sample/full
 mode and a 1–6,000 row budget. Capture on an independent native attachment with
 REPEATABLE READ, READ ONLY and WITH CONSISTENT SNAPSHOT, bounded execution/lock
-waits, 4 MiB of acquired JSON and at most 8 MiB of generated DDN. The owner must
+waits, 4 MiB of acquired JSON and at most 8 MiB of generated SBN. The owner must
 have both data-read and execute permission. Refresh and close that transaction
 before returning the download; never reuse an interactive session or its work.
 
@@ -442,10 +442,10 @@ InnoDB table capture uses the native consistent snapshot. Nontransactional
 tables and views are explicitly labelled with their weaker consistency; the
 read-only transaction does not make MyISAM or unknown view dependencies
 transactional. No cross-database snapshot, metadata fence, restorable backup or
-historical retention is implied. Static DDN table views carry acquisition
+historical retention is implied. Static SBN table views carry acquisition
 provenance and page bounds through the shared engine-independent result adapter.
 
-Server-wide DDN discovery
+Server-wide SBN discovery
 -------------------------
 
 Server inventory is independently acquired and owner-scoped. Capture native
@@ -460,7 +460,7 @@ without visible role edges are not heuristically classified as roles.
 Bound inventory to 20,000 facts and 8 MiB. Optional database expansion accepts at
 most 32 distinct owned registered database target IDs; each uses its own existing
 native metadata capture and must report the inventory's server UUID. Return
-separate database DDN workspaces with their own baselines/diagrams. These reads
+separate database SBN workspaces with their own baselines/diagrams. These reads
 are observational and independent, not a global schema/data snapshot, cluster
 backup or automatic migration. Unregistered visible databases require explicit
 registration before database expansion. Engine-specific native version and
@@ -496,7 +496,7 @@ blocks script generation. Self references, composite keys and cycles therefore
 use the same staged path; foreign-key checking is never disabled. External
 referenced tables remain explicit prerequisites. Views and trigger/routine
 bodies retain their native dependency/context handling. This is metadata export,
-not an authorization to replay imported DDN or an atomic migration.
+not an authorization to replay imported SBN or an atomic migration.
 
 Native test-data generation
 ---------------------------
@@ -522,7 +522,7 @@ Limits: 32 tables, 1000 rows per table, 5000 total rows, 4 MiB recipe and 1 MiB
 script. Recipes and downloaded scripts may include user data. SQL text literals
 use explicit UTF-8 hexadecimal conversion, independent of SQL-mode escaping.
 
-Native DDN change-review admission
+Native SBN change-review admission
 ---------------------------------
 
 A native MySQL change review compares baseline, desired and freshly captured
@@ -572,7 +572,7 @@ acknowledgement means ``committed`` even when rediscovery subsequently fails;
 ``rediscovery_verified`` is then false. Failure after dispatch with uncertain
 native outcome remains ``unknown_outcome``. Pre-dispatch failures are explicitly
 ``not_dispatched``. Exact schema differences found by rediscovery are reported;
-canonicalized SHOW CREATE is not assumed textually identical to desired DDN.
+canonicalized SHOW CREATE is not assumed textually identical to desired SBN.
 
 Server UUID plus database/table name and observed definition are the native
 identity contract. MySQL does not expose a permanent database/table UUID here;
@@ -581,12 +581,12 @@ Table locking fences concurrent operations during revalidation and execution,
 not the earlier documentary capture. Permission errors and lock timeouts are
 not an empty catalog. Cleanup always retires the independent connection.
 
-Relational DDN native review handoff
+Relational SBN native review handoff
 ----------------------------------
 
 MySQL relational designs bind table/view native facts and field UIDs to the exact
 endpoint, database target and object. An explicit handoff reconstructs baseline
-and desired catalog DDN against a fresh native capture. Edited native definitions
+and desired catalog SBN against a fresh native capture. Edited native definitions
 follow the ordinary three-way preview/review path. Field datatype, nullability
 and description edits on an existing native table update the corresponding exact
 SHOW CREATE column clause, preserving other attributes, defaults, expressions,
@@ -866,7 +866,7 @@ Explicit graphical column additions
 
 The MySQL relational viewer offers an unchecked "Include new graphical columns"
 choice when preparing metadata review. Its explicit boolean is bound to the
-selected database target and the original/edited DDN documents. Without it,
+selected database target and the original/edited SBN documents. Without it,
 unknown field identities remain a reconciliation error. With it, up to 128 new
 fields per existing user table may become ADD COLUMN clauses using their exact
 unique names, required native datatype, boolean nullability and optional comment.
@@ -919,7 +919,7 @@ SQL mode remains the captured mode. Context restoration does not imply rollback:
 a success followed by restoration failure is still committed; lost replies remain
 uncertain. The independently owned connection is retired after the operation.
 
-Reviewed ordinary-view DDN deployment
+Reviewed ordinary-view SBN deployment
 -------------------------------------
 
 Native ordinary views join table CREATE/ALTER/DROP in the same ordered receipt
@@ -941,7 +941,7 @@ exact view name confirmation. Materialized views require their separate adapter.
 
 Existing views use a bounded native advisory lock keyed by database and view,
 then exact SHOW CREATE definition and creation-context revalidation immediately
-before dispatch. This serializes cooperating ScratchBird Studio DDN applications only;
+before dispatch. This serializes cooperating ScratchBird Studio SBN applications only;
 ordinary SQL and other administrators need not honor it. MySQL rejects view
 replacement under LOCK TABLES with error 1192, so no table-lock or atomic
 compare-and-swap guarantee is claimed for view updates/removals. Review exposes
@@ -956,7 +956,7 @@ containing earlier changes. Observed creation-context or native-definition drift
 requires a fresh review. Rediscovery reports native definitions; dependent
 objects are not implicitly rewritten or recreated by the adapter.
 
-Explicit native DDN column rename intent
+Explicit native SBN column rename intent
 ----------------------------------------
 
 An existing-table desired native definition may declare
@@ -1037,7 +1037,7 @@ server decisions. Discovery preserves LIBRARIES facts, SHOW CREATE and native SQ
 SHOW CREATE LIBRARY does not expose original client charset/collation; decoded
 Unicode definitions are explicitly exported under UTF8mb4, with that limitation
 recorded rather than claiming preservation of hidden character context. Binary
-bodies retain the native hexadecimal representation. DDN native exports retain libraries and ROUTINE_LIBRARIES
+bodies retain the native hexadecimal representation. SBN native exports retain libraries and ROUTINE_LIBRARIES
 edges, ordering captured dependencies or reporting external prerequisites.
 
 Loadable functions have server scope and distinct scalar/aggregate selection,
@@ -1063,10 +1063,10 @@ global policy administration and functioning masking are post beta
 references have separate open source native support, described below; their
 successful assignment does not prove that policy execution is available.
 
-Reviewed DDN library deployment
+Reviewed SBN library deployment
 -------------------------------
 
-Catalog DDN libraries support exact-target CREATE, COMMENT-only ALTER and
+Catalog SBN libraries support exact-target CREATE, COMMENT-only ALTER and
 explicit name-confirmed DROP through the durable review/apply pipeline. Native
 PREPARE validates the complete statement without execution. Body, language or
 creation-context replacement through ALTER is refused; it is not silently
@@ -1086,10 +1086,10 @@ documentation <https://dev.mysql.com/doc/refman/9.7/en/mle-component.html>`_
 identifies ``component_mle`` as Enterprise. Its JavaScript runtime, imports,
 language validation and corresponding complete workflows are post beta under
 ``MY-POST-BETA-MLE`` in :doc:`six_engine_remaining_work`. Existing open source
-catalog, native declaration management and exact DDN support keep their recorded
+catalog, native declaration management and exact SBN support keep their recorded
 scope; do not equate SQL PREPARE success with JavaScript validity.
 
-Reviewed DDN events and time zones
+Reviewed SBN events and time zones
 ----------------------------------
 
 Event metadata preserves native SHOW CREATE EVENT SQL mode, client charset,
@@ -1188,7 +1188,7 @@ choose a new name or separate reviewed DROP/ADD. Parent/source columns, types,
 indexes, privileges and existing data are validated by native MySQL. Selecting
 this option does not execute or relax any native constraints.
 
-Reviewed stored-routine DDN deployment
+Reviewed stored-routine SBN deployment
 -------------------------------------
 
 Stored procedures and stored functions use the same durable, single-operation
@@ -1216,7 +1216,7 @@ collation context is rechecked before dispatch. A cooperating advisory lock does
 not fence external DDL: use an exclusive DDL maintenance window. Native DDL commits
 implicitly, and a lost execution reply remains uncertain without automatic retry.
 
-Reviewed trigger DDN deployment and execution order
+Reviewed trigger SBN deployment and execution order
 --------------------------------------------------
 
 Trigger CREATE and explicitly confirmed DROP use the same durable native review
@@ -1258,7 +1258,7 @@ advisory lock before dispatch. External DDL remains unfenced. Native rediscovery
 is shown after application; normalized SHOW CREATE text need not equal the
 unchanged baseline text accompanying explicit option intent.
 
-Native materialized-view DDN identity
+Native materialized-view SBN identity
 ------------------------------------
 
 MySQL 9.7 SHOW CREATE places MATERIALIZED and a native ``BY ENGINE`` diagnostic
@@ -1289,7 +1289,7 @@ whether the FEDERATED storage engine is loaded. The Server links navigator
 branch exposes native create, partial alter and drop, including IF EXISTS.
 Typed controls preserve wrapper, host, database, user, socket, owner and exact
 native port. Names containing punctuation and backticks retain their identity.
-The catalog and documentary server DDN exclude passwords. Creating a definition
+The catalog and documentary server SBN exclude passwords. Creating a definition
 does not establish a remote connection or enable a storage engine.
 
 Review and dispatch use independent attachments and verify exact version,
@@ -1303,17 +1303,17 @@ an observation failure after acknowledgement never authorizes replay. Catalog
 and review require visibility of ``mysql.servers``; mutation requires native
 SUPER authority.
 
-The server DDN planner also admits explicit credential-free foreign-server
+The server SBN planner also admits explicit credential-free foreign-server
 create, partial alter and drop instructions. Imported identity and wrapper must
 match the native target; altering or dropping requires exact confirmation.
 Application rechecks the captured native baseline before dispatch and verifies
-all selected attributes plus preserved omitted fields afterward. Missing DDN
+all selected attributes plus preserved omitted fields afterward. Missing SBN
 selections never request removal. Configure remote passwords separately through
-the native object controls; DDN instructions and durable reviews exclude them.
+the native object controls; SBN instructions and durable reviews exclude them.
 Native acknowledgement, verified rediscovery and an unknown outcome remain
 separate, and repeated requests read the durable receipt without redispatch.
 
-``tools/cdeadmin_mysql_foreign_server_ddn_qualification.py`` exercises paired DDN
+``tools/cdeadmin_mysql_foreign_server_ddn_qualification.py`` exercises paired SBN
 export/import, generated native create/alter/drop, omitted credential
 preservation, changed-baseline refusal and receipt restart with both connector
 implementations and SQL modes. This extends the server exchange scope without
@@ -1341,7 +1341,7 @@ settings survive discovery after their component is unloaded. Facts distinguish
 ``global_present``, ``persisted_present`` and ``persisted_value_redacted``. The
 persisted table does not identify sensitivity; persisted-only values are withheld
 even for a privileged caller, while exact names remain available in navigation
-and server DDN. Native privilege denial remains an unavailable observation.
+and server SBN. Native privilege denial remains an unavailable observation.
 This does not classify arbitrary installed components' runtime values.
 
 RESET PERSIST uses the exact native name and can remove an unloaded component's
@@ -1349,7 +1349,7 @@ override. Its review binds the observed identity and presence; a withheld value
 is not a value comparison or protection against concurrent external changes.
 Postconditions check persistence presence, including authoritative disappearance
 of the last native row. A withheld value cannot prove a successful SET. Durable
-DDN receipts distinguish acknowledgement from rediscovery and never redispatch
+SBN receipts distinguish acknowledgement from rediscovery and never redispatch
 after restart. ``tools/cdeadmin_mysql_persisted_variables_qualification.py``
 qualifies both connectors/modes, real component unload, independent observation,
 restricted discovery/denial and receipt reuse on an owned MySQL 9.7.0 server.
@@ -1381,7 +1381,7 @@ normal and ANSI/NO_BACKSLASH_ESCAPES modes, all attributes, changed reviews,
 in-use spatial columns and restricted-user refusal. The recovery/lifecycle and
 product-inventory requirements remain separate.
 
-Server DDN also supports spatial-reference capture and explicit native create,
+Server SBN also supports spatial-reference capture and explicit native create,
 complete replacement and drop. Select up to 128 distinct SRIDs in the server
 metadata workspace. Every selected definition retains all six native fields;
 captures record their exact SRID scope, including selected IDs that are absent.
@@ -1394,7 +1394,7 @@ confirmation must agree. Review binds the native instance, principals, active
 roles and SQL mode. Application checks every resulting native field, captures
 native warnings and preserves durable receipts without replaying a mutation.
 Native in-use and privilege refusals remain explicit failures. The qualification
-tool ``tools/cdeadmin_mysql_spatial_ddn_qualification.py`` exercises paired DDN
+tool ``tools/cdeadmin_mysql_spatial_ddn_qualification.py`` exercises paired SBN
 roundtrip, both connectors and SQL modes, create/replacement/drop, stale reviews,
 in-use data preservation, native authority and receipt restart.
 

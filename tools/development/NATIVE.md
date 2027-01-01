@@ -70,29 +70,29 @@ machine code or process-wide state. Closing does not undo external effects.
 Reopening does not automatically reload. Review and loading require native
 administration and filesystem permissions in addition to query execution.
 
-The adopted source is the standalone open DDN tree in the authorized
+The adopted source is the standalone open SBN tree in the authorized
 ScratchWeaver checkout. Publication of this standalone integration is authorized. Set
-`SCRATCHROBIN_DDN_SOURCE` to that checkout; the old public DDN repository is not
-a fallback. Read `project/ddn/README.md` and its public utility declarations.
-The intake captures and rebuilds only standalone DDN in consumer-owned work;
+`SCRATCHROBIN_DDN_SOURCE` to that checkout; the old public SBN repository is not
+a fallback. Read `project/sbn/README.md` and its public utility declarations.
+The intake captures and rebuilds only standalone SBN in consumer-owned work;
 it never builds commercial Weaver or modifies the active source checkout.
 
 `tools/refresh_ddn.py` reuses pinned tools from the source's `.work` when
 available, or provisions exact native Node/TypeScript versions with checked
 archive integrity. Set `SCRATCHROBIN_DDN_NODE` and
 `SCRATCHROBIN_DDN_TYPESCRIPT` for explicitly provisioned native tools. These are
-build dependencies; DDN's shipped viewer/designer run in the browser.
+build dependencies; SBN's shipped viewer/designer run in the browser.
 Windows/macOS receipts remain required from the platform stream.
 
 CI/container acquisition requires an explicitly configured
 `CDEADMIN_DDN_SOURCE_URL` with authorized source access. Unpublished source
 changes must be captured locally; they cannot be fetched from an older release.
-Publish only the standalone open DDN dependency; commercial Weaver remains excluded.
+Publish only the standalone open SBN dependency; commercial Weaver remains excluded.
 
-Updated 2026-11-03 (owner direction): DDN now comes only from the public
-`Diagram-Design-Notation` repository; ScratchWeaver's copy is diverging on
+Updated 2026-11-03 (owner direction): SBN now comes only from the public
+`ScratchBird-Notation` repository; ScratchWeaver's copy is diverging on
 purpose and is no longer a source. Set `SCRATCHROBIN_DDN_SOURCE` to a
-public checkout (the default is the sibling `../Diagram-Design-Notation`). CI
+public checkout (the default is the sibling `../ScratchBird-Notation`). CI
 clones that repository unless `CDEADMIN_DDN_SOURCE_URL` names another copy of
 it. The public build also minifies with locked esbuild and terser packages;
 the intake installs them from the public lock, integrity-checked, without
@@ -104,7 +104,7 @@ From the CDEadmin checkout, use an evidence directory outside the repository:
 
 ```powershell
 $evidence = 'C:\dev-evidence\cdeadmin-native'
-$env:SCRATCHROBIN_DDN_SOURCE = 'C:\src\Diagram-Design-Notation'
+$env:SCRATCHROBIN_DDN_SOURCE = 'C:\src\ScratchBird-Notation'
 python tools/development/native.py doctor --evidence $evidence
 python tools/development/native.py clients --evidence $evidence
 python tools/development/native.py python --evidence $evidence
@@ -127,7 +127,7 @@ wrapper for the separate Linux reference estate.
 
 ```bash
 export SCRATCHROBIN_PYTHON=/absolute/path/to/python3.14
-export SCRATCHROBIN_DDN_SOURCE="$HOME/src/Diagram-Design-Notation"
+export SCRATCHROBIN_DDN_SOURCE="$HOME/src/ScratchBird-Notation"
 bash tools/development/native.sh doctor --evidence "$HOME/dev-evidence/cdeadmin-native"
 bash tools/development/native.sh clients --evidence "$HOME/dev-evidence/cdeadmin-native"
 bash tools/development/native.sh python --evidence "$HOME/dev-evidence/cdeadmin-native"
@@ -372,7 +372,7 @@ isolated security mapping. Use stages
 It is a Firebird-specific run and does not replace full environment acceptance.
 See `docs/en_US/firebird_platform_release.rst` for the four-host release reconciler,
 source/artifact integrity rules and separately owned human/package/history gates.
-GitHub captures the DDN revision recorded by the candidate and disables Git line
+GitHub captures the SBN revision recorded by the candidate and disables Git line
 ending conversion on both checkouts so native source hashes can be reconciled.
 
 ## SQLite native file recovery
@@ -443,3 +443,13 @@ provided. Its version-specific internal rename helpers never run on a user's
 connection or registered file. Missing or incompatible utility availability
 is reported before migration dispatch. This setup wiring is separate from
 native Windows/macOS qualification by the platform teams.
+
+## The compiled part of the diagram drawing
+
+`tools/native/drawing_kernel/` holds the search for connector routes in C++. `tools/development/drawing_kernel.py <folder for the build files>` compiles it with
+CMake and a C++17 compiler and puts one library in `web/pgadmin/cdeadmin/ddn_render/native/`, which Git ignores. The `frontend` stage runs it, and so do the
+Linux, macOS, Windows and Docker package builds. It has no outside library.
+
+* The program works without it. The same search in Python gives the same routes, more slowly, and `STUDIO_DRAWING_KERNEL=off` chooses it.
+* The pip package does not hold the library, because that package is one file for every system. It uses the Python search.
+* Checked on Linux x86-64 only. The steps for Windows, macOS and Docker were written on 1 January 2027 and have not been run.

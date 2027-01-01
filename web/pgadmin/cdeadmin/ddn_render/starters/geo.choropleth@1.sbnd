@@ -1,0 +1,128 @@
+version sbnd_v1.00
+
+element "geography" as "record"
+    with
+        id "geography"
+        title "Geography"
+        metadata
+            x_record
+                geography
+                    type "FeatureCollection"
+                    features
+                        item
+                            type "Feature"
+                            id "A"
+                            properties
+                            geometry
+                                type "Polygon"
+                                coordinates
+                                    item
+                                        item
+                                            item -20
+                                            item 10
+                                        item
+                                            item 10
+                                            item 10
+                                        item
+                                            item 10
+                                            item 35
+                                        item
+                                            item -20
+                                            item 35
+                                        item
+                                            item -20
+                                            item 10
+                        item
+                            type "Feature"
+                            id "B"
+                            properties
+                            geometry
+                                type "Polygon"
+                                coordinates
+                                    item
+                                        item
+                                            item 20
+                                            item -20
+                                        item
+                                            item 60
+                                            item -20
+                                        item
+                                            item 60
+                                            item 10
+                                        item
+                                            item 20
+                                            item 10
+                                        item
+                                            item 20
+                                            item -20
+                        item
+                            type "Feature"
+                            id "C"
+                            properties
+                            geometry
+                                type "Polygon"
+                                coordinates
+                                    item
+                                        item
+                                            item -60
+                                            item -40
+                                        item
+                                            item -30
+                                            item -40
+                                        item
+                                            item -45
+                                            item -10
+                                        item
+                                            item -60
+                                            item -40
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "A"
+        metadata
+            x_record
+                region "A"
+                value 10
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "B"
+        metadata
+            x_record
+                region "B"
+                value 30
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "C"
+        metadata
+            x_record
+                region "C"
+                value 20
+
+view "view" as "geo.choropleth@1"
+    with
+        id "view"
+        title "Choropleth map"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+        projection
+            options
+                geography "geography"
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                value "value"

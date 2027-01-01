@@ -13,17 +13,14 @@ import gettext from 'sources/gettext';
 import FormReference from '../cdeadmin_ui/navigation/FormReference';
 import Alerts from './AlertRules';
 import {DDNViewerSurface} from '../cdeadmin_ui/integrations/ddn';
-import {loadDDNLibraries} from '../cdeadmin_ui/integrations/ddn/library';
-import {bindPublication} from '../cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
-import {firebirdDashboardFiles, firebirdFleetFiles} from '../cdeadmin_ui/integrations/ddn/firebirdDashboard';
+import {dashboardPage, monitoringAddress} from '../cdeadmin_ui/integrations/ddn/monitoringDashboard';
 
 export default function FirebirdMonitoring({serverId, targetId, policyMode=false, engineMode=false, onNavigate}) {
   const [snapshot, setSnapshot] = useState(null);
   const [showTrends, setShowTrends] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
-  const [publishedView, setPublishedView] = useState(null);
-  const [publishedVersion, setPublishedVersion] = useState(0);
+  const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [credentialMode, setCredentialMode] = useState('registration');
@@ -34,36 +31,20 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
     require_wire_encryption: false, expected_encryption_state: null, alert_rules: []});
   const endpoint = useMemo(() => engineMode ? url_for('cdeadmin_monitoring.fleet') : url_for('cdeadmin_monitoring.monitoring', {sid: serverId}) +
     (targetId ? `?target_id=${encodeURIComponent(targetId)}` : ''), [serverId, targetId, engineMode]);
-  const definitionEndpoint = useMemo(() => {
-    const params = new URLSearchParams({published: '1'});
-    if(!engineMode) params.set('sid', serverId);
-    if(targetId) params.set('target_id', targetId);
-    return url_for('cdeadmin_monitoring.definition') + `?${params}`;
-  }, [engineMode, serverId, targetId]);
+  const showPolicy = policyMode && !engineMode;
   useEffect(() => {
     let active = true, pending = false;
     const read = async () => {
       if(pending) return;
       pending = true;
       try {
-        const response = await getApiInstance().get(endpoint);
-        let rendered = null, version = 0;
-        if(!policyMode || engineMode) {
-          const publication = (await getApiInstance().get(definitionEndpoint)).data.data;
-          if(publication.state === 'published') {
-            const libraries = await loadDDNLibraries();
-            const scope = engineMode ? 'engine' : targetId ? 'database' : 'server';
-            const live = engineMode ? firebirdFleetFiles(response.data.data) :
-              firebirdDashboardFiles(response.data.data, 'Firebird dashboard', scope);
-            rendered = await bindPublication(libraries, publication.snapshot, scope, live);
-            version = publication.version;
-          }
-        }
-        if(active) { setSnapshot(response.data.data); setPublishedView(rendered); setPublishedVersion(version); setError(''); }
+        const {data} = (await getApiInstance().get(showPolicy ? endpoint : monitoringAddress('firebird', 'dashboard',
+          engineMode ? {} : {serverId, targetId}))).data;
+        if(active) { setSnapshot(showPolicy ? data : data.observation); setDashboard(showPolicy ? null : data.dashboard); setError(''); }
       } catch(err) {
         if(active) {
           // Do not continue displaying previously authorized observations.
-          setSnapshot(null); setPublishedView(null);
+          setSnapshot(null); setDashboard(null);
           setError(err.response?.data?.errormsg || gettext('Monitoring is unavailable.'));
         }
       } finally { pending = false; }
@@ -71,10 +52,8 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
     read();
     const timer = setInterval(read, 5000);
     return () => { active = false; clearInterval(timer); };
-  }, [endpoint, definitionEndpoint, policyMode, engineMode, targetId]);
-  const files = useMemo(() => engineMode ? firebirdFleetFiles(snapshot) : firebirdDashboardFiles(snapshot,
-    targetId ? 'Firebird database dashboard' : 'Firebird server dashboard',
-    targetId ? 'database' : 'server'), [snapshot, targetId, engineMode]);
+  }, [endpoint, showPolicy, engineMode, serverId, targetId]);
+  const shown = useMemo(() => dashboardPage(dashboard), [dashboard]);
   const heartbeatValid = !policy.heartbeat_enabled || policy.heartbeat_timeout_seconds === null ||
     (Number.isInteger(policy.heartbeat_timeout_seconds) &&
       policy.heartbeat_timeout_seconds >= policy.interval_seconds + 5 && policy.heartbeat_timeout_seconds <= 3600);
@@ -90,10 +69,9 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
       setError(err.response?.data?.errormsg || gettext('Monitoring policy change failed.'));
     } finally { setBusy(false); setCredentials((value) => ({...value, password: ''})); }
   };
-  const showPolicy = policyMode && !engineMode;
   return <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', gap: 1, p: 1, overflow: 'auto'}}>
     <FormReference formKey={showPolicy ? 'firebird-monitoring-policy' : 'firebird-dashboard'} />
-    {!showPolicy && publishedVersion > 0 && <Box>Published layout revision {publishedVersion}</Box>}
+    {!showPolicy && dashboard?.version > 0 && <Box>Published layout revision {dashboard.version}</Box>}
     {error && <Alert severity="error">{error}</Alert>}
     {snapshot?.scope_note && <Alert severity="info">{snapshot.scope_note}</Alert>}
     {!showPolicy && snapshot && onNavigate && <Box aria-label="Dashboard navigation">
@@ -195,8 +173,7 @@ export default function FirebirdMonitoring({serverId, targetId, policyMode=false
         rules={snapshot?.authentication ? snapshot?.policy?.alert_rules || [] : policy.alert_rules}
         onChange={alert_rules => setPolicy(value => ({...value, alert_rules}))} active={Boolean(snapshot?.authentication)}
         busy={busy} alerts={snapshot?.alerts} />}
-    </Box> : snapshot && <DDNViewerSurface files={files} snapshot={publishedView || undefined} entry="dashboard.ddn"
-      view="dashboard" presentation viewSelection />}
+    </Box> : shown && <DDNViewerSurface snapshot={shown} presentation viewSelection />}
   </Box>;
 }
 FirebirdMonitoring.propTypes = {serverId: PropTypes.number,

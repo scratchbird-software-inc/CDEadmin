@@ -1,0 +1,132 @@
+version sbnd_v1.00
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "Natural gas"
+        metadata
+            x_emissions
+                kind "factor"
+                value 0.184
+                per "kWh"
+                source "Gas supplier statement"
+                year 2025
+
+element "f2" as "object"
+    with
+        id "f2"
+        title "Diesel"
+        metadata
+            x_emissions
+                kind "factor"
+                value 2.68
+                per "litre"
+                source "Fuel supplier statement"
+                year 2024
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Oven gas"
+        metadata
+            x_emissions
+                kind "activity"
+                scope 1
+                amount 48200
+                unit "kWh"
+                evidence "Gas invoices, January to December"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Delivery van"
+        metadata
+            x_emissions
+                kind "activity"
+                scope 1
+                amount "3150.5"
+                unit "litre"
+                evidence "Fuel card statements"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Pilot light"
+        metadata
+            x_emissions
+                kind "activity"
+                scope 1
+                amount 0.5
+                unit "kWh"
+                evidence "Estimate from the boiler manual"
+
+relation "u1" as "assoc"
+    with
+        id "u1"
+        endpoints
+            item
+                definition
+                    id "a1"
+            item
+                definition
+                    id "f1"
+        metadata
+            x_emissions
+                kind "uses"
+
+relation "u2" as "assoc"
+    with
+        id "u2"
+        endpoints
+            item
+                definition
+                    id "a2"
+            item
+                definition
+                    id "f2"
+        metadata
+            x_emissions
+                kind "uses"
+
+relation "u3" as "assoc"
+    with
+        id "u3"
+        endpoints
+            item
+                definition
+                    id "a3"
+            item
+                definition
+                    id "f1"
+        metadata
+            x_emissions
+                kind "uses"
+
+view "view" as "emissions.inventory@1"
+    with
+        id "view"
+        title "Emissions inventory"
+        selection
+            include
+                item
+                    id "f1"
+                item
+                    id "f2"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "u1"
+                item
+                    id "u2"
+                item
+                    id "u3"
+        projection
+            options
+                organisation "Corner Bakery Ltd: the bakery and its two shops"
+                period_start "2025-01-01"
+                period_end "2025-12-31"
+                approach "Operational control"

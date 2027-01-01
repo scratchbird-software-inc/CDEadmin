@@ -238,7 +238,7 @@ export function analyzeDecision(domains, rules, options = {}) {
 export function evaluateDecision(rules, values, hitPolicy = 'unique') {
     const matches = rules.filter(rule => Object.entries(rule.inputs).every(([name, predicate]) => matchPredicate(values[name], predicate)) && matchGuard(values, rule.guard));
     const supported = ['unique', 'first', 'collect'].includes(hitPolicy);
-    return { outcome: !supported ? 'unsupported-policy' : hitPolicy === 'unique' && matches.length > 1 ? 'ambiguous' : 'valid', hitPolicy, policyEvaluated: supported, matches: matches.map(r => r.id), outputs: supported ? (hitPolicy === 'first' ? matches.slice(0, 1) : matches).map(r => r.outputs) : [], valid: supported && (hitPolicy !== 'unique' || matches.length <= 1), ...(!supported ? { annotation: 'This policy is retained for table presentation and ordered matching; it has no local executable semantics in the bounded DDN contract.' } : {}) };
+    return { outcome: !supported ? 'unsupported-policy' : hitPolicy === 'unique' && matches.length > 1 ? 'ambiguous' : 'valid', hitPolicy, policyEvaluated: supported, matches: matches.map(r => r.id), outputs: supported ? (hitPolicy === 'first' ? matches.slice(0, 1) : matches).map(r => r.outputs) : [], valid: supported && (hitPolicy !== 'unique' || matches.length <= 1), ...(!supported ? { annotation: 'This policy is retained for table presentation and ordered matching; it has no local executable semantics in the bounded SBN contract.' } : {}) };
 }
 export function evaluateFlatTrace(initial, transitions, events, budget = 4096, options = {}) {
     let state = initial, work = 0;

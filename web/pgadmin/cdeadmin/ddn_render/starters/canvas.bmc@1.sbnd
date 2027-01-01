@@ -1,0 +1,182 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "Key partners"
+        metadata
+            x_record
+                id "kp"
+                items
+                    item
+                        id "c1_1"
+
+element "c1_1" as "note"
+    with
+        id "c1_1"
+        title "Note 1"
+        content
+            text "Something to remember here."
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Key activities"
+        metadata
+            x_record
+                id "ka"
+
+element "p3" as "note"
+    with
+        id "p3"
+        title "Key resources"
+        metadata
+            x_record
+                id "kr"
+
+element "p4" as "note"
+    with
+        id "p4"
+        title "Value proposition"
+        metadata
+            x_record
+                id "vp"
+                items
+                    item
+                        id "c4_1"
+
+element "c4_1" as "note"
+    with
+        id "c4_1"
+        title "Note 4"
+        content
+            text "Something to remember here."
+
+element "p5" as "note"
+    with
+        id "p5"
+        title "Customer relationships"
+        metadata
+            x_record
+                id "cr"
+
+element "p6" as "note"
+    with
+        id "p6"
+        title "Channels"
+        metadata
+            x_record
+                id "ch"
+
+element "p7" as "note"
+    with
+        id "p7"
+        title "Customer segments"
+        metadata
+            x_record
+                id "cs"
+                items
+                    item
+                        id "c7_1"
+
+element "c7_1" as "note"
+    with
+        id "c7_1"
+        title "Note 7"
+        content
+            text "Something to remember here."
+
+element "p8" as "note"
+    with
+        id "p8"
+        title "Cost structure"
+        metadata
+            x_record
+                id "cost"
+
+element "p9" as "note"
+    with
+        id "p9"
+        title "Revenue streams"
+        metadata
+            x_record
+                id "rev"
+
+view "view" as "canvas.bmc@1"
+    with
+        id "view"
+        title "Business model canvas"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "c1_1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+                item
+                    id "p4"
+                item
+                    id "c4_1"
+                item
+                    id "p5"
+                item
+                    id "p6"
+                item
+                    id "p7"
+                item
+                    id "c7_1"
+                item
+                    id "p8"
+                item
+                    id "p9"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "p1"
+                        kind "text"
+                        title "Key partners"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Key activities"
+                    item
+                        target
+                            id "p3"
+                        kind "text"
+                        title "Key resources"
+                    item
+                        target
+                            id "p4"
+                        kind "text"
+                        title "WHY US"
+                    item
+                        target
+                            id "p5"
+                        kind "text"
+                        title "Customer relationships"
+                    item
+                        target
+                            id "p6"
+                        kind "text"
+                        title "Channels"
+                    item
+                        target
+                            id "p7"
+                        kind "text"
+                        title "Customer segments"
+                    item
+                        target
+                            id "p8"
+                        kind "text"
+                        title "Cost structure"
+                    item
+                        target
+                            id "p9"
+                        kind "text"
+                        title "Revenue streams"

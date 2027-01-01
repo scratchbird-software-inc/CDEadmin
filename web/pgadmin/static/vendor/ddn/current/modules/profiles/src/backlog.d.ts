@@ -16,7 +16,7 @@ export interface BacklogItemInput {
 }
 /** `incomplete` marks something that is only missing (the product goal): a warning while the file is a draft, an error in a review. */
 export interface BacklogIssue {
-    readonly code: 'DDN-BACKLOG-GOAL' | 'DDN-BACKLOG-EMPTY' | 'DDN-BACKLOG-READY' | 'DDN-BACKLOG-VALUE' | 'DDN-BACKLOG-DUPLICATE';
+    readonly code: 'SBN-BACKLOG-GOAL' | 'SBN-BACKLOG-EMPTY' | 'SBN-BACKLOG-READY' | 'SBN-BACKLOG-VALUE' | 'SBN-BACKLOG-DUPLICATE';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

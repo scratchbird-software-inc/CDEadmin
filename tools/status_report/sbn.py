@@ -7,9 +7,9 @@
 #
 ##########################################################################
 
-"""The status report's diagrams as ScratchBird Notation text (SBN, still written as ``ddn-next-1`` in ``.ddn`` files until the notation's tools are renamed).
+"""The status report's diagrams as ScratchBird Notation text (SBN, in ``.sbnd`` files).
 
-This only writes text, from what ``status_report.assess`` found. Drawing is the reference viewer's work (``capture.mjs``); every text must pass the notation's own verifier first.
+This only writes text, from what ``status_report.assess`` found. Drawing is the work of Studio's renderer (``pages._capture``); every text must pass the notation's own verifier first.
 Identifiers are made from the record ids, so a diagram keeps its meaning when a title changes."""
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ class Book:
     """One notation file. Every work area, group, dialog and control is written once; the views (one for each level) only choose from them."""
 
     def __init__(self) -> None:
-        self.lines, self.views, self.names = ['version ddn-next-1', ''], [], []
+        self.lines, self.views, self.names = ['version sbnd_v1.00', ''], [], []
         self.known: set[str] = set()
         self.relations = 0
 

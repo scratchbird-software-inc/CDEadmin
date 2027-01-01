@@ -1,0 +1,438 @@
+version sbnd_v1.00
+
+element "c1" as "container"
+    with
+        id "c1"
+        title "Jan 2026"
+        metadata
+            x_cohort
+                kind "cohort"
+                size 120
+                note "Signed up during the new-year campaign"
+        members
+            item
+                id "c1p0"
+            item
+                id "c1p1"
+            item
+                id "c1p2"
+            item
+                id "c1p3"
+            item
+                id "c1p4"
+            item
+                id "c1p5"
+            item
+                id "c1p6"
+
+element "c1p0" as "object"
+    with
+        id "c1p0"
+        metadata
+            x_cohort
+                kind "period"
+                period 0
+                count 120
+
+element "c1p1" as "object"
+    with
+        id "c1p1"
+        metadata
+            x_cohort
+                kind "period"
+                period 1
+                count 78
+
+element "c1p2" as "object"
+    with
+        id "c1p2"
+        metadata
+            x_cohort
+                kind "period"
+                period 2
+                count 61
+
+element "c1p3" as "object"
+    with
+        id "c1p3"
+        metadata
+            x_cohort
+                kind "period"
+                period 3
+                count 52
+                note "Includes people who returned after a reminder email"
+
+element "c1p4" as "object"
+    with
+        id "c1p4"
+        metadata
+            x_cohort
+                kind "period"
+                period 4
+                count 47
+
+element "c1p5" as "object"
+    with
+        id "c1p5"
+        metadata
+            x_cohort
+                kind "period"
+                period 5
+                count 43
+
+element "c1p6" as "object"
+    with
+        id "c1p6"
+        metadata
+            x_cohort
+                kind "period"
+                period 6
+                count 40
+
+element "c2" as "container"
+    with
+        id "c2"
+        title "Feb 2026"
+        metadata
+            x_cohort
+                kind "cohort"
+                size 140
+        members
+            item
+                id "c2p0"
+            item
+                id "c2p1"
+            item
+                id "c2p2"
+            item
+                id "c2p3"
+            item
+                id "c2p4"
+            item
+                id "c2p5"
+
+element "c2p0" as "object"
+    with
+        id "c2p0"
+        metadata
+            x_cohort
+                kind "period"
+                period 0
+                count 140
+
+element "c2p1" as "object"
+    with
+        id "c2p1"
+        metadata
+            x_cohort
+                kind "period"
+                period 1
+                count 92
+
+element "c2p2" as "object"
+    with
+        id "c2p2"
+        metadata
+            x_cohort
+                kind "period"
+                period 2
+                count 70
+
+element "c2p3" as "object"
+    with
+        id "c2p3"
+        metadata
+            x_cohort
+                kind "period"
+                period 3
+                count 58
+
+element "c2p4" as "object"
+    with
+        id "c2p4"
+        metadata
+            x_cohort
+                kind "period"
+                period 4
+                count 50
+
+element "c2p5" as "object"
+    with
+        id "c2p5"
+        metadata
+            x_cohort
+                kind "period"
+                period 5
+                count 46
+
+element "c3" as "container"
+    with
+        id "c3"
+        title "Mar 2026"
+        metadata
+            x_cohort
+                kind "cohort"
+                size 95
+        members
+            item
+                id "c3p0"
+            item
+                id "c3p1"
+            item
+                id "c3p2"
+            item
+                id "c3p3"
+            item
+                id "c3p4"
+
+element "c3p0" as "object"
+    with
+        id "c3p0"
+        metadata
+            x_cohort
+                kind "period"
+                period 0
+                count 95
+
+element "c3p1" as "object"
+    with
+        id "c3p1"
+        metadata
+            x_cohort
+                kind "period"
+                period 1
+                count 66
+
+element "c3p2" as "object"
+    with
+        id "c3p2"
+        metadata
+            x_cohort
+                kind "period"
+                period 2
+                count 49
+
+element "c3p3" as "object"
+    with
+        id "c3p3"
+        metadata
+            x_cohort
+                kind "period"
+                period 3
+                count 41
+
+element "c3p4" as "object"
+    with
+        id "c3p4"
+        metadata
+            x_cohort
+                kind "period"
+                period 4
+                count 37
+
+element "c4" as "container"
+    with
+        id "c4"
+        title "Apr 2026"
+        metadata
+            x_cohort
+                kind "cohort"
+                size 160
+                note "The app had a new start screen from this month"
+        members
+            item
+                id "c4p0"
+            item
+                id "c4p1"
+            item
+                id "c4p2"
+            item
+                id "c4p3"
+
+element "c4p0" as "object"
+    with
+        id "c4p0"
+        metadata
+            x_cohort
+                kind "period"
+                period 0
+                count 160
+
+element "c4p1" as "object"
+    with
+        id "c4p1"
+        metadata
+            x_cohort
+                kind "period"
+                period 1
+                count 101
+
+element "c4p2" as "object"
+    with
+        id "c4p2"
+        metadata
+            x_cohort
+                kind "period"
+                period 2
+                count 79
+
+element "c4p3" as "object"
+    with
+        id "c4p3"
+        metadata
+            x_cohort
+                kind "period"
+                period 3
+                count 66
+
+element "c5" as "container"
+    with
+        id "c5"
+        title "May 2026"
+        metadata
+            x_cohort
+                kind "cohort"
+                size 110
+        members
+            item
+                id "c5p0"
+            item
+                id "c5p1"
+            item
+                id "c5p2"
+
+element "c5p0" as "object"
+    with
+        id "c5p0"
+        metadata
+            x_cohort
+                kind "period"
+                period 0
+                count 110
+
+element "c5p1" as "object"
+    with
+        id "c5p1"
+        metadata
+            x_cohort
+                kind "period"
+                period 1
+                count 75
+
+element "c5p2" as "object"
+    with
+        id "c5p2"
+        metadata
+            x_cohort
+                kind "period"
+                period 2
+                count 58
+
+element "c6" as "container"
+    with
+        id "c6"
+        title "Jun 2026"
+        metadata
+            x_cohort
+                kind "cohort"
+                size 130
+        members
+            item
+                id "c6p0"
+            item
+                id "c6p1"
+
+element "c6p0" as "object"
+    with
+        id "c6p0"
+        metadata
+            x_cohort
+                kind "period"
+                period 0
+                count 130
+
+element "c6p1" as "object"
+    with
+        id "c6p1"
+        metadata
+            x_cohort
+                kind "period"
+                period 1
+                count 88
+
+view "view" as "cohort.retention@1"
+    with
+        id "view"
+        title "Cohort retention matrix"
+        selection
+            include
+                item
+                    id "c1"
+                item
+                    id "c1p0"
+                item
+                    id "c1p1"
+                item
+                    id "c1p2"
+                item
+                    id "c1p3"
+                item
+                    id "c1p4"
+                item
+                    id "c1p5"
+                item
+                    id "c1p6"
+                item
+                    id "c2"
+                item
+                    id "c2p0"
+                item
+                    id "c2p1"
+                item
+                    id "c2p2"
+                item
+                    id "c2p3"
+                item
+                    id "c2p4"
+                item
+                    id "c2p5"
+                item
+                    id "c3"
+                item
+                    id "c3p0"
+                item
+                    id "c3p1"
+                item
+                    id "c3p2"
+                item
+                    id "c3p3"
+                item
+                    id "c3p4"
+                item
+                    id "c4"
+                item
+                    id "c4p0"
+                item
+                    id "c4p1"
+                item
+                    id "c4p2"
+                item
+                    id "c4p3"
+                item
+                    id "c5"
+                item
+                    id "c5p0"
+                item
+                    id "c5p1"
+                item
+                    id "c5p2"
+                item
+                    id "c6"
+                item
+                    id "c6p0"
+                item
+                    id "c6p1"
+        projection
+            options
+                period_label "Month"
+                period_unit "since sign-up"

@@ -1,25 +1,25 @@
-DDN database discovery, generation and metadata differences
+SBN database discovery, generation and metadata differences
 ***********************************************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 31 of 43 labels and names this page puts in emphasis or literal text are present in the application's source. **12 were not found**: "Alter-plan preview and native review", "Four modelling levels in one DDN document", "Neutral-logical engine conversion", "RDB$CHECK_CONSTRAINTS", "RDB$FIELD_DIMENSIONS", "firebirdDesign.baseline", "native.lifecycle", "native_json.creation_dependencies" and 4 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 31 of 43 labels and names this page puts in emphasis or literal text are present in the application's source. **12 were not found**: "Alter-plan preview and native review", "Four modelling levels in one SBN document", "Neutral-logical engine conversion", "RDB$CHECK_CONSTRAINTS", "RDB$FIELD_DIMENSIONS", "firebirdDesign.baseline", "native.lifecycle", "native_json.creation_dependencies" and 4 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
 The current source/runtime contract and migration boundary are documented in
 :doc:`ddn_adopted_runtime`. Owner direction, 2026-10-28 adopts ScratchWeaver's
-standalone open ``ddn-next-1`` foundation for all paths below. Earlier implementation
+standalone open ``sbnd_v1.00`` foundation for all paths below. Earlier implementation
 notes do not authorize use of the incompatible old runtime or grammar.
 
 .. note::
 
-   Owner direction, 2026-11-03: DDN now comes only from the public
-   ``Diagram-Design-Notation`` repository; ScratchWeaver's copy is diverging on
+   Owner direction, 2026-11-03: SBN now comes only from the public
+   ``ScratchBird-Notation`` repository; ScratchWeaver's copy is diverging on
    purpose and is no longer a source. ``tools/refresh_ddn.py`` defaults to the
-   sibling ``../Diagram-Design-Notation`` checkout, and CI clones the public
+   sibling ``../ScratchBird-Notation`` checkout, and CI clones the public
    repository.
 
 Owner requirements and scope
 ============================
 
-Owner direction, 2026-10-10: DDN originated as an ERD/data-design tool, originally
+Owner direction, 2026-10-10: SBN originated as an ERD/data-design tool, originally
 named Data Designer Notation. Its wider diagramming capabilities do not narrow
 ScratchBird Studio's required database-design use. This document owns the cross-engine
 bidirectional contract; ``firebird_functional_completion.rst`` references it for
@@ -28,14 +28,14 @@ not a declaration of implemented or qualified support.
 
 The required paths are:
 
-* Live object/database/server metadata and selected data -> DDN source workspace
+* Live object/database/server metadata and selected data -> SBN source workspace
   -> one or more linked diagrams, data views and dashboards.
-* Authored or imported DDN source -> resolved native metadata model -> native
+* Authored or imported SBN source -> resolved native metadata model -> native
   creation statements, preview and optional explicit application.
-* Desired DDN metadata compared with live or saved baseline metadata -> semantic
+* Desired SBN metadata compared with live or saved baseline metadata -> semantic
   differences -> ordered engine-native migration statements and execution plan.
 
-DDN owns notation, model validation, display and visual editing. ScratchBird Studio
+SBN owns notation, model validation, display and visual editing. ScratchBird Studio
 owns database discovery, engine/version mappings, data acquisition, permissions,
 identity, native statement generation and application. Use the sister project's
 public tools and APIs; do not build a competing visual editor.
@@ -44,33 +44,33 @@ Shared conversion boundary for every engine
 ===========================================
 
 Owner clarification, 2026-10-11: every supported engine requires conversion for
-both DDN display and manual design. Share the conversion orchestration, document
+both SBN display and manual design. Share the conversion orchestration, document
 validation, design refresh, provenance and review lifecycle. Supply separate
 engine/version/dialect adapters for discovery, native model interpretation,
 semantic differences, statement generation, execution and rediscovery. Reusing
-forms or DDN transport must not reduce native coverage to a common SQL subset or
+forms or SBN transport must not reduce native coverage to a common SQL subset or
 advertise features absent from an engine. Adapter qualification is per engine;
 Firebird evidence does not qualify another engine.
 
 Perform metadata discovery, metadata/document conversion, native semantic
 comparison and statement compilation on the server. The browser edits source,
-displays DDN output and presents review results. The shared ``ddn_design_merge``
+displays SBN output and presents review results. The shared ``ddn_design_merge``
 workspace action performs conservative three-way source reconciliation using the
 paired public parser and validates every resulting view on the server. It is
 available through authenticated, owner-authorized provider workspaces and does
 not connect to a database or execute statements. A merge accepts three bounded
-DDN source workspaces; conflicts leave all inputs unchanged. Resulting documentary
+SBN source workspaces; conflicts leave all inputs unchanged. Resulting documentary
 content still requires engine-specific, target-bound native review and explicit
 application. Timeout, resource exhaustion, unsupported imports or invalid source
 must return failure without replacing the draft.
 
-DDNA/DDNN interpretation must use the corresponding sister-project public
+SBNA/SBNN interpretation must use the corresponding sister-project public
 contracts when admitted by an adapter. Do not treat a source file extension as
 native execution authority, flatten automation or narrative content into SQL,
-or claim format conversion solely because the DDN source renderer accepts a
+or claim format conversion solely because the SBN source renderer accepts a
 workspace. Preserve format/version and declared semantics; report unsupported
-conversion explicitly. The source-workspace refresh action admits DDN source,
-not DDNA/DDNN execution.
+conversion explicitly. The source-workspace refresh action admits SBN source,
+not SBNA/SBNN execution.
 
 Discovery and source generation
 ===============================
@@ -103,16 +103,16 @@ DDN-DB-003 — Lossless native metadata
   diagram types for regeneration. Name normalization for labels is presentation
   only and cannot change generated SQL identifiers.
 
-DDN-DB-004 — DDN source and mapping contracts
-  Generate valid editable DDN scripts, with deterministic identifiers, ordering,
+DDN-DB-004 — SBN source and mapping contracts
+  Generate valid editable SBN scripts, with deterministic identifiers, ordering,
   source locations and references. Support multi-file workspaces and imports for
-  large systems. DDN source is the exchange/editing artifact, not rendered SVG.
+  large systems. SBN source is the exchange/editing artifact, not rendered SVG.
   Persist it through the existing versioned project asset infrastructure.
-  Define and version an admitted mapping for every native property: public DDN
+  Define and version an admitted mapping for every native property: public SBN
   construct or approved extension with round-trip preservation. Unsupported
   mappings produce explicit diagnostics and block claims of lossless generation.
   Do not silently discard properties or hide the only authoritative metadata in
-  private side files inaccessible to DDN readers. Necessary DDN extensions must
+  private side files inaccessible to SBN readers. Necessary SBN extensions must
   be agreed with its team before relying on invented syntax or internal fields.
 
 DDN-DB-005 — Data acquisition and binding
@@ -123,7 +123,7 @@ DDN-DB-005 — Data acquisition and binding
   time-zone, binary/LOB and other native types. Bound and stream large transfers;
   report selection, truncation and coverage. Do not automatically dump all rows
   when a user diagrams a server. Never embed passwords or connection secrets in
-  scripts. Retain data separately or reference it only through supported DDN
+  scripts. Retain data separately or reference it only through supported SBN
   constructs with portable resolution rules; distinguish a static export from a
   live provider binding. Imported scripts do not authorize arbitrary data reads.
 
@@ -137,11 +137,11 @@ DDN-DB-006 — Multiple coordinated views
   user work. A filtered, hidden, collapsed or unloaded object remains in the
   underlying model and must never become a schema deletion instruction.
 
-DDN input and native creation
+SBN input and native creation
 ============================
 
 DDN-DB-007 — Resolve and validate
-  Parse imported/generated/authored source through current public DDN APIs;
+  Parse imported/generated/authored source through current public SBN APIs;
   resolve imports within the admitted workspace and retain coded diagnostics
   with source locations. Validate the native metadata mapping separately from
   visual syntax. Distinguish deployable physical metadata from conceptual/logical
@@ -164,8 +164,8 @@ Metadata differences and migration
 =================================
 
 DDN-DB-009 — Semantic differences
-  Compare desired DDN metadata with live metadata or a saved qualified baseline;
-  also support comparisons between DDN snapshots. Normalize semantically
+  Compare desired SBN metadata with live metadata or a saved qualified baseline;
+  also support comparisons between SBN snapshots. Normalize semantically
   equivalent native forms without losing raw definitions. Compare all supported
   persistent object kinds and subobjects, not just tables/columns. Ignore layout,
   label, zoom and view changes for SQL generation. Match stable native identities
@@ -184,7 +184,7 @@ DDN-DB-010 — Coverage and drift
 DDN-DB-011 — Native diff statements and review
   Produce deterministic ordered CREATE/ALTER/DROP, rename, privilege, dependency
   and required data-conversion/rebuild operations as supported by the engine.
-  Each change records native target identity, before/after metadata, source DDN
+  Each change records native target identity, before/after metadata, source SBN
   location, reason, preconditions, dependencies, affected objects, expected
   outcome, required permissions and transactional/locking implications. Separate
   direct alterations from rebuild/copy/swap procedures. Never assume DDL is
@@ -195,12 +195,12 @@ DDN-DB-011 — Native diff statements and review
 DDN-DB-012 — Apply and outcome
   Apply only a reviewed explicit plan through native provider boundaries, with
   existing authorization/confirmation policies and exact target binding. Keep
-  transaction semantics native; don't route engine changes through DDN. Surface
+  transaction semantics native; don't route engine changes through SBN. Surface
   progress, partial success, failed preconditions and uncertain outcomes. Do not
   automatically replay unknown-result or irreversible operations. Provide
   rollback/compensation only where valid, and state backup/recovery prerequisites
   for operations that need them. Re-discover changed metadata and compare it with
-  the expected result; preserve the plan/result and refresh affected DDN views.
+  the expected result; preserve the plan/result and refresh affected SBN views.
   Data read for visualization does not itself authorize inserting or changing
   those records when applying a metadata plan.
 
@@ -208,24 +208,24 @@ Acceptance and dependency obligations
 =====================================
 
 DDN-DB-013 — Round-trip qualification
-  For each supported engine/version, qualify native metadata -> DDN -> native
-  metadata equivalence; DDN -> isolated database -> discovery equivalence; no-op
+  For each supported engine/version, qualify native metadata -> SBN -> native
+  metadata equivalence; SBN -> isolated database -> discovery equivalence; no-op
   diff; create/alter/drop/rename/grants and dependency cycles; quoted/non-ASCII
   identifiers and exact native types; filtered/denied/partial catalogs; stale
   baselines and conflicting edits; large multi-file/multi-database workspaces;
   data sampling/precision and live bindings; and failed/partial/unknown apply
-  outcomes. Demonstrate ERD/dashboard display AND editing with the refreshed DDN
+  outcomes. Demonstrate ERD/dashboard display AND editing with the refreshed SBN
   tools. Track mapping completeness by object kind and property. Passing diagram
   rendering tests does not qualify native schema generation or migration.
 
-DDN-DB-014 — Current DDN intake and team coordination
+DDN-DB-014 — Current SBN intake and team coordination
   Refresh the consumed sister-project snapshot before every build and
   commit-validation test run, following AGENTS.md. Track exact source/artifact
   revisions and public APIs. Keep design-only display coverage, lossless metadata
   mapping, native statement generation and live qualification as separate states.
   Coordinate missing native metadata vocabulary, lossless public model access,
   authoring/serialization, refresh/merge identity and editable data bindings with
-  the DDN team. Requirements recorded here are not proof of delivery or agreement
+  the SBN team. Requirements recorded here are not proof of delivery or agreement
   by that team; do not edit its active source to imply acceptance.
 
 Observed baseline, 2026-10-10
@@ -241,22 +241,22 @@ Source inspection, not runtime qualification:
   Reusing that output as exact Firebird or other engine DDL would lose metadata.
 * ``notation/tests/sql-export.js`` tests those illustrative export restrictions;
   it is not evidence of engine-specific creation or migration qualification.
-* ``field-guide/sources/diff-views.ddn`` demonstrates visual before/after unions
+* ``field-guide/sources/diff-views.sbnd`` demonstrates visual before/after unions
   matched by local source IDs. Visual change rendering is useful for review but
   does not provide native semantic differences, safe rename matching or ALTER SQL.
-* At initial inspection ScratchBird Studio's asset contracts preserved multi-file DDN
+* At initial inspection ScratchBird Studio's asset contracts preserved multi-file SBN
   source, but its bundled runtime/Designer were older than the sister project.
   The current paired runtime intake, native adapters and planner described below
   supersede that implementation baseline.
 
 These findings establish the implementation gap without limiting the owner's
-required bidirectional functionality to the currently available DDN exporter.
+required bidirectional functionality to the currently available SBN exporter.
 
 Dashboard display versus editing
 ================================
 
 Owner correction, 2026-10-10: dashboard instances are display-only. Layout and
-binding changes occur in a separate DDN dashboard editor opened through an
+binding changes occur in a separate SBN dashboard editor opened through an
 engine/server/database context-menu item. This separation does not remove ERD
 editing or the native metadata-plan requirements above. Dashboard collection
 uses dedicated native connections independent of users; ScratchBird is the
@@ -275,12 +275,12 @@ catalog and captures its replacement. Other open views must reconcile the new
 generation. An export without refresh is labelled a cached catalog observation.
 Neither choice claims a new storage-level atomic snapshot or server-wide read.
 
-The DDN workspace uses public data records and x_record fields. Each native
+The SBN workspace uses public data records and x_record fields. Each native
 resource is one deterministic record with an endpoint-and-database-qualified
-DDN uid, its exact resource ID, native kind,
+SBN uid, its exact resource ID, native kind,
 display path, system flag and native_json string. native_json is canonical JSON
 of the existing authorized provider metadata, preserving its integers as JSON
-text inside a DDN string; a reader must not parse it through a lossy numeric
+text inside an SBN string; a reader must not parse it through a lossy numeric
 representation. It contains native definitions, dependencies and properties,
 not rendered SVG. The mapping identifier is scratchrobin.firebird.catalog@1.
 These records are documentary metadata, not deployable physical declarations.
@@ -290,13 +290,13 @@ A separate provenance record includes endpoint/registered target identity,
 resource generation, export time, scope, inclusion policy, catalog observation
 coverage and warnings. Successful visible observations are not proof of complete
 privileged visibility. Denied or failed optional categories remain unknown.
-The inventory is split into views of at most 100 objects, respecting DDN's
-128-element live-view limit; all admitted objects remain in the DDN source. Export rejects catalogs above 20,000
-resources or 8 MiB of UTF-8 DDN rather than silently truncating their source.
+The inventory is split into views of at most 100 objects, respecting SBN's
+128-element live-view limit; all admitted objects remain in the SBN source. Export rejects catalogs above 20,000
+resources or 8 MiB of UTF-8 SBN rather than silently truncating their source.
 Transient service tasks and metric descriptors are omitted. Objects marked as system by the provider are
 an explicit inclusion choice; missing classification is shown as unknown. Filtered scope is never deletion intent.
 
-The form previews through the paired DDN viewer and downloads the exact DDN
+The form previews through the paired SBN viewer and downloads the exact SBN
 source. This completes a catalog-to-document path only: native SQL export,
 selected/full row data, ERD mapping, reverse generation, semantic diff and apply
 require their own acceptance evidence and are not implied by this mapping.
@@ -304,9 +304,9 @@ require their own acceptance evidence and are not implied by this mapping.
 Catalog document admission and comparison
 -----------------------------------------
 
-The export form also accepts a single UTF-8 catalog DDN document for read-only
+The export form also accepts a single UTF-8 catalog SBN document for read-only
 comparison with the selected authorized database generation. The paired public
-DDN parser reads the document and resolves imports only inside its admitted
+SBN parser reads the document and resolves imports only inside its admitted
 in-memory workspace. External assets and embedded SQL are never executed. Admission is bounded by the export limits, parser memory, concurrency
 and timeout. Duplicate identities, invalid JSON, duplicate JSON properties,
 non-finite numbers, inconsistent object counts and unsupported mapping versions
@@ -325,7 +325,7 @@ never authorize drops. The result contains no executable plan or apply action.
 Structured Firebird change-plan admission
 -----------------------------------------
 
-A separate explicit preview accepts baseline and desired catalog DDN documents
+A separate explicit preview accepts baseline and desired catalog SBN documents
 and compares them with an authorized current capture. All three must identify
 the same registered database. Native planning coverage includes standalone
 sequences, exceptions, indexes, roles, BLOB filters, domains, tables, columns,
@@ -366,29 +366,29 @@ rewind or engine-outcome inference is introduced by planning.
 
 The current host observation is compared directly as structured native metadata,
 with canonical JSON and exact integer/decimal decoding. It need not be rendered
-or reimported through DDN. Its digest format is explicitly reported as
+or reimported through SBN. Its digest format is explicitly reported as
 scratchrobin.firebird.native-capture@1; imported document digests remain hashes
-of their original UTF-8 DDN source. Host capture retains the 20,000-resource and
+of their original UTF-8 SBN source. Host capture retains the 20,000-resource and
 8 MiB native JSON bounds. Index namespace checks include system catalog objects.
 
 The paired ddn-next-1 parser additionally limits each source file to 2,000,000
 UTF-16 code units. Single-file export and import enforce that lower effective
 limit alongside the UTF-8 byte bound, before emitting an unreadable document or
 starting a parser process. Large catalogs are packaged as a ddn-source-workspace@1 JSON
-document containing bounded DDN files, with one provenance record for the entire
-capture. The download remains a plain .ddn file when the capture fits one file.
+document containing bounded SBN files, with one provenance record for the entire
+capture. The download remains a plain .sbnd file when the capture fits one file.
 Every inventory view identifies its entry file, and preview page selection uses
 that file. Files contain independent views; this mapping requires no imports or
 external resolution. Native identities remain independent of file placement.
 
-Import/comparison/planning accept either the original DDN source or the complete
-workspace JSON download. All contained files are parsed through the paired DDN
+Import/comparison/planning accept either the original SBN source or the complete
+workspace JSON download. All contained files are parsed through the paired SBN
 API, and resource/UID uniqueness and object count are checked across all files.
 Duplicate JSON properties, unsupported envelope fields, unsafe relative paths,
 unknown entry/view and multiple provenance records are rejected. Nested .ddn
 files and relative imports within the admitted workspace are accepted. Missing,
 external, root-escaping or cyclic imports are rejected. Every contained view,
-including hidden/unselected views, validates through the public DDN runtime. Limits remain 20,000 resources and an 8 MiB downloaded artifact,
+including hidden/unselected views, validates through the public SBN runtime. Limits remain 20,000 resources and an 8 MiB downloaded artifact,
 with at most 64 files and 2,000,000 UTF-16 units per file. Pages are bounded by
 both 100 records and source size. A record or provenance block too large to fit
 one admitted file is refused explicitly; it is never split or truncated. Source
@@ -615,7 +615,7 @@ combined plan is admitted; documentary dependencies alone cannot prove SQL meani
 Relational diagram capture
 --------------------------
 
-Catalog export also provides a separate DDN relational workspace: native tables
+Catalog export also provides a separate SBN relational workspace: native tables
 and views retain exact resource identities, ordered columns and physical type
 labels; foreign-key edges retain native constraint identity and ordered endpoint
 column tuples. Composite constraints remain one constraint, not independent
@@ -627,7 +627,7 @@ are disclosed. Layout pagination does not imply database boundaries or deletion.
 Native facts remain in the catalog document; the diagram workspace is a separate
 presentation/design artifact. Diagram editing and download do not execute SQL.
 Applying diagram-model edits requires the separately qualified native reconciliation
-and explicit schema-application path; no raw DDN illustrative SQL is executable.
+and explicit schema-application path; no raw SBN illustrative SQL is executable.
 
 Column capture retains array bounds directly on each native column, including
 anonymous RDB$ backing fields, so a table-only selection cannot accidentally
@@ -1047,7 +1047,7 @@ because the explicitly edited owning constraint changes it.
 Native collation definitions
 ---------------------------
 
-Structured DDN review admits user collation creation from exact native character
+Structured SBN review admits user collation creation from exact native character
 set, external base name, attribute bits, specific-attribute text and comment.
 The existing provider renderer quotes metadata as native identifiers/literals;
 documentary DDL is never executed. The character set and complete collation
@@ -1077,7 +1077,7 @@ cannot be removed before a selected object that still uses its comparison rules.
 Legacy external function declarations
 --------------------------------------
 
-Structured Firebird DDN reviews admit legacy external-function declarations,
+Structured Firebird SBN reviews admit legacy external-function declarations,
 entry-point/library binding changes and comments. Ordered native parameter
 positions, physical types, character sets, mechanisms and return argument are
 required. They are compiled through the provider's legacy UDF grammar; saved
@@ -1098,7 +1098,7 @@ Catalog design handoff
 ----------------------
 
 A captured catalog becomes the immutable baseline for the schema review form.
-The separate DDN catalog designer edits a copy through the paired public tool.
+The separate SBN catalog designer edits a copy through the paired public tool.
 Returning that copy to review populates the desired document only; it neither
 previews nor applies SQL automatically. The user must request native comparison,
 prepare its saved review and explicitly confirm application. Native facts are
@@ -1106,7 +1106,7 @@ edited in each record's native_json; visual labels, positions and view selection
 are presentation, never native rename/drop instructions. The full catalog file
 set accompanies the handoff regardless of the visible inventory page.
 
-Invalid/unfinished DDN source, unsupported changes and stale native facts remain
+Invalid/unfinished SBN source, unsupported changes and stale native facts remain
 subject to the existing parser/planner/application checks. A failed designer
 snapshot leaves the editor open. Changing the baseline or database discards the
 old design handoff and invalidates its review. Layout state stays in the designer
@@ -1124,7 +1124,7 @@ Catalog refresh is explicit. Independent database observations are not a single
 server-wide atomic snapshot, and unregistered server files are not enumerated.
 
 The result is a documentary ``scratchrobin.firebird.server-catalog@1`` bundle:
-one DDN server overview and the unchanged complete DDN workspace/provenance for
+one SBN server overview and the unchanged complete SBN workspace/provenance for
 each successful database. Failed, inaccessible and unattempted targets remain
 visible entries, never empty successful catalogs. The form can stop after the
 current database and bounds a batch to 256 targets and 64 MiB of UTF-8 bundle
@@ -1138,7 +1138,7 @@ Versioned Firebird design assets
 
 Catalog and relational designs use the existing project-asset repository, scoped
 to the authenticated owner, endpoint, registered database and design family.
-Reading does not create a project. An explicit save records the complete DDN
+Reading does not create a project. An explicit save records the complete SBN
 workspace and its original baseline as one immutable asset revision. Saving
 requires the last observed asset version; concurrent or stale saves fail instead
 of overwriting another editor. Prior revisions remain available by version.
@@ -1153,17 +1153,17 @@ untrusted documentary content and can only affect native metadata through the
 existing target-bound preview, reviewed plan and explicit application.
 
 The host stores the original workspace in the asset content's
-``firebirdDesign.baseline`` envelope field, outside the DDN source files. That
-host-only field is removed before providing the workspace to DDN and is returned
+``firebirdDesign.baseline`` envelope field, outside the SBN source files. That
+host-only field is removed before providing the workspace to SBN and is returned
 separately to review callers; it is not an invented notation construct. Both
 workspaces share the repository's overall asset size bound and immutable revision.
 
 Refreshing a design is an explicit three-way operation over original native,
-authored and newly captured DDN. Native data blocks changed on only one side
+authored and newly captured SBN. Native data blocks changed on only one side
 can be retained or refreshed; a block changed differently on both sides is a
 conflict. Authored views, annotations and appearance source remain unchanged.
 New native blocks and previously absent generated views may be added. Every
-resulting view must validate through the paired DDN runtime before adopting the
+resulting view must validate through the paired SBN runtime before adopting the
 candidate; unresolved references, removed blocks used by a view, overlapping
 edits or incompatible workspace structure leave the entire authored draft and
 baseline intact. Conflicts identify their file/block for manual reconciliation.
@@ -1176,7 +1176,7 @@ Native privilege records use the provider's complete grant identity: grantee,
 object, column, privilege, grantor, grant/admin option, principal/object types and
 default-role flag. They are not identified by their display label. A desired
 record may carry ``grant_change`` with ``operation`` (``grant`` or ``revoke``),
-exact grantee ``confirmation`` and Boolean ``allow_cascade``. Removal from a DDN
+exact grantee ``confirmation`` and Boolean ``allow_cascade``. Removal from an SBN
 view or document is never a revoke. Changing a grant's identity or options is
 an explicit revoke followed by a separately reviewed grant, not a label edit.
 
@@ -1193,7 +1193,7 @@ is inferred from a database grant.
 Relational design handoff
 ------------------------
 
-An edited relational DDN workspace can prepare native review directly from its
+An edited relational SBN workspace can prepare native review directly from its
 ``x_record.native_json`` definitions. The adapter compares its saved original
 relational definitions with the edited definitions and a fresh catalog from the
 selected registration. Matching requires the complete endpoint/database/object
@@ -1241,20 +1241,20 @@ unrepresentable names; it never folds an authored quoted identity into another
 object. Dialect drift invalidates a review. Types and statements remain subject
 to the selected dialect and Firebird's native acceptance.
 
-Data archives additionally contain portable static DDN table views, paged at
+Data archives additionally contain portable static SBN table views, paged at
 100 rows and the paired source-size limit. Exact typed values remain JSON text:
 large integers, decimals, binary, arrays, time zones, NULL and empty values are
 not converted into diagram display numbers. The complete column-layout/provenance
 envelope accompanies the views. Row UIDs are export ordinals, not database keys.
-The viewer selects every page; downloads include the complete workspace. A DDN
+The viewer selects every page; downloads include the complete workspace. An SBN
 size failure explicitly disables that artifact while retaining the complete
-native archive. DDN import reconstructs the versioned archive and uses existing
+native archive. SBN import reconstructs the versioned archive and uses existing
 destination-layout checks, reviewed row ordering, staging and separately chosen
 native commit/rollback. Metadata in the data envelope is never executable SQL.
 
 The local qualification gate is ``tools/cdeadmin_firebird_ddn_exchange_gate.py``.
 It runs separate owned fixtures for native schema families, graphical handoff on
-network and embedded attachments, stored dialect 1, typed DDN data replay, native
+network and embedded attachments, stored dialect 1, typed SBN data replay, native
 ISQL export restoration and commit reply loss. SQL replay covers cyclic foreign
 keys, mutual PSQL/package bodies, comments, grants, trigger families and inactive
 indexes. Reply loss retains an unknown outcome and a spent durable review token;
@@ -1271,7 +1271,7 @@ The task-specific Data Model (ERD) designer (``diagram.erd.designer``,
 ``SR-F-010020``) builds on the shared ``DesignStore``, ``StoreDDNProcess`` and
 ``DDNViewerSurface`` libraries rather than a separate ERD canvas:
 
-* **Four modelling levels in one DDN document**: ``conceptual`` (whiteboard
+* **Four modelling levels in one SBN document**: ``conceptual`` (whiteboard
   drafting), ``logical``, ``physical`` and ``deployment`` views share UUIDv7
   element identities in ``designs.db``. Conceptual sketches and deployment
   landscape nodes are excluded from SQL DDL generation (DDN-DB-007); ORM

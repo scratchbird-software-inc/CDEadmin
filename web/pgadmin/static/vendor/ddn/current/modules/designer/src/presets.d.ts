@@ -1,4 +1,4 @@
-import type { Json } from '@ddn/types';
+import type { Json } from '@sbn/types';
 import './messages-parts-en.js';
 export type PresetTarget = 'workarea' | 'element' | 'view';
 export interface AppearancePreset {
@@ -10,7 +10,7 @@ export interface AppearancePreset {
     properties: Record<string, Json>;
 }
 export interface PresetPack {
-    format: 'ddn-appearance-presets';
+    format: 'sbn-appearance-presets';
     version: 1;
     presets: AppearancePreset[];
 }

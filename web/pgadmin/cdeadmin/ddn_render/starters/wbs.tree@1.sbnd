@@ -1,0 +1,75 @@
+version sbnd_v1.00
+
+element "a" as "analysis.task"
+    with
+        id "a"
+        title "Project"
+
+element "b" as "analysis.task"
+    with
+        id "b"
+        title "Design"
+
+element "c" as "analysis.task"
+    with
+        id "c"
+        title "Build"
+
+element "d" as "analysis.task"
+    with
+        id "d"
+        title "Test"
+
+relation "r1" as "analysis.decomposes"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "b"
+
+relation "r2" as "analysis.decomposes"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "c"
+
+relation "r3" as "analysis.decomposes"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "d"
+
+view "view" as "wbs.tree@1"
+    with
+        id "view"
+        title "Work breakdown"
+        selection
+            include
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "d"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"

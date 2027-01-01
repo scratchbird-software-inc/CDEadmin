@@ -24,10 +24,10 @@ def codes(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_control_chart_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'spc.chart@1']
         self.assertEqual(len(names), 20)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -47,21 +47,21 @@ class Statistics(unittest.TestCase):
         r = proc_spc.compute(points(1, None, 4, 'x', 6), None, None)
         self.assertEqual([p['mr'] for p in r['points']], [None, None, 3, None, 2])
         found = codes(r)
-        self.assertIn(('DDN-SPC-VALUE', 'error', 'p3'), found)
-        self.assertIn(('DDN-SPC-VALUE', 'warning', 'p1'), found)
+        self.assertIn(('SBN-SPC-VALUE', 'error', 'p3'), found)
+        self.assertIn(('SBN-SPC-VALUE', 'warning', 'p1'), found)
 
     def test_unusable_baseline_computes_nothing(self):
         for option in (1, 9, 2.5, 'x'):
             r = proc_spc.compute(points(1, 2, 3), None, option)
             self.assertIsNone(r['ucl'])
             self.assertEqual(r['baseline'], 0)
-            self.assertIn(('DDN-SPC-BASELINE', 'error', None), codes(r))
+            self.assertIn(('SBN-SPC-BASELINE', 'error', None), codes(r))
         self.assertEqual(proc_spc.compute(points(1, 2, 3), None, 'x')['bad_baseline'], 'x')
 
     def test_too_few_points_and_duplicates_and_empty(self):
-        self.assertIn(('DDN-SPC-BASELINE', 'warning', None), codes(proc_spc.compute(points(5), None, None)))
-        self.assertIn(('DDN-SPC-EMPTY', 'warning', None), codes(proc_spc.compute([], None, None)))
-        self.assertIn(('DDN-SPC-DUPLICATE', 'warning', 'p1'), codes(proc_spc.compute(points(1, 2, labels=['A', 'a']), None, None)))
+        self.assertIn(('SBN-SPC-BASELINE', 'warning', None), codes(proc_spc.compute(points(5), None, None)))
+        self.assertIn(('SBN-SPC-EMPTY', 'warning', None), codes(proc_spc.compute([], None, None)))
+        self.assertIn(('SBN-SPC-DUPLICATE', 'warning', 'p1'), codes(proc_spc.compute(points(1, 2, labels=['A', 'a']), None, None)))
 
     def test_number_text_is_never_negative_zero(self):
         self.assertEqual(proc_spc.spc_number(-0.00001), '0')

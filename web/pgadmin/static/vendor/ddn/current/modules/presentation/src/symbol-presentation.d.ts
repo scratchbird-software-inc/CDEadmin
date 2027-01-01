@@ -1,4 +1,4 @@
-import type { Bounds, Diagnostic, Primitive } from '@ddn/types';
+import type { Bounds, Diagnostic, Primitive } from '@sbn/types';
 import type { ProjectedRecord } from './project-core.js';
 import { type DataRecord, type LocatedRecord } from './model.js';
 export interface StandalonePresentation {

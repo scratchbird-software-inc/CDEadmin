@@ -26,7 +26,7 @@ def test_postgresql_document_roundtrip_keeps_native_large_values_and_addresses()
                           definition='CREATE VIEW "Quoted \\" ü" AS SELECT 1', exact=2**100)])
     parsed = read_catalog(json.dumps(result['snapshot']), engine='postgresql')
     assert parsed['rows']['postgresql:pg_class:17000']['native']['exact'] == 2**100
-    assert result['filename'] == 'postgresql-catalog.ddn'
+    assert result['filename'] == 'postgresql-catalog.sbnd'
     assert parsed['provenance']['mapping'] == 'scratchrobin.postgresql.catalog@1'
     assert parsed['rows']['postgresql:pg_class:17000']['uid'].startswith('postgresql:')
     compared = compare_catalogs(parsed, export([item('postgresql:pg_class:17000', oid=17000,

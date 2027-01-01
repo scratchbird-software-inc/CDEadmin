@@ -1,6 +1,6 @@
-// PlantUML component diagram → DDN. A component diagram is read into the shared "description diagram" model (this file also
+// PlantUML component diagram → SBN. A component diagram is read into the shared "description diagram" model (this file also
 // holds that reader: use case, component and deployment diagrams share PlantUML's syntax for elements, groups and links) and
-// written as DDN structure (uml.structure@2) or, when the diagram has ports, composite structure (uml.composite@1).
+// written as SBN structure (uml.structure@2) or, when the diagram has ports, composite structure (uml.composite@1).
 import { Names, Writer, q } from '../common.js';
 import { plain } from './common.js';
 const KEYWORD = /^(actor|usecase|component|interface|port|portin|portout|node|cloud|artifact|folder|frame|storage|database|queue|stack|file|card|agent|person|package|rectangle|boundary|control|entity|collections|label|hexagon|process|circle|archimate)(\/)?(?=\s|$)\s*(.*)$/i;
@@ -377,7 +377,7 @@ export function fromPlantUmlComponent(lines, context) {
     if (context.footer)
         notes.dropped(first, 'Footer not carried');
     if (!ents.some(e => !e.container || e.kind === 'component'))
-        return { ddn: '', diagram: 'component', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The component diagram has no elements to convert' }] };
+        return { sbn: '', diagram: 'component', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The component diagram has no elements to convert' }] };
     const ports = ents.filter(e => e.kind === 'port');
     // Ports exist only in composite structure; without ports the richer structure profile (dependencies, interfaces) fits better.
     const composite = ports.length > 0;
@@ -395,7 +395,7 @@ export function fromPlantUmlComponent(lines, context) {
             roleOf.set(e, 'uml.interface');
         else {
             roleOf.set(e, 'uml.component');
-            notes.approximated(e.line, `${e.kind} "${e.label}" is drawn as a component (DDN's component diagram has no ${e.kind} shape)`);
+            notes.approximated(e.line, `${e.kind} "${e.label}" is drawn as a component (SBN's component diagram has no ${e.kind} shape)`);
         }
         nameOf.set(e, names.fresh(e.label));
     }
@@ -428,7 +428,7 @@ export function fromPlantUmlComponent(lines, context) {
         const tag = `${from.label} to ${to.label}`;
         const bad = [from, to].find(e => !nameOf.has(e));
         if (bad) {
-            notes.unsupported(l.line, `${tag}: ${bad.container ? `the ${bad.kind} "${bad.label}" is a group, and DDN links elements, not frames` : `${bad.kind} "${bad.label}" is not an element here`}; the link is left out`);
+            notes.unsupported(l.line, `${tag}: ${bad.container ? `the ${bad.kind} "${bad.label}" is a group, and SBN links elements, not frames` : `${bad.kind} "${bad.label}" is not an element here`}; the link is left out`);
             continue;
         }
         const portEnds = [from, to].filter(e => e.kind === 'port');
@@ -449,7 +449,7 @@ export function fromPlantUmlComponent(lines, context) {
         }
         else if (ra === 'uml.interface' && rb === 'uml.interface') {
             if (head !== 'triangle') {
-                notes.unsupported(l.line, `${tag}: DDN joins two interfaces only by generalization`);
+                notes.unsupported(l.line, `${tag}: SBN joins two interfaces only by generalization`);
                 continue;
             }
             role = 'uml.generalization';
@@ -483,7 +483,7 @@ export function fromPlantUmlComponent(lines, context) {
         else {
             role = 'uml.dependency';
             if (head === 'triangle')
-                notes.approximated(l.line, `${tag}: inheritance between components has no DDN form; drawn as a dependency`);
+                notes.approximated(l.line, `${tag}: inheritance between components has no SBN form; drawn as a dependency`);
             else if (head === 'none')
                 notes.approximated(l.line, `${tag}: a plain link between components is drawn as a dependency`);
             else if (head !== 'arrow')
@@ -557,6 +557,6 @@ export function fromPlantUmlComponent(lines, context) {
                 out.line(3, 'metadata').block(4, extra);
         }
     }
-    return { ddn: out.toString(), diagram: 'component', profile, report: notes.list };
+    return { sbn: out.toString(), diagram: 'component', profile, report: notes.list };
 }
 //# sourceMappingURL=component.js.map

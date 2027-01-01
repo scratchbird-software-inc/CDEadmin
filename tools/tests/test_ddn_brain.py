@@ -28,10 +28,10 @@ def found(result):
     return sorted((i['code'], i['severity'], i['target']) for i in result['issues'])
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_brainstorm_case_matches(self):
-        names = [os.path.basename(f)[:-4] for f in sorted(glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))]
+        names = [os.path.basename(f)[:-5] for f in sorted(glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))]
         names = [n for n in names if conformance.profile_of(n) == 'brain.record@1']
         self.assertEqual(len(names), 21)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
@@ -59,23 +59,23 @@ class Blocks(unittest.TestCase):
 class Checks(unittest.TestCase):
     def test_prompt_empty_and_status(self):
         r = proc_brain.analyse([rnd('r')], [idea('a', status='maybe')], '  ')
-        self.assertEqual(found(r), [('DDN-BRAIN-EMPTY', 'warning', 'r'), ('DDN-BRAIN-PROMPT', 'warning', 'view'), ('DDN-BRAIN-STATUS', 'warning', 'a')])
-        self.assertEqual([i['code'] for i in proc_brain.analyse([], [], 'Q')['issues']], ['DDN-BRAIN-EMPTY'])
+        self.assertEqual(found(r), [('SBN-BRAIN-EMPTY', 'warning', 'r'), ('SBN-BRAIN-PROMPT', 'warning', 'view'), ('SBN-BRAIN-STATUS', 'warning', 'a')])
+        self.assertEqual([i['code'] for i in proc_brain.analyse([], [], 'Q')['issues']], ['SBN-BRAIN-EMPTY'])
 
     def test_kinds_are_errors(self):
         r = proc_brain.analyse([rnd('r', kind='step')], [idea('a', kind='thought')], 'Q')
-        self.assertEqual([c for c in found(r) if c[0] == 'DDN-BRAIN-KIND'], [('DDN-BRAIN-KIND', 'error', 'a'), ('DDN-BRAIN-KIND', 'error', 'r')])
+        self.assertEqual([c for c in found(r) if c[0] == 'SBN-BRAIN-KIND'], [('SBN-BRAIN-KIND', 'error', 'a'), ('SBN-BRAIN-KIND', 'error', 'r')])
 
     def test_nesting_is_an_error_and_still_drawn(self):
         r = proc_brain.analyse([rnd('r1', ['r2', 'a']), rnd('r2', ['b'])], [idea('a', members=['c']), idea('b'), idea('c')], 'Q')
-        self.assertEqual([c for c in found(r) if c[0] == 'DDN-BRAIN-NEST'], [('DDN-BRAIN-NEST', 'error', 'c'), ('DDN-BRAIN-NEST', 'error', 'r2')])
+        self.assertEqual([c for c in found(r) if c[0] == 'SBN-BRAIN-NEST'], [('SBN-BRAIN-NEST', 'error', 'c'), ('SBN-BRAIN-NEST', 'error', 'r2')])
         r = proc_brain.analyse([], [idea('a', members=['b']), idea('b')], 'Q')
-        self.assertIn(('DDN-BRAIN-NEST', 'error', 'b'), found(r))
+        self.assertIn(('SBN-BRAIN-NEST', 'error', 'b'), found(r))
         self.assertEqual([[i['key'] for i in b['ideas']] for b in r['blocks']], [['a', 'b']])
 
     def test_duplicates_ignore_capitals(self):
         r = proc_brain.analyse([], [idea('a', title='Text them'), idea('b', title='text THEM')], 'Q')
-        self.assertEqual(found(r), [('DDN-BRAIN-DUPLICATE', 'warning', 'b')])
+        self.assertEqual(found(r), [('SBN-BRAIN-DUPLICATE', 'warning', 'b')])
 
 
 if __name__ == '__main__':

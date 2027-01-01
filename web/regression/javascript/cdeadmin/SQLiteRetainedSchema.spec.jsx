@@ -4,11 +4,11 @@ import {withTheme} from '../fake_theme';
 
 jest.mock('sources/Dialogs/FirebirdCatalogDesigner',()=>()=>null);
 const Component=withTheme(SQLiteRetainedSchema);
-const snapshot={format:'ddn-source-workspace@1',entry:'catalog.ddn',view:'inventory_1',files:{'catalog.ddn':'retained native facts'}};
+const snapshot={format:'ddn-source-workspace@1',entry:'catalog.sbnd',view:'inventory_1',files:{'catalog.sbnd':'retained native facts'}};
 const capture={document:{snapshot},resources:[{resource_id:'temporary',resource_kind:'table',display_name:'owned',display_path:['temp','owned'],native:{}}]};
 
 it('generates and reviews native TEMP columns on the captured original session without commit',async()=>{
-  const changed={...snapshot,files:{'catalog.ddn':'native desired columns'}};
+  const changed={...snapshot,files:{'catalog.sbnd':'native desired columns'}};
   const post=jest.fn().mockResolvedValueOnce(capture).mockResolvedValueOnce({snapshot:changed})
     .mockResolvedValueOnce({operations:[{source:'ALTER TABLE "temp"."owned" ADD COLUMN extra'}],ready_for_review:true,execution_sha256:'native',warnings:[]})
     .mockResolvedValueOnce({review_id:'review',review_digest:'digest',state:'reviewed',native_session_release_confirmed:true})
@@ -75,7 +75,7 @@ it.each([
   ['drop-not-null',{column:'payload'}],['set-not-null',{column:'payload',conflict:''}],
   ['add-check',{name:'positive',expression:'payload IS NOT NULL',conflict:''}],
 ])('generates the native %s design and preserves its typed intent through review',async(action,fields)=>{
-  const generated={...snapshot,files:{'catalog.ddn':'native altered '+action}};
+  const generated={...snapshot,files:{'catalog.sbnd':'native altered '+action}};
   const observed={...capture,resources:[...capture.resources,{resource_id:'payload',resource_kind:'column',
     display_name:'payload',display_path:['temp','owned','payload'],native:{}}]};
   const post=jest.fn().mockResolvedValueOnce(observed).mockResolvedValueOnce({snapshot:generated})

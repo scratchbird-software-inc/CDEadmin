@@ -48,13 +48,24 @@ def dates() -> dict[str, int]:
     return {name: int(when) for name, when in (line.split() for line in _git('log', '--first-parent', '--format=%H %ct', '%s^..HEAD' % settings()['history']['begins']).decode().splitlines())}
 
 
+@lru_cache(maxsize=1)
+def changed() -> dict[str, list[str]]:
+    """``{file: [commit, ...]}`` for every file of the main line, from one reading of it."""
+    out: dict[str, list[str]] = {}
+    for part in _git('log', '--first-parent', '-m', '-z', '--name-only', '--no-renames', '--format=%x01%H', '%s^..HEAD' % settings()['history']['begins']).decode('utf-8', 'replace').split('\x01')[1:]:
+        commit, *files = (piece.strip('\n') for piece in part.split('\0'))
+        for file in files:
+            if file:
+                out.setdefault(file, []).append(commit)
+    return out
+
+
 def versions(files: Iterable[str]) -> dict[str, list[tuple[str, str]]]:
     """``{file: [(commit, text), ...]}`` oldest first, for every change of each file on the main line; a deleted file has the text ''."""
     wanted: list[tuple[str, str]] = []
     known = order()
     for file in dict.fromkeys(files):
-        found = _git('log', '--first-parent', '-m', '--format=%H', '%s^..HEAD' % settings()['history']['begins'], '--', file).decode().split()
-        wanted += [(file, c) for c in sorted(dict.fromkeys(found), key=known.__getitem__)]
+        wanted += [(file, c) for c in sorted(dict.fromkeys(changed().get(file, ())), key=known.__getitem__)]
     out: dict[str, list[tuple[str, str]]] = {}
     raw = _git('cat-file', '--batch', given=''.join('%s:%s\n' % (c, f) for f, c in wanted))
     at = 0

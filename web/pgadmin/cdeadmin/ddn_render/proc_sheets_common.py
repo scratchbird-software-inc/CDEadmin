@@ -211,7 +211,7 @@ def build(sheet: Sheet, view: parse.Record, document: Mapping[str, Any], diagnos
         ex = z[0] + z[2] if a[0] > z[0] else z[0] if a[0] < z[0] else z[0] + z[2] / 2
         sy, ey = a[1] + a[3] / 2, z[1] + z[3] / 2
         if not allowed:
-            diagnostics.append({'code': 'DDN-%s-LINK' % sheet.metadata[2:].upper(), 'target': rel.id})
+            diagnostics.append({'code': 'SBN-%s-LINK' % sheet.metadata[2:].upper(), 'target': rel.id})
         link_items.append(_item(rel.id, 'relations', {'x': min(sx, ex), 'y': min(sy, ey), 'width': abs(ex - sx), 'height': abs(ey - sy)},
                                 [_line((sx, sy), (ex, ey), SLATE if allowed else RED, 1.5, None if allowed else DASH)]))
     caption = sheet.caption(entries)
@@ -268,5 +268,5 @@ def generic_note(view: parse.Record, index: int, note: parse.Record) -> tuple[li
                                                 'style': {'font-size': size, 'fill': spec.text_colour, 'font-weight': 600}}]})
     status = str(note.props.get('status') or spec.status or 'draft')
     prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7.0, 'height': 7.0},
-                  'paint': {'fill': STATUS_DOT.get(status, '#d97706'), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': status}})
+                  'paint': {'fill': STATUS_DOT.get(status, '#d97706'), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': status}})
     return prims, height

@@ -108,7 +108,7 @@ MARIA-COMP-04: Data, lifecycle and native maintenance
   review, exact target checks, rediscovery and independent verification. Native
   MariaDB dump/restore behavior must not be substituted by MySQL Shell behavior.
 
-MARIA-COMP-05: Native DDN roundtrip
+MARIA-COMP-05: Native SBN roundtrip
   Capture selected objects, databases, server metadata and selected data using
   independent connections. Preserve exact identifiers, definitions, SQL modes,
   character sets, native type details, temporal clauses, sequence/package
@@ -194,9 +194,9 @@ MARIA-COMP-05: Native DDN roundtrip
 
   Saved catalog and relational designs use the shared project-asset repository
   under a MariaDB-specific namespace. Scope includes owner, endpoint, registered
-  database and design family. Preserve original native baseline, authored DDN,
-  historical revisions and optimistic version checks. Saving or editing a DDN
-  design does not execute native DDL. Use the sister DDN designer for relation
+  database and design family. Preserve original native baseline, authored SBN,
+  historical revisions and optimistic version checks. Saving or editing an SBN
+  design does not execute native DDL. Use the sister SBN designer for relation
   layout and manual design; stale captures require an explicit reviewed merge.
 
   Reviewed object changes retain complete native definitions, stored creation
@@ -251,7 +251,7 @@ MARIA-COMP-05: Native DDN roundtrip
   independently captured scopes must report the same native server_uid.
 
 MARIA-COMP-06: Dashboards and dedicated monitoring
-  Provide engine/server/database display-only DDN dashboards with separately
+  Provide engine/server/database display-only SBN dashboards with separately
   authorized dashboard editing. Use dedicated collector connections, selectable
   registration credentials or dedicated monitoring username/password/role,
   optional heartbeat and sampling/retention/lease policies. Refresh transaction
@@ -287,8 +287,8 @@ MARIA-COMP-07: Contextual compact forms
 MARIA-COMP-08: Qualification and cleanup
   Qualify current source against native MariaDB, including independent
   sessions/databases, restricted privileges, cancellation/disconnection, native
-  object lifecycle, backup/restore, DDN conversion/diff/apply and monitoring
-  credentials. Refresh DDN before each build/commit qualification and run
+  object lifecycle, backup/restore, SBN conversion/diff/apply and monitoring
+  credentials. Refresh SBN before each build/commit qualification and run
   immutable captured inputs. Preserve evidence outside the source tree and
   remove owned disposable fixtures. MySQL receipts, static inventories, unit
   tests and old activation gates alone do not establish full MariaDB support.
@@ -298,7 +298,7 @@ Current-run exclusions
 
 Persistent monitoring history and its native ScratchBird connection are included.
 Human form validation and Windows/macOS platform QA belong to the separate teams.
-Persistent SQL history, dashboard definitions, recipes and native DDN conversion
+Persistent SQL history, dashboard definitions, recipes and native SBN conversion
 are in scope. MariaDB completion does not authorize starting DuckDB.
 
 Application-period boundary renames compile an explicit DROP PERIOD and ADD PERIOD
@@ -322,14 +322,14 @@ the engine gate.
 Implementation and qualification — October 16
 ---------------------------------------------
 
-Native server DDN now supports explicit ``native.mariadb_change`` review and
+Native server SBN now supports explicit ``native.mariadb_change`` review and
 one-use application for accounts, native roles/memberships/default roles,
 global/database/table/column/routine/package grants, plugins, remote server
 registrations, loadable functions, writable global variables and replication
 channels. Native storage-engine, charset, collation and tablespace inventories
 remain inspectable. MySQL components, resource groups, libraries and materialized
 views are not introduced. Captured facts remain immutable; missing selections
-never request deletion. Accounts created from DDN are locked and credential-free.
+never request deletion. Accounts created from SBN are locked and credential-free.
 Remote authentication is configured separately through native administration.
 
 Every dispatched server operation checks the endpoint, native server_uid, exact
@@ -343,7 +343,7 @@ acknowledged prefix and never replay after refusal, lost replies or restart.
 Native server DDL is not atomic. Use an exclusive administration window; advisory
 locks coordinate ScratchBird Studio only. Recent scoped receipts can be reopened.
 
-Typed relation-data DDN imports use the paired DDN reader and exact native column
+Typed relation-data SBN imports use the paired SBN reader and exact native column
 layouts. They preserve zero AUTO_INCREMENT values, invisible columns, unsigned
 integers, decimals, zero/partial temporal values, JSON text, UUID/INET4/INET6,
 LOBs, geometry/SRID and finite VECTOR float32 bytes. Generated columns are
@@ -364,7 +364,7 @@ the display-only history viewer share the native ScratchBird archive with
 engine-isolated scopes, exact numeric summaries, source epochs and gaps. No
 browser or collector credential grant is required for an authorized history read.
 
-Refresh DDN before qualification and preserve evidence outside the repository::
+Refresh SBN before qualification and preserve evidence outside the repository::
 
     python tools/cdeadmin_mariadb_tasks_gate.py --output /work/mariadb-tasks --ddn-work /work/ddn
     python tools/cdeadmin_mariadb_catalog_completeness_gate.py --evidence /work/mariadb-catalog
@@ -406,7 +406,7 @@ archive acceptance, and the vendor-tool dependence recorded elsewhere on this pa
 remains in progress. The options removed from the backup and restore forms are
 not offered until they are implemented natively.
 Independent
-catalog reconciliation compares 30 categories and ten native DDN child-fact sets
+catalog reconciliation compares 30 categories and ten native SBN child-fact sets
 for privileged and restricted accounts, and checks navigator reachability, exact
 identities, orphan grants and explicit denied observations. These receipts are
 separate from broader browser, platform and archive acceptance.

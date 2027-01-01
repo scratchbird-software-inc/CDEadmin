@@ -1,5 +1,5 @@
-import type { Json } from '@ddn/types';
-import type { SceneItem } from '@ddn/types';
+import type { Json } from '@sbn/types';
+import type { SceneItem } from '@sbn/types';
 import './messages-toggle-en.js';
 /**
  * Opening and closing the groups of a gantt chart in a viewer (rendering-grid.md, 14.10). It loads the first time a group is drawn, not with the viewer's startup.

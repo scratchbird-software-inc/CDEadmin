@@ -23,7 +23,7 @@ export interface DailyLinkInput {
 }
 /** `incomplete` marks something that is only missing (the sprint goal, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface DailyIssue {
-    readonly code: 'DDN-DAILY-GOAL' | 'DDN-DAILY-KIND' | 'DDN-DAILY-STATUS' | 'DDN-DAILY-LINK' | 'DDN-DAILY-STALE';
+    readonly code: 'SBN-DAILY-GOAL' | 'SBN-DAILY-KIND' | 'SBN-DAILY-STATUS' | 'SBN-DAILY-LINK' | 'SBN-DAILY-STALE';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

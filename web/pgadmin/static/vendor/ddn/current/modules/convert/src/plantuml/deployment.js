@@ -1,11 +1,11 @@
-// PlantUML deployment diagram → DDN UML deployment (uml.deployment@1): nodes, artifacts and components, nesting as frames,
+// PlantUML deployment diagram → SBN UML deployment (uml.deployment@1): nodes, artifacts and components, nesting as frames,
 // communication paths and the deploy / manifest relations. The reader is shared with the component converter.
 import { Names, Writer, q } from '../common.js';
 import { endLabels, parseDescription, viewWith } from './component.js';
 const PROFILE = 'uml.deployment@1';
 /** Keywords that PlantUML draws as a box holding other things, with no meaning of their own: drawn as a frame only. */
 const GROUPING = new Set(['package', 'rectangle', 'folder', 'frame']);
-/** Keywords DDN's deployment diagram has no shape for at all. */
+/** Keywords SBN's deployment diagram has no shape for at all. */
 const NO_SHAPE = new Set(['actor', 'usecase', 'interface', 'port', 'boundary', 'control', 'entity', 'circle']);
 const roleOf = (e) => {
     if (NO_SHAPE.has(e.kind))
@@ -25,7 +25,7 @@ export function fromPlantUmlDeployment(lines, context) {
     if (context.footer)
         notes.dropped(first, 'Footer not carried');
     if (!ents.length)
-        return { ddn: '', diagram: 'deployment', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The deployment diagram has no elements to convert' }] };
+        return { sbn: '', diagram: 'deployment', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The deployment diagram has no elements to convert' }] };
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(context.title ?? 'Deployment diagram');
     const nameOf = new Map(), role = new Map();
@@ -42,10 +42,10 @@ export function fromPlantUmlDeployment(lines, context) {
         if (e.kind === 'file')
             notes.approximated(e.line, `file "${e.label}" is drawn as an artifact`);
         else if (r === 'uml.node' && e.kind !== 'node')
-            notes.approximated(e.line, `${e.kind} "${e.label}" is drawn as a node (DDN's deployment diagram has no ${e.kind} shape)`);
+            notes.approximated(e.line, `${e.kind} "${e.label}" is drawn as a node (SBN's deployment diagram has no ${e.kind} shape)`);
     }
     if (!nameOf.size)
-        return { ddn: '', diagram: 'deployment', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The deployment diagram has no element DDN can draw' }] };
+        return { sbn: '', diagram: 'deployment', report: [...notes.list, { line: first, kind: 'unsupported', message: 'The deployment diagram has no element SBN can draw' }] };
     // Frames. A node that holds others scopes its frame; other containers (package, folder, or a component or artifact that holds
     // things) are plain frames.
     const regions = [];
@@ -67,7 +67,7 @@ export function fromPlantUmlDeployment(lines, context) {
         const tag = `${from.label} to ${to.label}`, stereo = l.stereo.toLowerCase();
         const bad = [from, to].find(e => !nameOf.has(e));
         if (bad) {
-            notes.unsupported(l.line, `${tag}: ${bad.container ? `the ${bad.kind} "${bad.label}" is a group, and DDN links elements, not frames` : `${bad.kind} "${bad.label}" has no shape here`}; the link is left out`);
+            notes.unsupported(l.line, `${tag}: ${bad.container ? `the ${bad.kind} "${bad.label}" is a group, and SBN links elements, not frames` : `${bad.kind} "${bad.label}" has no shape here`}; the link is left out`);
             continue;
         }
         if (from === to) {
@@ -114,7 +114,7 @@ export function fromPlantUmlDeployment(lines, context) {
                 text = `«${l.stereo}»` + (text ? ' ' + text : '');
         }
         else {
-            notes.unsupported(l.line, `${tag}: DDN's deployment diagram joins node to node, component to component, or an artifact or component to a node with <<deploy>>; a link between ${article(ra)} and ${article(rb)} says none of these`);
+            notes.unsupported(l.line, `${tag}: SBN's deployment diagram joins node to node, component to component, or an artifact or component to a node with <<deploy>>; a link between ${article(ra)} and ${article(rb)} says none of these`);
             continue;
         }
         if ((l.fromMult || l.toMult) && relation !== 'uml.commpath')
@@ -138,7 +138,7 @@ export function fromPlantUmlDeployment(lines, context) {
         if (extra)
             out.line(2, 'with').line(3, 'metadata').block(4, extra);
     }
-    return { ddn: out.toString(), diagram: 'deployment', profile: PROFILE, report: notes.list };
+    return { sbn: out.toString(), diagram: 'deployment', profile: PROFILE, report: notes.list };
 }
 function isBelow(e, group) { for (let p = e.parent; p; p = p.parent)
     if (p === group)

@@ -28,7 +28,7 @@ export interface SipocLinkInput {
 }
 /** `incomplete` marks something that is only missing (a column name): a warning while the file is a draft, an error in a review. */
 export interface SipocIssue {
-    readonly code: 'DDN-SIPOC-COLUMN' | 'DDN-SIPOC-EMPTY' | 'DDN-SIPOC-STEPS' | 'DDN-SIPOC-LINK';
+    readonly code: 'SBN-SIPOC-COLUMN' | 'SBN-SIPOC-EMPTY' | 'SBN-SIPOC-STEPS' | 'SBN-SIPOC-LINK';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

@@ -32,17 +32,17 @@ export function computeNgt(privatesIn, ideasIn, questionIn, scaleIn) {
     for (const p of privatesIn) {
         const kind = clean(p.kind);
         if (kind && kind !== NGT_PRIVATE_KIND)
-            add('DDN-NGT-KIND', 'The kind of a list must be private', p.key, true);
+            add('SBN-NGT-KIND', 'The kind of a list must be private', p.key, true);
     }
     for (const i of ideasIn) {
         const kind = clean(i.kind);
         if (kind && kind !== NGT_IDEA_KIND)
-            add('DDN-NGT-KIND', 'The kind of an idea must be idea', i.key, true);
+            add('SBN-NGT-KIND', 'The kind of an idea must be idea', i.key, true);
     }
     // The nesting: a list inside a list, a list or an idea inside an idea. The inner one is drawn as if it stood beside the outer one.
     const nested = new Set(), flag = (m, message) => { if (!nested.has(m)) {
         nested.add(m);
-        add('DDN-NGT-NEST', message, m, true);
+        add('SBN-NGT-NEST', message, m, true);
     } };
     for (const p of privatesIn)
         for (const m of p.members)
@@ -63,11 +63,11 @@ export function computeNgt(privatesIn, ideasIn, questionIn, scaleIn) {
     const ideas = ideasIn.filter(i => !holder.has(i.key)).map((i, n) => {
         const { ranks, bad } = ngtParseRanks(i.ranks), names = new Set();
         if (bad)
-            add('DDN-NGT-RANKS', 'Ranks must read Name:number with a finite number', i.key, true);
+            add('SBN-NGT-RANKS', 'Ranks must read Name:number with a finite number', i.key, true);
         for (const r of ranks) {
             const k = same(r.name);
             if (names.has(k))
-                add('DDN-NGT-RANKS', `${r.name} is named twice: both numbers are drawn and added`, i.key);
+                add('SBN-NGT-RANKS', `${r.name} is named twice: both numbers are drawn and added`, i.key);
             names.add(k);
             if (!seenNames.has(k)) {
                 seenNames.add(k);
@@ -79,20 +79,20 @@ export function computeNgt(privatesIn, ideasIn, questionIn, scaleIn) {
     for (const name of participants) {
         const k = same(name), ranked = ideas.filter(i => i.ranks.some(r => same(r.name) === k)).length;
         if (ranked < ideas.length)
-            add('DDN-NGT-PARTICIPANT', `${name} ranked only ${ranked} of ${ideas.length} ideas`);
+            add('SBN-NGT-PARTICIPANT', `${name} ranked only ${ranked} of ${ideas.length} ideas`);
     }
     if (privatesIn.length) {
         const written = new Set(privates.flatMap(p => p.ideas.map(i => same(i.text))));
         for (const i of ideas)
             if (!written.has(same(i.text)))
-                add('DDN-NGT-PRIVATE', 'This idea is in no private list', i.key);
+                add('SBN-NGT-PRIVATE', 'This idea is in no private list', i.key);
     }
     if (!ideas.length)
-        add('DDN-NGT-EMPTY', 'No idea in the combined list');
+        add('SBN-NGT-EMPTY', 'No idea in the combined list');
     if (!question)
-        add('DDN-NGT-QUESTION', 'No question is written', undefined, false, true);
+        add('SBN-NGT-QUESTION', 'No question is written', undefined, false, true);
     if (!scale && ideas.some(i => clean(byKey.get(i.key)?.ranks)))
-        add('DDN-NGT-SCALE', 'Ranks are written but no ranking_scale', undefined, false, true);
+        add('SBN-NGT-SCALE', 'Ranks are written but no ranking_scale', undefined, false, true);
     return { privates, ideas, participants, issues };
 }
 // The words and numbers the renderer draws.

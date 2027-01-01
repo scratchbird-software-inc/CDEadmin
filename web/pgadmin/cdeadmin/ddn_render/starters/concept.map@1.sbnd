@@ -1,0 +1,146 @@
+version sbnd_v1.00
+
+element "plant" as "term"
+    with
+        id "plant"
+        title "Plant"
+
+element "light" as "term"
+    with
+        id "light"
+        title "Sunlight"
+
+element "water" as "term"
+    with
+        id "water"
+        title "Water"
+
+element "leaf" as "term"
+    with
+        id "leaf"
+        title "Leaf"
+
+element "root" as "term"
+    with
+        id "root"
+        title "Root"
+
+element "sugar" as "term"
+    with
+        id "sugar"
+        title "Sugar"
+
+element "air" as "term"
+    with
+        id "air"
+        title "Oxygen"
+
+relation "a" as "assoc"
+    with
+        id "a"
+        endpoints
+            item
+                definition
+                    id "plant"
+            item
+                definition
+                    id "leaf"
+        title "has"
+
+relation "b" as "assoc"
+    with
+        id "b"
+        endpoints
+            item
+                definition
+                    id "plant"
+            item
+                definition
+                    id "root"
+        title "has"
+
+relation "c" as "assoc"
+    with
+        id "c"
+        endpoints
+            item
+                definition
+                    id "leaf"
+            item
+                definition
+                    id "light"
+        title "absorbs"
+
+relation "d" as "assoc"
+    with
+        id "d"
+        endpoints
+            item
+                definition
+                    id "root"
+            item
+                definition
+                    id "water"
+        title "takes up"
+
+relation "e" as "assoc"
+    with
+        id "e"
+        endpoints
+            item
+                definition
+                    id "leaf"
+            item
+                definition
+                    id "sugar"
+        title "makes"
+
+relation "f" as "assoc"
+    with
+        id "f"
+        endpoints
+            item
+                definition
+                    id "leaf"
+            item
+                definition
+                    id "air"
+        title "gives off"
+
+view "view" as "concept.map@1"
+    with
+        id "view"
+        title "How a plant feeds itself"
+        selection
+            include
+                item
+                    id "plant"
+                item
+                    id "light"
+                item
+                    id "water"
+                item
+                    id "leaf"
+                item
+                    id "root"
+                item
+                    id "sugar"
+                item
+                    id "air"
+                item
+                    id "a"
+                item
+                    id "b"
+                item
+                    id "c"
+                item
+                    id "d"
+                item
+                    id "e"
+                item
+                    id "f"
+        layout
+            algorithm "layered"
+            direction "down"
+            gap 64
+            row_gap 100

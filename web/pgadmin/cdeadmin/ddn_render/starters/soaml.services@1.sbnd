@@ -1,0 +1,199 @@
+version sbnd_v1.00
+
+element "send" as "soaml.participant"
+    with
+        id "send"
+        title "Web shop"
+        members
+            item
+                id "send-req"
+
+element "send-req" as "core::Port"
+    with
+        id "send-req"
+        title "ship"
+        content
+            owner
+                id "send"
+            direction "output"
+        metadata
+            x_service
+                kind "request"
+            x_interfaces
+                requires
+                    item
+                        id "ship"
+
+element "carry" as "soaml.participant"
+    with
+        id "carry"
+        title "Parcel carrier"
+        members
+            item
+                id "carry-srv"
+
+element "carry-srv" as "core::Port"
+    with
+        id "carry-srv"
+        title "ship"
+        content
+            owner
+                id "carry"
+            direction "input"
+        metadata
+            x_service
+                kind "service"
+            x_interfaces
+                provides
+                    item
+                        id "ship"
+
+element "ship" as "soaml.serviceinterface"
+    with
+        id "ship"
+        title "Shipping"
+        members
+            item
+                id "ship-op"
+
+element "ship-op" as "field"
+    with
+        id "ship-op"
+        title "send(parcel)"
+        content
+            parent
+                id "ship"
+            ordinal 0
+        metadata
+            x_member
+                kind "operation"
+                visibility "public"
+
+element "deal" as "soaml.servicecontract"
+    with
+        id "deal"
+        title "Shipping contract"
+        members
+            item
+                id "deal-p"
+            item
+                id "deal-c"
+
+element "deal-p" as "field"
+    with
+        id "deal-p"
+        title "provider"
+        content
+            parent
+                id "deal"
+            ordinal 0
+        metadata
+            x_part
+                classifier "Parcel carrier"
+
+element "deal-c" as "field"
+    with
+        id "deal-c"
+        title "consumer"
+        content
+            parent
+                id "deal"
+            ordinal 1
+        metadata
+            x_part
+                classifier "Web shop"
+
+element "cap" as "soaml.capability"
+    with
+        id "cap"
+        title "Next-day delivery"
+
+element "msg" as "soaml.message"
+    with
+        id "msg"
+        title "Parcel"
+        members
+            item
+                id "msg-w"
+
+element "msg-w" as "field"
+    with
+        id "msg-w"
+        title "weight"
+        content
+            parent
+                id "msg"
+            ordinal 0
+            datatype "Number"
+
+relation "link1" as "uml.assembly"
+    with
+        id "link1"
+        title "ship"
+        endpoints
+            item
+                definition
+                    id "send"
+                member
+                    id "send-req"
+            item
+                definition
+                    id "carry"
+                member
+                    id "carry-srv"
+        metadata
+            x_compatibility
+                mode "same"
+
+relation "link2" as "uml.realization"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "carry"
+            item
+                definition
+                    id "cap"
+
+relation "link3" as "uml.dependency"
+    with
+        id "link3"
+        title "uses"
+        endpoints
+            item
+                definition
+                    id "ship"
+            item
+                definition
+                    id "msg"
+
+view "view" as "soaml.services@1"
+    with
+        id "view"
+        title "Parcel service"
+        selection
+            include
+                item
+                    id "send"
+                item
+                    id "carry"
+                item
+                    id "ship"
+                item
+                    id "deal"
+                item
+                    id "cap"
+                item
+                    id "msg"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            gap 150
+            row_gap 80
+        background
+            color "#ffffff"

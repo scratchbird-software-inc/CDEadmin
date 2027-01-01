@@ -8,13 +8,6 @@
 //////////////////////////////////////////////////////////////
 
 export {
-  DDN_DESIGNER_VERSION,
-  DDN_RUNTIME_VERSION,
-  loadDDNLibraries,
-  resetDDNLibraryLoaderForTests,
-  setDDNLibraryLoaderForTests,
-} from './library.js';
-export {
   DDN_ASSET_SCHEMA,
   DDN_SNAPSHOT_FORMATS,
   DDN_SURFACE_SCHEMA,
@@ -23,16 +16,9 @@ export {
   validateDDNFiles,
   validateDDNSnapshot,
 } from './contracts.js';
-export {
-  DDN_PERSISTENCE_STATES,
-  DDNSessionController,
-} from './DDNSessionController.js';
-export {
-  StudioTiledCanvas,
-  buildLocalFallbackScene,
-  serializeStudioSceneToSvg,
-} from './StudioTiledCanvas';
+export {StudioTiledCanvas} from './StudioTiledCanvas';
 export {DDNViewerSurface} from './DDNViewerSurface';
+export {HostFigure, useHostFigure} from './HostFigure';
 export {DDNDesignerSurface} from './DDNDesignerSurface';
 export {
   DDN_MODULE_ID,

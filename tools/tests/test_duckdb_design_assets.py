@@ -43,13 +43,13 @@ def test_duckdb_design_read_keeps_original_baseline_after_edit():
             'snapshot': deepcopy(SNAPSHOT), 'baseline': deepcopy(SNAPSHOT)}
     saved = designs.apply(7, SCOPE, 'save', body)
     body['assetRef'] = saved['assetRef']
-    body['snapshot']['files']['catalog.ddn'] += '\n// authored DuckDB design'
+    body['snapshot']['files']['catalog.sbnd'] += '\n// authored DuckDB design'
     designs.apply(7, SCOPE, 'save', body)
     old = designs.apply(7, SCOPE, 'read', {'kind': 'catalog', 'version': 1})
     current = designs.apply(7, SCOPE, 'read', {'kind': 'catalog'})
     assert old['snapshot'] == old['baseline'] == SNAPSHOT
     assert current['baseline'] == SNAPSHOT
-    assert 'authored DuckDB design' in current['snapshot']['files']['catalog.ddn']
+    assert 'authored DuckDB design' in current['snapshot']['files']['catalog.sbnd']
 
 
 def test_workspace_design_action_binds_native_file_and_owner():

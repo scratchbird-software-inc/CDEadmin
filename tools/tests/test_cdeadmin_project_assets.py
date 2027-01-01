@@ -231,13 +231,13 @@ def ddn_asset(version=0, source='diagram example {}'):
             'assetId': 'diagram-one',
             'assetType': 'ddn-workspace',
             'assetVersion': version,
-            'path': 'diagrams/example.ddn',
+            'path': 'diagrams/example.sbnd',
             'displayName': 'Example diagram',
         },
         'snapshot': {
             'format': 'ddn-source-workspace@1',
-            'files': {'example.ddn': source},
-            'entry': 'example.ddn',
+            'files': {'example.sbnd': source},
+            'entry': 'example.sbnd',
             'view': 'example',
         },
     }
@@ -614,18 +614,18 @@ class ProjectAssetServiceTests(unittest.TestCase):
             request['assetRef'].update(assetId=asset_id, path=path)
             return request
         self.service.save_asset(7, (), 'project-one', 'diagram-one',
-                                diagram('diagram-one', 'diagrams/a.ddn'))
+                                diagram('diagram-one', 'diagrams/a.sbnd'))
         with self.assertRaises(ProjectAssetConflict):
             self.service.save_asset(7, (), 'project-one', 'diagram-two',
-                                    diagram('diagram-two', 'diagrams/a.ddn'))
+                                    diagram('diagram-two', 'diagrams/a.sbnd'))
         self.assertEqual(['diagram-one'], [
             row.asset_key for row in self.repository.asset_rows])
         saved = self.service.save_asset(
             7, (), 'project-one', 'diagram-one',
-            diagram('diagram-one', 'diagrams/a.ddn', 1))
+            diagram('diagram-one', 'diagrams/a.sbnd', 1))
         self.assertEqual(2, saved['version'])
         self.service.save_asset(7, (), 'project-one', 'diagram-two',
-                                diagram('diagram-two', 'diagrams/b.ddn'))
+                                diagram('diagram-two', 'diagrams/b.sbnd'))
 
     def test_project_lifecycle_is_optimistic_and_globally_identified(self):
         with self.assertRaises(ProjectAssetConflict):
@@ -681,16 +681,16 @@ class ProjectAssetServiceTests(unittest.TestCase):
             7, (), 'project-one', 'diagram-one', ddn_asset()
         )
         self.assertEqual('ddn-workspace', created['asset_type'])
-        self.assertEqual('example.ddn', created['content']['entry'])
+        self.assertEqual('example.sbnd', created['content']['entry'])
         self.assertEqual('diagram example {}',
-                         created['content']['files']['example.ddn'])
+                         created['content']['files']['example.sbnd'])
         self.assertEqual(1, created['assetRef']['assetVersion'])
         saved = self.service.save_asset(
             7, (), 'project-one', 'diagram-one',
             ddn_asset(1, 'diagram example { node n {} }')
         )
         self.assertEqual(2, saved['assetRef']['assetVersion'])
-        self.assertIn('node n', saved['content']['files']['example.ddn'])
+        self.assertIn('node n', saved['content']['files']['example.sbnd'])
 
     def test_lineage_asset_round_trips_with_optimistic_revisions(self):
         created = self.service.save_asset(
@@ -1242,10 +1242,10 @@ class ProjectAssetValidationTests(unittest.TestCase):
         wrong_format['snapshot']['format'] = 'unknown'
         cases.append((wrong_format, 'unsupported'))
         wrong_path = ddn_asset()
-        wrong_path['snapshot']['files'] = {'../escape.ddn': 'diagram x {}'}
+        wrong_path['snapshot']['files'] = {'../escape.sbnd': 'diagram x {}'}
         cases.append((wrong_path, 'safe relative path'))
         wrong_type = ddn_asset()
-        wrong_type['snapshot']['files'] = {'example.ddn': 42}
+        wrong_type['snapshot']['files'] = {'example.sbnd': 42}
         cases.append((wrong_type, 'must be text'))
         for value, message in cases:
             with self.subTest(message=message), self.assertRaisesRegex(
@@ -1393,7 +1393,7 @@ class ProjectAssetRouteTests(unittest.TestCase):
             json={
                 'asset_type': 'cdeadmin.design.screen_mesh',
                 'name': 'Lakehouse Analytics Explorer — Screen Mesh',
-                'path': 'screens/analytics-explorer.screen.ddn',
+                'path': 'screens/analytics-explorer.screen.sbnd',
                 'schema_name': 'cdeadmin.design.screen_mesh',
                 'schema_version': 1,
                 'expected_version': 0,

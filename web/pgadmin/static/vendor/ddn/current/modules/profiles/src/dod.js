@@ -27,18 +27,18 @@ export function computeDod(inputs, links, version, increment) {
     });
     const byKey = new Map(entries.map(e => [e.key, e]));
     if (!clean(version))
-        issues.push({ code: 'DDN-DOD-VERSION', message: 'This sheet has no version: set the view option version to the version of the Definition of Done', incomplete: true });
+        issues.push({ code: 'SBN-DOD-VERSION', message: 'This sheet has no version: set the view option version to the version of the Definition of Done', incomplete: true });
     inputs.forEach((n, i) => {
         const written = clean(n.kind), e = entries[i], checked = clean(n.checked);
         if (!written)
-            issues.push({ code: 'DDN-DOD-KIND', message: 'This entry has no kind: set x_dod.kind to scope, criterion or evidence', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-DOD-KIND', message: 'This entry has no kind: set x_dod.kind to scope, criterion or evidence', key: n.key, incomplete: true });
         else if (!e.kind)
-            issues.push({ code: 'DDN-DOD-KIND', message: `kind is scope, criterion or evidence, and "${written}" is none of them`, key: n.key, error: true });
+            issues.push({ code: 'SBN-DOD-KIND', message: `kind is scope, criterion or evidence, and "${written}" is none of them`, key: n.key, error: true });
         if (checked) {
             if (e.kind && e.kind !== 'criterion')
-                issues.push({ code: 'DDN-DOD-CHECKED', message: 'checked is read on a criterion only', key: n.key });
+                issues.push({ code: 'SBN-DOD-CHECKED', message: 'checked is read on a criterion only', key: n.key });
             else if (!DOD_CHECKED.includes(checked))
-                issues.push({ code: 'DDN-DOD-CHECKED', message: 'checked is yes or no; any other word is not drawn', key: n.key });
+                issues.push({ code: 'SBN-DOD-CHECKED', message: 'checked is yes or no; any other word is not drawn', key: n.key });
         }
     });
     // A link is written from an evidence item to the criterion it supports, or from a scope item to the criterion it is checked against. A repeated link is checked once.
@@ -53,13 +53,13 @@ export function computeDod(inputs, links, version, increment) {
                 supported.add(z.key);
             continue;
         }
-        issues.push({ code: 'DDN-DOD-LINK', message: 'A link goes from an evidence item to a criterion or from a scope item to a criterion, and this one joins another pair', key: link.from, error: true });
+        issues.push({ code: 'SBN-DOD-LINK', message: 'A link goes from an evidence item to a criterion or from a scope item to a criterion, and this one joins another pair', key: link.from, error: true });
     }
     for (const e of entries)
         if (e.kind === 'criterion' && e.checked === 'yes' && !supported.has(e.key))
-            issues.push({ code: 'DDN-DOD-EVIDENCE', message: 'Criterion checked without recorded evidence: link an evidence item to it', key: e.key });
+            issues.push({ code: 'SBN-DOD-EVIDENCE', message: 'Criterion checked without recorded evidence: link an evidence item to it', key: e.key });
     if (!entries.some(e => e.kind === 'criterion'))
-        issues.push({ code: 'DDN-DOD-CRITERIA', message: 'This sheet has no criteria: add entries with x_dod.kind criterion' });
+        issues.push({ code: 'SBN-DOD-CRITERIA', message: 'This sheet has no criteria: add entries with x_dod.kind criterion' });
     const columns = DOD_KINDS.map(kind => ({ kind, heading: DOD_HEADINGS[kind], entries: entries.filter(e => e.kind === kind) }));
     const unsorted = entries.filter(e => !e.kind);
     if (unsorted.length)

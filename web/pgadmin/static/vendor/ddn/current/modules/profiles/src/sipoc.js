@@ -20,11 +20,11 @@ export function computeSipoc(containers, entries, links) {
         const written = clean(container.column);
         let column;
         if (!written)
-            issues.push({ code: 'DDN-SIPOC-COLUMN', message: 'A column needs x_sipoc.column: supplier, input, process, output or customer', key: container.key, incomplete: true });
+            issues.push({ code: 'SBN-SIPOC-COLUMN', message: 'A column needs x_sipoc.column: supplier, input, process, output or customer', key: container.key, incomplete: true });
         else if (!known(written))
-            issues.push({ code: 'DDN-SIPOC-COLUMN', message: `"${written}" is not a SIPOC column: use supplier, input, process, output or customer`, key: container.key });
+            issues.push({ code: 'SBN-SIPOC-COLUMN', message: `"${written}" is not a SIPOC column: use supplier, input, process, output or customer`, key: container.key });
         else if (claimed.has(written)) {
-            issues.push({ code: 'DDN-SIPOC-COLUMN', message: `Two containers are the ${written} column; their entries are drawn together in it`, key: container.key });
+            issues.push({ code: 'SBN-SIPOC-COLUMN', message: `Two containers are the ${written} column; their entries are drawn together in it`, key: container.key });
             column = written;
         }
         else {
@@ -36,7 +36,7 @@ export function computeSipoc(containers, entries, links) {
             if (!entry)
                 continue;
             if (inContainer.has(member)) {
-                issues.push({ code: 'DDN-SIPOC-COLUMN', message: 'An entry can be in only one column', key: container.key });
+                issues.push({ code: 'SBN-SIPOC-COLUMN', message: 'An entry can be in only one column', key: container.key });
                 continue;
             }
             inContainer.add(member);
@@ -53,26 +53,26 @@ export function computeSipoc(containers, entries, links) {
         unplaced.push(byKey.get(entry.key));
         // An entry inside a container that could not be placed is already reported through that container.
         if (!inContainer.has(entry.key))
-            issues.push({ code: 'DDN-SIPOC-COLUMN', message: 'This entry is in no column; it is listed under the table', key: entry.key, incomplete: true });
+            issues.push({ code: 'SBN-SIPOC-COLUMN', message: 'This entry is in no column; it is listed under the table', key: entry.key, incomplete: true });
     }
     const columns = SIPOC_COLUMNS.map(column => ({ column, entries: held.get(column) }));
     for (const { column, entries: list } of columns)
         if (!list.length)
-            issues.push({ code: 'DDN-SIPOC-EMPTY', message: `The ${column} column has no entries`, ...(claimed.has(column) ? { key: claimed.get(column) } : {}) });
+            issues.push({ code: 'SBN-SIPOC-EMPTY', message: `The ${column} column has no entries`, ...(claimed.has(column) ? { key: claimed.get(column) } : {}) });
     const steps = held.get('process').length;
     if (steps > 0 && steps < SIPOC_MIN_STEPS)
-        issues.push({ code: 'DDN-SIPOC-STEPS', message: `The process has ${steps} ${steps === 1 ? 'step' : 'steps'}; a SIPOC process usually has ${SIPOC_MIN_STEPS} to ${SIPOC_MAX_STEPS}`, ...(claimed.has('process') ? { key: claimed.get('process') } : {}) });
+        issues.push({ code: 'SBN-SIPOC-STEPS', message: `The process has ${steps} ${steps === 1 ? 'step' : 'steps'}; a SIPOC process usually has ${SIPOC_MIN_STEPS} to ${SIPOC_MAX_STEPS}`, ...(claimed.has('process') ? { key: claimed.get('process') } : {}) });
     if (steps > SIPOC_MAX_STEPS)
-        issues.push({ code: 'DDN-SIPOC-STEPS', message: `The process has ${steps} steps; a SIPOC process usually has ${SIPOC_MIN_STEPS} to ${SIPOC_MAX_STEPS}, so use a flow or BPMN diagram for the detail`, ...(claimed.has('process') ? { key: claimed.get('process') } : {}) });
+        issues.push({ code: 'SBN-SIPOC-STEPS', message: `The process has ${steps} steps; a SIPOC process usually has ${SIPOC_MIN_STEPS} to ${SIPOC_MAX_STEPS}, so use a flow or BPMN diagram for the detail`, ...(claimed.has('process') ? { key: claimed.get('process') } : {}) });
     const drawn = [];
     for (const link of links) {
         const a = placedIn.get(link.from), b = placedIn.get(link.to);
         if (a === undefined || b === undefined) {
-            issues.push({ code: 'DDN-SIPOC-LINK', message: 'A link must join two entries that are in columns; it is not drawn', key: link.key });
+            issues.push({ code: 'SBN-SIPOC-LINK', message: 'A link must join two entries that are in columns; it is not drawn', key: link.key });
             continue;
         }
         if (Math.abs(SIPOC_COLUMNS.indexOf(a) - SIPOC_COLUMNS.indexOf(b)) !== 1) {
-            issues.push({ code: 'DDN-SIPOC-LINK', message: `A link must join entries in adjacent columns, not ${a} and ${b}; it is not drawn`, key: link.key });
+            issues.push({ code: 'SBN-SIPOC-LINK', message: `A link must join entries in adjacent columns, not ${a} and ${b}; it is not drawn`, key: link.key });
             continue;
         }
         drawn.push({ key: link.key, from: link.from, to: link.to, fromColumn: a, toColumn: b });

@@ -1,5 +1,5 @@
 import { drawerFor } from '../../viewer/src/drawer.js';
-import { ddnLogoDataURL, ddnLogoDarkDataURL } from './brand.js';
+import { sbnLogoDataURL, sbnLogoDarkDataURL } from './brand.js';
 import { uiIcon } from '../../viewer/src/ui-icons.js';
 import { normalizeLocation, listRecords } from '../../model/src/index.js';
 import { applyUIPreferences, installUITheme, UI_PRESENTATION_NAMES, UI_THEME_NAMES, watchUIPreferences } from '../../viewer/src/ui-theme.js';
@@ -33,10 +33,10 @@ export function mountShell(factories) {
     const query = new URLSearchParams(doc.defaultView?.location.search);
     const requestedTheme = query.get('theme');
     const urlTheme = requestedTheme === 'system' || UI_THEME_NAMES.includes(requestedTheme) ? requestedTheme : undefined;
-    const DISPLAY_KEY = 'ddn.display.v1';
+    const DISPLAY_KEY = 'sbn.display.v1';
     // Interface language (part C): a saved choice wins, then ?lang=, then the computer's languages, then English.
     // The page direction follows the language; the diagram itself stays left to right.
-    const LANGUAGE_KEY = 'ddn.language.v1';
+    const LANGUAGE_KEY = 'sbn.language.v1';
     // The page's lang and dir describe what is on screen: English until an external language has loaded.
     const syncDocument = () => { const shown = displayedLocale(); doc.documentElement.lang = shown; doc.documentElement.dir = directionOf(shown); };
     const applyLanguage = (locale) => { setLocale(locale); syncDocument(); };
@@ -53,22 +53,27 @@ export function mountShell(factories) {
     onLanguageIndex(() => { if (languagePicked)
         return; const next = wantedLocale(); if (next !== currentLocale())
         applyLanguage(next); });
-    // Each language is listed in its own name (from the pack's index, else Intl); a draft translation says so.
+    // Each language is listed by its own name (from the pack's index, else Intl), then its name in the language now shown
+    // in brackets, so a reader of any language can recognise the others. The language now shown has its own name alone.
     const languageName = (locale) => {
         if (locale === 'en-XA')
             return t('shell.language.pseudoAccented');
         if (locale === 'ar-XB')
             return t('shell.language.pseudoRtl');
-        const info = languageInfo(locale), name = info?.name ?? (() => { try {
-            return new Intl.DisplayNames([locale], { type: 'language' }).of(locale) ?? locale;
+        const intl = (of, shown) => { try {
+            return new Intl.DisplayNames([shown], { type: 'language' }).of(of) ?? '';
         }
         catch {
-            return locale;
-        } })();
-        return info?.draft ? t('shell.language.draft', { name }) : name;
+            return '';
+        } };
+        const own = languageInfo(locale)?.name || intl(locale, locale) || locale, shown = displayedLocale();
+        if (locale === shown || PSEUDO_LOCALES.includes(shown))
+            return own;
+        const other = intl(locale, shown);
+        return other && other.toLowerCase() !== own.toLowerCase() ? `${own} (${other})` : own;
     };
     /** Empty a labelled element and forget its key, so a later language change does not bring the old text back. */
-    const clearLabel = (element) => { element.textContent = ''; element.removeAttribute('data-ddn-i18n'); element.removeAttribute('data-ddn-i18n-params'); };
+    const clearLabel = (element) => { element.textContent = ''; element.removeAttribute('data-sbn-i18n'); element.removeAttribute('data-sbn-i18n-params'); };
     const chooseLanguage = (locale) => { languagePicked = true; applyLanguage(locale); try {
         localStorage.setItem(LANGUAGE_KEY, locale);
     }
@@ -81,13 +86,13 @@ export function mountShell(factories) {
     } })();
     // The earlier "High contrast" switch becomes the high-contrast profile, so a saved choice is kept.
     try {
-        if (!display.presentation && JSON.parse(localStorage.getItem('ddn.view.v1') ?? '{}')?.contrast)
+        if (!display.presentation && JSON.parse(localStorage.getItem('sbn.view.v1') ?? '{}')?.contrast)
             display.presentation = host?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'contrast-dark' : 'contrast-light';
     }
     catch { /* Preferences are optional. */ }
     // The website's look is the tools' look: a ?theme= from a site link wins, then the website's own saved choice
-    // (ddn.interface.v1), then this tool's earlier choice. A choice made here is written back for the website.
-    const SITE_PREFERENCE_KEY = 'ddn.interface.v1';
+    // (sbn.interface.v1), then this tool's earlier choice. A choice made here is written back for the website.
+    const SITE_PREFERENCE_KEY = 'sbn.interface.v1';
     const siteTheme = () => { try {
         const name = JSON.parse(localStorage.getItem(SITE_PREFERENCE_KEY) ?? 'null')?.name;
         return name === 'system' || UI_THEME_NAMES.includes(name) ? name : undefined;
@@ -139,59 +144,59 @@ export function mountShell(factories) {
     // The diagram keeps keyboard focus and its screen-reader text.
     const diagramOnly = factories.mode === 'viewer' && query.get('display') === 'diagram';
     if (diagramOnly)
-        doc.body.dataset.ddnDisplay = 'diagram';
+        doc.body.dataset.sbnDisplay = 'diagram';
     const titleKey = isDesigner ? 'shell.title.designer' : isVerifier ? 'shell.title.verifier' : 'shell.title.viewer';
     doc.title = t(titleKey);
     onLocaleChange(() => { doc.title = t(titleKey); });
     const style = doc.createElement('style');
     style.textContent = `
-:root{font-family:Inter,system-ui,sans-serif;color:var(--ddn-ui-text);background:var(--ddn-ui-bg)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--ddn-ui-bg);color:var(--ddn-ui-text);font-size:var(--ddn-ui-font-size)}
-button,select,input,textarea{font:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:1px solid var(--ddn-ui-border);background:var(--ddn-ui-surface);border-radius:9px;padding:6px 10px;color:var(--ddn-ui-text);transition:background .15s,border-color .15s,box-shadow .15s}
-button:hover{background:color-mix(in srgb,var(--ddn-ui-accent) 9%,var(--ddn-ui-surface));border-color:color-mix(in srgb,var(--ddn-ui-accent) 55%,var(--ddn-ui-border))}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:3px}
-button>svg,.app-source-heading>svg{width:16px;height:16px;flex:none}select,input{color:var(--ddn-ui-text);background:var(--ddn-ui-input);border:1px solid var(--ddn-ui-border);border-radius:8px;padding:5px 8px;min-height:30px}select{max-width:100%;text-overflow:ellipsis}button:disabled{cursor:default;opacity:.55}
-.app-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 14px;min-height:48px;background:color-mix(in srgb,var(--ddn-ui-surface) 88%,transparent);border-bottom:1px solid var(--ddn-ui-border);backdrop-filter:blur(16px);flex:none}
-.app-brand{display:flex;align-items:center;gap:10px;min-width:0}.app-brand-mark{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid color-mix(in srgb,var(--ddn-ui-accent) 25%,var(--ddn-ui-border));border-radius:9px;background:color-mix(in srgb,var(--ddn-ui-accent) 7%,var(--ddn-ui-bg))}.app-brand-mark img{width:22px;height:22px;object-fit:contain}.app-brand-mark .app-logo-dark{display:none}[data-ddn-ui-theme=dark] .app-brand-mark .app-logo-light,[data-ddn-ui-theme=midnight] .app-brand-mark .app-logo-light{display:none}[data-ddn-ui-theme=dark] .app-brand-mark .app-logo-dark,[data-ddn-ui-theme=midnight] .app-brand-mark .app-logo-dark{display:block}
-.app-brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0}.app-bar strong{font-size:14px;letter-spacing:-.03em;font-weight:700;line-height:1.2;white-space:nowrap}.app-bar small{font-size:10px;color:var(--ddn-ui-muted);letter-spacing:.02em;white-space:nowrap}.app-interface{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}.app-interface label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ddn-ui-muted)}.app-interface select{min-width:90px;min-height:30px;padding:4px 8px}.app-interface button{min-height:30px;padding:4px 9px;font-size:12px}
-.app-site-links{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.app-site-links a{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;color:var(--ddn-ui-muted);text-decoration:none;font-size:12px}.app-site-links a:hover{background:color-mix(in srgb,var(--ddn-ui-accent) 10%,transparent);color:var(--ddn-ui-text)}.app-site-links a svg{width:14px;height:14px}.app-site-links a[aria-current=page]{color:var(--ddn-ui-accent);background:color-mix(in srgb,var(--ddn-ui-accent) 12%,transparent);font-weight:650}
-.app-document-toggle{display:none}.app-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 14px;border-bottom:1px solid var(--ddn-ui-border);background:color-mix(in srgb,var(--ddn-ui-surface) 65%,var(--ddn-ui-bg));flex:none}.app-tools button{min-height:30px;padding:5px 9px;font-size:12px;white-space:nowrap}.app-tools label{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:11px;color:var(--ddn-ui-muted)}.app-tools label[hidden],.app-tools button[hidden],.app-source-toolbar button[hidden]{display:none}.app-tools select{min-width:0;max-width:240px;font-size:12px;min-height:30px}.app-tools input:not([type=file]){max-width:120px}.app-tools .app-primary,.app-source-toolbar .app-primary{background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);border-color:transparent;font-weight:650}.app-tools .app-primary:hover,.app-source-toolbar .app-primary:hover{filter:brightness(1.08)}.app-tools .app-spacer{flex:1 1 auto}
-.app-menu-host{position:relative}.app-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:230px;display:grid;gap:2px;padding:6px;background:var(--ddn-ui-surface);border:1px solid var(--ddn-ui-border);border-radius:10px;box-shadow:0 14px 40px color-mix(in srgb,var(--ddn-ui-shadow) 70%,transparent)}.app-menu[hidden]{display:none}.app-menu button{justify-content:flex-start;gap:9px;border:0;background:transparent;border-radius:7px;padding:7px 9px;font-size:12px;width:100%;text-align:left}.app-menu button:hover,.app-menu button:focus-visible{background:color-mix(in srgb,var(--ddn-ui-accent) 12%,var(--ddn-ui-surface));color:var(--ddn-ui-text)}.app-menu button kbd{margin-left:auto;font:11px ui-monospace,monospace;color:var(--ddn-ui-muted)}.app-menu hr{width:100%;border:0;border-top:1px solid var(--ddn-ui-border);margin:3px 0}.app-menu .app-menu-head{padding:4px 9px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ddn-ui-muted)}
-.app-main{display:grid;grid-template-columns:minmax(230px,24%) minmax(0,1fr);flex:1;min-height:360px;gap:10px;padding:10px 12px;isolation:isolate;position:relative}.app-source{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--ddn-ui-border);border-radius:12px;background:var(--ddn-ui-surface);overflow:hidden;box-shadow:0 6px 24px color-mix(in srgb,var(--ddn-ui-shadow) 45%,transparent)}.app-source-heading{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ddn-ui-border);font-size:12px;font-weight:650}.app-source-heading>svg{color:var(--ddn-ui-accent)}.app-source-kind{margin-left:auto;font-size:10px;font-weight:500;color:var(--ddn-ui-muted);text-transform:uppercase;letter-spacing:.07em}
-.app-source-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--ddn-ui-border);background:color-mix(in srgb,var(--ddn-ui-surface) 65%,var(--ddn-ui-bg))}.app-source-toolbar button{min-height:28px;padding:3px 9px;font-size:12px}.app-source-toolbar .app-dirty{margin-left:auto;font-size:11px;color:var(--ddn-ui-muted)}.app-source-toolbar .app-dirty[data-state=dirty]{color:var(--ddn-ui-accent);font-weight:600}
-.app-source textarea{width:100%;resize:none;flex:1;min-height:140px;border:0;outline-offset:-3px;padding:12px 14px;background:var(--ddn-ui-input);color:var(--ddn-ui-text);font:12px/1.6 'JetBrains Mono',ui-monospace,monospace;tab-size:4;border-radius:0;scrollbar-color:var(--ddn-ui-border) transparent;white-space:pre;overflow:auto}.app-source textarea[aria-invalid=true]{box-shadow:inset 3px 0 0 var(--ddn-ui-danger)}
-.app-diagnostics{max-height:112px;overflow:auto;border-top:1px solid var(--ddn-ui-border);font-size:11px;line-height:1.45;background:color-mix(in srgb,var(--ddn-ui-danger) 7%,var(--ddn-ui-surface))}.app-diagnostics:empty{display:none}.app-diagnostics button{display:flex;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:6px 10px;color:var(--ddn-ui-text);font-size:11px;line-height:1.45;justify-content:flex-start}.app-diagnostics button:hover{background:color-mix(in srgb,var(--ddn-ui-danger) 14%,var(--ddn-ui-surface))}.app-diagnostics b{flex:none;color:var(--ddn-ui-danger);font-weight:650}
-.app-note{padding:7px 12px;font-size:11px;line-height:1.5;color:var(--ddn-ui-muted);border-top:1px solid var(--ddn-ui-border)}.app-note kbd{font:10px ui-monospace,monospace;padding:1px 4px;border:1px solid var(--ddn-ui-border);border-radius:4px}
-.app-surface{min-width:0;min-height:0;background:var(--ddn-ui-surface);border:1px solid var(--ddn-ui-border);border-radius:12px;overflow:hidden;box-shadow:0 6px 24px color-mix(in srgb,var(--ddn-ui-shadow) 45%,transparent)}.app-surface>.ddn-viewer{height:100%;min-height:0;border:0}.app-main[data-source-hidden=true]{grid-template-columns:minmax(0,1fr)}.app-main[data-source-hidden=true]>.app-source{display:none}
-.app-banner{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ddn-ui-accent) 40%,var(--ddn-ui-border));border-radius:10px;background:color-mix(in srgb,var(--ddn-ui-accent) 9%,var(--ddn-ui-surface));font-size:12px}.app-banner button{min-height:28px;padding:3px 9px;font-size:12px}.app-banner .app-primary{background:var(--ddn-ui-accent);color:var(--ddn-ui-accent-text);border-color:transparent;font-weight:650}.app-banner .app-spacer{flex:1 1 auto}
-.app-status{padding:6px 14px;font-size:11px;line-height:1.5;color:var(--ddn-ui-muted);border-top:1px solid var(--ddn-ui-border);background:var(--ddn-ui-surface);flex:none;display:flex;gap:16px;align-items:center}.app-status:empty{display:none}.app-status .app-status-text{flex:1 1 auto;min-width:0}.app-status .app-saved{flex:none;color:var(--ddn-ui-muted)}.app-error .app-status-text{color:var(--ddn-ui-danger)}.app-report{padding:24px;overflow:auto;height:100%}.app-report h2{font-size:20px;letter-spacing:-.03em;margin:0 0 10px}.app-report>p{color:var(--ddn-ui-muted);font-size:12px}.app-report>input{width:min(100%,420px);margin:8px 0 18px}.app-report table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}.app-report th,.app-report td{padding:12px 10px;border-bottom:1px solid var(--ddn-ui-border);vertical-align:top;overflow-wrap:anywhere}.app-report th{background:var(--ddn-ui-bg)}.app-report code{white-space:pre-wrap}.app-pending{font-weight:600;color:var(--ddn-ui-accent)}
-.app-toasts{position:fixed;right:16px;bottom:48px;z-index:80;display:grid;gap:6px;pointer-events:none}.app-toast{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--ddn-ui-text);color:var(--ddn-ui-bg);font-size:12px;box-shadow:0 10px 30px color-mix(in srgb,var(--ddn-ui-shadow) 60%,transparent);animation:app-toast-in .18s ease-out}.app-toast[data-kind=error]{background:var(--ddn-ui-danger);color:#fff}.app-toast svg{width:14px;height:14px;flex:none}@keyframes app-toast-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.app-samples{display:grid;gap:4px;max-height:360px;overflow:auto;border:1px solid var(--ddn-ui-border);border-radius:8px;padding:4px}.app-samples button{justify-content:flex-start;text-align:left;border:0;background:transparent;border-radius:6px;padding:6px 8px;gap:8px;width:100%}.app-samples button[aria-pressed=true]{background:color-mix(in srgb,var(--ddn-ui-accent) 15%,var(--ddn-ui-surface));color:var(--ddn-ui-accent)}.app-samples small{color:var(--ddn-ui-muted);margin-left:auto;font-size:10px;white-space:nowrap}.app-samples .app-menu-head{padding:6px 8px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ddn-ui-muted)}
-.app-shortcuts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12px;margin:0}.app-shortcuts dt{font:11px ui-monospace,monospace;color:var(--ddn-ui-accent);white-space:nowrap}.app-shortcuts dd{margin:0}
+:root{font-family:Inter,system-ui,sans-serif;color:var(--sbn-ui-text);background:var(--sbn-ui-bg)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--sbn-ui-bg);color:var(--sbn-ui-text);font-size:var(--sbn-ui-font-size)}
+button,select,input,textarea{font:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:1px solid var(--sbn-ui-border);background:var(--sbn-ui-surface);border-radius:9px;padding:6px 10px;color:var(--sbn-ui-text);transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover{background:color-mix(in srgb,var(--sbn-ui-accent) 9%,var(--sbn-ui-surface));border-color:color-mix(in srgb,var(--sbn-ui-accent) 55%,var(--sbn-ui-border))}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:var(--sbn-ui-focus-width,2px) solid var(--sbn-ui-accent);outline-offset:3px}
+button>svg,.app-source-heading>svg{width:16px;height:16px;flex:none}select,input{color:var(--sbn-ui-text);background:var(--sbn-ui-input);border:1px solid var(--sbn-ui-border);border-radius:8px;padding:5px 8px;min-height:30px}select{max-width:100%;text-overflow:ellipsis}button:disabled{cursor:default;opacity:.55}
+.app-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 14px;min-height:48px;background:color-mix(in srgb,var(--sbn-ui-surface) 88%,transparent);border-bottom:1px solid var(--sbn-ui-border);backdrop-filter:blur(16px);flex:none}
+.app-brand{display:flex;align-items:center;gap:10px;min-width:0}.app-brand-mark{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid color-mix(in srgb,var(--sbn-ui-accent) 25%,var(--sbn-ui-border));border-radius:9px;background:color-mix(in srgb,var(--sbn-ui-accent) 7%,var(--sbn-ui-bg))}.app-brand-mark img{width:22px;height:22px;object-fit:contain}.app-brand-mark .app-logo-dark{display:none}[data-sbn-ui-theme=dark] .app-brand-mark .app-logo-light,[data-sbn-ui-theme=midnight] .app-brand-mark .app-logo-light{display:none}[data-sbn-ui-theme=dark] .app-brand-mark .app-logo-dark,[data-sbn-ui-theme=midnight] .app-brand-mark .app-logo-dark{display:block}
+.app-brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0}.app-bar strong{font-size:14px;letter-spacing:-.03em;font-weight:700;line-height:1.2;white-space:nowrap}.app-bar small{font-size:10px;color:var(--sbn-ui-muted);letter-spacing:.02em;white-space:nowrap}.app-interface{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}.app-interface label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sbn-ui-muted)}.app-interface select{min-width:90px;min-height:30px;padding:4px 8px}.app-interface button{min-height:30px;padding:4px 9px;font-size:12px}
+.app-site-links{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.app-site-links a{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;color:var(--sbn-ui-muted);text-decoration:none;font-size:12px}.app-site-links a:hover{background:color-mix(in srgb,var(--sbn-ui-accent) 10%,transparent);color:var(--sbn-ui-text)}.app-site-links a svg{width:14px;height:14px}.app-site-links a[aria-current=page]{color:var(--sbn-ui-accent);background:color-mix(in srgb,var(--sbn-ui-accent) 12%,transparent);font-weight:650}
+.app-document-toggle{display:none}.app-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 14px;border-bottom:1px solid var(--sbn-ui-border);background:color-mix(in srgb,var(--sbn-ui-surface) 65%,var(--sbn-ui-bg));flex:none}.app-tools button{min-height:30px;padding:5px 9px;font-size:12px;white-space:nowrap}.app-tools label{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:11px;color:var(--sbn-ui-muted)}.app-tools label[hidden],.app-tools button[hidden],.app-source-toolbar button[hidden]{display:none}.app-tools select{min-width:0;max-width:240px;font-size:12px;min-height:30px}.app-tools input:not([type=file]){max-width:120px}.app-tools .app-primary,.app-source-toolbar .app-primary{background:var(--sbn-ui-accent);color:var(--sbn-ui-accent-text);border-color:transparent;font-weight:650}.app-tools .app-primary:hover,.app-source-toolbar .app-primary:hover{filter:brightness(1.08)}.app-tools .app-spacer{flex:1 1 auto}
+.app-menu-host{position:relative}.app-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:230px;display:grid;gap:2px;padding:6px;background:var(--sbn-ui-surface);border:1px solid var(--sbn-ui-border);border-radius:10px;box-shadow:0 14px 40px color-mix(in srgb,var(--sbn-ui-shadow) 70%,transparent)}.app-menu[hidden]{display:none}.app-menu button{justify-content:flex-start;gap:9px;border:0;background:transparent;border-radius:7px;padding:7px 9px;font-size:12px;width:100%;text-align:left}.app-menu button:hover,.app-menu button:focus-visible{background:color-mix(in srgb,var(--sbn-ui-accent) 12%,var(--sbn-ui-surface));color:var(--sbn-ui-text)}.app-menu button kbd{margin-left:auto;font:11px ui-monospace,monospace;color:var(--sbn-ui-muted)}.app-menu hr{width:100%;border:0;border-top:1px solid var(--sbn-ui-border);margin:3px 0}.app-menu .app-menu-head{padding:4px 9px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sbn-ui-muted)}
+.app-main{display:grid;grid-template-columns:minmax(230px,24%) minmax(0,1fr);flex:1;min-height:360px;gap:10px;padding:10px 12px;isolation:isolate;position:relative}.app-source{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--sbn-ui-border);border-radius:12px;background:var(--sbn-ui-surface);overflow:hidden;box-shadow:0 6px 24px color-mix(in srgb,var(--sbn-ui-shadow) 45%,transparent)}.app-source-heading{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--sbn-ui-border);font-size:12px;font-weight:650}.app-source-heading>svg{color:var(--sbn-ui-accent)}.app-source-kind{margin-left:auto;font-size:10px;font-weight:500;color:var(--sbn-ui-muted);text-transform:uppercase;letter-spacing:.07em}
+.app-source-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--sbn-ui-border);background:color-mix(in srgb,var(--sbn-ui-surface) 65%,var(--sbn-ui-bg))}.app-source-toolbar button{min-height:28px;padding:3px 9px;font-size:12px}.app-source-toolbar .app-dirty{margin-left:auto;font-size:11px;color:var(--sbn-ui-muted)}.app-source-toolbar .app-dirty[data-state=dirty]{color:var(--sbn-ui-accent);font-weight:600}
+.app-source textarea{width:100%;resize:none;flex:1;min-height:140px;border:0;outline-offset:-3px;padding:12px 14px;background:var(--sbn-ui-input);color:var(--sbn-ui-text);font:12px/1.6 'JetBrains Mono',ui-monospace,monospace;tab-size:4;border-radius:0;scrollbar-color:var(--sbn-ui-border) transparent;white-space:pre;overflow:auto}.app-source textarea[aria-invalid=true]{box-shadow:inset 3px 0 0 var(--sbn-ui-danger)}
+.app-diagnostics{max-height:112px;overflow:auto;border-top:1px solid var(--sbn-ui-border);font-size:11px;line-height:1.45;background:color-mix(in srgb,var(--sbn-ui-danger) 7%,var(--sbn-ui-surface))}.app-diagnostics:empty{display:none}.app-diagnostics button{display:flex;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:6px 10px;color:var(--sbn-ui-text);font-size:11px;line-height:1.45;justify-content:flex-start}.app-diagnostics button:hover{background:color-mix(in srgb,var(--sbn-ui-danger) 14%,var(--sbn-ui-surface))}.app-diagnostics b{flex:none;color:var(--sbn-ui-danger);font-weight:650}
+.app-note{padding:7px 12px;font-size:11px;line-height:1.5;color:var(--sbn-ui-muted);border-top:1px solid var(--sbn-ui-border)}.app-note kbd{font:10px ui-monospace,monospace;padding:1px 4px;border:1px solid var(--sbn-ui-border);border-radius:4px}
+.app-surface{min-width:0;min-height:0;background:var(--sbn-ui-surface);border:1px solid var(--sbn-ui-border);border-radius:12px;overflow:hidden;box-shadow:0 6px 24px color-mix(in srgb,var(--sbn-ui-shadow) 45%,transparent)}.app-surface>.sbn-viewer{height:100%;min-height:0;border:0}.app-main[data-source-hidden=true]{grid-template-columns:minmax(0,1fr)}.app-main[data-source-hidden=true]>.app-source{display:none}
+.app-banner{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid color-mix(in srgb,var(--sbn-ui-accent) 40%,var(--sbn-ui-border));border-radius:10px;background:color-mix(in srgb,var(--sbn-ui-accent) 9%,var(--sbn-ui-surface));font-size:12px}.app-banner button{min-height:28px;padding:3px 9px;font-size:12px}.app-banner .app-primary{background:var(--sbn-ui-accent);color:var(--sbn-ui-accent-text);border-color:transparent;font-weight:650}.app-banner .app-spacer{flex:1 1 auto}
+.app-status{padding:6px 14px;font-size:11px;line-height:1.5;color:var(--sbn-ui-muted);border-top:1px solid var(--sbn-ui-border);background:var(--sbn-ui-surface);flex:none;display:flex;gap:16px;align-items:center}.app-status:empty{display:none}.app-status .app-status-text{flex:1 1 auto;min-width:0}.app-status .app-saved{flex:none;color:var(--sbn-ui-muted)}.app-error .app-status-text{color:var(--sbn-ui-danger)}.app-report{padding:24px;overflow:auto;height:100%}.app-report h2{font-size:20px;letter-spacing:-.03em;margin:0 0 10px}.app-report>p{color:var(--sbn-ui-muted);font-size:12px}.app-report>input{width:min(100%,420px);margin:8px 0 18px}.app-report table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}.app-report th,.app-report td{padding:12px 10px;border-bottom:1px solid var(--sbn-ui-border);vertical-align:top;overflow-wrap:anywhere}.app-report th{background:var(--sbn-ui-bg)}.app-report code{white-space:pre-wrap}.app-pending{font-weight:600;color:var(--sbn-ui-accent)}
+.app-toasts{position:fixed;right:16px;bottom:48px;z-index:80;display:grid;gap:6px;pointer-events:none}.app-toast{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--sbn-ui-text);color:var(--sbn-ui-bg);font-size:12px;box-shadow:0 10px 30px color-mix(in srgb,var(--sbn-ui-shadow) 60%,transparent);animation:app-toast-in .18s ease-out}.app-toast[data-kind=error]{background:var(--sbn-ui-danger);color:#fff}.app-toast svg{width:14px;height:14px;flex:none}@keyframes app-toast-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.app-samples{display:grid;gap:4px;max-height:360px;overflow:auto;border:1px solid var(--sbn-ui-border);border-radius:8px;padding:4px}.app-samples button{justify-content:flex-start;text-align:left;border:0;background:transparent;border-radius:6px;padding:6px 8px;gap:8px;width:100%}.app-samples button[aria-pressed=true]{background:color-mix(in srgb,var(--sbn-ui-accent) 15%,var(--sbn-ui-surface));color:var(--sbn-ui-accent)}.app-samples small{color:var(--sbn-ui-muted);margin-left:auto;font-size:10px;white-space:nowrap}.app-samples .app-menu-head{padding:6px 8px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sbn-ui-muted)}
+.app-shortcuts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12px;margin:0}.app-shortcuts dt{font:11px ui-monospace,monospace;color:var(--sbn-ui-accent);white-space:nowrap}.app-shortcuts dd{margin:0}
 @media(max-width:1050px){.app-bar{gap:10px;padding:6px 12px}.app-tools{padding:5px 12px}.app-main{padding:8px;gap:8px;grid-template-columns:minmax(210px,25%) minmax(0,1fr)}.app-tools select{max-width:200px}.app-bar small{display:none}}
 @media(max-width:750px){.app-document-toggle{display:inline-flex}.app-tools:not([data-expanded=true]){display:none}body{height:auto;min-height:100dvh}.app-bar{padding:8px 10px;gap:8px}.app-brand{flex:1 1 auto}.app-interface{margin-left:0;gap:6px}.app-bar strong{font-size:13px}.app-interface label{font-size:11px}.app-tools{padding:8px 10px;gap:6px}.app-tools label{flex-wrap:wrap}.app-tools select{max-width:calc(100vw - 70px)}.app-main{grid-template-columns:minmax(0,1fr);flex:none;min-height:0;padding:8px;gap:8px}.app-source{height:280px}.app-surface{height:660px}.app-main[data-source-hidden=true] .app-surface{height:max(500px,calc(100dvh - 170px))}.app-status{padding:6px 10px}.app-report{padding:16px}.app-report td{padding:8px 5px}.app-toasts{right:8px;left:8px;bottom:40px}}
-@media(max-width:760px){.app-surface:has(.ddn-viewer[data-ddn-dock-left]),.app-surface:has(.ddn-viewer[data-ddn-dock-right]){height:max(880px,calc(100dvh - 170px))}.app-surface:has(.ddn-viewer[data-ddn-dock-left][data-ddn-dock-right]){height:max(1100px,calc(100dvh - 170px))}}
+@media(max-width:760px){.app-surface:has(.sbn-viewer[data-sbn-dock-left]),.app-surface:has(.sbn-viewer[data-sbn-dock-right]){height:max(880px,calc(100dvh - 170px))}.app-surface:has(.sbn-viewer[data-sbn-dock-left][data-sbn-dock-right]){height:max(1100px,calc(100dvh - 170px))}}
 @media(prefers-reduced-motion:reduce){button{transition:none}.app-toast{animation:none}}
-.app-menubar{display:flex;align-items:center;gap:1px;min-width:0;flex:0 1 auto}.app-menubar>.app-menu-host>button{border:0;background:transparent;border-radius:7px;padding:5px 9px;min-height:30px;font-size:12.5px;font-weight:550;color:var(--ddn-ui-text)}.app-menubar>.app-menu-host>button:hover,.app-menubar>.app-menu-host>button[aria-expanded=true]{background:color-mix(in srgb,var(--ddn-ui-accent) 13%,transparent)}
-.app-menu{max-height:calc(100dvh - 90px);overflow:auto;min-width:260px}.app-menu button{gap:6px}.app-menu button[aria-disabled=true]{opacity:.5;cursor:default}.app-menu button[aria-disabled=true]:hover{background:transparent}.app-menu .app-menu-check{width:14px;flex:none;text-align:center;color:var(--ddn-ui-accent);font-weight:700}.app-menu .app-menu-label{flex:1 1 auto;white-space:nowrap}.app-menu .app-menu-arrow{margin-left:auto;color:var(--ddn-ui-muted)}.app-menu .app-menu-badge{font-size:9.5px;letter-spacing:.04em;padding:1px 6px;border-radius:999px;border:1px solid var(--ddn-ui-border);color:var(--ddn-ui-muted);white-space:nowrap}.app-menu .app-menu-head{padding-left:29px}
+.app-menubar{display:flex;align-items:center;gap:1px;min-width:0;flex:0 1 auto}.app-menubar>.app-menu-host>button{border:0;background:transparent;border-radius:7px;padding:5px 9px;min-height:30px;font-size:12.5px;font-weight:550;color:var(--sbn-ui-text)}.app-menubar>.app-menu-host>button:hover,.app-menubar>.app-menu-host>button[aria-expanded=true]{background:color-mix(in srgb,var(--sbn-ui-accent) 13%,transparent)}
+.app-menu{max-height:calc(100dvh - 90px);overflow:auto;min-width:260px}.app-menu button{gap:6px}.app-menu button[aria-disabled=true]{opacity:.5;cursor:default}.app-menu button[aria-disabled=true]:hover{background:transparent}.app-menu .app-menu-check{width:14px;flex:none;text-align:center;color:var(--sbn-ui-accent);font-weight:700}.app-menu .app-menu-label{flex:1 1 auto;white-space:nowrap}.app-menu .app-menu-arrow{margin-left:auto;color:var(--sbn-ui-muted)}.app-menu .app-menu-badge{font-size:9.5px;letter-spacing:.04em;padding:1px 6px;border-radius:999px;border:1px solid var(--sbn-ui-border);color:var(--sbn-ui-muted);white-space:nowrap}.app-menu .app-menu-head{padding-left:29px}
 .app-submenu-host{position:relative}.app-submenu{position:absolute;top:-6px;left:calc(100% + 2px);z-index:61}.app-submenu[data-flip]{left:auto;right:calc(100% + 2px)}
 .app-bar .app-site-links:not(.app-mode-links) a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.app-bar .app-site-links:not(.app-mode-links) a{padding:5px 6px}
-.app-main{grid-template-columns:var(--ddn-source-width,340px) 6px minmax(0,1fr);gap:0 4px}.app-main>.app-source{grid-column:1}.app-main>.app-splitter{grid-column:2}.app-main>.app-surface{grid-column:3}.app-main>.app-rail{display:none}
-.app-splitter{cursor:col-resize;border-radius:4px;align-self:stretch;position:relative;outline-offset:-2px;touch-action:none}.app-splitter::after{content:'';position:absolute;inset:30% 2px;border-radius:2px;background:var(--ddn-ui-border);opacity:0;transition:opacity .15s}.app-splitter:hover::after,.app-splitter:focus-visible::after,.app-splitter[data-dragging]::after{opacity:1}
-.app-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border:1px solid var(--ddn-ui-border);border-radius:10px;background:var(--ddn-ui-surface)}.app-rail button{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 4px;min-height:0;font-size:11.5px;border:0;background:transparent;gap:6px}.app-rail button svg{transform:rotate(90deg)}
-.app-source-heading .ddn-drawer-controls{display:flex;gap:2px;margin-left:auto}.app-source-heading .ddn-drawer-controls button{padding:4px;min-width:24px;width:24px;border:0;background:transparent;color:var(--ddn-ui-muted)}.app-source-heading .ddn-drawer-controls button[hidden]{display:none}.app-source-heading .app-source-collapse{margin-left:2px}
+.app-main{grid-template-columns:var(--sbn-source-width,340px) 6px minmax(0,1fr);gap:0 4px}.app-main>.app-source{grid-column:1}.app-main>.app-splitter{grid-column:2}.app-main>.app-surface{grid-column:3}.app-main>.app-rail{display:none}
+.app-splitter{cursor:col-resize;border-radius:4px;align-self:stretch;position:relative;outline-offset:-2px;touch-action:none}.app-splitter::after{content:'';position:absolute;inset:30% 2px;border-radius:2px;background:var(--sbn-ui-border);opacity:0;transition:opacity .15s}.app-splitter:hover::after,.app-splitter:focus-visible::after,.app-splitter[data-dragging]::after{opacity:1}
+.app-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border:1px solid var(--sbn-ui-border);border-radius:10px;background:var(--sbn-ui-surface)}.app-rail button{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 4px;min-height:0;font-size:11.5px;border:0;background:transparent;gap:6px}.app-rail button svg{transform:rotate(90deg)}
+.app-source-heading .sbn-drawer-controls{display:flex;gap:2px;margin-left:auto}.app-source-heading .sbn-drawer-controls button{padding:4px;min-width:24px;width:24px;border:0;background:transparent;color:var(--sbn-ui-muted)}.app-source-heading .sbn-drawer-controls button[hidden]{display:none}.app-source-heading .app-source-collapse{margin-left:2px}
 .app-main[data-source-hidden=true],.app-main[data-source-detached=true]{grid-template-columns:30px minmax(0,1fr)}.app-main[data-source-hidden=true]>.app-rail,.app-main[data-source-detached=true]>.app-rail{display:flex;grid-column:1}.app-main[data-source-hidden=true]>.app-surface,.app-main[data-source-detached=true]>.app-surface{grid-column:2}.app-main[data-source-hidden=true]>.app-splitter,.app-main[data-source-detached=true]>.app-splitter{display:none}.app-main[data-source-detached=true]>.app-source{display:none}
 .app-source-heading .app-source-collapse{margin-left:4px;min-height:24px;padding:2px 6px;font-size:11px;border-color:transparent;background:transparent}.app-source-heading .app-source-collapse svg{width:13px;height:13px}
-.app-zoom{display:flex;align-items:center;gap:2px;flex:none}.app-zoom[hidden]{display:none}.app-zoom button{min-height:22px;padding:1px 7px;font-size:11px;border-color:transparent;background:transparent}.app-zoom .app-zoom-value{min-width:62px;font-variant-numeric:tabular-nums;border-color:var(--ddn-ui-border)}
-.app-bar{position:relative}.app-bar:has(.app-menubar[data-open]){z-index:55}.app-surface[data-ddn-menus] .ddn-viewer>.ddn-viewer-toolbar:not(.ddn-designer-toolbar),.app-surface[data-ddn-quick=hidden] .ddn-designer-toolbar{height:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden;visibility:hidden}
-/* With menus, the viewer toolbar row comes back only for DDNA playback, showing just that group. */
-.app-surface[data-ddn-menus] .ddn-viewer>.ddn-viewer-toolbar:not(.ddn-designer-toolbar):has(>.ddn-toolbar-group[data-ddn-i18n-aria-label="viewer.group.animation"]:not([hidden])){height:auto;min-height:0;padding:6px 10px;border-bottom:1px solid var(--ddn-ui-border);overflow:visible;visibility:visible}.app-surface[data-ddn-menus] .ddn-viewer>.ddn-viewer-toolbar:not(.ddn-designer-toolbar)>:not(.ddn-toolbar-group[data-ddn-i18n-aria-label="viewer.group.animation"]){display:none}
-.app-surface[data-ddn-outline=hidden] .ddn-viewer-outline{display:none}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left]){grid-template-columns:minmax(0,1fr)}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left]) .ddn-viewer-stage{grid-column:1}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left])[data-ddn-dock-right]{grid-template-columns:minmax(0,1fr) 320px}.app-surface[data-ddn-outline=hidden] .ddn-viewer:not([data-ddn-dock-left])[data-ddn-dock-right] .ddn-designer-dock-right{grid-column:2}
-body[data-ddn-status=hidden] .app-status{display:none}
-body[data-ddn-display=diagram] :is(.app-source,.app-tools,.app-bar,.app-status,.app-toasts,.app-site-slot){display:none!important}body[data-ddn-display=diagram] .app-main{display:block;flex:none;height:100dvh;min-height:200px;padding:0}body[data-ddn-display=diagram] .app-surface{height:100%;border:0;border-radius:0;box-shadow:none}
-body[data-ddn-motion=reduced] *,body[data-ddn-motion=reduced] *::before,body[data-ddn-motion=reduced] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-height:var(--ddn-ui-line-height)}body:is([data-ddn-ui-theme=contrast-light],[data-ddn-ui-theme=contrast-dark]) :is(button,select,input,textarea){border-width:2px}
+.app-zoom{display:flex;align-items:center;gap:2px;flex:none}.app-zoom[hidden]{display:none}.app-zoom button{min-height:22px;padding:1px 7px;font-size:11px;border-color:transparent;background:transparent}.app-zoom .app-zoom-value{min-width:62px;font-variant-numeric:tabular-nums;border-color:var(--sbn-ui-border)}
+.app-bar{position:relative}.app-bar:has(.app-menubar[data-open]){z-index:55}.app-surface[data-sbn-menus] .sbn-viewer>.sbn-viewer-toolbar:not(.sbn-designer-toolbar),.app-surface[data-sbn-quick=hidden] .sbn-designer-toolbar{height:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden;visibility:hidden}
+/* With menus, the viewer toolbar row comes back only for SBNA playback, showing just that group. */
+.app-surface[data-sbn-menus] .sbn-viewer>.sbn-viewer-toolbar:not(.sbn-designer-toolbar):has(>.sbn-toolbar-group[data-sbn-i18n-aria-label="viewer.group.animation"]:not([hidden])){height:auto;min-height:0;padding:6px 10px;border-bottom:1px solid var(--sbn-ui-border);overflow:visible;visibility:visible}.app-surface[data-sbn-menus] .sbn-viewer>.sbn-viewer-toolbar:not(.sbn-designer-toolbar)>:not(.sbn-toolbar-group[data-sbn-i18n-aria-label="viewer.group.animation"]){display:none}
+.app-surface[data-sbn-outline=hidden] .sbn-viewer-outline{display:none}.app-surface[data-sbn-outline=hidden] .sbn-viewer:not([data-sbn-dock-left]){grid-template-columns:minmax(0,1fr)}.app-surface[data-sbn-outline=hidden] .sbn-viewer:not([data-sbn-dock-left]) .sbn-viewer-stage{grid-column:1}.app-surface[data-sbn-outline=hidden] .sbn-viewer:not([data-sbn-dock-left])[data-sbn-dock-right]{grid-template-columns:minmax(0,1fr) 320px}.app-surface[data-sbn-outline=hidden] .sbn-viewer:not([data-sbn-dock-left])[data-sbn-dock-right] .sbn-designer-dock-right{grid-column:2}
+body[data-sbn-status=hidden] .app-status{display:none}
+body[data-sbn-display=diagram] :is(.app-source,.app-tools,.app-bar,.app-status,.app-toasts,.app-site-slot){display:none!important}body[data-sbn-display=diagram] .app-main{display:block;flex:none;height:100dvh;min-height:200px;padding:0}body[data-sbn-display=diagram] .app-surface{height:100%;border:0;border-radius:0;box-shadow:none}
+body[data-sbn-motion=reduced] *,body[data-sbn-motion=reduced] *::before,body[data-sbn-motion=reduced] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+body[data-sbn-ui-presentation]:not([data-sbn-ui-presentation=standard]){line-height:var(--sbn-ui-line-height)}body:is([data-sbn-ui-theme=contrast-light],[data-sbn-ui-theme=contrast-dark]) :is(button,select,input,textarea){border-width:2px}
 @media(forced-colors:active){button,select,input,textarea{border:1px solid ButtonText}:focus-visible{outline-color:Highlight!important}}
-.app-command-list{display:grid;gap:2px;max-height:360px;overflow:auto;margin-top:8px}.app-command-list button{justify-content:flex-start;text-align:left;border:0;background:transparent;padding:6px 8px;gap:8px;width:100%}.app-command-list button[aria-selected=true]{background:color-mix(in srgb,var(--ddn-ui-accent) 15%,var(--ddn-ui-surface))}.app-command-list small{color:var(--ddn-ui-muted)}.app-command-list kbd{margin-left:auto;font:11px ui-monospace,monospace;color:var(--ddn-ui-muted)}
+.app-command-list{display:grid;gap:2px;max-height:360px;overflow:auto;margin-top:8px}.app-command-list button{justify-content:flex-start;text-align:left;border:0;background:transparent;padding:6px 8px;gap:8px;width:100%}.app-command-list button[aria-selected=true]{background:color-mix(in srgb,var(--sbn-ui-accent) 15%,var(--sbn-ui-surface))}.app-command-list small{color:var(--sbn-ui-muted)}.app-command-list kbd{margin-left:auto;font:11px ui-monospace,monospace;color:var(--sbn-ui-muted)}
 .app-tools[data-empty=true]{display:none}
 @media(max-width:1050px){.app-bar .app-mode-links a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:750px){.app-menubar{order:3;flex:1 1 100%;flex-wrap:wrap}.app-menubar>.app-menu-host>button{padding:4px 7px}.app-main,.app-main[data-source-hidden=true],.app-main[data-source-detached=true]{grid-template-columns:minmax(0,1fr)}.app-main>.app-source,.app-main>.app-surface,.app-main>.app-rail{grid-column:1!important}.app-main>.app-splitter{display:none}.app-rail{flex-direction:row;padding:0 6px}.app-rail button{writing-mode:horizontal-tb;transform:none}.app-rail button svg{transform:none}.app-tools[data-empty=true]{display:none!important}}`;
@@ -202,11 +207,11 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     brandGroup.className = 'app-brand';
     const mark = doc.createElement('span');
     mark.className = 'app-brand-mark';
-    for (const [className, src] of [['app-logo-light', ddnLogoDataURL], ['app-logo-dark', ddnLogoDarkDataURL]]) {
+    for (const [className, src] of [['app-logo-light', sbnLogoDataURL], ['app-logo-dark', sbnLogoDarkDataURL]]) {
         const logo = doc.createElement('img');
         logo.className = className;
         logo.src = src;
-        logo.alt = 'DDN';
+        logo.alt = 'SBN';
         logo.width = 22;
         logo.height = 22;
         mark.append(logo);
@@ -250,8 +255,8 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     sourceToolbar.setAttribute('role', 'toolbar');
     setLabel(sourceToolbar, 'shell.source.actions', 'aria-label');
     const editor = doc.createElement('textarea');
-    editor.dir = 'ltr'; // DDN source is code: it stays left to right in a right-to-left interface.
-    editor.id = 'ddn-source';
+    editor.dir = 'ltr'; // SBN source is code: it stays left to right in a right-to-left interface.
+    editor.id = 'sbn-source';
     setLabel(editor, 'shell.source.label', 'aria-label');
     editor.spellcheck = false;
     editor.readOnly = factories.mode === 'viewer';
@@ -299,7 +304,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     doc.body.replaceChildren(bar, tools, main, status, toasts);
     const files = new Map(), assets = new Map();
     let liveApplying = false; // a live source apply is in progress
-    let entry = 'main.ddn', sequence = 0, lastReport, viewer, designer, editorDirty = false, sourceConflict = false, editGeneration = 0, openGeneration = 0, pendingDocument = false;
+    let entry = 'main.sbnd', sequence = 0, lastReport, viewer, designer, editorDirty = false, sourceConflict = false, editGeneration = 0, openGeneration = 0, pendingDocument = false;
     let cleanState = '', dirty = false, documentEntry = entry, replacing = false;
     let draftAssets = [], recoveryBanner;
     /** What File › Revert returns to: the sources and assets as last opened. */
@@ -319,7 +324,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         localStorage.removeItem(DRAFT_KEY);
     }
     catch { } clearLabel(savedIndicator); }
-    const setDirty = (value) => { dirty = isDesigner && value; doc.documentElement.dataset.ddnDirty = String(value); dirtyLabel.dataset.state = value ? 'dirty' : 'clean'; if (value)
+    const setDirty = (value) => { dirty = isDesigner && value; doc.documentElement.dataset.sbnDirty = String(value); dirtyLabel.dataset.state = value ? 'dirty' : 'clean'; if (value)
         setLabel(dirtyLabel, 'shell.dirty.unsaved');
     else
         clearLabel(dirtyLabel); };
@@ -339,7 +344,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     // A status message can name its catalogue key, so it is re-rendered when the language changes.
     let statusKey;
     const notify = (text, key) => { status.classList.remove('app-error'); statusText.textContent = text; statusKey = key; };
-    const iconFor = { 'Open files…': 'folder', 'Open a sample…': 'layers', 'New diagram…': 'plus', 'Verify': 'check', 'Open': 'eye', 'Apply source': 'pen', 'Reload source': 'code', 'Download report': 'download', 'Download .ddn': 'download', 'Export SVG': 'download', 'Export PNG': 'download', 'Export JSON': 'download', 'Export Markdown': 'download', 'Export CSV': 'download', 'Download assets': 'download', 'Keyboard shortcuts': 'info' };
+    const iconFor = { 'Open files…': 'folder', 'Open a sample…': 'layers', 'New diagram…': 'plus', 'Verify': 'check', 'Open': 'eye', 'Apply source': 'pen', 'Reload source': 'code', 'Download report': 'download', 'Download .sbnd': 'download', 'Export SVG': 'download', 'Export PNG': 'download', 'Export JSON': 'download', 'Export Markdown': 'download', 'Export CSV': 'download', 'Download assets': 'download', 'Keyboard shortcuts': 'info' };
     // `key` is the catalogue key; its English text names the icon and the primary style, and the caption sits in its own
     // span so a language change re-labels it without removing the icon.
     const makeButton = (key, action, host = tools) => {
@@ -359,7 +364,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     };
     const labelled = (key, control, host = tools) => { const tag = doc.createElement('label'), caption = doc.createElement('span'); setLabel(caption, key); tag.append(caption, control); host.append(tag); return tag; };
     // ----- Source drawer: docked at the left, collapses to a rail, resizes, floats or pops out -----
-    panel.id = 'ddn-source-panel';
+    panel.id = 'sbn-source-panel';
     const collapseSource = doc.createElement('button');
     collapseSource.type = 'button';
     collapseSource.className = 'app-source-collapse';
@@ -389,7 +394,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     setLabel(splitter, 'shell.splitter.title', 'title');
     main.prepend(rail);
     panel.after(splitter);
-    const VIEW_KEY = 'ddn.view.v1';
+    const VIEW_KEY = 'sbn.view.v1';
     const viewPrefs = (() => { try {
         return JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}') ?? {};
     }
@@ -403,7 +408,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     const setSourceWidth = (width, persist = true) => {
         const limit = Math.max(260, Math.min(900, (doc.defaultView?.innerWidth ?? 1200) * .6));
         const value = Math.round(Math.max(220, Math.min(limit, width)));
-        main.style.setProperty('--ddn-source-width', value + 'px');
+        main.style.setProperty('--sbn-source-width', value + 'px');
         splitter.setAttribute('aria-valuenow', String(value));
         splitter.setAttribute('aria-valuemin', '220');
         splitter.setAttribute('aria-valuemax', String(Math.round(limit)));
@@ -463,9 +468,9 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     collapseSource.addEventListener('click', () => { if (detachedPanels.has('source')) {
         setPanelMode(panelOf('source'), 'hidden');
         return;
-    } showSource(true, true); surface.querySelector('.ddn-viewer-stage>svg')?.focus({ preventScroll: true }); });
+    } showSource(true, true); surface.querySelector('.sbn-viewer-stage>svg')?.focus({ preventScroll: true }); });
     expandSource.addEventListener('click', () => { showSource(false, true); editor.focus({ preventScroll: true }); });
-    tools.id = 'ddn-document-tools';
+    tools.id = 'sbn-document-tools';
     tools.dataset.expanded = 'false';
     const documentToggle = doc.createElement('button');
     documentToggle.className = 'app-document-toggle';
@@ -499,7 +504,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     input.type = 'file';
     input.multiple = true;
     input.hidden = true;
-    input.accept = '.ddn,.ddna,.ddnn,.txt,.css,.svg,.png,.jpg,.jpeg,.webp,.json,.geojson';
+    input.accept = '.sbnd,.sbna,.sbnn,.txt,.css,.svg,.png,.jpg,.jpeg,.webp,.json,.geojson';
     tools.append(input);
     async function loadSources(sources, incomingAssets, stillWanted = () => true, approvedContent = contentState()) {
         const operation = ++openGeneration;
@@ -552,7 +557,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
                 if (selectedAssets.has(id))
                     throw Error('Duplicate selected file: ' + id);
                 selectedAssets.set(id, file);
-                if (!/\.(ddn|ddna|ddnn|txt|css)$/i.test(id))
+                if (!/\.(sbnd|sbna|sbnn|txt|css)$/i.test(id))
                     continue;
                 if (file.size > 16 * 1024 * 1024)
                     throw Error('Source exceeds the 16 MiB per-file budget');
@@ -562,11 +567,11 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
                 const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
                 loaded.push({ id, text, revision: '0', encoding: 'utf-8', writable: true, originalBytes: bytes });
             }
-            // The entry is a DDN file; DDNA and DDNN companions (by their version line) are only included.
-            const companion = (text) => /^\uFEFF?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?ddn[an]-next-1/.test(text);
+            // The entry is an SBN file; SBNA and SBNN companions (by their version line) are only included.
+            const companion = (text) => /^\uFEFF?(?:\s*(?:\/\/.*)?\n)*\s*version\s+["']?sbn[an]_v1\.00/.test(text);
             const sources = loaded.filter(file => !/\.css$/i.test(file.id)), root = sources.find(file => !companion(file.text)) ?? sources[0];
             if (!root)
-                throw Error('Select at least one DDN source file (.ddn)');
+                throw Error('Select at least one SBN source file (.sbnd)');
             if (operation !== openGeneration)
                 return;
             if (!await loadSources({ entry: root.id, files: loaded }, selectedAssets, () => true, approvedContent))
@@ -612,7 +617,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     const newDocument = async () => {
         if (!await confirmReplace())
             return;
-        if (!await loadSources({ entry: 'main.ddn', files: [{ id: 'main.ddn', text: '', revision: '0', encoding: 'utf-8', writable: true }] }))
+        if (!await loadSources({ entry: 'main.sbnd', files: [{ id: 'main.sbnd', text: '', revision: '0', encoding: 'utf-8', writable: true }] }))
             return;
         input.value = '';
         viewSelect.replaceChildren();
@@ -638,26 +643,26 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         });
         notify(t('shell.newdoc.prompt'));
     };
-    const catalogue = () => { const site = host?.DDN_WEBSITE_CATALOGUE; return site && Array.isArray(site.corpus) ? site.corpus : []; };
+    const catalogue = () => { const site = host?.SBN_WEBSITE_CATALOGUE; return site && Array.isArray(site.corpus) ? site.corpus : []; };
     const loadSampleScript = (sampleEntry) => new Promise((resolve, reject) => {
         if (!host || !catalogue().some(sample => sample.entry === sampleEntry)) {
             reject(Error('Unknown sample'));
             return;
         }
         const script = doc.createElement('script');
-        const previous = host.DDN_SITE_INITIAL;
+        const previous = host.SBN_SITE_INITIAL;
         script.src = new URL('../' + sampleEntry + '.js', host.location.href).href;
-        script.onload = () => { const initial = host.DDN_SITE_INITIAL; script.remove(); if (previous !== undefined)
-            host.DDN_SITE_INITIAL = previous;
+        script.onload = () => { const initial = host.SBN_SITE_INITIAL; script.remove(); if (previous !== undefined)
+            host.SBN_SITE_INITIAL = previous;
         else
-            delete host.DDN_SITE_INITIAL; if (!initial?.sources)
+            delete host.SBN_SITE_INITIAL; if (!initial?.sources)
             reject(Error('The sample did not supply sources'));
         else
             resolve(initial); };
         script.onerror = () => { script.remove(); reject(Error('Unable to load the sample ' + sampleEntry)); };
         doc.body.append(script);
     });
-    // File > Import > From Mermaid…: convert, open the DDN as a new document, then show what was not carried exactly.
+    // File > Import > From Mermaid…: convert, open the SBN as a new document, then show what was not carried exactly.
     const importMermaid = async () => {
         const convert = factories.fromMermaid;
         if (!convert || !await confirmReplace())
@@ -665,9 +670,9 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         let wanted = true;
         const dialog = createStandardDialog(doc.body, { title: t('shell.mermaid.title'), applyLabel: t('shell.mermaid.apply'), onClose() { wanted = false; }, async onApply() {
                 const result = await convert(text.value);
-                if (!result.ddn)
+                if (!result.sbn)
                     throw Error(result.report.map(note => note.message).join(' · ') || 'Nothing to convert.');
-                if (!await loadSources({ entry: 'main.ddn', files: [{ id: 'main.ddn', text: result.ddn, revision: '0', encoding: 'utf-8', writable: true }] }, undefined, () => wanted))
+                if (!await loadSources({ entry: 'main.sbnd', files: [{ id: 'main.sbnd', text: result.sbn, revision: '0', encoding: 'utf-8', writable: true }] }, undefined, () => wanted))
                     return;
                 await open(true);
                 toast(t('shell.mermaid.converted', { diagram: result.diagram, profile: String(result.profile) }));
@@ -716,7 +721,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         const dialog = createStandardDialog(doc.body, { title: t('shell.sample.title'), applyLabel: t('shell.button.open'), onClose() { sampleOpen = false; }, async onApply() {
                 const approvedContent = contentState();
                 if (chosen.kind === 'starter') {
-                    if (!await loadSources({ entry: 'main.ddn', files: [{ id: 'main.ddn', text: examples[chosen.name], revision: '0', encoding: 'utf-8', writable: true }] }, undefined, () => sampleOpen))
+                    if (!await loadSources({ entry: 'main.sbnd', files: [{ id: 'main.sbnd', text: examples[chosen.name], revision: '0', encoding: 'utf-8', writable: true }] }, undefined, () => sampleOpen))
                         return;
                 }
                 else {
@@ -790,9 +795,9 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         search.addEventListener('input', render);
         render();
     };
-    doc.addEventListener('ddn:open-sample', () => { void openSampleDialog().catch(showError); });
-    doc.addEventListener('ddn:open-files', () => { void openFiles().catch(showError); });
-    doc.addEventListener('ddn:new-document', () => { void newDocument().catch(showError); });
+    doc.addEventListener('sbn:open-sample', () => { void openSampleDialog().catch(showError); });
+    doc.addEventListener('sbn:open-files', () => { void openFiles().catch(showError); });
+    doc.addEventListener('sbn:new-document', () => { void newDocument().catch(showError); });
     labelled('shell.field.file', fileSelect);
     const viewSelect = doc.createElement('select');
     setLabel(viewSelect, 'shell.view.select', 'aria-label');
@@ -891,7 +896,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         if (isVerifier) {
             if (!lastReport)
                 throw Error('Verify a document first');
-            download('ddn-verification.json', new Blob([JSON.stringify(lastReport, null, 2)], { type: 'application/json' }));
+            download('sbn-verification.json', new Blob([JSON.stringify(lastReport, null, 2)], { type: 'application/json' }));
             return;
         }
         const source = workingSources(), saved = contentState(), generation = editGeneration, currentViewer = viewer;
@@ -961,7 +966,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         for (const [id, file] of assets)
             if (!files.has(id) && !entries.some(entry => entry.name === id))
                 entries.push({ name: id, bytes: new Uint8Array(await file.arrayBuffer()) });
-        const base = documentEntry.split('/').at(-1)?.replace(/\.ddn$/i, '') || 'document';
+        const base = documentEntry.split('/').at(-1)?.replace(/\.sbnd$/i, '') || 'document';
         const { zipFiles } = await import('./zip.js');
         if (viewer !== currentViewer)
             return;
@@ -981,7 +986,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         }
         dialog.body.append(dl);
     }
-    doc.addEventListener('ddn:shortcuts', showShortcuts);
+    doc.addEventListener('sbn:shortcuts', showShortcuts);
     // ----- Source diagnostics (inline) -----
     const lineOf = (text, offset) => text.slice(0, Math.max(0, offset)).split('\n').length;
     const renderDiagnostics = (items) => {
@@ -1407,7 +1412,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     const documentItems = (items) => { if (!standaloneDocument())
         return items; const workareaOnly = new Set(WORKAREA_ONLY.map(key => t(key))); return items.filter(item => item.kind === 'separator' || !workareaOnly.has(item.label)); };
     // ----- Recent documents (kept only in this browser) -----
-    const RECENT_KEY = 'ddn.recent.v1';
+    const RECENT_KEY = 'sbn.recent.v1';
     function readRecent() { try {
         const list = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
         return Array.isArray(list) ? list.filter(item => item && typeof item.title === 'string' && item.sources && Array.isArray(item.sources.files)) : [];
@@ -1557,16 +1562,16 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     const applyViewSettings = (redraw = true) => {
         viewer?.setReaderTheme(readerTheme());
         if (isDesigner)
-            surface.dataset.ddnMenus = '';
-        surface.dataset.ddnGrid = viewPrefs.grid ? 'on' : 'off';
-        surface.dataset.ddnSnap = viewPrefs.snap ? 'on' : 'off';
-        surface.dataset.ddnLod = viewPrefs.lod ?? 'auto';
-        surface.dataset.ddnWheel = viewPrefs.wheel ?? (isDesigner ? 'pan' : 'zoom');
+            surface.dataset.sbnMenus = '';
+        surface.dataset.sbnGrid = viewPrefs.grid ? 'on' : 'off';
+        surface.dataset.sbnSnap = viewPrefs.snap ? 'on' : 'off';
+        surface.dataset.sbnLod = viewPrefs.lod ?? 'auto';
+        surface.dataset.sbnWheel = viewPrefs.wheel ?? (isDesigner ? 'pan' : 'zoom');
         if (viewPrefs.quick === false)
-            surface.dataset.ddnQuick = 'hidden';
+            surface.dataset.sbnQuick = 'hidden';
         else
-            delete surface.dataset.ddnQuick;
-        const navigator = drawerFor(surface.querySelector('.ddn-viewer'), 'navigator');
+            delete surface.dataset.sbnQuick;
+        const navigator = drawerFor(surface.querySelector('.sbn-viewer'), 'navigator');
         if (navigator) {
             if (viewPrefs.outline === false && navigator.mode !== 'hidden')
                 navigator.setMode('hidden');
@@ -1574,17 +1579,17 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
                 navigator.setMode('docked');
         }
         if (viewPrefs.outline === false && !detachedPanels.has('navigator'))
-            surface.dataset.ddnOutline = 'hidden';
+            surface.dataset.sbnOutline = 'hidden';
         else if (!detachedPanels.has('navigator'))
-            delete surface.dataset.ddnOutline;
-        doc.body.dataset.ddnStatus = viewPrefs.status === false ? 'hidden' : 'shown';
+            delete surface.dataset.sbnOutline;
+        doc.body.dataset.sbnStatus = viewPrefs.status === false ? 'hidden' : 'shown';
         const still = !!viewPrefs.motion || displayApplied.reduceMotion;
         if (still)
-            doc.body.dataset.ddnMotion = 'reduced';
+            doc.body.dataset.sbnMotion = 'reduced';
         else
-            delete doc.body.dataset.ddnMotion;
-        // Connector motion and DDNA playback (SMIL) are paused, not only CSS transitions.
-        for (const stage of doc.querySelectorAll('.ddn-viewer-stage>svg')) {
+            delete doc.body.dataset.sbnMotion;
+        // Connector motion and SBNA playback (SMIL) are paused, not only CSS transitions.
+        for (const stage of doc.querySelectorAll('.sbn-viewer-stage>svg')) {
             if (still) {
                 stage.pauseAnimations();
                 stage.setCurrentTime(0);
@@ -1603,7 +1608,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         void doc.exitFullscreen();
     else
         void doc.documentElement.requestFullscreen?.().catch(() => toast(t('shell.fullscreen.unavailable'), 'error')); };
-    const viewerContainer = () => surface.querySelector('.ddn-viewer');
+    const viewerContainer = () => surface.querySelector('.sbn-viewer');
     const dockedIn = (selector, attribute) => ({
         element: () => surface.querySelector(selector),
         detaching: () => viewerContainer()?.removeAttribute(attribute),
@@ -1613,14 +1618,14 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     const windowPanels = [
         { id: 'source', get title() { return t('shell.source.label'); }, element: () => panel, shown: () => main.dataset.sourceHidden !== 'true', show: () => showSource(false, true), hide: () => showSource(true, true),
             detaching: () => { main.dataset.sourceHidden = 'false'; main.dataset.sourceDetached = 'true'; }, returned: () => { delete main.dataset.sourceDetached; } },
-        { id: 'inspector', get title() { return t('shell.panel.inspector'); }, hostClass: 'ddn-viewer', ...dockedIn('.ddn-designer-dock-right', 'data-ddn-dock-right'), shown: () => !!surface.querySelector('.ddn-designer-dock-right'), show: () => { const found = command('window.inspector'); if (commandEnabled(found))
+        { id: 'inspector', get title() { return t('shell.panel.inspector'); }, hostClass: 'sbn-viewer', ...dockedIn('.sbn-designer-dock-right', 'data-sbn-dock-right'), shown: () => !!surface.querySelector('.sbn-designer-dock-right'), show: () => { const found = command('window.inspector'); if (commandEnabled(found))
                 void found.run(true); }, hide: () => { command('window.inspector')?.run(false); }, available: () => commandEnabled(command('window.inspector')), get hint() { return t('shell.hint.select'); } },
-        { id: 'palette', get title() { return t('shell.panel.palette'); }, hostClass: 'ddn-viewer', ...dockedIn('.ddn-designer-dock-left', 'data-ddn-dock-left'), shown: () => !!surface.querySelector('.ddn-designer-dock-left'), show: () => { const found = command('window.palette'); if (commandEnabled(found))
+        { id: 'palette', get title() { return t('shell.panel.palette'); }, hostClass: 'sbn-viewer', ...dockedIn('.sbn-designer-dock-left', 'data-sbn-dock-left'), shown: () => !!surface.querySelector('.sbn-designer-dock-left'), show: () => { const found = command('window.palette'); if (commandEnabled(found))
                 void found.run(true); }, hide: () => { command('window.palette')?.run(false); }, available: () => commandEnabled(command('window.palette')), get hint() { return t('shell.hint.noPalette'); } },
-        { id: 'navigator', get title() { return t('shell.panel.navigator'); }, hostClass: 'ddn-viewer', element: () => surface.querySelector('.ddn-viewer-outline'), shown: () => surface.dataset.ddnOutline !== 'hidden',
-            show: () => { viewPrefs.outline = true; saveViewPrefs(); delete surface.dataset.ddnOutline; }, hide: () => { viewPrefs.outline = false; saveViewPrefs(); surface.dataset.ddnOutline = 'hidden'; },
-            detaching: () => { surface.dataset.ddnOutline = 'hidden'; }, returned: () => { if (viewPrefs.outline !== false)
-                delete surface.dataset.ddnOutline; }, available: () => !!viewer },
+        { id: 'navigator', get title() { return t('shell.panel.navigator'); }, hostClass: 'sbn-viewer', element: () => surface.querySelector('.sbn-viewer-outline'), shown: () => surface.dataset.sbnOutline !== 'hidden',
+            show: () => { viewPrefs.outline = true; saveViewPrefs(); delete surface.dataset.sbnOutline; }, hide: () => { viewPrefs.outline = false; saveViewPrefs(); surface.dataset.sbnOutline = 'hidden'; },
+            detaching: () => { surface.dataset.sbnOutline = 'hidden'; }, returned: () => { if (viewPrefs.outline !== false)
+                delete surface.dataset.sbnOutline; }, available: () => !!viewer },
     ];
     const panelOf = (id) => windowPanels.find(item => item.id === id);
     const panelMode = (definition) => { const drawer = drawerFor(viewerContainer(), definition.id); if (drawer)
@@ -1657,7 +1662,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         refreshMenus();
     }
     const sourceModes = doc.createElement('div');
-    sourceModes.className = 'ddn-drawer-controls';
+    sourceModes.className = 'sbn-drawer-controls';
     sourceModes.setAttribute('role', 'group');
     setLabel(sourceModes, 'shell.source.controls', 'aria-label');
     sourceHeading.insertBefore(sourceModes, collapseSource);
@@ -1675,7 +1680,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
     function refreshSourcePanelControls() { for (const [mode, button] of sourceModeButtons)
         button.hidden = mode === panelMode(panelOf('source')); }
     refreshSourcePanelControls();
-    surface.addEventListener('ddn:drawer-change', event => {
+    surface.addEventListener('sbn:drawer-change', event => {
         const detail = event.detail;
         if (!detail?.drawer || event.target !== viewerContainer())
             return;
@@ -1688,9 +1693,9 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
             viewPrefs.outline = drawer.mode !== 'hidden';
             saveViewPrefs();
             if (drawer.mode === 'docked')
-                delete surface.dataset.ddnOutline;
+                delete surface.dataset.sbnOutline;
             else
-                surface.dataset.ddnOutline = 'hidden';
+                surface.dataset.sbnOutline = 'hidden';
         }
         refreshMenus();
     });
@@ -1721,7 +1726,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
                 { label: t('shell.menu.openFiles'), shortcut: 'Ctrl+O', run: openFiles }, { label: t('shell.menu.openSample'), run: openSampleDialog },
                 ...(isDesigner ? [{ kind: 'submenu', label: t('shell.menu.openRecent'), items: recentItems }] : []),
                 separator, heading(t('shell.menu.save')),
-                { label: t('shell.menu.downloadDdn'), shortcut: 'Ctrl+S', run: downloadSource },
+                { label: t('shell.menu.downloadSbn'), shortcut: 'Ctrl+S', run: downloadSource },
                 { label: t('shell.menu.saveBundle'), shortcut: 'Ctrl+Shift+S', run: saveBundle },
                 { label: t('shell.menu.downloadAssets'), run: downloadAssets },
                 ...(isDesigner ? [{ label: t('shell.menu.revert'), enabled: () => !!lastOpened, hint: t('shell.hint.nothingOpened'), run: revert }] : []),
@@ -1762,7 +1767,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
                 setting(t('shell.menu.showGrid'), () => !!viewPrefs.grid, () => toggleSetting('grid')), setting(t('shell.menu.snapToGrid'), () => !!viewPrefs.snap, () => toggleSetting('snap')),
                 later(t('shell.menu.rulers')), later(t('shell.menu.guides')),
                 { kind: 'submenu', label: t('shell.menu.miniViews'), items: () => [choice(t('shell.menu.miniViews.auto'), () => viewPrefs.lod ?? 'auto', 'auto', value => { viewPrefs.lod = value; saveViewPrefs(); applyViewSettings(); }), choice(t('shell.menu.miniViews.frames'), () => viewPrefs.lod ?? 'auto', 'frames', value => { viewPrefs.lod = value; saveViewPrefs(); applyViewSettings(); }), choice(t('shell.menu.miniViews.never'), () => viewPrefs.lod ?? 'auto', 'full', value => { viewPrefs.lod = value; saveViewPrefs(); applyViewSettings(); })] },
-                { kind: 'submenu', label: t('shell.menu.mouseWheel'), items: () => [choice(t('shell.menu.wheel.scrolls'), () => surface.dataset.ddnWheel ?? 'zoom', 'pan', value => { viewPrefs.wheel = value; saveViewPrefs(); applyViewSettings(false); }), choice(t('shell.menu.wheel.zooms'), () => surface.dataset.ddnWheel ?? 'zoom', 'zoom', value => { viewPrefs.wheel = value; saveViewPrefs(); applyViewSettings(false); })] },
+                { kind: 'submenu', label: t('shell.menu.mouseWheel'), items: () => [choice(t('shell.menu.wheel.scrolls'), () => surface.dataset.sbnWheel ?? 'zoom', 'pan', value => { viewPrefs.wheel = value; saveViewPrefs(); applyViewSettings(false); }), choice(t('shell.menu.wheel.zooms'), () => surface.dataset.sbnWheel ?? 'zoom', 'zoom', value => { viewPrefs.wheel = value; saveViewPrefs(); applyViewSettings(false); })] },
                 later(t('shell.menu.printSize')), separator,
                 ...(isDesigner ? [setting(t('shell.menu.quickToolbar'), () => viewPrefs.quick !== false, () => showSetting('quick'))] : []),
                 setting(t('shell.menu.statusBar'), () => viewPrefs.status !== false, () => showSetting('status')),
@@ -1786,7 +1791,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
                 { label: t('shell.menu.resetLayout'), run: () => { for (const detached of [...detachedPanels.values()])
                         detached.dock(); try {
                         for (const key of Object.keys(localStorage))
-                            if (key.startsWith('ddn.detached.'))
+                            if (key.startsWith('sbn.detached.'))
                                 localStorage.removeItem(key);
                     }
                     catch { /* optional */ } delete viewPrefs.sourceWidth; viewPrefs.sourceHidden = false; viewPrefs.outline = true; saveViewPrefs(); setSourceWidth(340, false); showSource(false); applyViewSettings(); toast(t('shell.layout.reset')); } },
@@ -1899,7 +1904,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         const target = event.target;
         const within = (selector) => !!target && typeof target.closest === 'function' && !!target.closest(selector);
         const typing = !!target?.isContentEditable || within('input, textarea, select, [contenteditable=true]');
-        const inDiagram = within('.ddn-viewer') && target.ownerDocument === doc, inDialog = within('.ddn-ui-dialog');
+        const inDiagram = within('.sbn-viewer') && target.ownerDocument === doc, inDialog = within('.sbn-ui-dialog');
         const mod = event.ctrlKey || event.metaKey, letter = event.code.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase();
         const take = (done) => { if (done)
             event.preventDefault(); };
@@ -1930,7 +1935,7 @@ body[data-ddn-ui-presentation]:not([data-ddn-ui-presentation=standard]){line-hei
         }
         if (typing || inDialog || menuBar.isOpen())
             return;
-        if (event.key === '?' && !mod && !doc.querySelector('.ddn-ui-dialog')) {
+        if (event.key === '?' && !mod && !doc.querySelector('.sbn-ui-dialog')) {
             event.preventDefault();
             showShortcuts();
             return;

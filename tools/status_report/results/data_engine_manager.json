@@ -1,8 +1,8 @@
 {
  "collected_at": "2027-01-01",
  "revision": {
-  "commit": "05d0dfc03",
-  "date": "2026-12-31",
+  "commit": "4abe7e33e",
+  "date": "2027-01-01",
   "uncommitted_code": true
  },
  "tests": {
@@ -22,6 +22,7 @@
   "tools/tests/test_data_surface_host.py::test_firebird_batch_staging_commit_rollback_and_activity_tracking": "passed",
   "tools/tests/test_data_surface_host.py::test_host_buffering_smart_sort_filter_and_companion_views": "passed",
   "tools/tests/test_data_surface_host.py::test_partial_batch_commit_failure_preserves_dirty_tx_and_jumpback_coords": "passed",
+  "tools/tests/test_diagram_edit.py::test_one_table_then_its_database_go_in_nested_regions": "passed",
   "tools/tests/test_duckdb_attachment_actions.py::test_attach_uses_original_pending_transaction_and_repeats_only_read": "passed",
   "tools/tests/test_duckdb_batch4_ops_continuity_storage.py::test_du_aud_18_directive_execution_includes_outputs_and_security_refusals": "passed",
   "tools/tests/test_duckdb_batch4_ops_continuity_storage.py::test_du_aud_19_sql_stream_dump_exact_roundtrip_and_interrupted_rollback": "passed",
@@ -329,7 +330,6 @@
   "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SQ-AUD-11 (SR-F-030562): opens and steps Incremental Integrity Check across unlocked batches": "passed",
   "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SQ-AUD-13 & SQ-AUD-15 (SR-F-030564, SR-F-030565): verifies matching CLI shell & exports/imports native SQL dump": "passed",
   "web/regression/javascript/cdeadmin/SqliteAdminAndSurfaces.spec.jsx::SR-F-030566: exercises SqliteSessionTuningWorkspace across settings, limits, PRAGMAs, db_config, maintenance and descriptor tasks": "passed",
-  "web/regression/javascript/cdeadmin/ToDiagram.spec.jsx::adds one table, then its database, in nested regions that SBN verifies": "passed",
   "web/regression/javascript/cdeadmin/ToolKeyboard.spec.jsx::runs the registered tool command for a table key pressed in the tool window": "passed",
   "web/regression/javascript/cdeadmin/UserDashboard.spec.jsx::draws the attention items of the connections tile with a word and a glyph": "passed",
   "web/regression/javascript/cdeadmin/UserDashboard.spec.jsx::lists favourites and recently used connections, and opens one on a click": "passed",

@@ -75,25 +75,25 @@ def analyse(groups_in: Sequence[Mapping[str, Any]], notes_in: Sequence[Mapping[s
     for g in groups_in:
         kind = _clean(g.get('kind'))
         if kind and kind != GROUP_KIND:
-            issues.append(_issue('DDN-AFFINITY-KIND', 'The kind of a group must be %s, and "%s" is not' % (GROUP_KIND, kind), g['key'], True))
+            issues.append(_issue('SBN-AFFINITY-KIND', 'The kind of a group must be %s, and "%s" is not' % (GROUP_KIND, kind), g['key'], True))
     for n in notes_in:
         kind = _clean(n.get('kind'))
         if kind and kind != NOTE_KIND:
-            issues.append(_issue('DDN-AFFINITY-KIND', 'The kind of a note must be %s, and "%s" is not' % (NOTE_KIND, kind), n['key'], True))
+            issues.append(_issue('SBN-AFFINITY-KIND', 'The kind of a note must be %s, and "%s" is not' % (NOTE_KIND, kind), n['key'], True))
     nested: set[str] = set()
     for g in groups_in:
         for m in g.get('members') or []:
             if m in group_keys and m not in nested:
                 nested.add(m)
-                issues.append(_issue('DDN-AFFINITY-NEST', 'A group cannot be inside another group: it is drawn as a group of its own, after the others; write it at the top level', m, True))
+                issues.append(_issue('SBN-AFFINITY-NEST', 'A group cannot be inside another group: it is drawn as a group of its own, after the others; write it at the top level', m, True))
     for n in notes_in:
         for m in n.get('members') or []:
             if m in note_keys and m not in nested:
                 nested.add(m)
-                issues.append(_issue('DDN-AFFINITY-NEST', 'A note cannot be inside another note: it is drawn after its holder; write it beside it', m, True))
+                issues.append(_issue('SBN-AFFINITY-NEST', 'A note cannot be inside another note: it is drawn after its holder; write it beside it', m, True))
             elif m in group_keys and m not in nested:
                 nested.add(m)
-                issues.append(_issue('DDN-AFFINITY-NEST', 'A group cannot be inside a note: it is drawn as a group of its own; write it at the top level', m, True))
+                issues.append(_issue('SBN-AFFINITY-NEST', 'A group cannot be inside a note: it is drawn as a group of its own; write it at the top level', m, True))
     holder: dict[str, str] = {}
     for g in groups_in:
         for m in g.get('members') or []:
@@ -147,10 +147,10 @@ def analyse(groups_in: Sequence[Mapping[str, Any]], notes_in: Sequence[Mapping[s
         for name in note['also']:
             at = first_with_title.get(_same(name))
             if at is None:
-                issues.append(_issue('DDN-AFFINITY-ALSO', 'The also name "%s" matches no group: write the title of a group' % name, note['key']))
+                issues.append(_issue('SBN-AFFINITY-ALSO', 'The also name "%s" matches no group: write the title of a group' % name, note['key']))
                 continue
             if own is not None and _same(group_blocks[own]['heading']) == _same(name):
-                issues.append(_issue('DDN-AFFINITY-ALSO', 'The also name "%s" is the group this note is already in: name another group' % name, note['key'], True))
+                issues.append(_issue('SBN-AFFINITY-ALSO', 'The also name "%s" is the group this note is already in: name another group' % name, note['key'], True))
                 continue
             also_counts[at] += 1
 
@@ -169,7 +169,7 @@ def analyse(groups_in: Sequence[Mapping[str, Any]], notes_in: Sequence[Mapping[s
         if not t:
             continue
         if t in titles:
-            issues.append(_issue('DDN-AFFINITY-DUPLICATE', 'This group has the same title as an earlier group (ignoring capitals)', b['key']))
+            issues.append(_issue('SBN-AFFINITY-DUPLICATE', 'This group has the same title as an earlier group (ignoring capitals)', b['key']))
         titles.add(t)
     for b in group_blocks:
         seen: set[str] = set()
@@ -178,15 +178,15 @@ def analyse(groups_in: Sequence[Mapping[str, Any]], notes_in: Sequence[Mapping[s
             if not t:
                 continue
             if t in seen:
-                issues.append(_issue('DDN-AFFINITY-DUPLICATE', 'This note has the same text as an earlier note in the same group (ignoring capitals)', n['key']))
+                issues.append(_issue('SBN-AFFINITY-DUPLICATE', 'This note has the same text as an earlier note in the same group (ignoring capitals)', n['key']))
             seen.add(t)
     if not every:
-        issues.append(_issue('DDN-AFFINITY-EMPTY', 'This record has no note yet: add the notes that were written', None))
+        issues.append(_issue('SBN-AFFINITY-EMPTY', 'This record has no note yet: add the notes that were written', None))
     for b in group_blocks:
         if not b['notes']:
-            issues.append(_issue('DDN-AFFINITY-EMPTY', 'This group has no note: put the notes written for this group inside it', b['key']))
+            issues.append(_issue('SBN-AFFINITY-EMPTY', 'This group has no note: put the notes written for this group inside it', b['key']))
     for n in loose:
-        issues.append(_issue('DDN-AFFINITY-UNGROUPED', 'This note is in no group: write it inside a group', n['key'], incomplete=True))
+        issues.append(_issue('SBN-AFFINITY-UNGROUPED', 'This note is in no group: write it inside a group', n['key'], incomplete=True))
     return {'blocks': blocks, 'groups': len(group_blocks), 'notes': len(every), 'pins': sum(1 for n in every if n['pin']), 'issues': issues}
 
 

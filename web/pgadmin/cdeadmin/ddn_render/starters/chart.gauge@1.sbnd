@@ -1,0 +1,27 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "In use"
+        metadata
+            x_record
+                label "In use"
+                value 62
+
+view "view" as "chart.gauge@1"
+    with
+        id "view"
+        title "Disk space in use"
+        selection
+            include
+                item
+                    id "r1"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                mark "gauge"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"

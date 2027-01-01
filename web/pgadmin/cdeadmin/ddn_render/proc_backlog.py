@@ -72,20 +72,20 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     product, sprint_goal = c.option(view, 'product_goal'), c.option(view, 'sprint_goal')
     # `computeBacklog`: a missing product goal is incomplete (warning in a draft, error in a review); every other issue is a warning.
     if not product:
-        diagnostics.append(make_issue('DDN-BACKLOG-GOAL', 'A backlog needs a product goal: set the view option product_goal', None, incomplete=True))
+        diagnostics.append(make_issue('SBN-BACKLOG-GOAL', 'A backlog needs a product goal: set the view option product_goal', None, incomplete=True))
     if not items:
-        diagnostics.append(make_issue('DDN-BACKLOG-EMPTY', 'The backlog has no items', None))
+        diagnostics.append(make_issue('SBN-BACKLOG-EMPTY', 'The backlog has no items', None))
     first_with: set[str] = set()
     for it in items:
         written = c.text_field(c.settings(it.record, 'x_backlog'), 'ready')
         if written and written not in ('yes', 'no'):
-            diagnostics.append(make_issue('DDN-BACKLOG-VALUE', 'ready is yes or no; any other word draws no mark', it.record.id))
+            diagnostics.append(make_issue('SBN-BACKLOG-VALUE', 'ready is yes or no; any other word draws no mark', it.record.id))
         if it.sprint and it.ready != 'yes':
-            diagnostics.append(make_issue('DDN-BACKLOG-READY', 'This item is selected into %s but is not marked ready' % it.sprint, it.record.id))
+            diagnostics.append(make_issue('SBN-BACKLOG-READY', 'This item is selected into %s but is not marked ready' % it.sprint, it.record.id))
         title = c.text_field(it.record.props, 'title') or c.text_field(it.record.props, 'name')
         if title:
             if title in first_with:
-                diagnostics.append(make_issue('DDN-BACKLOG-DUPLICATE', 'Another item already has the title "%s"' % title, it.record.id))
+                diagnostics.append(make_issue('SBN-BACKLOG-DUPLICATE', 'Another item already has the title "%s"' % title, it.record.id))
             else:
                 first_with.add(title)
     left, top = 20.0, 64.0

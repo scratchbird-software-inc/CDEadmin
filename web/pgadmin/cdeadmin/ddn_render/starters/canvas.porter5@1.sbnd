@@ -1,0 +1,10 @@
+version sbnd_v1.00
+
+view "view" as "canvas.porter5@1"
+    with
+        id "view"
+        title "Porter’s five forces"
+        selection
+            include
+        projection
+            options

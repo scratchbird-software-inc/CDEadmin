@@ -11,7 +11,7 @@ the source checkout is never modified.
 """
 from pathlib import Path
 
-PACKAGES = 'project/ddn/packages'
+PACKAGES = 'project/sbn/packages'
 MARK = 'ScratchRobin consumer patch (registry pack cache)'
 
 

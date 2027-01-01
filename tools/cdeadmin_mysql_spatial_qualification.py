@@ -20,7 +20,7 @@ def qualify(output,browser_binary=None,driver_binary=None):
     if output==ROOT or ROOT in output.parents:raise ValueError('Evidence belongs outside source')
     output.mkdir(parents=True,exist_ok=False,mode=0o700)
     paths=['web/pgadmin/cdeadmin/providers/mysql_family/mysql_spatial.py','web/pgadmin/cdeadmin/workspace/mysql_spatial_service.py',
-        'web/pgadmin/static/js/Dialogs/MySQLSpatial.jsx','web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlSpatial.js',
+        'web/pgadmin/static/js/Dialogs/MySQLSpatial.jsx','web/pgadmin/cdeadmin/workspace/figures.py',
         'web/pgadmin/static/vendor/ddn/current/resource-manifest.json',str(Path(__file__).relative_to(ROOT))]
     proof={'complete':False,'interfaces':[],'history_testing':'not run','source_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths}}
     owned=None
@@ -161,7 +161,7 @@ def browser(app,output,sid,password,binary,driver_binary,expected):
         fill('Spatial database','sr_osc');fill('Spatial table','geo');click('Observe geometry columns')
         select('Geometry or binary column','g (geometry; SRID unrestricted)')
         consent=driver.find_element(By.XPATH,'//label[contains(. ,"Allow private geometry inspection")]');consent.click();click('Inspect native geometry')
-        wait.until(lambda b:any('cartesian' in unquote(i.get_attribute('src')) for i in b.find_elements(By.CSS_SELECTOR,'[aria-label="DDN diagram"] img')))
+        wait.until(lambda b:any('cartesian' in unquote(i.get_attribute('src')) for i in b.find_elements(By.CSS_SELECTOR,'[aria-label="SBN diagram"] img')))
         select('Inspect spatial row','row-1: inspected / native-X/Y')
         assert field('WKT in native SRS order').get_attribute('value')=='POINT(43 -79)'
         assert field('WKT X/Y (longitude/latitude for geographic SRS)').get_attribute('value')=='POINT(-79 43)'

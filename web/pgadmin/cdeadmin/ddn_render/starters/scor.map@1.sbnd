@@ -1,0 +1,131 @@
+version sbnd_v1.00
+
+element "c2" as "container"
+    with
+        id "c2"
+        metadata
+            x_scor
+                category "plan"
+        members
+            item
+                id "c2m0"
+
+element "c2m0" as "object"
+    with
+        id "c2m0"
+        title "Demand plan"
+        metadata
+            x_scor
+                owner "Ana Reyes"
+                link "wiki/plan/demand"
+
+element "c3" as "container"
+    with
+        id "c3"
+        metadata
+            x_scor
+                category "order"
+        members
+            item
+                id "c3m0"
+
+element "c3m0" as "object"
+    with
+        id "c3m0"
+        title "Receive orders"
+        metadata
+            x_scor
+                owner "Sales desk"
+                link "wiki/order/receive"
+
+element "c4" as "container"
+    with
+        id "c4"
+        metadata
+            x_scor
+                category "source"
+        members
+            item
+                id "c4m0"
+            item
+                id "c4m1"
+            item
+                id "c4m2"
+
+element "c4m0" as "object"
+    with
+        id "c4m0"
+        title "Buy stocked items"
+        metadata
+            x_scor
+                owner "Purchasing"
+                link "wiki/source/stocked"
+
+element "c4m1" as "object"
+    with
+        id "c4m1"
+        title "Receive goods"
+        metadata
+            x_scor
+                owner "Warehouse"
+
+element "c4m2" as "object"
+    with
+        id "c4m2"
+        title "Supplier lead time"
+        metadata
+            x_scor
+                kind "measure"
+                value 12
+                unit "days"
+                target 10
+
+element "c6" as "container"
+    with
+        id "c6"
+        metadata
+            x_scor
+                category "fulfill"
+        members
+            item
+                id "c6m0"
+
+element "c6m0" as "object"
+    with
+        id "c6m0"
+        title "Delivered on the promised day"
+        metadata
+            x_scor
+                kind "measure"
+                value 93.456
+                unit "%"
+                target 95
+
+view "view" as "scor.map@1"
+    with
+        id "view"
+        title "SCOR supply-chain mapping"
+        selection
+            include
+                item
+                    id "c2"
+                item
+                    id "c2m0"
+                item
+                    id "c3"
+                item
+                    id "c3m0"
+                item
+                    id "c4"
+                item
+                    id "c4m0"
+                item
+                    id "c4m1"
+                item
+                    id "c4m2"
+                item
+                    id "c6"
+                item
+                    id "c6m0"
+        projection
+            options

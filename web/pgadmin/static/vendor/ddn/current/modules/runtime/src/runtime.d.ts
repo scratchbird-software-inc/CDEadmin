@@ -1,4 +1,4 @@
-import type { Diagnostic, ModelSnapshot, OpenResult, Runtime, RuntimeEvent, RuntimeOptions, SourceSet, TaskOptions } from '@ddn/types';
+import type { Diagnostic, ModelSnapshot, OpenResult, Runtime, RuntimeEvent, RuntimeOptions, SourceSet, TaskOptions } from '@sbn/types';
 import type { DecodeResult } from '../../language/src/index.js';
 export { STANDARD_VERSIONS } from './versions.js';
 export interface CommitBoundary {

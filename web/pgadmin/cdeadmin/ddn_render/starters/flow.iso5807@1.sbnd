@@ -1,0 +1,224 @@
+version sbnd_v1.00
+
+element "start" as "flow.start"
+    with
+        id "start"
+        title "02:00"
+
+element "ls" as "flow.loopstart"
+    with
+        id "ls"
+        title "For each supplier"
+
+element "read" as "flow.io"
+    with
+        id "read"
+        title "Read the price list"
+
+element "sort" as "flow.sort"
+    with
+        id "sort"
+        title "Sort by item"
+
+element "valid" as "flow.decision"
+    with
+        id "valid"
+        title "Prices valid?"
+
+element "store" as "flow.process"
+    with
+        id "store"
+        title "Update the prices"
+
+element "key" as "flow.manualinput"
+    with
+        id "key"
+        title "Correct by hand"
+
+element "le" as "flow.loopend"
+    with
+        id "le"
+        title "Next supplier"
+
+element "show" as "flow.display"
+    with
+        id "show"
+        title "Show the summary"
+
+element "end" as "flow.end"
+    with
+        id "end"
+        title "Finished"
+
+relation "r1" as "flow.next"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "ls"
+
+relation "r2" as "flow.next"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "ls"
+            item
+                definition
+                    id "read"
+
+relation "r3" as "flow.next"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "read"
+            item
+                definition
+                    id "sort"
+
+relation "r4" as "flow.next"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "sort"
+            item
+                definition
+                    id "valid"
+
+relation "r5" as "flow.next"
+    with
+        id "r5"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "valid"
+            item
+                definition
+                    id "store"
+
+relation "r6" as "flow.next"
+    with
+        id "r6"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "valid"
+            item
+                definition
+                    id "key"
+
+relation "r7" as "flow.next"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "store"
+            item
+                definition
+                    id "le"
+
+relation "r8" as "flow.next"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "key"
+            item
+                definition
+                    id "le"
+
+relation "r9" as "flow.next"
+    with
+        id "r9"
+        endpoints
+            item
+                definition
+                    id "le"
+            item
+                definition
+                    id "show"
+
+relation "r10" as "flow.next"
+    with
+        id "r10"
+        endpoints
+            item
+                definition
+                    id "show"
+            item
+                definition
+                    id "end"
+
+view "view" as "flow.iso5807@1"
+    with
+        id "view"
+        title "Nightly price import"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "ls"
+                item
+                    id "read"
+                item
+                    id "sort"
+                item
+                    id "valid"
+                item
+                    id "store"
+                item
+                    id "key"
+                item
+                    id "le"
+                item
+                    id "show"
+                item
+                    id "end"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+
+    use "r7" named "appearance:r7"
+        with
+            id "appearance:r7"
+            route
+                target_side "west"
+                target_fraction 0.4
+
+    use "r8" named "appearance:r8"
+        with
+            id "appearance:r8"
+            route
+                target_side "west"
+                target_fraction 0.6

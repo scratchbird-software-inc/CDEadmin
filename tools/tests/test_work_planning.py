@@ -17,7 +17,7 @@ from pgadmin.cdeadmin.work_store.planning import Planning
 from pgadmin.cdeadmin.work_store.store import WorkStore, WorkStoreConflict, WorkStoreError, WorkStoreNotFound
 
 ROOT = Path(__file__).resolve().parents[2]
-VERIFIER = ROOT / 'web/pgadmin/static/vendor/ddn/current/complete/ddn-verifier.js'
+VERIFIER = ROOT / 'web/pgadmin/static/vendor/ddn/current/complete/sbn-verifier.js'
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def _verify(documents: dict[str, str]) -> dict[str, list]:
         pytest.skip('node or the vendored SBN verifier is not available')
     script = ("import { pathToFileURL } from 'node:url';import fs from 'node:fs';const mod = await import(pathToFileURL(process.argv[1]).href);"
               "const v = mod.createVerifier(mod.createCompleteRuntimeOptions());const docs = JSON.parse(fs.readFileSync(0,'utf8'));const out={};"
-              "for (const [k,t] of Object.entries(docs)) { const r = await mod.verifySourcesWithModel(v, mod.createSourceSet({'design.ddn': t},'design.ddn'),"
+              "for (const [k,t] of Object.entries(docs)) { const r = await mod.verifySourcesWithModel(v, mod.createSourceSet({'design.sbnd': t},'design.sbnd'),"
               "{scope:{kind:'workarea'},purpose:'view',level:'semantic'}); out[k]=(r.report?r.report.diagnostics:r.diagnostics)||[]; }"
               "v.destroy();process.stdout.write(JSON.stringify(out));")
     done = subprocess.run(['node', '--input-type=module', '-e', script, str(VERIFIER)], input=json.dumps(documents), capture_output=True, text=True, timeout=120)
@@ -177,7 +177,7 @@ def test_a_person_without_capacity_is_drawn_so_and_overbooking_is_a_warning_not_
     items = plan.list(7)
     out = _verify({'nocap': plan_ddn.resources(items, {}), 'over': plan_ddn.resources(items, {'Ann': 10})})
     assert [d for d in out['nocap'] if d.get('severity') == 'error'] == []
-    assert [d for d in out['over'] if d.get('severity') == 'error'] == [] and any(d['code'] == 'DDN-LOAD-OVER' for d in out['over'])
+    assert [d for d in out['over'] if d.get('severity') == 'error'] == [] and any(d['code'] == 'SBN-LOAD-OVER' for d in out['over'])
 
 
 def test_text_is_quoted_and_a_view_is_bounded():
@@ -221,7 +221,7 @@ def test_the_routes_keep_the_plan_and_serve_its_views(tmp_path, monkeypatch):
     assert c.put('/cdeadmin/work/plan/%s' % a['id'], json={'version': 1, 'progress': 60}).status_code == 409
     for view in plan_ddn.VIEWS:
         got = c.get('/cdeadmin/work/plan/ddn?view=%s&from=2026-10-01&to=2026-10-31' % view)
-        assert got.status_code == 200 and got.get_json()['data']['ddn'].startswith('version ddn-next-1'), view
+        assert got.status_code == 200 and got.get_json()['data']['ddn'].startswith('version sbnd_v1.00'), view
     assert c.get('/cdeadmin/work/plan/ddn?view=pie').status_code == 400 and c.get('/cdeadmin/work/plan/ddn?view=calendar').status_code == 400
     assert [e['day'] for e in c.get('/cdeadmin/work/plan/calendar?from=2026-10-29&to=2026-10-31').get_json()['data']['items']] == ['2026-10-30']
     assert c.delete('/cdeadmin/work/plan/%s' % b['id']).status_code == 409
@@ -242,6 +242,6 @@ def test_the_sample_views_the_viewer_render_test_reads_are_what_this_module_writ
     if os.environ.get('UPDATE_PLAN_FIXTURES'):
         FIXTURES.mkdir(parents=True, exist_ok=True)
         for name, text in written.items():
-            (FIXTURES / (name + '.ddn')).write_text(text, encoding='utf-8')
+            (FIXTURES / (name + '.sbnd')).write_text(text, encoding='utf-8')
     for name, text in written.items():
-        assert (FIXTURES / (name + '.ddn')).read_text(encoding='utf-8') == text, '%s changed: run with UPDATE_PLAN_FIXTURES=1 and re-run the viewer test' % name
+        assert (FIXTURES / (name + '.sbnd')).read_text(encoding='utf-8') == text, '%s changed: run with UPDATE_PLAN_FIXTURES=1 and re-run the viewer test' % name

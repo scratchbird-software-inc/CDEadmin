@@ -1,5 +1,5 @@
-// PlantUML Salt wireframe → DDN wireframe.ui@2. Widgets become controls inside one screen frame: text → label, "text" → input,
-// [button], [X]/[ ] → checkbox, (X)/( ) → radio, ^a^b^ → dropdown, {/ a | b } → tabs. DDN lays controls out itself, so the grid
+// PlantUML Salt wireframe → SBN wireframe.ui@2. Widgets become controls inside one screen frame: text → label, "text" → input,
+// [button], [X]/[ ] → checkbox, (X)/( ) → radio, ^a^b^ → dropdown, {/ a | b } → tabs. SBN lays controls out itself, so the grid
 // positions of Salt are not carried (controls keep their reading order).
 import { Names, q, Writer } from '../common.js';
 import { plain } from './common.js';
@@ -99,7 +99,7 @@ export function fromPlantUmlSalt(lines, context) {
             if (mode === '#' || mode === '!' || mode === '-') {
                 flattened = true;
                 if (mode === '#')
-                    notes.approximated(n, 'A table ({#) is drawn as separate controls in reading order; DDN\'s grid has column names only, no cell contents');
+                    notes.approximated(n, 'A table ({#) is drawn as separate controls in reading order; SBN\'s grid has column names only, no cell contents');
             }
             else if (mode === 'T')
                 notes.unsupported(n, 'A tree ({T) is not carried');
@@ -146,8 +146,8 @@ export function fromPlantUmlSalt(lines, context) {
     if (separators)
         notes.dropped(lines[0]?.n ?? 0, 'Separator lines (==, .., ~~, --) not carried');
     if (!controls.length)
-        return { ddn: '', diagram: 'salt', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The Salt wireframe has no controls, so there is nothing to draw' }] };
-    notes.approximated(controls[0].line, 'Controls are placed by DDN (top to bottom in reading order); the Salt grid layout (columns and rows) is not carried');
+        return { sbn: '', diagram: 'salt', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The Salt wireframe has no controls, so there is nothing to draw' }] };
+    notes.approximated(controls[0].line, 'Controls are placed by SBN (top to bottom in reading order); the Salt grid layout (columns and rows) is not carried');
     const profile = 'wireframe.ui@2', names = new Names(), out = new Writer();
     const viewName = names.fresh(context.title ?? 'Wireframe'), frame = names.fresh('Screen');
     const ids = [];
@@ -165,6 +165,6 @@ export function fromPlantUmlSalt(lines, context) {
         out.line(1, `element ${q(id)} as ${c.role}`).line(2, 'with');
         out.block(3, { id, ...(Object.keys(x).length ? { metadata: { x_ui: x } } : {}) });
     }
-    return { ddn: out.toString(), diagram: 'salt', profile, report: notes.list };
+    return { sbn: out.toString(), diagram: 'salt', profile, report: notes.list };
 }
 //# sourceMappingURL=salt.js.map

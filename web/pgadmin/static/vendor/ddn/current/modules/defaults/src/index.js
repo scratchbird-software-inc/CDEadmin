@@ -128,10 +128,10 @@ function canonicalOwner(owner) { return aliases[owner] ?? owner; }
 export function validateProperty(owner, path, value, context = {}) {
     owner = canonicalOwner(owner);
     if (!path || path.split('.').some(k => ['__proto__', 'constructor', 'prototype'].includes(k)))
-        return [{ code: 'DDN-PROPERTY-PATH', severity: 'error', message: 'Invalid property path' }];
+        return [{ code: 'SBN-PROPERTY-PATH', severity: 'error', message: 'Invalid property path' }];
     const property = definition(owner, path);
     if (property && !property.settable)
-        return [{ code: 'DDN-PROPERTY-READONLY', severity: 'error', message: `${owner}.${path} is not author-settable` }];
+        return [{ code: 'SBN-PROPERTY-READONLY', severity: 'error', message: `${owner}.${path} is not author-settable` }];
     const record = {};
     setPath(record, path, value);
     if (context.role && owner === 'definition')
@@ -145,11 +145,11 @@ export function validateProperty(owner, path, value, context = {}) {
     const payload = context.category === 'relation' ? 'qualifiers' : 'content';
     if (coreType && (path === payload || path.startsWith(payload + '.'))) {
         const relative = '/' + path.slice(payload.length + 1).replaceAll('.', '/');
-        return validateSchema(coreType.schema, record[payload] ?? {}).filter(issue => issue.keyword !== 'required' || issue.path.startsWith(relative)).map(issue => ({ code: 'DDN-PROPERTY-' + issue.keyword.toUpperCase(), severity: 'error', message: `${owner}.${path}: ${issue.message}` }));
+        return validateSchema(coreType.schema, record[payload] ?? {}).filter(issue => issue.keyword !== 'required' || issue.path.startsWith(relative)).map(issue => ({ code: 'SBN-PROPERTY-' + issue.keyword.toUpperCase(), severity: 'error', message: `${owner}.${path}: ${issue.message}` }));
     }
     const roleSchema = ['content', 'metadata', 'properties', 'qualifiers'].includes(path.split('.')[0]) ? role?.schema ?? (coreType ? (schemas[owner] ?? owner) : undefined) : undefined;
     const issues = roleSchema !== undefined ? validateSchema(roleSchema, record).filter(issue => issue.keyword !== 'required' || issue.path.startsWith('/' + path.replaceAll('.', '/'))) : property && path === property.path ? validateSchema(property.schema, value) : validateSchema(schemas[owner] ?? owner, record).filter(issue => issue.keyword !== 'required' || issue.path.startsWith('/' + path.replaceAll('.', '/')));
-    return issues.map(issue => ({ code: 'DDN-PROPERTY-' + issue.keyword.toUpperCase(), severity: 'error', message: `${owner}.${path}: ${issue.message}` }));
+    return issues.map(issue => ({ code: 'SBN-PROPERTY-' + issue.keyword.toUpperCase(), severity: 'error', message: `${owner}.${path}: ${issue.message}` }));
 }
 function matches(selector, record, owner, context) {
     if (selector.owner && canonicalOwner(selector.owner) !== owner && !(owner === 'appearance' && context.definition && canonicalOwner(selector.owner) === 'definition'))
@@ -254,7 +254,7 @@ export function resolve(record, owner, context = {}) {
             set('body', 'draft', 'standard:content');
     }
     if (owner === 'workarea' && !own(record, 'allow_foreign_views'))
-        set('allow_foreign_views', (record.method ?? context.method ?? 'ddn') === 'ddn', 'standard:context');
+        set('allow_foreign_views', (record.method ?? context.method ?? 'sbn') === 'sbn', 'standard:context');
     if (owner === 'source' && !own(record, 'refresh'))
         set('refresh', record.mode === 'host' ? 'supplied' : 'manual', 'standard:context');
     const surface = getViewSurfacePreset(owner === 'view_definition' ? getPath(record, 'surface.preset') : context.surfacePreset);
@@ -282,7 +282,7 @@ export function resolve(record, owner, context = {}) {
         for (const [path, value] of ruleDeclarations(rule)) {
             const p = definition(owner, path);
             if (!p || !p.defaultable || (css && !p.css)) {
-                diagnostics.push({ code: 'DDN-DEFAULT-INELIGIBLE', severity: 'error', message: `${origin} cannot set ${owner}.${path}` });
+                diagnostics.push({ code: 'SBN-DEFAULT-INELIGIBLE', severity: 'error', message: `${origin} cannot set ${owner}.${path}` });
                 continue;
             }
             const errors = validateProperty(owner, path, value, context);
@@ -347,7 +347,7 @@ export function resolve(record, owner, context = {}) {
             const ink = themeInfo(getPath(values, 'style.theme'))?.ink, best = [ink, '#000000', '#ffffff'].filter((c) => !!c).sort((x, y) => contrastRatio(y, fill) - contrastRatio(x, fill))[0];
             const authored = (path) => { const origin = origins.get(path); return !!origin && (origin.startsWith('file:') || origin === 'css'); };
             if (authored('text.color') || authored('background.color'))
-                diagnostics.push({ code: 'DDN-CONTRAST-LOW', severity: 'warning', message: `Text colour ${String(text)} on fill ${String(fill)} has a contrast of ${ratio.toFixed(2)}:1, below ${minimumTextContrast}:1 (WCAG AA); it is drawn in ${best}.` });
+                diagnostics.push({ code: 'SBN-CONTRAST-LOW', severity: 'warning', message: `Text colour ${String(text)} on fill ${String(fill)} has a contrast of ${ratio.toFixed(2)}:1, below ${minimumTextContrast}:1 (WCAG AA); it is drawn in ${best}.` });
             set('text.color', best, 'standard:contrast-repair');
         }
     }
@@ -379,11 +379,11 @@ export function resolve(record, owner, context = {}) {
     if (owner === 'view_definition') {
         const width = getPath(values, 'surface.width'), height = getPath(values, 'surface.height');
         if ((width === null) !== (height === null))
-            diagnostics.push({ code: 'DDN-SURFACE-SIZE', severity: 'error', message: 'Fixed view surfaces require both width and height; dynamic surfaces use null for both.' });
+            diagnostics.push({ code: 'SBN-SURFACE-SIZE', severity: 'error', message: 'Fixed view surfaces require both width and height; dynamic surfaces use null for both.' });
         if (typeof width === 'number' && typeof height === 'number') {
             const inset = Number(getPath(values, 'surface.padding')) * Number(getPath(values, 'surface.scale')) * 2;
             if (inset >= Math.min(width, height))
-                diagnostics.push({ code: 'DDN-SURFACE-PADDING', severity: 'error', message: 'Surface padding must leave a positive drawable width and height.' });
+                diagnostics.push({ code: 'SBN-SURFACE-PADDING', severity: 'error', message: 'Surface padding must leave a positive drawable width and height.' });
         }
     }
     return { values, properties: leaves(values).map(([path, value]) => ({ path, value, origin: origins.get(path) ?? 'file' })), diagnostics };
@@ -395,7 +395,7 @@ export function resolveProperties(snapshot, target, context = {}) {
     const records = index.records;
     let item = resolveRecord(records, target.file, target);
     if (!item)
-        return { values: {}, properties: [], diagnostics: [{ code: 'DDN-REFERENCE', severity: 'error', message: 'Target does not resolve', target }] };
+        return { values: {}, properties: [], diagnostics: [{ code: 'SBN-REFERENCE', severity: 'error', message: 'Target does not resolve', target }] };
     const occurrence = context.appearance ? resolveRecord(records, context.appearance.file, context.appearance) : item.owner === 'appearance' ? item : undefined;
     const placement = !occurrence && item.owner === 'view_placement' ? item : undefined;
     const definitionRecord = occurrence ? resolveRecord(records, occurrence.file, occurrence.record.target) : placement ? resolveRecord(records, placement.file, placement.record.target) : item.owner === 'definition' ? item : undefined;
@@ -435,7 +435,7 @@ export function resolveProperties(snapshot, target, context = {}) {
                     continue;
                 const provider = resolveRecord(records, fileId, ref);
                 if (provider?.owner !== 'definition' || provider.record.role !== 'core::Style' || provider.record.category === 'relation' || getPath(provider.record, 'content.kind') !== 'defaults') {
-                    providerDiagnostics.push({ code: 'DDN-DEFAULT-PROVIDER', severity: 'error', message: 'A defaults reference must resolve to a core::Style definition with content.kind defaults' });
+                    providerDiagnostics.push({ code: 'SBN-DEFAULT-PROVIDER', severity: 'error', message: 'A defaults reference must resolve to a core::Style definition with content.kind defaults' });
                     continue;
                 }
                 // Its own definition.defaults concern that Style's appearances,
@@ -444,8 +444,8 @@ export function resolveProperties(snapshot, target, context = {}) {
             }
         return result;
     };
-    const profile = typeof view?.record.profile === 'string' ? view.record.profile : typeof item.record.profile === 'string' ? item.record.profile : 'ddn@1';
-    const method = view ? methodNames[getProfile(profile)?.method ?? ''] : typeof wa?.method === 'string' ? wa.method : 'ddn';
+    const profile = typeof view?.record.profile === 'string' ? view.record.profile : typeof item.record.profile === 'string' ? item.record.profile : 'sbn@1';
+    const method = view ? methodNames[getProfile(profile)?.method ?? ''] : typeof wa?.method === 'string' ? wa.method : 'sbn';
     let theme, themeOrigin, surfaceTypography;
     // A workarea theme reaches views without their own and elements resolved outside a view.
     const workareaRecord = item.owner === 'workarea' ? undefined : records.find(r => r.owner === 'workarea' && r.file === snapshot.rootFile);
@@ -495,10 +495,10 @@ export function resolveProperties(snapshot, target, context = {}) {
 }
 export const previewPaths = Object.freeze(['background.color', 'border.color', 'opacity', 'text.color']);
 export function validatePreview(value) {
-    return Object.entries(value).flatMap(([path, v]) => !previewPaths.includes(path) ? [{ code: 'DDN-PREVIEW', severity: 'error', message: `${path} is not a paint-preview property` }] : validateProperty('appearance', path, v));
+    return Object.entries(value).flatMap(([path, v]) => !previewPaths.includes(path) ? [{ code: 'SBN-PREVIEW', severity: 'error', message: `${path} is not a paint-preview property` }] : validateProperty('appearance', path, v));
 }
 export function createDefaultsResolver(options) {
-    if (options.defaultsVersion !== 'ddn-next-1')
+    if (options.defaultsVersion !== 'sbnd_v1.00')
         throw new Error('Unsupported defaults version ' + options.defaultsVersion);
     return { resolve: (record, owner, context = {}) => resolve(record, owner, { ...context, styles: context.styles ?? options.styles ?? [] }) };
 }
@@ -536,7 +536,7 @@ export function allocateColumnPercentages(percentages) {
 export function parseStylesheet(text) {
     const diagnostics = [];
     const result = [];
-    const fail = (message) => diagnostics.push({ code: 'DDN-CSS', severity: 'error', message });
+    const fail = (message) => diagnostics.push({ code: 'SBN-CSS', severity: 'error', message });
     const escaped = (source, at) => {
         let slashes = 0;
         while (at > 0 && source[--at] === '\\')
@@ -596,7 +596,7 @@ export function parseStylesheet(text) {
         }
         position = end;
         if (header.startsWith('@')) {
-            fail('CSS at-rules and imports are not available to DDN styles');
+            fail('CSS at-rules and imports are not available to SBN styles');
             continue;
         }
         const body = source.slice(open + 1, end - 1), declarations = {}, important = [];
@@ -670,7 +670,7 @@ export function parseStylesheet(text) {
             const tokens = rest.match(/#[\w-]+|\.[\w@.-]+|\[[^\]]+\]|[^\s]+/g) ?? [];
             // Parse class/id tokens independently so compound hooks have normal CSS meaning.
             rest = rest.replace(/\[([\w-]+)\s*=\s*(["']?)([^"'\]]+)\2\]/g, (_whole, key, _q, value) => {
-                const name = key.replace(/^data-ddn-/, '');
+                const name = key.replace(/^data-sbn-/, '');
                 if (['owner', 'method', 'profile', 'subtype', 'role', 'category', 'id', 'file', 'catalogue'].includes(name)) {
                     selector[name] = value.trim();
                     specificity += 10;

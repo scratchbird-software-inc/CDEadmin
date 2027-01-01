@@ -38,7 +38,7 @@ driver for focused event calling-convention diagnosis. Its diagnostic receipt
 cannot qualify a backend release.
 Independent workflow fixtures cover editor execution, row SQL, templates,
 profiling/statistics, data export/import, test-data generation, metadata search,
-BLOB operations, DDN/native SQL replay, events, recreate-empty and registration
+BLOB operations, SBN/native SQL replay, events, recreate-empty and registration
 clone/move. Failures are collected without discarding other workflow outcomes.
 Each workflow must release its handles and remove its owned databases.
 Each workflow runs in a separate bounded native process. A crash or stalled
@@ -89,13 +89,13 @@ Firebird-specific qualification. The workflow checks out the exact candidate
 revision. ``frontend-install`` supplies the locked Node dependencies used by
 backend helpers; the ``frontend`` stage separately compiles the application.
 The workflow also checks out
-the DDN revision recorded by that candidate. Source checkout uses
+the SBN revision recorded by that candidate. Source checkout uses
 LF files on every host, avoiding accidental hash differences from Git conversion.
-Before each build/test batch, the current designated DDN snapshot is refreshed
+Before each build/test batch, the current designated SBN snapshot is refreshed
 with its runtime, editor, declarations, assets and provenance together.
-The portable DDN build-path correction is applied in isolated captures on every
+The portable SBN build-path correction is applied in isolated captures on every
 host, keeping the consumed bundle and its provenance consistent across the matrix.
-Native development evidence also preserves the consumed DDN provenance manifest
+Native development evidence also preserves the consumed SBN provenance manifest
 so source and dependency differences can be reviewed directly.
 
 After installing the native dependencies and selecting the qualified complete
@@ -115,7 +115,7 @@ Source and artifact reconciliation
 -----------------------------------
 
 ``platform.json`` records operating system/architecture, Python, the exact source
-revision and dirty state, hashes of all tracked/unignored source, DDN revision
+revision and dirty state, hashes of all tracked/unignored source, SBN revision
 and artifacts, native binary format/hash, mode receipts and owned cleanup.
 Source hashes are checked again after execution. Every published receipt/log is
 hashed; native security databases and private runtime directories are excluded.
@@ -140,7 +140,7 @@ Candidate collection
 
 ``tools/firebird_release_candidate.py`` collects the native matrix for one clean,
 committed candidate from the Linux x64 qualification host. Refresh the current
-DDN dependency before commit validation, commit and publish the candidate, then
+SBN dependency before commit validation, commit and publish the candidate, then
 dispatch the targeted native workflow above against that exact revision. Supply
 the resulting run ID and a complete, matching Linux Firebird runtime::
 
@@ -159,7 +159,7 @@ evidence directory. Runtime directories, security databases and keys are exclude
 
 The collector admits only this repository's native workflow dispatch for the
 candidate's exact revision. Artifact names, repository identity, run ID, rerun
-attempt, retention, host, clean source fingerprint and DDN artifacts must all
+attempt, retention, host, clean source fingerprint and SBN artifacts must all
 match. A rerun during capture invalidates the collection. It never fills a
 missing host with an older artifact or relabels a development-only run as backend
 release proof. Failed hosts and downloads are retained in the failure inventory

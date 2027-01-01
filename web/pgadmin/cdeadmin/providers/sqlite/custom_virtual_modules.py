@@ -3,7 +3,7 @@ for installed SQLite custom virtual modules (SQ-AUD-08).
 
 No raw native-action or arbitrary SQL string is admitted: each supported source-available
 loadable module has a typed option contract, eponymous-only table-valued functions are
-explicitly distinguished from persistent CREATE VIRTUAL TABLE modules, and DDN / retained
+explicitly distinguished from persistent CREATE VIRTUAL TABLE modules, and SBN / retained
 reproduction checks live PRAGMA module_list availability and shadow storage authorizer events.
 """
 from __future__ import annotations

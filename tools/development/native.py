@@ -193,17 +193,17 @@ def install_scratchbird_driver(env, evidence):
 
 def ddn(evidence):
     source = Path(os.environ.get('SCRATCHROBIN_DDN_SOURCE',
-                                str(ROOT.parent / 'Diagram-Design-Notation')))
+                                str(ROOT.parent / 'ScratchBird-Notation')))
     work = Path(os.environ.get('SCRATCHROBIN_DDN_WORK',
                               str(evidence / 'ddn-intake')))
     if not source.is_dir():
-        raise RuntimeError('Provide a public Diagram-Design-Notation checkout and set '
+        raise RuntimeError('Provide a public ScratchBird-Notation checkout and set '
                            'SCRATCHROBIN_DDN_SOURCE to it')
     command(['git', '-C', source, 'rev-parse', 'HEAD'])
     command(['git', '-C', source, 'status', '--short'])
-    print((source / 'project/ddn/README.md').read_text(
+    print((source / 'project/sbn/README.md').read_text(
         encoding='utf-8'), flush=True)
-    print((source / 'project/ddn/packages/types/src/browser.d.ts').read_text(encoding='utf-8'), flush=True)
+    print((source / 'project/sbn/packages/types/src/browser.d.ts').read_text(encoding='utf-8'), flush=True)
     command([sys.executable, ROOT / 'tools/refresh_ddn.py', '--source',
              source, '--work', work], log=evidence / 'ddn.log')
     shutil.copyfile(ROOT / 'web/pgadmin/static/vendor/ddn/current/resource-manifest.json',
@@ -212,7 +212,7 @@ def ddn(evidence):
 
 def stage(name, evidence):
     env = environment()
-    env.setdefault('SCRATCHROBIN_DDN_SOURCE', str(ROOT.parent / 'Diagram-Design-Notation'))
+    env.setdefault('SCRATCHROBIN_DDN_SOURCE', str(ROOT.parent / 'ScratchBird-Notation'))
     env.setdefault('SCRATCHROBIN_DDN_WORK', str(evidence / 'ddn-intake'))
     if name == 'prerequisites':
         if os.environ.get('GITHUB_ACTIONS') != 'true':
@@ -370,6 +370,7 @@ def stage(name, evidence):
         ddn(evidence)
     elif name in {'frontend', 'frontend-install'}:
         ddn(evidence)
+        command([sys.executable, ROOT / 'tools/development/drawing_kernel.py', evidence / 'build'], log=evidence / 'drawing-kernel.log')
         command(['corepack', 'yarn', 'install', '--immutable'],
                 cwd=ROOT / 'web', env=env, log=evidence / 'yarn-install.log')
         if name == 'frontend-install':

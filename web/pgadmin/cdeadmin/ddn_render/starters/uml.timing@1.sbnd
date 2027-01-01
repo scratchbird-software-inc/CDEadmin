@@ -1,0 +1,44 @@
+version sbnd_v1.00
+
+element "s1" as "application"
+    with
+        id "s1"
+        title "Controller"
+        metadata
+            x_states
+                item
+                    at 0
+                    state "red"
+                item
+                    at 25
+                    state "green"
+                item
+                    at 55
+                    state "amber"
+
+element "s2" as "application"
+    with
+        id "s2"
+        title "Pedestrian"
+        metadata
+            x_states
+                item
+                    at 0
+                    state "wait"
+                item
+                    at 25
+                    state "walk"
+                item
+                    at 45
+                    state "wait"
+
+view "view" as "uml.timing@1"
+    with
+        id "view"
+        title "Timing diagram"
+        selection
+            include
+                item
+                    id "s1"
+                item
+                    id "s2"

@@ -12,9 +12,9 @@ export function computeBacklog(inputs, productGoal, sprintGoal) {
     const issues = [];
     const goal = clean(productGoal);
     if (!goal)
-        issues.push({ code: 'DDN-BACKLOG-GOAL', message: 'A backlog needs a product goal: set the view option product_goal', incomplete: true });
+        issues.push({ code: 'SBN-BACKLOG-GOAL', message: 'A backlog needs a product goal: set the view option product_goal', incomplete: true });
     if (!inputs.length)
-        issues.push({ code: 'DDN-BACKLOG-EMPTY', message: 'The backlog has no items' });
+        issues.push({ code: 'SBN-BACKLOG-EMPTY', message: 'The backlog has no items' });
     const items = inputs.map((n, i) => {
         const written = clean(n.ready);
         return { key: n.key, title: n.title, rank: i + 1, size: clean(n.size), ready: written === 'yes' || written === 'no' ? written : '', sprint: clean(n.sprint), note: clean(n.note), evidence: clean(n.evidence), owner: clean(n.owner) };
@@ -23,13 +23,13 @@ export function computeBacklog(inputs, productGoal, sprintGoal) {
     inputs.forEach((n, i) => {
         const written = clean(n.ready), item = items[i];
         if (written && written !== 'yes' && written !== 'no')
-            issues.push({ code: 'DDN-BACKLOG-VALUE', message: 'ready is yes or no; any other word draws no mark', key: n.key });
+            issues.push({ code: 'SBN-BACKLOG-VALUE', message: 'ready is yes or no; any other word draws no mark', key: n.key });
         if (item.sprint && item.ready !== 'yes')
-            issues.push({ code: 'DDN-BACKLOG-READY', message: `This item is selected into ${item.sprint} but is not marked ready`, key: n.key });
+            issues.push({ code: 'SBN-BACKLOG-READY', message: `This item is selected into ${item.sprint} but is not marked ready`, key: n.key });
         const title = clean(n.title);
         if (title) {
             if (firstWith.has(title))
-                issues.push({ code: 'DDN-BACKLOG-DUPLICATE', message: `Another item already has the title "${title}"`, key: n.key });
+                issues.push({ code: 'SBN-BACKLOG-DUPLICATE', message: `Another item already has the title "${title}"`, key: n.key });
             else
                 firstWith.set(title, n.key);
         }

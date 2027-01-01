@@ -1,0 +1,75 @@
+version sbnd_v1.00
+
+element "K1" as "object"
+    with
+        id "K1"
+        title "Deliver the cartons"
+        metadata
+            x_sup
+                kind "commitment"
+                id "K1"
+                party "Supplier Ltd"
+                due "9 Oct"
+                status "accepted"
+                evidence "Goods-in note"
+                agreed "both"
+
+element "K2" as "object"
+    with
+        id "K2"
+        title "Hold the price"
+        metadata
+            x_sup
+                kind "commitment"
+                id "K2"
+                party "Supplier Ltd"
+                due "31 Dec"
+                status "open"
+                agreed "supplier"
+
+element "Q1" as "object"
+    with
+        id "Q1"
+        title "Crushed cartons"
+        metadata
+            x_sup
+                kind "issue"
+                id "Q1"
+                raised "Buyer Co"
+                commitment "K1"
+                status "open"
+                agreed "buyer"
+
+element "H1" as "object"
+    with
+        id "H1"
+        title "Cartons at the dock"
+        metadata
+            x_sup
+                kind "handoff"
+                id "H1"
+                from "Supplier Ltd"
+                to "Buyer Co"
+                time "9 Oct"
+                commitment "K2"
+                agreed "none"
+
+view "view" as "sup.record@1"
+    with
+        id "view"
+        title "Supplier collaboration"
+        selection
+            include
+                item
+                    id "K1"
+                item
+                    id "K2"
+                item
+                    id "Q1"
+                item
+                    id "H1"
+        projection
+            options
+                sup_record "Demo"
+                sup_buyer "Buyer Co"
+                sup_supplier "Supplier Ltd"

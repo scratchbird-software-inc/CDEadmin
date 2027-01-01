@@ -26,7 +26,7 @@ export interface OstLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type OstCode = 'DDN-OST-KIND' | 'DDN-OST-OUTCOME' | 'DDN-OST-PARENT' | 'DDN-OST-CYCLE' | 'DDN-OST-EVIDENCE' | 'DDN-OST-SOURCE' | 'DDN-OST-STATUS' | 'DDN-OST-UNTESTED' | 'DDN-OST-ORPHAN';
+export type OstCode = 'SBN-OST-KIND' | 'SBN-OST-OUTCOME' | 'SBN-OST-PARENT' | 'SBN-OST-CYCLE' | 'SBN-OST-EVIDENCE' | 'SBN-OST-SOURCE' | 'SBN-OST-STATUS' | 'SBN-OST-UNTESTED' | 'SBN-OST-ORPHAN';
 /** `incomplete` marks something that is only missing (a kind, the one outcome): a warning while the file is a draft, an error in a review. `error` marks a wrong value or shape: always an error. */
 export interface OstIssue {
     readonly code: OstCode;

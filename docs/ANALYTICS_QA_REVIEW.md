@@ -64,7 +64,7 @@ Deeper per-dialog testing (each field, each submit and cancel, each error path) 
 | Design tab | Save Draft | yes (D1 fixed) | yes |
 | | In Progress, In Review | yes (status advances) | yes |
 | | Accept, Checkpoints & Diff, Git Sync, Where Used | dialogs open | no |
-| | Branch Draft, Export DDN | acts, banner shown | no |
+| | Branch Draft, Export SBN | acts, banner shown | no |
 | Query & Cards | Structured Query Builder, Parameters & Review Flags | dialogs open | U2 found |
 | Chart & Accessibility | Axis & Number Formatters, Accessible Data Table | opens / toggles | no |
 | SQL & AI Draft | Compile Dialect SQL, Import SQL, BYOK AI Draft | dialogs open | no |

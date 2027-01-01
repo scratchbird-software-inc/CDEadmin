@@ -78,7 +78,7 @@ Nothing below has been changed. **The earlier `bi` package is not all earlier:**
 * `bi/alerts.py` (1285 lines)
 * `bi/builder.py` (123 lines)
 * `bi/convert.py` (679 lines)
-* `bi/dashboard_ddn.py` (510 lines)
+* `bi/dashboard_ddn.py` (394 lines)
 * `bi/dashboard_models.py` (533 lines)
 * `bi/dashboards.py` (416 lines)
 * `bi/embed_scheduler.py` (117 lines)

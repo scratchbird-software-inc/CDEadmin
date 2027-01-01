@@ -1,0 +1,213 @@
+version sbnd_v1.00
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "What went well?"
+        metadata
+            x_retro
+                kind "prompt"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "What should we change?"
+        metadata
+            x_retro
+                kind "prompt"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Pairing on the payment code was a big help"
+        metadata
+            x_retro
+                kind "contribution"
+                author "Priya"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Code reviews waited two days for a reply"
+        metadata
+            x_retro
+                kind "contribution"
+                author "anonymous"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "The handover notes left out the test accounts"
+        metadata
+            x_retro
+                kind "contribution"
+                author "Tom"
+                note "Raised again from Sprint 5"
+
+element "t1" as "object"
+    with
+        id "t1"
+        title "Working together"
+        metadata
+            x_retro
+                kind "theme"
+
+element "t2" as "object"
+    with
+        id "t2"
+        title "Review speed"
+        metadata
+            x_retro
+                kind "theme"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Pair on every payment story"
+        metadata
+            x_retro
+                kind "action"
+                owner "Priya"
+                due "2027-01-15"
+                status "done"
+                followup "Started in Sprint 8"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Set up a review rota"
+        metadata
+            x_retro
+                kind "action"
+                owner "Tom"
+                status "open"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Write a handover checklist"
+        metadata
+            x_retro
+                kind "action"
+                status "dropped"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "c1"
+            item
+                definition
+                    id "p1"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "c2"
+            item
+                definition
+                    id "p2"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "c3"
+            item
+                definition
+                    id "p2"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "c1"
+            item
+                definition
+                    id "t1"
+
+relation "l5" as "assoc"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "c2"
+            item
+                definition
+                    id "t2"
+
+relation "l6" as "assoc"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "t1"
+            item
+                definition
+                    id "a1"
+
+relation "l7" as "assoc"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "t2"
+            item
+                definition
+                    id "a2"
+
+view "view" as "retro.board@1"
+    with
+        id "view"
+        title "Retrospective board"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "t1"
+                item
+                    id "t2"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+        projection
+            options
+                sprint "Sprint 7"

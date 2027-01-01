@@ -1,0 +1,259 @@
+version sbnd_v1.00
+
+element "s" as "flow.start"
+    with
+        id "s"
+        title "Request"
+        metadata
+            x_event
+                type "message"
+
+element "plan" as "flow.process"
+    with
+        id "plan"
+        title "Plan the visit"
+
+element "split" as "flow.gateway"
+    with
+        id "split"
+        title ""
+        metadata
+            x_gateway
+                type "parallel"
+
+element "parts" as "flow.subprocess"
+    with
+        id "parts"
+        title "Order the parts"
+        metadata
+            x_activity
+                collapsed true
+
+element "call" as "flow.process"
+    with
+        id "call"
+        title "Call the customer"
+        metadata
+            x_activity
+                markers
+                    item "loop"
+
+element "joinp" as "flow.gateway"
+    with
+        id "joinp"
+        title ""
+        metadata
+            x_gateway
+                type "parallel"
+
+element "fix" as "flow.process"
+    with
+        id "fix"
+        title "Repair on site"
+        metadata
+            x_activity
+                markers
+                    item "sequential"
+
+element "late" as "flow.intermediate"
+    with
+        id "late"
+        title "After 2 hours"
+        metadata
+            x_event
+                type "timer"
+                position "boundary"
+                interrupting false
+                on
+                    id "fix"
+
+element "done" as "flow.end"
+    with
+        id "done"
+        title "Repaired"
+        metadata
+            x_event
+                type "none"
+
+element "told" as "flow.end"
+    with
+        id "told"
+        title "Planner told"
+        metadata
+            x_event
+                type "escalation"
+
+relation "r1" as "uml.flow"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "s"
+            item
+                definition
+                    id "plan"
+
+relation "r2" as "uml.flow"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "plan"
+            item
+                definition
+                    id "split"
+
+relation "r3" as "uml.flow"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "split"
+            item
+                definition
+                    id "parts"
+
+relation "r4" as "uml.flow"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "split"
+            item
+                definition
+                    id "call"
+
+relation "r5" as "uml.flow"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "parts"
+            item
+                definition
+                    id "joinp"
+
+relation "r6" as "uml.flow"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "call"
+            item
+                definition
+                    id "joinp"
+
+relation "r7" as "uml.flow"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "joinp"
+            item
+                definition
+                    id "fix"
+
+relation "r8" as "uml.flow"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "fix"
+            item
+                definition
+                    id "done"
+
+relation "r9" as "uml.flow"
+    with
+        id "r9"
+        endpoints
+            item
+                definition
+                    id "late"
+            item
+                definition
+                    id "told"
+
+view "view" as "bpmn.process@1"
+    with
+        id "view"
+        title "Booking a repair"
+        selection
+            include
+                item
+                    id "s"
+                item
+                    id "plan"
+                item
+                    id "split"
+                item
+                    id "parts"
+                item
+                    id "call"
+                item
+                    id "joinp"
+                item
+                    id "fix"
+                item
+                    id "late"
+                item
+                    id "done"
+                item
+                    id "told"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+        regions
+            item
+                id "office"
+                name "Office"
+                role "lane"
+                members
+                    item
+                        id "s"
+                    item
+                        id "plan"
+                    item
+                        id "split"
+                    item
+                        id "parts"
+                    item
+                        id "call"
+                    item
+                        id "joinp"
+            item
+                id "field"
+                name "Technician"
+                role "lane"
+                members
+                    item
+                        id "fix"
+                    item
+                        id "late"
+                    item
+                        id "done"
+                    item
+                        id "told"

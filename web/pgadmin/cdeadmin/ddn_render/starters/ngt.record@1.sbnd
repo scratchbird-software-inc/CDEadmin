@@ -1,0 +1,158 @@
+version sbnd_v1.00
+
+element "p1" as "container"
+    with
+        id "p1"
+        title "Ana"
+        metadata
+            x_ngt
+                kind "private"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Send a text the day before"
+        metadata
+            x_ngt
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Give a printed card at the desk"
+        metadata
+            x_ngt
+
+element "p2" as "container"
+    with
+        id "p2"
+        title "Ben"
+        metadata
+            x_ngt
+                kind "private"
+        members
+            item
+                id "b1"
+            item
+                id "b2"
+
+element "b1" as "object"
+    with
+        id "b1"
+        title "Send a text the day before"
+        metadata
+            x_ngt
+
+element "b2" as "object"
+    with
+        id "b2"
+        title "Phone every patient"
+        metadata
+            x_ngt
+
+element "p3" as "container"
+    with
+        id "p3"
+        title "Sam"
+        metadata
+            x_ngt
+                kind "private"
+        members
+            item
+                id "s1"
+            item
+                id "s2"
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Fridge magnet with the date"
+        metadata
+            x_ngt
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Give a printed card at the desk"
+        metadata
+            x_ngt
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Send a text the day before"
+        metadata
+            x_ngt
+                by "Ana"
+                clarification "Only to patients who gave a number"
+                ranks "Ana:5, Ben:4, Sam:3"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Give a printed card at the desk"
+        metadata
+            x_ngt
+                by "Sam"
+                ranks "Ana:2, Ben:3, Sam:4"
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "Phone every patient"
+        metadata
+            x_ngt
+                by "Ben"
+                clarification "Takes about ten minutes each"
+                ranks "Ana:1, Ben:2, Sam:1"
+
+element "i4" as "object"
+    with
+        id "i4"
+        title "Fridge magnet with the date"
+        metadata
+            x_ngt
+                by "Sam"
+                ranks "Ana:3, Ben:1, Sam:2.5"
+
+view "view" as "ngt.record@1"
+    with
+        id "view"
+        title "Nominal group technique record"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "p2"
+                item
+                    id "b1"
+                item
+                    id "b2"
+                item
+                    id "p3"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "i4"
+        projection
+            options
+                question "What would help patients remember their appointments?"
+                ranking_scale "5 points, 5 is best"
+                participants "Ana, Ben, Sam"

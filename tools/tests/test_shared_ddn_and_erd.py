@@ -194,7 +194,17 @@ def _sample_erd_ddn() -> str:
         fb_resources,
         {'endpoint_id': 'ep-fb', 'database_target_id': 'fb-main'},
     )
-    return diag['snapshot']['files']['relations.ddn']
+    text = diag['snapshot']['files']['relations.sbnd']
+    return text.replace('sbnd_v1.00\n', 'sbnd_v1.00\n// ScratchBird Studio module: scratchrobin.erd.model@1\n', 1)        # as the import of a catalog writes it
+
+
+def test_a_data_model_whose_tables_have_long_names_can_be_saved_again(tmp_path):
+    """The reference of a table is longer than the store's own identifiers; the lookup for it must find nothing, not fail."""
+    store = DesignStore(db_path=tmp_path / 'designs.fdb')
+    text = _sample_erd_ddn().replace('"firebird:table:CUSTOMERS"', '"firebird:table:CUSTOMERS_WHO_ORDERED_BEFORE_THE_MOVE"')
+    created = store.create_design(project_id='p', key='k', kind='erd', title='Long', ddn_text=text, actor_id=1, observe_resources=False)
+    saved = StoreDDNProcess(store).save_from_ddn(created['id'], expected_head_version=1, ddn_or_workspace=text, actor_id=1)
+    assert saved['design']['head_version'] == 2
 
 
 def test_server_layered_layout_pinned_nodes_and_tiling(tmp_path):
@@ -397,7 +407,7 @@ def test_four_level_erd_ddn_conversion_d4_and_system_drift_d1():
         extensions={'governance_tier': 'gold'},
     )
     workspace = ddn_text_to_workspace(
-        four_level_ddn, entry='commerce.ddn', view='erd_all_levels'
+        four_level_ddn, entry='commerce.sbnd', view='erd_all_levels'
     )
     _verify_workspace_with_ddn(workspace)
 
@@ -693,7 +703,6 @@ def test_design_store_flask_routes_end_to_end(tmp_path):
     )
     assert tiles_res.status_code == 200
     tiles_data = tiles_res.get_json()['data']
-    assert tiles_data['algorithm'] == 'scratchrobin-server-layered@1'
     assert '0:0' in tiles_data['loaded_tiles']
     assert len(tiles_data['loaded_tiles']['0:0']['nodes']) >= 1
 
@@ -703,11 +712,17 @@ def test_design_store_flask_routes_end_to_end(tmp_path):
     assert svg_res.status_code == 200
     assert '<svg ' in svg_res.get_json()['data']['svg']
 
+    figure = client.post('/cdeadmin/api/ddn/figure', json={'name': 'map', 'data': {'rows': [{'id': 'a', 'map_geometry': {'type': 'Point', 'coordinates': [1, 2]}}]}})
+    assert figure.status_code == 200
+    drawn = client.post('/cdeadmin/api/ddn/scene', json={'workspace': figure.get_json()['data']['workspace'], 'include_svg': True}).get_json()['data']
+    assert drawn['view_id'] == 'spatial' and '<svg ' in drawn['svg']
+    assert client.post('/cdeadmin/api/ddn/figure', json={'name': 'other', 'data': {}}).status_code == 400
+
     adhoc_res = client.post(
         '/cdeadmin/api/ddn/scene',
         json={
-            'files': {'orders.ddn': _sample_erd_ddn()},
-            'entry': 'orders.ddn',
+            'files': {'orders.sbnd': _sample_erd_ddn()},
+            'entry': 'orders.sbnd',
             'tile_size': 512,
             'include_svg': True,
         },

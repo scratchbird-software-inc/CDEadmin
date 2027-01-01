@@ -18,7 +18,7 @@ export interface CsfInput {
     readonly action?: unknown;
     readonly note?: unknown;
 }
-export type CsfCode = 'DDN-CSF-PROFILE' | 'DDN-CSF-LEVELS' | 'DDN-CSF-STATE' | 'DDN-CSF-KIND' | 'DDN-CSF-EVIDENCE' | 'DDN-CSF-ACTION' | 'DDN-CSF-DUPLICATE' | 'DDN-CSF-EMPTY';
+export type CsfCode = 'SBN-CSF-PROFILE' | 'SBN-CSF-LEVELS' | 'SBN-CSF-STATE' | 'SBN-CSF-KIND' | 'SBN-CSF-EVIDENCE' | 'SBN-CSF-ACTION' | 'SBN-CSF-DUPLICATE' | 'SBN-CSF-EMPTY';
 /** `incomplete` marks something that is only missing (the profile name, the levels, a state): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface CsfIssue {
     readonly code: CsfCode;

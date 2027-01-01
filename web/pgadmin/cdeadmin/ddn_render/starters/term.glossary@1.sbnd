@@ -1,0 +1,53 @@
+version sbnd_v1.00
+
+element "E1" as "object"
+    with
+        id "E1"
+        title "Water"
+        metadata
+            x_term
+                kind "term"
+                id "w"
+                definition "What we drink."
+                status "approved"
+                narrower "Rain"
+
+element "E2" as "object"
+    with
+        id "E2"
+        title "Rain"
+        metadata
+            x_term
+                kind "term"
+                id "r"
+                aliases "Rainfall"
+                definition "Water that falls."
+                status "draft"
+                related "WATER "
+
+element "E3" as "object"
+    with
+        id "E3"
+        title "Snow"
+        metadata
+            x_term
+                kind "term"
+                definition "Frozen rain."
+                broader "rain"
+
+view "view" as "term.glossary@1"
+    with
+        id "view"
+        title "Linked glossary"
+        selection
+            include
+                item
+                    id "E1"
+                item
+                    id "E2"
+                item
+                    id "E3"
+        projection
+            options
+                term_record "Demo"
+                term_scope "Weather"

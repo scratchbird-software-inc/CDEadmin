@@ -197,7 +197,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(shown.snapshot)], {type: 'application/json'}));
     const link = document.createElement('a'); link.href = url;
-    link.download = `sqlite-${display}.ddn-workspace.json`; link.click();
+    link.download = `sqlite-${display}.sbnd-workspace.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const parsedFts = parseFtsObject(ftsSettings);
@@ -219,7 +219,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => capture()}>Capture metadata</Button>
       <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
-      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json"
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".sbnd,.ddn,.json"
         aria-label="SQLite catalog SBN file" onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = '';
           if(!file) return;

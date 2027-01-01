@@ -91,7 +91,7 @@ def build_diagram(resources, provenance):
         view = 'relations_' + str(len(views) + 1)
         label = 'SQLite relations — page ' + str(len(views) + 1)
         views.append({'id': view, 'label': label,
-                      'entry': 'relations.ddn'})
+                      'entry': 'relations.sbnd'})
         pages.append(selected)
     blocks = [ddn.graph_view(item['id'], item['label'], [key(identity) for identity in sorted(pages[index])],
         [(edge, key(source), key(target)) for edge, source, target in edges]) for index, item in enumerate(views)]
@@ -100,8 +100,8 @@ def build_diagram(resources, provenance):
             len(source.encode('utf-16-le')) // 2 > MAX_DDN_UNITS):
         raise ValueError('SQLite diagram exceeds the paired SBN document bound')
     return {'snapshot': {
-        'format': 'ddn-source-workspace@1', 'entry': 'relations.ddn',
-        'view': views[0]['id'], 'files': {'relations.ddn': source}},
+        'format': 'ddn-source-workspace@1', 'entry': 'relations.sbnd',
+        'view': views[0]['id'], 'files': {'relations.sbnd': source}},
         'views': views, 'warnings': warnings,
         'resource_mapping': mapping, 'deployment': 'diagram-only',
         'foreign_keys': len(edges)}

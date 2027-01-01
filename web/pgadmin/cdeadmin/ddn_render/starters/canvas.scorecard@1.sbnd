@@ -1,0 +1,119 @@
+version sbnd_v1.00
+
+element "p1" as "note"
+    with
+        id "p1"
+        title "Financial"
+        metadata
+            x_record
+                id "financial"
+                items
+                    item
+                        id "c1_1"
+
+element "c1_1" as "note"
+    with
+        id "c1_1"
+        title "Goal"
+        content
+            text "A measure and a target."
+
+element "p2" as "note"
+    with
+        id "p2"
+        title "Customer"
+        metadata
+            x_record
+                id "customer"
+                items
+                    item
+                        id "c2_1"
+
+element "c2_1" as "note"
+    with
+        id "c2_1"
+        title "Goal"
+        content
+            text "A measure and a target."
+
+element "p3" as "note"
+    with
+        id "p3"
+        title "Internal"
+        metadata
+            x_record
+                id "internal"
+                items
+                    item
+                        id "c3_1"
+
+element "c3_1" as "note"
+    with
+        id "c3_1"
+        title "Goal"
+        content
+            text "A measure and a target."
+
+element "p4" as "note"
+    with
+        id "p4"
+        title "Learning"
+        metadata
+            x_record
+                id "learning"
+                items
+                    item
+                        id "c4_1"
+
+element "c4_1" as "note"
+    with
+        id "c4_1"
+        title "Goal"
+        content
+            text "A measure and a target."
+
+view "view" as "canvas.scorecard@1"
+    with
+        id "view"
+        title "Balanced scorecard"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "c1_1"
+                item
+                    id "p2"
+                item
+                    id "c2_1"
+                item
+                    id "p3"
+                item
+                    id "c3_1"
+                item
+                    id "p4"
+                item
+                    id "c4_1"
+        projection
+            options
+                panels
+                    item
+                        target
+                            id "p1"
+                        kind "text"
+                        title "Financial"
+                    item
+                        target
+                            id "p2"
+                        kind "text"
+                        title "Customer"
+                    item
+                        target
+                            id "p3"
+                        kind "text"
+                        title "Internal"
+                    item
+                        target
+                            id "p4"
+                        kind "text"
+                        title "Learning"

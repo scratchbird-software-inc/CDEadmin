@@ -14,7 +14,7 @@ export interface RbacInput {
     readonly effect?: unknown;
     readonly note?: unknown;
 }
-export type RbacCode = 'DDN-RBAC-RECORD' | 'DDN-RBAC-KIND' | 'DDN-RBAC-ACTION' | 'DDN-RBAC-EFFECT' | 'DDN-RBAC-ROLE' | 'DDN-RBAC-RESOURCE' | 'DDN-RBAC-INHERIT' | 'DDN-RBAC-CONFLICT' | 'DDN-RBAC-DUPLICATE' | 'DDN-RBAC-HOLDERS' | 'DDN-RBAC-EMPTY';
+export type RbacCode = 'SBN-RBAC-RECORD' | 'SBN-RBAC-KIND' | 'SBN-RBAC-ACTION' | 'SBN-RBAC-EFFECT' | 'SBN-RBAC-ROLE' | 'SBN-RBAC-RESOURCE' | 'SBN-RBAC-INHERIT' | 'SBN-RBAC-CONFLICT' | 'SBN-RBAC-DUPLICATE' | 'SBN-RBAC-HOLDERS' | 'SBN-RBAC-EMPTY';
 /** `incomplete` marks something that is only missing (the record name, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface RbacIssue {
     readonly code: RbacCode;

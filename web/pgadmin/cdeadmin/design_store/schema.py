@@ -119,7 +119,7 @@ TABLES: tuple[tuple[str, str], ...] = (
                         CHECK (status IN ({_STATUS_SQL})),
         ddn_text        BLOB SUB_TYPE TEXT NOT NULL,
         ddn_sha256      VARCHAR(64) NOT NULL,
-        dialect_version VARCHAR(40) DEFAULT 'ddn-next-1' NOT NULL,
+        dialect_version VARCHAR(40) DEFAULT 'sbnd_v1.00' NOT NULL,
         note            VARCHAR(8000) DEFAULT '' NOT NULL,
         actor_id        INTEGER NOT NULL,
         saved_at        VARCHAR(40) NOT NULL,

@@ -4,7 +4,7 @@ Versioned MySQL schema deployment automation
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the tool that day: ``tools/cdeadmin_mysql_deploy.py`` has the six subcommands the page describes (pack, capture, plan, review, apply, receipt) and every option it names (``--approve``, ``--artifact``, ``--cutover``, ``--environment``, ``--expect-plan``, ``--manifest``, ``--output``, ``--password-env``, ``--server-id``, ``--target-id``, ``--ticket``, ``--ticket-output``, ``--user``, ``--wait-seconds``); the MySQL 9.7.0 profile and Connector/Python 26.7.0 match the pins; ``CONFIG_DISTRO_FILE_PATH`` is read by the configuration overrides. No deployment was run.*
 
 ``tools/cdeadmin_mysql_deploy.py`` provides a local operator/CI entry point over
-the existing native MySQL DDN plan, validation, durable review, application and
+the existing native MySQL SBN plan, validation, durable review, application and
 receipt services. It uses the admitted MySQL 9.7.0 profile and the installed
 corrected Connector/Python 26.7.0 interface selected by each registration.
 
@@ -30,8 +30,8 @@ For example, with the CI secret available as ``DEPLOY_DATABASE_PASSWORD``::
 
     python tools/cdeadmin_mysql_deploy.py capture --user OWNER --server-id 7 --target-id TARGET_UUID --environment staging --password-env DEPLOY_DATABASE_PASSWORD --output staging-capture.json
 
-The capture contains an exact native binding and a DDN workspace under
-``snapshot``. Prepare the desired DDN workspace through the existing native
+The capture contains an exact native binding and an SBN workspace under
+``snapshot``. Prepare the desired SBN workspace through the existing native
 catalog/design workflow and save its workspace envelope as ``staging-desired.json``.
 The baseline remains the original capture. Preserve its native identities and
 explicit alteration/removal instructions. A missing selected object is not
@@ -55,9 +55,9 @@ Package and inspect the exact release::
     python tools/cdeadmin_mysql_deploy.py pack --manifest release-input.json --output release.json
     python tools/cdeadmin_mysql_deploy.py plan --user OWNER --server-id 7 --target-id TARGET_UUID --environment staging --password-env DEPLOY_DATABASE_PASSWORD --artifact release.json --output staging-plan.json
 
-The artifact embeds its baseline and desired DDN; it has no runtime file/network
+The artifact embeds its baseline and desired SBN; it has no runtime file/network
 references. Canonical content hashes cover its version, environment bindings,
-DDN and execution policies. Versions are labels; the exact content fingerprint
+SBN and execution policies. Versions are labels; the exact content fingerprint
 is the release identity. Up to sixteen independently captured environments can
 share one artifact. Each has its own native baseline/desired pair and binding:
 owner ID, registration ID, endpoint ID, target ID, database name, native server

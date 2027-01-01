@@ -1,0 +1,137 @@
+version sbnd_v1.00
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "Saved card paid in the demo"
+        metadata
+            x_review
+                kind "evidence"
+                source "Live demo"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "Test report for the receipt email"
+        metadata
+            x_review
+                kind "evidence"
+                source "Support team"
+
+element "o1" as "object"
+    with
+        id "o1"
+        title "A saved card can pay for an order"
+        metadata
+            x_review
+                kind "outcome"
+                note "Refunds are not part of this outcome"
+
+element "o2" as "object"
+    with
+        id "o2"
+        title "Receipt email is sent after payment"
+        metadata
+            x_review
+                kind "outcome"
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "The receipt wording is confusing"
+        metadata
+            x_review
+                kind "feedback"
+                source "Shop owner"
+
+element "f2" as "object"
+    with
+        id "f2"
+        title "Customers want to delete a saved card"
+        metadata
+            x_review
+                kind "feedback"
+                source "Customer interview"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Rewrite the receipt wording"
+        metadata
+            x_review
+                kind "change"
+                status "accepted"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Add a screen to delete a saved card"
+        metadata
+            x_review
+                kind "change"
+                status "proposed"
+                note "Needs sizing"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Support more card brands"
+        metadata
+            x_review
+                kind "change"
+                status "declined"
+
+relation "s1" as "assoc"
+    with
+        id "s1"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "o1"
+
+relation "s2" as "assoc"
+    with
+        id "s2"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "o2"
+
+view "view" as "review.sheet@1"
+    with
+        id "view"
+        title "Sprint review"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "o1"
+                item
+                    id "o2"
+                item
+                    id "f1"
+                item
+                    id "f2"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "s1"
+                item
+                    id "s2"
+        projection
+            options
+                sprint_goal "Customers can pay with a saved card"
+                sprint "Sprint 7"

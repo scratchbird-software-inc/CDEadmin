@@ -58,7 +58,7 @@ export default function MySQLDataImport({post, databaseTargetId, engine='mysql'}
       <MenuItem value="">Select saved receipt</MenuItem>
       {receipts.map(item => <MenuItem key={item.review_id} value={item.review_id}>{item.review_id}: {item.state}</MenuItem>)}
     </TextField>}
-    <Button component="label" disabled={busy}>Read native data SBN<input type="file" hidden accept=".json,.ddn" aria-label={`Native ${label} data SBN`} onChange={load} /></Button>
+    <Button component="label" disabled={busy}>Read native data SBN<input type="file" hidden accept=".json,.sbnd,.ddn" aria-label={`Native ${label} data SBN`} onChange={load} /></Button>
     <TextField size="small" label="Destination table (blank uses captured name)" value={table} disabled={busy}
       onChange={event => {setTable(event.target.value); invalidate();}} />
     <FormControlLabel label="Acknowledge nontransactional table effects" control={<Checkbox checked={allow} disabled={busy}

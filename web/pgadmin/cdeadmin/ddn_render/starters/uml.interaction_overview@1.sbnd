@@ -1,0 +1,232 @@
+version sbnd_v1.00
+
+element "start" as "flow.start"
+    with
+        id "start"
+        title "Visitor arrives"
+
+element "book" as "flow.subprocess"
+    with
+        id "book"
+        title "Book a seat"
+        metadata
+            x_subdiagram
+                view "booking"
+                display "badge"
+
+element "paid" as "flow.decision"
+    with
+        id "paid"
+        title "Paid?"
+
+element "pay" as "flow.subprocess"
+    with
+        id "pay"
+        title "Pay at the desk"
+        metadata
+            x_subdiagram
+                view "paying"
+                display "badge"
+
+element "stop" as "flow.end"
+    with
+        id "stop"
+        title "Visitor sits down"
+
+relation "link1" as "uml.flow"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "book"
+
+relation "link2" as "uml.flow"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "book"
+            item
+                definition
+                    id "paid"
+
+relation "link3" as "uml.flow"
+    with
+        id "link3"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "paid"
+            item
+                definition
+                    id "pay"
+
+relation "link4" as "uml.flow"
+    with
+        id "link4"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "paid"
+            item
+                definition
+                    id "stop"
+
+relation "link5" as "uml.flow"
+    with
+        id "link5"
+        endpoints
+            item
+                definition
+                    id "pay"
+            item
+                definition
+                    id "stop"
+
+element "guest" as "application"
+    with
+        id "guest"
+        title "Visitor"
+
+element "seats" as "service"
+    with
+        id "seats"
+        title "Seat plan"
+
+relation "link101" as "uml.message"
+    with
+        id "link101"
+        title "ask for two seats"
+        endpoints
+            item
+                definition
+                    id "guest"
+            item
+                definition
+                    id "seats"
+        metadata
+            x_message
+                sort "synch"
+
+relation "link102" as "uml.message"
+    with
+        id "link102"
+        title "row 5"
+        endpoints
+            item
+                definition
+                    id "seats"
+            item
+                definition
+                    id "guest"
+        metadata
+            x_message
+                sort "reply"
+
+element "till" as "service"
+    with
+        id "till"
+        title "Desk"
+
+relation "plink101" as "uml.message"
+    with
+        id "plink101"
+        title "pay"
+        endpoints
+            item
+                definition
+                    id "guest"
+            item
+                definition
+                    id "till"
+        metadata
+            x_message
+                sort "synch"
+
+relation "plink102" as "uml.message"
+    with
+        id "plink102"
+        title "ticket"
+        endpoints
+            item
+                definition
+                    id "till"
+            item
+                definition
+                    id "guest"
+        metadata
+            x_message
+                sort "reply"
+
+view "view" as "uml.interaction_overview@1"
+    with
+        id "view"
+        title "A visit to the cinema"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "book"
+                item
+                    id "paid"
+                item
+                    id "pay"
+                item
+                    id "stop"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+                item
+                    id "link5"
+        layout
+            gap 90
+            direction "down"
+        background
+            color "#ffffff"
+
+view "booking" as "uml.sequence@2"
+    with
+        id "booking"
+        title "Booking"
+        selection
+            include
+                item
+                    id "guest"
+                item
+                    id "seats"
+                item
+                    id "link101"
+                item
+                    id "link102"
+        background
+            color "#ffffff"
+
+view "paying" as "uml.sequence@2"
+    with
+        id "paying"
+        title "Paying"
+        selection
+            include
+                item
+                    id "guest"
+                item
+                    id "till"
+                item
+                    id "plink101"
+                item
+                    id "plink102"
+        background
+            color "#ffffff"

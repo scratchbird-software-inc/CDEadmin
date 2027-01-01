@@ -1,0 +1,143 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "s1"
+        metadata
+            x_record
+                label "s1"
+                value 2
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "s2"
+        metadata
+            x_record
+                label "s2"
+                value 3
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "s3"
+        metadata
+            x_record
+                label "s3"
+                value 3
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "s4"
+        metadata
+            x_record
+                label "s4"
+                value 4
+
+element "r5" as "record"
+    with
+        id "r5"
+        title "s5"
+        metadata
+            x_record
+                label "s5"
+                value 5
+
+element "r6" as "record"
+    with
+        id "r6"
+        title "s6"
+        metadata
+            x_record
+                label "s6"
+                value 5
+
+element "r7" as "record"
+    with
+        id "r7"
+        title "s7"
+        metadata
+            x_record
+                label "s7"
+                value 5
+
+element "r8" as "record"
+    with
+        id "r8"
+        title "s8"
+        metadata
+            x_record
+                label "s8"
+                value 6
+
+element "r9" as "record"
+    with
+        id "r9"
+        title "s9"
+        metadata
+            x_record
+                label "s9"
+                value 8
+
+element "r10" as "record"
+    with
+        id "r10"
+        title "s10"
+        metadata
+            x_record
+                label "s10"
+                value 9
+
+view "view" as "chart.quantiledot@1"
+    with
+        id "view"
+        title "Quantile dot plot"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                    item
+                        id "r5"
+                    item
+                        id "r6"
+                    item
+                        id "r7"
+                    item
+                        id "r8"
+                    item
+                        id "r9"
+                    item
+                        id "r10"
+                mark "quantiledot"
+                x "metadata.x_record.value"

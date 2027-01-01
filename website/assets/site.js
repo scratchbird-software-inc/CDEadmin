@@ -19,6 +19,19 @@
   // Language. English is in the page; every other language is one file of texts, fetched when it is chosen.
   const languageList = document.querySelector('[data-language-list]');
   const known = all('option', languageList).map(o => o.value), english = new Map(), loaded = {};
+  // Every language in its own spelling, and in brackets its name in the language now shown: "Deutsch (German)", "Deutsch (allemand)"
+  const spelled = new Map(all('option', languageList).map(o => [o, o.textContent]));
+  // Chrome has no Punjabi names of languages, and does not say so; these are the ones of the Unicode locale data
+  const punjabi = { en: 'ਅੰਗਰੇਜ਼ੀ', cs: 'ਚੈੱਕ', de: 'ਜਰਮਨ', es: 'ਸਪੇਨੀ', fr: 'ਫਰਾਂਸੀਸੀ', hi: 'ਹਿੰਦੀ', id: 'ਇੰਡੋਨੇਸ਼ੀਆਈ', it: 'ਇਤਾਲਵੀ', ja: 'ਜਪਾਨੀ', ko: 'ਕੋਰੀਆਈ', pl: 'ਪੋਲੈਂਡੀ', 'pt-BR': 'ਪੁਰਤਗਾਲੀ (ਬ੍ਰਾਜ਼ੀਲੀ)', ru: 'ਰੂਸੀ', sv: 'ਸਵੀਡਿਸ਼', 'zh-Hans': 'ਚੀਨੀ (ਸਰਲ)', 'zh-Hant': 'ਚੀਨੀ (ਰਵਾਇਤੀ)' };
+  const nameLanguages = shown => {
+    let names = { of: code => punjabi[code] };
+    if (shown !== 'pa') try { names = new Intl.DisplayNames([shown], { type: 'language' }); } catch { names = undefined; /* an old browser: only their own spelling */ }
+    for (const [option, own] of spelled) {
+      const name = option.value === shown ? '' : names?.of(option.value) ?? '';
+      option.textContent = name && name !== option.value && name.toLowerCase() !== own.toLowerCase() ? `${own} (${name})` : own;
+    }
+  };
+  nameLanguages('en');
   const base = document.currentScript.src.replace(/[^/]*$/, '');
   const match = tag => {
     if (!tag) return undefined;
@@ -31,6 +44,8 @@
     for (const element of all('[data-t]')) {
       if (!english.has(element)) english.set(element, element.innerHTML);
       element.innerHTML = texts[element.dataset.t] ?? english.get(element);
+      // The links of a translation are written for the pages of the first folder
+      if (root.dataset.up && texts[element.dataset.t]) for (const link of all('a[href]', element)) { const to = link.getAttribute('href'); if (!/^(https?:|#)/.test(to)) link.setAttribute('href', root.dataset.up + to); }
     }
     for (const name of ['alt', 'aria-label', 'placeholder', 'content']) for (const element of all(`[data-t-${name}]`)) {
       const kept = `en-${name}`;
@@ -39,6 +54,7 @@
     }
     root.lang = code;
     languageList.value = code;
+    nameLanguages(code);
     for (const element of all('[data-only-translated]')) element.hidden = code === 'en';
     search();
   };

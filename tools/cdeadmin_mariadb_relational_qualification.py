@@ -60,9 +60,9 @@ def qualify(route, evidence, *, password=None):
             assert result['state']=='committed' and result['outcome']['rediscovery_verified'], result
             return preview
         before = capture(); desired = deepcopy(before['diagram']['snapshot'])
-        source = desired['files']['relations.ddn']
+        source = desired['files']['relations.sbnd']
         assert source.count('datatype:"varchar(40)"') == 1
-        desired['files']['relations.ddn'] = source.replace('datatype:"varchar(40)"','datatype:"varchar(80)"')
+        desired['files']['relations.sbnd'] = source.replace('datatype:"varchar(40)"','datatype:"varchar(80)"')
         try:
             handoff(before['snapshot'],before['diagram']['snapshot'],desired,engine='mariadb')
         except ValueError as error:
@@ -73,9 +73,9 @@ def qualify(route, evidence, *, password=None):
         assert sorted(row[0] for row in observed.fetchall()) == ['current','prior']; observed.close()
         proof['checks'].append('public_ddn_type_edit_requires_keep_and_native_apply_preserves_committed_history')
         before = capture(); desired = deepcopy(before['diagram']['snapshot'])
-        source = desired['files']['relations.ddn']
+        source = desired['files']['relations.sbnd']
         assert source.count('"begins" {uid:') == 1
-        desired['files']['relations.ddn'] = source.replace('"begins" {uid:','"starts" {uid:')
+        desired['files']['relations.sbnd'] = source.replace('"begins" {uid:','"starts" {uid:')
         preview = apply_graphical(before,desired,allow_column_renames=True)
         assert 'CHANGE COLUMN `begins` `starts`' in preview['operations'][0]['source']
         assert 'DROP PERIOD FOR `validity`' in preview['operations'][0]['source']
@@ -91,7 +91,7 @@ def qualify(route, evidence, *, password=None):
         child = next(row for row in mapped.values() if row['kind']=='table' and row['name']=='child')
         parent = next(row for row in mapped.values() if row['kind']=='table' and row['name']=='parent')
         alias = lambda row: 'n_'+hashlib.sha256(row['resource_id'].encode()).hexdigest()
-        source = desired['files']['relations.ddn']
+        source = desired['files']['relations.sbnd']
         start = source.index('object '+alias(child)+' ')
         offset = source.index('fields {', start)+len('fields {')
         source = source[:offset]+'field authored_uuid "authored_uuid" {uid:"authored-uuid";datatype:"UUID";nullable:true;description:"native graphical column";}'+source[offset:]
@@ -99,7 +99,7 @@ def qualify(route, evidence, *, password=None):
                   'columns':['parent_id'],'referenced_columns':['id'],'on_delete':'CASCADE','on_update':'RESTRICT'}
         relationship = 'relation authored_fk "authored fk" @'+alias(child)+' -> @'+alias(parent)+' {kind:ref;enforcement:database;uid:"authored-fk";x_record:{native_json:'+json.dumps(json.dumps(intent))+'};}'
         offset = source.index('\n}\nview ')
-        desired['files']['relations.ddn'] = source[:offset]+relationship+source[offset:]
+        desired['files']['relations.sbnd'] = source[:offset]+relationship+source[offset:]
         apply_graphical(before,desired,allow_new_columns=True,allow_foreign_keys=True)
         observed=observer.cursor();observed.execute('SHOW CREATE TABLE child');definition=observed.fetchone()[1];observed.close()
         assert '`authored_uuid` uuid' in definition and 'CONSTRAINT `authored_fk` FOREIGN KEY' in definition

@@ -1,0 +1,184 @@
+version sbnd_v1.00
+
+element "start" as "flow.start"
+    with
+        id "start"
+        title "Return arrives"
+
+element "check" as "flow.process"
+    with
+        id "check"
+        title "Inspect the item"
+
+element "ok" as "flow.decision"
+    with
+        id "ok"
+        title "Undamaged?"
+
+element "stock" as "flow.process"
+    with
+        id "stock"
+        title "Put back on the shelf"
+
+element "scrap" as "flow.subprocess"
+    with
+        id "scrap"
+        title "Assess the damage"
+
+element "refund" as "flow.io"
+    with
+        id "refund"
+        title "Pay the refund"
+
+element "note" as "flow.document"
+    with
+        id "note"
+        title "Credit note"
+
+element "end" as "flow.end"
+    with
+        id "end"
+        title "Case closed"
+
+relation "r1" as "flow.next"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "check"
+
+relation "r2" as "flow.next"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "check"
+            item
+                definition
+                    id "ok"
+
+relation "r3" as "flow.next"
+    with
+        id "r3"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "stock"
+
+relation "r4" as "flow.next"
+    with
+        id "r4"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "scrap"
+
+relation "r5" as "flow.next"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "stock"
+            item
+                definition
+                    id "refund"
+
+relation "r6" as "flow.next"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "scrap"
+            item
+                definition
+                    id "refund"
+
+relation "r7" as "flow.next"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "refund"
+            item
+                definition
+                    id "note"
+
+relation "r8" as "flow.next"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "note"
+            item
+                definition
+                    id "end"
+
+view "view" as "flow.basic@1"
+    with
+        id "view"
+        title "Handling a customer return"
+        selection
+            include
+                item
+                    id "start"
+                item
+                    id "check"
+                item
+                    id "ok"
+                item
+                    id "stock"
+                item
+                    id "scrap"
+                item
+                    id "refund"
+                item
+                    id "note"
+                item
+                    id "end"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+
+    use "r5" named "appearance:r5"
+        with
+            id "appearance:r5"
+            route
+                target_side "west"
+                target_fraction 0.4
+
+    use "r6" named "appearance:r6"
+        with
+            id "appearance:r6"
+            route
+                target_side "west"
+                target_fraction 0.6

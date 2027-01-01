@@ -1,4 +1,4 @@
-import type { Bounds, Primitive } from '@ddn/types';
+import type { Bounds, Primitive } from '@sbn/types';
 export declare const SIDES: readonly ["top", "left", "right", "bottom"];
 export declare const ALIGNS: readonly ["start", "center", "end"];
 export type TitleSide = typeof SIDES[number];

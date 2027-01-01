@@ -23,7 +23,7 @@ export interface RrpInput {
     readonly status?: unknown;
     readonly note?: unknown;
 }
-export type RrpCode = 'DDN-RRP-PLAN' | 'DDN-RRP-LEVELS' | 'DDN-RRP-RESPONSE' | 'DDN-RRP-STATE' | 'DDN-RRP-KIND' | 'DDN-RRP-STATUS' | 'DDN-RRP-ACCEPT' | 'DDN-RRP-OWNER' | 'DDN-RRP-TRIGGER' | 'DDN-RRP-HIGHER' | 'DDN-RRP-CLOSED' | 'DDN-RRP-DUPLICATE' | 'DDN-RRP-EMPTY';
+export type RrpCode = 'SBN-RRP-PLAN' | 'SBN-RRP-LEVELS' | 'SBN-RRP-RESPONSE' | 'SBN-RRP-STATE' | 'SBN-RRP-KIND' | 'SBN-RRP-STATUS' | 'SBN-RRP-ACCEPT' | 'SBN-RRP-OWNER' | 'SBN-RRP-TRIGGER' | 'SBN-RRP-HIGHER' | 'SBN-RRP-CLOSED' | 'SBN-RRP-DUPLICATE' | 'SBN-RRP-EMPTY';
 /** `incomplete` marks something that is only missing (the plan name, the levels, a response): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface RrpIssue {
     readonly code: RrpCode;

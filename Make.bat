@@ -234,6 +234,16 @@ REM Main build sequence Ends
     ECHO Bundling javascript...
     CALL yarn run bundle || EXIT /B 1
 
+    ECHO Building the compiled part of the diagram drawing...
+    "%BUILDROOT%\python\python.exe" "%WD%\tools\development\drawing_kernel.py" "%BUILDROOT%\drawing"
+    IF ERRORLEVEL 1 (
+        ECHO WARNING: diagrams will be drawn by the slower Python code
+    ) ELSE (
+        ROBOCOPY /S "%WD%\web\pgadmin\cdeadmin\ddn_render\native" "%BUILDROOT%\web\pgadmin\cdeadmin\ddn_render\native" > nul
+        CALL :CHECK_ROBOCOPY_ERROR
+    )
+    RD /Q /S "%BUILDROOT%\drawing" 1> nul 2>&1
+
     ECHO Cleaning up unnecessary .pyc and .pyo files...
     FOR /R "%BUILDROOT%\web" %%f in (*.pyc *.pyo) do DEL /q "%%f" 1> nul 2>&1
     ECHO Removing tests, Python caches and node modules...

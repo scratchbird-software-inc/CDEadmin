@@ -26,7 +26,7 @@ export interface OkrLinkInput {
     readonly from: string;
     readonly to: string;
 }
-export type OkrCode = 'DDN-OKR-KIND' | 'DDN-OKR-PARENT' | 'DDN-OKR-CYCLE' | 'DDN-OKR-NUMBER' | 'DDN-OKR-TARGET' | 'DDN-OKR-MEASURE' | 'DDN-OKR-OWNER' | 'DDN-OKR-ORPHAN' | 'DDN-OKR-PERIOD';
+export type OkrCode = 'SBN-OKR-KIND' | 'SBN-OKR-PARENT' | 'SBN-OKR-CYCLE' | 'SBN-OKR-NUMBER' | 'SBN-OKR-TARGET' | 'SBN-OKR-MEASURE' | 'SBN-OKR-OWNER' | 'SBN-OKR-ORPHAN' | 'SBN-OKR-PERIOD';
 /** `incomplete` marks something that is only missing (a kind, the period): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface OkrIssue {
     readonly code: OkrCode;

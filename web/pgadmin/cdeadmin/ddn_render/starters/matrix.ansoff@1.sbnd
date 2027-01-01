@@ -1,0 +1,133 @@
+version sbnd_v1.00
+
+element "row1" as "record"
+    with
+        id "row1"
+        title "Existing markets"
+        metadata
+            x_category
+                axis "market"
+                level "existing"
+
+element "row2" as "record"
+    with
+        id "row2"
+        title "New markets"
+        metadata
+            x_category
+                axis "market"
+                level "new"
+
+element "col1" as "record"
+    with
+        id "col1"
+        title "Existing products"
+        metadata
+            x_category
+                axis "product"
+                level "existing"
+
+element "col2" as "record"
+    with
+        id "col2"
+        title "New products"
+        metadata
+            x_category
+                axis "product"
+                level "new"
+
+relation "cell1" as "assoc"
+    with
+        id "cell1"
+        title "a"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value "Penetration"
+
+relation "cell2" as "assoc"
+    with
+        id "cell2"
+        title "b"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_record
+                value "Development"
+
+relation "cell3" as "assoc"
+    with
+        id "cell3"
+        title "c"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value "Market entry"
+
+relation "cell4" as "assoc"
+    with
+        id "cell4"
+        title "d"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_record
+                value "Diversification"
+
+view "view" as "matrix.ansoff@1"
+    with
+        id "view"
+        title "Ansoff growth matrix"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+                item
+                    id "cell4"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                relation "assoc"

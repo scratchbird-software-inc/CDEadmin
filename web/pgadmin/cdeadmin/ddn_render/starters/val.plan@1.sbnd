@@ -1,0 +1,65 @@
+version sbnd_v1.00
+
+element "P1" as "object"
+    with
+        id "P1"
+        title "Staff"
+        metadata
+            x_val
+                kind "stakeholder"
+                concern "Quick"
+
+element "P2" as "object"
+    with
+        id "P2"
+        title "Customers"
+        metadata
+            x_val
+                kind "stakeholder"
+
+element "S1" as "object"
+    with
+        id "S1"
+        title "Take an order"
+        metadata
+            x_val
+                kind "scenario"
+                id "S1"
+                stakeholders "Staff; Customers"
+                criteria "Saved; Total shown"
+                met "Saved; Total shown"
+                observed "Seen"
+                result "passed"
+
+element "S2" as "object"
+    with
+        id "S2"
+        title "Print a slip"
+        metadata
+            x_val
+                kind "scenario"
+                id "S2"
+                stakeholders "Customers"
+                criteria "Number shown; Prints fast"
+                met "Number shown"
+                observed "Slow"
+                result "failed"
+
+view "view" as "val.plan@1"
+    with
+        id "view"
+        title "Validation planning"
+        selection
+            include
+                item
+                    id "P1"
+                item
+                    id "P2"
+                item
+                    id "S1"
+                item
+                    id "S2"
+        projection
+            options
+                val_plan "Demo"
+                val_use "Take orders"

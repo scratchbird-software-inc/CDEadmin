@@ -33,7 +33,7 @@ export interface TmFlowInput {
     readonly data?: unknown;
     readonly protocol?: unknown;
 }
-export type TmCode = 'DDN-TM-CHECKLIST' | 'DDN-TM-KIND' | 'DDN-TM-STATUS' | 'DDN-TM-TARGET' | 'DDN-TM-FLOW' | 'DDN-TM-MITIGATION' | 'DDN-TM-EVIDENCE' | 'DDN-TM-NEST' | 'DDN-TM-DUPLICATE' | 'DDN-TM-EMPTY';
+export type TmCode = 'SBN-TM-CHECKLIST' | 'SBN-TM-KIND' | 'SBN-TM-STATUS' | 'SBN-TM-TARGET' | 'SBN-TM-FLOW' | 'SBN-TM-MITIGATION' | 'SBN-TM-EVIDENCE' | 'SBN-TM-NEST' | 'SBN-TM-DUPLICATE' | 'SBN-TM-EMPTY';
 /** `incomplete` marks something only missing (the checklist, a status): a warning while drafting, an error in a review. `error` marks a wrong value. An issue with no key belongs to the whole view. */
 export interface TmIssue {
     readonly code: TmCode;

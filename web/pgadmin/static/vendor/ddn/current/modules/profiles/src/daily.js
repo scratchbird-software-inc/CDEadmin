@@ -16,7 +16,7 @@ export function computeDaily(inputs, links, sprintGoal, day) {
     const issues = [];
     const goal = clean(sprintGoal);
     if (!goal)
-        issues.push({ code: 'DDN-DAILY-GOAL', message: 'A daily board needs a sprint goal: set the view option sprint_goal', incomplete: true });
+        issues.push({ code: 'SBN-DAILY-GOAL', message: 'A daily board needs a sprint goal: set the view option sprint_goal', incomplete: true });
     const entries = inputs.map(n => {
         const k = clean(n.kind), kind = DAILY_KINDS.includes(k) ? k : '', s = clean(n.status);
         return { key: n.key, title: n.title, kind, state: clean(n.state), owner: clean(n.owner), note: clean(n.note), raised: clean(n.raised), status: kind === 'impediment' && (s === 'open' || s === 'resolved') ? s : '' };
@@ -25,17 +25,17 @@ export function computeDaily(inputs, links, sprintGoal, day) {
     inputs.forEach((n, i) => {
         const written = clean(n.kind), e = entries[i], status = clean(n.status);
         if (!written)
-            issues.push({ code: 'DDN-DAILY-KIND', message: 'This entry has no kind: set x_daily.kind to work, impediment or update', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-DAILY-KIND', message: 'This entry has no kind: set x_daily.kind to work, impediment or update', key: n.key, incomplete: true });
         else if (!e.kind)
-            issues.push({ code: 'DDN-DAILY-KIND', message: `kind is work, impediment or update, and "${written}" is none of them`, key: n.key, error: true });
+            issues.push({ code: 'SBN-DAILY-KIND', message: `kind is work, impediment or update, and "${written}" is none of them`, key: n.key, error: true });
         if (status) {
             if (e.kind && e.kind !== 'impediment')
-                issues.push({ code: 'DDN-DAILY-STATUS', message: 'A status is read on an impediment only', key: n.key });
+                issues.push({ code: 'SBN-DAILY-STATUS', message: 'A status is read on an impediment only', key: n.key });
             else if (status !== 'open' && status !== 'resolved')
-                issues.push({ code: 'DDN-DAILY-STATUS', message: 'status is open or resolved; any other word draws no mark', key: n.key });
+                issues.push({ code: 'SBN-DAILY-STATUS', message: 'status is open or resolved; any other word draws no mark', key: n.key });
         }
         if (e.status === 'open' && !e.raised)
-            issues.push({ code: 'DDN-DAILY-STALE', message: 'This open impediment says nothing about when it was raised: set raised', key: n.key });
+            issues.push({ code: 'SBN-DAILY-STALE', message: 'This open impediment says nothing about when it was raised: set raised', key: n.key });
     });
     // A link is written from an impediment to the work item it blocks. A repeated link is checked once.
     const seen = new Set();
@@ -45,9 +45,9 @@ export function computeDaily(inputs, links, sprintGoal, day) {
             continue;
         seen.add(id);
         if (a.kind !== 'impediment')
-            issues.push({ code: 'DDN-DAILY-LINK', message: 'A link starts at an impediment and ends at the work item it blocks, and this one starts at something else', key: link.from, error: true });
+            issues.push({ code: 'SBN-DAILY-LINK', message: 'A link starts at an impediment and ends at the work item it blocks, and this one starts at something else', key: link.from, error: true });
         else if (z.kind !== 'work')
-            issues.push({ code: 'DDN-DAILY-LINK', message: 'A link starts at an impediment and ends at the work item it blocks, and this one ends at something else', key: link.to, error: true });
+            issues.push({ code: 'SBN-DAILY-LINK', message: 'A link starts at an impediment and ends at the work item it blocks, and this one ends at something else', key: link.to, error: true });
     }
     const columns = DAILY_KINDS.map(kind => ({ kind, heading: DAILY_HEADINGS[kind], entries: entries.filter(e => e.kind === kind) }));
     const unsorted = entries.filter(e => !e.kind);

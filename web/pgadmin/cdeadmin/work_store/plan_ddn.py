@@ -71,7 +71,7 @@ def _check(items: list) -> None:
 def gantt(items: list[Mapping], dependencies: list[Mapping], *, title='Plan') -> str:
     """Tasks (with groups and progress), releases, windows and milestones; dependencies between items that are both shown."""
     _check(items)
-    lines = ['version ddn-next-1', '']
+    lines = ['version sbnd_v1.00', '']
     ids = _items(lines, items, with_parent=True)
     shown = {i['id'] for i in items}
     deps = [d for d in dependencies if d['before_id'] in shown and d['after_id'] in shown]
@@ -99,7 +99,7 @@ def roadmap(items: list[Mapping], *, title='Roadmap') -> str:
     """Milestones, releases and windows only (a single-day milestone or release has no end, which SBN draws as a diamond)."""
     chosen = [i for i in items if i['kind'] in ('milestone', 'release', 'window')]
     _check(chosen)
-    lines = ['version ddn-next-1', '']
+    lines = ['version sbnd_v1.00', '']
     ids = _items(lines, chosen, with_parent=False, milestone_as_open=True)
     lines += ['view "roadmap" as "timeline.basic@1"', '    with', '        id "roadmap"', '        title %s' % _q(title), '        selection', '            include']
     lines += _item_list(ids, '                ')
@@ -117,7 +117,7 @@ def roadmap_lanes(items: list[Mapping], *, title='Roadmap') -> str:
     which SBN draws as a diamond. This is a test of whether the Gantt serves as a laned roadmap; the shipped roadmap is still ``roadmap``."""
     chosen = [i for i in items if i['kind'] in ('milestone', 'release', 'window')]
     _check(chosen)
-    lines = ['version ddn-next-1', '']
+    lines = ['version sbnd_v1.00', '']
     ids = []
     for kind, label in LANES:
         rows = [i for i in chosen if i['kind'] == kind]
@@ -126,7 +126,7 @@ def roadmap_lanes(items: list[Mapping], *, title='Roadmap') -> str:
         lane_id = 'pm::lane::%s' % kind
         ids.append(lane_id)
         # SBN (2026-12-29) says a group takes its children's earliest start and latest end and that dates written on it are not read, but the verifier at 2f86a8739
-        # still reports DDN-TIMELINE-DATE for a record with no dates, so they are written (and ignored) until that is settled.
+        # still reports SBN-TIMELINE-DATE for a record with no dates, so they are written (and ignored) until that is settled.
         lines += ['element %s as "record"' % _q(lane_id), '    with', '        id %s' % _q(lane_id), '        title %s' % _q(label), '        metadata', '            x_record',
                   '                id %s' % _q(lane_id), '                label %s' % _q(label), '                start %s' % _q(min(r['starts_on'] for r in rows)),
                   '                end %s' % _q(max(r['ends_on'] for r in rows)), '']
@@ -147,7 +147,7 @@ def calendar(entries: list[Mapping], *, title='Calendar') -> str:
     per_day = Counter(e['day'] for e in entries)
     if len(per_day) > MAX_ELEMENTS:
         raise ValueError('A calendar shows at most %d days.' % MAX_ELEMENTS)
-    lines = ['version ddn-next-1', '']
+    lines = ['version sbnd_v1.00', '']
     ids = []
     for n, (day, count) in enumerate(sorted(per_day.items()), 1):
         eid = 'pm::day::%d' % n
@@ -171,7 +171,7 @@ def resources(items: list[Mapping], capacities: Mapping[str, float], *, bucket='
         if i['kind'] == 'task' and i.get('assignee') and float(i.get('hours') or 0) > 0 and i['status'] not in ('done', 'cancelled'):
             by_person.setdefault(i['assignee'], []).append(i)
     _check([i for v in by_person.values() for i in v])
-    lines = ['version ddn-next-1', '', 'view "load" as "resource.load@1"', '    with', '        id "load"', '        title %s' % _q(title), '        projection', '            options',
+    lines = ['version sbnd_v1.00', '', 'view "load" as "resource.load@1"', '    with', '        id "load"', '        title %s' % _q(title), '        projection', '            options',
              '                bucket %s' % _q(bucket)]
     for person in sorted(by_person, key=str.casefold):
         lines += ['    element %s as container' % _q(person), '        with', '            metadata', '                x_load']

@@ -1,0 +1,159 @@
+version sbnd_v1.00
+
+element "row1" as "activity"
+    with
+        id "row1"
+        title "Release 1"
+
+element "row2" as "activity"
+    with
+        id "row2"
+        title "Release 2"
+
+element "col1" as "object"
+    with
+        id "col1"
+        title "Join"
+
+element "col2" as "object"
+    with
+        id "col2"
+        title "Browse"
+
+element "col3" as "object"
+    with
+        id "col3"
+        title "Buy"
+
+element "s1" as "analysis.task"
+    with
+        id "s1"
+        title "Sign up"
+
+element "s2" as "analysis.task"
+    with
+        id "s2"
+        title "Log in"
+
+element "s3" as "analysis.task"
+    with
+        id "s3"
+        title "Search"
+
+element "s4" as "analysis.task"
+    with
+        id "s4"
+        title "Pay"
+
+relation "cell1" as "assoc"
+    with
+        id "cell1"
+        title "a"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_story
+                task
+                    id "s1"
+
+relation "cell2" as "assoc"
+    with
+        id "cell2"
+        title "b"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_story
+                task
+                    id "s2"
+
+relation "cell3" as "assoc"
+    with
+        id "cell3"
+        title "c"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_story
+                task
+                    id "s3"
+
+relation "cell4" as "assoc"
+    with
+        id "cell4"
+        title "d"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col3"
+        metadata
+            x_story
+                task
+                    id "s4"
+
+view "view" as "matrix.storymap@1"
+    with
+        id "view"
+        title "User story map"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "col3"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "s4"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+                item
+                    id "cell4"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                    item
+                        id "col3"
+                relation "assoc"
+                value "value"

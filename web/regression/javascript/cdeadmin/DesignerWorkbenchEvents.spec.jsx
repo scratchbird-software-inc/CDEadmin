@@ -9,7 +9,7 @@
 
 import {act, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
-import {libraries, setupDDNDOM} from './ddnTestRuntime';
+import {setupDDNDOM} from './ddnTestRuntime';
 import {t_actions} from 'sources/cdeadmin_ui/actions/t_actions';
 import {CommandRegistry} from 'sources/cdeadmin_ui/commands/CommandRegistry';
 import {ModuleRegistry} from 'sources/cdeadmin_ui/platform/ModuleRegistry';
@@ -25,8 +25,6 @@ import {
   CubeDesignerSurface,
   ERDDesignerSurface,
   ScreenMeshDesignerSurface,
-  resetDDNLibraryLoaderForTests,
-  setDDNLibraryLoaderForTests,
 } from 'sources/cdeadmin_ui/integrations/ddn';
 import {ERD_MODULE_ID, registerERDModule} from
   'sources/cdeadmin_ui/integrations/ddn/erdModule';
@@ -136,8 +134,8 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
 
   describe('Workbench tool-action, palette-select, and default t_actions RBAC enforcement across all 4 designers', () => {
     const MIN_DDN = [
-      'version ddn-next-1',
-      'view "v_main" as "ddn@1"',
+      'version sbnd_v1.00',
+      'view "v_main" as "sbn@1"',
       '    with',
       '        id "v_main"',
       '        title "Main"',
@@ -148,13 +146,11 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
 
     beforeEach(() => {
       setupDDNDOM();
-      setDDNLibraryLoaderForTests(async () => libraries);
       t_actions.setCurrentUser(null);
     });
 
     afterEach(() => {
       t_actions.setCurrentUser(null);
-      resetDDNLibraryLoaderForTests();
     });
 
     it('handles scratchrobin:designer-tool-action and scratchrobin:designer-palette-select on ERD, Cube, BI, and Screen Mesh surfaces', async () => {
@@ -173,9 +169,9 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
           },
           workspace: {
             format: 'ddn-source-workspace@1',
-            entry: 'erd.ddn',
+            entry: 'erd.sbnd',
             view: 'v_main',
-            files: {'erd.ddn': MIN_DDN},
+            files: {'erd.sbnd': MIN_DDN},
           },
           layout: {nodes: [], edges: [], tiles: []},
           binding_summary: {total: 0, valid: 0, suspect: 0, unknown: 0},
@@ -266,9 +262,9 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
           },
           workspace: {
             format: 'ddn-source-workspace@1',
-            entry: 'cube.ddn',
+            entry: 'cube.sbnd',
             view: 'v_main',
-            files: {'cube.ddn': MIN_DDN},
+            files: {'cube.sbnd': MIN_DDN},
           },
           layout: {nodes: [], edges: [], tiles: []},
           binding_summary: {total: 0, valid: 0, suspect: 0, unknown: 0},
@@ -320,9 +316,9 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
           },
           workspace: {
             format: 'ddn-source-workspace@1',
-            entry: 'bi.ddn',
+            entry: 'bi.sbnd',
             view: 'v_main',
-            files: {'bi.ddn': MIN_DDN},
+            files: {'bi.sbnd': MIN_DDN},
           },
           layout: {nodes: [], edges: [], tiles: []},
           binding_summary: {total: 0, valid: 0, suspect: 0, unknown: 0},
@@ -376,9 +372,9 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
           },
           workspace: {
             format: 'ddn-source-workspace@1',
-            entry: 'mesh.ddn',
+            entry: 'mesh.sbnd',
             view: 'v_main',
-            files: {'mesh.ddn': MIN_DDN},
+            files: {'mesh.sbnd': MIN_DDN},
           },
           layout: {nodes: [], edges: [], tiles: []},
           binding_summary: {total: 0, valid: 0, suspect: 0, unknown: 0},
@@ -439,9 +435,9 @@ describe('BrowserComponent SBN designer open-event wiring', () => {
         },
         workspace: {
           format: 'ddn-source-workspace@1',
-          entry: 'd.ddn',
+          entry: 'd.sbnd',
           view: 'v_main',
-          files: {'d.ddn': MIN_DDN},
+          files: {'d.sbnd': MIN_DDN},
         },
         layout: {nodes: [], edges: [], tiles: []},
         binding_summary: {total: 0, valid: 0, suspect: 0, unknown: 0},

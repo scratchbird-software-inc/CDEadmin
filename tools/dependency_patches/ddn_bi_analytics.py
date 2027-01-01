@@ -79,7 +79,7 @@ def apply(root):
     if PROFILE_ID in profiles:
         raise RuntimeError(f'{PROFILE_ID} already exists in DDN contracts')
     erd = copy.deepcopy(profiles['erd.crowfoot@1'])
-    ddn1 = profiles['ddn@1']
+    ddn1 = profiles['sbn@1']
     all_roles = sorted(
         set(erd['primary_palette'])
         | set(erd['context_roles'])
@@ -98,7 +98,7 @@ def apply(root):
         )
         if found is None:
             raise RuntimeError(
-                f'Missing relation endpoint contract in ddn@1: {rel_role}'
+                f'Missing relation endpoint contract in sbn@1: {rel_role}'
             )
         found['profile'] = PROFILE_ID
         endpoint_contracts.append(found)
@@ -146,7 +146,7 @@ def apply(root):
         json.dumps(profiles, indent=2, ensure_ascii=False) + '\n'
     )
 
-    schema_path = codex / 'ddn.schema.json'
+    schema_path = codex / 'sbn.schema.json'
     schema = json.loads(schema_path.read_text())
     defs = schema['$defs']
     defs[f'profile_{PROFILE_ID}'] = copy.deepcopy(
@@ -221,7 +221,7 @@ def apply(root):
         json.dumps(roles, indent=2, ensure_ascii=False) + '\n'
     )
 
-    gen_path = root / 'project/ddn/packages/profiles/tools/generate.py'
+    gen_path = root / 'project/sbn/packages/profiles/tools/generate.py'
     gen_text = gen_path.read_text()
     gen_text = _bump_count(
         gen_text,
@@ -245,7 +245,7 @@ def apply(root):
     gen_path.write_text(gen_text)
 
     cat_path = (
-        root / 'project/ddn/packages/presentation/src/graph-catalogue.ts'
+        root / 'project/sbn/packages/presentation/src/graph-catalogue.ts'
     )
     cat_path.write_text(_replace_once(
         cat_path.read_text(),
@@ -256,7 +256,7 @@ def apply(root):
     ))
 
     common_path = (
-        root / 'project/ddn/packages/presentation/src/graph-common.ts'
+        root / 'project/sbn/packages/presentation/src/graph-common.ts'
     )
     common_text = common_path.read_text()
     common_text = _replace_once(
@@ -280,7 +280,7 @@ def apply(root):
     common_path.write_text(common_text)
 
     prof_path = (
-        root / 'project/ddn/packages/presentation/src/graph-profiles.ts'
+        root / 'project/sbn/packages/presentation/src/graph-profiles.ts'
     )
     prof_text = prof_path.read_text()
     prof_text = _replace_once(
@@ -303,7 +303,7 @@ def apply(root):
     )
     prof_path.write_text(prof_text)
 
-    previews_path = root / 'project/ddn/packages/designer/src/view-previews.ts'
+    previews_path = root / 'project/sbn/packages/designer/src/view-previews.ts'
     previews_path.write_text(_replace_once(
         previews_path.read_text(),
         "'cube.dimensional@1': ['erd', 1],",

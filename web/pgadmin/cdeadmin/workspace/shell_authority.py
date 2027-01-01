@@ -291,7 +291,7 @@ DEFAULT_USER_PREFERENCES: dict[str, Any] = {
     'confirm_destructive': True,
     'auto_commit': True,
     'csv_delimiter': ',',
-    'ddn_dialect': 'ddn-next-1',
+    'ddn_dialect': 'sbnd_v1.00',
     'git_review_gate': False,
     'ai_drafting_enabled': False,
     'ai_model_endpoint': '',
@@ -1539,7 +1539,7 @@ class ShellAuthorityStore:
             'confirm_destructive': bool(stored.get('confirm_destructive', DEFAULT_USER_PREFERENCES['confirm_destructive'])),
             'auto_commit': bool(stored.get('auto_commit', DEFAULT_USER_PREFERENCES['auto_commit'])),
             'csv_delimiter': csv_delim,
-            'ddn_dialect': 'ddn-next-1',
+            'ddn_dialect': 'sbnd_v1.00',
             'git_review_gate': bool(stored.get('git_review_gate', DEFAULT_USER_PREFERENCES['git_review_gate'])),
             'ai_drafting_enabled': bool(stored.get('ai_drafting_enabled', DEFAULT_USER_PREFERENCES['ai_drafting_enabled'])),
             'ai_model_endpoint': str(stored.get('ai_model_endpoint', DEFAULT_USER_PREFERENCES['ai_model_endpoint']) or '').strip(),
@@ -1590,7 +1590,7 @@ class ShellAuthorityStore:
             cleaned_keys = clean_keybindings(patch['keybindings'])
             if cleaned_keys is not None:
                 merged['keybindings'] = cleaned_keys
-        merged['ddn_dialect'] = 'ddn-next-1'
+        merged['ddn_dialect'] = 'sbnd_v1.00'
         self._put_json('user_preferences', user_key, merged)
         return self.get_user_preferences(user_key)
 

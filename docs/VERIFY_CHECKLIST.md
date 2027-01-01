@@ -74,12 +74,12 @@
 
 | # | Row | What to check | How | Kind |
 | --- | --- | --- | --- | --- |
-| V-DP-01 | Section 6 | The DDN behaviours listed there (what DDN provides and what remains) | Ask the DDN team, through the owner; **waits on the DDN team** | External |
-| V-DP-02 | Section 9b | Whether the whiteboard pen and sticky note exist in the DDN profile used (DP-WB-P1) | Ask the DDN team | External |
+| V-DP-01 | Section 6 | The SBN behaviours listed there (what SBN provides and what remains) | Ask the SBN team, through the owner; **waits on the SBN team** | External |
+| V-DP-02 | Section 9b | Whether the whiteboard pen and sticky note exist in the SBN profile used (DP-WB-P1) | Ask the SBN team | External |
 
 ## 6. Analytics (`docs/ANALYTICS_MODULE.md`): paused
 
-Analytics work is paused until the DDN team is ready. Listed so they are not lost.
+Analytics work is paused until the SBN team is ready. Listed so they are not lost.
 
 | # | Row | What to check | Kind |
 | --- | --- | --- | --- |

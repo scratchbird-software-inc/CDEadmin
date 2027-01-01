@@ -11,21 +11,21 @@ import sys
 import importlib.util
 from ddn_toolchain import optimizer as resolve_optimizer, resolve as resolve_tools
 
-CONTRACT = 'ddn-next-1'
-INPUT_TREES = ('project/ddn/', 'project/tests/ddn/')
-BUILD_TOOLS = ('context', 'run', 'ddn-boundary', 'ddn-distribution',
-               'ddn-bundle', 'ddn-modular', 'ddn-fonts', 'ddn-license',
-               'runtime-packages', 'ddn-optimize', 'ddn-shells',
+CONTRACT = 'sbnd_v1.00'
+INPUT_TREES = ('project/sbn/', 'project/tests/sbn/')
+BUILD_TOOLS = ('context', 'run', 'sbn-boundary', 'sbn-distribution',
+               'sbn-bundle', 'sbn-modular', 'sbn-fonts', 'sbn-license',
+               'runtime-packages', 'sbn-optimize', 'sbn-shells',
                # Added when DDN's build grew a brand, a converter page and interface languages (2026-12-09).
-               'ddn-brand', 'ddn-converter-page', 'ddn-convert', 'ddn-languages')
+               'sbn-brand', 'sbn-converter-page', 'sbn-convert', 'sbn-languages')
 # Owner direction 2026-11-03: DDN comes only from the public
-# Diagram-Design-Notation repository, in its public contract layout.
+# ScratchBird-Notation repository (Diagram-Design-Notation until 2026-12-31), in its public contract layout.
 INPUT_FILES = {'package.json', 'tsconfig.base.json',
     'tooling/bootstrap/library-lock.json',
-    *(f'standard/codex/{name}.json' for name in ('profile-contracts','property-codex','ddn.schema','role-contracts','core-contracts','relation-contracts','css-map')),
+    *(f'standard/codex/{name}.json' for name in ('profile-contracts','property-codex','sbn.schema','role-contracts','core-contracts','relation-contracts','css-map')),
     # Read by DDN's profile generator (packages/profiles/tools/generate.py).
     'standard/codex/GLOSSARY.md', 'standard/codex/view-workarea-application.json',
-    # Copied into the distribution's ddn-types folder by DDN's build (the types behind ddn.d.ts; added with DDN f961d97f4, 2026-12-25).
+    # Copied into the distribution's sbn-types folder by DDN's build (the types behind sbn.d.ts; added with DDN f961d97f4, 2026-12-25).
     'standard/utilities/contracts/core.d.ts', 'standard/utilities/contracts/scene.d.ts', 'standard/utilities/contracts/browser.d.ts',
     # Read by the server-side renderer (the role table and the icon artwork; web/pgadmin/cdeadmin/ddn_render).
     'standard/presentation/reference/roles.json', 'standard/presentation/reference/shapes.json', 'standard/presentation/reference/marks.json',
@@ -57,7 +57,7 @@ def inventory(source):
     if missing:
         raise RuntimeError('Unsupported public DDN source: ' + ', '.join(sorted(missing)))
     return {'revision': git(source, 'rev-parse', 'HEAD').decode().strip(),
-            'subtree': 'project/ddn',
+            'subtree': 'project/sbn',
             'status': git(source, 'status', '--porcelain', '--',
                           *INPUT_TREES, *sorted(INPUT_FILES)).decode(),
             'files': files}
@@ -148,7 +148,7 @@ def refresh(source, work, destination, intake_tool):
         subprocess.run(
             [
                 sys.executable, '-B',
-                'project/ddn/packages/profiles/tools/generate.py',
+                'project/sbn/packages/profiles/tools/generate.py',
             ],
             cwd=snapshot, check=True, capture_output=True,
         )
@@ -166,7 +166,7 @@ def refresh(source, work, destination, intake_tool):
         subprocess.run(
             [
                 sys.executable, '-B',
-                'project/ddn/packages/profiles/tools/generate.py',
+                'project/sbn/packages/profiles/tools/generate.py',
             ],
             cwd=snapshot, check=True, capture_output=True,
         )
@@ -186,7 +186,7 @@ def refresh(source, work, destination, intake_tool):
         subprocess.run(
             [
                 sys.executable, '-B',
-                'project/ddn/packages/profiles/tools/generate.py',
+                'project/sbn/packages/profiles/tools/generate.py',
             ],
             cwd=snapshot, check=True, capture_output=True,
         )
@@ -237,7 +237,7 @@ def refresh(source, work, destination, intake_tool):
         shutil.copytree(typescript, isolated_tools / 'typescript', copy_function=_copy_tool)
         shutil.copytree(optimizer_modules, snapshot / '.work/tools/optimizer/node_modules', copy_function=_copy_tool)
         env = dict(os.environ)
-        for key in ('DDN_ROOT', 'DDN_TEMP_ROOT', 'DDN_BUILD_WORKAREA', 'DDN_BUILD_ROOT', 'ARTIFACT_ROOT',
+        for key in ('SBN_ROOT', 'SBN_TEMP_ROOT', 'SBN_BUILD_WORKAREA', 'SBN_BUILD_ROOT', 'DDN_ROOT', 'DDN_TEMP_ROOT', 'DDN_BUILD_WORKAREA', 'DDN_BUILD_ROOT', 'ARTIFACT_ROOT',
                     'WEAVER_ROOT', 'WEAVER_WORKAREA', 'WEAVER_BUILD_ROOT', 'WEAVER_DDN_BUILD_ROOT'):
             env.pop(key, None)
         env.update(TMPDIR=str(snapshot / '.work/tmp'), TMP=str(snapshot / '.work/tmp'),
@@ -245,26 +245,26 @@ def refresh(source, work, destination, intake_tool):
         log = work / 'build.log'
         try:
             with log.open('w', encoding='utf-8') as output:
-                subprocess.run([str(node), 'tooling/workspace/run.mjs', 'build:ddn'],
+                subprocess.run([str(node), 'tooling/workspace/run.mjs', 'build:sbn'],
                                cwd=snapshot, env=env, stdout=output,
                                stderr=subprocess.STDOUT, check=True)
         except subprocess.CalledProcessError:
             print(log.read_text(encoding='utf-8', errors='replace'))
             raise
-        built = snapshot / '.work/builds/ddn-distribution'
+        built = snapshot / '.work/builds/sbn-distribution'
         stage = Path(temporary) / 'distribution'
         for name in ('modules', 'modular'):
             shutil.copytree(built / name, stage / name)
         (stage / 'package.json').write_text(json.dumps({
             'type': 'module', 'private': True, 'license': 'GPL-2.0-or-later'}) + '\n')
         (stage / 'complete').mkdir()
-        for name in ('ddn-viewer.js', 'ddn-visual-designer.js', 'ddn-verifier.js'):
+        for name in ('sbn-viewer.js', 'sbn-visual-designer.js', 'sbn-verifier.js'):
             shutil.copy2(built / 'complete' / name, stage / 'complete' / name)
         for name in ('LICENSE', 'NOTICE.md'):
-            shutil.copy2(snapshot / 'project/ddn' / name, stage / name)
+            shutil.copy2(snapshot / 'project/sbn' / name, stage / name)
         # The standard fonts (Inter, Source Serif 4, JetBrains Mono, Caveat) with their licences and manifest: the server-side renderer measures text with the
         # exact files the DDN rendering specification names (rendering-foundations section 4.1), so it reads them from here.
-        shutil.copytree(snapshot / 'project/ddn/assets/fonts', stage / 'fonts')
+        shutil.copytree(snapshot / 'project/sbn/assets/fonts', stage / 'fonts')
         # The role table and the icon artwork of each role (Tabler Icons, MIT; the artwork is read from DDN's generated role-icons.ts as JSON path data).
         (stage / 'reference').mkdir()
         shutil.copy2(snapshot / 'standard/presentation/reference/roles.json', stage / 'reference/roles.json')
@@ -272,7 +272,7 @@ def refresh(source, work, destination, intake_tool):
         # DDN loads role icons by role family (2026-12): the artwork is spread over role-icons-<family>.ts modules, each
         # with its own ICON_PATHS table, and role-icons.ts only holds the loaders. Older captures kept it all in role-icons.ts.
         icon_paths = {}
-        icon_dir = snapshot / 'project/ddn/packages/presentation/src'
+        icon_dir = snapshot / 'project/sbn/packages/presentation/src'
         for icon_file in sorted(icon_dir.glob('role-icons*.ts')):
             icon_source = icon_file.read_text(encoding='utf-8')
             for m in re.finditer(r'^ "([^"]+)": \[\n(.*?)\n \]', icon_source, re.S | re.M):

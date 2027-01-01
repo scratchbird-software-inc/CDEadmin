@@ -6,8 +6,8 @@ jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: prop
   mockViewer=props; return <div>Server SBN viewer</div>;
 }}));
 const Component=withTheme(MySQLServerCatalog);
-const result={server_uuid: 'native-id', snapshot: {view: 'inventory_1', entry: 'server.ddn', files: {'server.ddn': 'server metadata'}},
-  views: [{id: 'inventory_1', label: 'Inventory', entry: 'server.ddn'}], databases: [],
+const result={server_uuid: 'native-id', snapshot: {view: 'inventory_1', entry: 'server.sbnd', files: {'server.sbnd': 'server metadata'}},
+  views: [{id: 'inventory_1', label: 'Inventory', entry: 'server.sbnd'}], databases: [],
   registered_targets: [{target_id: 'db', database: 'demo', display_name: 'Demo'}]};
 describe('MySQL server SBN discovery', () => {
   it('captures no database implicitly and displays a readonly native SBN projection', async () => {

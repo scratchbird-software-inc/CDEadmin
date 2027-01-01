@@ -70,14 +70,14 @@ def caption(scenarios: int, assumptions: int, measures: int) -> str:
 def _judge(kind: Any, allowed: tuple[str, ...], what: str, key: str, wrong_place: tuple[str, ...], out: list[dict[str, Any]]) -> None:
     written = kind.strip() if isinstance(kind, str) else kind
     if written is None or written == '':
-        out.append({'code': 'DDN-SCEN-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_scen.kind %s' % (what, ', '.join(allowed)), 'target': key,
+        out.append({'code': 'SBN-SCEN-KIND', 'severity': 'warning', 'message': 'This %s has no kind: write x_scen.kind %s' % (what, ', '.join(allowed)), 'target': key,
                     'incomplete': True})
     elif isinstance(written, str) and written in allowed:
         return
     elif isinstance(written, str) and written in wrong_place:
-        out.append({'code': 'DDN-SCEN-PARENT', 'severity': 'error', 'message': '%s %s cannot be of kind %s' % ('An' if what == 'entry' else 'A', what, written), 'target': key})
+        out.append({'code': 'SBN-SCEN-PARENT', 'severity': 'error', 'message': '%s %s cannot be of kind %s' % ('An' if what == 'entry' else 'A', what, written), 'target': key})
     else:
-        out.append({'code': 'DDN-SCEN-KIND', 'severity': 'error', 'message': 'The kind of this %s must be %s' % (what, ', '.join(allowed)), 'target': key})
+        out.append({'code': 'SBN-SCEN-KIND', 'severity': 'error', 'message': 'The kind of this %s must be %s' % (what, ', '.join(allowed)), 'target': key})
 
 
 def _entry(raw: dict[str, Any]) -> dict[str, Any]:
@@ -105,7 +105,7 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
         mine = held.setdefault(c['key'], [])
         for m in c['members']:
             if m in column_keys:
-                issues.append({'code': 'DDN-SCEN-PARENT', 'severity': 'error', 'message': 'A column cannot be inside another column: write it at the top level', 'target': m})
+                issues.append({'code': 'SBN-SCEN-PARENT', 'severity': 'error', 'message': 'A column cannot be inside another column: write it at the top level', 'target': m})
                 continue
             if m in entry_keys and m not in holder:
                 holder[m] = c['key']
@@ -116,7 +116,7 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
     for e in entries_in:
         _judge(e['kind'], ENTRY_KINDS, 'entry', e['key'], COLUMN_KINDS, issues)
         if e['key'] not in holder:
-            issues.append({'code': 'DDN-SCEN-PARENT', 'severity': 'error', 'target': e['key'],
+            issues.append({'code': 'SBN-SCEN-PARENT', 'severity': 'error', 'target': e['key'],
                            'message': 'This entry is in no column: put it inside the baseline or a scenario; it is drawn in a column marked No column'})
     columns: list[dict[str, Any]] = []
     for c in columns_in:
@@ -129,7 +129,7 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
         columns.append({'key': '\0loose', 'title': 'No column', 'kind': None, 'tag': '', 'owner': '', 'note': '', 'loose': True, 'entries': loose})
     baselines = [c for c in columns if c['kind'] == 'baseline']
     if len(baselines) != 1:
-        issues.append({'code': 'DDN-SCEN-BASELINE', 'severity': 'warning', 'target': 'view', 'incomplete': True,
+        issues.append({'code': 'SBN-SCEN-BASELINE', 'severity': 'warning', 'target': 'view', 'incomplete': True,
                        'message': 'There is more than one baseline: keep one; the differences are taken from the first' if baselines
                        else 'There is no baseline column: add one column of kind baseline; no difference can be worked out without it'})
     base = baselines[0] if baselines else None
@@ -144,7 +144,7 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
             row = rows.setdefault(label + '\0%d' % n, {'label': label, 'cells': [[] for _ in columns]})
             row['cells'][ci].append(e)
             if n > 0 and e['group'] in ('assumption', 'measure'):
-                issues.append({'code': 'DDN-SCEN-DUPLICATE', 'severity': 'warning', 'target': e['key'],
+                issues.append({'code': 'SBN-SCEN-DUPLICATE', 'severity': 'warning', 'target': e['key'],
                                'message': 'The label %s is written twice in this column: the second one is drawn on its own row' % label})
     base_index = columns.index(base) if base else -1
     groups: list[dict[str, Any]] = []
@@ -174,19 +174,19 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
         value = by_key[e['key']]['value']
         if not _finite(value):
             shown = value is not None and value != ''
-            issues.append({'code': 'DDN-SCEN-NUMBER', 'severity': 'error', 'target': e['key'],
+            issues.append({'code': 'SBN-SCEN-NUMBER', 'severity': 'error', 'target': e['key'],
                            'message': 'The value of a measure is a finite number, and "%s" is not one' % _as_written(value) if shown else 'A measure has no value: write a number'})
     for row in next((g['rows'] for g in groups if g['id'] == 'measure'), []):
         filled = [c['entries'][0] for c in row['cells'] if c['entries']]
         other = next((e for e in filled if e['unit'] != filled[0]['unit']), None) if filled else None
         if other:
-            issues.append({'code': 'DDN-SCEN-UNIT', 'severity': 'warning', 'target': other['key'],
+            issues.append({'code': 'SBN-SCEN-UNIT', 'severity': 'warning', 'target': other['key'],
                            'message': 'The measure %s has more than one unit across the columns, so its difference may be meaningless' % row['label']})
     for c in columns:
         if c['kind'] != 'scenario':
             continue
         if not any(e['group'] == 'narrative' and e['text'] for e in c['entries']):
-            issues.append({'code': 'DDN-SCEN-NARRATIVE', 'severity': 'warning', 'message': 'This scenario has no narrative: say in words what the story is', 'target': c['key']})
+            issues.append({'code': 'SBN-SCEN-NARRATIVE', 'severity': 'warning', 'message': 'This scenario has no narrative: say in words what the story is', 'target': c['key']})
         if base is not None and base is not c:
             def collect(column: dict[str, Any]) -> dict[str, str]:
                 seen: dict[str, int] = {}
@@ -199,7 +199,7 @@ def analyse(columns_in: list[dict[str, Any]], entries_in: list[dict[str, Any]]) 
                 return out
             mine_rows, base_rows = collect(c), collect(base)
             if len(mine_rows) == len(base_rows) and all(base_rows.get(k) == v for k, v in mine_rows.items()):
-                issues.append({'code': 'DDN-SCEN-CHANGE', 'severity': 'warning', 'target': c['key'],
+                issues.append({'code': 'SBN-SCEN-CHANGE', 'severity': 'warning', 'target': c['key'],
                                'message': "Every assumption of this scenario is the same as the baseline's, so nothing has changed"})
     count = lambda gid: len(next((g['rows'] for g in groups if g['id'] == gid), []))
     return {'columns': columns, 'groups': groups, 'scenarios': sum(c['kind'] == 'scenario' for c in columns), 'assumptions': count('assumption'), 'measures': count('measure'), 'issues': issues}

@@ -1,0 +1,292 @@
+version sbnd_v1.00
+
+element "st1" as "container"
+    with
+        id "st1"
+        title "Solo"
+        metadata
+            x_ooo
+                kind "stage"
+                stage "solo"
+                note "Each person alone"
+        members
+            item
+                id "s1"
+            item
+                id "s2"
+            item
+                id "s3"
+            item
+                id "s4"
+
+element "st2" as "container"
+    with
+        id "st2"
+        title "Pairs"
+        metadata
+            x_ooo
+                kind "stage"
+                stage "pairs"
+                note "Two people compare"
+        members
+            item
+                id "p1"
+            item
+                id "p2"
+
+element "st3" as "container"
+    with
+        id "st3"
+        title "Fours"
+        metadata
+            x_ooo
+                kind "stage"
+                stage "fours"
+                note "Two pairs join"
+        members
+            item
+                id "f1"
+
+element "st4" as "container"
+    with
+        id "st4"
+        title "All"
+        metadata
+            x_ooo
+                kind "stage"
+                stage "all"
+                note "The whole group"
+        members
+            item
+                id "a1"
+            item
+                id "a2"
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Calmer music and softer light"
+        metadata
+            x_ooo
+                who "Ana"
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "A clear sign that shows how long the wait is"
+        metadata
+            x_ooo
+                who "Ben"
+
+element "s3" as "object"
+    with
+        id "s3"
+        title "Water and magazines near the chairs"
+        metadata
+            x_ooo
+                who "Cho"
+
+element "s4" as "object"
+    with
+        id "s4"
+        title "Tell people their place in the queue by text"
+        metadata
+            x_ooo
+                who "Dee"
+                note "Said it would also free the desk"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Show the wait on a sign and text the queue place"
+        metadata
+            x_ooo
+                who "Ana and Ben"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "Make the chairs and the corner more comfortable"
+        metadata
+            x_ooo
+                who "Cho and Dee"
+
+element "f1" as "object"
+    with
+        id "f1"
+        title "Tell people how long they will wait, and make the room more pleasant while they do"
+        metadata
+            x_ooo
+                who "Ana, Ben, Cho and Dee"
+                note "Both pairs agree on this"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Try a wait sign and text messages first"
+        metadata
+            x_ooo
+                who "Whole group"
+                note "Start next month"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Ask patients about the chairs before buying any"
+        metadata
+            x_ooo
+                who "Whole group"
+
+relation "l1" as "sysml.trace"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "s1"
+            item
+                definition
+                    id "p2"
+
+relation "l2" as "sysml.trace"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "s2"
+            item
+                definition
+                    id "p1"
+
+relation "l3" as "sysml.trace"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "s3"
+            item
+                definition
+                    id "p2"
+
+relation "l4" as "sysml.trace"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "s4"
+            item
+                definition
+                    id "p1"
+
+relation "l5" as "sysml.trace"
+    with
+        id "l5"
+        endpoints
+            item
+                definition
+                    id "p1"
+            item
+                definition
+                    id "f1"
+
+relation "l6" as "sysml.trace"
+    with
+        id "l6"
+        endpoints
+            item
+                definition
+                    id "p2"
+            item
+                definition
+                    id "f1"
+
+relation "l7" as "sysml.trace"
+    with
+        id "l7"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "a1"
+
+relation "l8" as "sysml.trace"
+    with
+        id "l8"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "a2"
+
+relation "l9" as "sysml.trace"
+    with
+        id "l9"
+        endpoints
+            item
+                definition
+                    id "s3"
+            item
+                definition
+                    id "a2"
+
+view "view" as "ooo.record@1"
+    with
+        id "view"
+        title "1-2-4-All record"
+        selection
+            include
+                item
+                    id "st1"
+                item
+                    id "st2"
+                item
+                    id "st3"
+                item
+                    id "st4"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "s4"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "f1"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+                item
+                    id "l5"
+                item
+                    id "l6"
+                item
+                    id "l7"
+                item
+                    id "l8"
+                item
+                    id "l9"
+        projection
+            options
+                prompt "What would make our waiting room less stressful for patients?"
+                minutes "1, 2, 4, 5"

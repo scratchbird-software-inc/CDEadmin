@@ -26,7 +26,7 @@ Both hide the system tables of the database at first and have a **Show system ob
 ## Step 1: Open the Visual Query Builder & Control System Object Visibility
 
 1. Open **Data Navigator** from the left rail, expand your target connector and database (for example, `SQLite -> localhost -> org_analytics_demo.sqlite`), right-click the database, and choose the entry that opens its SQL editor (**Open SQLite SQL editor...** in this example).
-2. Switch to the visual canvas from the top menu via **View -> Visual Query Builder (DDN)** (or the **Workspace & Panels** ribbon group).
+2. Switch to the visual canvas from the top menu via **View -> Visual Query Builder (SBN)** (or the **Workspace & Panels** ribbon group).
 3. In the right-hand **Visual Query Inspector -> Sources** tab:
    - Notice **Show system objects** is **unchecked by default**, so internal tables are not listed (a small badge such as `1 hidden` says how many). You see your own tables, views, CTEs, and procedures that return rows.
    - Check **Show system objects** at any time when you want to build metadata/diagnostic queries against engine system views (system entries appear with a `SYS` badge).
@@ -177,7 +177,7 @@ WINDOW "w_dept" AS (PARTITION BY c1.dept ORDER BY c1.salary DESC)
 
 Standard SQL evaluates `WHERE` *before* `OVER (...)` window functions (of the six supported databases, only DuckDB has `QUALIFY` for this). Whenever you want only the top-ranked row per partition (`dept_rank = 1`):
 
-1. Return to **View -> Visual Query Builder (DDN)** -> **`Windows`** tab.
+1. Return to **View -> Visual Query Builder (SBN)** -> **`Windows`** tab.
 2. Click **`Wrap in CTE & Filter Outer Query`**.
 3. Studio promotes your current `Final SELECT` (including its `OVER` projections and `WINDOW` definitions) into a new CTE stage (`windowed_stage_2`) and creates a clean outer `Final SELECT` referencing `windowed_stage_2 (c1)` with its `WINDOW`-typed columns ready to filter.
 4. Open **`Clauses`** on the new `Final SELECT` and enter:

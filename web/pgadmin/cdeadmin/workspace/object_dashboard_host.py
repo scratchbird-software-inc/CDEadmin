@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import math
 import os
 import re
@@ -47,6 +48,9 @@ from pgadmin.cdeadmin.user_config_db import (
     UserConfigLockedError,
     get_user_config_db,
 )
+from pgadmin.cdeadmin.workspace import ddn_source as ddn
+
+LOGGER = logging.getLogger(__name__)
 
 OBJECT_DASHBOARD_EXTENSION_KEY = 'cdeadmin_object_dashboard_host'
 
@@ -161,8 +165,8 @@ def _extract_leading_sql_comment(ddl_sql: str | None) -> str:
     return '\n'.join(c for c in collected if c).strip()
 
 
-def _ddn_escape(text: Any) -> str:
-    return str(text or '').replace('"', '""').replace('\n', ' ').strip()[:140]
+def _ddn_line(text: Any) -> str:
+    return ' '.join(str(text or '').split())[:140]
 
 
 def _ddn_id(prefix: str, raw: str) -> str:
@@ -2478,101 +2482,46 @@ class ObjectDashboardHost:
         ddn_edges: list[dict[str, Any]],
     ) -> tuple[str, dict[str, Any] | None]:
         root_id = _ddn_id('root', title_name)
-        root_level = 'deployment' if obj_kind == 'server' else 'physical'
-        lines: list[str] = []
-        include_ids: list[str] = [root_id]
+        text = [ddn.header('scratchrobin.object.topology')]
+        shown, edges = [root_id], []
 
-        # Root card with top KPI fields
-        root_members: list[tuple[str, str, str]] = [
+        def card(identity: str, title: str, rows: list[tuple[str, str, str]]) -> None:
+            for field_id, name, value in rows:
+                text.append(ddn.declaration('element', field_id, 'field', {
+                    'title': f'{_ddn_line(name)}: {_ddn_line(value)}' if _ddn_line(value) else _ddn_line(name) or '-'}))
+            text.append(ddn.declaration('element', identity, 'entity', {
+                'title': _ddn_line(title) or identity, 'members': [ddn.ref(row[0]) for row in rows]}))
+
+        # the object itself, with its state and first measures
+        card(root_id, title_name, [
             (f'{root_id}_engine', 'engine', engine_label),
             (f'{root_id}_state', 'state', 'CONNECTED' if connected else 'OFFLINE'),
-        ]
-        for idx, k in enumerate(kpis[:5]):
-            root_members.append((
-                f'{root_id}_kpi_{idx}',
-                _ddn_escape(k.get('label') or f'metric_{idx}').lower().replace(' ', '_')[:28],
-                _ddn_escape(k.get('formatted') or k.get('value') or ''),
-            ))
-
-        for col_id, col_name, col_type in root_members:
-            lines.extend([
-                f'element "{col_id}" as "column"',
-                '  with',
-                f'    title "{_ddn_escape(col_name)}"',
-                f'    type "{_ddn_escape(col_type)}"',
-                '',
-            ])
-
-        lines.extend([
-            f'element "{root_id}" as "table"',
-            '  with',
-            f'    title "{_ddn_escape(title_name)}"',
-            f'    level "{root_level}"',
-            '  members',
+            *((f'{root_id}_kpi_{index}', _ddn_line(k.get('label') or f'metric_{index}').lower().replace(' ', '_')[:28],
+               k.get('formatted') or k.get('value') or '') for index, k in enumerate(kpis[:5])),
         ])
-        for col_id, _, _ in root_members:
-            lines.extend(['    item', f'      id "{col_id}"'])
-        lines.append('')
-
-        # Neighbor / child topology cards
-        for nidx, node in enumerate(ddn_nodes[:6]):
-            nid = str(node.get('id') or f'child_{nidx}')
-            if nid == root_id:
+        # what belongs to it
+        for index, node in enumerate(ddn_nodes[:6]):
+            identity = str(node.get('id') or f'child_{index}')
+            if identity in shown:
                 continue
-            include_ids.append(nid)
-            fields = node.get('fields') or []
-            member_ids: list[str] = []
-            for fidx, (fname, ftype) in enumerate(fields[:6]):
-                cid = f'{nid}_f_{fidx}'
-                member_ids.append(cid)
-                lines.extend([
-                    f'element "{cid}" as "column"',
-                    '  with',
-                    f'    title "{_ddn_escape(fname)}"',
-                    f'    type "{_ddn_escape(ftype)}"',
-                    '',
-                ])
-            lines.extend([
-                f'element "{nid}" as "table"',
-                '  with',
-                f'    title "{_ddn_escape(node.get("title") or nid)}"',
-                f'    level "{_ddn_escape(node.get("level") or "physical")}"',
-            ])
-            if member_ids:
-                lines.append('  members')
-                for cid in member_ids:
-                    lines.extend(['    item', f'      id "{cid}"'])
-            lines.append('')
-
-            rel_id = f'rel_{root_id}_{nidx}'
-            lines.extend([
-                f'relation "{rel_id}" as "foreign_key"',
-                '  with',
-                '    title "hosts"',
-                '  endpoints',
-                '    item',
-                f'      id "{root_id}"',
-                '    item',
-                f'      id "{nid}"',
-                '',
-            ])
-
-        lines.extend([
-            'view "main" as "ddn@1"',
-            '  with',
-            f'    title "{_ddn_escape(title_name)} Topology"',
-            '  selection',
-            '    include',
-        ])
-        for inc_id in include_ids:
-            lines.extend(['      item', f'        id "{inc_id}"'])
-        lines.append('')
-
-        ddn_text = '\n'.join(lines)
+            shown.append(identity)
+            card(identity, node.get('title') or identity,
+                 [(f'{identity}_f_{at}', name, value) for at, (name, value) in enumerate((node.get('fields') or [])[:6])])
+            edge = f'rel_{root_id}_{index}'
+            text.append(ddn.declaration('relation', edge, 'fk', {
+                'title': 'hosts', 'endpoints': [{'definition': ddn.ref(root_id)}, {'definition': ddn.ref(identity)}]}))
+            edges.append((edge, root_id, identity))
+        text.append(ddn.declaration('view', 'main', 'sbn@1', {
+            'title': f'{_ddn_line(title_name)} Topology',
+            'selection': {'include': [ddn.ref(item) for item in [*shown, *(edge[0] for edge in edges)]]},
+            'layout': {'algorithm': 'layered'}}))
+        ddn_text = ''.join(text)
         try:
             compiled = compile_studio_scene(ddn_text, view_id='main', use_cache=True)
             scene = slice_scene_response(compiled)
         except Exception:
+            # the figures are shown without the picture, and the log says why
+            LOGGER.exception('The topology of %s could not be drawn', title_name)
             scene = None
         return ddn_text, scene
 

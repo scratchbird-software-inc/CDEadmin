@@ -1,6 +1,6 @@
 import { fingerprint, clone, freeze, createContext, ComputationStopped } from './index.js';
 // Keep the transport string local: importing worker-entry would pull headless verification into the UI adapter.
-const channel = 'ddn.compute.v1';
+const channel = 'sbn.compute.v1';
 function failure(request, outcome, message) {
     const echo = Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(request)).filter(([key, descriptor]) => key !== 'payload' && descriptor.enumerable && 'value' in descriptor).map(([key, descriptor]) => [key, descriptor.value]));
     return { request: echo, outcome, payload: null, coverage: { scope: { kind: 'workarea' }, complete: false, checked: [], unavailable: typeof echo.kind === 'string' ? [echo.kind] : [] }, diagnostics: [{ code: 'execution.' + outcome, severity: 'error', message }] };

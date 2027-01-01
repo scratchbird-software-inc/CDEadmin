@@ -18,7 +18,7 @@ export interface SlrInput {
     readonly max?: unknown;
     readonly note?: unknown;
 }
-export type SlrCode = 'DDN-SLR-REVIEW' | 'DDN-SLR-KIND' | 'DDN-SLR-VALUE' | 'DDN-SLR-GOAL' | 'DDN-SLR-OBSERVATION' | 'DDN-SLR-RANGE' | 'DDN-SLR-WINDOW' | 'DDN-SLR-GOOD' | 'DDN-SLR-DUPLICATE' | 'DDN-SLR-EMPTY';
+export type SlrCode = 'SBN-SLR-REVIEW' | 'SBN-SLR-KIND' | 'SBN-SLR-VALUE' | 'SBN-SLR-GOAL' | 'SBN-SLR-OBSERVATION' | 'SBN-SLR-RANGE' | 'SBN-SLR-WINDOW' | 'SBN-SLR-GOOD' | 'SBN-SLR-DUPLICATE' | 'SBN-SLR-EMPTY';
 /** `incomplete` marks something that is only missing (the review name): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface SlrIssue {
     readonly code: SlrCode;

@@ -1,0 +1,218 @@
+version sbnd_v1.00
+
+element "cust" as "archi.business_actor"
+    with
+        id "cust"
+        title "Customer"
+
+element "role" as "archi.business_role"
+    with
+        id "role"
+        title "Buyer"
+
+element "proc" as "archi.business_process"
+    with
+        id "proc"
+        title "Order goods"
+
+element "serv" as "archi.business_service"
+    with
+        id "serv"
+        title "Ordering"
+
+element "app" as "archi.application_component"
+    with
+        id "app"
+        title "Shop application"
+
+element "asrv" as "archi.application_service"
+    with
+        id "asrv"
+        title "Order entry"
+
+element "node" as "archi.technology_node"
+    with
+        id "node"
+        title "Application server"
+
+element "tsrv" as "archi.technology_service"
+    with
+        id "tsrv"
+        title "Web hosting"
+
+relation "r1" as "archi.rel"
+    with
+        id "r1"
+        title "is assigned to"
+        endpoints
+            item
+                definition
+                    id "cust"
+            item
+                definition
+                    id "role"
+
+relation "r2" as "archi.rel"
+    with
+        id "r2"
+        title "carries out"
+        endpoints
+            item
+                definition
+                    id "role"
+            item
+                definition
+                    id "proc"
+
+relation "r3" as "archi.rel"
+    with
+        id "r3"
+        title "realises"
+        endpoints
+            item
+                definition
+                    id "proc"
+            item
+                definition
+                    id "serv"
+
+relation "r4" as "archi.rel"
+    with
+        id "r4"
+        title "realises"
+        endpoints
+            item
+                definition
+                    id "app"
+            item
+                definition
+                    id "asrv"
+
+relation "r5" as "archi.rel"
+    with
+        id "r5"
+        title "serves"
+        endpoints
+            item
+                definition
+                    id "asrv"
+            item
+                definition
+                    id "proc"
+
+relation "r6" as "archi.rel"
+    with
+        id "r6"
+        title "realises"
+        endpoints
+            item
+                definition
+                    id "node"
+            item
+                definition
+                    id "tsrv"
+
+relation "r7" as "archi.rel"
+    with
+        id "r7"
+        title "serves"
+        endpoints
+            item
+                definition
+                    id "tsrv"
+            item
+                definition
+                    id "app"
+
+view "view" as "archimate.basic@1"
+    with
+        id "view"
+        title "Web shop, three layers"
+        selection
+            include
+                item
+                    id "cust"
+                item
+                    id "role"
+                item
+                    id "proc"
+                item
+                    id "serv"
+                item
+                    id "app"
+                item
+                    id "asrv"
+                item
+                    id "node"
+                item
+                    id "tsrv"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+
+    use "cust" named "appearance:cust"
+        with
+            id "appearance:cust"
+            position
+                x 60
+                y 110
+
+    use "role" named "appearance:role"
+        with
+            id "appearance:role"
+            position
+                x 330
+                y 126
+
+    use "proc" named "appearance:proc"
+        with
+            id "appearance:proc"
+            position
+                x 640
+                y 126
+
+    use "serv" named "appearance:serv"
+        with
+            id "appearance:serv"
+            position
+                x 960
+                y 126
+
+    use "app" named "appearance:app"
+        with
+            id "appearance:app"
+            position
+                x 330
+                y 350
+
+    use "asrv" named "appearance:asrv"
+        with
+            id "appearance:asrv"
+            position
+                x 640
+                y 350
+
+    use "node" named "appearance:node"
+        with
+            id "appearance:node"
+            position
+                x 60
+                y 560
+
+    use "tsrv" named "appearance:tsrv"
+        with
+            id "appearance:tsrv"
+            position
+                x 330
+                y 560

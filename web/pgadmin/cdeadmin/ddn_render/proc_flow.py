@@ -113,19 +113,19 @@ def issues(items: list[dict[str, Any]], cutoff_text: Any, window_text: Any) -> l
     missing = cutoff_text is None or (isinstance(cutoff_text, str) and not cutoff_text.strip())
     cutoff = None if missing else _strict_day(cutoff_text)
     if missing:
-        add('DDN-FLOW-CUTOFF', 'A flow view needs an observation cutoff date (projection.options.cutoff, YYYY-MM-DD)', severity='warning', incomplete=True)
+        add('SBN-FLOW-CUTOFF', 'A flow view needs an observation cutoff date (projection.options.cutoff, YYYY-MM-DD)', severity='warning', incomplete=True)
     elif cutoff is None:
-        add('DDN-FLOW-DATES', 'The observation cutoff is not a real date (write YYYY-MM-DD)')
+        add('SBN-FLOW-DATES', 'The observation cutoff is not a real date (write YYYY-MM-DD)')
     requested = None if window_text is None else _strict_day(window_text)
     if window_text is not None and requested is None:
-        add('DDN-FLOW-DATES', 'The window start is not a real date (write YYYY-MM-DD)')
+        add('SBN-FLOW-DATES', 'The window start is not a real date (write YYYY-MM-DD)')
     if requested is not None and cutoff is not None and requested > cutoff:
-        add('DDN-FLOW-DATES', 'The window start is after the observation cutoff')
+        add('SBN-FLOW-DATES', 'The window start is after the observation cutoff')
     for raw in items:
         key = raw['key']
         listed = raw.get('finished') if isinstance(raw.get('finished'), list) else None
         if listed is not None and len(listed) > 1:
-            add('DDN-FLOW-DATES', 'An item can finish only once; reopened items are not supported', key)
+            add('SBN-FLOW-DATES', 'An item can finish only once; reopened items are not supported', key)
             continue
         days: dict[str, int | None] = {}
         ok = True
@@ -133,18 +133,18 @@ def issues(items: list[dict[str, Any]], cutoff_text: Any, window_text: Any) -> l
             if value is None:
                 days[name] = None
             elif _strict_day(value) is None:
-                add('DDN-FLOW-DATES', 'The %s date is not a real date (write YYYY-MM-DD)' % name, key)
+                add('SBN-FLOW-DATES', 'The %s date is not a real date (write YYYY-MM-DD)' % name, key)
                 ok = False
             else:
                 days[name] = _strict_day(value)
         if not ok:
             continue
         if days['finished'] is not None and days['started'] is None:
-            add('DDN-FLOW-DATES', 'This item has a finish date but no start date; the start is not guessed', key)
+            add('SBN-FLOW-DATES', 'This item has a finish date but no start date; the start is not guessed', key)
         elif days['finished'] is not None and days['started'] is not None and days['finished'] < days['started']:
-            add('DDN-FLOW-DATES', 'This item finishes before it starts', key)
+            add('SBN-FLOW-DATES', 'This item finishes before it starts', key)
         elif cutoff is not None and any(d is not None and d > cutoff for d in days.values()):
-            add('DDN-FLOW-AFTERCUTOFF', 'This item has a date after the observation cutoff; it is ignored', key, 'warning')
+            add('SBN-FLOW-AFTERCUTOFF', 'This item has a date after the observation cutoff; it is ignored', key, 'warning')
     return out
 
 

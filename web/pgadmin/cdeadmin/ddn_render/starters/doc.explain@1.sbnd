@@ -1,0 +1,165 @@
+version sbnd_v1.00
+
+element "q" as "object"
+    with
+        id "q"
+        title "Why do we review code?"
+        metadata
+            x_explain
+                kind "question"
+
+element "c" as "object"
+    with
+        id "c"
+        title "What a review is"
+        metadata
+            x_explain
+                kind "concept"
+                text "Someone else reads a change before it is merged."
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Mistakes are found early"
+        metadata
+            x_explain
+                kind "rationale"
+                text "A second reader sees what the author no longer sees."
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Knowledge spreads"
+        metadata
+            x_explain
+                kind "rationale"
+                text "Every change is read by at least one other person."
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Test everything instead"
+        metadata
+            x_explain
+                kind "alternative"
+                text "Tests catch some mistakes but not unclear names."
+
+element "e1" as "object"
+    with
+        id "e1"
+        title "Review found 14 defects in March"
+        metadata
+            x_explain
+                kind "evidence"
+                id "E1"
+                source "Defect log"
+
+element "e2" as "object"
+    with
+        id "e2"
+        title "Two new staff changed code in week one"
+        metadata
+            x_explain
+                kind "evidence"
+                id "E2"
+                source "Onboarding notes"
+
+element "e3" as "object"
+    with
+        id "e3"
+        title "Tests missed 5 of 14 defects"
+        metadata
+            x_explain
+                kind "evidence"
+                id "E3"
+                source "Defect log"
+                diagram "defect-flow.sbnd"
+
+relation "l1" as "assoc"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "r1"
+        metadata
+            x_explain
+                kind "supports"
+
+relation "l2" as "assoc"
+    with
+        id "l2"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "r2"
+        metadata
+            x_explain
+                kind "supports"
+
+relation "l3" as "assoc"
+    with
+        id "l3"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "r2"
+        metadata
+            x_explain
+                kind "supports"
+
+relation "l4" as "assoc"
+    with
+        id "l4"
+        endpoints
+            item
+                definition
+                    id "e3"
+            item
+                definition
+                    id "a1"
+        metadata
+            x_explain
+                kind "supports"
+
+view "view" as "doc.explain@1"
+    with
+        id "view"
+        title "Explanation"
+        selection
+            include
+                item
+                    id "q"
+                item
+                    id "c"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "a1"
+                item
+                    id "e1"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "l1"
+                item
+                    id "l2"
+                item
+                    id "l3"
+                item
+                    id "l4"
+        projection
+            options

@@ -26,7 +26,7 @@ export interface BrainIdeaInput {
     readonly status?: unknown;
     readonly members?: readonly string[];
 }
-export type BrainCode = 'DDN-BRAIN-PROMPT' | 'DDN-BRAIN-KIND' | 'DDN-BRAIN-STATUS' | 'DDN-BRAIN-EMPTY' | 'DDN-BRAIN-DUPLICATE' | 'DDN-BRAIN-NEST';
+export type BrainCode = 'SBN-BRAIN-PROMPT' | 'SBN-BRAIN-KIND' | 'SBN-BRAIN-STATUS' | 'SBN-BRAIN-EMPTY' | 'SBN-BRAIN-DUPLICATE' | 'SBN-BRAIN-NEST';
 /** `incomplete` marks something that is only missing (the prompt): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface BrainIssue {
     readonly code: BrainCode;

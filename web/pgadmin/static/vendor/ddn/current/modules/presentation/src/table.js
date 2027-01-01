@@ -31,7 +31,7 @@ export function columnPercentages(columns) {
 }
 export function wrapCell(value, width, measure, maxLines = 6, options = {}) {
     const text = value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
-    // U+2028 (a DDNN line break) starts a new line; other newlines are shown as spaces.
+    // U+2028 (an SBNN line break) starts a new line; other newlines are shown as spaces.
     if (text.includes('\u2028')) {
         const lines = text.split('\u2028').flatMap(part => wrapCell(part, width, measure, Infinity).lines), cap = Math.max(1, Math.floor(maxLines));
         if (lines.length <= cap)

@@ -17,8 +17,7 @@ import {Checkbox, Select} from '../primitives/Choice';
 import {Badge, Banner, ValidationMessage} from '../feedback/Indicators';
 import {Dialog} from '../overlays/Dialog';
 import CodeEditor from '../editors/CodeEditor';
-import {DDNViewerSurface} from '../integrations/ddn';
-import {mysqlSpatialFiles} from '../integrations/ddn/mysqlSpatial';
+import {HostFigure} from '../integrations/ddn';
 
 const SPATIAL_TYPE_RE = /\b(GEOMETRY|POINT|LINESTRING|POLYGON|MULTIPOINT|MULTILINESTRING|MULTIPOLYGON|GEOMETRYCOLLECTION)\b/i;
 
@@ -115,14 +114,12 @@ export function DataMySQLSpatialDialog({
     [isNull, text]
   );
 
-  const ddnSnapshot = useMemo(() => {
+  const outline = useMemo(() => {
     if (!parsedPreview.geometry) return null;
-    const files = mysqlSpatialFiles({
+    return {
       map_mode: srid === 4326 ? 'wgs84' : 'cartesian',
       rows: [{id: column?.name || 'geometry', map_geometry: parsedPreview.geometry}],
-    });
-    if (!files) return null;
-    return {entry: 'spatial.ddn', view: 'spatial', files};
+    };
   }, [column?.name, parsedPreview.geometry, srid]);
 
   if (!open || !column) return null;
@@ -196,7 +193,7 @@ export function DataMySQLSpatialDialog({
           />
         )}
 
-        {ddnSnapshot && (
+        {outline && (
           <Panel variant="outlined" style={{padding: 8}}>
             <Stack gap="compact">
               <Stack direction="row" gap="standard" style={{alignItems: 'center', justifyContent: 'space-between'}}>
@@ -204,7 +201,7 @@ export function DataMySQLSpatialDialog({
                 <Badge label={srid === 4326 ? 'WGS 84 (SRID 4326)' : `Cartesian (SRID ${srid})`} status="info" />
               </Stack>
               <Box style={{height: 220, overflow: 'auto'}}>
-                <DDNViewerSurface snapshot={ddnSnapshot} presentation />
+                <HostFigure name="map" data={outline} />
               </Box>
             </Stack>
           </Panel>

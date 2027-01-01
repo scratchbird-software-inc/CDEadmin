@@ -1,0 +1,26 @@
+version sbnd_v1.00
+
+element "r1" as "rr.rule"
+    with
+        id "r1"
+        title "expression"
+        properties
+            syntax "term (('+' | '-') term)*"
+
+element "r2" as "rr.rule"
+    with
+        id "r2"
+        title "term"
+        properties
+            syntax "factor (('*' | '/') factor)*"
+
+view "view" as "railroad.syntax@1"
+    with
+        id "view"
+        title "Railroad diagram"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"

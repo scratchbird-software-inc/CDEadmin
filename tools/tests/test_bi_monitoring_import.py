@@ -11,7 +11,7 @@ def row(*cells):
 
 
 def document(rows):
-    head = ('version ddn-next-1\n// ScratchBird Studio mapping: scratchrobin.firebird.monitoring\n\n'
+    head = ('version sbnd_v1.00\n// ScratchBird Studio mapping: scratchrobin.firebird.monitoring\n\n'
             'source "metric_feed" as "host"\n    with\n        id "metric_feed"\n\n'
             'data "observations"\n    with\n        id "observations"\n        columns\n'
             + ''.join(f'            item\n                id "{c}"\n                type "text"\n' for c in ('id', 'panel', 'measure', 'value', 'unit', 'rate'))
@@ -29,7 +29,7 @@ def test_the_observations_block_is_read_by_column():
     assert [(r['panel'], r['measure'], r['value'], r['unit']) for r in rows][:2] == [('status', 'Collection', 'collecting', ''), ('status', 'Observed at', '2026-12-02T10:00:00Z', 'UTC')]
     assert len(rows) == 6
     with pytest.raises(BIJobError, match='no observations block'):
-        read_observations('version ddn-next-1\n')
+        read_observations('version sbnd_v1.00\n')
 
 
 def test_each_measure_with_a_value_becomes_a_static_metric_card_under_a_heading_and_empty_ones_are_left_out():

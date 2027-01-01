@@ -1,0 +1,138 @@
+version sbnd_v1.00
+
+element "sp" as "container"
+    with
+        id "sp"
+        title "plan"
+        metadata
+            x_pdca
+                stage "plan"
+        members
+            item
+                id "p1"
+            item
+                id "p2"
+
+element "sd" as "container"
+    with
+        id "sd"
+        title "do"
+        metadata
+            x_pdca
+                stage "do"
+        members
+            item
+                id "d1"
+            item
+                id "d2"
+
+element "sc" as "container"
+    with
+        id "sc"
+        title "check"
+        metadata
+            x_pdca
+                stage "check"
+        members
+            item
+                id "c1"
+            item
+                id "c2"
+
+element "sa" as "container"
+    with
+        id "sa"
+        title "act"
+        metadata
+            x_pdca
+                stage "act"
+        members
+            item
+                id "a1"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "Can a second check-in desk cut the morning wait?"
+        metadata
+            x_pdca
+                note "Today the wait is about 12 minutes"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "We expect the wait to fall below 8 minutes"
+
+element "d1" as "object"
+    with
+        id "d1"
+        title "Opened a second desk from 8 to 10 am"
+        metadata
+            x_pdca
+                note "Two weeks, same two people"
+
+element "d2" as "object"
+    with
+        id "d2"
+        title "Front staff wrote down each wait"
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Average wait in the morning"
+        metadata
+            x_pdca
+                measure "Minutes from arrival to being seen"
+                target 8
+                observed 6.5
+                direction "lower"
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Patients who rated the visit good"
+        metadata
+            x_pdca
+                measure "Share of ratings"
+                target 90
+                observed 84
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Keep the second desk in the mornings"
+        metadata
+            x_pdca
+                decision "adapt"
+                note "Add a sign for the new desk"
+
+view "view" as "pdca.cycle@1"
+    with
+        id "view"
+        title "PDCA cycle"
+        selection
+            include
+                item
+                    id "sp"
+                item
+                    id "sd"
+                item
+                    id "sc"
+                item
+                    id "sa"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "d1"
+                item
+                    id "d2"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "a1"
+        projection
+            options

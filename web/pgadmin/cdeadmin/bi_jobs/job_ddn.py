@@ -97,7 +97,7 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
                               logical_name=job['name'], fields={'envelope_json': _json_str(envelope)})
     text = '\n'.join(lines) + '\n'
     counts = {'datasets': len(datasources), 'charts': len(envelope['job']['displays']), 'dashboards': len(envelope['job']['dashboards'])}
-    return text.encode('utf-8'), {'report': report.items, 'counts': counts, 'filename': f'{_slug(job["name"])}.ddn', 'media_type': 'text/plain'}
+    return text.encode('utf-8'), {'report': report.items, 'counts': counts, 'filename': f'{_slug(job["name"])}.sbnd', 'media_type': 'text/plain'}
 
 
 def read_bundle(data: bytes) -> dict:

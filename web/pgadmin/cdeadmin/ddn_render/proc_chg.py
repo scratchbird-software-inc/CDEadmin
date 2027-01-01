@@ -55,7 +55,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], log: Any) -> dict[str, Any]:
     counts = [0] * len(STATUSES)
     seen: set[str] = set()
     if not clean_text(log):
-        issues.append(make_issue('DDN-CHG-LOG', 'No log name is written (chg_log)', None, incomplete=True))
+        issues.append(make_issue('SBN-CHG-LOG', 'No log name is written (chg_log)', None, incomplete=True))
     rows: list[dict[str, Any]] = []
     for i, n in enumerate(inputs):
         key = n['key']
@@ -69,12 +69,12 @@ def analyse(inputs: Sequence[Mapping[str, Any]], log: Any) -> dict[str, Any]:
             issues.append(make_issue(code, message, key))
 
         if kind and kind != KIND:
-            bad('DDN-CHG-KIND', 'The kind of a change must be change')
+            bad('SBN-CHG-KIND', 'The kind of a change must be change')
         status_known, outcome_known = status in STATUSES, outcome in OUTCOMES
         if status and not status_known:
-            bad('DDN-CHG-STATUS', 'The status "%s" is not one of %s' % (status, ', '.join(STATUSES)))
+            bad('SBN-CHG-STATUS', 'The status "%s" is not one of %s' % (status, ', '.join(STATUSES)))
         if outcome and not outcome_known:
-            bad('DDN-CHG-OUTCOME', 'The outcome "%s" is not one of %s' % (outcome, ', '.join(OUTCOMES)))
+            bad('SBN-CHG-OUTCOME', 'The outcome "%s" is not one of %s' % (outcome, ', '.join(OUTCOMES)))
         if status_known:
             counts[STATUSES.index(status)] += 1
         met_items, listed = items_of(n.get('met')), items_of(n.get('criteria'))
@@ -82,7 +82,7 @@ def analyse(inputs: Sequence[Mapping[str, Any]], log: Any) -> dict[str, Any]:
         criteria = [{'text': t, 'met': _same(t) in have} for t in listed]
         extras = [t for t in met_items if _same(t) not in wanted]
         for t in extras:
-            warn('DDN-CHG-MET', 'The met item "%s" matches no criteria item' % t)
+            warn('SBN-CHG-MET', 'The met item "%s" matches no criteria item' % t)
         approvals = []
         for text in items_of(n.get('approvals')):
             at = text.rfind(':')
@@ -91,37 +91,37 @@ def analyse(inputs: Sequence[Mapping[str, Any]], log: Any) -> dict[str, Any]:
             parsed = bool(who) and bool(decision)
             known = parsed and decision in DECISIONS
             if not parsed:
-                bad('DDN-CHG-APPROVAL', 'The approval record "%s" is not of the form Who: decision' % text)
+                bad('SBN-CHG-APPROVAL', 'The approval record "%s" is not of the form Who: decision' % text)
             elif not known:
-                bad('DDN-CHG-APPROVAL', 'The decision "%s" is not one of %s' % (decision, ', '.join(DECISIONS)))
+                bad('SBN-CHG-APPROVAL', 'The decision "%s" is not one of %s' % (decision, ', '.join(DECISIONS)))
             approvals.append({'text': text, 'who': who, 'decision': decision, 'parsed': parsed, 'known': known})
 
         def decided(word: str) -> bool:
             return any(a['known'] and a['decision'] == word for a in approvals)
 
         if status in LATE and not decided('approved'):
-            warn('DDN-CHG-NOAPPROVAL', 'Status %s with no recorded approval' % status)
+            warn('SBN-CHG-NOAPPROVAL', 'Status %s with no recorded approval' % status)
         if status in LATE and decided('rejected'):
-            warn('DDN-CHG-REJECTED', 'Status %s with a rejected record' % status)
+            warn('SBN-CHG-REJECTED', 'Status %s with a rejected record' % status)
         if outcome and status in EARLY:
-            warn('DDN-CHG-OUTCOMEEARLY', 'An outcome on a change whose status is %s' % status)
+            warn('SBN-CHG-OUTCOMEEARLY', 'An outcome on a change whose status is %s' % status)
         if status == 'closed' and not outcome:
-            warn('DDN-CHG-CLOSED', 'Closed with no outcome')
+            warn('SBN-CHG-CLOSED', 'Closed with no outcome')
         if not plan:
-            warn('DDN-CHG-PLAN', 'This change has no plan')
+            warn('SBN-CHG-PLAN', 'This change has no plan')
         if not affected:
-            warn('DDN-CHG-AFFECTED', 'This change has no affected objects')
+            warn('SBN-CHG-AFFECTED', 'This change has no affected objects')
         if ident:
             k = _same(ident)
             if k in seen:
-                warn('DDN-CHG-DUPLICATE', 'The change identifier %s is used twice' % ident)
+                warn('SBN-CHG-DUPLICATE', 'The change identifier %s is used twice' % ident)
             else:
                 seen.add(k)
         rows.append({'key': key, 'number': i + 1, 'title': clean_text(n.get('title')), 'id': ident, 'type': clean_text(n.get('type')), 'affected': affected, 'plan': plan,
                      'criteria': criteria, 'extras': extras, 'met': sum(1 for c in criteria if c['met']), 'approvals': approvals, 'status': status, 'statusKnown': status_known,
                      'outcome': outcome, 'outcomeKnown': outcome_known, 'result': clean_text(n.get('result')), 'note': clean_text(n.get('note'))})
     if not rows:
-        issues.append(make_issue('DDN-CHG-EMPTY', 'No change is written', None))
+        issues.append(make_issue('SBN-CHG-EMPTY', 'No change is written', None))
     return {'rows': rows, 'counts': counts, 'issues': issues}
 
 
@@ -311,7 +311,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

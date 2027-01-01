@@ -1,0 +1,109 @@
+version sbnd_v1.00
+
+element "proj" as "uaf.project"
+    with
+        id "proj"
+        title "Warning system"
+        metadata
+            x_diagram
+                owner "Water office"
+
+element "gauges" as "uaf.workpackage"
+    with
+        id "gauges"
+        title "Install gauges"
+        metadata
+            x_diagram
+                number "1"
+
+element "soft" as "uaf.workpackage"
+    with
+        id "soft"
+        title "Build the room"
+        metadata
+            x_diagram
+                number "2"
+
+element "m1" as "uaf.projectmilestone"
+    with
+        id "m1"
+        title "First readings"
+
+element "m2" as "uaf.projectmilestone"
+    with
+        id "m2"
+        title "First warning"
+
+relation "link1" as "uaf.supports"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "gauges"
+            item
+                definition
+                    id "m1"
+
+relation "link2" as "uaf.supports"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "soft"
+            item
+                definition
+                    id "m2"
+
+relation "link3" as "uaf.milestonedependency"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "m2"
+            item
+                definition
+                    id "m1"
+
+relation "link4" as "uaf.milestonedependency"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "m1"
+            item
+                definition
+                    id "proj"
+
+view "view" as "uaf.projects@1"
+    with
+        id "view"
+        title "Building the warning system"
+        selection
+            include
+                item
+                    id "proj"
+                item
+                    id "gauges"
+                item
+                    id "soft"
+                item
+                    id "m1"
+                item
+                    id "m2"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

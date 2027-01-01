@@ -5,7 +5,7 @@ const list = (v) => Array.isArray(v) ? v : [];
 const str = (v) => typeof v === 'string' ? v : '';
 const key = (ref) => ref.file + '\0' + ref.id;
 const refOf = (v, file) => { const r = rec(v); return typeof r.id === 'string' ? { file: str(r.file) || file, id: r.id } : undefined; };
-/** Every animation in the workarea: DDNA animations, then each view's own trace. */
+/** Every animation in the workarea: SBNA animations, then each view's own trace. */
 export function plansOf(snapshot) {
     const plans = [], files = list(rec(snapshot.normalized).files).map(rec);
     const relations = files.flatMap(file => list(rec(file.document).definitions).map(rec).filter(d => Array.isArray(d.endpoints)).map(d => ({ file: str(file.location), record: d })));
@@ -76,7 +76,7 @@ const fade = (primitives, factor) => primitives.map(p => p.kind === 'text'
     : 'paint' in p ? { ...p, paint: { ...p.paint, opacity: (typeof p.paint.opacity === 'number' ? p.paint.opacity : 1) * factor } } : p);
 function flowing(primitives, color) {
     const route = primitives.findIndex(p => p.kind === 'path' && (p.paint.fill === 'none' || p.paint.fill === undefined));
-    return primitives.map((p, i) => i === route && p.kind === 'path' ? { ...p, paint: { ...p.paint, 'ddn-motion': { kind: 'flow', marker: 'circle', size: 10, rate: 3, speed: 120, color, pulse: color } } } : p);
+    return primitives.map((p, i) => i === route && p.kind === 'path' ? { ...p, paint: { ...p.paint, 'sbn-motion': { kind: 'flow', marker: 'circle', size: 10, rate: 3, speed: 120, color, pulse: color } } } : p);
 }
 /** The scene drawn at `step` of `plan`. Items of other views are unchanged. */
 export function applyStep(items, plan, step) {
@@ -103,8 +103,8 @@ export function applyStep(items, plan, step) {
         out.push(primitives === item.primitives ? item : { ...item, primitives });
         if (highlight.has(target)) {
             const b = item.bounds, pad = 6, bounds = { x: b.x - pad, y: b.y - pad, width: b.width + pad * 2, height: b.height + pad * 2 };
-            out.push({ occurrence: 'ddna-highlight:' + item.occurrence, target: item.target, view: item.view, layer: 'overlay', bounds, transform: [1, 0, 0, 1, 0, 0],
-                primitives: [{ kind: 'rect', bounds, paint: { fill: 'none', stroke: highlightColor, 'stroke-width': 4, rx: 10, ry: 10, 'ddn-decoration': 'attachment' } }],
+            out.push({ occurrence: 'sbna-highlight:' + item.occurrence, target: item.target, view: item.view, layer: 'overlay', bounds, transform: [1, 0, 0, 1, 0, 0],
+                primitives: [{ kind: 'rect', bounds, paint: { fill: 'none', stroke: highlightColor, 'stroke-width': 4, rx: 10, ry: 10, 'sbn-decoration': 'attachment' } }],
                 hitTargets: [], accessible: { role: 'presentation', label: 'Highlighted: ' + item.accessible.label }, evidence: item.evidence });
         }
     }

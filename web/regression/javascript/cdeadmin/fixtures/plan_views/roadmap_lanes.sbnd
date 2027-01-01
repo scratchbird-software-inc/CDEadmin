@@ -1,0 +1,113 @@
+version sbnd_v1.00
+
+element "pm::lane::release" as "record"
+    with
+        id "pm::lane::release"
+        title "Releases"
+        metadata
+            x_record
+                id "pm::lane::release"
+                label "Releases"
+                start "2026-10-30"
+                end "2026-10-30"
+
+element "pm::item-005" as "record"
+    with
+        id "pm::item-005"
+        title "1.0"
+        metadata
+            x_record
+                id "item-005"
+                label "1.0"
+                start "2026-10-30"
+                parent "pm::lane::release"
+
+element "pm::lane::milestone" as "record"
+    with
+        id "pm::lane::milestone"
+        title "Milestones"
+        metadata
+            x_record
+                id "pm::lane::milestone"
+                label "Milestones"
+                start "2026-10-05"
+                end "2026-10-05"
+
+element "pm::item-004" as "record"
+    with
+        id "pm::item-004"
+        title "Kick-off"
+        metadata
+            x_record
+                id "item-004"
+                label "Kick-off"
+                start "2026-10-05"
+                parent "pm::lane::milestone"
+
+element "pm::lane::window" as "record"
+    with
+        id "pm::lane::window"
+        title "Windows"
+        metadata
+            x_record
+                id "pm::lane::window"
+                label "Windows"
+                start "2026-10-24"
+                end "2026-10-25"
+
+element "pm::item-006" as "record"
+    with
+        id "pm::item-006"
+        title "Database upgrade"
+        metadata
+            x_record
+                id "item-006"
+                label "Database upgrade"
+                start "2026-10-24"
+                end "2026-10-25"
+                parent "pm::lane::window"
+
+view "roadmap_lanes" as "timeline.gantt@1"
+    with
+        id "roadmap_lanes"
+        title "A laned roadmap"
+        selection
+            include
+                item
+                    id "pm::lane::release"
+                item
+                    id "pm::item-005"
+                item
+                    id "pm::lane::milestone"
+                item
+                    id "pm::item-004"
+                item
+                    id "pm::lane::window"
+                item
+                    id "pm::item-006"
+        projection
+            options
+                records
+                    item
+                        id "pm::lane::release"
+                    item
+                        id "pm::item-005"
+                    item
+                        id "pm::lane::milestone"
+                    item
+                        id "pm::item-004"
+                    item
+                        id "pm::lane::window"
+                    item
+                        id "pm::item-006"
+                grid
+                    columns
+                        item
+                            field "label"
+                            title "Roadmap"
+                            kind "hierarchy"
+                            max_width 260
+                    hierarchy
+                        parent "parent"
+        background
+            color "#ffffff"

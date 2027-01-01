@@ -91,12 +91,16 @@ def resolve(*layers: Mapping | None) -> dict:
     return out
 
 
-def job_path(settings: Mapping, job_id: str) -> str:
-    """The file of a job inside the repository: stable for the job's life, whatever it is renamed."""
+def job_path(settings: Mapping, job_id: str, repository: str | Path | None = None) -> str:
+    """The file of a job inside the repository: stable for the job's life, whatever it is renamed.
+
+    A job first committed before the notation was renamed keeps its ``.ddn`` file, and with it its history.
+    """
     if not re.fullmatch(r'[A-Za-z0-9-]{8,64}', str(job_id)):
         raise BIJobError('the job has no usable identity', path='job')
     directory = settings.get('directory') or ''
-    return f'{directory}/{job_id}.ddn' if directory else f'{job_id}.ddn'
+    name = f'{directory}/{job_id}' if directory else str(job_id)
+    return name + ('.ddn' if repository and (Path(repository) / f'{name}.ddn').is_file() else '.sbnd')
 
 
 def _git(repo: Path, *args: str, check: bool = True, config: Mapping[str, str] | None = None, binary: bool = False) -> subprocess.CompletedProcess:

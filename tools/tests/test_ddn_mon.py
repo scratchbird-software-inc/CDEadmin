@@ -29,32 +29,32 @@ def run(inputs, board='B', asof='now', stale=None):
 
 
 def diagnostics_of(case, review=False):
-    text = (conformance.CONFORMANCE / 'ddn' / (case + '.ddn')).read_text()
-    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, review=review)['diagnostics'] if d.get('code', '').startswith('DDN-MON')]
+    text = (conformance.CONFORMANCE / 'sbn' / (case + '.sbnd')).read_text()
+    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, review=review)['diagnostics'] if d.get('code', '').startswith('SBN-MON')]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_monitoring_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'mon.board@1']
         self.assertEqual(len(names), 31)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
     def test_draft_and_review_severity_of_a_missing_name_and_as_of(self):
-        self.assertIn(('DDN-MON-BOARD', 'warning', 'view'), diagnostics_of('1562-mon-no-board'))
-        self.assertIn(('DDN-MON-BOARD', 'error', 'view'), diagnostics_of('1562-mon-no-board', review=True))
-        self.assertIn(('DDN-MON-BOARD', 'warning', 'view'), diagnostics_of('1563-mon-no-asof'))
-        self.assertIn(('DDN-MON-BOARD', 'error', 'view'), diagnostics_of('1563-mon-no-asof', review=True))
+        self.assertIn(('SBN-MON-BOARD', 'warning', 'view'), diagnostics_of('1562-mon-no-board'))
+        self.assertIn(('SBN-MON-BOARD', 'error', 'view'), diagnostics_of('1562-mon-no-board', review=True))
+        self.assertIn(('SBN-MON-BOARD', 'warning', 'view'), diagnostics_of('1563-mon-no-asof'))
+        self.assertIn(('SBN-MON-BOARD', 'error', 'view'), diagnostics_of('1563-mon-no-asof', review=True))
 
     def test_wrong_values_are_errors_in_a_draft_too(self):
-        for case, code in (('1546-mon-range-error', 'DDN-MON-RANGE'), ('1547-mon-warn-above-crit', 'DDN-MON-THRESHOLD'), ('1549-mon-bad-word', 'DDN-MON-THRESHOLD'),
-                           ('1552-mon-negative-age', 'DDN-MON-VALUE'), ('1553-mon-stale-zero', 'DDN-MON-VALUE'), ('1556-mon-severity-unknown', 'DDN-MON-SEVERITY'),
-                           ('1564-mon-kind-unknown', 'DDN-MON-KIND')):
+        for case, code in (('1546-mon-range-error', 'SBN-MON-RANGE'), ('1547-mon-warn-above-crit', 'SBN-MON-THRESHOLD'), ('1549-mon-bad-word', 'SBN-MON-THRESHOLD'),
+                           ('1552-mon-negative-age', 'SBN-MON-VALUE'), ('1553-mon-stale-zero', 'SBN-MON-VALUE'), ('1556-mon-severity-unknown', 'SBN-MON-SEVERITY'),
+                           ('1564-mon-kind-unknown', 'SBN-MON-KIND')):
             self.assertTrue(any(c == code and sev == 'error' for c, sev, _ in diagnostics_of(case)), case)
 
     def test_warnings_stay_warnings_in_a_review(self):
-        for case, code in (('1551-mon-no-value', 'DDN-MON-VALUE'), ('1557-mon-event-no-source', 'DDN-MON-SOURCE'), ('1560-mon-empty', 'DDN-MON-EMPTY'), ('1561-mon-duplicate-titles', 'DDN-MON-DUPLICATE')):
+        for case, code in (('1551-mon-no-value', 'SBN-MON-VALUE'), ('1557-mon-event-no-source', 'SBN-MON-SOURCE'), ('1560-mon-empty', 'SBN-MON-EMPTY'), ('1561-mon-duplicate-titles', 'SBN-MON-DUPLICATE')):
             self.assertTrue(any(c == code and sev == 'warning' for c, sev, _ in diagnostics_of(case, review=True)), case)
 
 
@@ -118,36 +118,36 @@ class Checks(unittest.TestCase):
 
     def test_name_and_as_of_are_incomplete_warnings(self):
         r = run([src('a')], board='', asof=None)
-        self.assertEqual(found(r), [('DDN-MON-BOARD', 'warning', None)] * 2)
+        self.assertEqual(found(r), [('SBN-MON-BOARD', 'warning', None)] * 2)
         self.assertTrue(all(i.get('incomplete') for i in r['issues']))
 
     def test_wrong_values_are_unmarked_errors(self):
         r = run([src('a', age=-3, warn=9, crit=5, min=10, max=5), src('b', value='high', bad='up'), src('c', kind='widget')], stale=0)
-        self.assertEqual(found(r), [('DDN-MON-KIND', 'error', 'c'), ('DDN-MON-RANGE', 'error', 'a'), ('DDN-MON-THRESHOLD', 'error', 'a'), ('DDN-MON-THRESHOLD', 'error', 'b'),
-                                    ('DDN-MON-VALUE', 'error', None), ('DDN-MON-VALUE', 'error', 'a'), ('DDN-MON-VALUE', 'error', 'b')])
+        self.assertEqual(found(r), [('SBN-MON-KIND', 'error', 'c'), ('SBN-MON-RANGE', 'error', 'a'), ('SBN-MON-THRESHOLD', 'error', 'a'), ('SBN-MON-THRESHOLD', 'error', 'b'),
+                                    ('SBN-MON-VALUE', 'error', None), ('SBN-MON-VALUE', 'error', 'a'), ('SBN-MON-VALUE', 'error', 'b')])
         self.assertFalse(any(i.get('incomplete') for i in r['issues']))
 
     def test_threshold_order_follows_the_direction(self):
-        self.assertEqual(found(run([src('a', warn=10, crit=5)])), [('DDN-MON-THRESHOLD', 'error', 'a')])
+        self.assertEqual(found(run([src('a', warn=10, crit=5)])), [('SBN-MON-THRESHOLD', 'error', 'a')])
         self.assertEqual(run([src('a', warn=5, crit=10, bad='below')])['issues'][0]['message'], 'With bad below, warn must not be less than crit')
         self.assertEqual(run([src('a', warn=10, crit=5, bad='below')])['issues'], [])
 
     def test_value_text_is_kept_and_reported(self):
         r = run([src('a', value='n/a')])
         self.assertEqual(r['sources'][0]['written'], 'n/a')
-        self.assertEqual(found(r), [('DDN-MON-VALUE', 'error', 'a')])
+        self.assertEqual(found(r), [('SBN-MON-VALUE', 'error', 'a')])
 
     def test_warnings(self):
         r = run([src('a', value=None), src('A '), {'key': 'e', 'title': 't', 'kind': 'event', 'source': 'nowhere'}])
-        self.assertEqual(found(r), [('DDN-MON-DUPLICATE', 'warning', 'A '), ('DDN-MON-SOURCE', 'warning', 'e'), ('DDN-MON-VALUE', 'warning', 'a')])
+        self.assertEqual(found(r), [('SBN-MON-DUPLICATE', 'warning', 'A '), ('SBN-MON-SOURCE', 'warning', 'e'), ('SBN-MON-VALUE', 'warning', 'a')])
 
     def test_event_severity(self):
         r = run([src('a'), {'key': 'e', 'title': 't', 'kind': 'event', 'severity': 'fatal'}])
-        self.assertEqual(found(r), [('DDN-MON-SEVERITY', 'error', 'e')])
+        self.assertEqual(found(r), [('SBN-MON-SEVERITY', 'error', 'e')])
 
     def test_a_missing_kind_is_a_source_and_an_empty_snapshot_is_a_warning(self):
         self.assertEqual(len(run([src('a')])['sources']), 1)
-        self.assertEqual(found(run([])), [('DDN-MON-EMPTY', 'warning', None)])
+        self.assertEqual(found(run([])), [('SBN-MON-EMPTY', 'warning', None)])
         self.assertEqual(run([src('c', kind='widget')])['others'][0]['kind'], 'widget')
 
 

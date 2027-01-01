@@ -61,25 +61,25 @@ export function computeOkr(inputs, links, period) {
     for (const n of inputs) {
         const written = writtenKind(n);
         if (!written)
-            issues.push({ code: 'DDN-OKR-KIND', message: 'This node has no kind: set x_okr.kind to objective, result or initiative (it is drawn as a key result)', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-OKR-KIND', message: 'This node has no kind: set x_okr.kind to objective, result or initiative (it is drawn as a key result)', key: n.key, incomplete: true });
         else if (!OKR_KINDS.includes(written))
-            issues.push({ code: 'DDN-OKR-KIND', message: `"${written}" is not a kind: use objective, result or initiative (it is drawn as a key result)`, key: n.key, error: true });
+            issues.push({ code: 'SBN-OKR-KIND', message: `"${written}" is not a kind: use objective, result or initiative (it is drawn as a key result)`, key: n.key, error: true });
     }
     // Parents: the objective has none; a key result hangs under an objective; an initiative under a key result or directly under an objective; never two.
     for (const n of nodes) {
         const allowed = OKR_PARENT_KINDS[n.kind];
         if (!allowed.length) {
             if (n.parents.length)
-                issues.push({ code: 'DDN-OKR-PARENT', message: 'An objective is at the top of the tree and cannot have a parent', key: n.key, error: true });
+                issues.push({ code: 'SBN-OKR-PARENT', message: 'An objective is at the top of the tree and cannot have a parent', key: n.key, error: true });
             continue;
         }
         const wanted = allowed.length === 1 ? 'an objective' : 'a key result or an objective';
         if (n.parents.some(p => !allowed.includes(kinds.get(p))))
-            issues.push({ code: 'DDN-OKR-PARENT', message: `A ${n.kind === 'result' ? 'key result' : n.kind} hangs under ${wanted}, and this one is linked from something else`, key: n.key, error: true });
+            issues.push({ code: 'SBN-OKR-PARENT', message: `A ${n.kind === 'result' ? 'key result' : n.kind} hangs under ${wanted}, and this one is linked from something else`, key: n.key, error: true });
         else if (n.parents.length > 1)
-            issues.push({ code: 'DDN-OKR-PARENT', message: `This node has ${n.parents.length} parents; it hangs under exactly one`, key: n.key, error: true });
+            issues.push({ code: 'SBN-OKR-PARENT', message: `This node has ${n.parents.length} parents; it hangs under exactly one`, key: n.key, error: true });
         else if (!n.parents.length)
-            issues.push({ code: 'DDN-OKR-ORPHAN', message: `This ${n.kind === 'result' ? 'key result' : n.kind} has no parent: connect it to ${wanted}`, key: n.key });
+            issues.push({ code: 'SBN-OKR-ORPHAN', message: `This ${n.kind === 'result' ? 'key result' : n.kind} has no parent: connect it to ${wanted}`, key: n.key });
     }
     // A cycle: a node that can be reached again from itself.
     const reaches = (from, target) => { const seen = new Set(), stack = [...children.get(from)]; while (stack.length) {
@@ -93,25 +93,25 @@ export function computeOkr(inputs, links, period) {
     } return false; };
     const inCycle = inputs.filter(n => reaches(n.key, n.key));
     if (inCycle.length)
-        issues.push({ code: 'DDN-OKR-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key, error: true });
+        issues.push({ code: 'SBN-OKR-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key, error: true });
     // The numbers of a key result; the formula divides by (target - start); a key result with no target cannot be measured as written.
     for (const n of inputs) {
         if (kinds.get(n.key) !== 'result')
             continue;
         for (const [name, value] of [['start', n.start], ['current', n.current], ['target', n.target]])
             if (present(value) && !finite(value))
-                issues.push({ code: 'DDN-OKR-NUMBER', message: `${name} is a finite number, and ${typeof value === 'number' ? String(value) : '"' + String(value) + '"'} is not one`, key: n.key, error: true });
+                issues.push({ code: 'SBN-OKR-NUMBER', message: `${name} is a finite number, and ${typeof value === 'number' ? String(value) : '"' + String(value) + '"'} is not one`, key: n.key, error: true });
         if (finite(n.start) && finite(n.target) && n.start === n.target)
-            issues.push({ code: 'DDN-OKR-TARGET', message: 'target equals start, so the progress formula would divide by zero: give the target a different number', key: n.key, error: true });
+            issues.push({ code: 'SBN-OKR-TARGET', message: 'target equals start, so the progress formula would divide by zero: give the target a different number', key: n.key, error: true });
         if (writtenKind(n) === 'result' && !present(n.target))
-            issues.push({ code: 'DDN-OKR-MEASURE', message: 'This key result is not measurable as written: set a target', key: n.key });
+            issues.push({ code: 'SBN-OKR-MEASURE', message: 'This key result is not measurable as written: set a target', key: n.key });
     }
     for (const n of inputs)
         if (writtenKind(n) === 'objective' && !clean(n.owner))
-            issues.push({ code: 'DDN-OKR-OWNER', message: 'This objective has no owner: set x_okr.owner', key: n.key });
+            issues.push({ code: 'SBN-OKR-OWNER', message: 'This objective has no owner: set x_okr.owner', key: n.key });
     const text = clean(period);
     if (!text && inputs.length)
-        issues.push({ code: 'DDN-OKR-PERIOD', message: 'This view has no review period: set the view option period, for example "2026 Q1"', incomplete: true });
+        issues.push({ code: 'SBN-OKR-PERIOD', message: 'This view has no review period: set the view option period, for example "2026 Q1"', incomplete: true });
     return { period: text, nodes, objectives: nodes.filter(n => n.kind === 'objective').length, results: nodes.filter(n => n.kind === 'result').length, initiatives: nodes.filter(n => n.kind === 'initiative').length, issues };
 }
 //# sourceMappingURL=okr.js.map

@@ -1,0 +1,180 @@
+version sbnd_v1.00
+
+element "e1" as "epk.event"
+    with
+        id "e1"
+        title "Invoice received"
+
+element "f1" as "epk.function"
+    with
+        id "f1"
+        title "Check the invoice"
+
+element "x" as "epk.connector"
+    with
+        id "x"
+        title ""
+        metadata
+            x_epc
+                operator "xor"
+
+element "e2" as "epk.event"
+    with
+        id "e2"
+        title "Invoice correct"
+
+element "e3" as "epk.event"
+    with
+        id "e3"
+        title "Invoice wrong"
+
+element "f2" as "epk.function"
+    with
+        id "f2"
+        title "Pay the invoice"
+
+element "f3" as "epk.function"
+    with
+        id "f3"
+        title "Return the invoice"
+
+element "e4" as "epk.event"
+    with
+        id "e4"
+        title "Invoice paid"
+
+element "e5" as "epk.event"
+    with
+        id "e5"
+        title "Invoice returned"
+
+relation "r1" as "epk.next"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "e1"
+            item
+                definition
+                    id "f1"
+
+relation "r2" as "epk.next"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "f1"
+            item
+                definition
+                    id "x"
+
+relation "r3" as "epk.next"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "x"
+            item
+                definition
+                    id "e2"
+
+relation "r4" as "epk.next"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "x"
+            item
+                definition
+                    id "e3"
+
+relation "r5" as "epk.next"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "e2"
+            item
+                definition
+                    id "f2"
+
+relation "r6" as "epk.next"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "e3"
+            item
+                definition
+                    id "f3"
+
+relation "r7" as "epk.next"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "f2"
+            item
+                definition
+                    id "e4"
+
+relation "r8" as "epk.next"
+    with
+        id "r8"
+        endpoints
+            item
+                definition
+                    id "f3"
+            item
+                definition
+                    id "e5"
+
+view "view" as "epc.basic@1"
+    with
+        id "view"
+        title "Invoice check"
+        selection
+            include
+                item
+                    id "e1"
+                item
+                    id "f1"
+                item
+                    id "x"
+                item
+                    id "e2"
+                item
+                    id "e3"
+                item
+                    id "f2"
+                item
+                    id "f3"
+                item
+                    id "e4"
+                item
+                    id "e5"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+        layout
+            direction "down"

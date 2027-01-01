@@ -17,7 +17,7 @@ export interface MonInput {
     readonly source?: unknown;
     readonly severity?: unknown;
 }
-export type MonCode = 'DDN-MON-BOARD' | 'DDN-MON-KIND' | 'DDN-MON-VALUE' | 'DDN-MON-THRESHOLD' | 'DDN-MON-RANGE' | 'DDN-MON-SEVERITY' | 'DDN-MON-SOURCE' | 'DDN-MON-DUPLICATE' | 'DDN-MON-EMPTY';
+export type MonCode = 'SBN-MON-BOARD' | 'SBN-MON-KIND' | 'SBN-MON-VALUE' | 'SBN-MON-THRESHOLD' | 'SBN-MON-RANGE' | 'SBN-MON-SEVERITY' | 'SBN-MON-SOURCE' | 'SBN-MON-DUPLICATE' | 'SBN-MON-EMPTY';
 /** `incomplete` marks something that is only missing (the name, the as-of): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. An issue with no key belongs to the whole view. */
 export interface MonIssue {
     readonly code: MonCode;

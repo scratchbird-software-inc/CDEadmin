@@ -1,0 +1,68 @@
+version sbnd_v1.00
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "The shop could run out of stock"
+        metadata
+            x_rrp
+                kind "plan"
+                id "R-1"
+                response "mitigate"
+                owner "Ana"
+                trigger "Stock below 5"
+                actions "Order weekly; Check the shelf"
+                before "high"
+                after "low"
+                evidence "Stock sheet"
+                status "active"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "The till could break"
+        metadata
+            x_rrp
+                kind "plan"
+                id "R-2"
+                response "accept"
+                owner "Ben"
+                trigger "Till error"
+                before "low"
+                after "low"
+                accepted_by "Cleo"
+                status "closed"
+                evidence "Note of 3 May"
+
+element "p3" as "object"
+    with
+        id "p3"
+        title "The sign could fall"
+        metadata
+            x_rrp
+                kind "plan"
+                id "R-3"
+                response "avoid"
+                owner "Dan"
+                trigger "Strong wind"
+                actions "Take the sign down"
+                before "medium"
+                after "low"
+                status "planned"
+
+view "view" as "rrp.plan@1"
+    with
+        id "view"
+        title "Risk response plan"
+        selection
+            include
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "p3"
+        projection
+            options
+                rrp_plan "Demo"
+                rrp_levels "low; medium; high"

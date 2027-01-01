@@ -1,0 +1,119 @@
+version sbnd_v1.00
+
+element "new" as "state.initial"
+    with
+        id "new"
+        title "Start"
+
+element "packed" as "state.state"
+    with
+        id "packed"
+        title "Packed"
+
+element "road" as "state.state"
+    with
+        id "road"
+        title "On the road"
+
+element "home" as "state.state"
+    with
+        id "home"
+        title "Delivered"
+        metadata
+            x_state
+                terminal true
+
+element "lost" as "state.final"
+    with
+        id "lost"
+        title "Lost"
+
+relation "link1" as "state.transition"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "new"
+            item
+                definition
+                    id "packed"
+
+relation "link2" as "state.transition"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "packed"
+            item
+                definition
+                    id "road"
+        metadata
+            x_transition
+                event "collect"
+
+relation "link3" as "state.transition"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "road"
+            item
+                definition
+                    id "home"
+        metadata
+            x_transition
+                event "scan"
+                guard
+                    field "place"
+                    op "eq"
+                    value "door"
+
+relation "link4" as "state.transition"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "road"
+            item
+                definition
+                    id "lost"
+        metadata
+            x_transition
+                event "report missing"
+                guard
+                    field "days"
+                    op "gt"
+                    value 20
+
+view "view" as "state.flat@1"
+    with
+        id "view"
+        title "Parcel states"
+        selection
+            include
+                item
+                    id "new"
+                item
+                    id "packed"
+                item
+                    id "road"
+                item
+                    id "home"
+                item
+                    id "lost"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 130
+        background
+            color "#ffffff"

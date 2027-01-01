@@ -1,0 +1,203 @@
+version sbnd_v1.00
+
+element "s" as "agent.start"
+    with
+        id "s"
+        title "Question arrives"
+        content
+            form "definition"
+
+element "a" as "agent.agent"
+    with
+        id "a"
+        title "Triage agent"
+
+element "w" as "agent.agent"
+    with
+        id "w"
+        title "Answer agent"
+
+element "m" as "agent.model"
+    with
+        id "m"
+        title "Language model"
+
+element "t" as "agent.tool"
+    with
+        id "t"
+        title "Search the help pages"
+
+element "mem" as "agent.memory"
+    with
+        id "mem"
+        title "Past answers"
+
+element "h" as "agent.human"
+    with
+        id "h"
+        title "Support lead"
+
+element "ok" as "flow.decision"
+    with
+        id "ok"
+        title "Approved?"
+
+element "e" as "agent.end"
+    with
+        id "e"
+        title "Answer sent"
+        content
+            form "definition"
+
+element "n" as "note"
+    with
+        id "n"
+        title "The lead reads every answer before it is sent."
+
+relation "r1" as "agent.flow"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "s"
+            item
+                definition
+                    id "a"
+
+relation "r2" as "agent.handoff"
+    with
+        id "r2"
+        title "passes on"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "w"
+
+relation "r3" as "agent.call"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "w"
+            item
+                definition
+                    id "t"
+
+relation "r4" as "agent.call"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "w"
+            item
+                definition
+                    id "m"
+
+relation "r5" as "agent.call"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "a"
+            item
+                definition
+                    id "mem"
+
+relation "r6" as "agent.flow"
+    with
+        id "r6"
+        title "draft"
+        endpoints
+            item
+                definition
+                    id "w"
+            item
+                definition
+                    id "h"
+
+relation "r7" as "agent.flow"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "h"
+            item
+                definition
+                    id "ok"
+
+relation "r8" as "agent.flow"
+    with
+        id "r8"
+        title "yes"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "e"
+
+relation "r9" as "agent.flow"
+    with
+        id "r9"
+        title "no"
+        endpoints
+            item
+                definition
+                    id "ok"
+            item
+                definition
+                    id "w"
+
+view "view" as "agent.flow@1"
+    with
+        id "view"
+        title "Answering a customer question"
+        selection
+            include
+                item
+                    id "s"
+                item
+                    id "a"
+                item
+                    id "w"
+                item
+                    id "m"
+                item
+                    id "t"
+                item
+                    id "mem"
+                item
+                    id "h"
+                item
+                    id "ok"
+                item
+                    id "e"
+                item
+                    id "n"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"

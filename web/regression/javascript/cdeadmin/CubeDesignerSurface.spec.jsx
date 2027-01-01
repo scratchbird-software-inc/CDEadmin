@@ -17,7 +17,7 @@ import {
   within,
 } from '@testing-library/react';
 import {withTheme} from '../fake_theme';
-import {libraries, setupDDNDOM} from './ddnTestRuntime';
+import {setupDDNDOM} from './ddnTestRuntime';
 import {
   ProjectShellProvider,
   ProjectWorkbenchFrame,
@@ -28,15 +28,13 @@ import {
   CubeDesignerSurface,
   CubesNavigator,
   cubeModuleDefinition,
-  resetDDNLibraryLoaderForTests,
-  setDDNLibraryLoaderForTests,
 } from 'sources/cdeadmin_ui/integrations/ddn';
 
 // The shell reads the shared key table when it mounts (G-2); no network in the spec.
 jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybindingsApiMock'));
 
 const SAMPLE_CUBE_DDN = [
-  'version ddn-next-1',
+  'version sbnd_v1.00',
   '// ScratchBird Studio mapping: scratchrobin.cube.dimensional',
   '// @cube.description: "Order fulfillment dimensional model"',
   '',
@@ -82,9 +80,9 @@ function makeCubeSession({status = 'draft', version = 1} = {}) {
     },
     workspace: {
       format: 'ddn-source-workspace@1',
-      entry: 'sales-cube.ddn',
+      entry: 'sales-cube.sbnd',
       view: 'cube_star',
-      files: {'sales-cube.ddn': SAMPLE_CUBE_DDN},
+      files: {'sales-cube.sbnd': SAMPLE_CUBE_DDN},
     },
     layout: {
       algorithm: 'scratchrobin-server-layered@1',
@@ -156,11 +154,9 @@ async function changeRowSelect(container, labelPattern, optionPattern) {
 describe('Task-specific Cube Designer', () => {
   beforeEach(() => {
     setupDDNDOM();
-    setDDNLibraryLoaderForTests(async () => libraries);
   });
 
   afterEach(() => {
-    resetDDNLibraryLoaderForTests();
   });
 
   it('renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted', async () => {
@@ -967,7 +963,7 @@ describe('Task-specific Cube Designer', () => {
           dimensions_added: 2,
           aggregations_added: 1,
         },
-        proposed_ddn_text: 'version ddn-next-1\n// draft proposal\n',
+        proposed_ddn_text: 'version sbnd_v1.00\n// draft proposal\n',
         proposed_model: seededModel,
       })),
       listVersions: jest.fn(async () => [

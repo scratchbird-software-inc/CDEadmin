@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""The role table of the DDN rendering specification (``rendering-roles.md``): the type code, colours, outline width and icon artwork of each element role.
+"""The role table of the SBN rendering specification (``rendering-roles.md``): the type code, colours, outline width and icon artwork of each element role.
 
 Both files are in ``resources``, put there from their own sources by ``tools/free_resources.py``: ``standard/roles.json`` is the notation standard's role table (PostgreSQL
 License) and ``tabler/role-icon-paths.json`` holds the icon outlines (Tabler Icons, MIT licence) as SVG path data on a 24 unit grid.

@@ -1,0 +1,107 @@
+version sbnd_v1.00
+
+element "gauge" as "uaf.system"
+    with
+        id "gauge"
+        title "Gauge network"
+        metadata
+            x_diagram
+                code "Y1"
+
+element "centre" as "uaf.system"
+    with
+        id "centre"
+        title "Warning system"
+        metadata
+            x_diagram
+                code "Y2"
+
+element "collect" as "uaf.systemfunction"
+    with
+        id "collect"
+        title "Collect readings"
+
+element "compare" as "uaf.systemfunction"
+    with
+        id "compare"
+        title "Compare with limits"
+
+element "crew" as "uaf.implementer"
+    with
+        id "crew"
+        title "Field crew"
+        description "Looks after the gauges."
+
+relation "link1" as "uaf.mapsto"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "collect"
+            item
+                definition
+                    id "gauge"
+
+relation "link2" as "uaf.mapsto"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "compare"
+            item
+                definition
+                    id "centre"
+
+relation "link3" as "uaf.performs"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "crew"
+            item
+                definition
+                    id "collect"
+
+relation "link4" as "uaf.supports"
+    with
+        id "link4"
+        endpoints
+            item
+                definition
+                    id "gauge"
+            item
+                definition
+                    id "centre"
+
+view "view" as "uaf.systems@1"
+    with
+        id "view"
+        title "Flood warning systems"
+        selection
+            include
+                item
+                    id "gauge"
+                item
+                    id "centre"
+                item
+                    id "collect"
+                item
+                    id "compare"
+                item
+                    id "crew"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+                item
+                    id "link4"
+        layout
+            gap 150
+            row_gap 60
+        background
+            color "#ffffff"

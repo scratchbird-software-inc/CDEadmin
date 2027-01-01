@@ -18,6 +18,7 @@ import hashlib
 import io
 import json
 import re
+from functools import lru_cache
 from html import escape as e
 from pathlib import Path
 
@@ -28,10 +29,10 @@ import status_report as sr
 FORMAT = 'sbstudio-status@1'
 
 
-def with_font(svg: str, font: Path) -> str:
-    """The SVG with the letters it uses inside it: a picture shown through ``<img>`` cannot use a font of the page around it."""
+@lru_cache(maxsize=4)
+def _letters(font: Path, letters: str) -> str:
+    """A font with these letters only, as base64."""
     from fontTools import subset
-    letters = set(re.sub(r'<[^>]*>', '', svg)) | {' '}
     options = subset.Options(flavor='woff2', layout_features=['kern', 'liga', 'calt', 'ccmp', 'mark'])
     loaded = subset.load_font(str(font), options)
     cutter = subset.Subsetter(options)
@@ -39,7 +40,16 @@ def with_font(svg: str, font: Path) -> str:
     cutter.subset(loaded)
     held = io.BytesIO()
     subset.save_font(loaded, held, options)
-    face = '<style>@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,%s) format("woff2")}</style>' % base64.b64encode(held.getvalue()).decode()
+    return base64.b64encode(held.getvalue()).decode()
+
+
+def _used(*svgs: str) -> str:
+    return ''.join(sorted(set(re.sub(r'<[^>]*>', '', ''.join(svgs))) | {' '}))
+
+
+def with_font(svg: str, font: Path, letters: str = '') -> str:
+    """The SVG with the letters it uses inside it: a picture shown through ``<img>`` cannot use a font of the page around it."""
+    face = '<style>@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,%s) format("woff2")}</style>' % _letters(font, letters or _used(svg))
     return re.sub(r'(<svg\b[^>]*>)', lambda m: m.group(1) + face, svg, count=1)
 
 
@@ -72,7 +82,8 @@ def _table(modules: list[dict]) -> str:
 
 def write(modules: list[dict], past: dict, snapshots: list[dict], made: dict, charts: dict[str, str], titles: dict[str, str], font: Path, out: Path) -> dict:
     """Write the folder and return its manifest."""
-    files: dict[str, bytes] = {'charts/%s.svg' % name: with_font(svg, font).encode() for name, svg in charts.items()}
+    letters = _used(*charts.values())          # one cut of the font for all of them: cutting it is the slow part
+    files: dict[str, bytes] = {'charts/%s.svg' % name: with_font(svg, font, letters).encode() for name, svg in charts.items()}
     files['status.json'] = (json.dumps(figures(modules, past, snapshots, made), indent=1, ensure_ascii=False, default=str) + '\n').encode()
     files['fragments/modules.html'] = _table(modules).encode()
     for name in charts:

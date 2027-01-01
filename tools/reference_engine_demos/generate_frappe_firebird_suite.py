@@ -1669,7 +1669,7 @@ def build_curated_and_universal_rows(
     ])
     add_doc_rows("LMS Course", [
         {"name": "LMS-CRS-FIREBIRD-5", "title": "Firebird 5.0 Architecture & PSQL Mastery", "published": True, "upcoming": False, "paid_course": False, "enrollments": 48},
-        {"name": "LMS-CRS-DDN-MODELING", "title": "Enterprise Data Modeling & Dimensional Cubes with DDN", "published": True, "upcoming": False, "paid_course": True, "course_price": 299.00, "currency": "USD", "enrollments": 35},
+        {"name": "LMS-CRS-SBN-MODELING", "title": "Enterprise Data Modeling & Dimensional Cubes with DDN", "published": True, "upcoming": False, "paid_course": True, "course_price": 299.00, "currency": "USD", "enrollments": 35},
         {"name": "LMS-CRS-IOT-TELEMETRY", "title": "Industrial Telemetry & Predictive Maintenance", "published": True, "upcoming": False, "paid_course": False, "enrollments": 29},
     ])
     add_doc_rows("Site", [

@@ -1,0 +1,241 @@
+version sbnd_v1.00
+
+element "wait" as "petri.place"
+    with
+        id "wait"
+        title "Jobs waiting"
+        metadata
+            x_petri
+                tokens 3
+
+element "start" as "petri.transition"
+    with
+        id "start"
+        title "Start job"
+
+element "run" as "petri.place"
+    with
+        id "run"
+        title "Job in progress"
+        metadata
+            x_petri
+                tokens 1
+
+element "stop" as "petri.transition"
+    with
+        id "stop"
+        title "Finish job"
+
+element "out" as "petri.place"
+    with
+        id "out"
+        title "Jobs finished"
+        metadata
+            x_petri
+                tokens 0
+
+element "free" as "petri.place"
+    with
+        id "free"
+        title "Benches free"
+        metadata
+            x_petri
+                tokens 2
+
+element "closed" as "petri.place"
+    with
+        id "closed"
+        title "Shop closed"
+        metadata
+            x_petri
+                tokens 0
+
+relation "r1" as "petri.arc"
+    with
+        id "r1"
+        endpoints
+            item
+                definition
+                    id "wait"
+            item
+                definition
+                    id "start"
+
+relation "r2" as "petri.arc"
+    with
+        id "r2"
+        endpoints
+            item
+                definition
+                    id "start"
+            item
+                definition
+                    id "run"
+
+relation "r3" as "petri.arc"
+    with
+        id "r3"
+        endpoints
+            item
+                definition
+                    id "run"
+            item
+                definition
+                    id "stop"
+
+relation "r4" as "petri.arc"
+    with
+        id "r4"
+        endpoints
+            item
+                definition
+                    id "stop"
+            item
+                definition
+                    id "out"
+
+relation "r5" as "petri.arc"
+    with
+        id "r5"
+        endpoints
+            item
+                definition
+                    id "free"
+            item
+                definition
+                    id "start"
+        metadata
+            x_petri
+                weight 2
+
+relation "r6" as "petri.arc"
+    with
+        id "r6"
+        endpoints
+            item
+                definition
+                    id "stop"
+            item
+                definition
+                    id "free"
+        metadata
+            x_petri
+                weight 2
+
+relation "r7" as "petri.inhibitor"
+    with
+        id "r7"
+        endpoints
+            item
+                definition
+                    id "closed"
+            item
+                definition
+                    id "start"
+
+view "view" as "petri.basic@1"
+    with
+        id "view"
+        title "A shared workbench"
+        selection
+            include
+                item
+                    id "wait"
+                item
+                    id "start"
+                item
+                    id "run"
+                item
+                    id "stop"
+                item
+                    id "out"
+                item
+                    id "free"
+                item
+                    id "closed"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+
+    use "wait" named "appearance:wait"
+        with
+            id "appearance:wait"
+            position
+                x 60
+                y 210
+
+    use "start" named "appearance:start"
+        with
+            id "appearance:start"
+            position
+                x 240
+                y 202
+
+    use "run" named "appearance:run"
+        with
+            id "appearance:run"
+            position
+                x 400
+                y 210
+
+    use "stop" named "appearance:stop"
+        with
+            id "appearance:stop"
+            position
+                x 560
+                y 202
+
+    use "out" named "appearance:out"
+        with
+            id "appearance:out"
+            position
+                x 720
+                y 210
+
+    use "free" named "appearance:free"
+        with
+            id "appearance:free"
+            position
+                x 400
+                y 380
+
+    use "closed" named "appearance:closed"
+        with
+            id "appearance:closed"
+            position
+                x 400
+                y 80
+
+    use "r5" named "appearance:r5"
+        with
+            id "appearance:r5"
+            route
+                source_side "west"
+                target_side "east"
+                target_fraction 0.75
+
+    use "r6" named "appearance:r6"
+        with
+            id "appearance:r6"
+            route
+                source_side "west"
+                source_fraction 0.75
+                target_side "east"
+
+    use "r7" named "appearance:r7"
+        with
+            id "appearance:r7"
+            route
+                source_side "west"
+                target_side "north"

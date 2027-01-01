@@ -1,0 +1,98 @@
+version sbnd_v1.00
+
+element "house" as "uml.package"
+    with
+        id "house"
+        title "House"
+
+element "heat" as "uml.package"
+    with
+        id "heat"
+        title "Heating"
+        metadata
+            x_pack
+                visibility "public"
+                package
+                    id "house"
+
+element "water" as "uml.package"
+    with
+        id "water"
+        title "Water"
+        metadata
+            x_pack
+                visibility "public"
+                package
+                    id "house"
+
+element "units" as "uml.package"
+    with
+        id "units"
+        title "Units"
+
+element "rules" as "uml.package"
+    with
+        id "rules"
+        title "Building rules"
+
+relation "link1" as "uml.import"
+    with
+        id "link1"
+        endpoints
+            item
+                definition
+                    id "heat"
+            item
+                definition
+                    id "units"
+
+relation "link2" as "uml.access"
+    with
+        id "link2"
+        endpoints
+            item
+                definition
+                    id "water"
+            item
+                definition
+                    id "units"
+
+relation "link3" as "uml.import"
+    with
+        id "link3"
+        endpoints
+            item
+                definition
+                    id "house"
+            item
+                definition
+                    id "rules"
+
+view "view" as "sysml.package@1"
+    with
+        id "view"
+        title "Model of a house"
+        selection
+            include
+                item
+                    id "house"
+                item
+                    id "heat"
+                item
+                    id "water"
+                item
+                    id "units"
+                item
+                    id "rules"
+                item
+                    id "link1"
+                item
+                    id "link2"
+                item
+                    id "link3"
+        layout
+            direction "down"
+            gap 70
+            row_gap 90
+        background
+            color "#ffffff"

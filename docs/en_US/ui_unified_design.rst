@@ -79,7 +79,7 @@ One engine-agnostic UI shell (tree, object editor, operation dialog, tools) rend
    |  [Object tree]   [Object editor]   [Operation dialog]   [Tools]       |
    |  one tree,       canonical tabs    backup/analyze/     query tool,    |
    |  layout from     per family,       grant..., same      data grid,     |
-   |  descriptor,     fields from       renderer, plan/     DDN dashboards |
+   |  descriptor,     fields from       renderer, plan/     SBN dashboards |
    |  menus from      form definition,  confirm/receipt,    and ERD,       |
    |  capability      SQL tab = plan,   long-tail lives     opened from    |
    |                  Engine tab        here                menus          |
@@ -1644,7 +1644,7 @@ Once 1, 2 and 3 are decided, phase 0 can start immediately; nothing in phases 0 
     or call a private peer's roles the source's active roles.
 
 18. Shared dashboard pane (owner-approved integration, 2026-10-26): the
-    existing dashboard pane may display an engine's read-only DDN viewer.
+    existing dashboard pane may display an engine's read-only SBN viewer.
     ``tools.json`` declares ``arguments.dashboard_viewer`` on endpoint and
     database dashboard openers; the resolved descriptor bundle includes those
     tools. The shell dispatches registered viewer implementations without

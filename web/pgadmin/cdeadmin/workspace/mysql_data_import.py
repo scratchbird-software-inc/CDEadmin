@@ -1,5 +1,6 @@
 """Typed static SBN data admission and durable, explicitly committed imports."""
 from . import ddn_source as ddn
+from .sbn_format import upgrade_workspace
 from copy import deepcopy
 import hashlib
 import json
@@ -41,7 +42,8 @@ def read(source, node='node', *, engine='mysql'):
     if not isinstance(source, str) or not source or len(source.encode('utf8')) > MAX_BYTES:
         raise ValueError('Data SBN must be nonempty text within 8 MiB')
     snapshot = decode(source) if source.lstrip().startswith('{') else {
-        'format': 'ddn-source-workspace@1', 'entry': 'result-1.ddn', 'view': 'result_1', 'files': {'result-1.ddn': source}}
+        'format': 'ddn-source-workspace@1', 'entry': 'result-1.sbnd', 'view': 'result_1', 'files': {'result-1.sbnd': source}}
+    snapshot = upgrade_workspace(snapshot)
     if (not isinstance(snapshot, dict) or set(snapshot) != {'format', 'entry', 'view', 'files'} or
             snapshot['format'] != 'ddn-source-workspace@1' or not isinstance(snapshot['files'], dict) or
             not 1 <= len(snapshot['files']) <= 64 or snapshot.get('entry') not in snapshot['files']):

@@ -122,7 +122,7 @@ export default function FirebirdExport({post, generation, selectedResource, reso
     {result && <Button disabled={busy} onClick={() => download(result)}>{gettext('Download SBN')}</Button>}</Box>
     <Box>
       <Button component="label" disabled={busy}>{gettext('Read catalog SBN')}
-        <input hidden type="file" accept=".ddn,.json,text/plain,application/json" aria-label={gettext('Catalog SBN file')} disabled={busy} onChange={loadDocument} />
+        <input hidden type="file" accept=".sbnd,.ddn,.json,text/plain,application/json" aria-label={gettext('Catalog SBN file')} disabled={busy} onChange={loadDocument} />
       </Button>
       {filename && <span>{filename}</span>}
       <Button disabled={busy || !source || !generation || (scope === 'branch' && !resourceId)}

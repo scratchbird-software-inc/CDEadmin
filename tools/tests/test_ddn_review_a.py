@@ -15,11 +15,11 @@ if str(ROOT / 'web') not in sys.path:
 
 from pgadmin.cdeadmin.ddn_render import scene  # noqa: E402
 
-CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance')) / 'ddn'
+CONFORMANCE = Path(os.environ.get('CDEADMIN_DDN_CONFORMANCE', '/home/dcalford/Sandbox/Diagram-Design-Notation/standard/conformance')) / 'sbn'
 
 
 def case(number, *edits):
-    found = glob.glob(str(CONFORMANCE / ('%d-*.ddn' % number)))
+    found = glob.glob(str(CONFORMANCE / ('%d-*.sbnd' % number)))
     if not found:
         raise unittest.SkipTest('conformance case %d is not available' % number)
     text = open(found[0]).read()
@@ -44,71 +44,71 @@ class Reviewed(unittest.TestCase):
 
 class LoadTests(Reviewed):
     def test_missing_resource_is_incomplete(self):
-        self.check(case(659), 'DDN-LOAD-DATES', 'warning', 'error')
+        self.check(case(659), 'SBN-LOAD-DATES', 'warning', 'error')
 
     def test_missing_capacity_is_incomplete(self):
-        self.check(case(660), 'DDN-LOAD-DATES', 'warning', 'error')
+        self.check(case(660), 'SBN-LOAD-DATES', 'warning', 'error')
 
     def test_wrong_capacity_is_an_error(self):
-        self.check(case(652, ('capacity 40', 'capacity "lots"')), 'DDN-LOAD-DATES', 'error', 'error')
+        self.check(case(652, ('capacity 40', 'capacity "lots"')), 'SBN-LOAD-DATES', 'error', 'error')
 
     def test_missing_amount_is_incomplete(self):
-        self.check(case(652, ('                amount 30\n', '')), 'DDN-LOAD-DATES', 'warning', 'error')
+        self.check(case(652, ('                amount 30\n', '')), 'SBN-LOAD-DATES', 'warning', 'error')
 
     def test_missing_date_is_incomplete(self):
-        self.check(case(652, ('                from "2026-03-09"\n', '')), 'DDN-LOAD-DATES', 'warning', 'error')
+        self.check(case(652, ('                from "2026-03-09"\n', '')), 'SBN-LOAD-DATES', 'warning', 'error')
 
     def test_unreal_date_is_an_error(self):
-        self.check(case(655), 'DDN-LOAD-DATES', 'error', 'error')
+        self.check(case(655), 'SBN-LOAD-DATES', 'error', 'error')
 
     def test_bad_bucket_is_an_error(self):
-        self.check(case(652, ('            options\n', '            options\n                bucket "year"\n')), 'DDN-LOAD-DATES', 'error', 'error')
+        self.check(case(652, ('            options\n', '            options\n                bucket "year"\n')), 'SBN-LOAD-DATES', 'error', 'error')
 
     def test_over_capacity_is_a_warning(self):
-        self.check(case(652), 'DDN-LOAD-OVER', 'warning', 'warning')
+        self.check(case(652), 'SBN-LOAD-OVER', 'warning', 'warning')
 
     def test_clipped_is_a_warning(self):
-        self.check(case(654), 'DDN-LOAD-RANGE', 'warning', 'warning', 2)
+        self.check(case(654), 'SBN-LOAD-RANGE', 'warning', 'warning', 2)
 
 
 class LineageTests(Reviewed):
     def test_missing_confidence_is_incomplete(self):
-        self.check(case(672), 'DDN-LINEAGE-CONFIDENCE', 'warning', 'error')
+        self.check(case(672), 'SBN-LINEAGE-CONFIDENCE', 'warning', 'error')
 
     def test_wrong_confidence_is_an_error(self):
-        self.check(case(666, ('confidence "observed"', 'confidence "certain"')), 'DDN-LINEAGE-CONFIDENCE', 'error', 'error')
+        self.check(case(666, ('confidence "observed"', 'confidence "certain"')), 'SBN-LINEAGE-CONFIDENCE', 'error', 'error')
 
     def test_cycle_is_an_error(self):
-        self.check(case(673), 'DDN-LINEAGE-CYCLE', 'error', 'error')
+        self.check(case(673), 'SBN-LINEAGE-CYCLE', 'error', 'error')
 
     def test_unreal_day_is_an_error(self):
-        self.check(case(674), 'DDN-LINEAGE-DATE', 'error', 'error')
+        self.check(case(674), 'SBN-LINEAGE-DATE', 'error', 'error')
 
     def test_orphan_is_a_warning(self):
-        self.check(case(675), 'DDN-LINEAGE-ORPHAN', 'warning', 'warning')
+        self.check(case(675), 'SBN-LINEAGE-ORPHAN', 'warning', 'warning')
 
 
 class IncidentTests(Reviewed):
     def test_missing_time_is_incomplete(self):
-        self.check(case(680, ('                time "2026-03-03T10:05"\n', '')), 'DDN-INCIDENT-TIME', 'warning', 'error')
+        self.check(case(680, ('                time "2026-03-03T10:05"\n', '')), 'SBN-INCIDENT-TIME', 'warning', 'error')
 
     def test_unreadable_time_is_an_error(self):
-        self.check(case(685), 'DDN-INCIDENT-TIME', 'error', 'error')
+        self.check(case(685), 'SBN-INCIDENT-TIME', 'error', 'error')
 
     def test_missing_and_unknown_kind_are_incomplete(self):
-        self.check(case(687), 'DDN-INCIDENT-KIND', 'warning', 'error', 2)
+        self.check(case(687), 'SBN-INCIDENT-KIND', 'warning', 'error', 2)
 
     def test_missing_state_is_a_warning(self):
-        self.check(case(680, ('                state "open"\n', '')), 'DDN-INCIDENT-STATE', 'warning', 'warning')
+        self.check(case(680, ('                state "open"\n', '')), 'SBN-INCIDENT-STATE', 'warning', 'warning')
 
     def test_wrong_state_is_a_warning(self):
-        self.check(case(680, ('state "open"', 'state "stuck"')), 'DDN-INCIDENT-STATE', 'warning', 'warning')
+        self.check(case(680, ('state "open"', 'state "stuck"')), 'SBN-INCIDENT-STATE', 'warning', 'warning')
 
     def test_resolved_before_detected_is_a_warning(self):
-        self.check(case(684), 'DDN-INCIDENT-ORDER', 'warning', 'warning')
+        self.check(case(684), 'SBN-INCIDENT-ORDER', 'warning', 'warning')
 
     def test_no_detected_entry_is_a_warning(self):
-        self.check(case(680, ('kind "detected"', 'kind "update"')), 'DDN-INCIDENT-NOBEGIN', 'warning', 'warning')
+        self.check(case(680, ('kind "detected"', 'kind "update"')), 'SBN-INCIDENT-NOBEGIN', 'warning', 'warning')
 
 
 if __name__ == '__main__':

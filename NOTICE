@@ -103,3 +103,7 @@ part of pg_resetwal (and the shared control-file, CRC-32C, page-checksum, name-p
 Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group; Portions Copyright (c) 1994, The Regents of
 the University of California. Distributed under the PostgreSQL Licence; the notice is kept at the head of each file.
 
+The website's list of languages contains the names of languages in Punjabi from
+the Unicode Common Locale Data Repository (https://cldr.unicode.org/), Copyright
+(C) Unicode, Inc., used under the Unicode License v3
+(https://www.unicode.org/license.txt).

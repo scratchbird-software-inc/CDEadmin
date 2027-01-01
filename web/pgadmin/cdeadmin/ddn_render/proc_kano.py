@@ -77,24 +77,24 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
         issues.append({'code': code, 'severity': 'error' if error else 'warning', 'message': message, 'target': key if key is not None else 'view',
                        **({'incomplete': True} if incomplete else {})})
     if not table['written']:
-        add('DDN-KANO-TABLE', 'No kano_table is written', None, False, True)
+        add('SBN-KANO-TABLE', 'No kano_table is written', None, False, True)
     if table['bad']:
-        add('DDN-KANO-TABLE', 'A kano_table part must read functional/dysfunctional=category with the fixed answer and category words', None, True)
+        add('SBN-KANO-TABLE', 'A kano_table part must read functional/dysfunctional=category with the fixed answer and category words', None, True)
     if table['repeated']:
-        add('DDN-KANO-TABLE', 'A kano_table cell is written twice with different categories', None, True)
+        add('SBN-KANO-TABLE', 'A kano_table cell is written twice with different categories', None, True)
     feature_keys = {f['key'] for f in features_in}
     object_keys = {o['key'] for o in objects_in}
     by_key = {o['key']: o for o in objects_in}
     for f in features_in:
         kind = clean(f.get('kind'))
         if kind and kind != 'feature':
-            add('DDN-KANO-KIND', 'The kind of a feature must be feature', f['key'], True)
+            add('SBN-KANO-KIND', 'The kind of a feature must be feature', f['key'], True)
     other: list[dict[str, str]] = []
     not_response: set[str] = set()
     for o in objects_in:
         kind = clean(o.get('kind'))
         if kind and kind != 'response':
-            add('DDN-KANO-KIND', 'The kind of an object must be response', o['key'], True)
+            add('SBN-KANO-KIND', 'The kind of an object must be response', o['key'], True)
             other.append({'title': clean(o.get('title')), 'kind': kind})
             not_response.add(o['key'])
     flagged: set[str] = set()
@@ -102,7 +102,7 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
     def flag(key: str, message: str) -> None:
         if key not in flagged:
             flagged.add(key)
-            add('DDN-KANO-OUTSIDE', message, key, True)
+            add('SBN-KANO-OUTSIDE', message, key, True)
     for f in features_in:
         for m in f['members']:
             if m in feature_keys:
@@ -121,10 +121,10 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
         fn, dn = clean(o.get('functional')), clean(o.get('dysfunctional'))
         ok_f, ok_d = fn in ANSWERS, dn in ANSWERS
         if not ok_f or not ok_d:
-            add('DDN-KANO-ANSWER', 'A response needs a functional and a dysfunctional answer, each one of %s' % ', '.join(ANSWERS), o['key'], True)
+            add('SBN-KANO-ANSWER', 'A response needs a functional and a dysfunctional answer, each one of %s' % ', '.join(ANSWERS), o['key'], True)
         category = table['cells'].get(fn + '/' + dn) if ok_f and ok_d else None
         if ok_f and ok_d and table['written'] and category is None:
-            add('DDN-KANO-CELL', 'The pair %s/%s is not in the kano_table' % (fn, dn), o['key'], True)
+            add('SBN-KANO-CELL', 'The pair %s/%s is not in the kano_table' % (fn, dn), o['key'], True)
         return {'key': o['key'], 'title': clean(o.get('title')), 'who': clean(o.get('who')), 'note': clean(o.get('note')), 'functional': fn, 'dysfunctional': dn, 'category': category}
     titles: set[str] = set()
     features: list[dict[str, Any]] = []
@@ -133,7 +133,7 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
         ident = same(title)
         if ident:
             if ident in titles:
-                add('DDN-KANO-DUPLICATE', 'Two features have the same title: %s' % title, f['key'])
+                add('SBN-KANO-DUPLICATE', 'Two features have the same title: %s' % title, f['key'])
             else:
                 titles.add(ident)
         responses = [response(by_key[m]) for m in f['members'] if m in object_keys and m not in not_response and holder.get(m) == f['key']]
@@ -141,7 +141,7 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
         top = max(counts)
         winners = sum(1 for c in counts if c == top)
         if not responses:
-            add('DDN-KANO-EMPTY', 'This feature has no response', f['key'])
+            add('SBN-KANO-EMPTY', 'This feature has no response', f['key'])
         most = 'no responses' if not responses else 'most common: none' if top == 0 else 'most common: ' + CATEGORIES[counts.index(top)] if winners == 1 else 'most common: tie'
         kind = clean(f.get('kind'))
         features.append({'key': f['key'], 'title': title, 'note': clean(f.get('note')), 'bad_kind': kind if kind and kind != 'feature' else '', 'responses': responses, 'counts': counts, 'most': most})
@@ -151,7 +151,7 @@ def analyse(features_in: Sequence[Mapping[str, Any]], objects_in: Sequence[Mappi
             flag(o['key'], 'A response must stand inside a feature')
             outside.append(response(o))
     if not features:
-        add('DDN-KANO-EMPTY', 'No feature is written')
+        add('SBN-KANO-EMPTY', 'No feature is written')
     return {'table': table, 'features': features, 'outside': outside, 'other': other, 'issues': issues}
 
 
@@ -201,7 +201,7 @@ def _note_card(record: parse.Record, appearance: Mapping[str, Any], view: parse.
         prims.append(kit.label(line, x + offset, y + 18 + 0.8 * size + 1.25 * size * i, size, {'font-weight': 600}))
         prims[-1]['runs'][0]['style']['fill'] = spec.text_colour
     prims.append({'kind': 'ellipse', 'bounds': {'x': x + width - 17, 'y': y + 9, 'width': 7, 'height': 7},
-                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'ddn-design-status': spec.status}})
+                  'paint': {'fill': STATUS_FILL.get(spec.status, STATUS_OTHER), 'stroke': '#ffffff', 'stroke-width': 1, 'sbn-design-status': spec.status}})
     if dropped or header > height:
         prims.append({'kind': 'rect', 'bounds': {'x': x + width - 26, 'y': y + height - 20, 'width': 24, 'height': 18}, 'paint': {'fill': spec.fill, 'stroke': 'none', 'stroke-width': 0}})
         prims.append({'kind': 'text', 'runs': [{'text': ELLIPSIS, 'x': x + width - 23, 'y': y + height - 7, 'fontKey': spec.font,

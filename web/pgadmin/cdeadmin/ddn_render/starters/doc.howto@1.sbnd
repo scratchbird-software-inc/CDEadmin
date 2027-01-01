@@ -1,0 +1,115 @@
+version sbnd_v1.00
+
+element "g" as "object"
+    with
+        id "g"
+        title "Reset a password"
+        metadata
+            x_howto
+                kind "goal"
+
+element "p1" as "object"
+    with
+        id "p1"
+        title "The name of the account"
+        metadata
+            x_howto
+                kind "prerequisite"
+
+element "p2" as "object"
+    with
+        id "p2"
+        title "A phone that can receive a code"
+        metadata
+            x_howto
+                kind "prerequisite"
+
+element "s1" as "object"
+    with
+        id "s1"
+        title "Open the sign-in page"
+        metadata
+            x_howto
+                kind "step"
+                order 1
+
+element "s2" as "object"
+    with
+        id "s2"
+        title "Choose Forgot password"
+        metadata
+            x_howto
+                kind "step"
+                order 2
+                check "A code is sent"
+
+element "s3" as "object"
+    with
+        id "s3"
+        title "Type the code and a new password"
+        metadata
+            x_howto
+                kind "step"
+                order 3
+                runbook "password-rules"
+
+element "a1" as "container"
+    with
+        id "a1"
+        title "No phone"
+        metadata
+            x_howto
+                kind "alternative"
+                step 2
+                use_when "You cannot receive a code"
+        members
+            item
+                id "a1s0"
+            item
+                id "a1s1"
+
+element "a1s0" as "object"
+    with
+        id "a1s0"
+        title "Call the help desk"
+        metadata
+            x_howto
+                kind "step"
+                order 1
+
+element "a1s1" as "object"
+    with
+        id "a1s1"
+        title "Give the account name"
+        metadata
+            x_howto
+                kind "step"
+                order 2
+                check "The desk confirms it"
+
+view "view" as "doc.howto@1"
+    with
+        id "view"
+        title "How-to guidance"
+        selection
+            include
+                item
+                    id "g"
+                item
+                    id "p1"
+                item
+                    id "p2"
+                item
+                    id "s1"
+                item
+                    id "s2"
+                item
+                    id "s3"
+                item
+                    id "a1"
+                item
+                    id "a1s0"
+                item
+                    id "a1s1"
+        projection
+            options

@@ -18,7 +18,7 @@ export interface LineageLinkInput {
 }
 /** `incomplete` marks something that is only missing (a confidence): a warning while the file is a draft, an error in a review. */
 export interface LineageIssue {
-    readonly code: 'DDN-LINEAGE-CYCLE' | 'DDN-LINEAGE-CONFIDENCE' | 'DDN-LINEAGE-DATE' | 'DDN-LINEAGE-ORPHAN';
+    readonly code: 'SBN-LINEAGE-CYCLE' | 'SBN-LINEAGE-CONFIDENCE' | 'SBN-LINEAGE-DATE' | 'SBN-LINEAGE-ORPHAN';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

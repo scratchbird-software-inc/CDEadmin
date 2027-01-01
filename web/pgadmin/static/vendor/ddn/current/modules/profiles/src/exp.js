@@ -66,9 +66,9 @@ export function computeExp(inputs, links) {
     for (const n of inputs) {
         const w = written(n);
         if (!w)
-            issues.push({ code: 'DDN-EXP-KIND', message: 'This node has no kind: set x_exp.kind to hypothesis, experiment, criterion or observation (it is drawn plain)', key: n.key, incomplete: true });
+            issues.push({ code: 'SBN-EXP-KIND', message: 'This node has no kind: set x_exp.kind to hypothesis, experiment, criterion or observation (it is drawn plain)', key: n.key, incomplete: true });
         else if (!kinds.get(n.key))
-            issues.push({ code: 'DDN-EXP-KIND', message: `"${w}" is not a kind: use hypothesis, experiment, criterion or observation (it is drawn plain)`, key: n.key, error: true });
+            issues.push({ code: 'SBN-EXP-KIND', message: `"${w}" is not a kind: use hypothesis, experiment, criterion or observation (it is drawn plain)`, key: n.key, error: true });
     }
     // Parents: a hypothesis has none; an experiment hangs under a hypothesis, a criterion or an observation under an experiment; never two.
     const wanted = { hypothesis: 'nothing', experiment: 'a hypothesis', criterion: 'an experiment', observation: 'an experiment' };
@@ -76,22 +76,22 @@ export function computeExp(inputs, links) {
     for (const n of nodes) {
         if (!n.kind) {
             if (!n.parents.length)
-                issues.push({ code: 'DDN-EXP-ORPHAN', message: 'This node has no parent: connect it to the node above it', key: n.key });
+                issues.push({ code: 'SBN-EXP-ORPHAN', message: 'This node has no parent: connect it to the node above it', key: n.key });
             continue;
         }
         const allowed = EXP_PARENT_KINDS[n.kind];
         if (n.kind === 'hypothesis') {
             if (n.parents.length)
-                issues.push({ code: 'DDN-EXP-PARENT', message: 'A hypothesis is at the top of its tree and cannot have a parent', key: n.key, error: true });
+                issues.push({ code: 'SBN-EXP-PARENT', message: 'A hypothesis is at the top of its tree and cannot have a parent', key: n.key, error: true });
             continue;
         }
         const known = n.parents.filter(p => kinds.get(p));
         if (known.some(p => !allowed.includes(kinds.get(p))))
-            issues.push({ code: 'DDN-EXP-PARENT', message: `${article(n.kind)} ${n.kind} hangs under ${wanted[n.kind]}, and this one is linked from something else`, key: n.key, error: true });
+            issues.push({ code: 'SBN-EXP-PARENT', message: `${article(n.kind)} ${n.kind} hangs under ${wanted[n.kind]}, and this one is linked from something else`, key: n.key, error: true });
         else if (n.parents.length > 1)
-            issues.push({ code: 'DDN-EXP-PARENT', message: `This node has ${n.parents.length} parents; it hangs under exactly one`, key: n.key, error: true });
+            issues.push({ code: 'SBN-EXP-PARENT', message: `This node has ${n.parents.length} parents; it hangs under exactly one`, key: n.key, error: true });
         else if (!n.parents.length)
-            issues.push({ code: 'DDN-EXP-ORPHAN', message: `This ${n.kind} has no parent: connect it to ${wanted[n.kind]}`, key: n.key });
+            issues.push({ code: 'SBN-EXP-ORPHAN', message: `This ${n.kind} has no parent: connect it to ${wanted[n.kind]}`, key: n.key });
     }
     // A cycle: a node that can be reached again from itself.
     const reaches = (from, target) => { const seen = new Set(), stack = [...children.get(from)]; while (stack.length) {
@@ -105,33 +105,33 @@ export function computeExp(inputs, links) {
     } return false; };
     const inCycle = inputs.filter(n => reaches(n.key, n.key));
     if (inCycle.length)
-        issues.push({ code: 'DDN-EXP-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key, error: true });
+        issues.push({ code: 'SBN-EXP-CYCLE', message: `The links go round in a circle through ${inCycle.length === 1 ? 'one node' : inCycle.length + ' nodes'}: a node cannot hang under itself`, key: inCycle[0].key, error: true });
     const byKey = new Map(nodes.map(n => [n.key, n]));
     const experimentsOf = (h) => h.children.map(c => byKey.get(c)).filter(c => c.kind === 'experiment');
     for (const n of nodes) {
         if (n.decision) {
             if (n.kind && n.kind !== 'hypothesis')
-                issues.push({ code: 'DDN-EXP-DECISION', message: `A decision is written on hypotheses only, and this node is ${n.kind === 'experiment' || n.kind === 'observation' ? 'an' : 'a'} ${n.kind}`, key: n.key });
+                issues.push({ code: 'SBN-EXP-DECISION', message: `A decision is written on hypotheses only, and this node is ${n.kind === 'experiment' || n.kind === 'observation' ? 'an' : 'a'} ${n.kind}`, key: n.key });
             else if (n.kind === 'hypothesis' && !EXP_DECISIONS.includes(n.decision))
-                issues.push({ code: 'DDN-EXP-DECISION', message: `"${n.decision}" is not a decision word: use accept, reject or inconclusive (it is drawn as written)`, key: n.key, error: true });
+                issues.push({ code: 'SBN-EXP-DECISION', message: `"${n.decision}" is not a decision word: use accept, reject or inconclusive (it is drawn as written)`, key: n.key, error: true });
         }
         if (n.status) {
             if (n.kind && n.kind !== 'experiment')
-                issues.push({ code: 'DDN-EXP-STATUS', message: `A status is written on experiments only, and this node is ${n.kind === 'hypothesis' || n.kind === 'observation' ? 'an' : 'a'} ${n.kind}`, key: n.key });
+                issues.push({ code: 'SBN-EXP-STATUS', message: `A status is written on experiments only, and this node is ${n.kind === 'hypothesis' || n.kind === 'observation' ? 'an' : 'a'} ${n.kind}`, key: n.key });
             else if (n.kind === 'experiment' && !EXP_STATUS.includes(n.status))
-                issues.push({ code: 'DDN-EXP-STATUS', message: `"${n.status}" is not a status word: use planned, running or done (it is drawn as written)`, key: n.key });
+                issues.push({ code: 'SBN-EXP-STATUS', message: `"${n.status}" is not a status word: use planned, running or done (it is drawn as written)`, key: n.key });
         }
         if (n.kind === 'hypothesis') {
             const experiments = experimentsOf(n);
             if (n.decision && !experiments.some(e => e.children.some(c => byKey.get(c).kind === 'observation')))
-                issues.push({ code: 'DDN-EXP-OBSERVATION', message: 'A decision is recorded without any observation under its experiments; this does not judge the decision, it only notes that no observation is written', key: n.key });
+                issues.push({ code: 'SBN-EXP-OBSERVATION', message: 'A decision is recorded without any observation under its experiments; this does not judge the decision, it only notes that no observation is written', key: n.key });
             if (n.decision && !n.reason)
-                issues.push({ code: 'DDN-EXP-REASON', message: 'This decision has no reason: set x_exp.reason to say, in your own words, why', key: n.key });
+                issues.push({ code: 'SBN-EXP-REASON', message: 'This decision has no reason: set x_exp.reason to say, in your own words, why', key: n.key });
             if (!experiments.length)
-                issues.push({ code: 'DDN-EXP-EMPTY', message: 'This hypothesis has no experiment: add the experiment you run or plan to run under it', key: n.key });
+                issues.push({ code: 'SBN-EXP-EMPTY', message: 'This hypothesis has no experiment: add the experiment you run or plan to run under it', key: n.key });
         }
         if (n.kind === 'experiment' && !n.children.some(c => byKey.get(c).kind === 'criterion'))
-            issues.push({ code: 'DDN-EXP-CRITERION', message: 'No success criterion written for this experiment: add what would count as success, in words', key: n.key });
+            issues.push({ code: 'SBN-EXP-CRITERION', message: 'No success criterion written for this experiment: add what would count as success, in words', key: n.key });
     }
     const count = (kind) => nodes.filter(n => n.kind === kind).length;
     return { nodes, hypotheses: count('hypothesis'), experiments: count('experiment'), criteria: count('criterion'), observations: count('observation'), issues };

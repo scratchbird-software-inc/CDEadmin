@@ -161,7 +161,7 @@ function pass(subs, seed, A, overshoot) {
 }
 /** One primitive: the primitives it becomes (itself when it stays). */
 export function sketchPrimitive(primitive, layer, itemIndex, primitiveIndex, seed, roughness) {
-    if (layer === 'views' || primitive.kind === 'text' || primitive.kind === 'image' || primitive.paint['ddn-decoration'] !== undefined)
+    if (layer === 'views' || primitive.kind === 'text' || primitive.kind === 'image' || primitive.paint['sbn-decoration'] !== undefined)
         return [primitive];
     const paint = primitive.paint, stroked = paint.stroke !== undefined && paint.stroke !== 'none' && paint['stroke-width'] !== 0, filled = paint.fill !== undefined && paint.fill !== 'none';
     const R = Math.max(0, Math.min(3, roughness));

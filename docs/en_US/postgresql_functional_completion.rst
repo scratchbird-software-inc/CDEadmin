@@ -42,14 +42,14 @@ layouts than the Firebird forms. Preserve those strengths and reuse them for
 other engines where appropriate. Shared controls do not imply shared grammar,
 transaction semantics, object hierarchies or capabilities.
 
-Explicit table-data DDN capture
+Explicit table-data SBN capture
 ==============================
 
 Metadata capture never reads application rows. A separate, explicit data-capture
 action binds one selected native relation OID to the connected database and offers
 sample or full-selection mode. Both use an independent read-only REPEATABLE READ
 transaction, native SELECT privileges and row-security rules, a 1–6,000-row
-budget, at most 256 columns, a 4 MiB encoded-value budget and an 8 MiB final DDN
+budget, at most 256 columns, a 4 MiB encoded-value budget and an 8 MiB final SBN
 workspace limit. Fetch at most 128 rows at a time through a server cursor. Each
 fetch batch, including large individual values, requires native-driver buffering
 before its byte budget can be checked.
@@ -67,7 +67,7 @@ timezone, hexadecimal bytea output and extra_float_digits=3 settings, preserving
 portable interpretation without changing any user attachment's settings.
 Record endpoint/database/relation identity, observation time, selected mode,
 limits, acquired row count, truncation, isolation and row-security scope in the
-portable DDN source. Full means all rows visible to this authorized attachment
+portable SBN source. Full means all rows visible to this authorized attachment
 within that one relation selection; it is not a backup or an entire-server dump.
 User transactions are never committed, rolled back or borrowed. Close the cursor
 and complete/release the owned transaction before returning a successful result.
@@ -166,16 +166,16 @@ Compiler reference: https://www.postgresql.org/docs/18/sql-createopclass.html .
 * PG-COMP-04: Native object/database/server metadata search, dependency-aware
   metadata/data export, COPY/import, selected-row SQL, binary/large values and
   test-data recipes. Use PostgreSQL quoting/types and explicit transaction
-  outcomes. Native pg_dump/pg_restore backups remain distinct from DDN export.
-* PG-COMP-05: DDN discovery/display/design, native generation, semantic diff,
+  outcomes. Native pg_dump/pg_restore backups remain distinct from SBN export.
+* PG-COMP-05: SBN discovery/display/design, native generation, semantic diff,
   review/apply and rediscovery at object/database/server scope, following
   ``ddn_database_roundtrip.rst``. Retain unsupported native details and report
   incompleteness rather than silently flattening them into a generic SQL model.
-* PG-COMP-06: Display-only engine/server/database DDN dashboards using independent
+* PG-COMP-06: Display-only engine/server/database SBN dashboards using independent
   collector connections, configurable credentials/role, bounded samples, policy
   heartbeat and regularly completed read transactions. Preserve native metric
   scope and resets. Availability does not imply replication freshness. Dashboard
-  editing belongs in the separate DDN editor. A pgAdmin polling chart alone does
+  editing belongs in the separate SBN editor. A pgAdmin polling chart alone does
   not qualify this collection/authorization contract.
 * PG-COMP-07: Compact forms, stable form references, keyboard navigation,
   accessible labels, efficient checkbox/select choices and paged editable grids.
@@ -184,7 +184,7 @@ Compiler reference: https://www.postgresql.org/docs/18/sql-createopclass.html .
 * PG-COMP-08: Qualify with a real supported PostgreSQL instance, independent
   transaction observers, at least two databases and two SQL sessions, native
   permission failures, disconnect/reconnect, cancellation and connection loss.
-  Test native forms as well as provider adapters. Record exact DDN provenance.
+  Test native forms as well as provider adapters. Record exact SBN provenance.
 
 The preserved-surface inventory and direct SQL smoke test are supporting
 evidence only. They must not mark native UI operations passed or authorize engine
@@ -200,7 +200,7 @@ read-only inspector, including partitioned relations, window functions, policies
 full-text objects and default privileges. Inspector availability is separate from
 mutation support. The workspace presents captured ``policy`` objects as
 ``row-policy`` to match the existing administration form; their catalog kind,
-OID, resource ID and DDN representation remain unchanged. Reinspection must
+OID, resource ID and SBN representation remain unchanged. Reinspection must
 resolve the same native identity, and a missing object must be reported as gone.
 
 The shared PostgreSQL workspace identifies a selected database using
@@ -271,8 +271,8 @@ database even for server-wide statistics. A database-scoped grant also binds the
 native database OID and checks it on each completed refresh, so recreating a
 database under the same name cannot silently resume the old collector.
 
-DDN publications use fixed native metric bindings. Names and observations are
-quoted data, never executable DDN identifiers or SQL. Only the latest fresh,
+SBN publications use fixed native metric bindings. Names and observations are
+quoted data, never executable SBN identifiers or SQL. Only the latest fresh,
 successfully completed, matching-scope sample can populate current measurements.
 Stopped, failed, stale and incomplete observations do not retain earlier values
 as current. Missing values remain unavailable; numeric zero and boolean false
@@ -281,7 +281,7 @@ Each bounded group reports scope, visibility and truncation. Table tuple counts
 are estimates; replication positions and intervals retain their native meaning.
 No aggregate silently sums server-wide metrics across database collectors.
 
-The source and DDN adapter are independently qualified components. Their presence
+The source and SBN adapter are independently qualified components. Their presence
 does not complete PG-COMP-06: host routes, credential configuration, policy UI,
 engine inventory, publication editing and live browser qualification must also
 be integrated and verified.
@@ -289,7 +289,7 @@ be integrated and verified.
 Host admission uses the authenticated owner's already connected native PostgreSQL
 18.3 attachment only to resolve its database and capture encrypted credentials;
 sampling never borrows that attachment. Both server and database context menus
-provide separate monitoring settings and display-only DDN viewer destinations.
+provide separate monitoring settings and display-only SBN viewer destinations.
 Current credentials and a dedicated username/password/optional role are supported.
 The worker rechecks persisted ownership, active account, endpoint generation and
 registration configuration before and after sampling. Registration changes revoke
@@ -422,19 +422,19 @@ PostgreSQL dashboard drafts and publications are owner-scoped project assets in
 an engine-specific namespace. Server and database definitions bind the registered
 endpoint and database OID; access is reauthorized on every read/save/publication.
 Saving a draft does not publish it. Publication requires optimistic source and
-publication versions and server-side validation using the consumed DDN runtime.
+publication versions and server-side validation using the consumed SBN runtime.
 The display-only viewer replaces recorded metric values with current admitted
 observations; draft literals never stand in for live measurements.
 
 Bindings must be stable across row ordering and inventory changes. Object-specific
 bindings include native identity and name; disappeared or renamed objects become
-unavailable rather than borrowing a different object's row. DDN layout editing
+unavailable rather than borrowing a different object's row. SBN layout editing
 remains in a separate context-menu destination. Invalid or unavailable published
 definitions produce an explicit error rather than silently reverting to another
 layout. Persistent definitions are in scope; persistent monitoring history is not.
 
 Generated dashboards retain all selected observations across compositions of at
-most twelve panels, matching the consumed DDN runtime limit. A read-only page
+most twelve panels, matching the consumed SBN runtime limit. A read-only page
 selector exposes additional compositions without layout editing. Publications
 retain their selected view and layout state; optional page navigation does not
 modify the stored definition. Native object bindings remain stable across pages.
@@ -470,7 +470,7 @@ request. Changing a fetch setting does not commit, rollback, re-execute SQL or
 restart an active result. A running statement cannot change this setting. Lost
 acknowledgements use the same execution-policy uncertainty handling as autocommit.
 
-Native catalog capture for DDN
+Native catalog capture for SBN
 =============================
 
 PostgreSQL catalog discovery uses a separately owned attachment and one bounded
@@ -479,7 +479,7 @@ inside that transaction and completes it before returning a capture. Each catalo
 group has an explicit coverage observation; permission failures are isolated with
 savepoints and are not empty successful groups. Object addresses retain catalog,
 native OID and subobject identity. Native definitions, exact types, owner/ACL,
-comments and dependency addresses remain engine-specific facts in DDN records.
+comments and dependency addresses remain engine-specific facts in SBN records.
 
 Capture is documentary: imported SQL text is never executable authority. A hidden
 view or absent record cannot request deletion. Credential-bearing catalogs/options
@@ -509,18 +509,18 @@ exact installed native provider/profile revision. These use the connected native
 manager's runtime verification and database OID, not a second unrelated generic
 provider verification state. Unqualified revisions and other PostgreSQL-wire
 engines are not promoted to native PostgreSQL. Database/route catalogs use the
-same classification as SQL, DDN and monitoring admission.
+same classification as SQL, SBN and monitoring admission.
 
-Relational DDN projection
+Relational SBN projection
 ========================
 
-PostgreSQL relational views use DDN's graph renderer. Table/view identity includes
+PostgreSQL relational views use SBN's graph renderer. Table/view identity includes
 endpoint, database OID and native catalog address; equal names in different
 schemas or catalogs remain different objects. Column identity uses relation OID
 and attribute number. Display exact native formatted types, arrays, column
 comments and observed nullability without inventing fixed array bounds. Keep
 partitioned tables, foreign tables and materialized views labelled as their
-native kinds even when projected through DDN's table/view shapes.
+native kinds even when projected through SBN's table/view shapes.
 
 Foreign-key edges retain the ordered source/reference attribute tuples and native
 constraint identity. A referenced table outside the selection is reported as
@@ -568,7 +568,7 @@ Retained monitoring observations
 Server and database viewers provide read-only retained-window projections of
 their authorized in-process samples. Select a native database OID and metric;
 never combine same-named databases or turn a hidden/missing group into zero.
-Keep exact numeric strings beside approximate DDN point charts. Failure,
+Keep exact numeric strings beside approximate SBN point charts. Failure,
 incomplete transactions, missing identity/time, reset baselines and values outside
 the chart's numeric range remain explicit gaps. Do not interpolate across samples
 or reconnect/reset epochs. Label the collection state, age and eviction count;
@@ -590,10 +590,10 @@ attachment or commit a query editor's pending changes. Report commit observation
 separately from connection cleanup. A lost commit reply remains unknown, with no
 automatic resubmission; cleanup failure does not erase an observed commit.
 
-PostgreSQL DDN semantic planning
+PostgreSQL SBN semantic planning
 ===============================
 
-Planning receives separate baseline and desired DDN documents and captures a
+Planning receives separate baseline and desired SBN documents and captures a
 fresh live catalog on an independent connection. All three bind the same engine,
 endpoint and database OID. Object omission is never deletion intent. Preserve
 unmodified live fields; report conflicting edits, missing native objects and
@@ -667,7 +667,7 @@ qualified/quoted catalog names. Multiword syntax is parsed as one isolated nativ
 TypeName and rendered from that node; expressions, additional SELECT clauses and
 additional statements are refused. Native type resolution remains server-owned.
 
-DDN explicit object creation previews
+SBN explicit object creation previews
 ------------------------------------
 
 A desired catalog may add a user object using a new ``postgresql:new:<UUID>``
@@ -697,7 +697,7 @@ transaction. Render parameter maps in canonical name order so durable review
 serialization cannot change the approved execution digest. Unknown or invalid
 native parameters fail the complete batch rather
 than being dropped. Native rediscovery retains the resulting index definition and
-options. Concurrent builds remain blocked in this transactional DDN adapter;
+options. Concurrent builds remain blocked in this transactional SBN adapter;
 they require an independently owned nontransactional operation. Application
 retains the same creation-batch admission in new or OID-bound existing user
 schemas and native identity rediscovery.
@@ -764,14 +764,14 @@ collisions include the composite types created for views and materialized views.
 Relational design handoff
 -------------------------
 
-The PostgreSQL relational viewer has a separate DDN edit action. Keeping that
+The PostgreSQL relational viewer has a separate SBN edit action. Keeping that
 draft sends the original and authored relational workspaces to the server,
-which reads them with the paired public DDN parser and captures a fresh catalog.
+which reads them with the paired public SBN parser and captures a fresh catalog.
 Exact endpoint/database/resource UIDs must match. Native facts become separate
 baseline and desired catalog documents for the same three-way preview pipeline;
 layout, labels and hidden objects never imply metadata edits or deletion.
 New unbound graphical identities require explicit native creation drafts instead
-of guessed names or OIDs. Native facts are edited through the DDN document;
+of guessed names or OIDs. Native facts are edited through the SBN document;
 ordinary diagram labels are presentation only. PostgreSQL field ``nullable``
 and ``description`` edits map to their exact native attribute identity. Missing
 properties are presentation omissions, not deletion intent; an explicit empty
@@ -841,7 +841,7 @@ identities. Password hashes and setting/foreign-connection credentials never
 enter the export. Redacted properties and unavailable sections are explicit.
 Database captures are selected by native OID, resolved afresh through the owning
 registration, and attached independently without relying on an explorer cache.
-A capture bundle contains individually bound DDN workspaces and per-database
+A capture bundle contains individually bound SBN workspaces and per-database
 failures. It is not a cross-database consistent backup or an atomic server-wide
 migration. Each database's review and native transaction remain separate.
 The inventory is bounded at 1,000 databases and a capture batch at 32 explicitly
@@ -920,7 +920,7 @@ be refreshed before further execution; commit/rollback controls are disabled
 when autocommit is enabled or its state is unknown. A new connection starts
 with the native driver default, observed before its first execution.
 
-Native DDN column renames
+Native SBN column renames
 -------------------------
 
 An explicit ``attname`` edit on an existing ordinary table column retains its
@@ -934,7 +934,7 @@ When combined with comment, default or nullability edits, subsequent statements 
 new name within the same transaction. Native dependencies remain PostgreSQL's
 responsibility, and a failed statement rolls back the complete reviewed batch.
 
-DDN routine creation drafts
+SBN routine creation drafts
 ---------------------------
 
 New function/procedure/window-function/aggregate drafts carry one complete
@@ -993,7 +993,7 @@ multiple statements first create a retained script preview and require the
 separate Run/resume action. Changes to source or connection invalidate pending
 preparation replies. Transaction statements are preserved, never injected.
 
-Buffered query results can be exported as a portable DDN workspace through the
+Buffered query results can be exported as a portable SBN workspace through the
 same owner/endpoint-authorized, policy-redacted result export path. This is an
 explicit static selection of already retrieved rows, never an implicit query,
 whole-table dump, provider continuation fetch or database backup. Provenance
@@ -1004,16 +1004,16 @@ Each positional row retains its exact provider JSON values in a documented
 the string "null" remain distinct. Duplicate column names retain separate
 ordinal fields. Large integer, decimal, temporal and binary envelopes are not
 coerced through JavaScript numbers. At most 100 rows are shown per view, within
-the paired DDN runtime's 128-element live-view limit, with
+the paired SBN runtime's 128-element live-view limit, with
 64 workspace files, 2,000,000 UTF-16 units per file and 8 MiB total; exceeding a
 bound refuses the export rather than returning an unmarked partial document.
 The provider admits this application export format independently of native SQL
-features. It does not complete full-table snapshot/archive or DDN data import.
+features. It does not complete full-table snapshot/archive or SBN data import.
 
 Reviewed relation renames
 ------------------------
 
-DDN native metadata may explicitly change ``catalog_row.relname`` for an
+SBN native metadata may explicitly change ``catalog_row.relname`` for an
 ordinary, non-inherited table or view. The catalog/OID identity and schema stay
 fixed; desired display name/path may follow the new name, but changing a label
 alone never renames SQL. Rename plans cannot combine additional edits on that
@@ -1025,7 +1025,7 @@ rediscovery apply. Dependencies continue to reference the original object OID.
 A converged rename is observed without redispatch. Native failure rolls back
 the entire reviewed batch; a lost commit reply remains an unknown outcome.
 
-DDN creation drafts also admit fully qualified native definitions for collations,
+SBN creation drafts also admit fully qualified native definitions for collations,
 conversions and text-search configurations, dictionaries, parsers and templates.
 The single parsed CREATE statement must match the declared kind, schema and
 name; replacement, IF NOT EXISTS and extra statements are refused. Complete
@@ -1039,7 +1039,7 @@ Native column defaults
 ----------------------
 
 Column capture includes ``default_expression`` from PostgreSQL's deparser,
-including explicit null when no default exists. A reviewed DDN edit can set one
+including explicit null when no default exists. A reviewed SBN edit can set one
 native expression or explicitly drop the default on an ordinary table column.
 Generated/identity/inherited columns and tables with inheritance descendants are
 not admitted by this adapter. Omitting the property never means DROP DEFAULT.
@@ -1062,7 +1062,7 @@ execution. Single-statement preparation retains the usual native binding path.
 Declarative partition creation
 -----------------------------
 
-DDN admits a complete native CREATE TABLE definition for a partitioned table or
+SBN admits a complete native CREATE TABLE definition for a partitioned table or
 partition, including RANGE/LIST/HASH bounds, DEFAULT partitions and subpartition
 keys. The parser must identify one permanent CREATE TABLE with the exact schema
 and name; the declared kind distinguishes a partitioned parent/subparent from an
@@ -1090,7 +1090,7 @@ Native column type migration
 ----------------------------
 
 An explicit change to a captured column's ``formatted_type`` (including the
-DDN graphical ``datatype`` property) requests ALTER COLUMN TYPE. The adapter
+SBN graphical ``datatype`` property) requests ALTER COLUMN TYPE. The adapter
 preserves relation OID/attribute number and takes the existing relation lock.
 Only ordinary, non-inherited, non-generated, non-identity table columns without
 partition descendants are admitted. PostgreSQL validates assignment casts,
@@ -1148,7 +1148,7 @@ draft signatures within a batch.
 Explicit relation deletion intent
 ---------------------------------
 
-Removing an object from a DDN view or desired catalog is never deletion intent.
+Removing an object from an SBN view or desired catalog is never deletion intent.
 For a captured ordinary table or view, ``native.drop: true`` explicitly requests
 DROP RESTRICT while preserving all other baseline native facts. It is reviewed
 and confirmed through the same owner-bound receipt as other mutations. Changes
@@ -1164,7 +1164,7 @@ rediscovery verifies absence of the original OID, not merely absence of its name
 Table-owned definition creation
 --------------------------------
 
-Trigger, rewrite-rule and row-security-policy DDN creation drafts contain their
+Trigger, rewrite-rule and row-security-policy SBN creation drafts contain their
 complete native definition, exact name/schema/table and an explicit dependency
 on the captured or newly created ordinary table. One correctly typed CREATE
 statement is required; replacement is not admitted. Existing tables require an
@@ -1201,7 +1201,7 @@ name collisions only within that table and reject independent renames. A prior
 successful rename converges without replay; unrelated live properties are
 preserved and enter the fresh review fingerprint.
 
-DDN trigger and rule activation
+SBN trigger and rule activation
 -------------------------------
 
 An explicit edit of a captured ordinary user table trigger's ``tgenabled`` or
@@ -1221,7 +1221,7 @@ locking and revalidating the captured parent before mutation, and rediscover
 the resulting native state after acknowledged commit. Qualification must verify
 ordinary and replica-session effects as well as catalog flags.
 
-DDN table row-security switches
+SBN table row-security switches
 ------------------------------
 
 Explicit boolean changes to an ordinary user table's ``relrowsecurity`` and
@@ -1237,7 +1237,7 @@ bypass without FORCE and PostgreSQL's superuser/BYPASSRLS exceptions. Verify
 ordinary-role and owner visibility, persisted flags and rediscovery after commit.
 
 
-Explicit DDN column removal
+Explicit SBN column removal
 ---------------------------
 
 A captured ordinary user-table attribute may request removal by adding only
@@ -1255,7 +1255,7 @@ attribute converges only when no replacement uses its old name. Rediscovery
 confirms removal, and failed dependencies roll back the entire application.
 
 
-Explicit DDN column addition
+Explicit SBN column addition
 ---------------------------
 
 An existing ordinary user table may carry a nonempty ``native.add_columns``
@@ -1278,7 +1278,7 @@ receipt is never rerun; uncertain commit outcomes retain the existing no-replay
 contract. Defaults and generated values must be checked against actual data.
 
 
-Relational DDN new-field reconciliation
+Relational SBN new-field reconciliation
 --------------------------------------
 
 A new field under a captured PostgreSQL table may explicitly identify creation

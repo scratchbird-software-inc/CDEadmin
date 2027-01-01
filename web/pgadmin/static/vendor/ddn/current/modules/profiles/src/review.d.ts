@@ -24,7 +24,7 @@ export interface ReviewLinkInput {
 }
 /** `incomplete` marks something that is only missing (the sprint goal, a kind): a warning while the file is a draft, an error in a review. `error` marks a wrong value: always an error. */
 export interface ReviewIssue {
-    readonly code: 'DDN-REVIEW-GOAL' | 'DDN-REVIEW-KIND' | 'DDN-REVIEW-STATUS' | 'DDN-REVIEW-LINK' | 'DDN-REVIEW-EVIDENCE';
+    readonly code: 'SBN-REVIEW-GOAL' | 'SBN-REVIEW-KIND' | 'SBN-REVIEW-STATUS' | 'SBN-REVIEW-LINK' | 'SBN-REVIEW-EVIDENCE';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

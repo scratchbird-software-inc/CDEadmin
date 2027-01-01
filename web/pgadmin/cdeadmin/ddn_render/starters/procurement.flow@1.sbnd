@@ -1,0 +1,88 @@
+version sbnd_v1.00
+
+element "n1" as "object"
+    with
+        id "n1"
+        title "A larger mixer"
+        metadata
+            x_procurement
+                kind "need"
+
+element "a1" as "object"
+    with
+        id "a1"
+        title "Hartley Machines"
+        metadata
+            x_procurement
+                kind "alternative"
+
+element "a2" as "object"
+    with
+        id "a2"
+        title "Brennan Catering"
+        metadata
+            x_procurement
+                kind "alternative"
+
+element "a3" as "object"
+    with
+        id "a3"
+        title "Dunmore used sale"
+        metadata
+            x_procurement
+                kind "alternative"
+                note "Second hand, no warranty."
+
+element "c1" as "object"
+    with
+        id "c1"
+        title "Fit of the price to the budget"
+        metadata
+            x_procurement
+                kind "criterion"
+                weight 5
+                scores "Hartley Machines=4, Brennan Catering=3, Dunmore used sale=5"
+                note "Scores run from 1 (poor) to 5 (very good)."
+
+element "c2" as "object"
+    with
+        id "c2"
+        title "Delivery time"
+        metadata
+            x_procurement
+                kind "criterion"
+                weight 3
+                scores "Hartley Machines=3, Brennan Catering=4, Dunmore used sale=2"
+
+element "c3" as "object"
+    with
+        id "c3"
+        title "Service cover"
+        metadata
+            x_procurement
+                kind "criterion"
+                weight 2
+                scores "Hartley Machines=5, Brennan Catering=4, Dunmore used sale=1"
+
+view "view" as "procurement.flow@1"
+    with
+        id "view"
+        title "Procurement flow"
+        selection
+            include
+                item
+                    id "n1"
+                item
+                    id "a1"
+                item
+                    id "a2"
+                item
+                    id "a3"
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+        projection
+            options

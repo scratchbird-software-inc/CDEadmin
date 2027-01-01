@@ -27,11 +27,11 @@ def found(result):
 
 
 def cases(first, last):
-    names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+    names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
     return [n for n in names if n[:4].isdigit() and first <= int(n[:4]) <= last]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_impact_map_case_matches(self):
         names = cases(1030, 1048)
@@ -55,26 +55,26 @@ class ImpactChecks(unittest.TestCase):
     def test_goal_parent_and_status_checks(self):
         r = proc_impact.analyse([node('g1', 'goal'), node('g2', 'goal'), node('d', 'deliverable', status='finished')], [('g1', 'g2')])
         codes = found(r)
-        self.assertIn(('DDN-IMPACT-GOAL', 'warning', 'g1'), codes)
-        self.assertIn(('DDN-IMPACT-PARENT', 'error', 'g2'), codes)
-        self.assertIn(('DDN-IMPACT-STATUS', 'warning', 'd'), codes)
-        self.assertIn(('DDN-IMPACT-ORPHAN', 'warning', 'd'), codes)
-        self.assertEqual([i['code'] for i in proc_impact.analyse([node('a', 'actor')], [])['issues'] if i['code'] == 'DDN-IMPACT-GOAL'], ['DDN-IMPACT-GOAL'])
+        self.assertIn(('SBN-IMPACT-GOAL', 'warning', 'g1'), codes)
+        self.assertIn(('SBN-IMPACT-PARENT', 'error', 'g2'), codes)
+        self.assertIn(('SBN-IMPACT-STATUS', 'warning', 'd'), codes)
+        self.assertIn(('SBN-IMPACT-ORPHAN', 'warning', 'd'), codes)
+        self.assertEqual([i['code'] for i in proc_impact.analyse([node('a', 'actor')], [])['issues'] if i['code'] == 'SBN-IMPACT-GOAL'], ['SBN-IMPACT-GOAL'])
 
     def test_a_second_parent_is_an_error_and_the_first_stays_the_tree_parent(self):
         r = proc_impact.analyse([node('g', 'goal', measure='m'), node('a', 'actor'), node('i1', 'impact'), node('i2', 'impact'), node('d', 'deliverable')],
                                 [('g', 'a'), ('a', 'i1'), ('a', 'i2'), ('i1', 'd'), ('i2', 'd')])
-        self.assertIn(('DDN-IMPACT-PARENT', 'error', 'd'), found(r))
+        self.assertIn(('SBN-IMPACT-PARENT', 'error', 'd'), found(r))
         self.assertEqual(next(n for n in r['nodes'] if n['key'] == 'd')['parent'], 'i1')
 
     def test_a_cycle_is_an_error_and_the_last_link_is_not_a_tree_link(self):
         r = proc_impact.analyse([node('a', 'actor'), node('i', 'impact')], [('a', 'i'), ('i', 'a')])
-        self.assertIn(('DDN-IMPACT-CYCLE', 'error', 'a'), found(r))
+        self.assertIn(('SBN-IMPACT-CYCLE', 'error', 'a'), found(r))
         self.assertEqual({n['key']: n['parent'] for n in r['nodes']}, {'a': None, 'i': 'a'})
 
     def test_kinds_missing_unknown_and_the_caption(self):
         r = proc_impact.analyse([node('a', None), node('b', 'sprint')], [])
-        self.assertEqual([c for c in found(r) if c[0] == 'DDN-IMPACT-KIND'], [('DDN-IMPACT-KIND', 'error', 'b'), ('DDN-IMPACT-KIND', 'warning', 'a')])
+        self.assertEqual([c for c in found(r) if c[0] == 'SBN-IMPACT-KIND'], [('SBN-IMPACT-KIND', 'error', 'b'), ('SBN-IMPACT-KIND', 'warning', 'a')])
         self.assertEqual(proc_impact.caption(1, 1, 1, 0), '1 actor, 1 impact, 1 deliverable (0 shipped)')
         self.assertEqual(proc_impact.caption(3, 4, 6, 2), '3 actors, 4 impacts, 6 deliverables (2 shipped)')
 
@@ -89,17 +89,17 @@ class ExperimentChecks(unittest.TestCase):
     def test_decision_status_and_missing_parts(self):
         r = proc_exp.analyse([node('h', 'hypothesis', decision='probably'), node('e', 'experiment', decision='accept', status='finished')], [('h', 'e')])
         codes = found(r)
-        self.assertIn(('DDN-EXP-DECISION', 'error', 'h'), codes)
-        self.assertIn(('DDN-EXP-DECISION', 'warning', 'e'), codes)
-        self.assertIn(('DDN-EXP-STATUS', 'warning', 'e'), codes)
-        self.assertIn(('DDN-EXP-OBSERVATION', 'warning', 'h'), codes)
-        self.assertIn(('DDN-EXP-REASON', 'warning', 'h'), codes)
-        self.assertIn(('DDN-EXP-CRITERION', 'warning', 'e'), codes)
-        self.assertIn(('DDN-EXP-EMPTY', 'warning', 'x'), found(proc_exp.analyse([node('x', 'hypothesis')], [])))
+        self.assertIn(('SBN-EXP-DECISION', 'error', 'h'), codes)
+        self.assertIn(('SBN-EXP-DECISION', 'warning', 'e'), codes)
+        self.assertIn(('SBN-EXP-STATUS', 'warning', 'e'), codes)
+        self.assertIn(('SBN-EXP-OBSERVATION', 'warning', 'h'), codes)
+        self.assertIn(('SBN-EXP-REASON', 'warning', 'h'), codes)
+        self.assertIn(('SBN-EXP-CRITERION', 'warning', 'e'), codes)
+        self.assertIn(('SBN-EXP-EMPTY', 'warning', 'x'), found(proc_exp.analyse([node('x', 'hypothesis')], [])))
 
     def test_an_observation_from_a_hypothesis_is_a_root_and_a_wrong_parent_error(self):
         r = proc_exp.analyse([node('h', 'hypothesis'), node('o', 'observation')], [('h', 'o')])
-        self.assertIn(('DDN-EXP-PARENT', 'error', 'o'), found(r))
+        self.assertIn(('SBN-EXP-PARENT', 'error', 'o'), found(r))
         self.assertIsNone(next(n for n in r['nodes'] if n['key'] == 'o')['parent'])
 
     def test_the_caption(self):
@@ -110,7 +110,7 @@ class ExperimentChecks(unittest.TestCase):
 class BuiltThroughTheScene(unittest.TestCase):
     @staticmethod
     def text(profile, section, kinds):
-        out = ['version ddn-next-1\n']
+        out = ['version sbnd_v1.00\n']
         for key, kind in kinds:
             out.append('element "%s" as "object"\n    with\n        id "%s"\n        title "%s"\n        metadata\n            %s\n                kind "%s"\n' % (key, key, key.upper(), section, kind))
         for i in range(len(kinds) - 1):
@@ -128,14 +128,14 @@ class BuiltThroughTheScene(unittest.TestCase):
         w = self.words(s)
         for word in ('Goal', 'Who', 'How', 'What', 'Deliverable', '1 actor, 1 impact, 1 deliverable (0 shipped)'):
             self.assertIn(word, w)
-        self.assertNotIn('DDN-PROFILE-NOT-DRAWN', [d['code'] for d in s['diagnostics']])
+        self.assertNotIn('SBN-PROFILE-NOT-DRAWN', [d['code'] for d in s['diagnostics']])
 
     def test_an_experiment_record_has_no_margin_words(self):
         s = scene_module.build_scene(self.text('exp.record@1', 'x_exp', [('h', 'hypothesis'), ('e', 'experiment'), ('c', 'criterion')]))
         w = self.words(s)
         self.assertIn('1 hypothesis, 1 experiment, 1 criterion, 0 observations', w)
         self.assertNotIn('Who', w)
-        self.assertNotIn('DDN-PROFILE-NOT-DRAWN', [d['code'] for d in s['diagnostics']])
+        self.assertNotIn('SBN-PROFILE-NOT-DRAWN', [d['code'] for d in s['diagnostics']])
 
 
 if __name__ == '__main__':

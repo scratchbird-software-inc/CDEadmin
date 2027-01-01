@@ -1,25 +1,25 @@
 import { label } from './i18n.js';
 import { uiIcon } from './ui-icons.js';
 let serial = 0;
-const CSS = `.ddn-panel-sections[hidden]{display:none!important}.ddn-panel-sections{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;min-width:0}.ddn-side-tabs{display:flex;flex-direction:column;gap:3px;align-items:stretch;align-self:start;position:sticky;top:40px;min-width:0;border-right:1px solid var(--ddn-ui-border);padding-right:6px}.ddn-viewer .ddn-side-tabs[role=tablist] button,.ddn-side-tabs[role=tablist] button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;margin:0;width:100%;padding:7px 4px;min-height:44px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ddn-ui-muted);font:500 10px/1.3 system-ui,sans-serif;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none;cursor:pointer}.ddn-side-tabs[role=tablist] button[aria-selected=true]{color:var(--ddn-ui-accent);border-color:color-mix(in srgb,var(--ddn-ui-accent) 45%,transparent);background:color-mix(in srgb,var(--ddn-ui-accent) 12%,var(--ddn-ui-surface))}.ddn-side-tabs[role=tablist] button:focus-visible{outline:var(--ddn-ui-focus-width,2px) solid var(--ddn-ui-accent);outline-offset:-2px}.ddn-side-tabs small{font-size:9px;opacity:.8}.ddn-panel-section{min-width:0}.ddn-panel-section>[hidden],.ddn-panel-section[hidden]{display:none!important}.ddn-side-tabs svg{width:16px;height:16px}.ddn-side-tab-label{display:block;max-width:100%;white-space:normal;text-wrap:balance}.ddn-side-tabs svg{flex:none}`;
+const CSS = `.sbn-panel-sections[hidden]{display:none!important}.sbn-panel-sections{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;min-width:0}.sbn-side-tabs{display:flex;flex-direction:column;gap:3px;align-items:stretch;align-self:start;position:sticky;top:40px;min-width:0;border-right:1px solid var(--sbn-ui-border);padding-right:6px}.sbn-viewer .sbn-side-tabs[role=tablist] button,.sbn-side-tabs[role=tablist] button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;margin:0;width:100%;padding:7px 4px;min-height:44px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--sbn-ui-muted);font:500 10px/1.3 system-ui,sans-serif;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none;cursor:pointer}.sbn-side-tabs[role=tablist] button[aria-selected=true]{color:var(--sbn-ui-accent);border-color:color-mix(in srgb,var(--sbn-ui-accent) 45%,transparent);background:color-mix(in srgb,var(--sbn-ui-accent) 12%,var(--sbn-ui-surface))}.sbn-side-tabs[role=tablist] button:focus-visible{outline:var(--sbn-ui-focus-width,2px) solid var(--sbn-ui-accent);outline-offset:-2px}.sbn-side-tabs small{font-size:9px;opacity:.8}.sbn-panel-section{min-width:0}.sbn-panel-section>[hidden],.sbn-panel-section[hidden]{display:none!important}.sbn-side-tabs svg{width:16px;height:16px}.sbn-side-tab-label{display:block;max-width:100%;white-space:normal;text-wrap:balance}.sbn-side-tabs svg{flex:none}`;
 /** Accessible vertical navigation shared by palettes, inspector sections and navigator filters. */
 export function sideTabs(container, listLabel, tabs, selected, onSelect) {
     const document = container.ownerDocument;
-    if (!document.querySelector('style[data-ddn-side-tabs]')) {
+    if (!document.querySelector('style[data-sbn-side-tabs]')) {
         const style = document.createElement('style');
-        style.dataset.ddnSideTabs = '';
+        style.dataset.sbnSideTabs = '';
         style.textContent = CSS;
         document.head.append(style);
     }
     const element = document.createElement('div');
-    element.className = 'ddn-side-tabs';
+    element.className = 'sbn-side-tabs';
     element.setAttribute('role', 'tablist');
     if (typeof listLabel === 'string')
         element.setAttribute('aria-label', listLabel);
     else
         label(element, listLabel.key, 'aria-label');
     element.setAttribute('aria-orientation', 'vertical');
-    const group = 'ddn-sections-' + (++serial), buttons = new Map();
+    const group = 'sbn-sections-' + (++serial), buttons = new Map();
     function choose(id, notify = true) { selected = id; for (const [key, button] of buttons) {
         button.setAttribute('aria-selected', String(key === id));
         button.tabIndex = key === id ? 0 : -1;
@@ -31,7 +31,7 @@ export function sideTabs(container, listLabel, tabs, selected, onSelect) {
         button.id = group + '-' + tab.id.replace(/[^\w-]/g, '-');
         button.setAttribute('role', 'tab');
         const text = document.createElement('span');
-        text.className = 'ddn-side-tab-label';
+        text.className = 'sbn-side-tab-label';
         if (tab.key) {
             label(button, tab.key, 'aria-label');
             label(text, tab.key);

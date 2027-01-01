@@ -1,7 +1,7 @@
-// Mermaid sequenceDiagram → DDN UML sequence diagram (uml.sequence@2). Messages keep their order and kind.
+// Mermaid sequenceDiagram → SBN UML sequence diagram (uml.sequence@2). Messages keep their order and kind.
 import { label, Names, Notes, q, Writer } from '../common.js';
 const PROFILE = 'uml.sequence@2';
-// Mermaid arrows, longest first → DDN message sort.
+// Mermaid arrows, longest first → SBN message sort.
 const ARROWS = [
     ['<<-->>', 'synch', 'a two-way message is drawn one way'], ['<<->>', 'synch', 'a two-way message is drawn one way'],
     ['-->>', 'reply'], ['->>', 'synch'], ['--x', 'asynch', 'a cross end is drawn as an asynchronous message'], ['-x', 'asynch', 'a cross end is drawn as an asynchronous message'],
@@ -63,7 +63,7 @@ export function sequence(lines, title, notes) {
         }
         if ((m = /^note\s+(left of|right of|over)\s+([^:]+):\s*(.*)$/i.exec(t))) {
             comments.push(`Note ${m[1]} ${m[2].trim()}: ${label(m[3])}`);
-            notes.approximated(n, 'Note kept as a comment in the DDN text');
+            notes.approximated(n, 'Note kept as a comment in the SBN text');
             continue;
         }
         if ((m = /^(loop|alt|opt|par|critical|break)\b\s*(.*)$/.exec(t))) {
@@ -134,14 +134,14 @@ export function sequence(lines, title, notes) {
         notes.unsupported(stack[stack.length - 1].fragment?.line ?? 0, 'A block is not closed with "end"');
     return writeSequence({ participants, messages, comments, root }, title, notes, PROFILE, 'sequenceDiagram');
 }
-/** Write a sequence model as DDN (uml.sequence@2): lifelines, messages in order, combined fragments on their first message. */
+/** Write a sequence model as SBN (uml.sequence@2): lifelines, messages in order, combined fragments on their first message. */
 export function writeSequence(model, title, notes, profile, diagram) {
     const { participants, messages, comments, root } = model;
     const names = new Names(), out = new Writer();
     const viewName = names.fresh(title ?? 'Sequence');
     const ids = new Map([...participants.keys()].map(id => [id, names.name(id)]));
     messages.forEach((message, index) => { message.name = names.fresh(`message ${index + 1}`); });
-    // A fragment is recorded on its first message (DDN's x_fragment), listing the messages of each operand.
+    // A fragment is recorded on its first message (SBN's x_fragment), listing the messages of each operand.
     const holder = new Map();
     const first = (operand) => operand.messages[0] ?? operand.fragments.map(f => f.operands.map(first).find(Boolean)).find(Boolean);
     const toRecord = (fragment) => {
@@ -186,6 +186,6 @@ export function writeSequence(model, title, notes, profile, diagram) {
     }
     for (const comment of model.trailing ?? [])
         out.comment(1, comment);
-    return { ddn: out.toString(), diagram, profile, report: notes.list };
+    return { sbn: out.toString(), diagram, profile, report: notes.list };
 }
 //# sourceMappingURL=sequence.js.map

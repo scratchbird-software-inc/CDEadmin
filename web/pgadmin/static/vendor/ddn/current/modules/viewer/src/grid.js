@@ -8,6 +8,6 @@ export function gridStep(snapshot) {
 }
 /** Session view settings a host sets on an ancestor of the viewer. */
 export function viewSetting(element, name) {
-    return element.closest(`[data-ddn-${name}]`)?.getAttribute(`data-ddn-${name}`) ?? undefined;
+    return element.closest(`[data-sbn-${name}]`)?.getAttribute(`data-sbn-${name}`) ?? undefined;
 }
 //# sourceMappingURL=grid.js.map

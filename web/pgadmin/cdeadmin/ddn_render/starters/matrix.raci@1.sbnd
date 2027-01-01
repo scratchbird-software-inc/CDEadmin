@@ -1,0 +1,196 @@
+version sbnd_v1.00
+
+element "row1" as "analysis.task"
+    with
+        id "row1"
+        title "Draft the plan"
+
+element "row2" as "analysis.task"
+    with
+        id "row2"
+        title "Review the plan"
+
+element "row3" as "analysis.task"
+    with
+        id "row3"
+        title "Publish the plan"
+
+element "col1" as "analysis.role"
+    with
+        id "col1"
+        title "Ada"
+
+element "col2" as "analysis.role"
+    with
+        id "col2"
+        title "Grace"
+
+element "col3" as "analysis.role"
+    with
+        id "col3"
+        title "Edsger"
+
+relation "cell1" as "analysis.assignment"
+    with
+        id "cell1"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_assignment
+                code "A"
+
+relation "cell2" as "analysis.assignment"
+    with
+        id "cell2"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_assignment
+                code "R"
+
+relation "cell3" as "analysis.assignment"
+    with
+        id "cell3"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col3"
+        metadata
+            x_assignment
+                code "I"
+
+relation "cell4" as "analysis.assignment"
+    with
+        id "cell4"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_assignment
+                code "C"
+
+relation "cell5" as "analysis.assignment"
+    with
+        id "cell5"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_assignment
+                code "A"
+
+relation "cell6" as "analysis.assignment"
+    with
+        id "cell6"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col3"
+        metadata
+            x_assignment
+                code "R"
+
+relation "cell7" as "analysis.assignment"
+    with
+        id "cell7"
+        endpoints
+            item
+                definition
+                    id "row3"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_assignment
+                code "R"
+
+relation "cell8" as "analysis.assignment"
+    with
+        id "cell8"
+        endpoints
+            item
+                definition
+                    id "row3"
+            item
+                definition
+                    id "col3"
+        metadata
+            x_assignment
+                code "A"
+
+view "view" as "matrix.raci@1"
+    with
+        id "view"
+        title "RACI responsibilities"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "row3"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "col3"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+                item
+                    id "cell4"
+                item
+                    id "cell5"
+                item
+                    id "cell6"
+                item
+                    id "cell7"
+                item
+                    id "cell8"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                    item
+                        id "row3"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                    item
+                        id "col3"
+                relation "analysis.assignment"
+                value "metadata.x_assignment.code"

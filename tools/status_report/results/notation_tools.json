@@ -1,8 +1,8 @@
 {
  "collected_at": "2027-01-01",
  "revision": {
-  "commit": "05d0dfc03",
-  "date": "2026-12-31",
+  "commit": "4abe7e33e",
+  "date": "2027-01-01",
   "uncommitted_code": true
  },
  "tests": {
@@ -11,21 +11,36 @@
   "tools/tests/test_bi_superset_export.py::test_a_round_trip_through_the_importer_keeps_charts_grouping_and_dashboard": "passed",
   "tools/tests/test_bi_superset_import.py::test_dashboard_keeps_order_rows_and_filters_and_reports_losses": "passed",
   "tools/tests/test_catalog_model_import.py::test_model_tables_are_what_the_erd_import_reads": "passed",
+  "tools/tests/test_ddn_conformance_set.py::test_every_case_outside_the_known_findings_matches": "passed",
+  "tools/tests/test_ddn_speed.py::test_a_large_diagram_is_drawn_in_seconds": "passed",
+  "tools/tests/test_ddn_speed.py::test_the_compiled_code_draws_what_the_python_code_draws": "passed",
   "tools/tests/test_design_conversion.py::test_refresh_is_engine_independent_and_retains_authored_appearance": "passed",
   "tools/tests/test_design_store.py::test_delete_design_and_optimistic_head_version": "passed",
   "tools/tests/test_design_store.py::test_save_points_acceptance_conflicts_rollback_and_branch": "passed",
+  "tools/tests/test_diagram_edit.py::test_a_dashboard_panel_changes_places_with_the_one_it_is_dropped_on": "passed",
+  "tools/tests/test_diagram_edit.py::test_a_moved_element_lands_where_it_was_dropped_and_only_it_is_pinned": "passed",
+  "tools/tests/test_diagram_edit.py::test_elements_of_other_types_can_be_moved": "passed",
   "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix": "passed",
   "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion": "passed",
   "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog": "passed",
   "tools/tests/test_firebird_catalog_import.py::test_malformed_or_inconsistent_documents_are_rejected": "passed",
+  "tools/tests/test_monitoring_dashboards.py::test_what_a_layout_may_not_say": "passed",
+  "tools/tests/test_monitoring_dashboards.py::test_what_a_layout_may_say": "passed",
+  "tools/tests/test_new_diagram.py::test_every_type_of_the_notation_can_be_started_and_drawn": "passed",
+  "tools/tests/test_no_notation_library_in_browser.py::test_no_served_file_loads_the_notation_library": "passed",
   "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1": "passed",
   "tools/tests/test_shared_ddn_and_erd.py::test_live_sqlite_and_duckdb_erd_roundtrip_and_alter_preview": "passed",
   "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling": "passed",
+  "tools/tests/test_studio_scene_host_drawing.py::test_a_diagram_over_the_persons_memory_setting_is_refused_and_one_within_it_is_drawn": "passed",
   "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines": "passed",
-  "tools/tests/test_studio_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine": "passed",
   "tools/tests/test_studio_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors": "passed",
+  "tools/tests/test_studio_scene_host_drawing.py::test_the_short_form_is_drawn_and_a_mistake_in_it_says_where": "passed",
   "web/regression/javascript/cdeadmin/DDNSharedDesignLibrary.spec.js::loads server-computed layout and tiles, pins nodes, saves and accepts": "passed",
+  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::exports the actual interactive viewer capture": "passed",
   "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent SBN source artifacts": "passed",
-  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::retains view selection across provider refreshes without an editor": "passed"
+  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::retains view selection across provider refreshes without an editor": "passed",
+  "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::offers every diagram type of the host, filed by method and kind": "passed",
+  "web/regression/javascript/cdeadmin/StudioHostDrawing.spec.jsx::is drawn in the viewer": "passed",
+  "web/regression/javascript/cdeadmin/StudioHostDrawing.spec.jsx::lets go of the oldest tiles that are not in view when the setting is passed": "passed"
  }
 }

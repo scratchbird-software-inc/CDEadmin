@@ -11,7 +11,7 @@
 
 Covers:
 - Clean-room SQL DDL (.sql), DBML (.dbml) and Live Catalog ERD importers
-  with 0-diagnostic ddn-next-1 verification and explicit loss reports.
+  with 0-diagnostic sbnd_v1.00 verification and explicit loss reports.
 - 4-level ERD element inspection and interactive CRUD / whiteboard sketch
   mutation (conceptual, logical, physical, deployment, notes, sketch look).
 - Conceptual Whiteboard -> Logical + Physical promotion ("Make it a design...",
@@ -62,7 +62,7 @@ _ADMIT_MJS = (
 
 
 def _verify_ddn_zero_diagnostics(ddn_text: str) -> dict:
-    """Admit workspace via ddn-next-1 runtime and assert zero diagnostics."""
+    """Admit workspace via sbnd_v1.00 runtime and assert zero diagnostics."""
     workspace = ddn_text_to_workspace(ddn_text)
     script = (
         f'import {{admitWorkspace}} from {json.dumps(_ADMIT_MJS.as_uri())};'
@@ -351,7 +351,7 @@ def test_four_level_crud_sketch_look_and_whiteboard_promotion(tmp_path):
     assert len(conn_res['elements']['conceptual_relations']) == 1
     _verify_ddn_zero_diagnostics(conn_res['design']['version']['ddn_text'])
 
-    # Add a deployment node and verify 0 diagnostics in ddn-next-1
+    # Add a deployment node and verify 0 diagnostics in sbnd_v1.00
     dep_res = mutate_erd_elements(
         store,
         proc,

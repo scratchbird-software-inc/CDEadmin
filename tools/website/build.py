@@ -4,10 +4,12 @@
     python3 tools/website/build.py                 write the pages and the language files
     python3 tools/website/build.py --check         fail when a file is out of date, or a translation is missing or damaged
     python3 tools/website/build.py --missing fr    print the English texts that a language still needs, as JSON
-    python3 tools/website/build.py --status FILE   take the figures from a status report (resources/status.json)
 
 A tag with a bare ``t`` holds one translatable text; ``t-alt`` and the like mark a translatable attribute. A text is known by its
 English words, so changing them makes its translations missing until they are done again. Links are ``<a1>`` in the language files.
+
+``website/status/`` is the status report. tools/status_report writes its pages through ``report_page`` below; this program only renews the frame
+around them. No other page states how far the program is: such a statement would grow old, and the report is made again from the code.
 """
 from __future__ import annotations
 
@@ -28,15 +30,19 @@ THEMES = {'system': 'Follow this computer', 'dark': 'Dark', 'light': 'Light', 'm
 REPO = 'https://github.com/scratchbird-software-inc/CDEadmin'
 WIKI = REPO + '/wiki'
 BLOB = REPO + '/blob/master/'
-NOTATION = 'https://scratchbird-software-inc.github.io/Diagram-Design-Notation/'
+NOTATION = 'https://scratchbird-software-inc.github.io/ScratchBird-Notation/'
+REPORT = 'status/index.html'
+CHECKED = '1 January 2027'          # when a person or an AI last read these pages through
+# A menu, or a page that stands in the menu line by itself
 MENUS = [('Explore', [('tour.html', 'Pictures'), ('modules.html', 'Modules'), ('engines.html', 'Databases')]),
          ('Learn', [('who-is-it-for.html', 'Who it is for'), (WIKI + '/Getting-Started', 'Getting started'), (WIKI, 'Wiki'), ('faq.html', 'Questions and answers')]),
-         ('Project', [('status.html', 'Status'), ('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
+         ('Status report', REPORT),
+         ('Project', [('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
 TAG = re.compile(r'<(\w+)((?:\s[^<>]*?)?)\st((?:\s[^<>]*?)?)>(.*?)</\1>', re.S)
 ATTRIBUTE = re.compile(r'\st-([a-z-]+)="([^"]*)"')
 FIRST = """(()=>{const d=document.documentElement,n=['light','dark','midnight','warm','forest','graphite','contrast-light','contrast-dark'],m=q=>matchMedia(q).matches,g=k=>{try{return localStorage.getItem(k)}catch{return null}};
 window.sbstudioSystemTheme=()=>{const k=m('(prefers-color-scheme: dark)');return m('(prefers-contrast: more)')||m('(forced-colors: active)')?(k?'contrast-dark':'contrast-light'):k?'dark':'light'};
-window.sbstudioNotationTheme=()=>{try{const v=JSON.parse(g('ddn.interface.v1')||'null')?.name;return n.includes(v)?v:null}catch{return null}};
+window.sbstudioNotationTheme=()=>{try{const v=JSON.parse(g('sbn.interface.v1')||'null')?.name;return n.includes(v)?v:null}catch{return null}};
 const q=new URLSearchParams(location.search).get('theme'),o=g('sbstudio.site.theme');d.dataset.theme=n.includes(q)?q:n.includes(o)?o:o==='system'?sbstudioSystemTheme():sbstudioNotationTheme()||sbstudioSystemTheme()})()"""
 
 
@@ -101,10 +107,11 @@ def logo(name: str) -> str:
     return re.sub(r'\s+', ' ', art).replace('<svg ', '<svg aria-hidden="true" focusable="false" ', 1).replace('> <', '><').strip()
 
 
-def frame(name: str, meta: dict, body: str) -> str:
+def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on {date}.</p>') -> str:
+    """The header, the menus and the footer around a page."""
     def item(to, label):
         return '<a href="%s"%s t>%s</a>' % (to, ' aria-current="page"' if to == name else '', label)
-    menus = ''.join('<details%s><summary t>%s</summary><div class="menu">%s</div></details>' % (' class="here"' if any(to == name for to, _ in items) else '', title, ''.join(item(*i) for i in items))
+    menus = ''.join(item(items, title) if isinstance(items, str) else '<details%s><summary t>%s</summary><div class="menu">%s</div></details>' % (' class="here"' if any(to == name for to, _ in items) else '', title, ''.join(item(*i) for i in items))
                     for title, items in MENUS)
     themes = ''.join('<option value="%s" t>%s</option>' % i for i in THEMES.items())
     languages = '<option value="en">English</option>' + ''.join('<option value="%s" lang="%s">%s</option>' % (c, c, n) for c, n in LANGUAGES.items())
@@ -129,22 +136,33 @@ def frame(name: str, meta: dict, body: str) -> str:
 <p t>ScratchBird Studio was called ScratchRobin until 31 December 2026.</p>
 <p t>It began as an independent fork of pgAdmin 4 (9.17) and is not affiliated with the pgAdmin Development Team.</p>
 <p data-only-translated hidden t>This translation was made by AI and has not been checked by a person. If it differs from the English text, the English text is right.</p>
-<p t>Page checked on {{date}}.</p></div></footer>
+{checked}</div></footer>
 <dialog><form method="dialog"><img alt=""><button class="cta" t>Close</button></form></dialog>
 <script src="assets/site.js"></script></body></html>
 '''
 
 
-def status_parts(status: dict) -> dict:
-    rows, areas = [], []
-    for m in status['modules']:
-        rows.append('<tr><th scope="row" t>%s</th><td class="n">%d%%</td><td><span class="bar" aria-hidden="true"><i style="width:%d%%"></i></span></td><td class="n">%d</td><td class="n">%d</td><td class="n">%d</td></tr>'
-                    % (html.escape(m['title']), m['percent'], m['percent'], m['works'], m['partly'], m['total'] - m['works'] - m['partly']))
-        if m['id'] != 'other_engines':
-            areas.append('<details><summary t>%s</summary><ul class="areas">%s</ul></details>' % (html.escape(m['title']), ''.join('<li><span t>%s</span><span class="n">%d%%</span></li>' % (html.escape(t), p) for t, p in m['areas'])))
-    other = next(m for m in status['modules'] if m['id'] == 'other_engines')
-    engines = '<ul class="areas">%s</ul>' % ''.join('<li><span>%s</span><span class="n">%d%%</span></li>' % (html.escape(t), p) for t, p in sorted(other['areas'], key=lambda a: a[0].lower()))
-    return {'status_rows': '\n'.join(rows), 'status_areas': '\n'.join(areas), 'status_engines': engines}
+def redirect(title: str, to: str) -> str:
+    """A page that others link to and that has moved."""
+    return ('<!doctype html>\n<html lang="en"><meta charset="utf-8"><title>%s</title><meta http-equiv="refresh" content="0; url=%s"><p>This page moved to <a href="%s">%s</a>.</p></html>\n' % (title, to, to, title))
+
+
+def report_page(title: str, body: str, footer: str, texts: 'Texts | None' = None, links: dict | None = None) -> str:
+    """A page of the status report (tools/status_report) in the frame of this site. The report itself is English; the frame around it follows the language chosen."""
+    meta = {'title': html.escape(title, quote=False), 'description': 'What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.', 'layout': 'report'}
+    page = frame(REPORT, meta, '<p class="small" data-only-translated hidden t>The status report is in English only.</p><div class="report" lang="en">@@body@@</div>', '<div lang="en" class="made">@@footer@@</div>')
+    page = page.replace(' t>%s · ScratchBird' % meta['title'], '>%s · ScratchBird' % meta['title'])      # a title of the report is not translated
+    page = mark(page, texts or Texts({'date': CHECKED}), {} if links is None else links)
+    page = re.sub(r'((?:href|src|action)=")(?!https?:|#)', r'\1../', page)                            # the report is one folder below the site
+    page = page.replace('<html ', '<html data-up="../" ', 1).replace('../assets/site.css">', '../assets/site.css"><link rel="stylesheet" href="report.css">', 1)
+    return page.replace('@@body@@', '<!--report-->%s<!--/report-->' % body).replace('@@footer@@', '<!--made-->%s<!--/made-->' % footer)
+
+
+def reframed(old: str, texts: Texts, links: dict) -> str:
+    """A page of the report again, in the frame as it is now."""
+    def part(name):
+        return re.search(r'<!--%s-->(.*)<!--/%s-->' % (name, name), old, re.S)[1]
+    return report_page(html.unescape(re.search(r'<title>(.*?) · ScratchBird Studio</title>', old, re.S)[1]), part('report'), part('made'), texts, links)
 
 
 def picture(m) -> str:
@@ -155,9 +173,8 @@ def picture(m) -> str:
 
 
 def make() -> tuple[dict[str, str], Texts, dict[str, list[str]]]:
-    status = json.loads((HERE / 'status.json').read_text(encoding='utf-8'))
-    texts, links, out = Texts(status['figures']), {}, {}
-    values = {**status_parts(status), 'REPO': REPO, 'WIKI': WIKI, 'BLOB': BLOB, 'NOTATION': NOTATION, **{k + '_n': str(v) for k, v in status['figures'].items()}}
+    texts, links, out = Texts({'date': CHECKED}), {}, {}
+    values = {'REPO': REPO, 'WIKI': WIKI, 'BLOB': BLOB, 'NOTATION': NOTATION}
     for path in sorted((HERE / 'pages').glob('*.html')):
         source = path.read_text(encoding='utf-8')
         meta = dict(line.split(': ', 1) for line in re.match(r'<!--\n(.*?)\n-->', source, re.S)[1].split('\n'))
@@ -168,9 +185,11 @@ def make() -> tuple[dict[str, str], Texts, dict[str, list[str]]]:
         out[path.name] = mark(frame(path.name, meta, body), texts, links)
         if '@@' in out[path.name]:
             raise SystemExit('%s still has a mark that nothing replaced' % path.name)
-    texts.key(status['figures']['date'])                 # the date is a text too: every language writes it its own way
-    out['whats-in-alpha-400.html'] = ('<!doctype html>\n<html lang="en"><meta charset="utf-8"><title>What is in Alpha 0.4</title><meta http-equiv="refresh" content="0; url=whats-in-alpha-0-4.html">'
-                                      '<p>This page moved to <a href="whats-in-alpha-0-4.html">What is in Alpha 0.4</a>.</p></html>\n')
+    for path in sorted((SITE / 'status').glob('*.html')):
+        out['status/' + path.name] = reframed(path.read_text(encoding='utf-8'), texts, links)
+    texts.key(CHECKED)                 # the date is a text too: every language writes it its own way
+    out['whats-in-alpha-400.html'] = redirect('What is in Alpha 0.4', 'whats-in-alpha-0-4.html')
+    out['status.html'] = redirect('Status report', REPORT)
     return out, texts, links
 
 
@@ -194,25 +213,11 @@ def languages(texts: Texts, links: dict) -> tuple[dict[str, str], list[str]]:
     return out, problems
 
 
-def take_status(path: Path) -> None:
-    """Keep only what the pages show, so that the site is made from one small file in this folder."""
-    data = json.loads(path.read_text(encoding='utf-8'))
-    modules = [{'id': m['id'], 'title': m['title'], 'percent': m['percent'], 'works': m['totals']['working'], 'partly': m['totals']['partly'], 'total': m['totals']['accepted'],
-                'areas': [[a['title'], a['percent']] for a in m['areas']]} for m in data['modules']]
-    old = json.loads((HERE / 'status.json').read_text(encoding='utf-8')) if (HERE / 'status.json').is_file() else {'figures': {}}
-    figures = {**old['figures'], 'faults': sum(f['state'] == 'open' for f in data['findings']), 'security': data['security_faults_open']['open'],
-               'works': sum(m['works'] for m in modules), 'total': sum(m['total'] for m in modules)}
-    (HERE / 'status.json').write_text(json.dumps({'figures': figures, 'modules': modules}, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--missing', metavar='LANGUAGE')
-    parser.add_argument('--status', type=Path)
     args = parser.parse_args()
-    if args.status:
-        take_status(args.status)
     out, texts, links = make()
     if args.missing:
         path = HERE / 'languages' / ('%s.json' % args.missing)

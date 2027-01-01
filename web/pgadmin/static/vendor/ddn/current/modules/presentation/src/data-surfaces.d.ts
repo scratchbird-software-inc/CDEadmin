@@ -1,4 +1,4 @@
-import type { Bounds } from '@ddn/types';
+import type { Bounds } from '@sbn/types';
 import { DataScene } from './data-common.js';
 export declare function drawMatrix(scene: DataScene): void;
 export declare function drawPanels(scene: DataScene): void;

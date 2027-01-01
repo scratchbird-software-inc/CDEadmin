@@ -1,6 +1,6 @@
-import type { Runtime, Ref, Diagnostic } from '@ddn/types';
-import type { Viewer, ViewerOptions, Viewport, Bounds } from '@ddn/types/browser';
-import type { Primitive } from '@ddn/types/scene';
+import type { Runtime, Ref, Diagnostic } from '@sbn/types';
+import type { Viewer, ViewerOptions, Viewport, Bounds } from '@sbn/types/browser';
+import type { Primitive } from '@sbn/types/scene';
 import './messages-en.js';
 import { type Projection, type ProjectedRecord } from '../../presentation/src/native.js';
 export { setUITheme, installUITheme, UI_THEME_NAMES, UI_THEME_TOKEN_NAMES } from './ui-theme.js';
@@ -24,7 +24,7 @@ export interface ViewerHandle {
     subscribeSelection(listener: (ref: Ref | undefined) => void): () => void;
     refresh(): Promise<void>;
     /** Verify on each refresh. The designer enables it while attached: the
-     *  verifier checks user edits, and a viewer alone renders DDN that is
+     *  verifier checks user edits, and a viewer alone renders SBN that is
      *  already verified (owner direction 2026-11-03). */
     setVerification(enabled: boolean): void;
     whenRendered(): Promise<void>;

@@ -1,0 +1,49 @@
+version sbnd_v1.00
+
+element "rk" as "network.rack"
+    with
+        id "rk"
+        title "Rack A"
+        metadata
+            x_rack
+                units 4
+
+element "s1" as "network.server"
+    with
+        id "s1"
+        title "File server"
+        metadata
+            x_rack
+                unit 1
+
+element "s2" as "network.switch"
+    with
+        id "s2"
+        title "Core switch"
+        metadata
+            x_rack
+                unit 3
+
+view "view" as "network.rack@1"
+    with
+        id "view"
+        title "Rack layout"
+        selection
+            include
+                item
+                    id "rk"
+                item
+                    id "s1"
+                item
+                    id "s2"
+        regions
+            item
+                id "g1"
+                name "Rack"
+                scope
+                    id "rk"
+                members
+                    item
+                        id "s1"
+                    item
+                        id "s2"

@@ -27,11 +27,11 @@ export function computePdca(containers, entries) {
         const written = clean(container.stage);
         let stage;
         if (!written)
-            issues.push({ code: 'DDN-PDCA-STAGE', message: 'A stage needs x_pdca.stage: plan, do, check or act', key: container.key, incomplete: true });
+            issues.push({ code: 'SBN-PDCA-STAGE', message: 'A stage needs x_pdca.stage: plan, do, check or act', key: container.key, incomplete: true });
         else if (!known(written))
-            issues.push({ code: 'DDN-PDCA-STAGE', message: `"${written}" is not a PDCA stage: use plan, do, check or act`, key: container.key });
+            issues.push({ code: 'SBN-PDCA-STAGE', message: `"${written}" is not a PDCA stage: use plan, do, check or act`, key: container.key });
         else if (claimed.has(written)) {
-            issues.push({ code: 'DDN-PDCA-STAGE', message: `Two containers are the ${written} stage; their entries are drawn together in it`, key: container.key });
+            issues.push({ code: 'SBN-PDCA-STAGE', message: `Two containers are the ${written} stage; their entries are drawn together in it`, key: container.key });
             stage = written;
         }
         else {
@@ -43,7 +43,7 @@ export function computePdca(containers, entries) {
             if (!input)
                 continue;
             if (inContainer.has(member)) {
-                issues.push({ code: 'DDN-PDCA-STAGE', message: 'An entry can be in only one stage', key: container.key });
+                issues.push({ code: 'SBN-PDCA-STAGE', message: 'An entry can be in only one stage', key: container.key });
                 continue;
             }
             inContainer.add(member);
@@ -63,12 +63,12 @@ export function computePdca(containers, entries) {
         unplaced.push(entry);
         // An entry inside a container that could not be placed is already reported through that container.
         if (!inContainer.has(input.key))
-            issues.push({ code: 'DDN-PDCA-STAGE', message: 'This entry is in no stage; it is listed under the picture', key: input.key, incomplete: true });
+            issues.push({ code: 'SBN-PDCA-STAGE', message: 'This entry is in no stage; it is listed under the picture', key: input.key, incomplete: true });
     }
     const stages = PDCA_STAGES.map(stage => ({ stage, entries: held.get(stage) }));
     for (const { stage, entries: list } of stages)
         if (!list.length)
-            issues.push({ code: 'DDN-PDCA-EMPTY', message: `The ${stage} stage has no entries`, ...(claimed.has(stage) ? { key: claimed.get(stage) } : {}) });
+            issues.push({ code: 'SBN-PDCA-EMPTY', message: `The ${stage} stage has no entries`, ...(claimed.has(stage) ? { key: claimed.get(stage) } : {}) });
     return { stages, unplaced, issues };
 }
 function buildEntry(input, stage, issues) {
@@ -78,15 +78,15 @@ function buildEntry(input, stage, issues) {
         const target = pdcaNumber(input.target), observed = pdcaNumber(input.observed);
         for (const [name, raw, value] of [['target', input.target, target], ['observed', input.observed, observed]])
             if (given(raw) && value === undefined)
-                issues.push({ code: 'DDN-PDCA-NUMBER', message: `${input.title}: the ${name} must be a number`, key: input.key });
+                issues.push({ code: 'SBN-PDCA-NUMBER', message: `${input.title}: the ${name} must be a number`, key: input.key });
         if ((given(input.target) && !given(input.observed)) || (!given(input.target) && given(input.observed)))
-            issues.push({ code: 'DDN-PDCA-MEASURE', message: `${input.title}: a target and an observed value go together; the mark met or not met needs both`, key: input.key });
+            issues.push({ code: 'SBN-PDCA-MEASURE', message: `${input.title}: a target and an observed value go together; the mark met or not met needs both`, key: input.key });
         return { ...base, measure: clean(input.measure), ...(target !== undefined ? { target } : {}), ...(observed !== undefined ? { observed } : {}), ...(target !== undefined && observed !== undefined ? { verdict: pdcaVerdict(target, observed, direction) } : {}), decision: '' };
     }
     if (stage === 'act') {
         const decision = clean(input.decision);
         if (decision && !PDCA_DECISIONS.includes(decision))
-            issues.push({ code: 'DDN-PDCA-DECISION', message: `${input.title}: the decision "${decision}" is not adopt, adapt or abandon`, key: input.key });
+            issues.push({ code: 'SBN-PDCA-DECISION', message: `${input.title}: the decision "${decision}" is not adopt, adapt or abandon`, key: input.key });
         return { ...base, measure: '', decision };
     }
     return { ...base, measure: '', decision: '' };

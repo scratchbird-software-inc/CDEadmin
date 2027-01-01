@@ -1,5 +1,5 @@
-// PlantUML EBNF (@startebnf) → DDN railroad syntax diagram (railroad.syntax@1). Each rule `name = expression ;` becomes one rr.rule
-// whose syntax is the EBNF-style expression of DDN: terminals, rule references, sequence, choice, ? * + and grouping.
+// PlantUML EBNF (@startebnf) → SBN railroad syntax diagram (railroad.syntax@1). Each rule `name = expression ;` becomes one rr.rule
+// whose syntax is the EBNF-style expression of SBN: terminals, rule references, sequence, choice, ? * + and grouping.
 // ISO EBNF forms map as: `,` sequence, `|` choice, [x] optional, {x} zero or more, {x}- one or more, n * x repeated n times.
 // Exceptions (a - b) and special sequences (? text ?) have no railroad form and the rule that uses them is not carried.
 import { Names, q, Writer } from '../common.js';
@@ -102,7 +102,7 @@ export function fromPlantUmlEbnf(lines, context) {
     const ident = (raw, n) => {
         const clean = raw.replace(/ /g, '_');
         if (clean !== raw && !names.has(raw))
-            notes.approximated(n, `Name "${raw}" holds spaces; DDN rule names do not, so it is written as "${clean}"`);
+            notes.approximated(n, `Name "${raw}" holds spaces; SBN rule names do not, so it is written as "${clean}"`);
         names.set(raw, clean);
         return clean;
     };
@@ -232,12 +232,12 @@ export function fromPlantUmlEbnf(lines, context) {
         }
     }
     if (!rules.length)
-        return { ddn: '', diagram: 'ebnf', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The EBNF has no rules that could be converted' }] };
+        return { sbn: '', diagram: 'ebnf', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The EBNF has no rules that could be converted' }] };
     const profile = 'railroad.syntax@1', ns = new Names(), out = new Writer();
     out.line(0, `view ${q(ns.fresh(context.title ?? 'Grammar'))} as ${profile}`);
     for (const r of rules) {
         out.line(1, `element ${q(ns.fresh(r.name))} as rr.rule`).line(2, 'with').block(3, { properties: { syntax: print(r.node) } });
     }
-    return { ddn: out.toString(), diagram: 'ebnf', profile, report: notes.list };
+    return { sbn: out.toString(), diagram: 'ebnf', profile, report: notes.list };
 }
 //# sourceMappingURL=ebnf.js.map

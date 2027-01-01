@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Themes and vision aids of the drawn items (DDN ``vision-aids.ts`` and the theme table of the defaults package).
+"""Themes and vision aids of the drawn items (SBN ``vision-aids.ts`` and the theme table of the defaults package).
 
 Under a theme marked ``dark`` the fixed light colours of the drawing are mapped to the theme (a near-white fill becomes the surface, a light grey fill the background, dark
 text the ink, light lines the line colour; mid-tones, series and authored accents are left alone). A high-contrast theme thickens lines, replaces the chart series colours

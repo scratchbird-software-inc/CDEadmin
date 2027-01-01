@@ -1,6 +1,6 @@
 """Live PostgreSQL 18 qualification for Batch 3:
 - PG-AUDIT-EXTACL-01 (pg_init_privs extension privilege-baseline capture & delta reconstruction)
-- PG-AUDIT-SBN-01 (expanded SBN planner: generated column SET/DROP EXPRESSION, column stats/storage/compression,
+- PG-AUDIT-DDN-01 (expanded SBN planner: generated column SET/DROP EXPRESSION, column stats/storage/compression,
   PG 18 FK ENFORCED/NOT ENFORCED, sequence params, view replacement, extended stats target, table persistence/owner/ACLs)
 - PG-AUDIT-RETAINEDADMIN-01 (original-session native administration & SBN migration for pg_temp and uncommitted objects
   preserving caller transaction state without reconnecting or committing caller work)
@@ -152,7 +152,7 @@ def test_pg_init_privs_capture_and_extension_acl_delta_reconstruction(pg18):
 
 
 # ---------------------------------------------------------------------------
-# 2. PG-AUDIT-SBN-01: Expanded SBN planner & schema_application live execution
+# 2. PG-AUDIT-DDN-01: Expanded SBN planner & schema_application live execution
 # ---------------------------------------------------------------------------
 
 def test_expanded_ddn_planner_live_apply_and_filter_is_never_delete(pg18, tmp_path):

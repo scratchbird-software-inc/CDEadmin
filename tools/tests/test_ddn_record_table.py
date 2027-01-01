@@ -38,7 +38,7 @@ def table_view(options='', view_id='v', title='Stock'):
 
 
 def build(*parts, view=None):
-    return scene_module.build_scene('version ddn-next-1\n\n' + '\n'.join(parts), view)
+    return scene_module.build_scene('version sbnd_v1.00\n\n' + '\n'.join(parts), view)
 
 
 def prims(scene, target, kind):
@@ -173,7 +173,7 @@ element "e2" as "record"
         self.assertEqual(scene['bounds']['height'], 160.0)
 
     def test_data_records_are_read(self):
-        document = parse.read_document('version ddn-next-1\n\n' + DATA)
+        document = parse.read_document('version sbnd_v1.00\n\n' + DATA)
         self.assertEqual([(r.kind, r.id) for r in document['records']], [('data', 'd1')])
 
 
@@ -243,9 +243,9 @@ class ComposedChildTests(unittest.TestCase):
         self.assertIn('Only one child-view level is permitted in composed panels.', [d.get('message') for d in scene['diagnostics']])
 
     def test_projector_refuses_a_cycle_and_a_second_level(self):
-        document = parse.read_document('version ddn-next-1\n\n' + DATA + CHART + dashboard())
+        document = parse.read_document('version sbnd_v1.00\n\n' + DATA + CHART + dashboard())
         views = {r.id: r for r in document['records'] if r.kind == 'view'}
-        text = 'version ddn-next-1\n\n' + DATA + CHART + dashboard()
+        text = 'version sbnd_v1.00\n\n' + DATA + CHART + dashboard()
         dest = {'x': 0.0, 'y': 0.0, 'width': 10.0, 'height': 10.0}
         deep = scene_module._child_projector(text, views['dash'], None, (), 1)(views['c1'], dest)
         self.assertEqual(deep['diagnostics'][0]['message'], 'Composed panels permit one child-view level without cycles.')

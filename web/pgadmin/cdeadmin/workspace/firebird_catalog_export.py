@@ -181,7 +181,7 @@ def build_export(resources, *, endpoint_id, target_id, generation,
     if _units(header + parts[0]) > MAX_DDN_UNITS:
         raise ValueError('Provenance exceeds the paired SBN per-file limit')
     def flush():
-        name = 'catalog.ddn' if not files else f'catalog-{len(files) + 1}.ddn'
+        name = 'catalog.sbnd' if not files else f'catalog-{len(files) + 1}.sbnd'
         files[name] = header + '\n'.join(parts)
         return name
     pending = []
@@ -203,11 +203,11 @@ def build_export(resources, *, endpoint_id, target_id, generation,
     snapshot = {'format': ddn.FORMAT, 'entry': view_metadata[0]['entry'],
                 'view': 'inventory_1', 'files': files}
     multi = len(files) > 1
-    download = _json(snapshot) if multi else files['catalog.ddn']
+    download = _json(snapshot) if multi else files['catalog.sbnd']
     if len(download.encode('utf-8')) > MAX_BYTES:
         raise ValueError('Catalog exceeds the 8 MiB SBN export limit')
     result = {'snapshot': snapshot, 'provenance': provenance, 'views': view_metadata,
-              'filename': f'{engine}-catalog.ddn-workspace.json' if multi else f'{engine}-catalog.ddn',
+              'filename': f'{engine}-catalog.sbnd-workspace.json' if multi else f'{engine}-catalog.sbnd',
               'sha256': hashlib.sha256(download.encode('utf-8')).hexdigest()}
     if engine == 'sqlite':
         from .sqlite_erd import build_diagram

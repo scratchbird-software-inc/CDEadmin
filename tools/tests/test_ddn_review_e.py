@@ -122,16 +122,16 @@ CASES = {
 
 # Documents with no conformance case of their own: (base case, replacements, profile prefix, expected). Each replacement is (old, new).
 EDITED = {
-    'dmaic-unknown-phase': ('723-dmaic-full', (('phase "improve"', 'phase "bogus"'),), 'DDN-DMAIC', (('DDN-DMAIC-PHASE', 'error', 'error'), ('DDN-DMAIC-EMPTY', 'warning', 'warning'))),
-    'dmaic-two-containers-one-phase': ('723-dmaic-full', (('phase "improve"', 'phase "measure"'),), 'DDN-DMAIC', (('DDN-DMAIC-PHASE', 'error', 'error'), ('DDN-DMAIC-EMPTY', 'warning', 'warning'))),
-    'flow-bad-cutoff': ('639-flow-board', (('cutoff "2026-03-31"', 'cutoff "2026-13-45"'),), 'DDN-FLOW', (('DDN-FLOW-DATES', 'error', 'error'),)),
-    'flow-window-after-cutoff': ('639-flow-board', (('cutoff "2026-03-31"', 'cutoff "2026-03-31"\n                window_start "2026-04-30"'),), 'DDN-FLOW',
-                                 (('DDN-FLOW-DATES', 'error', 'error'),)),
-    'flow-finish-before-start': ('639-flow-board', (('finished "2026-03-09"', 'finished "2026-03-01"'),), 'DDN-FLOW', (('DDN-FLOW-DATES', 'error', 'error'),)),
-    'flow-date-not-text': ('639-flow-board', (('started "2026-03-04"', 'started 20260304'),), 'DDN-FLOW', (('DDN-FLOW-DATES', 'error', 'error'),)),
+    'dmaic-unknown-phase': ('723-dmaic-full', (('phase "improve"', 'phase "bogus"'),), 'SBN-DMAIC', (('SBN-DMAIC-PHASE', 'error', 'error'), ('SBN-DMAIC-EMPTY', 'warning', 'warning'))),
+    'dmaic-two-containers-one-phase': ('723-dmaic-full', (('phase "improve"', 'phase "measure"'),), 'SBN-DMAIC', (('SBN-DMAIC-PHASE', 'error', 'error'), ('SBN-DMAIC-EMPTY', 'warning', 'warning'))),
+    'flow-bad-cutoff': ('639-flow-board', (('cutoff "2026-03-31"', 'cutoff "2026-13-45"'),), 'SBN-FLOW', (('SBN-FLOW-DATES', 'error', 'error'),)),
+    'flow-window-after-cutoff': ('639-flow-board', (('cutoff "2026-03-31"', 'cutoff "2026-03-31"\n                window_start "2026-04-30"'),), 'SBN-FLOW',
+                                 (('SBN-FLOW-DATES', 'error', 'error'),)),
+    'flow-finish-before-start': ('639-flow-board', (('finished "2026-03-09"', 'finished "2026-03-01"'),), 'SBN-FLOW', (('SBN-FLOW-DATES', 'error', 'error'),)),
+    'flow-date-not-text': ('639-flow-board', (('started "2026-03-04"', 'started 20260304'),), 'SBN-FLOW', (('SBN-FLOW-DATES', 'error', 'error'),)),
 }
 
-KANBAN_TWO_COLUMNS = '''version ddn-next-1
+KANBAN_TWO_COLUMNS = '''version sbnd_v1.00
 
 element "conf::c1" as "container"
     with
@@ -170,14 +170,14 @@ view "view" as "kanban.board@1"
 
 def profile_diagnostics(text, review, prefix=''):
     found = scene.build_scene(text, review=review)['diagnostics']
-    return {(d['code'][4:], d['severity']) for d in found if d.get('code', '').startswith('DDN-' + prefix) and d['code'] != 'view-frame-inferred' and d.get('severity')}
+    return {(d['code'][4:], d['severity']) for d in found if d.get('code', '').startswith('SBN-' + prefix) and d['code'] != 'view-frame-inferred' and d.get('severity')}
 
 
 def source(name):
-    return (CONFORMANCE / 'ddn' / (name + '.ddn')).read_text()
+    return (CONFORMANCE / 'sbn' / (name + '.sbnd')).read_text()
 
 
-@unittest.skipUnless((CONFORMANCE / 'ddn').is_dir(), 'DDN conformance set not available')
+@unittest.skipUnless((CONFORMANCE / 'sbn').is_dir(), 'DDN conformance set not available')
 class ReviewSeverities(unittest.TestCase):
     def test_every_case_draft_and_review(self):
         for name, expected in sorted(CASES.items()):
@@ -214,8 +214,8 @@ class ReviewSeverities(unittest.TestCase):
                     self.assertFalse(d.get('incomplete'), (name, d['code']))
                 if d.get('incomplete'):
                     marked.setdefault(d['code'], set()).add(name)
-        self.assertEqual(sorted(marked), sorted({'DDN-OKR-KIND', 'DDN-OKR-PERIOD', 'DDN-SCEN-KIND', 'DDN-SCEN-BASELINE', 'DDN-DD-KIND', 'DDN-DD-WHY', 'DDN-OST-KIND', 'DDN-OST-OUTCOME',
-                                                 'DDN-IMPACT-KIND', 'DDN-IMPACT-GOAL', 'DDN-EXP-KIND', 'DDN-DMAIC-PHASE', 'DDN-FLOW-CUTOFF', 'DDN-SMAP-KIND', 'DDN-SMAP-HYPOTHESIS'}))
+        self.assertEqual(sorted(marked), sorted({'SBN-OKR-KIND', 'SBN-OKR-PERIOD', 'SBN-SCEN-KIND', 'SBN-SCEN-BASELINE', 'SBN-DD-KIND', 'SBN-DD-WHY', 'SBN-OST-KIND', 'SBN-OST-OUTCOME',
+                                                 'SBN-IMPACT-KIND', 'SBN-IMPACT-GOAL', 'SBN-EXP-KIND', 'SBN-DMAIC-PHASE', 'SBN-FLOW-CUTOFF', 'SBN-SMAP-KIND', 'SBN-SMAP-HYPOTHESIS'}))
 
 
 if __name__ == '__main__':

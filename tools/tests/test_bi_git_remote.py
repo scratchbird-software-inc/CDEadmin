@@ -29,7 +29,7 @@ def origin(tmp_path):
     seed = tmp_path / 'seed'
     seed.mkdir()
     subprocess.run(['git', 'init', '--initial-branch', 'main', str(seed)], capture_output=True, check=True)
-    g.commit_file(seed, 'jobs/first.ddn', b'one\n', subject='first', trailers={}, author='seed')
+    g.commit_file(seed, 'jobs/first.sbnd', b'one\n', subject='first', trailers={}, author='seed')
     git(seed, 'push', str(bare), 'main')
     return bare
 
@@ -68,24 +68,24 @@ def test_clone_pull_and_push_move_commits_between_repositories(origin, tmp_path)
     remote = remote_of(origin)
     a = Path(g.clone(remote, tmp_path / 'a', 'main')['repository'])
     b = Path(g.clone(remote, tmp_path / 'b', 'main')['repository'])
-    assert (a / 'jobs' / 'first.ddn').read_bytes() == b'one\n' and git(a, 'symbolic-ref', '--short', 'HEAD') == 'main'
-    g.commit_file(a, f'jobs/{JOB}.ddn', b'job\n', subject='job: one', trailers={'Job-Status': 'WIP'}, author='a')
+    assert (a / 'jobs' / 'first.sbnd').read_bytes() == b'one\n' and git(a, 'symbolic-ref', '--short', 'HEAD') == 'main'
+    g.commit_file(a, f'jobs/{JOB}.sbnd', b'job\n', subject='job: one', trailers={'Job-Status': 'WIP'}, author='a')
     assert g.push(a, remote, 'main')['state'] == 'pushed'
     assert g.push(a, remote, 'main')['state'] == 'current'                                     # nothing new to send
     pulled = g.pull(b, remote, 'main')
-    assert pulled['state'] == 'updated' and pulled['before'] != pulled['after'] and (b / 'jobs' / f'{JOB}.ddn').read_bytes() == b'job\n'
+    assert pulled['state'] == 'updated' and pulled['before'] != pulled['after'] and (b / 'jobs' / f'{JOB}.sbnd').read_bytes() == b'job\n'
     assert g.pull(b, remote, 'main')['state'] == 'current'
-    assert g.history(b, f'jobs/{JOB}.ddn')[0]['status'] == 'WIP'                                # the commit trailers travelled with it
+    assert g.history(b, f'jobs/{JOB}.sbnd')[0]['status'] == 'WIP'                                # the commit trailers travelled with it
 
 
 def test_a_push_is_never_forced_and_a_diverged_pull_changes_nothing(origin, tmp_path):
     remote = remote_of(origin)
     a = Path(g.clone(remote, tmp_path / 'a', 'main')['repository'])
     b = Path(g.clone(remote, tmp_path / 'b', 'main')['repository'])
-    g.commit_file(a, 'jobs/a.ddn', b'from a\n', subject='a', trailers={}, author='a')
+    g.commit_file(a, 'jobs/a.sbnd', b'from a\n', subject='a', trailers={}, author='a')
     g.push(a, remote, 'main')
     tip = git(origin, 'rev-parse', 'main')
-    g.commit_file(b, 'jobs/b.ddn', b'from b\n', subject='b', trailers={}, author='b')
+    g.commit_file(b, 'jobs/b.sbnd', b'from b\n', subject='b', trailers={}, author='b')
     with pytest.raises(BIJobError, match='pull first, then push'):
         g.push(b, remote, 'main')
     assert git(origin, 'rev-parse', 'main') == tip                                             # the remote's history is untouched
@@ -93,7 +93,7 @@ def test_a_push_is_never_forced_and_a_diverged_pull_changes_nothing(origin, tmp_
     with pytest.raises(BIJobError, match='never merges or rewrites history') as caught:
         g.pull(b, remote, 'main')                                                              # diverged: fast-forward only, so it stops
     assert 'hint' not in str(caught.value) and 'rebase' not in str(caught.value)                # none of Git's advice to merge or rebase
-    assert git(b, 'rev-parse', 'HEAD') == mine and (b / 'jobs' / 'b.ddn').exists() and not (b / 'jobs' / 'a.ddn').exists()
+    assert git(b, 'rev-parse', 'HEAD') == mine and (b / 'jobs' / 'b.sbnd').exists() and not (b / 'jobs' / 'a.sbnd').exists()
 
 
 def test_clone_refuses_a_busy_or_relative_destination_and_a_missing_branch(origin, tmp_path):
@@ -120,7 +120,7 @@ def test_hooks_of_the_cloned_repository_never_run_and_the_users_git_config_is_ig
     hook.write_text(f'#!/bin/sh\necho ran > "{tmp_path}/hook-marker"\n')
     hook.chmod(0o755)
     seed = Path(g.clone(remote, tmp_path / 's', 'main')['repository'])
-    g.commit_file(seed, 'jobs/n.ddn', b'n\n', subject='n', trailers={}, author='s')
+    g.commit_file(seed, 'jobs/n.sbnd', b'n\n', subject='n', trailers={}, author='s')
     g.push(seed, remote, 'main')
     hostile = tmp_path / 'gitconfig'
     hostile.write_text(f'[url "{tmp_path}/nowhere/"]\n    insteadOf = {origin}\n[core]\n    hooksPath = {tmp_path}/other-hooks\n')

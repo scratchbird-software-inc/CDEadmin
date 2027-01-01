@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Where a connector meets an element (DDN rendering part 6b-2, ``rendering-attachment.md``): the side point and the automatic choice of side.
+"""Where a connector meets an element (SBN rendering part 6b-2, ``rendering-attachment.md``): the side point and the automatic choice of side.
 
 Not here yet: the terminals of standalone symbols, wireframe regions and the sides of members and ports (rules 1, 3 and 4 of the chapter's section 2).
 """
@@ -55,7 +55,7 @@ def side_point(box: Box, side: str, fraction: float, *, ellipse: bool = False, o
     the fraction; an automatic point uses the middle of the side."""
     x, y, w, h = box
     cx, cy = x + w / 2, y + h / 2
-    f = clamp(0.5 if (automatic and outlines) else fraction, 0.0, 1.0)
+    f = clamp(0.5 if (automatic and not ellipse) else fraction, 0.0, 1.0)
     if outlines and not ellipse:
         cuts: list[float] = []
         horizontal = side in ('east', 'west')
@@ -161,6 +161,13 @@ def item_outlines(item: dict, box: Box) -> list[list[Point]]:
         elif p.get('kind') == 'path' and fill not in ('none', 'transparent'):
             result.extend(_path_outlines(p['d'], tx, ty))
     return result
+
+
+def draws_ellipse(item: dict, box: Box) -> bool:
+    """Section 3: an element is an ellipse when one of its primitives is an ellipse with exactly the box's position and size (an actor's head or a status dot is not)."""
+    t = item.get('transform') or [1, 0, 0, 1, 0, 0]
+    return any(p.get('kind') == 'ellipse' and abs(p['bounds']['x'] + t[4] - box[0]) <= 0.01 and abs(p['bounds']['y'] + t[5] - box[1]) <= 0.01
+               and abs(p['bounds']['width'] - box[2]) <= 0.01 and abs(p['bounds']['height'] - box[3]) <= 0.01 for p in item.get('primitives', ()))
 
 
 def is_plain_box(item: dict, box: Box) -> bool:

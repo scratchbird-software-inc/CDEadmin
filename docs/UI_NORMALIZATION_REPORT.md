@@ -135,7 +135,7 @@ The descriptor `tools.json` files define the Object Explorer entries per engine.
 | Test data | Generate PostgreSQL test data | Generate test data | Test data | Generate Firebird test data | Generate SQLite test data | Generate DuckDB test data |
 | Monitoring settings | Configure PostgreSQL monitoring | Configure monitoring collection | Monitoring policy | Configure monitoring collection | Configure SQLite monitoring collection | Configure DuckDB monitoring collection |
 | Privileges | Grant Wizard | Manage Database Privileges | Manage Database Privileges | Manage Firebird grants and privileges | | |
-| Catalog / DDN | PostgreSQL catalog DDN | Capture metadata and DDN | Catalog & DDN | Search Firebird metadata | SQLite metadata and DDN diagrams | DuckDB metadata and DDN diagrams |
+| Catalog / SBN | PostgreSQL catalog SBN | Capture metadata and SBN | Catalog & SBN | Search Firebird metadata | SQLite metadata and SBN diagrams | DuckDB metadata and SBN diagrams |
 | Import | Import data archive | Import data archive | Import data archive | Import Firebird data archive | | |
 
 Problems visible in the table:

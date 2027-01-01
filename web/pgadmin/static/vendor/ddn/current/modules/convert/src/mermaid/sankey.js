@@ -1,4 +1,4 @@
-// Mermaid sankey-beta → DDN chart.sankey@1. Each CSV line "source,target,value" becomes one flow record.
+// Mermaid sankey-beta → SBN chart.sankey@1. Each CSV line "source,target,value" becomes one flow record.
 import { Names, Notes, Writer } from '../common.js';
 import { toNumber, writeChart } from './pie.js';
 /** Split one CSV line; a field may be double-quoted, with "" for a quote. Returns undefined for a malformed line. */
@@ -81,26 +81,26 @@ export function sankey(lines, title, notes) {
             continue;
         }
         if (value <= 0) {
-            notes.unsupported(n, `Flow ${source} to ${target} has value ${value}; DDN flows must be positive`);
+            notes.unsupported(n, `Flow ${source} to ${target} has value ${value}; SBN flows must be positive`);
             continue;
         }
         if (source === target || reaches(target, source)) {
-            notes.unsupported(n, `Flow ${source} to ${target} would form a loop; DDN sankey flows must not loop`);
+            notes.unsupported(n, `Flow ${source} to ${target} would form a loop; SBN sankey flows must not loop`);
             continue;
         }
         flows.push({ source, target, value, line: n });
     }
     if (!flows.length) {
         notes.unsupported(first, 'The sankey has no flows to draw');
-        return { ddn: '', diagram: 'sankey-beta', report: notes.list };
+        return { sbn: '', diagram: 'sankey-beta', report: notes.list };
     }
     const names = new Names(), out = new Writer();
-    out.line(0, 'version ddn-next-1').blank();
+    out.line(0, 'version sbnd_v1.00').blank();
     const rows = flows.map(f => ({ title: `${f.source} to ${f.target}`, fields: { source: f.source, target: f.target, value: f.value } }));
     writeChart(out, names, {
         profile: 'chart.sankey@1', viewName: names.fresh(title ?? 'Sankey'), ...(title ? { title } : {}), rows,
         options: { mark: 'sankey', x: 'metadata.x_record.source', target: 'metadata.x_record.target', y: 'metadata.x_record.value' },
     });
-    return { ddn: out.toString(), diagram: 'sankey-beta', profile: 'chart.sankey@1', report: notes.list };
+    return { sbn: out.toString(), diagram: 'sankey-beta', profile: 'chart.sankey@1', report: notes.list };
 }
 //# sourceMappingURL=sankey.js.map

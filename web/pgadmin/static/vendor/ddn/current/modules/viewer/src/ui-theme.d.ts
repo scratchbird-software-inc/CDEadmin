@@ -1,4 +1,4 @@
-/** Interface preferences only: these tokens never enter a DDN document. */
+/** Interface preferences only: these tokens never enter an SBN document. */
 export declare const UI_THEME_NAMES: readonly ["light", "dark", "midnight", "warm", "forest", "graphite", "contrast-light", "contrast-dark"];
 export type UIThemeName = typeof UI_THEME_NAMES[number];
 declare const colourTokens: readonly ["bg", "surface", "input", "text", "muted", "border", "accent", "accent-text", "danger", "shadow"];
@@ -10,7 +10,7 @@ declare const metrics: {
     readonly 'dialog-width': readonly [480, 280, 560];
 };
 type TokenName = typeof colourTokens[number] | keyof typeof metrics;
-export type UIThemeToken = `--ddn-ui-${TokenName}`;
+export type UIThemeToken = `--sbn-ui-${TokenName}`;
 export type UITokenOverrides = Partial<Record<UIThemeToken, string | number>>;
 export declare const UI_THEME_TOKEN_NAMES: readonly UIThemeToken[];
 /** Install once per document without overriding any inherited theme. */
@@ -21,7 +21,7 @@ export declare function setUITheme(host: HTMLElement, name: UIThemeName, overrid
  * Display aids. A presentation profile sets text size, control size, focus-ring width, line spacing and motion
  * together; it is independent of the colour theme, except that the two high-contrast profiles also choose a
  * high-contrast theme. "system" follows the computer: light or dark, more contrast or forced colours, and reduced
- * motion. All values are DDN's own.
+ * motion. All values are SBN's own.
  */
 export declare const UI_PRESENTATION_NAMES: readonly ["system", "standard", "comfortable", "contrast-light", "contrast-dark", "low-vision", "large-targets", "reduced-motion", "compact"];
 export type UIPresentationName = typeof UI_PRESENTATION_NAMES[number];
@@ -45,7 +45,7 @@ export declare function contrastRatio(foreground: string, background: string): n
 export declare function uiThemeColours(name: UIThemeName): Readonly<Record<string, string>>;
 /** Resolve "system" choices against the computer's settings. */
 export declare function resolveUIPreferences(preferences: UIPreferences, media: (query: string) => boolean): AppliedUIPreferences;
-/** Apply display preferences live: theme, profile metrics, and data-ddn-motion. Unknown or out-of-range values are rejected. */
+/** Apply display preferences live: theme, profile metrics, and data-sbn-motion. Unknown or out-of-range values are rejected. */
 export declare function applyUIPreferences(host: HTMLElement, preferences?: UIPreferences): AppliedUIPreferences;
 /** Re-apply when the computer's settings change; returns a function that stops watching. */
 export declare function watchUIPreferences(host: HTMLElement, current: () => UIPreferences, changed?: (applied: AppliedUIPreferences) => void): () => void;

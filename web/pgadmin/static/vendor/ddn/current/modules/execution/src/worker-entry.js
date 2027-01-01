@@ -1,6 +1,6 @@
 import { createComputeExecutor } from './compute.js';
 import { fingerprint } from './index.js';
-export const WORKER_CHANNEL = 'ddn.compute.v1';
+export const WORKER_CHANNEL = 'sbn.compute.v1';
 function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function token() {
     let aborted = false;

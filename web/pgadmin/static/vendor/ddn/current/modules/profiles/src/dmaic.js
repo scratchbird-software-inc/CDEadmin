@@ -31,11 +31,11 @@ export function computeDmaic(containers, entries) {
         const written = clean(container.phase);
         let phase;
         if (!written)
-            issues.push({ code: 'DDN-DMAIC-PHASE', message: 'A phase needs x_dmaic.phase: define, measure, analyze, improve or control', key: container.key, incomplete: true });
+            issues.push({ code: 'SBN-DMAIC-PHASE', message: 'A phase needs x_dmaic.phase: define, measure, analyze, improve or control', key: container.key, incomplete: true });
         else if (!known(written))
-            issues.push({ code: 'DDN-DMAIC-PHASE', message: `"${written}" is not a DMAIC phase: use define, measure, analyze, improve or control`, key: container.key });
+            issues.push({ code: 'SBN-DMAIC-PHASE', message: `"${written}" is not a DMAIC phase: use define, measure, analyze, improve or control`, key: container.key });
         else if (claimed.has(written)) {
-            issues.push({ code: 'DDN-DMAIC-PHASE', message: `Two containers are the ${written} phase; their entries are drawn together in it`, key: container.key });
+            issues.push({ code: 'SBN-DMAIC-PHASE', message: `Two containers are the ${written} phase; their entries are drawn together in it`, key: container.key });
             phase = written;
         }
         else {
@@ -47,7 +47,7 @@ export function computeDmaic(containers, entries) {
             if (!input)
                 continue;
             if (inContainer.has(member)) {
-                issues.push({ code: 'DDN-DMAIC-PHASE', message: 'An entry can be in only one phase', key: container.key });
+                issues.push({ code: 'SBN-DMAIC-PHASE', message: 'An entry can be in only one phase', key: container.key });
                 continue;
             }
             inContainer.add(member);
@@ -67,7 +67,7 @@ export function computeDmaic(containers, entries) {
         unplaced.push(entry);
         // An entry inside a container that could not be placed is already reported through that container.
         if (!inContainer.has(input.key))
-            issues.push({ code: 'DDN-DMAIC-PHASE', message: 'This entry is in no phase; it is listed under the picture', key: input.key, incomplete: true });
+            issues.push({ code: 'SBN-DMAIC-PHASE', message: 'This entry is in no phase; it is listed under the picture', key: input.key, incomplete: true });
     }
     const phases = DMAIC_PHASES.map(phase => {
         const owner = claimed.get(phase);
@@ -77,15 +77,15 @@ export function computeDmaic(containers, entries) {
     });
     for (const { phase, entries: list } of phases)
         if (!list.length)
-            issues.push({ code: 'DDN-DMAIC-EMPTY', message: `The ${phase} phase has no entries`, ...(claimed.has(phase) ? { key: claimed.get(phase).key } : {}) });
+            issues.push({ code: 'SBN-DMAIC-EMPTY', message: `The ${phase} phase has no entries`, ...(claimed.has(phase) ? { key: claimed.get(phase).key } : {}) });
     phases.forEach((p, i) => {
         if (p.gate !== 'passed')
             return;
         const key = claimed.get(p.phase).key, earlier = phases.slice(0, i).find(q => q.gate === 'open');
         if (earlier)
-            issues.push({ code: 'DDN-DMAIC-ORDER', message: `The ${p.phase} gate is passed but the ${earlier.phase} gate is still open`, key });
+            issues.push({ code: 'SBN-DMAIC-ORDER', message: `The ${p.phase} gate is passed but the ${earlier.phase} gate is still open`, key });
         if (!p.entries.some(e => e.kind === 'evidence' || e.kind === 'artifact'))
-            issues.push({ code: 'DDN-DMAIC-EVIDENCE', message: `The ${p.phase} gate is passed but the phase has no entry of kind evidence or artifact to review`, key });
+            issues.push({ code: 'SBN-DMAIC-EVIDENCE', message: `The ${p.phase} gate is passed but the phase has no entry of kind evidence or artifact to review`, key });
     });
     return { phases, unplaced, issues };
 }
@@ -97,7 +97,7 @@ function buildEntry(input, issues) {
     const baseline = dmaicNumber(input.baseline), target = dmaicNumber(input.target);
     for (const [name, raw, value] of [['baseline', input.baseline, baseline], ['target', input.target, target]])
         if (given(raw) && value === undefined)
-            issues.push({ code: 'DDN-DMAIC-NUMBER', message: `${input.title}: the ${name} must be a number`, key: input.key });
+            issues.push({ code: 'SBN-DMAIC-NUMBER', message: `${input.title}: the ${name} must be a number`, key: input.key });
     return { ...base, ...(baseline !== undefined ? { baseline } : {}), ...(target !== undefined ? { target } : {}), unit: clean(input.unit) };
 }
 //# sourceMappingURL=dmaic.js.map

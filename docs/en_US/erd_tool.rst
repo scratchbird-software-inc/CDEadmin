@@ -4,7 +4,7 @@
 `ERD Tool`:index:
 *****************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 16 of 39 labels are present in the application's source; the toolbar and menu labels of the inherited ERD tool (*Add table*, *Auto align*, *Download image* and others) were not found. The note at the top of this page says that ScratchBird Studio's ERD is the DDN designer and that this tool is inherited. **Unverified**; a candidate for retirement with the inherited tree.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 16 of 39 labels are present in the application's source; the toolbar and menu labels of the inherited ERD tool (*Add table*, *Auto align*, *Download image* and others) were not found. The note at the top of this page says that ScratchBird Studio's ERD is the SBN designer and that this tool is inherited. **Unverified**; a candidate for retirement with the inherited tree.*
 
 .. note::
 
@@ -13,7 +13,7 @@
    *ERD For Schema* and *ERD For Table* on PostgreSQL), its routes, its
    preferences and its tool permission were removed in the commit titled
    "Retire pgAdmin's ERD tool"; reverting that commit restores it. Diagrams
-   are made with DDN (Diagram Design Notation). Saved ``.pgerd`` files can
+   are made with SBN (Diagram Design Notation). Saved ``.pgerd`` files can
    no longer be opened. The page below is kept for reference.
 
 The Entity-Relationship Diagram (ERD) tool is a database design tool that provides a graphical representation of database tables, columns, and inter-relationships. ERD can give sufficient information for the database administrator to follow when developing and maintaining the database. The ERD Tool allows you to:

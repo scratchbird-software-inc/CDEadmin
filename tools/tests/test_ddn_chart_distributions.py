@@ -13,7 +13,7 @@ from pgadmin.cdeadmin.ddn_render import scene as scene_module  # noqa: E402
 
 def document(rows, mark, options=''):
     """rows: dicts of label/value/series/extra fields (numbers or strings)."""
-    out = ['version ddn-next-1', '']
+    out = ['version sbnd_v1.00', '']
     for i, row in enumerate(rows, 1):
         out += ['element "conf::r%d" as "record"' % i, '    with', '        id "conf::r%d"' % i, '        title "r%d"' % i, '        metadata', '            x_record']
         for key, value in row.items():
@@ -121,7 +121,7 @@ class ViolinTests(unittest.TestCase):
         built = build([{'label': 'A', 'value': 1}, {'label': 'B', 'value': 1}, {'label': 'B', 'value': 2}], 'violin', box_options())
         self.assertEqual([p['kind'] for p in named(built, 'A: median')[0]['primitives']], ['ellipse', 'text'])
         self.assertEqual([(d['code'], d['message']) for d in built['diagnostics']],
-                         [('DDN-PJ132', 'KDE is UNKNOWN with fewer than two observations. The group is drawn as its median only.')])
+                         [('SBN-PJ132', 'KDE is UNKNOWN with fewer than two observations. The group is drawn as its median only.')])
 
 
 class DotPlotTests(unittest.TestCase):

@@ -1,4 +1,4 @@
-import type { Ref, Runtime, SourcePatch } from '@ddn/types';
+import type { Ref, Runtime, SourcePatch } from '@sbn/types';
 export declare function automaticLayoutAlgorithm(profile: string): string;
 /** Plan one undoable, view-local edit. The caller commits through the normal
  * command service so lifecycle, source revisions and authority remain enforced.

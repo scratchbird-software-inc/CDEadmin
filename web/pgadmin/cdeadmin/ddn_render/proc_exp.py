@@ -53,24 +53,24 @@ def analyse(inputs: Sequence[Mapping[str, Any]], links: Sequence[tuple[str, str]
         kind = n['kind']
         if n['decision']:
             if kind and kind != 'hypothesis':
-                issues.append(impact._issue('DDN-EXP-DECISION', 'A decision is written on hypotheses only, and this node is %s %s' % ('an' if kind in ('experiment', 'observation') else 'a', kind), n['key']))
+                issues.append(impact._issue('SBN-EXP-DECISION', 'A decision is written on hypotheses only, and this node is %s %s' % ('an' if kind in ('experiment', 'observation') else 'a', kind), n['key']))
             elif kind == 'hypothesis' and n['decision'] not in DECISIONS:
-                issues.append(impact._issue('DDN-EXP-DECISION', '"%s" is not a decision word: use accept, reject or inconclusive (it is drawn as written)' % n['decision'], n['key'], True))
+                issues.append(impact._issue('SBN-EXP-DECISION', '"%s" is not a decision word: use accept, reject or inconclusive (it is drawn as written)' % n['decision'], n['key'], True))
         if n['status']:
             if kind and kind != 'experiment':
-                issues.append(impact._issue('DDN-EXP-STATUS', 'A status is written on experiments only, and this node is %s %s' % ('an' if kind in ('hypothesis', 'observation') else 'a', kind), n['key']))
+                issues.append(impact._issue('SBN-EXP-STATUS', 'A status is written on experiments only, and this node is %s %s' % ('an' if kind in ('hypothesis', 'observation') else 'a', kind), n['key']))
             elif kind == 'experiment' and n['status'] not in STATUS:
-                issues.append(impact._issue('DDN-EXP-STATUS', '"%s" is not a status word: use planned, running or done (it is drawn as written)' % n['status'], n['key']))
+                issues.append(impact._issue('SBN-EXP-STATUS', '"%s" is not a status word: use planned, running or done (it is drawn as written)' % n['status'], n['key']))
         if kind == 'hypothesis':
             experiments = [by_key[c] for c in n['children'] if kind_of[c] == 'experiment']
             if n['decision'] and not any(kind_of[c] == 'observation' for e in experiments for c in e['children']):
-                issues.append(impact._issue('DDN-EXP-OBSERVATION', 'A decision is recorded without any observation under its experiments; this does not judge the decision, it only notes that no observation is written', n['key']))
+                issues.append(impact._issue('SBN-EXP-OBSERVATION', 'A decision is recorded without any observation under its experiments; this does not judge the decision, it only notes that no observation is written', n['key']))
             if n['decision'] and not n['reason']:
-                issues.append(impact._issue('DDN-EXP-REASON', 'This decision has no reason: set x_exp.reason to say, in your own words, why', n['key']))
+                issues.append(impact._issue('SBN-EXP-REASON', 'This decision has no reason: set x_exp.reason to say, in your own words, why', n['key']))
             if not experiments:
-                issues.append(impact._issue('DDN-EXP-EMPTY', 'This hypothesis has no experiment: add the experiment you run or plan to run under it', n['key']))
+                issues.append(impact._issue('SBN-EXP-EMPTY', 'This hypothesis has no experiment: add the experiment you run or plan to run under it', n['key']))
         if kind == 'experiment' and not any(kind_of[c] == 'criterion' for c in n['children']):
-            issues.append(impact._issue('DDN-EXP-CRITERION', 'No success criterion written for this experiment: add what would count as success, in words', n['key']))
+            issues.append(impact._issue('SBN-EXP-CRITERION', 'No success criterion written for this experiment: add what would count as success, in words', n['key']))
 
     def count(kind: str) -> int:
         return sum(1 for n in nodes if n['kind'] == kind)

@@ -3,10 +3,10 @@ import { isRecord } from './schema-core.js';
 /**
  * Relations declared outside every view belong to no view profile, so this rule
  * has no profile and runs for every workarea verification. It applies the native
- * ddn@1 relation contracts to them (see fileLevelRelationDiagnostics).
+ * sbn@1 relation contracts to them (see fileLevelRelationDiagnostics).
  */
 const fileRelationRule = {
-    id: 'ddn.native.file-relations', version: '1.0.0', profiles: [], levels: ['semantic', 'review', 'publication'], purposes: ['*'],
+    id: 'sbn.native.file-relations', version: '1.0.0', profiles: [], levels: ['semantic', 'review', 'publication'], purposes: ['*'],
     readPaths: ['definitions', 'appearances', 'data'], globalScope: true,
     async evaluate(input, options, context) {
         if (options.scope.kind !== 'workarea')
@@ -20,7 +20,7 @@ const fileRelationRule = {
 };
 export function rulesFor(ids, additional) {
     const viewRules = ids.map(id => ({
-        id: (nativeProfileIds.includes(id) ? 'ddn.native.' : 'ddn.profile.') + id, version: id === 'mindmap.basic@1' ? '1.0.1' : '1.0.0', profiles: [id], levels: ['semantic', 'review', 'publication'], purposes: ['*'],
+        id: (nativeProfileIds.includes(id) ? 'sbn.native.' : 'sbn.profile.') + id, version: id === 'mindmap.basic@1' ? '1.0.1' : '1.0.0', profiles: [id], levels: ['semantic', 'review', 'publication'], purposes: ['*'],
         readPaths: ['views', 'definitions', 'appearances', 'data'], globalScope: true,
         async evaluate(input, options, context) {
             const records = indexRecords(input.normalized);
@@ -64,7 +64,7 @@ export function rulesFor(ids, additional) {
                     }
                 }
             }
-            const views = records.filter(r => r.owner === 'view_definition' && (r.record.profile ?? 'ddn@1') === id && (options.scope.kind === 'workarea' || selectedViews.has(key(r))));
+            const views = records.filter(r => r.owner === 'view_definition' && (r.record.profile ?? 'sbn@1') === id && (options.scope.kind === 'workarea' || selectedViews.has(key(r))));
             const diagnostics = [];
             for (const view of views) {
                 await context.checkpoint(records.length);
@@ -74,10 +74,10 @@ export function rulesFor(ids, additional) {
                     diagnostics.push(...additional(view, records, review));
                 await context.checkpoint(1);
             }
-            const unavailable = diagnostics.filter(d => d.code === 'DDN-TABLE-INCOMPLETE' || d.code.endsWith('-INCOMPLETE') || d.code.endsWith('-UNKNOWN') || d.code === 'DDN-ANALYSIS-BUDGET').map(d => d.message);
+            const unavailable = diagnostics.filter(d => d.code === 'SBN-TABLE-INCOMPLETE' || d.code.endsWith('-INCOMPLETE') || d.code.endsWith('-UNKNOWN') || d.code === 'SBN-ANALYSIS-BUDGET').map(d => d.message);
             return { outcome: diagnostics.some(d => d.severity === 'error') ? 'invalid' : unavailable.length ? 'incomplete' : 'valid', diagnostics, dependencies: views.map(r => ({ target: r.ref, path: '*', fingerprint: input.semanticFingerprint })), coverage: { scope: options.scope, complete: unavailable.length === 0, checked: views.map(r => r.ref), unavailable } };
         }
     }));
-    return ids.includes('ddn@1') ? [...viewRules, fileRelationRule] : viewRules;
+    return ids.includes('sbn@1') ? [...viewRules, fileRelationRule] : viewRules;
 }
 //# sourceMappingURL=rules.js.map

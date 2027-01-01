@@ -1,0 +1,112 @@
+version sbnd_v1.00
+
+element "row1" as "record"
+    with
+        id "row1"
+        title "North"
+
+element "row2" as "record"
+    with
+        id "row2"
+        title "South"
+
+element "col1" as "record"
+    with
+        id "col1"
+        title "Q1"
+
+element "col2" as "record"
+    with
+        id "col2"
+        title "Q2"
+
+relation "cell1" as "assoc"
+    with
+        id "cell1"
+        title "a"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value 1
+
+relation "cell2" as "assoc"
+    with
+        id "cell2"
+        title "b"
+        endpoints
+            item
+                definition
+                    id "row1"
+            item
+                definition
+                    id "col2"
+        metadata
+            x_record
+                value 4
+
+relation "cell3" as "assoc"
+    with
+        id "cell3"
+        title "c"
+        endpoints
+            item
+                definition
+                    id "row2"
+            item
+                definition
+                    id "col1"
+        metadata
+            x_record
+                value 9
+
+view "view" as "matrix.heatmap@1"
+    with
+        id "view"
+        title "Matrix heatmap"
+        selection
+            include
+                item
+                    id "row1"
+                item
+                    id "row2"
+                item
+                    id "col1"
+                item
+                    id "col2"
+                item
+                    id "cell1"
+                item
+                    id "cell2"
+                item
+                    id "cell3"
+        projection
+            options
+                rows
+                    item
+                        id "row1"
+                    item
+                        id "row2"
+                columns
+                    item
+                        id "col1"
+                    item
+                        id "col2"
+                relation "assoc"
+                value "value"
+                encoding
+                    mode "threshold"
+                    boundaries
+                        item 0
+                        item 2
+                        item 5
+                        item 9
+                    labels
+                        item "a"
+                        item "b"
+                        item "c"

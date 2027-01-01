@@ -22,7 +22,7 @@ TEST_PYTEST = 'pytest==9.2.0'
 PYTHON_OPTIMIZATIONS = ('--enable-optimizations', '--with-lto')
 SQLITE_OPTIONS = ('ENABLE_SESSION', 'ENABLE_PREUPDATE_HOOK', 'ENABLE_CARRAY',
                   'ENABLE_DBPAGE_VTAB', 'ENABLE_DBSTAT_VTAB')
-ACTIONS = ('doctor', 'interpreter', 'python', 'configure', 'frontend', 'ddn', 'sqlite-config', 'clients',
+ACTIONS = ('doctor', 'interpreter', 'python', 'configure', 'frontend', 'ddn', 'drawing', 'sqlite-config', 'clients',
            'images', 'pull', 'create-db',
            'init', 'run', 'register', 'list', 'status', 'start', 'stop',
            'seed', 'verify', 'prepare')
@@ -36,14 +36,12 @@ def _resolve_ddn_source():
     explicit = os.environ.get('SCRATCHROBIN_DDN_SOURCE')
     if explicit:
         return Path(explicit).expanduser()
-    for candidate in (
-        ROOT.parent / 'Diagram-Design-Notation',
-        ROOT.parents[1] / 'Sandbox/Diagram-Design-Notation'
-        if len(ROOT.parents) > 1 else ROOT.parent / 'Diagram-Design-Notation',
-    ):
-        if (candidate / 'project/ddn').is_dir():
-            return candidate
-    return ROOT.parent / 'Diagram-Design-Notation'
+    # A checkout made before the notation was renamed may keep its old folder name.
+    for parent in (ROOT.parent, ROOT.parent.parent / 'Sandbox'):
+        for name in ('ScratchBird-Notation', 'Diagram-Design-Notation'):
+            if (parent / name / 'project/sbn').is_dir():
+                return parent / name
+    return ROOT.parent / 'ScratchBird-Notation'
 
 
 def doctor():
@@ -59,8 +57,8 @@ def doctor():
         checks.append((name, bool(shutil.which(name))))
     ddn_source = _resolve_ddn_source()
     checks.append((
-        f'DDN sister checkout ({ddn_source})',
-        (ddn_source / 'project/ddn').is_dir(),
+        f'SBN sister checkout ({ddn_source})',
+        (ddn_source / 'project/sbn').is_dir(),
     ))
     commands = [
         ('Local Docker endpoint', ['docker', 'context', 'inspect', '--format',
@@ -75,9 +73,9 @@ def doctor():
         print(f'{"OK" if ok else "MISSING"}: {name}')
         if not ok:
             failures.append(name)
-    if not (ddn_source / 'project/ddn').is_dir():
+    if not (ddn_source / 'project/sbn').is_dir():
         print('  Hint: clone https://github.com/scratchbird-software-inc/'
-              'Diagram-Design-Notation.git into ../Diagram-Design-Notation '
+              'ScratchBird-Notation.git into ../ScratchBird-Notation '
               'or set SCRATCHROBIN_DDN_SOURCE.')
     for name, args in commands:
         try:
@@ -143,6 +141,15 @@ def configure():
 def ddn():
     """Refresh the consumed DDN runtime/tool snapshot before builds."""
     run([sys.executable, ROOT / 'tools/refresh_ddn.py'])
+
+
+def drawing():
+    """Build the compiled part of the diagram drawing; without a compiler the program draws in Python, more slowly."""
+    import drawing_kernel
+    if not shutil.which('cmake'):
+        print('cmake is not installed: diagrams will be drawn by the Python code, which is slower.')
+        return
+    print(drawing_kernel.build(os.environ.get('SCRATCHROBIN_DRAWING_WORK', ROOT / '.devstate/build')))
 
 
 def interpreter():
@@ -262,8 +269,11 @@ def main(argv=None):
              '--receipt', ROOT / '.devstate/mysql-driver.json'])
         mariadb_driver()
         run([PYTHON, '-m', 'pip', 'check'])
+    elif args.action == 'drawing':
+        drawing()
     elif args.action == 'frontend':
         ddn()
+        drawing()
         run(['corepack', 'yarn', 'install', '--immutable'], ROOT / 'web')
         # The bundle outgrew a 3072 MB heap (webpack ran out of memory,
         # 2026-11-05); 8192 MB builds it. CDEADMIN_NODE_HEAP_MB overrides,

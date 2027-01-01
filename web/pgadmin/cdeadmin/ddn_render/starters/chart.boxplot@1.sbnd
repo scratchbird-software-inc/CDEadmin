@@ -1,0 +1,287 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 4
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 6
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 7
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 8
+
+element "r5" as "record"
+    with
+        id "r5"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 9
+
+element "r6" as "record"
+    with
+        id "r6"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 10
+
+element "r7" as "record"
+    with
+        id "r7"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 12
+
+element "r8" as "record"
+    with
+        id "r8"
+        title "Morning"
+        metadata
+            x_record
+                label "Morning"
+                value 24
+
+element "r9" as "record"
+    with
+        id "r9"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 3
+
+element "r10" as "record"
+    with
+        id "r10"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 4
+
+element "r11" as "record"
+    with
+        id "r11"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 5
+
+element "r12" as "record"
+    with
+        id "r12"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 6
+
+element "r13" as "record"
+    with
+        id "r13"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 6
+
+element "r14" as "record"
+    with
+        id "r14"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 7
+
+element "r15" as "record"
+    with
+        id "r15"
+        title "Afternoon"
+        metadata
+            x_record
+                label "Afternoon"
+                value 9
+
+element "r16" as "record"
+    with
+        id "r16"
+        title "Evening"
+        metadata
+            x_record
+                label "Evening"
+                value 8
+
+element "r17" as "record"
+    with
+        id "r17"
+        title "Evening"
+        metadata
+            x_record
+                label "Evening"
+                value 10
+
+element "r18" as "record"
+    with
+        id "r18"
+        title "Evening"
+        metadata
+            x_record
+                label "Evening"
+                value 11
+
+element "r19" as "record"
+    with
+        id "r19"
+        title "Evening"
+        metadata
+            x_record
+                label "Evening"
+                value 12
+
+element "r20" as "record"
+    with
+        id "r20"
+        title "Evening"
+        metadata
+            x_record
+                label "Evening"
+                value 14
+
+element "r21" as "record"
+    with
+        id "r21"
+        title "Evening"
+        metadata
+            x_record
+                label "Evening"
+                value 15
+
+view "view" as "chart.boxplot@1"
+    with
+        id "view"
+        title "Minutes to answer a call"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+                item
+                    id "r5"
+                item
+                    id "r6"
+                item
+                    id "r7"
+                item
+                    id "r8"
+                item
+                    id "r9"
+                item
+                    id "r10"
+                item
+                    id "r11"
+                item
+                    id "r12"
+                item
+                    id "r13"
+                item
+                    id "r14"
+                item
+                    id "r15"
+                item
+                    id "r16"
+                item
+                    id "r17"
+                item
+                    id "r18"
+                item
+                    id "r19"
+                item
+                    id "r20"
+                item
+                    id "r21"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                    item
+                        id "r5"
+                    item
+                        id "r6"
+                    item
+                        id "r7"
+                    item
+                        id "r8"
+                    item
+                        id "r9"
+                    item
+                        id "r10"
+                    item
+                        id "r11"
+                    item
+                        id "r12"
+                    item
+                        id "r13"
+                    item
+                        id "r14"
+                    item
+                        id "r15"
+                    item
+                        id "r16"
+                    item
+                        id "r17"
+                    item
+                        id "r18"
+                    item
+                        id "r19"
+                    item
+                        id "r20"
+                    item
+                        id "r21"
+                mark "boxplot"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"

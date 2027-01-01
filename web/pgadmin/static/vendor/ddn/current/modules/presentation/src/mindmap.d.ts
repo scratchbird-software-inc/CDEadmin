@@ -1,4 +1,4 @@
-import type { Bounds, Diagnostic } from '@ddn/types';
+import type { Bounds, Diagnostic } from '@sbn/types';
 import type { ProjectedRecord } from './project-core.js';
 import { type LocatedRecord, type DataRecord } from './model.js';
 /** Endpoint ordering is a presentation property. It never rewrites the semantic

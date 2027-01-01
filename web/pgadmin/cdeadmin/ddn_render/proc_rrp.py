@@ -51,13 +51,13 @@ def analyse(inputs: Sequence[Mapping[str, Any]], plan: Any, levels_text: Any) ->
     levels = items_of(levels_text)
     names = [same(x) for x in levels]
     if not clean_text(plan):
-        issues.append(make_issue('DDN-RRP-PLAN', 'No plan name is written (rrp_plan)', None, incomplete=True))
+        issues.append(make_issue('SBN-RRP-PLAN', 'No plan name is written (rrp_plan)', None, incomplete=True))
     if not levels:
-        issues.append(make_issue('DDN-RRP-LEVELS', 'No levels are written (rrp_levels): no assessment can be read', None, incomplete=True))
+        issues.append(make_issue('SBN-RRP-LEVELS', 'No levels are written (rrp_levels): no assessment can be read', None, incomplete=True))
     elif len(set(names)) < 2:
-        issues.append(make_issue('DDN-RRP-LEVELS', 'rrp_levels needs at least two different names', None, error=True))
+        issues.append(make_issue('SBN-RRP-LEVELS', 'rrp_levels needs at least two different names', None, error=True))
     elif len(set(names)) < len(names):
-        issues.append(make_issue('DDN-RRP-LEVELS', 'rrp_levels names a level twice: the first one is used', None, error=True))
+        issues.append(make_issue('SBN-RRP-LEVELS', 'rrp_levels names a level twice: the first one is used', None, error=True))
     seen: set[str] = set()
     counts = {w: 0 for w in RESPONSES}
     change_counts = {'lower': 0, 'same': 0, 'higher': 0}
@@ -66,17 +66,17 @@ def analyse(inputs: Sequence[Mapping[str, Any]], plan: Any, levels_text: Any) ->
         key = node['key']
         kind = clean_text(node.get('kind'))
         if kind and kind != KIND:
-            issues.append(make_issue('DDN-RRP-KIND', 'The kind of a plan must be plan', key, error=True))
+            issues.append(make_issue('SBN-RRP-KIND', 'The kind of a plan must be plan', key, error=True))
         response, status = clean_text(node.get('response')), clean_text(node.get('status'))
         known = response in RESPONSES
         if not response:
-            issues.append(make_issue('DDN-RRP-RESPONSE', 'This plan has no response', key, incomplete=True))
+            issues.append(make_issue('SBN-RRP-RESPONSE', 'This plan has no response', key, incomplete=True))
         elif not known:
-            issues.append(make_issue('DDN-RRP-RESPONSE', 'The response "%s" is not one of avoid, mitigate, transfer, accept, escalate' % response, key, error=True))
+            issues.append(make_issue('SBN-RRP-RESPONSE', 'The response "%s" is not one of avoid, mitigate, transfer, accept, escalate' % response, key, error=True))
         else:
             counts[response] += 1
         if status and status not in STATUSES:
-            issues.append(make_issue('DDN-RRP-STATUS', 'The status "%s" is not one of planned, active, closed' % status, key, error=True))
+            issues.append(make_issue('SBN-RRP-STATUS', 'The status "%s" is not one of planned, active, closed' % status, key, error=True))
         before, after = clean_text(node.get('before')), clean_text(node.get('after'))
 
         def at(text: str) -> int:
@@ -85,35 +85,35 @@ def analyse(inputs: Sequence[Mapping[str, Any]], plan: Any, levels_text: Any) ->
         bl, al = at(before), at(after)
         for word, text, level in (('before', before, bl), ('after', after, al)):
             if not text:
-                issues.append(make_issue('DDN-RRP-STATE', 'The %s assessment is missing' % word, key))
+                issues.append(make_issue('SBN-RRP-STATE', 'The %s assessment is missing' % word, key))
             elif levels and level < 0:
-                issues.append(make_issue('DDN-RRP-STATE', 'The %s assessment "%s" is not one of the levels' % (word, text), key, error=True))
+                issues.append(make_issue('SBN-RRP-STATE', 'The %s assessment "%s" is not one of the levels' % (word, text), key, error=True))
         change = '' if bl < 0 or al < 0 else 'lower' if al < bl else 'higher' if al > bl else 'same'
         if change:
             change_counts[change] += 1
         actions = items_of(node.get('actions'))
         owner, trigger, accepted, evidence, ident = (clean_text(node.get(n)) for n in ('owner', 'trigger', 'accepted_by', 'evidence', 'id'))
         if response == 'accept' and not accepted:
-            issues.append(make_issue('DDN-RRP-ACCEPT', 'Residual risk accepted by no named person', key))
+            issues.append(make_issue('SBN-RRP-ACCEPT', 'Residual risk accepted by no named person', key))
         if actions and not owner:
-            issues.append(make_issue('DDN-RRP-OWNER', 'This plan has actions and no owner', key))
+            issues.append(make_issue('SBN-RRP-OWNER', 'This plan has actions and no owner', key))
         if not trigger:
-            issues.append(make_issue('DDN-RRP-TRIGGER', 'This plan has no trigger', key))
+            issues.append(make_issue('SBN-RRP-TRIGGER', 'This plan has no trigger', key))
         if change == 'higher':
-            issues.append(make_issue('DDN-RRP-HIGHER', 'Residual assessment above the starting assessment', key))
+            issues.append(make_issue('SBN-RRP-HIGHER', 'Residual assessment above the starting assessment', key))
         if status == 'closed' and not evidence:
-            issues.append(make_issue('DDN-RRP-CLOSED', 'Closed without follow-up evidence', key))
+            issues.append(make_issue('SBN-RRP-CLOSED', 'Closed without follow-up evidence', key))
         if ident:
             k = same(ident)
             if k in seen:
-                issues.append(make_issue('DDN-RRP-DUPLICATE', 'The plan identifier %s is used twice' % ident, key))
+                issues.append(make_issue('SBN-RRP-DUPLICATE', 'The plan identifier %s is used twice' % ident, key))
             else:
                 seen.add(k)
         rows.append({'key': key, 'number': i + 1, 'title': clean_text(node.get('title')), 'id': ident, 'response': response, 'known': known, 'owner': owner, 'trigger': trigger,
                      'actions': actions, 'before': before, 'after': after, 'before_level': bl, 'after_level': al, 'change': change, 'accepted_by': accepted,
                      'evidence': evidence, 'status': status, 'note': clean_text(node.get('note'))})
     if not rows:
-        issues.append(make_issue('DDN-RRP-EMPTY', 'No plan is written', None))
+        issues.append(make_issue('SBN-RRP-EMPTY', 'No plan is written', None))
     return {'levels': levels, 'rows': rows, 'counts': counts, **change_counts, 'issues': issues}
 
 
@@ -307,7 +307,7 @@ def build(view: parse.Record, document: Mapping[str, Any], diagnostics: list[dic
     appearance = {u['target']: u['props'] for u in view.uses}
     for nt in notes:
         prims, height = cards[nt.id]
-        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the DDN team)
+        sized = sized_note(nt, appearance.get(nt.id, {}), view)      # the declared size of a note: the shared note card ignores it (open issue with the SBN team)
         if sized is not None:
             prims, height = sized
         height = height or 80.0

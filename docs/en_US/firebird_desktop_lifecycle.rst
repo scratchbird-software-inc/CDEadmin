@@ -158,5 +158,5 @@ Preserved run receipts and logs live outside the repository under
 ``native-current/native-receipt.json`` records all 13 native checks and resource
 cleanup. Earlier terminal automation failures remain in the failure inventory;
 they are superseded by the complete native run, not relabeled as successes.
-DDN freshness is checked before each validation batch, and frontend assets are
+SBN freshness is checked before each validation batch, and frontend assets are
 rebuilt after broad acceptance.

@@ -1,4 +1,4 @@
-import type { Bounds, Primitive } from '@ddn/types';
+import type { Bounds, Primitive } from '@sbn/types';
 /** The part of a role before its first dot is its family; a role without a dot belongs to `native`. The icons of a family are a module of their own. */
 export declare const iconFamilyOf: (role: string) => string;
 interface FamilyIcons {

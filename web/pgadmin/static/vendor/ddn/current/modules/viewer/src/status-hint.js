@@ -15,7 +15,7 @@ export function installStatusHint(surface, overlays, id) {
     tooltip.id = id;
     tooltip.setAttribute('role', 'tooltip');
     tooltip.hidden = true;
-    tooltip.style.cssText = 'position:absolute;z-index:20;pointer-events:none;max-width:min(300px,calc(100% - 16px));box-sizing:border-box;padding:8px 10px;border:1px solid var(--ddn-ui-border);border-radius:8px;background:var(--ddn-ui-surface);color:var(--ddn-ui-text);box-shadow:0 4px 14px #0003;font:12px/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere';
+    tooltip.style.cssText = 'position:absolute;z-index:20;pointer-events:none;max-width:min(300px,calc(100% - 16px));box-sizing:border-box;padding:8px 10px;border:1px solid var(--sbn-ui-border);border-radius:8px;background:var(--sbn-ui-surface);color:var(--sbn-ui-text);box-shadow:0 4px 14px #0003;font:12px/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere';
     overlays.append(tooltip);
     let hovered, focused, described;
     const dot = (target) => target?.closest?.('[data-status-dot]') ?? undefined;

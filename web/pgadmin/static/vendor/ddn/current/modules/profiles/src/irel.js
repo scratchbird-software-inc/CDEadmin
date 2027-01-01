@@ -4,7 +4,7 @@
  * influences to the issue that is influenced, with an optional label and x_irel.note). The only derived values are the number of influences leaving and arriving
  * at each issue and the caption. The diagram never works out causes and never ranks, colours or marks an issue; the rules are in standard/codex/IREL-RULES.md.
  */
-/** More issues than this is the warning DDN-IREL-LARGE. */
+/** More issues than this is the warning SBN-IREL-LARGE. */
 export const IREL_LARGE = 12;
 const clean = (value) => typeof value === 'string' ? value.trim() : '';
 /** "5 issues, 7 influences" ("1 issue, 1 influence"). */
@@ -17,12 +17,12 @@ export function computeIrel(inputs, links) {
         if (!keys.has(link.from) || !keys.has(link.to))
             continue;
         if (link.from === link.to) {
-            issues.push({ code: 'DDN-IREL-SELF', message: 'An issue cannot influence itself: this influence is not drawn and not counted', key: link.key ?? link.from });
+            issues.push({ code: 'SBN-IREL-SELF', message: 'An issue cannot influence itself: this influence is not drawn and not counted', key: link.key ?? link.from });
             continue;
         }
         const id = link.from + '\u0000' + link.to;
         if (seen.has(id)) {
-            issues.push({ code: 'DDN-IREL-DUPLICATE', message: 'This influence is written twice; it is drawn and counted once', key: link.key ?? link.from });
+            issues.push({ code: 'SBN-IREL-DUPLICATE', message: 'This influence is written twice; it is drawn and counted once', key: link.key ?? link.from });
             continue;
         }
         seen.add(id);
@@ -36,13 +36,13 @@ export function computeIrel(inputs, links) {
     const nodes = inputs.map((n, index) => ({ key: n.key, title: n.title, note: clean(n.note), out: out.get(n.key) ?? 0, in: arriving.get(n.key) ?? 0, index }));
     const result = kept.map(l => ({ from: l.from, to: l.to, label: clean(l.label), note: clean(l.note), opposite: seen.has(l.to + '\u0000' + l.from) }));
     if (inputs.length < 2)
-        issues.push({ code: 'DDN-IREL-SMALL', message: 'An interrelationship diagram needs at least two issues', ...(inputs[0] ? { key: inputs[0].key } : {}) });
+        issues.push({ code: 'SBN-IREL-SMALL', message: 'An interrelationship diagram needs at least two issues', ...(inputs[0] ? { key: inputs[0].key } : {}) });
     if (inputs.length > IREL_LARGE)
-        issues.push({ code: 'DDN-IREL-LARGE', message: `A circle of ${inputs.length} issues is hard to read; ${IREL_LARGE} or fewer read well`, key: inputs[IREL_LARGE].key });
+        issues.push({ code: 'SBN-IREL-LARGE', message: `A circle of ${inputs.length} issues is hard to read; ${IREL_LARGE} or fewer read well`, key: inputs[IREL_LARGE].key });
     if (inputs.length >= 2)
         for (const n of nodes)
             if (!n.out && !n.in)
-                issues.push({ code: 'DDN-IREL-ORPHAN', message: 'This issue has no influence at all: connect it to another issue or remove it', key: n.key });
+                issues.push({ code: 'SBN-IREL-ORPHAN', message: 'This issue has no influence at all: connect it to another issue or remove it', key: n.key });
     return { nodes, links: result, issues };
 }
 /** The circle: the radius from the number of issues n and the largest box (w by h): 0 for one issue, otherwise the larger of 120 and the radius at which two neighbouring boxes are a diagonal plus 40 apart, rounded up. */

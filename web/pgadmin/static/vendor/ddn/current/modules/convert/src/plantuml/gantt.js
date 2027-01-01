@@ -1,5 +1,5 @@
-// PlantUML gantt diagram → DDN timeline (timeline.basic@1, "Gantt supplied dates"). PlantUML schedules from durations and
-// dependencies; DDN draws dates, so the converter works the dates out (as the Mermaid gantt converter does) and writes
+// PlantUML gantt diagram → SBN timeline (timeline.basic@1, "Gantt supplied dates"). PlantUML schedules from durations and
+// dependencies; SBN draws dates, so the converter works the dates out (as the Mermaid gantt converter does) and writes
 // them, keeping each task's duration, completion and section as fields and each dependency as analysis.precedes.
 import {} from '../common.js';
 import { writeSchedule, PROFILE } from '../mermaid/gantt.js';
@@ -210,7 +210,7 @@ export function fromPlantUmlGantt(lines, context) {
     }
     void last;
     if (!tasks.length)
-        return { ddn: '', diagram: 'gantt', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The gantt chart has no tasks, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'gantt', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The gantt chart has no tasks, so there is nothing to draw' }] };
     const isClosed = (day) => openDates.has(day) ? false : closedDates.has(day) ? true : closedDays.has(new Date(day).getUTCDay());
     const anyClosed = closedDays.size > 0 || closedDates.size > 0;
     const nextOpen = (day) => { let d = day, guard = 0; while (isClosed(d) && guard++ < 4000)
@@ -333,29 +333,29 @@ export function fromPlantUmlGantt(lines, context) {
         resolve(t);
     const done = tasks.filter(t => t.state === 2);
     if (!done.length)
-        return { ddn: '', diagram: 'gantt', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The gantt chart has no tasks with dates, so there is nothing to draw' }] };
+        return { sbn: '', diagram: 'gantt', report: [...notes.list, { line: lines[0]?.n ?? 0, kind: 'unsupported', message: 'The gantt chart has no tasks with dates, so there is nothing to draw' }] };
     const working = [1, 2, 3, 4, 5, 6, 7].filter(d => !closedDays.has(d % 7));
     const holidays = [...closedDates].filter(d => !openDates.has(d)).sort((a, b) => a - b).map(iso);
     const calendar = anyClosed && working.length > 0;
     if (anyClosed) {
         if (calendar)
-            notes.approximated(closedLine, `Closed days are declared as a DDN business calendar (working weekdays ${working.join(', ')}${holidays.length ? '; ' + holidays.length + ' holiday date(s)' : ''}) and the axis skips them; durations count open days only`);
+            notes.approximated(closedLine, `Closed days are declared as an SBN business calendar (working weekdays ${working.join(', ')}${holidays.length ? '; ' + holidays.length + ' holiday date(s)' : ''}) and the axis skips them; durations count open days only`);
         else
             notes.unsupported(closedLine, 'Every weekday is closed, so no business calendar was declared; durations still skip the closed days');
     }
     if (openDates.size)
-        notes.dropped(openLine, 'Dates marked open only change the dates worked out here; they are not part of the DDN calendar');
+        notes.dropped(openLine, 'Dates marked open only change the dates worked out here; they are not part of the SBN calendar');
     if (usedDefaultStart)
-        notes.approximated(done[0].line, 'The chart has no "Project starts" date (PlantUML counts days from 1); the first tasks are placed on 1970-01-01 because DDN needs a date');
+        notes.approximated(done[0].line, 'The chart has no "Project starts" date (PlantUML counts days from 1); the first tasks are placed on 1970-01-01 because SBN needs a date');
     else if (projectStart !== undefined && done.some(t => t.startDate === undefined))
         void projectLine;
-    notes.approximated(done[0].line, 'DDN does no scheduling, so start and end dates were worked out from durations and dependencies and written as dates; an end date is the day after the last day the task occupies, and the duration is kept as a "duration" field');
+    notes.approximated(done[0].line, 'SBN does no scheduling, so start and end dates were worked out from durations and dependencies and written as dates; an end date is the day after the last day the task occupies, and the duration is kept as a "duration" field');
     if (usedPeriod)
         notes.approximated(done.find(t => t.unit === 'w').line, 'A duration in weeks is taken as 7 days per week');
     if (tasks.some(t => t.section))
         notes.approximated(done[0].line, 'Separators ("-- name --") are kept as a "section" field on each task, not drawn as bands');
     if (done.some(t => t.percent !== undefined))
-        notes.approximated(done.find(t => t.percent !== undefined).line, 'Completion ("is N% complete") is kept as a "percent_complete" field on the task record; DDN does not fill the bar by it');
+        notes.approximated(done.find(t => t.percent !== undefined).line, 'Completion ("is N% complete") is kept as a "percent_complete" field on the task record; SBN does not fill the bar by it');
     if (done.some(t => t.milestone))
         notes.approximated(done.find(t => t.milestone).line, 'Milestones are kept as a zero-length task with a "milestone" field');
     for (const t of done)
@@ -373,7 +373,7 @@ export function fromPlantUmlGantt(lines, context) {
         sched.set(t, s);
         known.set(t.key, s);
     }
-    const ddn = writeSchedule(context.title, [...sched.values()], known, calendar ? { working, holidays } : undefined, false);
-    return { ddn, diagram: 'gantt', profile: PROFILE, report: notes.list };
+    const sbn = writeSchedule(context.title, [...sched.values()], known, calendar ? { working, holidays } : undefined, false);
+    return { sbn, diagram: 'gantt', profile: PROFILE, report: notes.list };
 }
 //# sourceMappingURL=gantt.js.map

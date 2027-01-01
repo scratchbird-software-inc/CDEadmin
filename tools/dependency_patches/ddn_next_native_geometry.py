@@ -17,6 +17,6 @@ def apply(root):
     text = path.read_text()
     text = text.replace("join(target,'node/bin/node')", "join(target,process.platform==='win32'?'node/node.exe':'node/bin/node')")
     text = text.replace('p.path.includes(`/project/${scope}/`)', 'p.path.replaceAll("\\\\","/").includes(`/project/${scope}/`)')
-    text = text.replace("p.path.includes('/project/ddn/')", "p.path.replaceAll('\\\\','/').includes('/project/ddn/')")
+    text = text.replace("p.path.includes('/project/sbn/')", "p.path.replaceAll('\\\\','/').includes('/project/sbn/')")
     text = text.replace('p.includes(`/tests/${scope}/`)', 'p.replaceAll("\\\\","/").includes(`/tests/${scope}/`)')
     path.write_text(text)

@@ -148,7 +148,7 @@ class SceneRuleTests(unittest.TestCase):
         s.add('nan', {'x': 0, 'y': 0, 'width': float('nan'), 'height': 5}, [])
         s.add('fine', {'x': 0, 'y': 0, 'width': 0, 'height': 0}, [])
         self.assertEqual([e['name'] for e in s.entries], ['fine'])
-        self.assertEqual([d['code'] for d in s.diagnostics], ['DDN-PROJECTION-RANGE'] * 3)
+        self.assertEqual([d['code'] for d in s.diagnostics], ['SBN-PROJECTION-RANGE'] * 3)
 
 
 if __name__ == '__main__':

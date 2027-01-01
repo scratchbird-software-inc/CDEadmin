@@ -64,8 +64,8 @@ def qualify(output, browser_binary=None, driver_binary=None):
         'web/pgadmin/cdeadmin/workspace/mysql_monitoring_host.py', 'web/pgadmin/cdeadmin/workspace/monitoring.py',
         'web/pgadmin/cdeadmin/providers/mysql_family/mysql_monitoring.py', 'web/pgadmin/static/js/Dialogs/AlertRules.jsx',
         'web/pgadmin/static/js/Dialogs/MySQLMonitoring.jsx',
-        'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/mysqlDashboard.js',
-        'web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs',
+        'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/mysql.py',
+        'web/pgadmin/cdeadmin/workspace/monitoring_dashboards/publication.py',
         str(Path(__file__).relative_to(ROOT)), 'tools/mysql_alert_qualification_support.py']
     proof = {'complete': False, 'history_testing': 'not run', 'interfaces': [],
         'source_sha256': {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths}}
@@ -280,7 +280,7 @@ def browser(app, output, sid, target, uid, password, binary, driver_binary):
         # the image payload rather than searching for inline SVG DOM nodes.
         from urllib.parse import unquote
         wait.until(lambda b: any('MySQL alert findings' in unquote(img.get_attribute('src')) and
-            'firing' in unquote(img.get_attribute('src')) for img in b.find_elements(By.CSS_SELECTOR, '[aria-label="DDN diagram"] img')))
+            'firing' in unquote(img.get_attribute('src')) for img in b.find_elements(By.CSS_SELECTOR, '[aria-label="SBN diagram"] img')))
         assert not [n for n in driver.find_elements(By.TAG_NAME, 'button') if n.is_displayed() and n.text in {'Add alert rule', 'Start collection', 'Silence rule-1'}]
         driver.save_screenshot(str(output/'native-alert-viewer.png'))
         checks.append('built-dashboard-viewer-exposes-no-alert-administration')

@@ -1,4 +1,4 @@
-import type { Json, ModelSnapshot, Ref } from '@ddn/types';
+import type { Json, ModelSnapshot, Ref } from '@sbn/types';
 export type DataRecord = Record<string, unknown>;
 export interface LocatedRecord {
     readonly file: string;

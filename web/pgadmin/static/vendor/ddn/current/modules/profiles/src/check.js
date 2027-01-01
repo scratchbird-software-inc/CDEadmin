@@ -30,7 +30,7 @@ export function computeCheck(rowsIn, columnsIn) {
     for (const r of rowsIn) {
         const kind = clean(r.kind);
         if (kind && kind !== CHECK_KIND)
-            add('DDN-CHECK-KIND', 'The kind of a row must be category', r.key, true);
+            add('SBN-CHECK-KIND', 'The kind of a row must be category', r.key, true);
     }
     const parsed = rowsIn.map(r => checkParseCounts(r.counts));
     // The columns: the labels of check_columns when it is written (each label once), otherwise the labels of the counts in order of first appearance.
@@ -40,7 +40,7 @@ export function computeCheck(rowsIn, columnsIn) {
             const n = same(label);
             if (seen.has(n)) {
                 repeated.push(label);
-                add('DDN-CHECK-DUPLICATE', `The column ${label} is written twice`);
+                add('SBN-CHECK-DUPLICATE', `The column ${label} is written twice`);
             }
             else {
                 seen.add(n);
@@ -63,12 +63,12 @@ export function computeCheck(rowsIn, columnsIn) {
     const rows = rowsIn.map((r, i) => {
         const title = clean(r.title), group = clean(r.group), id = same(title) + '\0' + same(group);
         if (titles.has(id))
-            add('DDN-CHECK-DUPLICATE', `Two categories have the same title and group: ${title}`, r.key);
+            add('SBN-CHECK-DUPLICATE', `Two categories have the same title and group: ${title}`, r.key);
         else
             titles.add(id);
         const sums = columns.map(() => undefined), seenHere = new Set(), offSheet = [], dup = new Set();
         if (parsed[i].bad.length)
-            add('DDN-CHECK-COUNTS', 'Counts must read Label:number with a whole number that is not negative', r.key, true);
+            add('SBN-CHECK-COUNTS', 'Counts must read Label:number with a whole number that is not negative', r.key, true);
         const unmatched = new Set();
         for (const c of parsed[i].counts) {
             const n = same(c.label), at = index.get(n);
@@ -76,13 +76,13 @@ export function computeCheck(rowsIn, columnsIn) {
                 offSheet.push(c.part);
                 if (!unmatched.has(n)) {
                     unmatched.add(n);
-                    add('DDN-CHECK-COUNTS', `Count for a column that is not on the sheet: ${c.label}`, r.key, true);
+                    add('SBN-CHECK-COUNTS', `Count for a column that is not on the sheet: ${c.label}`, r.key, true);
                 }
                 continue;
             }
             if (seenHere.has(n) && !dup.has(n)) {
                 dup.add(n);
-                add('DDN-CHECK-DUPLICATE', `The column ${c.label} is counted twice in one row; the numbers are added`, r.key);
+                add('SBN-CHECK-DUPLICATE', `The column ${c.label} is counted twice in one row; the numbers are added`, r.key);
             }
             seenHere.add(n);
             sums[at] = (sums[at] ?? 0) + c.value;
@@ -93,9 +93,9 @@ export function computeCheck(rowsIn, columnsIn) {
     const columnTotals = columns.map((_, c) => { const values = rows.map(r => r.cells[c]).filter((v) => v !== undefined); return values.length ? values.reduce((a, v) => a + v, 0) : undefined; });
     const all = rows.map(r => r.total).filter((v) => v !== undefined);
     if (!rows.length)
-        add('DDN-CHECK-EMPTY', 'No category is written');
+        add('SBN-CHECK-EMPTY', 'No category is written');
     if (!columns.length)
-        add('DDN-CHECK-COLUMNS', 'No column can be determined: write check_columns or counts', undefined, false, true);
+        add('SBN-CHECK-COLUMNS', 'No column can be determined: write check_columns or counts', undefined, false, true);
     return { columns, rows, repeated, columnTotals, grand: all.length ? all.reduce((a, v) => a + v, 0) : undefined, issues };
 }
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

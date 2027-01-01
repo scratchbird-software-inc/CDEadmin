@@ -1,0 +1,98 @@
+version sbnd_v1.00
+
+element "c1" as "container"
+    with
+        id "c1"
+        title "To do"
+        metadata
+            x_kanban
+                kind "start"
+        members
+            item
+                id "k1"
+
+element "c2" as "container"
+    with
+        id "c2"
+        title "Doing"
+        metadata
+            x_kanban
+                wip 3
+        members
+            item
+                id "k2"
+            item
+                id "k3"
+
+element "c3" as "container"
+    with
+        id "c3"
+        title "Done"
+        metadata
+            x_kanban
+                kind "done"
+        members
+            item
+                id "k4"
+
+element "k1" as "object"
+    with
+        id "k1"
+        title "Write the guide"
+        metadata
+            x_kanban
+                size "M"
+
+element "k2" as "object"
+    with
+        id "k2"
+        title "Fix the login page"
+        metadata
+            x_kanban
+                owner "AB"
+                size "S"
+
+element "k3" as "object"
+    with
+        id "k3"
+        title "Order emails"
+        metadata
+            x_kanban
+                owner "JM"
+
+element "k4" as "object"
+    with
+        id "k4"
+        title "Set up the build"
+        metadata
+            x_kanban
+                owner "SK"
+                size "L"
+
+element "n1" as "note"
+    with
+        id "n1"
+        title "Limit of three agreed on Monday"
+
+view "view" as "kanban.board@1"
+    with
+        id "view"
+        title "Kanban board"
+        selection
+            include
+                item
+                    id "c1"
+                item
+                    id "c2"
+                item
+                    id "c3"
+                item
+                    id "k1"
+                item
+                    id "k2"
+                item
+                    id "k3"
+                item
+                    id "k4"
+                item
+                    id "n1"

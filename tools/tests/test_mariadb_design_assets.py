@@ -15,13 +15,13 @@ def test_native_maria_historical_design_and_optimistic_versions_preserve_origina
     body = {'kind': 'relations', 'assetRef': original['assetRef'], 'snapshot': deepcopy(SNAPSHOT), 'baseline': deepcopy(SNAPSHOT)}
     saved = designs.apply(1, SCOPE, 'save', body)
     with pytest.raises(ProjectAssetConflict):designs.apply(1, SCOPE, 'save', body)
-    body['assetRef'] = saved['assetRef'];body['snapshot']['files']['catalog.ddn'] += '\n// MariaDB authored design'
+    body['assetRef'] = saved['assetRef'];body['snapshot']['files']['catalog.sbnd'] += '\n// MariaDB authored design'
     current = designs.apply(1, SCOPE, 'save', body)
     historical = designs.apply(1, SCOPE, 'read', {'kind': 'relations', 'version': 1})
     assert historical['baseline'] == historical['snapshot'] == SNAPSHOT
     assert historical['assetRef']['assetVersion'] == current['version'] == 2
     assert current['baseline'] == SNAPSHOT
-    assert 'authored design' in current['snapshot']['files']['catalog.ddn']
+    assert 'authored design' in current['snapshot']['files']['catalog.sbnd']
 
 
 def test_native_maria_design_cannot_cross_owner_target_family_or_engine():

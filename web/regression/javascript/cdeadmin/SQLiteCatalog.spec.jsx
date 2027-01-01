@@ -29,12 +29,12 @@ beforeAll(() => {
 afterAll(() => {
   window.innerHeight = origInnerHeight;
 });
-const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn',
-  view: 'inventory_1', files: {'catalog.ddn': 'native facts'}};
+const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.sbnd',
+  view: 'inventory_1', files: {'catalog.sbnd': 'native facts'}};
 
 it('generates an untyped and computed column design from properties before native review', async () => {
-  const generated={...snapshot,files:{'catalog.ddn':'native typed additions'}};
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const generated={...snapshot,files:{'catalog.sbnd':'native typed additions'}};
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[{resource_id:'owned-id',kind:'table',name:'owned',path:['main','owned']}],provenance:{objects:1,coverage:'partial'}})
     .mockResolvedValueOnce({snapshot:generated})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
@@ -60,7 +60,7 @@ it('generates an untyped and computed column design from properties before nativ
 it('discards a late generated column design after changing database scope', async () => {
   let finish;
   const pending=new Promise(resolve=>{finish=resolve;});
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[{resource_id:'owned-id',kind:'table',name:'owned',path:['main','owned']}],provenance:{objects:1,coverage:'partial'}})
     .mockReturnValueOnce(pending);
   const view=render(<Component post={post} databaseTargetId="first-file" />);
@@ -78,7 +78,7 @@ it('discards a late generated column design after changing database scope', asyn
 it('shows exact appended-column stages and the native atomic refusal receipt', async () => {
   const stages=['ALTER TABLE "main"."owned" ADD COLUMN untyped',
     'ALTER TABLE "main"."owned" ADD COLUMN computed AS (id * 2) STORED'];
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[],provenance:{objects:0,coverage:'partial'}})
     .mockResolvedValueOnce({operations:[{operation:'append-columns',resource_id:'owned',name:'owned',stages}],
       blockers:[],conflicts:[],application_supported:true,execution_sha256:'native-plan',
@@ -108,10 +108,10 @@ it('shows exact appended-column stages and the native atomic refusal receipt', a
 });
 
 it('generates an FTS settings design for native preview and existing review controls', async () => {
-  const post = jest.fn().mockResolvedValueOnce({snapshot, views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}],
+  const post = jest.fn().mockResolvedValueOnce({snapshot, views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.sbnd'}],
     objects: [{resource_id: 'fts', kind: 'fts-table', name: 'search', path: ['main', 'search'],
       fts_configuration: {restorable: true, module: 'fts5', commands: [['automerge', 4]]}}], provenance: {objects: 1, coverage: 'partial'}})
-    .mockResolvedValueOnce({snapshot: {...snapshot, files: {'catalog.ddn': 'native desired settings'}}})
+    .mockResolvedValueOnce({snapshot: {...snapshot, files: {'catalog.sbnd': 'native desired settings'}}})
     .mockResolvedValueOnce({operations: [{operation: 'fts-configure', resource_id: 'fts', name: 'search', source: 'native setters'}], blockers: [], conflicts: [], application_supported: true});
   render(<Component post={post} databaseTargetId="file" />);
   fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'})); await screen.findByText('SQLite SBN viewer');
@@ -128,7 +128,7 @@ it('generates an FTS settings design for native preview and existing review cont
 
 it('requires the selected external-content index identity in rename generation and review', async () => {
   const renames=[{kind:'table',table:'owner',to:'renamed'}],fts_rebindings=['search-id'];
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[{resource_id:'owner-id',kind:'table',name:'owner',path:['main','owner']},
       {resource_id:'search-id',kind:'fts-table',name:'search',path:['main','search'],external_content:'owner'}],provenance:{objects:2,coverage:'partial'}})
     .mockResolvedValueOnce({snapshot,renames,fts_rebindings})
@@ -149,7 +149,7 @@ it('requires the selected external-content index identity in rename generation a
 
 it('offers an observed FTS table for native table rename generation', async () => {
   const renames=[{kind:'table',table:'search:雪',to:'renamed:雪'}];
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[{resource_id:'fts',kind:'fts-table',name:'search:雪',path:['main','search:雪']}],provenance:{objects:1,coverage:'partial'}})
     .mockResolvedValueOnce({snapshot,renames});
   render(<Component post={post} databaseTargetId="file-1" />);
@@ -164,8 +164,8 @@ it('offers an observed FTS table for native table rename generation', async () =
 
 it('generates a native rename design and carries exact intent into its preview', async () => {
   const renames=[{kind:'column',table:'owned',from:'old_note',to:'new:雪'}];
-  const generated={...snapshot,files:{'catalog.ddn':'native rewritten facts'}};
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const generated={...snapshot,files:{'catalog.sbnd':'native rewritten facts'}};
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[{resource_id:'parent',kind:'table',name:'owned',path:['main','owned']},
       {resource_id:'column',kind:'column',name:'old_note',path:['main','owned','old_note']}],provenance:{objects:2,coverage:'partial'}})
     .mockResolvedValueOnce({snapshot:generated,renames})
@@ -187,7 +187,7 @@ it('generates a native rename design and carries exact intent into its preview',
 
 it('previews a SQLite native design from its captured baseline', async () => {
   const post = jest.fn().mockResolvedValueOnce({snapshot,
-    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}],
+    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.sbnd'}],
     objects: [], provenance: {objects: 0, coverage: 'partial'}})
     .mockResolvedValueOnce({operations: [], blockers: [], conflicts: [],
       application_supported: false});
@@ -207,7 +207,7 @@ it('previews a SQLite native design from its captured baseline', async () => {
 
 it('exports only a selected SQLite user table as reviewable SQL', async () => {
   const post = jest.fn().mockResolvedValueOnce({snapshot,
-    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}],
+    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.sbnd'}],
     objects: [{resource_id: 'table-1', kind: 'table', path: ['main', 'owned']}],
     provenance: {objects: 1, coverage: 'partial'}})
     .mockResolvedValueOnce({source: 'INSERT INTO "main"."owned" VALUES (1);', rows: 1});
@@ -223,7 +223,7 @@ it('exports only a selected SQLite user table as reviewable SQL', async () => {
 
 it('sends an explicit deletion identity with the SQLite SBN preview', async () => {
   const post = jest.fn().mockResolvedValueOnce({snapshot,
-    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}],
+    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.sbnd'}],
     objects: [{resource_id: 'table-1', kind: 'table', name: 'owned', path: ['main', 'owned']}],
     provenance: {objects: 1, coverage: 'partial'}})
     .mockResolvedValueOnce({operations: [], blockers: [], conflicts: [], application_supported: false});
@@ -245,7 +245,7 @@ it('sends an explicit deletion identity with the SQLite SBN preview', async () =
 
 it('sends a reviewed column rename mapping with its selected table rebuild', async () => {
   const post = jest.fn().mockResolvedValueOnce({snapshot,
-    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}],
+    views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.sbnd'}],
     objects: [{resource_id: 'table-1', kind: 'table', name: 'owned', path: ['main', 'owned']},
       {resource_id: 'column-1', kind: 'column', name: 'old_note', path: ['main', 'owned', 'old_note']}],
     provenance: {objects: 2, coverage: 'partial'}})
@@ -274,7 +274,7 @@ it('sends a reviewed column rename mapping with its selected table rebuild', asy
 });
 
 it('selects related tables for one coordinated native rebuild review', async () => {
-  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[{resource_id:'parent',kind:'table',name:'parent',path:['main','parent']},
       {resource_id:'child',kind:'table',name:'child',path:['main','child']}],provenance:{objects:2,coverage:'partial'}})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
@@ -295,11 +295,11 @@ it('selects related tables for one coordinated native rebuild review', async () 
 });
 
 it('turns diagram rename arguments into a native rename design before preview', async () => {
-  const generated={...snapshot,files:{'catalog.ddn':'rewritten after native rename'}};
-  const diagram={snapshot:{...snapshot,view:'relations_1'},views:[{id:'relations_1',label:'Relations',entry:'catalog.ddn'}]};
+  const generated={...snapshot,files:{'catalog.sbnd':'rewritten after native rename'}};
+  const diagram={snapshot:{...snapshot,view:'relations_1'},views:[{id:'relations_1',label:'Relations',entry:'catalog.sbnd'}]};
   const renames=[{kind:'column',table:'child',from:'note',to:'remark'},{kind:'table',table:'child',to:'kid'}];
   globalThis.__review={baseline:JSON.stringify(snapshot),desired:JSON.stringify(snapshot),renames};
-  const post=jest.fn().mockResolvedValueOnce({snapshot,diagram,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,diagram,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[],provenance:{objects:1,coverage:'partial'}})
     .mockResolvedValueOnce({snapshot:generated,renames,fts_rebindings:[]})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
@@ -318,10 +318,10 @@ it('turns diagram rename arguments into a native rename design before preview', 
 });
 
 it('carries the diagram review rebuild identities into the native preview', async () => {
-  const diagram={snapshot:{...snapshot,view:'relations_1'},views:[{id:'relations_1',label:'Relations',entry:'catalog.ddn'}]};
-  const desired=JSON.stringify({...snapshot,files:{'catalog.ddn':'rebuilt table ddl'}});
+  const diagram={snapshot:{...snapshot,view:'relations_1'},views:[{id:'relations_1',label:'Relations',entry:'catalog.sbnd'}]};
+  const desired=JSON.stringify({...snapshot,files:{'catalog.sbnd':'rebuilt table ddl'}});
   globalThis.__review={baseline:JSON.stringify(snapshot),desired,rebuilds:['sqlite:["table","main","child"]']};
-  const post=jest.fn().mockResolvedValueOnce({snapshot,diagram,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.ddn'}],
+  const post=jest.fn().mockResolvedValueOnce({snapshot,diagram,views:[{id:'inventory_1',label:'Inventory',entry:'catalog.sbnd'}],
     objects:[],provenance:{objects:1,coverage:'partial'}})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
   render(<Component post={post} databaseTargetId="file-1" />);

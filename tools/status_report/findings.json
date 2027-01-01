@@ -883,7 +883,7 @@
   },
   {
    "number": 206,
-   "title": "Export DDN in the cube designer does nothing",
+   "title": "Export SBN in the cube designer does nothing",
    "kind": "does not work",
    "severity": "medium",
    "state": "open",
@@ -2899,6 +2899,252 @@
    "found": "2026-12-31",
    "where": "data_engine_manager",
    "controls": []
+  },
+  {
+   "number": 358,
+   "title": "Studio does not read or write the notation's renamed format",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2026-12-31",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 359,
+   "title": "Studio does not draw 29 of the notation's newer diagram types",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 360,
+   "title": "To Diagram adds the objects, but the diagram is drawn empty",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 361,
+   "title": "Saving a data model that is linked to a live database can fail",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "design_planning",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 362,
+   "title": "The short form of the notation was not read",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 363,
+   "title": "Some details of the newer diagram types are not drawn",
+   "kind": "incomplete",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 364,
+   "title": "Text of several lines is lost in most properties of a diagram file",
+   "kind": "wrong",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 365,
+   "title": "A few lines and marks differ from what the file says",
+   "kind": "incomplete",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 366,
+   "title": "A text that starts with a quotation mark lost what came after it",
+   "kind": "wrong",
+   "severity": "medium",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 367,
+   "title": "The data model designer did not show connectors typed in the one-line form",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "design_planning",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 368,
+   "title": "Published monitoring dashboards showed “Unavailable” in every panel",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "data_engine_manager",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 369,
+   "title": "A diagram could be closed without a warning after a failed save",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 370,
+   "title": "The drawing on object dashboards was left out without a reason",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "data_engine_manager",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 371,
+   "title": "Panels of a monitoring dashboard cannot be added, removed or resized with the mouse",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [
+    "dm-engine-panels-firebird-monitoring-dashboard-layout"
+   ],
+   "fixed_in": null
+  },
+  {
+   "number": 372,
+   "title": "Some lists for dashboards are still written by the browser",
+   "kind": "incomplete",
+   "severity": "low",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 373,
+   "title": "Some data models could not be saved a second time",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "design_planning",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 374,
+   "title": "Opening the sign-in page while signed in shows raw error text",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "platform",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 375,
+   "title": "Opening a server can ask for a password it does not need",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "data_engine_manager",
+   "controls": [
+    "dm-connections-connections-selected-verify"
+   ],
+   "fixed_in": null
+  },
+  {
+   "number": 376,
+   "title": "The Save icon above the tabs stays grey while a diagram has unsaved changes",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "design_planning",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 377,
+   "title": "Names under the bars of a ranking overlap",
+   "kind": "unclear",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "data_engine_manager",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 378,
+   "title": "An entity diagram that asks for automatic layout was drawn in a grid",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "notation_tools",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 379,
+   "title": "Four tests of module pages, runbooks and support fail",
+   "kind": "incomplete",
+   "severity": "low",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "project_manager",
+   "controls": [],
+   "fixed_in": null
   }
  ]
 }

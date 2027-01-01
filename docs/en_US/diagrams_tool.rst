@@ -4,12 +4,12 @@
 `Diagrams`:index:
 *********************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 15 of 17 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Crow's foot ERD", "metadata and DDN diagrams". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 15 of 17 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Crow's foot ERD", "metadata and SBN diagrams". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
 .. note::
 
    Owner direction, 2026-11-06: ScratchBird Studio makes named diagrams with the
-   Diagrams tool. Diagrams are DDN (Diagram Design Notation) documents; DDN
+   Diagrams tool. Diagrams are SBN (Diagram Design Notation) documents; SBN
    renders and edits them. The default notation is crow's foot
    (``erd.crowfoot@1``). Added 2026-11-08.
 
@@ -30,14 +30,14 @@ The *New diagram* dialog (form reference SR-F-010016) asks for:
 
   * *Crow's foot ERD* (default): tables and views with their fields;
     relations carry crow's-foot cardinality marks.
-  * *DDN relations graph*: the notation of ScratchBird Studio's catalog
+  * *SBN relations graph*: the notation of ScratchBird Studio's catalog
     diagrams.
   * *Chen ERD*, *UML class diagram*, *Object-role model* and *Chebotko
     logical diagram* are listed but unavailable: ScratchBird Studio cannot yet
     map catalog objects into them.
 
-A new diagram starts empty. Before it is stored, DDN verifies it. It then
-opens in the DDN designer, where you can add elements and views, and save
+A new diagram starts empty. Before it is stored, SBN verifies it. It then
+opens in the SBN designer, where you can add elements and views, and save
 new revisions.
 
 The diagrams panel
@@ -45,9 +45,9 @@ The diagrams panel
 
 The Diagrams panel (form reference SR-F-010015) lists the diagrams in every
 project you can open, grouped by project, with each diagram's notation.
-Double-click a diagram to open it: in the DDN designer if you can edit the
-project, otherwise in the read-only DDN viewer. Dashboard drafts and other
-DDN assets are not diagrams and are not listed; they remain in the Project
+Double-click a diagram to open it: in the SBN designer if you can edit the
+project, otherwise in the read-only SBN viewer. Dashboard drafts and other
+SBN assets are not diagrams and are not listed; they remain in the Project
 Explorer.
 
 A diagram is a project asset of type ``ddn-workspace`` whose metadata
@@ -71,10 +71,10 @@ the Diagrams panel to create one. The first opening of the submenu may show
 
 Choosing a diagram:
 
-* reads the database's catalog the way *metadata and DDN diagrams* does, with
+* reads the database's catalog the way *metadata and SBN diagrams* does, with
   each table and view, its columns and one relation per foreign key;
 * puts those declarations in a file of the diagram,
-  ``objects/<engine>-<id>.ddn``, one per connection and database;
+  ``objects/<engine>-<id>.sbnd``, one per connection and database;
 * adds the database (all its tables and views) or the chosen table or view
   to the diagram's view. Foreign keys between objects in the view are drawn
   with crow's-foot cardinality. The referencing side is zero or many; the
@@ -83,7 +83,7 @@ Choosing a diagram:
 * groups them in nested regions: the host, the connection (with its port),
   the database, then the database's own containers (schemas, attached
   databases, DuckDB catalogs);
-* has DDN verify the result, saves it as a new version of the diagram, and
+* has SBN verify the result, saves it as a new version of the diagram, and
   opens it.
 
 Adding a database again refreshes its file from the current catalog. Objects

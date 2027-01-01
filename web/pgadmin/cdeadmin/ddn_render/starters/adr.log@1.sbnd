@@ -1,0 +1,76 @@
+version sbnd_v1.00
+
+element "r3" as "object"
+    with
+        id "r3"
+        title "Split billing into its own service"
+        metadata
+            x_adr
+                number "ADR-003"
+                status "accepted"
+                date "2026-01-20"
+                context "Billing now has its own team and releases twice a week."
+                decision "Billing becomes a separate service with its own database."
+                alternatives "Keep one database with separate schemas; Move billing to a vendor"
+                rationale "Separate teams need separate release times."
+                consequences "Reports that join orders and invoices must use the queue feed."
+
+element "r1" as "object"
+    with
+        id "r1"
+        title "Keep billing inside the monolith"
+        metadata
+            x_adr
+                number "ADR-001"
+                status "superseded"
+                date "2025-02-11"
+                context "Billing and invoicing share one database and one release train."
+                decision "Billing stays inside the main application."
+                alternatives "Split billing into its own service; Buy a billing product"
+                rationale "The team is small and the two parts change together."
+                consequences "One deploy for everything; releases wait for the slowest part."
+
+element "r2" as "object"
+    with
+        id "r2"
+        title "Use a message queue between orders and billing"
+        metadata
+            x_adr
+                number "ADR-002"
+                status "accepted"
+                date "2025-06-03"
+                context "Order spikes on sale days slow down invoicing."
+                decision "Orders publish events to a queue and billing reads them at its own pace."
+                alternatives "Call billing directly; Poll the orders table every minute; Run a nightly batch only"
+                rationale "The queue absorbs spikes and keeps the two parts apart."
+                consequences "Invoices can lag a few seconds; the team must watch the queue depth."
+
+relation "l1" as "sysml.trace"
+    with
+        id "l1"
+        endpoints
+            item
+                definition
+                    id "r3"
+            item
+                definition
+                    id "r1"
+
+view "view" as "adr.log@1"
+    with
+        id "view"
+        title "Architecture decision log"
+        selection
+            include
+                item
+                    id "r3"
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "l1"
+        projection
+            options
+                adr_log "Payments platform decisions"
+                adr_note "A changed decision is a new record; the old one stays as written."

@@ -64,7 +64,7 @@ export function openProperties(viewer, panel, commit) {
             const wrap = document.createElement('label'), select = document.createElement('select');
             wrap.textContent = label;
             select.setAttribute('aria-label', label);
-            select.dataset.ddnLiveIgnore = '';
+            select.dataset.sbnLiveIgnore = '';
             wrap.append(select);
             body.append(wrap);
             return select;
@@ -78,7 +78,7 @@ export function openProperties(viewer, panel, commit) {
         resetLabel.append(reset, t('properties.reset'));
         body.append(resetLabel);
         const hint = document.createElement('p');
-        hint.className = 'ddn-appearance-message';
+        hint.className = 'sbn-appearance-message';
         body.append(hint);
         const advanced = document.createElement('details'), summary = document.createElement('summary');
         summary.textContent = t('properties.advanced');
@@ -93,7 +93,7 @@ export function openProperties(viewer, panel, commit) {
             return input;
         };
         const advancedPath = advancedField(t('properties.path')), advancedValue = advancedField(t('properties.value'), true);
-        advancedPath.dataset.ddnLiveIgnore = '';
+        advancedPath.dataset.sbnLiveIgnore = '';
         const advancedResetLabel = document.createElement('label'), advancedReset = document.createElement('input');
         advancedReset.type = 'checkbox';
         advancedResetLabel.append(advancedReset, t('properties.advancedReset'));
@@ -178,7 +178,7 @@ export function openProperties(viewer, panel, commit) {
         editorArea.addEventListener('click', event => { if (event.target.closest('button'))
             dirty = true; });
         reset.addEventListener('change', () => { dirty = true; editorArea.inert = reset.checked; });
-        editorArea.addEventListener('ddn-settings-change', () => { dirty = true; });
+        editorArea.addEventListener('sbn-settings-change', () => { dirty = true; });
         property.addEventListener('change', event => {
             event.stopPropagation();
             const next = property.value;

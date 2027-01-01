@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""The geometry of a connector's route (DDN rendering part 6b-1, ``rendering-route-geometry.md``).
+"""The geometry of a connector's route (SBN rendering part 6b-1, ``rendering-route-geometry.md``).
 
 Pure functions on points and boxes: cleaning a route, the orthogonal route around obstacles, rounded corners, whether a route meets a box, crossing marks (gap,
 bridge, square bridge) and the route of one connector between two attachment points. A point is an ``(x, y)`` tuple; a box is ``(x, y, width, height)``.
@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import math
 from typing import Sequence
+
+from . import nearby
 
 Point = tuple[float, float]
 Box = tuple[float, float, float, float]
@@ -63,24 +65,35 @@ def orthogonal(a: Point, b: Point, obstacles: Sequence[Box] = ()) -> list[Point]
     c = CLEARANCE
     mid = (a[0] + b[0]) / 2
     candidates: list[list[Point]] = [[a, (b[0], a[1]), b], [a, (a[0], b[1]), b], [a, (mid, a[1]), (mid, b[1]), b]]
-    top = min([a[1], b[1]] + [o[1] for o in obstacles]) - c
-    bottom = max([a[1], b[1]] + [o[1] + o[3] for o in obstacles]) + c
-    left = min([a[0], b[0]] + [o[0] for o in obstacles]) - c
-    right = max([a[0], b[0]] + [o[0] + o[2] for o in obstacles]) + c
+    around = obstacles if isinstance(obstacles, nearby.Around) else nearby.Around(nearby.Boxes(obstacles))
+    reach = around.extent() or (a[0], a[1], a[0], a[1])
+    top, bottom = min(a[1], b[1], reach[1]) - c, max(a[1], b[1], reach[3]) + c
+    left, right = min(a[0], b[0], reach[0]) - c, max(a[0], b[0], reach[2]) + c
     candidates += [[a, (a[0], y), (b[0], y), b] for y in (top, bottom)]
     candidates += [[a, (x, a[1]), (x, b[1]), b] for x in (left, right)]
-    near = [o for o in obstacles if o[0] < max(a[0], b[0]) + c and o[0] + o[2] > min(a[0], b[0]) - c and o[1] < max(a[1], b[1]) + c and o[1] + o[3] > min(a[1], b[1]) - c][:12]
+    x0, y0, x1, y1 = min(a[0], b[0]) - c, min(a[1], b[1]) - c, max(a[0], b[0]) + c, max(a[1], b[1]) + c
+    near = [o for o in around.near(x0, y0, x1, y1) if o[0] < x1 and o[0] + o[2] > x0 and o[1] < y1 and o[1] + o[3] > y0][:12]
     for o in near:
         candidates += [[a, (a[0], y), (b[0], y), b] for y in (o[1] - c, o[1] + o[3] + c)]
-    scored = []
+    made = []
     for index, points in enumerate(candidates):
         deduped = [p for i, p in enumerate(points) if i == 0 or p != points[i - 1]]
+        made.append((sum(abs(deduped[i][0] - deduped[i - 1][0]) + abs(deduped[i][1] - deduped[i - 1][1]) for i in range(1, len(deduped))), index, points, deduped))
+    made.sort(key=lambda m: m[:2])                                 # the shortest first, equal lengths in the order above: the first that nothing blocks is the best
+    best, chosen = math.inf, made[0][3]
+    for _, _, points, deduped in made:
         # the reference counts the blocked segments of the candidate as made, before repeated points are removed (rendering-route-geometry.md section 2 says after)
-        blocked = sum(1 for i in range(1, len(points)) for o in obstacles if _blocked(points[i - 1], points[i], o))
-        length = sum(abs(deduped[i][0] - deduped[i - 1][0]) + abs(deduped[i][1] - deduped[i - 1][1]) for i in range(1, len(deduped)))
-        scored.append((blocked, length, index, deduped))
-    scored.sort(key=lambda s: (s[0], s[1], s[2]))                  # equal scores keep the order above
-    return scored[0][3]
+        blocked = 0
+        for i in range(1, len(points)):
+            p, q = points[i - 1], points[i]
+            blocked += sum(1 for o in around.along((p, q)) if _blocked(p, q, o))
+            if blocked >= best:
+                break
+        else:
+            best, chosen = blocked, deduped
+            if not blocked:
+                break
+    return chosen
 
 
 def rounded(points: Sequence[Point], radius: float) -> str:
@@ -164,22 +177,20 @@ def crossing(points: Sequence[Point], prior: Sequence[Sequence[Point]], mode: st
     found: list[float] = []
     for i in range(1, len(points)):
         p, q = points[i - 1], points[i]
-        for other in prior:
-            for j in range(1, len(other)):
-                u, v = other[j - 1], other[j]
-                d1, d2 = (q[0] - p[0], q[1] - p[1]), (v[0] - u[0], v[1] - u[1])
-                det = d1[0] * d2[1] - d1[1] * d2[0]
-                if abs(det) < EPSILON:
-                    continue
-                t = ((u[0] - p[0]) * d2[1] - (u[1] - p[1]) * d2[0]) / det
-                s = ((u[0] - p[0]) * d1[1] - (u[1] - p[1]) * d1[0]) / det
-                if not (0 <= t <= 1 and 0.0005 < s < 0.9995):
-                    continue
-                at = arc[i - 1] + t * (arc[i] - arc[i - 1])
-                if 7 < at < total - 7 and all(abs(at - f) >= 14 for f in found):
-                    shared = False
-                    if not shared:                        # where the routes run together is a junction, not a crossing
-                        found.append(at)
+        for u, v in nearby.segments(prior, min(p[0], q[0]) - 1, min(p[1], q[1]) - 1, max(p[0], q[0]) + 1, max(p[1], q[1]) + 1):
+            d1, d2 = (q[0] - p[0], q[1] - p[1]), (v[0] - u[0], v[1] - u[1])
+            det = d1[0] * d2[1] - d1[1] * d2[0]
+            if abs(det) < EPSILON:
+                continue
+            t = ((u[0] - p[0]) * d2[1] - (u[1] - p[1]) * d2[0]) / det
+            s = ((u[0] - p[0]) * d1[1] - (u[1] - p[1]) * d1[0]) / det
+            if not (0 <= t <= 1 and 0.0005 < s < 0.9995):
+                continue
+            at = arc[i - 1] + t * (arc[i] - arc[i - 1])
+            if 7 < at < total - 7 and all(abs(at - f) >= 14 for f in found):
+                shared = False
+                if not shared:                        # where the routes run together is a junction, not a crossing
+                    found.append(at)
     found.sort()
 
     def at_arc(length: float) -> Point:
@@ -229,39 +240,55 @@ def port_route(a: Point, b: Point, source: Point, target: Point, from_box: Box, 
         return p[0] + n[0] * reach, p[1] + n[1] * reach
 
     s, t = escape(a, source, from_box), escape(b, target, to_box)
-    bodies = list(obstacles) + [from_box] + ([] if from_box == to_box else [to_box])
-    grown = [(r[0] - object_clearance, r[1] - object_clearance, r[2] + 2 * object_clearance, r[3] + 2 * object_clearance) for r in bodies]
+    own = [from_box] + ([] if from_box == to_box else [to_box])
+    every, skip = (obstacles.index, obstacles.skip) if isinstance(obstacles, nearby.Around) else (nearby.Boxes(obstacles), ())
+    bodies, grown = nearby.Around(every, skip, own), nearby.Around(every, skip, own, object_clearance)
+    reach = grown.extent()
     middle: list[list[Point]] = [orthogonal(s, t, grown)]
     lane = max(clearance, object_clearance, 12) + radius
-    xs = [(s[0] + t[0]) / 2, min([s[0], t[0]] + [r[0] for r in grown]) - lane, max([s[0], t[0]] + [r[0] + r[2] for r in grown]) + lane]
-    ys = [(s[1] + t[1]) / 2, min([s[1], t[1]] + [r[1] for r in grown]) - lane, max([s[1], t[1]] + [r[1] + r[3] for r in grown]) + lane]
+    xs = [(s[0] + t[0]) / 2, min(s[0], t[0], reach[0]) - lane, max(s[0], t[0], reach[2]) + lane]
+    ys = [(s[1] + t[1]) / 2, min(s[1], t[1], reach[1]) - lane, max(s[1], t[1], reach[3]) + lane]
     if parallel:
         xs = [(s[0] + t[0]) / 2 + 48 * parallel, (s[0] + t[0]) / 2 - 48 * parallel] + xs
         ys = [(s[1] + t[1]) / 2 + 48 * parallel, (s[1] + t[1]) / 2 - 48 * parallel] + ys
     middle += [[s, (x, s[1]), (x, t[1]), t] for x in xs]
     middle += [[s, (s[0], y), (t[0], y), t] for y in ys]
 
-    def hits(points: Sequence[Point], boxes: Sequence[Box]) -> int:
-        return sum(1 for r in boxes if route_intersects(points, (r[0] + 0.001, r[1] + 0.001, max(0.0, r[2] - 0.002), max(0.0, r[3] - 0.002))))
+    def hits(points: Sequence[Point], boxes: nearby.Around) -> int:
+        return sum(1 for r in boxes.along(points) if route_intersects(points, (r[0] + 0.001, r[1] + 0.001, max(0.0, r[2] - 0.002), max(0.0, r[3] - 0.002))))
 
-    scored = []
-    for index, points in enumerate(middle):
-        path = clean([a] + list(points) + [b])
-        length = sum(math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]) for i in range(1, len(path)))
-        inner = clean(points)
+    def backward(inner: Sequence[Point]) -> int:
         first = inner[1] if len(inner) > 1 else t
         last = inner[-2] if len(inner) > 1 else s
-        backwards = int((first[0] - s[0]) * source[0] + (first[1] - s[1]) * source[1] < -0.001) + int((last[0] - t[0]) * target[0] + (last[1] - t[1]) * target[1] < -0.001)
+        return int((first[0] - s[0]) * source[0] + (first[1] - s[1]) * source[1] < -0.001) + int((last[0] - t[0]) * target[0] + (last[1] - t[1]) * target[1] < -0.001)
+
+    def along_prior(inner: Sequence[Point]) -> float:
         shared = 0.0
         if parallel:
             for i in range(1, len(inner)):
-                for old in prior:
-                    for j in range(1, len(old)):
-                        p, q, u, v = inner[i - 1], inner[i], old[j - 1], old[j]
-                        if abs(p[1] - q[1]) < 0.001 and abs(u[1] - v[1]) < 0.001 and abs(p[1] - u[1]) < 0.001:
-                            shared += max(0.0, min(max(p[0], q[0]), max(u[0], v[0])) - max(min(p[0], q[0]), min(u[0], v[0])))
-                        if abs(p[0] - q[0]) < 0.001 and abs(u[0] - v[0]) < 0.001 and abs(p[0] - u[0]) < 0.001:
-                            shared += max(0.0, min(max(p[1], q[1]), max(u[1], v[1])) - max(min(p[1], q[1]), min(u[1], v[1])))
-        scored.append((hits(points, bodies), backwards, hits(points, grown), shared, length, index, path))
-    scored.sort(key=lambda r: r[:6])
-    return scored[0][6]
+                p, q = inner[i - 1], inner[i]
+                for u, v in nearby.segments(prior, min(p[0], q[0]) - 1, min(p[1], q[1]) - 1, max(p[0], q[0]) + 1, max(p[1], q[1]) + 1):
+                    if abs(p[1] - q[1]) < 0.001 and abs(u[1] - v[1]) < 0.001 and abs(p[1] - u[1]) < 0.001:
+                        shared += max(0.0, min(max(p[0], q[0]), max(u[0], v[0])) - max(min(p[0], q[0]), min(u[0], v[0])))
+                    if abs(p[0] - q[0]) < 0.001 and abs(u[0] - v[0]) < 0.001 and abs(p[0] - u[0]) < 0.001:
+                        shared += max(0.0, min(max(p[1], q[1]), max(u[1], v[1])) - max(min(p[1], q[1]), min(u[1], v[1])))
+        return shared
+
+    made = []
+    for index, points in enumerate(middle):
+        path, inner = clean([a] + list(points) + [b]), clean(points)
+        length = sum(math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]) for i in range(1, len(path)))
+        made.append((backward(inner), length, index, points, inner, path))
+    made.sort(key=lambda m: m[:3])
+    counted: dict[int, int] = {}
+    if not parallel:                                               # the best by the last rules; when it touches no grown box it is the best by the first ones too
+        for back, _, index, points, _, path in made:
+            if back != made[0][0]:
+                break
+            counted[index] = hits(points, grown)
+            if not counted[index]:
+                return path
+    scored = [(hits(points, bodies), back, length, index, points, inner, path) for back, length, index, points, inner, path in made]
+    least = min(m[:2] for m in scored)
+    return min((counted[index] if index in counted else hits(points, grown), along_prior(inner), length, index, path)
+               for through, back, length, index, points, inner, path in scored if (through, back) == least)[4]

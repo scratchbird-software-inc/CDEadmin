@@ -1,4 +1,4 @@
-Adopted standalone DDN integration
+Adopted standalone SBN integration
 *********************************
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 59 of 67 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "BI analytics & lineage profile (2026-11-10", "Designer.save", "Dimensional cube profile (2026-11-10", "Screen Mesh wireframe profile expansion (2026-11-10", "consumer_patches.bi_analytics", "consumer_patches.cube_dimensional" and 2 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
@@ -6,25 +6,26 @@ Adopted standalone DDN integration
 Source and release boundary
 ===========================
 
-Owner direction, 2026-10-28: generation, dashboards and DDN-to-native-metadata
-exchange use the standalone open DDN foundation, published as the public repository
-``scratchbird-software-inc/Diagram-Design-Notation``. The adopted language is
-``ddn-next-1`` and the public utility API is 1.0. Its package version 0.0.0 is
-not the old DDN 0.8 release. The old grammar, runtime and editor are incompatible.
-The owner authorized publication of this standalone DDN integration on
+Owner direction, 2026-10-28: generation, dashboards and SBN-to-native-metadata
+exchange use the standalone open SBN foundation, published as the public repository
+``scratchbird-software-inc/ScratchBird-Notation`` (named Diagram-Design-Notation until
+31 December 2026). The adopted language is
+``sbnd_v1.00`` and the public utility API is 1.0. Its package version 0.0.0 is
+not the old SBN 0.8 release. The old grammar, runtime and editor are incompatible.
+The owner authorized publication of this standalone SBN integration on
 2026-10-28. Commercial Weaver is a separate product and is not an integration
 dependency. Source acquisition still requires an explicitly configured, reviewed
 location for the matching new foundation.
 
 .. note::
 
-   Owner direction, 2026-11-03: DDN now comes only from the public
-   ``Diagram-Design-Notation`` repository; ScratchWeaver's copy is diverging on
+   Owner direction, 2026-11-03: SBN now comes only from the public
+   ``ScratchBird-Notation`` repository; ScratchWeaver's copy is diverging on
    purpose and is no longer a source. ``tools/refresh_ddn.py`` defaults to the
-   sibling ``../Diagram-Design-Notation`` checkout, and CI clones the public
+   sibling ``../ScratchBird-Notation`` checkout, and CI clones the public
    repository.
 
-``tools/refresh_ddn.py`` captures only standalone sources, maintained DDN tests,
+``tools/refresh_ddn.py`` captures only standalone sources, maintained SBN tests,
 public contract inputs and required build tools. It builds an isolated capture,
 checks the compiler's resolved dependency boundary, and ships the viewer,
 designer, verifier, declarations, worker/profile modules, fonts, licences and
@@ -45,11 +46,11 @@ Consumer contracts
 ==================
 
 A ScratchBird Studio source workspace has exactly ``format``, ``entry``, ``view`` and
-``files``. Its format is ``ddn-source-workspace@1``; ``files`` maps relative DDN
-paths to UTF-8 source text. It is distinct from DDN's native ``ModelSnapshot``
-and ``SourceSet`` APIs. Generated source begins with ``version ddn-next-1``.
+``files``. Its format is ``ddn-source-workspace@1``; ``files`` maps relative SBN
+paths to UTF-8 source text. It is distinct from SBN's native ``ModelSnapshot``
+and ``SourceSet`` APIs. Generated source begins with ``version sbnd_v1.00``.
 Quoted strings double embedded quotation marks; backslashes are literal.
-Parsing, semantic verification and source patches use DDN's public APIs.
+Parsing, semantic verification and source patches use SBN's public APIs.
 
 Generated multi-file catalogs and data exports explicitly link their files with
 ``include``. Every generated view remains reachable after selecting another
@@ -57,7 +58,7 @@ page and reopening the saved workspace. Supplied but unreferenced source is
 still checked before native interpretation. Includes resolve only the supplied
 file set, never arbitrary host files or remote URLs.
 
-Catalog records use DDN record definitions with namespaced
+Catalog records use SBN record definitions with namespaced
 ``metadata.x_record`` facts. Exact native JSON, resource identities and paths
 remain the native adapter contract. ``name_json`` retains the original name
 independently of diagram labels. Exceptional control-containing strings retain
@@ -65,7 +66,7 @@ checked exact-text mappings; display escaping and shortened labels do not
 change native names. Data records retain exact typed JSON and, where supplied,
 the native Arrow payload. Duplicate result labels remain positional.
 
-Native relational tables, fields and references use real DDN definitions.
+Native relational tables, fields and references use real SBN definitions.
 Companion record definitions retain the native facts and UIDs that restricted
 field/reference roles cannot carry themselves. Type, nullability and comment
 edits enter the existing native review path. New PostgreSQL fields receive
@@ -88,7 +89,7 @@ dirty; asset-version conflicts retain the source. Unchanged BOM/CRLF source is
 retained. Local model editing/verification does not grant lifecycle acceptance
 or database execution authority. Native design storage retains its baseline
 as a checked storage attachment; it is removed before opening the source
-workspace in DDN.
+workspace in SBN.
 
 Dashboards declare one trusted host source and a keyed observations dataset.
 Publication validates engine/scope binding identities and removes sampled
@@ -100,23 +101,23 @@ not start collectors, create query sessions or enable editing.
 The reviewed isolated consumer patch is documented in
 ``tools/dependency_patches/ddn-next-native-geometry.md``. Since 2026-12-05 it
 only normalizes build-host paths: native Cartesian, line and collection
-inspection, polygon holes and SVG namespace serialization are released by DDN
+inspection, polygon holes and SVG namespace serialization are released by SBN
 itself, so those parts of the patch were retired. It adds no commercial code,
 remote geography, routing or geocoding.
 
-.. note:: Added 2026-11-07 (owner direction). DDN is a proof of concept, and
-   ScratchBird Studio may extend its own DDN capture without pushing changes back to
-   the DDN repository. A second reviewed consumer patch,
-   ``tools/dependency_patches/ddn-registry-pack-cache.md``, lets DDN runtimes
+.. note:: Added 2026-11-07 (owner direction). SBN is a proof of concept, and
+   ScratchBird Studio may extend its own SBN capture without pushing changes back to
+   the SBN repository. A second reviewed consumer patch,
+   ``tools/dependency_patches/ddn-registry-pack-cache.md``, lets SBN runtimes
    share one frozen copy of the profile packs and their descriptors, instead of
    copying about 480 KB of profile data again for each runtime and its verifier.
    Verification results are unchanged.
 
 .. note:: Added 2026-11-10 (owner decision). ``pgadmin.cdeadmin.design_store``
    provides the shared SQLite design store (``designs.db`` in ``DATA_DIR``) for
-   DDN-based tools (ERD, cube, BI questions/dashboards, screen mesh and
+   SBN-based tools (ERD, cube, BI questions/dashboards, screen mesh and
    monitoring dashboards). Design, element, binding and resource-identity rows
-   use time-ordered UUIDv7 identifiers written into DDN text as ``id``. Layout
+   use time-ordered UUIDv7 identifiers written into SBN text as ``id``. Layout
    remains inside ``ddn_text``; binary attachments live in ``asset_blob``
    (content-addressed by SHA-256, 16 MiB cap). Versions use directed save
    points (``draft``, ``in_progress``, ``in_review``, ``accepted``) with
@@ -129,10 +130,10 @@ remote geography, routing or geocoding.
    ``binding`` rows.
 
 .. note:: Added 2026-11-10 (owner decision). The shared server-side and
-   client-side DDN libraries (``pgadmin.cdeadmin.design_store.shared_ddn``,
+   client-side SBN libraries (``pgadmin.cdeadmin.design_store.shared_ddn``,
    ``pgadmin.cdeadmin.design_store.routes`` and
    ``cdeadmin_ui/integrations/ddn/sharedDesignLibrary.js``) connect
-   ``DesignStore`` to the common DDN viewer. The server computes deterministic
+   ``DesignStore`` to the common SBN viewer. The server computes deterministic
    layered layout, incremental placement (honoring pinned nodes) and spatial
    tile partitions with content-addressed tile caching for large diagrams;
    clients render vectors through ``DDNViewerSurface``. Accepting a version
@@ -158,15 +159,15 @@ remote geography, routing or geocoding.
    filter/card wiring alongside ``chart.*@1``, ``timeline.basic@1``,
    ``table.records@1`` and ``panels.composed@1`` in ``DDNViewerSurface``.
 7. **Screen Mesh profile expansion retired (2026-12-09)**: the consumer patch
-   ``ddn_screen_mesh.py`` was removed because DDN released the same capability.
+   ``ddn_screen_mesh.py`` was removed because SBN released the same capability.
    Screens and controls use ``wireframe.ui@2`` (``ui.grid``, ``ui.dropdown``,
    ``ui.radio``, ``ui.tabs``, ``ui.region``), the derived ``screen_flow`` view
    uses ``wireframe.flow@1`` with ``navigation`` relations, and catalog bindings
-   (``binds`` / ``bindfield``) are shown in a ``ddn@1`` ``screen_bindings`` view.
-   Control bounds are written as fractions of their screen. Properties DDN does
+   (``binds`` / ``bindfield``) are shown in a ``sbn@1`` ``screen_bindings`` view.
+   Control bounds are written as fractions of their screen. Properties SBN does
    not yet hold (``form_reference``, the screenshot asset, ``access_mode``, a
    column's ``binding_id``) are kept only in the lossless companion envelope and
-   are reported to the owner as needed DDN expansions.
+   are reported to the owner as needed SBN expansions.
 
 Legacy source and evidence
 ==========================
@@ -174,7 +175,7 @@ Legacy source and evidence
 Old ``ddn-workspace@1``, live snapshots and transient appearance/layout state are
 not relabeled. Imports report that an explicit conversion is required and
 retain the original source. No legacy parser is bundled as a compatibility
-mode. The local review application had no saved DDN project assets or revisions
+mode. The local review application had no saved SBN project assets or revisions
 when inventoried for this migration. External legacy files need a separately
 reviewed, loss-reported conversion before native use.
 

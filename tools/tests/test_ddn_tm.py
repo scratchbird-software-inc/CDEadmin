@@ -34,28 +34,28 @@ def found(result):
 
 
 def diagnostics_of(case, **kw):
-    text = (conformance.CONFORMANCE / 'ddn' / (case + '.ddn')).read_text()
-    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, **kw)['diagnostics'] if d.get('code', '').startswith('DDN-TM')]
+    text = (conformance.CONFORMANCE / 'sbn' / (case + '.sbnd')).read_text()
+    return [(d['code'], d['severity'], d.get('target')) for d in scene.build_scene(text, **kw)['diagnostics'] if d.get('code', '').startswith('SBN-TM')]
 
 
-@unittest.skipUnless(conformance.CONFORMANCE.is_dir(), 'the DDN conformance set is not checked out')
+@unittest.skipUnless((conformance.CONFORMANCE / 'sbn').is_dir(), 'needs the conformance set of the notation')
 class AgainstTheReference(unittest.TestCase):
     def test_every_threat_model_case_matches(self):
-        names = sorted(os.path.basename(f)[:-4] for f in glob.glob(str(conformance.CONFORMANCE / 'ddn' / '*.ddn')))
+        names = sorted(os.path.basename(f)[:-5] for f in glob.glob(str(conformance.CONFORMANCE / 'sbn' / '*.sbnd')))
         names = [n for n in names if conformance.profile_of(n) == 'tm.model@1']
         self.assertEqual(len(names), 32)
         self.assertEqual({n: conformance.verdict(n) for n in names if conformance.verdict(n) != 'ok'}, {})
 
     def test_diagnostics_of_drawn_cases(self):
-        self.assertTrue(any(c == 'DDN-TM-CHECKLIST' and sev == 'warning' for c, sev, _ in diagnostics_of('1376-tm-no-checklist')))
-        self.assertTrue(any(c == 'DDN-TM-TARGET' and sev == 'error' for c, sev, _ in diagnostics_of('1366-tm-target-missing')))
-        self.assertTrue(any(c == 'DDN-TM-NEST' and sev == 'error' for c, sev, _ in diagnostics_of('1373-tm-boundary-three')))
-        self.assertTrue(any(c == 'DDN-TM-FLOW' and sev == 'error' for c, sev, _ in diagnostics_of('1372-tm-flow-self')))
+        self.assertTrue(any(c == 'SBN-TM-CHECKLIST' and sev == 'warning' for c, sev, _ in diagnostics_of('1376-tm-no-checklist')))
+        self.assertTrue(any(c == 'SBN-TM-TARGET' and sev == 'error' for c, sev, _ in diagnostics_of('1366-tm-target-missing')))
+        self.assertTrue(any(c == 'SBN-TM-NEST' and sev == 'error' for c, sev, _ in diagnostics_of('1373-tm-boundary-three')))
+        self.assertTrue(any(c == 'SBN-TM-FLOW' and sev == 'error' for c, sev, _ in diagnostics_of('1372-tm-flow-self')))
 
     def test_a_missing_checklist_or_status_is_an_error_in_a_review(self):
-        self.assertEqual([d[1] for d in diagnostics_of('1376-tm-no-checklist', review=True) if d[0] == 'DDN-TM-CHECKLIST'], ['error'])
-        self.assertTrue(all(d[1] == 'error' for d in diagnostics_of('1368-tm-status-missing', review=True) if d[0] == 'DDN-TM-STATUS'))
-        self.assertTrue(any(d[1] == 'warning' for d in diagnostics_of('1368-tm-status-missing') if d[0] == 'DDN-TM-STATUS'))
+        self.assertEqual([d[1] for d in diagnostics_of('1376-tm-no-checklist', review=True) if d[0] == 'SBN-TM-CHECKLIST'], ['error'])
+        self.assertTrue(all(d[1] == 'error' for d in diagnostics_of('1368-tm-status-missing', review=True) if d[0] == 'SBN-TM-STATUS'))
+        self.assertTrue(any(d[1] == 'warning' for d in diagnostics_of('1368-tm-status-missing') if d[0] == 'SBN-TM-STATUS'))
 
 
 class Items(unittest.TestCase):
@@ -83,15 +83,15 @@ class Reading(unittest.TestCase):
     def test_a_boundary_three_deep_and_nesting_errors(self):
         bs = [{'key': 'x', 'title': 'x', 'members': ['y', 'th']}, {'key': 'y', 'title': 'y', 'members': ['z']}, {'key': 'z', 'title': 'z', 'members': []}]
         r = run([asset('a'), threat('th')], bs)
-        self.assertEqual([i['target'] for i in r['issues'] if i['code'] == 'DDN-TM-NEST'], ['th', 'z'])
+        self.assertEqual([i['target'] for i in r['issues'] if i['code'] == 'SBN-TM-NEST'], ['th', 'z'])
         r = run([asset('a', members=['b']), asset('b')])
-        self.assertEqual(found(r), [('DDN-TM-NEST', 'error', 'a')])
+        self.assertEqual(found(r), [('SBN-TM-NEST', 'error', 'a')])
 
     def test_flows(self):
         flows = [{'key': 'f1', 'from': 'a', 'to': 'a'}, {'key': 'f2', 'from': 'a', 'to': 'n'}, {'key': 'f3', 'from': 'a', 'to': 'b', 'kind': 'wire'},
                  {'key': 'f4', 'from': 'a', 'to': 'b', 'name': 'Login'}, {'key': 'f5', 'from': 'b', 'to': 'a', 'name': 'login'}, {'key': 'f6', 'from': 'a', 'to': 'zz'}]
         r = run([asset('a'), asset('b')], flows=flows, known=['a', 'b', 'n'])
-        self.assertEqual(found(r), [('DDN-TM-DUPLICATE', 'warning', 'f5'), ('DDN-TM-FLOW', 'error', 'f1'), ('DDN-TM-FLOW', 'error', 'f2'), ('DDN-TM-KIND', 'error', 'f3')])
+        self.assertEqual(found(r), [('SBN-TM-DUPLICATE', 'warning', 'f5'), ('SBN-TM-FLOW', 'error', 'f1'), ('SBN-TM-FLOW', 'error', 'f2'), ('SBN-TM-KIND', 'error', 'f3')])
         self.assertEqual([f['key'] for f in r['flows']], ['f4', 'f5'])
         self.assertEqual(len(r['unread']), 3)
 
@@ -99,21 +99,21 @@ class Reading(unittest.TestCase):
         items = [asset('a', title='Server'), asset('b', title='server'), threat('t1', target=' SERVER '), threat('t2', target='Se rver'), threat('t3', target=''),
                  threat('t4', target='Server', status=''), threat('t5', target='Server', status='Open')]
         r = run(items)
-        self.assertEqual(found(r), [('DDN-TM-DUPLICATE', 'warning', 'b'), ('DDN-TM-STATUS', 'error', 't5'), ('DDN-TM-STATUS', 'warning', 't4'), ('DDN-TM-TARGET', 'error', 't2'),
-                                    ('DDN-TM-TARGET', 'error', 't3'), ('DDN-TM-TARGET', 'warning', 't1'), ('DDN-TM-TARGET', 'warning', 't4'), ('DDN-TM-TARGET', 'warning', 't5')])
+        self.assertEqual(found(r), [('SBN-TM-DUPLICATE', 'warning', 'b'), ('SBN-TM-STATUS', 'error', 't5'), ('SBN-TM-STATUS', 'warning', 't4'), ('SBN-TM-TARGET', 'error', 't2'),
+                                    ('SBN-TM-TARGET', 'error', 't3'), ('SBN-TM-TARGET', 'warning', 't1'), ('SBN-TM-TARGET', 'warning', 't4'), ('SBN-TM-TARGET', 'warning', 't5')])
         self.assertEqual(r['badges'], {'a': [1, 4, 5], 'b': [1, 4, 5]})
-        self.assertTrue(all(i.get('incomplete') for i in r['issues'] if i['code'] == 'DDN-TM-STATUS' and i['severity'] == 'warning'))
+        self.assertTrue(all(i.get('incomplete') for i in r['issues'] if i['code'] == 'SBN-TM-STATUS' and i['severity'] == 'warning'))
         self.assertFalse(any(i.get('incomplete') for i in r['issues'] if i['severity'] == 'error'))
 
     def test_mitigation_evidence_and_duplicates(self):
         r = run([asset('a'), threat('m', status='mitigated'), threat('c', status='accepted', title='C'), threat('c2', status='accepted', title=' c ', evidence='e')])
-        self.assertEqual(found(r), [('DDN-TM-DUPLICATE', 'warning', 'c2'), ('DDN-TM-EVIDENCE', 'warning', 'c'), ('DDN-TM-EVIDENCE', 'warning', 'm'), ('DDN-TM-MITIGATION', 'warning', 'm')])
+        self.assertEqual(found(r), [('SBN-TM-DUPLICATE', 'warning', 'c2'), ('SBN-TM-EVIDENCE', 'warning', 'c'), ('SBN-TM-EVIDENCE', 'warning', 'm'), ('SBN-TM-MITIGATION', 'warning', 'm')])
 
     def test_checklist_empty_and_kind(self):
         r = run([threat('t', kind='threat', target='x'), asset('o', kind='weird')], [{'key': 'b', 'title': 'B', 'kind': 'zone', 'members': []}], checklist='  ')
-        self.assertEqual(found(r), [('DDN-TM-CHECKLIST', 'warning', None), ('DDN-TM-EMPTY', 'warning', None), ('DDN-TM-KIND', 'error', 'b'), ('DDN-TM-KIND', 'error', 'o'),
-                                    ('DDN-TM-TARGET', 'error', 't')])
-        self.assertEqual([i['incomplete'] for i in r['issues'] if i['code'] == 'DDN-TM-CHECKLIST'], [True])
+        self.assertEqual(found(r), [('SBN-TM-CHECKLIST', 'warning', None), ('SBN-TM-EMPTY', 'warning', None), ('SBN-TM-KIND', 'error', 'b'), ('SBN-TM-KIND', 'error', 'o'),
+                                    ('SBN-TM-TARGET', 'error', 't')])
+        self.assertEqual([i['incomplete'] for i in r['issues'] if i['code'] == 'SBN-TM-CHECKLIST'], [True])
 
 
 class Caption(unittest.TestCase):

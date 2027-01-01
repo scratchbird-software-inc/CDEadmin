@@ -607,7 +607,7 @@ class BIJobService:
         if managed and self.git_root is None:
             raise BIJobError('no repository is set and no managed repository location is available', path='git.repository')
         path = git_store.managed_repository(self.git_root, row.project_ref, user_id) if managed else settings['repository']
-        return settings, path, managed, git_store.job_path(settings, row.id)
+        return settings, path, managed, git_store.job_path(settings, row.id, path)
 
     def commit_to_git(self, user_id, job_id, *, trigger: str = 'manual', message: str = '') -> dict:
         """Commit the job's SBN file to its repository (local only; never pushed).  ``state`` is ``committed`` or ``unchanged``."""
@@ -618,7 +618,7 @@ class BIJobService:
         root = git_store.ensure_repository(path, settings['branch'], create=managed)
         job = self._public(row)
         data, _ = job_ddn.export_job(job)
-        trailers = {'Job-Id': row.id, 'Job-Revision': row.revision, 'Job-Status': row.status, 'DDN-SHA256': hashlib.sha256(data).hexdigest()}
+        trailers = {'Job-Id': row.id, 'Job-Revision': row.revision, 'Job-Status': row.status, 'SBN-SHA256': hashlib.sha256(data).hexdigest()}
         if row.status == st.APPROVED and job.get('approval'):
             trailers['Approved-By'] = job['approval']['by']
         subject = f'job({row.name}): {str(message).strip() or trigger} [{row.status}]'

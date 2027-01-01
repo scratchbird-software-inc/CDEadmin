@@ -14,7 +14,7 @@ Owner decision: 2026-10-10
 Implementation scope reaffirmed, 2026-10-10
 ------------------------------------------
 
-The owner requires implementation of all four recorded areas: bidirectional DDN,
+The owner requires implementation of all four recorded areas: bidirectional SBN,
 the three dashboard scopes and independent collection, all FlameRobin parity
 workflows, and compact native forms. Documentation, placeholders, adapter tests
 or a successful application build do not close that scope. The requirements
@@ -43,13 +43,13 @@ and QA remain with the separate platform teams; their evidence is required
 before cross-platform completion. Form validation belongs to the human team.
 
 Published dashboard definitions and authorized live bindings, standard metrics,
-trends and drill-downs, metadata/data-to-DDN, DDN-to-native schema and semantic
+trends and drill-downs, metadata/data-to-SBN, SBN-to-native schema and semantic
 diff/apply, all remaining FlameRobin parity workflows and end-to-end backend
 qualification remain in scope. A bounded volatile sample window must display
 its gaps and retention limits; it must not imply durable historical coverage.
 
 Persistent searchable SQL history (FB-COMP-05), saved dashboard definitions,
-DDN design assets and saved test-data recipes remain in scope. Completing a
+SBN design assets and saved test-data recipes remain in scope. Completing a
 draft editor alone does not complete dashboard publication or FB-COMP-18.
 
 Required workflows
@@ -79,8 +79,8 @@ Required workflows
 * FB-COMP-08: Multi-database metadata search. Search names, kinds, descriptions,
   source/DDL and fields; report inaccessible/incomplete catalogs and navigate
   results to their native object identities.
-* FB-COMP-09: ERD display/editing through DDN. Adapt native tables, columns,
-  constraints and relationships to DDN and preserve object identity through
+* FB-COMP-09: ERD display/editing through SBN. Adapt native tables, columns,
+  constraints and relationships to SBN and preserve object identity through
   selection and editing. Model edits require native change preview, validation
   and an explicit apply operation; editing a diagram never silently changes SQL.
 * FB-COMP-10: Object-context code templates. Provide configurable SELECT/INSERT/
@@ -166,7 +166,7 @@ Required workflows
 * FB-COMP-17: Native event monitor. Subscribe/unsubscribe, show event counts,
   manage disconnect/reconnect and cleanup using the supported native driver.
   FlameRobin's residual IBPP path is not current fb-cpp qualification evidence.
-* FB-COMP-18: DDN dashboards. Use a display-only DDN viewer and a separate DDN
+* FB-COMP-18: SBN dashboards. Use a display-only SBN viewer and a separate SBN
   editor reached from an authorized context-menu item. Collect real provider
   measurements through dedicated monitoring connections; use ScratchBird as the
   intended historical store. Persist versioned definitions/bindings separately
@@ -196,17 +196,17 @@ Firebird 5.0.4. Newer server support requires its own exact-version contract and
 qualification. Do not expose unsupported CSV external-table or newer EXPLAIN
 syntax solely because the reference UI contains a template.
 
-DDN ownership and dependency intake
+SBN ownership and dependency intake
 ==================================
 
-The owner-designated source is
-/home/dcalford/Sandbox/Diagram-Design-Notation/.
-DDN owns ERD/dashboard rendering and visual editing. ScratchBird Studio owns native
+The owner-designated source is the public ScratchBird Notation repository,
+https://github.com/scratchbird-software-inc/ScratchBird-Notation.
+SBN owns ERD/dashboard rendering and visual editing. ScratchBird Studio owns native
 catalog adapters, authorized data bindings, persistence, identity mapping and
 validated native operation execution. Use documented public APIs; do not fork
-DDN internals or treat rendered SVG as authoritative database metadata.
+SBN internals or treat rendered SVG as authoritative database metadata.
 
-Refresh the consumed DDN copy before every build and every commit-validation
+Refresh the consumed SBN copy before every build and every commit-validation
 test run, following the repository AGENTS.md intake procedure. Refresh runtime,
 editor/tool and their assets as a coherent snapshot; preserve current licenses
 and notices and record source revision plus artifact hashes. Reject unavailable,
@@ -215,12 +215,12 @@ Build from an isolated source snapshot if current distributed artifacts are stal
 
 Original migration finding: ScratchBird Studio's library.js expected runtime
 0.5.0-draft.2 and DDNDesigner 0.1.0-preview.1. The sister project has since moved
-to the standalone ``ddn-next-1`` language and runtime, with a unified shipping
+to the standalone ``sbnd_v1.00`` language and runtime, with a unified shipping
 tool instead of the old separate Designer bundle. Its current licensing/notices also differ from the old distribution.
 A paired runtime/tool adapter migration and refreshed provenance were required;
 changing version strings or replacing just the viewer would not qualify it.
 
-The current implementation uses the ``ddn-next-1`` public runtime and unified tool.
+The current implementation uses the ``sbnd_v1.00`` public runtime and unified tool.
 ``tools/refresh_ddn.py`` captures/rebuilds them together outside the sister
 checkout and records source/artifact hashes. Webpack invokes that gate; direct
 test runs still require explicit intake. The previous distribution is retired.
@@ -230,13 +230,13 @@ Real-browser bridge checks and adapter/form tests cover this boundary. This does
 not complete native metadata mapping, diff/apply, dashboards or the other
 FB-COMP workflows.
 
-Bidirectional DDN contract
+Bidirectional SBN contract
 ==========================
 
-``ddn_database_roundtrip.rst`` owns database/server discovery into DDN scripts,
-multi-view metadata/data visualization, DDN-to-native metadata creation, and
+``ddn_database_roundtrip.rst`` owns database/server discovery into SBN scripts,
+multi-view metadata/data visualization, SBN-to-native metadata creation, and
 semantic metadata differences with native migration statements. Firebird work
-under FB-COMP-03, FB-COMP-09 and FB-COMP-18 must satisfy that contract. DDN is a
+under FB-COMP-03, FB-COMP-09 and FB-COMP-18 must satisfy that contract. SBN is a
 bidirectional design/exchange tool, not merely a viewer.
 
 Form adaptation
@@ -250,7 +250,7 @@ Standard dashboards
 ===================
 
 ``firebird_dashboards.rst`` proposes engine/server/database widgets, exact native
-sources, DDN presentation, collection/visibility rules and unavailable metrics
+sources, SBN presentation, collection/visibility rules and unavailable metrics
 for FB-COMP-18. Numeric definitions alone are not live collector qualification.
 
 Whole-table ordering contract (FB-COMP-11)
@@ -672,7 +672,7 @@ not database transaction or recovery authority.
 Native metadata script export contract (FB-COMP-03)
 -------------------------------------------------
 
-SQL output is a separate choice from the documentary DDN capture. It uses the
+SQL output is a separate choice from the documentary SBN capture. It uses the
 same authorized target, selected native identities and catalog generation.
 Native statement arrays are indivisible: PSQL bodies and quoted semicolons must
 never be split by a generic delimiter. ISQL output selects a terminator absent
@@ -762,7 +762,7 @@ incomplete restoration script. Native ISQL replay and enforced references qualif
 this behavior; topological sorting alone is insufficient evidence.
 
 SQL metadata export can stage mutually dependent standalone PSQL routine
-signatures using the same non-callable signature contract as DDN application.
+signatures using the same non-callable signature contract as SBN application.
 Complete bodies and their comments follow all signatures. External modules and
 unresolved nonroutine cycles are not guessed. ISQL output disables AUTODDL and
 leaves the final commit/rollback to its caller; intermediate signatures are
@@ -823,20 +823,20 @@ limits and reproducible network/embedded qualification. Catalog qualification
 does not close the rest of this functional checklist or platform-team obligations.
 
 
-DDN exchange and migration implementation (FB-COMP-03/09)
+SBN exchange and migration implementation (FB-COMP-03/09)
 ========================================================
 
-Native catalog DDN import now resolves bounded relative imports in an admitted
+Native catalog SBN import now resolves bounded relative imports in an admitted
 multi-file workspace and validates every view. Graphical column datatype,
 nullability and description edits join explicit native definitions in the
 three-way review/apply workflow. Stored dialect 1 and 3 are independently bound
-to the observed database. Data capture adds exact typed static DDN views and
+to the observed database. Data capture adds exact typed static SBN views and
 imports them through the existing native archive validation/staging/decision
 path. See :doc:`ddn_database_roundtrip` for identity, specialized-type, import,
 size, authorization and finality contracts.
 
 The dedicated Linux 5.0.4 gate qualifies network and embedded graphical changes,
-native schema-family migration, typed DDN data replay and dependency-rich ISQL
+native schema-family migration, typed SBN data replay and dependency-rich ISQL
 restoration into another database. Native commit reply loss retains a durable
 unknown outcome and prevents repeat dispatch. These backend changes do not
 qualify Windows/macOS or the human team's form review, and do not close other
@@ -850,7 +850,7 @@ Published Firebird engine/server/database layouts now admit registered endpoint,
 database, aggregate and finding bindings alongside native metrics. Stable
 registration identities prevent rebinding after reordering or name collisions;
 missing identities become unavailable. Every view validates and remains reachable
-in the passive viewer. The separate DDN editor discovers authorized bindings but
+in the passive viewer. The separate SBN editor discovers authorized bindings but
 receives redacted values. Definitions, observations and collector policy retain
 their separate versioning, authorization and finality contracts.
 
@@ -893,7 +893,7 @@ Linux or top-level status flags. Form/UX signoff, signed-package lifecycle and
 ScratchBird history acceptance remain explicit separate release requirements.
 The release-candidate collector captures the three GitHub native hosts and the
 actual Linux run into one external evidence directory, binds the clean candidate
-and DDN dependency to the exact run/attempt, and retains failures across hosts.
+and SBN dependency to the exact run/attempt, and retains failures across hosts.
 
 External connection pool administration
 --------------------------------------

@@ -1,0 +1,151 @@
+version sbnd_v1.00
+
+element "r1" as "container"
+    with
+        id "r1"
+        title "Round 1"
+        metadata
+            x_mvote
+                kind "round"
+        members
+            item
+                id "i1"
+            item
+                id "i2"
+            item
+                id "i3"
+            item
+                id "i4"
+            item
+                id "i5"
+            item
+                id "i6"
+            item
+                id "b1"
+            item
+                id "b2"
+            item
+                id "b3"
+            item
+                id "b4"
+
+element "i1" as "object"
+    with
+        id "i1"
+        title "Text reminders"
+        metadata
+            x_mvote
+                kind "item"
+
+element "i2" as "object"
+    with
+        id "i2"
+        title "Printed card"
+        metadata
+            x_mvote
+                kind "item"
+
+element "i3" as "object"
+    with
+        id "i3"
+        title "Phone call"
+        metadata
+            x_mvote
+                kind "item"
+
+element "i4" as "object"
+    with
+        id "i4"
+        title "Evening clinic"
+        metadata
+            x_mvote
+                kind "item"
+
+element "i5" as "object"
+    with
+        id "i5"
+        title "Fridge magnet"
+        metadata
+            x_mvote
+                kind "item"
+
+element "i6" as "object"
+    with
+        id "i6"
+        title "Same-day slots"
+        metadata
+            x_mvote
+                kind "item"
+
+element "b1" as "object"
+    with
+        id "b1"
+        title "Ana"
+        metadata
+            x_mvote
+                kind "ballot"
+                voter "Ana"
+                votes "Text reminders:2, Printed card:2, Evening clinic:1"
+
+element "b2" as "object"
+    with
+        id "b2"
+        title "Ben"
+        metadata
+            x_mvote
+                kind "ballot"
+                voter "Ben"
+                votes "Text reminders:3, Phone call:2"
+
+element "b3" as "object"
+    with
+        id "b3"
+        title "Sam"
+        metadata
+            x_mvote
+                kind "ballot"
+                voter "Sam"
+                votes "Printed card:1, Phone call:1, Evening clinic:1, Fridge magnet:1, Same-day slots:1"
+
+element "b4" as "object"
+    with
+        id "b4"
+        title "Lee"
+        metadata
+            x_mvote
+                kind "ballot"
+                voter "Lee"
+                votes "Text reminders:4, Same-day slots:1"
+
+view "view" as "mvote.record@1"
+    with
+        id "view"
+        title "Multivoting record"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "i1"
+                item
+                    id "i2"
+                item
+                    id "i3"
+                item
+                    id "i4"
+                item
+                    id "i5"
+                item
+                    id "i6"
+                item
+                    id "b1"
+                item
+                    id "b2"
+                item
+                    id "b3"
+                item
+                    id "b4"
+        projection
+            options
+                question "Which ways of reminding patients should we try first?"
+                allowance "5 votes each"

@@ -2371,16 +2371,21 @@ def _register_routes(app, project_asset_service) -> None:
             if raw_coords.strip()
             else None
         )
+        from .diagram_scenes import BROWSER_MEMORY, check_memory, memory_setting
         from .studio_scene_engine import compile_studio_scene, slice_scene_response
 
         def _load_tiles(store: DesignStore, _proc: StoreDDNProcess):
             design = store.get_design(design_id, version=version)
             ddn_text = design['version']['ddn_text']
+            check_memory(len(ddn_text))
             scene = compile_studio_scene(
                 ddn_text, view_id=view_id, tile_size=tile_size,
                 review=design['version'].get('status') == 'in_review',
             )
-            return slice_scene_response(scene, coords=coords)
+            answer = slice_scene_response(scene, coords=coords)
+            if coords is None:
+                answer['browser_memory'] = memory_setting('diagram_browser_memory', BROWSER_MEMORY)
+            return answer
 
         return invoke(_load_tiles)
 
@@ -2413,66 +2418,57 @@ def _register_routes(app, project_asset_service) -> None:
     @pga_login_required
     def adhoc_ddn_scene():
         # Intent: draw SBN text the caller holds (an unsaved workspace). It reads nothing from the store and writes nothing, so it needs no project access; it is
-        # exempt from the CSRF token because it changes nothing and its answer cannot be read cross-site. The size is capped, since compiling costs CPU.
-        if (request.content_length or 0) > 4 * 1024 * 1024:
-            return jsonify(success=0, errormsg='That SBN workspace is larger than 4 MiB.'), 413
+        # exempt from the CSRF token because it changes nothing and its answer cannot be read cross-site. Its size is limited by the person's memory setting.
+        from .diagram_scenes import check_memory, unsaved_scene
+
+        uid, _role_ids = principal()
+
+        def _draw(_store: DesignStore, _proc: StoreDDNProcess):
+            check_memory(request.content_length or 0)
+            return unsaved_scene(request.get_json(silent=True) or {}, uid)
+
+        return invoke(_draw)
+
+    @api.route('/cdeadmin/api/ddn/figure', methods=['POST'])
+    @pga_login_required
+    def host_figure():
+        # Intent: write the notation of a ranking, trend, list or map from data the caller holds. It reads nothing and keeps nothing.
+        from ..workspace.figures import write
+        from .diagram_scenes import check_memory
+
+        def _write(_store: DesignStore, _proc: StoreDDNProcess):
+            check_memory(request.content_length or 0)
+            body = request.get_json(silent=True) or {}
+            try:
+                return {'workspace': write(body.get('name'), body.get('data'))}
+            except ValueError as error:
+                raise DesignStoreError(str(error)) from None
+
+        return invoke(_write)
+
+    @api.route('/cdeadmin/api/ddn/types', methods=['GET'])
+    @pga_login_required
+    def diagram_types():
+        from ..workspace.new_diagram import types
+
+        return invoke(lambda _store, _proc: types())
+
+    @api.route('/cdeadmin/api/ddn/new', methods=['POST'])
+    @csrf_exempt
+    @pga_login_required
+    def new_diagram():
+        # Intent: the first text of a new diagram. It writes nothing; the browser saves it as a project asset, which is where access is checked.
+        from ..workspace.new_diagram import snapshot
+
         body = request.get_json(silent=True) or {}
-        from .ddn_elements import workspace_to_ddn_text
-        from .studio_scene_engine import (
-            compile_studio_scene,
-            render_scene_to_svg,
-            slice_scene_response,
-        )
 
-        raw_input = body.get('workspace') or body.get('ddn_text') or ''
-        if isinstance(raw_input, dict) and 'files' not in raw_input:
-            raw_input = {'files': raw_input}
-        elif not raw_input and isinstance(body.get('files'), dict):
-            raw_input = {
-                'format': 'ddn-source-workspace@1',
-                'files': body['files'],
-                'entry': body.get('entry') or next(iter(body['files']), 'model.ddn'),
-                'view': body.get('view_id') or body.get('view'),
-            }
+        def _start(_store: DesignStore, _proc: StoreDDNProcess):
+            try:
+                return snapshot(str(body.get('type') or ''), body.get('title'))
+            except ValueError as error:
+                raise DesignStoreError(str(error)) from None
 
-        def _compile(_store: DesignStore, _proc: StoreDDNProcess):
-            inferred_view = body.get('view_id') or body.get('view')
-            if isinstance(raw_input, str) and raw_input:
-                ddn_text = raw_input
-            elif isinstance(raw_input, dict) and isinstance(raw_input.get('files'), dict):
-                files_map = raw_input['files']
-                if not files_map:
-                    raise DesignStoreError('SBN files map must not be empty')
-                entry_name = (
-                    raw_input.get('entry')
-                    or body.get('entry')
-                    or next(iter(files_map))
-                )
-                ddn_text = str(files_map.get(entry_name) or next(iter(files_map.values())) or '')
-                inferred_view = inferred_view or raw_input.get('view')
-            else:
-                ddn_text, _ent, inferred_view = workspace_to_ddn_text(raw_input)
-            view_id = body.get('view_id') or body.get('view') or inferred_view
-            tile_size = int(body.get('tile_size') or 1024)
-            raw_coords = body.get('coords')
-            if isinstance(raw_coords, str) and raw_coords.strip():
-                coords_list = [c.strip() for c in raw_coords.split(',') if c.strip()]
-            elif isinstance(raw_coords, list):
-                coords_list = [str(c).strip() for c in raw_coords if str(c).strip()]
-            else:
-                coords_list = None
-            scene = compile_studio_scene(
-                ddn_text,
-                view_id=view_id,
-                pinned_positions=body.get('pinned_positions'),
-                tile_size=tile_size,
-            )
-            resp = slice_scene_response(scene, coords=coords_list)
-            if body.get('include_svg'):
-                resp['svg'] = render_scene_to_svg(scene)
-            return resp
-
-        return invoke(_compile)
+        return invoke(_start)
 
     from .library_routes import add_library_routes
 

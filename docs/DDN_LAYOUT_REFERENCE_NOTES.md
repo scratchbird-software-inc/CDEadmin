@@ -1,8 +1,8 @@
-# DDN reference viewer: placement, routing and measurement (review notes)
+# SBN reference viewer: placement, routing and measurement (review notes)
 
-Reviewed 2026-12-03 from `/home/dcalford/Sandbox/Diagram-Design-Notation/project/ddn/packages` (read only; nothing was copied or changed there). By owner direction (AGENTS.md, 2026-12-02) the DDN client-side tools are the **reference display**: where ScratchBird Studio's server-side layout (`studio_scene_engine.py`, tiling) draws something different for the same DDN, ScratchBird Studio's code is corrected, never DDN's.
+Reviewed 2026-12-03 from `/home/dcalford/Sandbox/ScratchBird-Notation/project/sbn/packages` (read only; nothing was copied or changed there). By owner direction (AGENTS.md, 2026-12-02) the SBN client-side tools are the **reference display**: where ScratchBird Studio's server-side layout (`studio_scene_engine.py`, tiling) draws something different for the same SBN, ScratchBird Studio's code is corrected, never SBN's.
 
-**Status of these notes:** a first-pass survey by a reviewing agent, with the exact files and line numbers below. It has **not** yet been compared with ScratchBird Studio's code, and some points are marked unverified by the reviewer. The DDN project is writing formal specifications of this math; these notes are not a substitute for them. Paths are relative to the packages root unless they begin with `standard/` or `docs/`.
+**Status of these notes:** a first-pass survey by a reviewing agent, with the exact files and line numbers below. It has **not** yet been compared with ScratchBird Studio's code, and some points are marked unverified by the reviewer. The SBN project is writing formal specifications of this math; these notes are not a substitute for them. Paths are relative to the packages root unless they begin with `standard/` or `docs/`.
 
 ## Pipeline, in the order it runs
 
@@ -42,7 +42,7 @@ Reviewed 2026-12-03 from `/home/dcalford/Sandbox/Diagram-Design-Notation/project
 
 - `graph-layouts.ts:5-6`: "Deterministic client-side layouts. Every loop is bounded... authored pins always win." Ordering relies on declaration order and JavaScript `localeCompare` (locale dependent); there is no explicit rounding, so coordinates are raw floats.
 - Documented in `docs/DDN/IMPLEMENTATION-DECISIONS.md` (~48, ~83, ~162-168) and `standard/codex/PROPERTIES.md` (603-621 layout defaults; 152 `pinned`; 344-372 `text.fit`/`text.metrics`; 577-588 `table.measurement = default-font`).
-- **No spec text yet says another implementation's output must equal this code's output** (the DDN project is writing it). Exact parity also needs the same text-measurement table and fonts (`project/ddn/assets/fonts`).
+- **No spec text yet says another implementation's output must equal this code's output** (the SBN project is writing it). Exact parity also needs the same text-measurement table and fonts (`project/sbn/assets/fonts`).
 
 ## Not found or only documented
 
@@ -51,6 +51,6 @@ Reviewed 2026-12-03 from `/home/dcalford/Sandbox/Diagram-Design-Notation/project
 
 ## What this means for ScratchBird Studio (to do, not yet done)
 
-- Compare `studio_scene_engine.py` and the shared ERD surface with the above (sizing constants, `layered` ranking and sweeps, port selection, route candidate sort, label placement) on the same DDN input, and correct our code where they differ.
+- Compare `studio_scene_engine.py` and the shared ERD surface with the above (sizing constants, `layered` ranking and sweeps, port selection, route candidate sort, label placement) on the same SBN input, and correct our code where they differ.
 - Our ERD canvas stacks the four modelling levels vertically in one tall diagram and draws text too small to read (see `ALPHA400_FINDINGS.md` 44); the reference lays a view out as one graph with `layered` placement, regions for grouping and a fit that respects both dimensions.
-- Ask the DDN project for the golden measurements and the specification of the measurement table so server-side output can be checked byte for byte.
+- Ask the SBN project for the golden measurements and the specification of the measurement table so server-side output can be checked byte for byte.

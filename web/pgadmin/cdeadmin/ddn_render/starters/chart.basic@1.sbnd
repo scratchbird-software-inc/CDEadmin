@@ -1,0 +1,71 @@
+version sbnd_v1.00
+
+element "r1" as "record"
+    with
+        id "r1"
+        title "Mon"
+        metadata
+            x_record
+                label "Mon"
+                value 3
+                series "A"
+
+element "r2" as "record"
+    with
+        id "r2"
+        title "Mon"
+        metadata
+            x_record
+                label "Mon"
+                value 4
+                series "B"
+
+element "r3" as "record"
+    with
+        id "r3"
+        title "Tue"
+        metadata
+            x_record
+                label "Tue"
+                value 6
+                series "A"
+
+element "r4" as "record"
+    with
+        id "r4"
+        title "Tue"
+        metadata
+            x_record
+                label "Tue"
+                value 2
+                series "B"
+
+view "view" as "chart.basic@1"
+    with
+        id "view"
+        title "Bar, line & area chart"
+        selection
+            include
+                item
+                    id "r1"
+                item
+                    id "r2"
+                item
+                    id "r3"
+                item
+                    id "r4"
+        projection
+            options
+                records
+                    item
+                        id "r1"
+                    item
+                        id "r2"
+                    item
+                        id "r3"
+                    item
+                        id "r4"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"

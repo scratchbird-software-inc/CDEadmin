@@ -29,7 +29,7 @@ export interface DmaicEntryInput {
 }
 /** `incomplete` marks something that is only missing (a phase name): a warning while the file is a draft, an error in a review. */
 export interface DmaicIssue {
-    readonly code: 'DDN-DMAIC-PHASE' | 'DDN-DMAIC-EMPTY' | 'DDN-DMAIC-ORDER' | 'DDN-DMAIC-NUMBER' | 'DDN-DMAIC-EVIDENCE';
+    readonly code: 'SBN-DMAIC-PHASE' | 'SBN-DMAIC-EMPTY' | 'SBN-DMAIC-ORDER' | 'SBN-DMAIC-NUMBER' | 'SBN-DMAIC-EVIDENCE';
     readonly message: string;
     readonly key?: string;
     readonly incomplete?: boolean;

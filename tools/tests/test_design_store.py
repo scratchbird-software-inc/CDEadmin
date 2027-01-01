@@ -54,7 +54,7 @@ _READ_RELATIONS_MJS = (
     / 'web/pgadmin/cdeadmin/workspace/ddn/read_relations.mjs'
 )
 
-SAMPLE_DDN = """version ddn-next-1
+SAMPLE_DDN = """version sbnd_v1.00
 // ScratchBird Studio mapping: scratchrobin.erd.design
 
 element "customers" as "table"
@@ -73,7 +73,7 @@ element "customers_id" as "field"
             datatype "INTEGER"
             nullable false
 
-view "main" as "ddn@1"
+view "main" as "sbn@1"
     with
         id "main"
         title "Main ERD"
@@ -395,7 +395,7 @@ def test_asset_blob_cap_git_sync_dependencies_deployments_and_fts(tmp_path):
     store.link_git(
         q_design['id'],
         repository='local/designs',
-        path='bi/q-revenue.ddn',
+        path='bi/q-revenue.sbnd',
         branch='main',
     )
     pushed = store.export_to_git(q_design['id'], git_repo, commit=True)
@@ -405,7 +405,7 @@ def test_asset_blob_cap_git_sync_dependencies_deployments_and_fts(tmp_path):
     drift_clean = store.check_git_drift(q_design['id'], repo_root=git_repo)
     assert drift_clean['sync_state'] == 'synced'
 
-    ddn_file = git_repo / 'bi/q-revenue.ddn'
+    ddn_file = git_repo / 'bi/q-revenue.sbnd'
     ddn_file.write_text(
         ddn_file.read_text(encoding='utf-8') + '\n// edited in git\n',
         encoding='utf-8',
@@ -471,7 +471,7 @@ def test_live_sqlite_and_duckdb_physical_erd_bridge(tmp_path):
     assert all(is_uuid7(e['id']) for e in sqlite_design['elements'])
     assert all(b['state'] == 'valid' for b in sqlite_design['bindings'])
     exported_sqlite = store.export_ddn(
-        sqlite_design['id'], entry='relations.ddn'
+        sqlite_design['id'], entry='relations.sbnd'
     )
     parsed_sqlite = _run_read_relations('sqlite', exported_sqlite['workspace'])
     assert len(parsed_sqlite['rows']) >= 2
@@ -514,7 +514,7 @@ def test_live_sqlite_and_duckdb_physical_erd_bridge(tmp_path):
     assert all(is_uuid7(e['id']) for e in duck_design['elements'])
     assert all(b['state'] == 'valid' for b in duck_design['bindings'])
     exported_duck = store.export_ddn(
-        duck_design['id'], entry='relations.ddn'
+        duck_design['id'], entry='relations.sbnd'
     )
     parsed_duck = _run_read_relations('duckdb', exported_duck['workspace'])
     assert len(parsed_duck['rows']) >= 2
@@ -642,7 +642,7 @@ def test_firebird_and_mysql_family_physical_erd_bridge(tmp_path):
     )
     assert all(is_uuid7(e['id']) for e in fb_design['elements'])
     assert all(b['state'] == 'valid' for b in fb_design['bindings'])
-    exported_fb = store.export_ddn(fb_design['id'], entry='relations.ddn')
+    exported_fb = store.export_ddn(fb_design['id'], entry='relations.sbnd')
     parsed_fb = _run_read_relations('firebird', exported_fb['workspace'])
     assert len(parsed_fb['rows']) >= 2
     assert len(parsed_fb['field_records']) == 2
@@ -700,7 +700,7 @@ def test_firebird_and_mysql_family_physical_erd_bridge(tmp_path):
         )
         assert all(is_uuid7(e['id']) for e in my_design['elements'])
         assert all(b['state'] == 'valid' for b in my_design['bindings'])
-        exported_my = store.export_ddn(my_design['id'], entry='relations.ddn')
+        exported_my = store.export_ddn(my_design['id'], entry='relations.sbnd')
         parsed_my = _run_read_relations(engine, exported_my['workspace'])
         assert len(parsed_my['rows']) >= 1
         assert len(parsed_my['field_records']) == 1
@@ -753,11 +753,11 @@ def test_legacy_sqlite_file_is_refused_and_imported_beside_a_new_fdb(tmp_path):
         'CREATE TABLE asset_blob (sha256 TEXT PRIMARY KEY, media_type TEXT, bytes BLOB,'
         ' size INTEGER, created_at TEXT);'
         "INSERT INTO design VALUES ('d-1','erd','p','k','Old design',NULL,1,5,'t',5,'t');"
-        "INSERT INTO design_version VALUES ('d-1',1,NULL,'draft','ddn text é','h','ddn-next-1',"
+        "INSERT INTO design_version VALUES ('d-1',1,NULL,'draft','ddn text é','h','sbnd_v1.00',"
         "'n',5,'t','local',NULL);"
         "INSERT INTO asset_blob VALUES ('s','image/png',x'0001ff',3,'t');"
         # a design_version row the new schema rejects (status not allowed)
-        "INSERT INTO design_version VALUES ('d-1',2,1,'bogus','x','h','ddn-next-1','n',5,'t',"
+        "INSERT INTO design_version VALUES ('d-1',2,1,'bogus','x','h','sbnd_v1.00','n',5,'t',"
         "'local',NULL);"
     )
     source.commit()

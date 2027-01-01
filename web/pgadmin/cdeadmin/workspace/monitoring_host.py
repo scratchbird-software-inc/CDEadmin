@@ -451,7 +451,9 @@ def init_app(app, endpoint_service):
     from flask_security import current_user
     from pgadmin.user_login_check import pga_login_required
 
+    from .monitoring_dashboards import host as dashboards
     api = Blueprint('cdeadmin_monitoring', __name__)
+    dashboards.add_dashboard_route(api, app, host, 'firebird')
 
     @api.after_request
     def no_cached_observations(response):
@@ -461,19 +463,14 @@ def init_app(app, endpoint_service):
     @api.route('/cdeadmin/api/monitoring/firebird/definition', methods=['GET', 'PUT', 'POST'])
     @pga_login_required
     def definition():
-        from .assets import (service_for_app, ProjectAssetError,
-                             ProjectAssetConflict, ProjectAssetForbidden)
-        from .dashboard_definitions import DashboardDefinitions
+        from .assets import ProjectAssetError, ProjectAssetConflict, ProjectAssetForbidden
         try:
             sid_text = request.args.get('sid')
             sid = int(sid_text) if sid_text is not None else None
             target = request.args.get('target_id')
             if target == '' or (target is not None and len(target) > 255):
                 raise ValueError('Invalid target')
-            from .dashboard_validation import validate_dashboard
-            definitions = DashboardDefinitions(service_for_app(app), host.definition_scope,
-                lambda snapshot, scope: validate_dashboard(snapshot, scope,
-                    app.config.get('CDEADMIN_DDN_NODE', 'node')))
+            definitions = dashboards.definitions(app, host, 'firebird')
             if request.method == 'GET':
                 data = (definitions.published(current_user.id, sid, target)
                         if request.args.get('published') == '1' else
@@ -482,8 +479,8 @@ def init_app(app, endpoint_service):
                 data = definitions.publish(current_user.id, sid, target,
                                            request.get_json(silent=True))
             else:
-                data = definitions.save(current_user.id, sid, target,
-                                        request.get_json(silent=True))
+                data = dashboards.with_problem(definitions.save(
+                    current_user.id, sid, target, request.get_json(silent=True)), 'firebird')
             return jsonify(success=1, data=data)
         except (PermissionError, ProjectAssetForbidden):
             return jsonify(success=0, errormsg='Dashboard scope is not authorized'), 403

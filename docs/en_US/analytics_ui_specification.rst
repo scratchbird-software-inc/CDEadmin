@@ -19,7 +19,7 @@ functions and forms in :doc:`analytics_ui_donor_review`. Mockups of the main scr
 ``design_assets/analytics/index.html``.
 
 It applies the recorded owner decisions for BI (``AGENTS.md``, 2026-11-08 and 2026-11-10): questions
-and dashboards are DDN designs kept in the local Firebird design store (``designs.fdb``) and Git with directed save points and the statuses
+and dashboards are SBN designs kept in the local Firebird design store (``designs.fdb``) and Git with directed save points and the statuses
 Draft, In-progress, In-review and Accepted; accepting makes a version active but switches on no outward
 effect; one structured query model is shared with the visual SQL builder; no write-back in the first
 release; the optional AI mode only drafts; the dashboard server is a display-only viewer mode; importers
@@ -69,7 +69,7 @@ Identifiers like ``E07``, ``G09`` and ``FM29`` point to rows in :doc:`analytics_
      - Display a dashboard: filter bar, tabs, cards, refresh. Display only: no layout or binding edits.
      - Library, links, User Dashboard hot button
    * - Dashboard Designer
-     - Design a dashboard on the shared DDN designer libraries: cards, tabs, filters, mappings, interaction. Opened only from an authorised menu item.
+     - Design a dashboard on the shared SBN designer libraries: cards, tabs, filters, mappings, interaction. Opened only from an authorised menu item.
      - Viewer "Edit dashboard" (authorised), Library "Edit"
    * - Model
      - Define a reusable source: a table, view or query with curated fields, metrics and saved filters. One concept for the donors' dataset and model.
@@ -909,11 +909,11 @@ Controls are: **large** (icon and label), **small** (icon with tooltip), **segme
 6.4 Dashboard Designer
 ~~~~~~~~~~~~~~~~~~~~~~
 
-**Purpose.** Design a dashboard on the shared DDN designer libraries: cards, tabs, filters, mappings, interaction. Opened only from an authorised menu item.
+**Purpose.** Design a dashboard on the shared SBN designer libraries: cards, tabs, filters, mappings, interaction. Opened only from an authorised menu item.
 
-**Display areas.** Canvas in the first area; an optional second area shows the selected card's query or the DDN text.
+**Display areas.** Canvas in the first area; an optional second area shows the selected card's query or the SBN text.
 
-**Content choices:** Canvas, Card query, DDN text, Checks.  **Presentations:** Canvas, Outline.
+**Content choices:** Canvas, Card query, SBN text, Checks.  **Presentations:** Canvas, Outline.
 
 *TiB tab "Design"*
 
@@ -1203,7 +1203,7 @@ Controls are: **large** (icon and label), **small** (icon with tooltip), **segme
      - small
      - B15
    * - 
-     - Export DDN
+     - Export SBN
      - ``ddn_export``
      - small
      - B15
@@ -1994,7 +1994,7 @@ age or "Live", unsaved marker, running progress with cancel. A truncated or samp
 * Accepting a version applies it; it never starts alerts, subscriptions, publications or embeds. Those are separate
   reviewed switches with their own forms.
 * Imported monitoring cards are static snapshots; BI never shows live collector values.
-* Imports (Superset, Metabase, DDN) create Drafts and report what could not be converted.
+* Imports (Superset, Metabase, SBN) create Drafts and report what could not be converted.
 
 12. Owner decisions
 -------------------
@@ -2021,7 +2021,7 @@ Storage and language (owner clarification, 2026-11-29)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * All local application files are Firebird databases (``.fdb``); SQLite is no longer the local store. The design
-  store is ``designs.fdb`` (the earlier ``designs.db`` name is superseded) and holds DDN, versions, save points,
+  store is ``designs.fdb`` (the earlier ``designs.db`` name is superseded) and holds SBN, versions, save points,
   bindings, assets and the library tree.
 * Application configuration stays in the local configuration database (``user_configuration.fdb``).
 * Result sets and refresh sets are kept in a further Firebird database, separate from the configuration.

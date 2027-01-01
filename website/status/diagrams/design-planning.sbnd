@@ -1,0 +1,4476 @@
+version sbnd_v1.00
+
+element "st::area::model-designer::done" as "record"
+    with
+        id "st::area::model-designer::done"
+        title "Model designer (339): Done"
+        metadata
+            x_record
+                label "Model designer (339)"
+                value 34
+                series "Done"
+
+element "st::area::model-designer::todo" as "record"
+    with
+        id "st::area::model-designer::todo"
+        title "Model designer (339): Still to do"
+        metadata
+            x_record
+                label "Model designer (339)"
+                value 66
+                series "Still to do"
+
+element "st::area::compare-and-change-plan::done" as "record"
+    with
+        id "st::area::compare-and-change-plan::done"
+        title "Compare and change plan (191): Done"
+        metadata
+            x_record
+                label "Compare and change plan (191)"
+                value 8
+                series "Done"
+
+element "st::area::compare-and-change-plan::todo" as "record"
+    with
+        id "st::area::compare-and-change-plan::todo"
+        title "Compare and change plan (191): Still to do"
+        metadata
+            x_record
+                label "Compare and change plan (191)"
+                value 92
+                series "Still to do"
+
+element "st::area::diagram::done" as "record"
+    with
+        id "st::area::diagram::done"
+        title "Diagram (92): Done"
+        metadata
+            x_record
+                label "Diagram (92)"
+                value 0
+                series "Done"
+
+element "st::area::diagram::todo" as "record"
+    with
+        id "st::area::diagram::todo"
+        title "Diagram (92): Still to do"
+        metadata
+            x_record
+                label "Diagram (92)"
+                value 100
+                series "Still to do"
+
+element "st::area::landscape::done" as "record"
+    with
+        id "st::area::landscape::done"
+        title "Landscape (159): Done"
+        metadata
+            x_record
+                label "Landscape (159)"
+                value 6
+                series "Done"
+
+element "st::area::landscape::todo" as "record"
+    with
+        id "st::area::landscape::todo"
+        title "Landscape (159): Still to do"
+        metadata
+            x_record
+                label "Landscape (159)"
+                value 94
+                series "Still to do"
+
+element "st::area::whiteboard::done" as "record"
+    with
+        id "st::area::whiteboard::done"
+        title "Whiteboard (101): Done"
+        metadata
+            x_record
+                label "Whiteboard (101)"
+                value 0
+                series "Done"
+
+element "st::area::whiteboard::todo" as "record"
+    with
+        id "st::area::whiteboard::todo"
+        title "Whiteboard (101): Still to do"
+        metadata
+            x_record
+                label "Whiteboard (101)"
+                value 100
+                series "Still to do"
+
+element "st::area::mind-map::done" as "record"
+    with
+        id "st::area::mind-map::done"
+        title "Mind map (83): Done"
+        metadata
+            x_record
+                label "Mind map (83)"
+                value 0
+                series "Done"
+
+element "st::area::mind-map::todo" as "record"
+    with
+        id "st::area::mind-map::todo"
+        title "Mind map (83): Still to do"
+        metadata
+            x_record
+                label "Mind map (83)"
+                value 100
+                series "Still to do"
+
+element "st::area::document::done" as "record"
+    with
+        id "st::area::document::done"
+        title "Document (190): Done"
+        metadata
+            x_record
+                label "Document (190)"
+                value 8
+                series "Done"
+
+element "st::area::document::todo" as "record"
+    with
+        id "st::area::document::todo"
+        title "Document (190): Still to do"
+        metadata
+            x_record
+                label "Document (190)"
+                value 92
+                series "Still to do"
+
+element "st::area::data-dictionary::done" as "record"
+    with
+        id "st::area::data-dictionary::done"
+        title "Data dictionary (144): Done"
+        metadata
+            x_record
+                label "Data dictionary (144)"
+                value 4
+                series "Done"
+
+element "st::area::data-dictionary::todo" as "record"
+    with
+        id "st::area::data-dictionary::todo"
+        title "Data dictionary (144): Still to do"
+        metadata
+            x_record
+                label "Data dictionary (144)"
+                value 96
+                series "Still to do"
+
+element "st::area::screen-mesh-designer::done" as "record"
+    with
+        id "st::area::screen-mesh-designer::done"
+        title "Screen mesh designer (114): Done"
+        metadata
+            x_record
+                label "Screen mesh designer (114)"
+                value 37
+                series "Done"
+
+element "st::area::screen-mesh-designer::todo" as "record"
+    with
+        id "st::area::screen-mesh-designer::todo"
+        title "Screen mesh designer (114): Still to do"
+        metadata
+            x_record
+                label "Screen mesh designer (114)"
+                value 63
+                series "Still to do"
+
+element "st::area::cube-designer::done" as "record"
+    with
+        id "st::area::cube-designer::done"
+        title "Cube designer (133): Done"
+        metadata
+            x_record
+                label "Cube designer (133)"
+                value 57
+                series "Done"
+
+element "st::area::cube-designer::todo" as "record"
+    with
+        id "st::area::cube-designer::todo"
+        title "Cube designer (133): Still to do"
+        metadata
+            x_record
+                label "Cube designer (133)"
+                value 43
+                series "Still to do"
+
+element "st::group::model-designer::model-add::done" as "record"
+    with
+        id "st::group::model-designer::model-add::done"
+        title "Add (20): Done"
+        metadata
+            x_record
+                label "Add (20)"
+                value 43
+                series "Done"
+
+element "st::group::model-designer::model-add::todo" as "record"
+    with
+        id "st::group::model-designer::model-add::todo"
+        title "Add (20): Still to do"
+        metadata
+            x_record
+                label "Add (20)"
+                value 57
+                series "Still to do"
+
+element "st::group::model-designer::model-level::done" as "record"
+    with
+        id "st::group::model-designer::model-level::done"
+        title "Level (5): Done"
+        metadata
+            x_record
+                label "Level (5)"
+                value 75
+                series "Done"
+
+element "st::group::model-designer::model-level::todo" as "record"
+    with
+        id "st::group::model-designer::model-level::todo"
+        title "Level (5): Still to do"
+        metadata
+            x_record
+                label "Level (5)"
+                value 25
+                series "Still to do"
+
+element "st::group::model-designer::versions-versions::done" as "record"
+    with
+        id "st::group::model-designer::versions-versions::done"
+        title "Versions (20): Done"
+        metadata
+            x_record
+                label "Versions (20)"
+                value 43
+                series "Done"
+
+element "st::group::model-designer::versions-versions::todo" as "record"
+    with
+        id "st::group::model-designer::versions-versions::todo"
+        title "Versions (20): Still to do"
+        metadata
+            x_record
+                label "Versions (20)"
+                value 57
+                series "Still to do"
+
+element "st::group::model-designer::versions-review::done" as "record"
+    with
+        id "st::group::model-designer::versions-review::done"
+        title "Review (25): Done"
+        metadata
+            x_record
+                label "Review (25)"
+                value 65
+                series "Done"
+
+element "st::group::model-designer::versions-review::todo" as "record"
+    with
+        id "st::group::model-designer::versions-review::todo"
+        title "Review (25): Still to do"
+        metadata
+            x_record
+                label "Review (25)"
+                value 35
+                series "Still to do"
+
+element "st::group::model-designer::files-files::done" as "record"
+    with
+        id "st::group::model-designer::files-files::done"
+        title "Files (45): Done"
+        metadata
+            x_record
+                label "Files (45)"
+                value 16
+                series "Done"
+
+element "st::group::model-designer::files-files::todo" as "record"
+    with
+        id "st::group::model-designer::files-files::todo"
+        title "Files (45): Still to do"
+        metadata
+            x_record
+                label "Files (45)"
+                value 84
+                series "Still to do"
+
+element "st::group::model-designer::files-exchange::done" as "record"
+    with
+        id "st::group::model-designer::files-exchange::done"
+        title "Exchange (45): Done"
+        metadata
+            x_record
+                label "Exchange (45)"
+                value 22
+                series "Done"
+
+element "st::group::model-designer::files-exchange::todo" as "record"
+    with
+        id "st::group::model-designer::files-exchange::todo"
+        title "Exchange (45): Still to do"
+        metadata
+            x_record
+                label "Exchange (45)"
+                value 78
+                series "Still to do"
+
+element "st::group::model-designer::files-reverse::done" as "record"
+    with
+        id "st::group::model-designer::files-reverse::done"
+        title "Reverse (25): Done"
+        metadata
+            x_record
+                label "Reverse (25)"
+                value 20
+                series "Done"
+
+element "st::group::model-designer::files-reverse::todo" as "record"
+    with
+        id "st::group::model-designer::files-reverse::todo"
+        title "Reverse (25): Still to do"
+        metadata
+            x_record
+                label "Reverse (25)"
+                value 80
+                series "Still to do"
+
+element "st::group::model-designer::attributes-data::done" as "record"
+    with
+        id "st::group::model-designer::attributes-data::done"
+        title "Data (2): Done"
+        metadata
+            x_record
+                label "Data (2)"
+                value 25
+                series "Done"
+
+element "st::group::model-designer::attributes-data::todo" as "record"
+    with
+        id "st::group::model-designer::attributes-data::todo"
+        title "Data (2): Still to do"
+        metadata
+            x_record
+                label "Data (2)"
+                value 75
+                series "Still to do"
+
+element "st::group::model-designer::layout-arrange::done" as "record"
+    with
+        id "st::group::model-designer::layout-arrange::done"
+        title "Arrange (11): Done"
+        metadata
+            x_record
+                label "Arrange (11)"
+                value 50
+                series "Done"
+
+element "st::group::model-designer::layout-arrange::todo" as "record"
+    with
+        id "st::group::model-designer::layout-arrange::todo"
+        title "Arrange (11): Still to do"
+        metadata
+            x_record
+                label "Arrange (11)"
+                value 50
+                series "Still to do"
+
+element "st::group::model-designer::layout-notation::done" as "record"
+    with
+        id "st::group::model-designer::layout-notation::done"
+        title "Notation (5): Done"
+        metadata
+            x_record
+                label "Notation (5)"
+                value 0
+                series "Done"
+
+element "st::group::model-designer::layout-notation::todo" as "record"
+    with
+        id "st::group::model-designer::layout-notation::todo"
+        title "Notation (5): Still to do"
+        metadata
+            x_record
+                label "Notation (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::model-designer::generate-generate::done" as "record"
+    with
+        id "st::group::model-designer::generate-generate::done"
+        title "Generate (45): Done"
+        metadata
+            x_record
+                label "Generate (45)"
+                value 33
+                series "Done"
+
+element "st::group::model-designer::generate-generate::todo" as "record"
+    with
+        id "st::group::model-designer::generate-generate::todo"
+        title "Generate (45): Still to do"
+        metadata
+            x_record
+                label "Generate (45)"
+                value 67
+                series "Still to do"
+
+element "st::group::model-designer::generate-compare::done" as "record"
+    with
+        id "st::group::model-designer::generate-compare::done"
+        title "Compare (40): Done"
+        metadata
+            x_record
+                label "Compare (40)"
+                value 0
+                series "Done"
+
+element "st::group::model-designer::generate-compare::todo" as "record"
+    with
+        id "st::group::model-designer::generate-compare::todo"
+        title "Compare (40): Still to do"
+        metadata
+            x_record
+                label "Compare (40)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::model-designer::dp-model-designer-new-model::done" as "record"
+    with
+        id "st::dialog::model-designer::dp-model-designer-new-model::done"
+        title "New model dialog (28): Done"
+        metadata
+            x_record
+                label "New model dialog (28)"
+                value 89
+                series "Done"
+
+element "st::dialog::model-designer::dp-model-designer-new-model::todo" as "record"
+    with
+        id "st::dialog::model-designer::dp-model-designer-new-model::todo"
+        title "New model dialog (28): Still to do"
+        metadata
+            x_record
+                label "New model dialog (28)"
+                value 11
+                series "Still to do"
+
+element "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::done" as "record"
+    with
+        id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::done"
+        title "Naming standards waiver dialog (9): Done"
+        metadata
+            x_record
+                label "Naming standards waiver dialog (9)"
+                value 100
+                series "Done"
+
+element "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::todo" as "record"
+    with
+        id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::todo"
+        title "Naming standards waiver dialog (9): Still to do"
+        metadata
+            x_record
+                label "Naming standards waiver dialog (9)"
+                value 0
+                series "Still to do"
+
+element "st::dialog::model-designer::dp-model-designer-data-type-map::done" as "record"
+    with
+        id "st::dialog::model-designer::dp-model-designer-data-type-map::done"
+        title "Data type map dialog (14): Done"
+        metadata
+            x_record
+                label "Data type map dialog (14)"
+                value 21
+                series "Done"
+
+element "st::dialog::model-designer::dp-model-designer-data-type-map::todo" as "record"
+    with
+        id "st::dialog::model-designer::dp-model-designer-data-type-map::todo"
+        title "Data type map dialog (14): Still to do"
+        metadata
+            x_record
+                label "Data type map dialog (14)"
+                value 79
+                series "Still to do"
+
+element "st::control::dp-model-designer-model-level-level::done" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-level::done"
+        title "Level (1): Done"
+        metadata
+            x_record
+                label "Level (1)"
+                value 75
+                series "Done"
+
+element "st::control::dp-model-designer-model-level-level::todo" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-level::todo"
+        title "Level (1): Still to do"
+        metadata
+            x_record
+                label "Level (1)"
+                value 25
+                series "Still to do"
+
+element "st::control::dp-model-designer-model-level-conceptual::done" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-conceptual::done"
+        title "Conceptual (1): Done"
+        metadata
+            x_record
+                label "Conceptual (1)"
+                value 75
+                series "Done"
+
+element "st::control::dp-model-designer-model-level-conceptual::todo" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-conceptual::todo"
+        title "Conceptual (1): Still to do"
+        metadata
+            x_record
+                label "Conceptual (1)"
+                value 25
+                series "Still to do"
+
+element "st::control::dp-model-designer-model-level-logical::done" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-logical::done"
+        title "Logical (1): Done"
+        metadata
+            x_record
+                label "Logical (1)"
+                value 75
+                series "Done"
+
+element "st::control::dp-model-designer-model-level-logical::todo" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-logical::todo"
+        title "Logical (1): Still to do"
+        metadata
+            x_record
+                label "Logical (1)"
+                value 25
+                series "Still to do"
+
+element "st::control::dp-model-designer-model-level-physical::done" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-physical::done"
+        title "Physical (1): Done"
+        metadata
+            x_record
+                label "Physical (1)"
+                value 75
+                series "Done"
+
+element "st::control::dp-model-designer-model-level-physical::todo" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-physical::todo"
+        title "Physical (1): Still to do"
+        metadata
+            x_record
+                label "Physical (1)"
+                value 25
+                series "Still to do"
+
+element "st::control::dp-model-designer-model-level-deployment::done" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-deployment::done"
+        title "Deployment (1): Done"
+        metadata
+            x_record
+                label "Deployment (1)"
+                value 75
+                series "Done"
+
+element "st::control::dp-model-designer-model-level-deployment::todo" as "record"
+    with
+        id "st::control::dp-model-designer-model-level-deployment::todo"
+        title "Deployment (1): Still to do"
+        metadata
+            x_record
+                label "Deployment (1)"
+                value 25
+                series "Still to do"
+
+element "st::group::compare-and-change-plan::compare-compare::done" as "record"
+    with
+        id "st::group::compare-and-change-plan::compare-compare::done"
+        title "Compare (65): Done"
+        metadata
+            x_record
+                label "Compare (65)"
+                value 5
+                series "Done"
+
+element "st::group::compare-and-change-plan::compare-compare::todo" as "record"
+    with
+        id "st::group::compare-and-change-plan::compare-compare::todo"
+        title "Compare (65): Still to do"
+        metadata
+            x_record
+                label "Compare (65)"
+                value 95
+                series "Still to do"
+
+element "st::group::compare-and-change-plan::compare-carry::done" as "record"
+    with
+        id "st::group::compare-and-change-plan::compare-carry::done"
+        title "Carry (41): Done"
+        metadata
+            x_record
+                label "Carry (41)"
+                value 0
+                series "Done"
+
+element "st::group::compare-and-change-plan::compare-carry::todo" as "record"
+    with
+        id "st::group::compare-and-change-plan::compare-carry::todo"
+        title "Carry (41): Still to do"
+        metadata
+            x_record
+                label "Carry (41)"
+                value 100
+                series "Still to do"
+
+element "st::group::compare-and-change-plan::compare-plan::done" as "record"
+    with
+        id "st::group::compare-and-change-plan::compare-plan::done"
+        title "Plan (50): Done"
+        metadata
+            x_record
+                label "Plan (50)"
+                value 20
+                series "Done"
+
+element "st::group::compare-and-change-plan::compare-plan::todo" as "record"
+    with
+        id "st::group::compare-and-change-plan::compare-plan::todo"
+        title "Plan (50): Still to do"
+        metadata
+            x_record
+                label "Plan (50)"
+                value 80
+                series "Still to do"
+
+element "st::group::compare-and-change-plan::filters-show::done" as "record"
+    with
+        id "st::group::compare-and-change-plan::filters-show::done"
+        title "Show (3): Done"
+        metadata
+            x_record
+                label "Show (3)"
+                value 25
+                series "Done"
+
+element "st::group::compare-and-change-plan::filters-show::todo" as "record"
+    with
+        id "st::group::compare-and-change-plan::filters-show::todo"
+        title "Show (3): Still to do"
+        metadata
+            x_record
+                label "Show (3)"
+                value 75
+                series "Still to do"
+
+element "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::done" as "record"
+    with
+        id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::done"
+        title "Change plan dialog (32): Done"
+        metadata
+            x_record
+                label "Change plan dialog (32)"
+                value 6
+                series "Done"
+
+element "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::todo" as "record"
+    with
+        id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::todo"
+        title "Change plan dialog (32): Still to do"
+        metadata
+            x_record
+                label "Change plan dialog (32)"
+                value 94
+                series "Still to do"
+
+element "st::group::diagram::diagram-add::done" as "record"
+    with
+        id "st::group::diagram::diagram-add::done"
+        title "Add (11): Done"
+        metadata
+            x_record
+                label "Add (11)"
+                value 0
+                series "Done"
+
+element "st::group::diagram::diagram-add::todo" as "record"
+    with
+        id "st::group::diagram::diagram-add::todo"
+        title "Add (11): Still to do"
+        metadata
+            x_record
+                label "Add (11)"
+                value 100
+                series "Still to do"
+
+element "st::group::diagram::diagram-notation::done" as "record"
+    with
+        id "st::group::diagram::diagram-notation::done"
+        title "Notation (16): Done"
+        metadata
+            x_record
+                label "Notation (16)"
+                value 0
+                series "Done"
+
+element "st::group::diagram::diagram-notation::todo" as "record"
+    with
+        id "st::group::diagram::diagram-notation::todo"
+        title "Notation (16): Still to do"
+        metadata
+            x_record
+                label "Notation (16)"
+                value 100
+                series "Still to do"
+
+element "st::group::diagram::arrange-layout::done" as "record"
+    with
+        id "st::group::diagram::arrange-layout::done"
+        title "Layout (7): Done"
+        metadata
+            x_record
+                label "Layout (7)"
+                value 0
+                series "Done"
+
+element "st::group::diagram::arrange-layout::todo" as "record"
+    with
+        id "st::group::diagram::arrange-layout::todo"
+        title "Layout (7): Still to do"
+        metadata
+            x_record
+                label "Layout (7)"
+                value 100
+                series "Still to do"
+
+element "st::group::diagram::data-bind::done" as "record"
+    with
+        id "st::group::diagram::data-bind::done"
+        title "Bind (20): Done"
+        metadata
+            x_record
+                label "Bind (20)"
+                value 0
+                series "Done"
+
+element "st::group::diagram::data-bind::todo" as "record"
+    with
+        id "st::group::diagram::data-bind::todo"
+        title "Bind (20): Still to do"
+        metadata
+            x_record
+                label "Bind (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::diagram::review-version::done" as "record"
+    with
+        id "st::group::diagram::review-version::done"
+        title "Version (15): Done"
+        metadata
+            x_record
+                label "Version (15)"
+                value 0
+                series "Done"
+
+element "st::group::diagram::review-version::todo" as "record"
+    with
+        id "st::group::diagram::review-version::todo"
+        title "Version (15): Still to do"
+        metadata
+            x_record
+                label "Version (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::diagram::export-export::done" as "record"
+    with
+        id "st::group::diagram::export-export::done"
+        title "Export (10): Done"
+        metadata
+            x_record
+                label "Export (10)"
+                value 0
+                series "Done"
+
+element "st::group::diagram::export-export::todo" as "record"
+    with
+        id "st::group::diagram::export-export::todo"
+        title "Export (10): Still to do"
+        metadata
+            x_record
+                label "Export (10)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::diagram::dp-diagram-save-diagram::done" as "record"
+    with
+        id "st::dialog::diagram::dp-diagram-save-diagram::done"
+        title "Save diagram dialog (4): Done"
+        metadata
+            x_record
+                label "Save diagram dialog (4)"
+                value 0
+                series "Done"
+
+element "st::dialog::diagram::dp-diagram-save-diagram::todo" as "record"
+    with
+        id "st::dialog::diagram::dp-diagram-save-diagram::todo"
+        title "Save diagram dialog (4): Still to do"
+        metadata
+            x_record
+                label "Save diagram dialog (4)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::diagram::dp-diagram-bind-to-data::done" as "record"
+    with
+        id "st::dialog::diagram::dp-diagram-bind-to-data::done"
+        title "Bind to data dialog (9): Done"
+        metadata
+            x_record
+                label "Bind to data dialog (9)"
+                value 0
+                series "Done"
+
+element "st::dialog::diagram::dp-diagram-bind-to-data::todo" as "record"
+    with
+        id "st::dialog::diagram::dp-diagram-bind-to-data::todo"
+        title "Bind to data dialog (9): Still to do"
+        metadata
+            x_record
+                label "Bind to data dialog (9)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::landscape-add::done" as "record"
+    with
+        id "st::group::landscape::landscape-add::done"
+        title "Add (20): Done"
+        metadata
+            x_record
+                label "Add (20)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::landscape-add::todo" as "record"
+    with
+        id "st::group::landscape::landscape-add::todo"
+        title "Add (20): Still to do"
+        metadata
+            x_record
+                label "Add (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::landscape-overlay::done" as "record"
+    with
+        id "st::group::landscape::landscape-overlay::done"
+        title "Overlay (41): Done"
+        metadata
+            x_record
+                label "Overlay (41)"
+                value 24
+                series "Done"
+
+element "st::group::landscape::landscape-overlay::todo" as "record"
+    with
+        id "st::group::landscape::landscape-overlay::todo"
+        title "Overlay (41): Still to do"
+        metadata
+            x_record
+                label "Overlay (41)"
+                value 76
+                series "Still to do"
+
+element "st::group::landscape::landscape-generate::done" as "record"
+    with
+        id "st::group::landscape::landscape-generate::done"
+        title "Generate (26): Done"
+        metadata
+            x_record
+                label "Generate (26)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::landscape-generate::todo" as "record"
+    with
+        id "st::group::landscape::landscape-generate::todo"
+        title "Generate (26): Still to do"
+        metadata
+            x_record
+                label "Generate (26)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::deployment-places::done" as "record"
+    with
+        id "st::group::landscape::deployment-places::done"
+        title "Places (3): Done"
+        metadata
+            x_record
+                label "Places (3)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::deployment-places::todo" as "record"
+    with
+        id "st::group::landscape::deployment-places::todo"
+        title "Places (3): Still to do"
+        metadata
+            x_record
+                label "Places (3)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::deployment-devices::done" as "record"
+    with
+        id "st::group::landscape::deployment-devices::done"
+        title "Devices (5): Done"
+        metadata
+            x_record
+                label "Devices (5)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::deployment-devices::todo" as "record"
+    with
+        id "st::group::landscape::deployment-devices::todo"
+        title "Devices (5): Still to do"
+        metadata
+            x_record
+                label "Devices (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::deployment-rack::done" as "record"
+    with
+        id "st::group::landscape::deployment-rack::done"
+        title "Rack (20): Done"
+        metadata
+            x_record
+                label "Rack (20)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::deployment-rack::todo" as "record"
+    with
+        id "st::group::landscape::deployment-rack::todo"
+        title "Rack (20): Still to do"
+        metadata
+            x_record
+                label "Rack (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::drift-resolve::done" as "record"
+    with
+        id "st::group::landscape::drift-resolve::done"
+        title "Resolve (10): Done"
+        metadata
+            x_record
+                label "Resolve (10)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::drift-resolve::todo" as "record"
+    with
+        id "st::group::landscape::drift-resolve::todo"
+        title "Resolve (10): Still to do"
+        metadata
+            x_record
+                label "Resolve (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::save-save::done" as "record"
+    with
+        id "st::group::landscape::save-save::done"
+        title "Save (15): Done"
+        metadata
+            x_record
+                label "Save (15)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::save-save::todo" as "record"
+    with
+        id "st::group::landscape::save-save::todo"
+        title "Save (15): Still to do"
+        metadata
+            x_record
+                label "Save (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::landscape::save-share::done" as "record"
+    with
+        id "st::group::landscape::save-share::done"
+        title "Share (5): Done"
+        metadata
+            x_record
+                label "Share (5)"
+                value 0
+                series "Done"
+
+element "st::group::landscape::save-share::todo" as "record"
+    with
+        id "st::group::landscape::save-share::todo"
+        title "Share (5): Still to do"
+        metadata
+            x_record
+                label "Share (5)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::landscape::dp-landscape-drift-overlay-choice::done" as "record"
+    with
+        id "st::dialog::landscape::dp-landscape-drift-overlay-choice::done"
+        title "Drift overlay choice dialog (14): Done"
+        metadata
+            x_record
+                label "Drift overlay choice dialog (14)"
+                value 0
+                series "Done"
+
+element "st::dialog::landscape::dp-landscape-drift-overlay-choice::todo" as "record"
+    with
+        id "st::dialog::landscape::dp-landscape-drift-overlay-choice::todo"
+        title "Drift overlay choice dialog (14): Still to do"
+        metadata
+            x_record
+                label "Drift overlay choice dialog (14)"
+                value 100
+                series "Still to do"
+
+element "st::group::whiteboard::draw-draw::done" as "record"
+    with
+        id "st::group::whiteboard::draw-draw::done"
+        title "Draw (40): Done"
+        metadata
+            x_record
+                label "Draw (40)"
+                value 0
+                series "Done"
+
+element "st::group::whiteboard::draw-draw::todo" as "record"
+    with
+        id "st::group::whiteboard::draw-draw::todo"
+        title "Draw (40): Still to do"
+        metadata
+            x_record
+                label "Draw (40)"
+                value 100
+                series "Still to do"
+
+element "st::group::whiteboard::draw-sticky::done" as "record"
+    with
+        id "st::group::whiteboard::draw-sticky::done"
+        title "Sticky (5): Done"
+        metadata
+            x_record
+                label "Sticky (5)"
+                value 0
+                series "Done"
+
+element "st::group::whiteboard::draw-sticky::todo" as "record"
+    with
+        id "st::group::whiteboard::draw-sticky::todo"
+        title "Sticky (5): Still to do"
+        metadata
+            x_record
+                label "Sticky (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::whiteboard::promote-promote::done" as "record"
+    with
+        id "st::group::whiteboard::promote-promote::done"
+        title "Promote (41): Done"
+        metadata
+            x_record
+                label "Promote (41)"
+                value 0
+                series "Done"
+
+element "st::group::whiteboard::promote-promote::todo" as "record"
+    with
+        id "st::group::whiteboard::promote-promote::todo"
+        title "Promote (41): Still to do"
+        metadata
+            x_record
+                label "Promote (41)"
+                value 100
+                series "Still to do"
+
+element "st::group::whiteboard::save-save::done" as "record"
+    with
+        id "st::group::whiteboard::save-save::done"
+        title "Save (15): Done"
+        metadata
+            x_record
+                label "Save (15)"
+                value 0
+                series "Done"
+
+element "st::group::whiteboard::save-save::todo" as "record"
+    with
+        id "st::group::whiteboard::save-save::todo"
+        title "Save (15): Still to do"
+        metadata
+            x_record
+                label "Save (15)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-whiteboard-draw-draw-box::done" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-box::done"
+        title "Box (5): Done"
+        metadata
+            x_record
+                label "Box (5)"
+                value 0
+                series "Done"
+
+element "st::control::dp-whiteboard-draw-draw-box::todo" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-box::todo"
+        title "Box (5): Still to do"
+        metadata
+            x_record
+                label "Box (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-whiteboard-draw-draw-link::done" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-link::done"
+        title "Link (5): Done"
+        metadata
+            x_record
+                label "Link (5)"
+                value 0
+                series "Done"
+
+element "st::control::dp-whiteboard-draw-draw-link::todo" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-link::todo"
+        title "Link (5): Still to do"
+        metadata
+            x_record
+                label "Link (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-whiteboard-draw-draw-note::done" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-note::done"
+        title "Note (5): Done"
+        metadata
+            x_record
+                label "Note (5)"
+                value 0
+                series "Done"
+
+element "st::control::dp-whiteboard-draw-draw-note::todo" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-note::todo"
+        title "Note (5): Still to do"
+        metadata
+            x_record
+                label "Note (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-whiteboard-draw-draw-pen::done" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-pen::done"
+        title "Pen (20): Done"
+        metadata
+            x_record
+                label "Pen (20)"
+                value 0
+                series "Done"
+
+element "st::control::dp-whiteboard-draw-draw-pen::todo" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-pen::todo"
+        title "Pen (20): Still to do"
+        metadata
+            x_record
+                label "Pen (20)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-whiteboard-draw-draw-image::done" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-image::done"
+        title "Image (5): Done"
+        metadata
+            x_record
+                label "Image (5)"
+                value 0
+                series "Done"
+
+element "st::control::dp-whiteboard-draw-draw-image::todo" as "record"
+    with
+        id "st::control::dp-whiteboard-draw-draw-image::todo"
+        title "Image (5): Still to do"
+        metadata
+            x_record
+                label "Image (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::mind-map::branch-branch::done" as "record"
+    with
+        id "st::group::mind-map::branch-branch::done"
+        title "Branch (12): Done"
+        metadata
+            x_record
+                label "Branch (12)"
+                value 0
+                series "Done"
+
+element "st::group::mind-map::branch-branch::todo" as "record"
+    with
+        id "st::group::mind-map::branch-branch::todo"
+        title "Branch (12): Still to do"
+        metadata
+            x_record
+                label "Branch (12)"
+                value 100
+                series "Still to do"
+
+element "st::group::mind-map::branch-link::done" as "record"
+    with
+        id "st::group::mind-map::branch-link::done"
+        title "Link (20): Done"
+        metadata
+            x_record
+                label "Link (20)"
+                value 0
+                series "Done"
+
+element "st::group::mind-map::branch-link::todo" as "record"
+    with
+        id "st::group::mind-map::branch-link::todo"
+        title "Link (20): Still to do"
+        metadata
+            x_record
+                label "Link (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::mind-map::branch-notes::done" as "record"
+    with
+        id "st::group::mind-map::branch-notes::done"
+        title "Notes (5): Done"
+        metadata
+            x_record
+                label "Notes (5)"
+                value 0
+                series "Done"
+
+element "st::group::mind-map::branch-notes::todo" as "record"
+    with
+        id "st::group::mind-map::branch-notes::todo"
+        title "Notes (5): Still to do"
+        metadata
+            x_record
+                label "Notes (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::mind-map::work-convert::done" as "record"
+    with
+        id "st::group::mind-map::work-convert::done"
+        title "Convert (20): Done"
+        metadata
+            x_record
+                label "Convert (20)"
+                value 0
+                series "Done"
+
+element "st::group::mind-map::work-convert::todo" as "record"
+    with
+        id "st::group::mind-map::work-convert::todo"
+        title "Convert (20): Still to do"
+        metadata
+            x_record
+                label "Convert (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::mind-map::export-export::done" as "record"
+    with
+        id "st::group::mind-map::export-export::done"
+        title "Export (15): Done"
+        metadata
+            x_record
+                label "Export (15)"
+                value 0
+                series "Done"
+
+element "st::group::mind-map::export-export::todo" as "record"
+    with
+        id "st::group::mind-map::export-export::todo"
+        title "Export (15): Still to do"
+        metadata
+            x_record
+                label "Export (15)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::mind-map::dp-mind-map-link-branch::done" as "record"
+    with
+        id "st::dialog::mind-map::dp-mind-map-link-branch::done"
+        title "Link branch dialog (11): Done"
+        metadata
+            x_record
+                label "Link branch dialog (11)"
+                value 0
+                series "Done"
+
+element "st::dialog::mind-map::dp-mind-map-link-branch::todo" as "record"
+    with
+        id "st::dialog::mind-map::dp-mind-map-link-branch::todo"
+        title "Link branch dialog (11): Still to do"
+        metadata
+            x_record
+                label "Link branch dialog (11)"
+                value 100
+                series "Still to do"
+
+element "st::group::document::format-text::done" as "record"
+    with
+        id "st::group::document::format-text::done"
+        title "Text (5): Done"
+        metadata
+            x_record
+                label "Text (5)"
+                value 25
+                series "Done"
+
+element "st::group::document::format-text::todo" as "record"
+    with
+        id "st::group::document::format-text::todo"
+        title "Text (5): Still to do"
+        metadata
+            x_record
+                label "Text (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::document::format-insert::done" as "record"
+    with
+        id "st::group::document::format-insert::done"
+        title "Insert (28): Done"
+        metadata
+            x_record
+                label "Insert (28)"
+                value 1
+                series "Done"
+
+element "st::group::document::format-insert::todo" as "record"
+    with
+        id "st::group::document::format-insert::todo"
+        title "Insert (28): Still to do"
+        metadata
+            x_record
+                label "Insert (28)"
+                value 99
+                series "Still to do"
+
+element "st::group::document::link-link::done" as "record"
+    with
+        id "st::group::document::link-link::done"
+        title "Link (20): Done"
+        metadata
+            x_record
+                label "Link (20)"
+                value 0
+                series "Done"
+
+element "st::group::document::link-link::todo" as "record"
+    with
+        id "st::group::document::link-link::todo"
+        title "Link (20): Still to do"
+        metadata
+            x_record
+                label "Link (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::document::link-notes::done" as "record"
+    with
+        id "st::group::document::link-notes::done"
+        title "Notes (5): Done"
+        metadata
+            x_record
+                label "Notes (5)"
+                value 0
+                series "Done"
+
+element "st::group::document::link-notes::todo" as "record"
+    with
+        id "st::group::document::link-notes::todo"
+        title "Notes (5): Still to do"
+        metadata
+            x_record
+                label "Notes (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::document::dictionary-generate::done" as "record"
+    with
+        id "st::group::document::dictionary-generate::done"
+        title "Generate (25): Done"
+        metadata
+            x_record
+                label "Generate (25)"
+                value 0
+                series "Done"
+
+element "st::group::document::dictionary-generate::todo" as "record"
+    with
+        id "st::group::document::dictionary-generate::todo"
+        title "Generate (25): Still to do"
+        metadata
+            x_record
+                label "Generate (25)"
+                value 100
+                series "Still to do"
+
+element "st::group::document::dictionary-history::done" as "record"
+    with
+        id "st::group::document::dictionary-history::done"
+        title "History (10): Done"
+        metadata
+            x_record
+                label "History (10)"
+                value 25
+                series "Done"
+
+element "st::group::document::dictionary-history::todo" as "record"
+    with
+        id "st::group::document::dictionary-history::todo"
+        title "History (10): Still to do"
+        metadata
+            x_record
+                label "History (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::document::publish-publish::done" as "record"
+    with
+        id "st::group::document::publish-publish::done"
+        title "Publish (50): Done"
+        metadata
+            x_record
+                label "Publish (50)"
+                value 2
+                series "Done"
+
+element "st::group::document::publish-publish::todo" as "record"
+    with
+        id "st::group::document::publish-publish::todo"
+        title "Publish (50): Still to do"
+        metadata
+            x_record
+                label "Publish (50)"
+                value 98
+                series "Still to do"
+
+element "st::group::document::publish-output::done" as "record"
+    with
+        id "st::group::document::publish-output::done"
+        title "Output (20): Done"
+        metadata
+            x_record
+                label "Output (20)"
+                value 25
+                series "Done"
+
+element "st::group::document::publish-output::todo" as "record"
+    with
+        id "st::group::document::publish-output::todo"
+        title "Output (20): Still to do"
+        metadata
+            x_record
+                label "Output (20)"
+                value 75
+                series "Still to do"
+
+element "st::group::document::publish-find::done" as "record"
+    with
+        id "st::group::document::publish-find::done"
+        title "Find (5): Done"
+        metadata
+            x_record
+                label "Find (5)"
+                value 0
+                series "Done"
+
+element "st::group::document::publish-find::todo" as "record"
+    with
+        id "st::group::document::publish-find::todo"
+        title "Find (5): Still to do"
+        metadata
+            x_record
+                label "Find (5)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::document::dp-document-publish::done" as "record"
+    with
+        id "st::dialog::document::dp-document-publish::done"
+        title "Publish dialog (22): Done"
+        metadata
+            x_record
+                label "Publish dialog (22)"
+                value 27
+                series "Done"
+
+element "st::dialog::document::dp-document-publish::todo" as "record"
+    with
+        id "st::dialog::document::dp-document-publish::todo"
+        title "Publish dialog (22): Still to do"
+        metadata
+            x_record
+                label "Publish dialog (22)"
+                value 73
+                series "Still to do"
+
+element "st::control::dp-document-format-text-bold::done" as "record"
+    with
+        id "st::control::dp-document-format-text-bold::done"
+        title "Bold (1): Done"
+        metadata
+            x_record
+                label "Bold (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-text-bold::todo" as "record"
+    with
+        id "st::control::dp-document-format-text-bold::todo"
+        title "Bold (1): Still to do"
+        metadata
+            x_record
+                label "Bold (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-text-italic::done" as "record"
+    with
+        id "st::control::dp-document-format-text-italic::done"
+        title "Italic (1): Done"
+        metadata
+            x_record
+                label "Italic (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-text-italic::todo" as "record"
+    with
+        id "st::control::dp-document-format-text-italic::todo"
+        title "Italic (1): Still to do"
+        metadata
+            x_record
+                label "Italic (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-text-heading::done" as "record"
+    with
+        id "st::control::dp-document-format-text-heading::done"
+        title "Heading (1): Done"
+        metadata
+            x_record
+                label "Heading (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-text-heading::todo" as "record"
+    with
+        id "st::control::dp-document-format-text-heading::todo"
+        title "Heading (1): Still to do"
+        metadata
+            x_record
+                label "Heading (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-text-list::done" as "record"
+    with
+        id "st::control::dp-document-format-text-list::done"
+        title "List (1): Done"
+        metadata
+            x_record
+                label "List (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-text-list::todo" as "record"
+    with
+        id "st::control::dp-document-format-text-list::todo"
+        title "List (1): Still to do"
+        metadata
+            x_record
+                label "List (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-text-quote::done" as "record"
+    with
+        id "st::control::dp-document-format-text-quote::done"
+        title "Quote (1): Done"
+        metadata
+            x_record
+                label "Quote (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-text-quote::todo" as "record"
+    with
+        id "st::control::dp-document-format-text-quote::todo"
+        title "Quote (1): Still to do"
+        metadata
+            x_record
+                label "Quote (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-insert-table::done" as "record"
+    with
+        id "st::control::dp-document-format-insert-table::done"
+        title "Table (1): Done"
+        metadata
+            x_record
+                label "Table (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-insert-table::todo" as "record"
+    with
+        id "st::control::dp-document-format-insert-table::todo"
+        title "Table (1): Still to do"
+        metadata
+            x_record
+                label "Table (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-insert-image::done" as "record"
+    with
+        id "st::control::dp-document-format-insert-image::done"
+        title "Image (5): Done"
+        metadata
+            x_record
+                label "Image (5)"
+                value 0
+                series "Done"
+
+element "st::control::dp-document-format-insert-image::todo" as "record"
+    with
+        id "st::control::dp-document-format-insert-image::todo"
+        title "Image (5): Still to do"
+        metadata
+            x_record
+                label "Image (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-document-format-insert-link::done" as "record"
+    with
+        id "st::control::dp-document-format-insert-link::done"
+        title "Link (1): Done"
+        metadata
+            x_record
+                label "Link (1)"
+                value 25
+                series "Done"
+
+element "st::control::dp-document-format-insert-link::todo" as "record"
+    with
+        id "st::control::dp-document-format-insert-link::todo"
+        title "Link (1): Still to do"
+        metadata
+            x_record
+                label "Link (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::dp-document-format-insert-code-block::done" as "record"
+    with
+        id "st::control::dp-document-format-insert-code-block::done"
+        title "Code block (1): Done"
+        metadata
+            x_record
+                label "Code block (1)"
+                value 0
+                series "Done"
+
+element "st::control::dp-document-format-insert-code-block::todo" as "record"
+    with
+        id "st::control::dp-document-format-insert-code-block::todo"
+        title "Code block (1): Still to do"
+        metadata
+            x_record
+                label "Code block (1)"
+                value 100
+                series "Still to do"
+
+element "st::control::dp-document-format-insert-diagram::done" as "record"
+    with
+        id "st::control::dp-document-format-insert-diagram::done"
+        title "Diagram (20): Done"
+        metadata
+            x_record
+                label "Diagram (20)"
+                value 0
+                series "Done"
+
+element "st::control::dp-document-format-insert-diagram::todo" as "record"
+    with
+        id "st::control::dp-document-format-insert-diagram::todo"
+        title "Diagram (20): Still to do"
+        metadata
+            x_record
+                label "Diagram (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-dictionary::dictionary-model::done" as "record"
+    with
+        id "st::group::data-dictionary::dictionary-model::done"
+        title "Model (11): Done"
+        metadata
+            x_record
+                label "Model (11)"
+                value 22
+                series "Done"
+
+element "st::group::data-dictionary::dictionary-model::todo" as "record"
+    with
+        id "st::group::data-dictionary::dictionary-model::todo"
+        title "Model (11): Still to do"
+        metadata
+            x_record
+                label "Model (11)"
+                value 78
+                series "Still to do"
+
+element "st::group::data-dictionary::dictionary-show::done" as "record"
+    with
+        id "st::group::data-dictionary::dictionary-show::done"
+        title "Show (4): Done"
+        metadata
+            x_record
+                label "Show (4)"
+                value 25
+                series "Done"
+
+element "st::group::data-dictionary::dictionary-show::todo" as "record"
+    with
+        id "st::group::data-dictionary::dictionary-show::todo"
+        title "Show (4): Still to do"
+        metadata
+            x_record
+                label "Show (4)"
+                value 75
+                series "Still to do"
+
+element "st::group::data-dictionary::describe-describe::done" as "record"
+    with
+        id "st::group::data-dictionary::describe-describe::done"
+        title "Describe (3): Done"
+        metadata
+            x_record
+                label "Describe (3)"
+                value 25
+                series "Done"
+
+element "st::group::data-dictionary::describe-describe::todo" as "record"
+    with
+        id "st::group::data-dictionary::describe-describe::todo"
+        title "Describe (3): Still to do"
+        metadata
+            x_record
+                label "Describe (3)"
+                value 75
+                series "Still to do"
+
+element "st::group::data-dictionary::describe-history::done" as "record"
+    with
+        id "st::group::data-dictionary::describe-history::done"
+        title "History (5): Done"
+        metadata
+            x_record
+                label "History (5)"
+                value 25
+                series "Done"
+
+element "st::group::data-dictionary::describe-history::todo" as "record"
+    with
+        id "st::group::data-dictionary::describe-history::todo"
+        title "History (5): Still to do"
+        metadata
+            x_record
+                label "History (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::data-dictionary::describe-shared::done" as "record"
+    with
+        id "st::group::data-dictionary::describe-shared::done"
+        title "Shared (40): Done"
+        metadata
+            x_record
+                label "Shared (40)"
+                value 0
+                series "Done"
+
+element "st::group::data-dictionary::describe-shared::todo" as "record"
+    with
+        id "st::group::data-dictionary::describe-shared::todo"
+        title "Shared (40): Still to do"
+        metadata
+            x_record
+                label "Shared (40)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-dictionary::database-compare::done" as "record"
+    with
+        id "st::group::data-dictionary::database-compare::done"
+        title "Compare (26): Done"
+        metadata
+            x_record
+                label "Compare (26)"
+                value 0
+                series "Done"
+
+element "st::group::data-dictionary::database-compare::todo" as "record"
+    with
+        id "st::group::data-dictionary::database-compare::todo"
+        title "Compare (26): Still to do"
+        metadata
+            x_record
+                label "Compare (26)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-dictionary::database-comments::done" as "record"
+    with
+        id "st::group::data-dictionary::database-comments::done"
+        title "Comments (45): Done"
+        metadata
+            x_record
+                label "Comments (45)"
+                value 0
+                series "Done"
+
+element "st::group::data-dictionary::database-comments::todo" as "record"
+    with
+        id "st::group::data-dictionary::database-comments::todo"
+        title "Comments (45): Still to do"
+        metadata
+            x_record
+                label "Comments (45)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-dictionary::publish-publish::done" as "record"
+    with
+        id "st::group::data-dictionary::publish-publish::done"
+        title "Publish (10): Done"
+        metadata
+            x_record
+                label "Publish (10)"
+                value 12
+                series "Done"
+
+element "st::group::data-dictionary::publish-publish::todo" as "record"
+    with
+        id "st::group::data-dictionary::publish-publish::todo"
+        title "Publish (10): Still to do"
+        metadata
+            x_record
+                label "Publish (10)"
+                value 88
+                series "Still to do"
+
+element "st::group::screen-mesh-designer::screen-add::done" as "record"
+    with
+        id "st::group::screen-mesh-designer::screen-add::done"
+        title "Add (5): Done"
+        metadata
+            x_record
+                label "Add (5)"
+                value 50
+                series "Done"
+
+element "st::group::screen-mesh-designer::screen-add::todo" as "record"
+    with
+        id "st::group::screen-mesh-designer::screen-add::todo"
+        title "Add (5): Still to do"
+        metadata
+            x_record
+                label "Add (5)"
+                value 50
+                series "Still to do"
+
+element "st::group::screen-mesh-designer::screen-controls::done" as "record"
+    with
+        id "st::group::screen-mesh-designer::screen-controls::done"
+        title "Controls (20): Done"
+        metadata
+            x_record
+                label "Controls (20)"
+                value 37
+                series "Done"
+
+element "st::group::screen-mesh-designer::screen-controls::todo" as "record"
+    with
+        id "st::group::screen-mesh-designer::screen-controls::todo"
+        title "Controls (20): Still to do"
+        metadata
+            x_record
+                label "Controls (20)"
+                value 63
+                series "Still to do"
+
+element "st::group::screen-mesh-designer::link-data::done" as "record"
+    with
+        id "st::group::screen-mesh-designer::link-data::done"
+        title "Data (5): Done"
+        metadata
+            x_record
+                label "Data (5)"
+                value 50
+                series "Done"
+
+element "st::group::screen-mesh-designer::link-data::todo" as "record"
+    with
+        id "st::group::screen-mesh-designer::link-data::todo"
+        title "Data (5): Still to do"
+        metadata
+            x_record
+                label "Data (5)"
+                value 50
+                series "Still to do"
+
+element "st::group::screen-mesh-designer::link-flow::done" as "record"
+    with
+        id "st::group::screen-mesh-designer::link-flow::done"
+        title "Flow (6): Done"
+        metadata
+            x_record
+                label "Flow (6)"
+                value 41
+                series "Done"
+
+element "st::group::screen-mesh-designer::link-flow::todo" as "record"
+    with
+        id "st::group::screen-mesh-designer::link-flow::todo"
+        title "Flow (6): Still to do"
+        metadata
+            x_record
+                label "Flow (6)"
+                value 59
+                series "Still to do"
+
+element "st::group::screen-mesh-designer::image-screenshot::done" as "record"
+    with
+        id "st::group::screen-mesh-designer::image-screenshot::done"
+        title "Screenshot (30): Done"
+        metadata
+            x_record
+                label "Screenshot (30)"
+                value 50
+                series "Done"
+
+element "st::group::screen-mesh-designer::image-screenshot::todo" as "record"
+    with
+        id "st::group::screen-mesh-designer::image-screenshot::todo"
+        title "Screenshot (30): Still to do"
+        metadata
+            x_record
+                label "Screenshot (30)"
+                value 50
+                series "Still to do"
+
+element "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::done" as "record"
+    with
+        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::done"
+        title "Redact regions dialog (27): Done"
+        metadata
+            x_record
+                label "Redact regions dialog (27)"
+                value 25
+                series "Done"
+
+element "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::todo" as "record"
+    with
+        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::todo"
+        title "Redact regions dialog (27): Still to do"
+        metadata
+            x_record
+                label "Redact regions dialog (27)"
+                value 75
+                series "Still to do"
+
+element "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::done" as "record"
+    with
+        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::done"
+        title "Bind control to data dialog (21): Done"
+        metadata
+            x_record
+                label "Bind control to data dialog (21)"
+                value 28
+                series "Done"
+
+element "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::todo" as "record"
+    with
+        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::todo"
+        title "Bind control to data dialog (21): Still to do"
+        metadata
+            x_record
+                label "Bind control to data dialog (21)"
+                value 72
+                series "Still to do"
+
+element "st::group::cube-designer::cube-add::done" as "record"
+    with
+        id "st::group::cube-designer::cube-add::done"
+        title "Add (20): Done"
+        metadata
+            x_record
+                label "Add (20)"
+                value 56
+                series "Done"
+
+element "st::group::cube-designer::cube-add::todo" as "record"
+    with
+        id "st::group::cube-designer::cube-add::todo"
+        title "Add (20): Still to do"
+        metadata
+            x_record
+                label "Add (20)"
+                value 44
+                series "Still to do"
+
+element "st::group::cube-designer::cube-usage::done" as "record"
+    with
+        id "st::group::cube-designer::cube-usage::done"
+        title "Usage (11): Done"
+        metadata
+            x_record
+                label "Usage (11)"
+                value 36
+                series "Done"
+
+element "st::group::cube-designer::cube-usage::todo" as "record"
+    with
+        id "st::group::cube-designer::cube-usage::todo"
+        title "Usage (11): Still to do"
+        metadata
+            x_record
+                label "Usage (11)"
+                value 64
+                series "Still to do"
+
+element "st::group::cube-designer::aggregations-plan::done" as "record"
+    with
+        id "st::group::cube-designer::aggregations-plan::done"
+        title "Plan (25): Done"
+        metadata
+            x_record
+                label "Plan (25)"
+                value 55
+                series "Done"
+
+element "st::group::cube-designer::aggregations-plan::todo" as "record"
+    with
+        id "st::group::cube-designer::aggregations-plan::todo"
+        title "Plan (25): Still to do"
+        metadata
+            x_record
+                label "Plan (25)"
+                value 45
+                series "Still to do"
+
+element "st::group::cube-designer::versions-versions::done" as "record"
+    with
+        id "st::group::cube-designer::versions-versions::done"
+        title "Versions (15): Done"
+        metadata
+            x_record
+                label "Versions (15)"
+                value 58
+                series "Done"
+
+element "st::group::cube-designer::versions-versions::todo" as "record"
+    with
+        id "st::group::cube-designer::versions-versions::todo"
+        title "Versions (15): Still to do"
+        metadata
+            x_record
+                label "Versions (15)"
+                value 42
+                series "Still to do"
+
+element "st::group::cube-designer::versions-status::done" as "record"
+    with
+        id "st::group::cube-designer::versions-status::done"
+        title "Status (21): Done"
+        metadata
+            x_record
+                label "Status (21)"
+                value 71
+                series "Done"
+
+element "st::group::cube-designer::versions-status::todo" as "record"
+    with
+        id "st::group::cube-designer::versions-status::todo"
+        title "Status (21): Still to do"
+        metadata
+            x_record
+                label "Status (21)"
+                value 29
+                series "Still to do"
+
+element "st::group::cube-designer::exchange-export::done" as "record"
+    with
+        id "st::group::cube-designer::exchange-export::done"
+        title "Export (5): Done"
+        metadata
+            x_record
+                label "Export (5)"
+                value 50
+                series "Done"
+
+element "st::group::cube-designer::exchange-export::todo" as "record"
+    with
+        id "st::group::cube-designer::exchange-export::todo"
+        title "Export (5): Still to do"
+        metadata
+            x_record
+                label "Export (5)"
+                value 50
+                series "Still to do"
+
+element "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::done" as "record"
+    with
+        id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::done"
+        title "Accept cube version dialog (36): Done"
+        metadata
+            x_record
+                label "Accept cube version dialog (36)"
+                value 58
+                series "Done"
+
+element "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::todo" as "record"
+    with
+        id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::todo"
+        title "Accept cube version dialog (36): Still to do"
+        metadata
+            x_record
+                label "Accept cube version dialog (36)"
+                value 42
+                series "Still to do"
+
+element "st::root" as "analysis.task"
+    with
+        id "st::root"
+        title "Design & Planning"
+
+element "st::area::model-designer" as "analysis.task"
+    with
+        id "st::area::model-designer"
+        title "Model designer 34%"
+
+relation "st::link::1" as "analysis.decomposes"
+    with
+        id "st::link::1"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::model-designer"
+
+element "st::dialog::model-designer::dp-model-designer-new-model" as "analysis.task"
+    with
+        id "st::dialog::model-designer::dp-model-designer-new-model"
+        title "New model 89%"
+
+relation "st::link::2" as "analysis.decomposes"
+    with
+        id "st::link::2"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::model-designer"
+            item
+                definition
+                    id "st::dialog::model-designer::dp-model-designer-new-model"
+
+element "st::dialog::model-designer::dp-model-designer-naming-standards-waiver" as "analysis.task"
+    with
+        id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver"
+        title "Naming standards waiver: all there, not all proven"
+
+relation "st::link::3" as "analysis.decomposes"
+    with
+        id "st::link::3"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::model-designer"
+            item
+                definition
+                    id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver"
+
+element "st::dialog::model-designer::dp-model-designer-data-type-map" as "analysis.task"
+    with
+        id "st::dialog::model-designer::dp-model-designer-data-type-map"
+        title "Data type map 21%"
+
+relation "st::link::4" as "analysis.decomposes"
+    with
+        id "st::link::4"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::model-designer"
+            item
+                definition
+                    id "st::dialog::model-designer::dp-model-designer-data-type-map"
+
+element "st::area::compare-and-change-plan" as "analysis.task"
+    with
+        id "st::area::compare-and-change-plan"
+        title "Compare and change plan 8%"
+
+relation "st::link::5" as "analysis.decomposes"
+    with
+        id "st::link::5"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::compare-and-change-plan"
+
+element "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan" as "analysis.task"
+    with
+        id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan"
+        title "Change plan 6%"
+
+relation "st::link::6" as "analysis.decomposes"
+    with
+        id "st::link::6"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::compare-and-change-plan"
+            item
+                definition
+                    id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan"
+
+element "st::area::diagram" as "analysis.task"
+    with
+        id "st::area::diagram"
+        title "Diagram 0%"
+
+relation "st::link::7" as "analysis.decomposes"
+    with
+        id "st::link::7"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::diagram"
+
+element "st::dialog::diagram::dp-diagram-save-diagram" as "analysis.task"
+    with
+        id "st::dialog::diagram::dp-diagram-save-diagram"
+        title "Save diagram: Planned"
+
+relation "st::link::8" as "analysis.decomposes"
+    with
+        id "st::link::8"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::diagram"
+            item
+                definition
+                    id "st::dialog::diagram::dp-diagram-save-diagram"
+
+element "st::dialog::diagram::dp-diagram-bind-to-data" as "analysis.task"
+    with
+        id "st::dialog::diagram::dp-diagram-bind-to-data"
+        title "Bind to data: Planned"
+
+relation "st::link::9" as "analysis.decomposes"
+    with
+        id "st::link::9"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::diagram"
+            item
+                definition
+                    id "st::dialog::diagram::dp-diagram-bind-to-data"
+
+element "st::area::landscape" as "analysis.task"
+    with
+        id "st::area::landscape"
+        title "Landscape 6%"
+
+relation "st::link::10" as "analysis.decomposes"
+    with
+        id "st::link::10"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::landscape"
+
+element "st::dialog::landscape::dp-landscape-drift-overlay-choice" as "analysis.task"
+    with
+        id "st::dialog::landscape::dp-landscape-drift-overlay-choice"
+        title "Drift overlay choice 0%"
+
+relation "st::link::11" as "analysis.decomposes"
+    with
+        id "st::link::11"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::landscape"
+            item
+                definition
+                    id "st::dialog::landscape::dp-landscape-drift-overlay-choice"
+
+element "st::area::whiteboard" as "analysis.task"
+    with
+        id "st::area::whiteboard"
+        title "Whiteboard 0%"
+
+relation "st::link::12" as "analysis.decomposes"
+    with
+        id "st::link::12"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::whiteboard"
+
+element "st::area::mind-map" as "analysis.task"
+    with
+        id "st::area::mind-map"
+        title "Mind map: Planned"
+
+relation "st::link::13" as "analysis.decomposes"
+    with
+        id "st::link::13"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::mind-map"
+
+element "st::dialog::mind-map::dp-mind-map-link-branch" as "analysis.task"
+    with
+        id "st::dialog::mind-map::dp-mind-map-link-branch"
+        title "Link branch: Planned"
+
+relation "st::link::14" as "analysis.decomposes"
+    with
+        id "st::link::14"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::mind-map"
+            item
+                definition
+                    id "st::dialog::mind-map::dp-mind-map-link-branch"
+
+element "st::area::document" as "analysis.task"
+    with
+        id "st::area::document"
+        title "Document 8%"
+
+relation "st::link::15" as "analysis.decomposes"
+    with
+        id "st::link::15"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::document"
+
+element "st::dialog::document::dp-document-publish" as "analysis.task"
+    with
+        id "st::dialog::document::dp-document-publish"
+        title "Publish 27%"
+
+relation "st::link::16" as "analysis.decomposes"
+    with
+        id "st::link::16"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::document"
+            item
+                definition
+                    id "st::dialog::document::dp-document-publish"
+
+element "st::area::data-dictionary" as "analysis.task"
+    with
+        id "st::area::data-dictionary"
+        title "Data dictionary 4%"
+
+relation "st::link::17" as "analysis.decomposes"
+    with
+        id "st::link::17"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::data-dictionary"
+
+element "st::area::screen-mesh-designer" as "analysis.task"
+    with
+        id "st::area::screen-mesh-designer"
+        title "Screen mesh designer 37%"
+
+relation "st::link::18" as "analysis.decomposes"
+    with
+        id "st::link::18"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::screen-mesh-designer"
+
+element "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions" as "analysis.task"
+    with
+        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions"
+        title "Redact regions 25%"
+
+relation "st::link::19" as "analysis.decomposes"
+    with
+        id "st::link::19"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::screen-mesh-designer"
+            item
+                definition
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions"
+
+element "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data" as "analysis.task"
+    with
+        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data"
+        title "Bind control to data 28%"
+
+relation "st::link::20" as "analysis.decomposes"
+    with
+        id "st::link::20"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::screen-mesh-designer"
+            item
+                definition
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data"
+
+element "st::area::cube-designer" as "analysis.task"
+    with
+        id "st::area::cube-designer"
+        title "Cube designer 57%"
+
+relation "st::link::21" as "analysis.decomposes"
+    with
+        id "st::link::21"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::cube-designer"
+
+element "st::dialog::cube-designer::dp-cube-designer-accept-cube-version" as "analysis.task"
+    with
+        id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version"
+        title "Accept cube version 58%"
+
+relation "st::link::22" as "analysis.decomposes"
+    with
+        id "st::link::22"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::cube-designer"
+            item
+                definition
+                    id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version"
+
+relation "st::link::23" as "depends"
+    with
+        id "st::link::23"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::model-designer"
+            item
+                definition
+                    id "st::area::data-dictionary"
+
+element "st::module::notation-tools" as "analysis.task"
+    with
+        id "st::module::notation-tools"
+        title "Notation tools"
+
+relation "st::link::24" as "depends"
+    with
+        id "st::link::24"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::model-designer"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+element "st::module::data-developer" as "analysis.task"
+    with
+        id "st::module::data-developer"
+        title "Data Developer"
+
+relation "st::link::25" as "depends"
+    with
+        id "st::link::25"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::model-designer"
+            item
+                definition
+                    id "st::module::data-developer"
+
+relation "st::link::26" as "depends"
+    with
+        id "st::link::26"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::compare-and-change-plan"
+            item
+                definition
+                    id "st::area::model-designer"
+
+relation "st::link::27" as "depends"
+    with
+        id "st::link::27"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::compare-and-change-plan"
+            item
+                definition
+                    id "st::area::data-dictionary"
+
+relation "st::link::28" as "depends"
+    with
+        id "st::link::28"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::compare-and-change-plan"
+            item
+                definition
+                    id "st::module::data-developer"
+
+relation "st::link::29" as "depends"
+    with
+        id "st::link::29"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::diagram"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+element "st::module::health-reporter" as "analysis.task"
+    with
+        id "st::module::health-reporter"
+        title "Health Reporter"
+
+relation "st::link::30" as "depends"
+    with
+        id "st::link::30"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::diagram"
+            item
+                definition
+                    id "st::module::health-reporter"
+
+relation "st::link::31" as "depends"
+    with
+        id "st::link::31"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::landscape"
+            item
+                definition
+                    id "st::area::model-designer"
+
+relation "st::link::32" as "depends"
+    with
+        id "st::link::32"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::landscape"
+            item
+                definition
+                    id "st::module::health-reporter"
+
+relation "st::link::33" as "depends"
+    with
+        id "st::link::33"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::landscape"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+relation "st::link::34" as "depends"
+    with
+        id "st::link::34"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::whiteboard"
+            item
+                definition
+                    id "st::area::model-designer"
+
+relation "st::link::35" as "depends"
+    with
+        id "st::link::35"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::whiteboard"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+relation "st::link::36" as "depends"
+    with
+        id "st::link::36"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::mind-map"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+element "st::module::project-manager" as "analysis.task"
+    with
+        id "st::module::project-manager"
+        title "Project Manager"
+
+relation "st::link::37" as "depends"
+    with
+        id "st::link::37"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::mind-map"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::38" as "depends"
+    with
+        id "st::link::38"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::document"
+            item
+                definition
+                    id "st::area::data-dictionary"
+
+element "st::module::reporting" as "analysis.task"
+    with
+        id "st::module::reporting"
+        title "Reporting"
+
+relation "st::link::39" as "depends"
+    with
+        id "st::link::39"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::document"
+            item
+                definition
+                    id "st::module::reporting"
+
+relation "st::link::40" as "depends"
+    with
+        id "st::link::40"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::document"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::41" as "depends"
+    with
+        id "st::link::41"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::data-dictionary"
+            item
+                definition
+                    id "st::area::model-designer"
+
+relation "st::link::42" as "depends"
+    with
+        id "st::link::42"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::data-dictionary"
+            item
+                definition
+                    id "st::area::document"
+
+relation "st::link::43" as "depends"
+    with
+        id "st::link::43"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::data-dictionary"
+            item
+                definition
+                    id "st::module::reporting"
+
+relation "st::link::44" as "depends"
+    with
+        id "st::link::44"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::screen-mesh-designer"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+relation "st::link::45" as "depends"
+    with
+        id "st::link::45"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::cube-designer"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+element "st::module::analytics" as "analysis.task"
+    with
+        id "st::module::analytics"
+        title "Analytics"
+
+relation "st::link::46" as "depends"
+    with
+        id "st::link::46"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::cube-designer"
+            item
+                definition
+                    id "st::module::analytics"
+
+view "overview" as "chart.basic@1"
+    with
+        id "overview"
+        title "Design & Planning: how much of each work area is done"
+        selection
+            include
+                item
+                    id "st::area::model-designer::done"
+                item
+                    id "st::area::model-designer::todo"
+                item
+                    id "st::area::compare-and-change-plan::done"
+                item
+                    id "st::area::compare-and-change-plan::todo"
+                item
+                    id "st::area::diagram::done"
+                item
+                    id "st::area::diagram::todo"
+                item
+                    id "st::area::landscape::done"
+                item
+                    id "st::area::landscape::todo"
+                item
+                    id "st::area::whiteboard::done"
+                item
+                    id "st::area::whiteboard::todo"
+                item
+                    id "st::area::mind-map::done"
+                item
+                    id "st::area::mind-map::todo"
+                item
+                    id "st::area::document::done"
+                item
+                    id "st::area::document::todo"
+                item
+                    id "st::area::data-dictionary::done"
+                item
+                    id "st::area::data-dictionary::todo"
+                item
+                    id "st::area::screen-mesh-designer::done"
+                item
+                    id "st::area::screen-mesh-designer::todo"
+                item
+                    id "st::area::cube-designer::done"
+                item
+                    id "st::area::cube-designer::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::area::model-designer::done"
+                    item
+                        id "st::area::model-designer::todo"
+                    item
+                        id "st::area::compare-and-change-plan::done"
+                    item
+                        id "st::area::compare-and-change-plan::todo"
+                    item
+                        id "st::area::diagram::done"
+                    item
+                        id "st::area::diagram::todo"
+                    item
+                        id "st::area::landscape::done"
+                    item
+                        id "st::area::landscape::todo"
+                    item
+                        id "st::area::whiteboard::done"
+                    item
+                        id "st::area::whiteboard::todo"
+                    item
+                        id "st::area::mind-map::done"
+                    item
+                        id "st::area::mind-map::todo"
+                    item
+                        id "st::area::document::done"
+                    item
+                        id "st::area::document::todo"
+                    item
+                        id "st::area::data-dictionary::done"
+                    item
+                        id "st::area::data-dictionary::todo"
+                    item
+                        id "st::area::screen-mesh-designer::done"
+                    item
+                        id "st::area::screen-mesh-designer::todo"
+                    item
+                        id "st::area::cube-designer::done"
+                    item
+                        id "st::area::cube-designer::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1750
+                height 400
+        background
+            color "#ffffff"
+
+view "area-model-designer-groups-1" as "chart.basic@1"
+    with
+        id "area-model-designer-groups-1"
+        title "Model designer: how much of each button group is done, part 1 of 2"
+        selection
+            include
+                item
+                    id "st::group::model-designer::model-add::done"
+                item
+                    id "st::group::model-designer::model-add::todo"
+                item
+                    id "st::group::model-designer::model-level::done"
+                item
+                    id "st::group::model-designer::model-level::todo"
+                item
+                    id "st::group::model-designer::versions-versions::done"
+                item
+                    id "st::group::model-designer::versions-versions::todo"
+                item
+                    id "st::group::model-designer::versions-review::done"
+                item
+                    id "st::group::model-designer::versions-review::todo"
+                item
+                    id "st::group::model-designer::files-files::done"
+                item
+                    id "st::group::model-designer::files-files::todo"
+                item
+                    id "st::group::model-designer::files-exchange::done"
+                item
+                    id "st::group::model-designer::files-exchange::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::model-designer::model-add::done"
+                    item
+                        id "st::group::model-designer::model-add::todo"
+                    item
+                        id "st::group::model-designer::model-level::done"
+                    item
+                        id "st::group::model-designer::model-level::todo"
+                    item
+                        id "st::group::model-designer::versions-versions::done"
+                    item
+                        id "st::group::model-designer::versions-versions::todo"
+                    item
+                        id "st::group::model-designer::versions-review::done"
+                    item
+                        id "st::group::model-designer::versions-review::todo"
+                    item
+                        id "st::group::model-designer::files-files::done"
+                    item
+                        id "st::group::model-designer::files-files::todo"
+                    item
+                        id "st::group::model-designer::files-exchange::done"
+                    item
+                        id "st::group::model-designer::files-exchange::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 708
+                height 400
+        background
+            color "#ffffff"
+
+view "area-model-designer-groups-2" as "chart.basic@1"
+    with
+        id "area-model-designer-groups-2"
+        title "Model designer: how much of each button group is done, part 2 of 2"
+        selection
+            include
+                item
+                    id "st::group::model-designer::files-reverse::done"
+                item
+                    id "st::group::model-designer::files-reverse::todo"
+                item
+                    id "st::group::model-designer::attributes-data::done"
+                item
+                    id "st::group::model-designer::attributes-data::todo"
+                item
+                    id "st::group::model-designer::layout-arrange::done"
+                item
+                    id "st::group::model-designer::layout-arrange::todo"
+                item
+                    id "st::group::model-designer::layout-notation::done"
+                item
+                    id "st::group::model-designer::layout-notation::todo"
+                item
+                    id "st::group::model-designer::generate-generate::done"
+                item
+                    id "st::group::model-designer::generate-generate::todo"
+                item
+                    id "st::group::model-designer::generate-compare::done"
+                item
+                    id "st::group::model-designer::generate-compare::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::model-designer::files-reverse::done"
+                    item
+                        id "st::group::model-designer::files-reverse::todo"
+                    item
+                        id "st::group::model-designer::attributes-data::done"
+                    item
+                        id "st::group::model-designer::attributes-data::todo"
+                    item
+                        id "st::group::model-designer::layout-arrange::done"
+                    item
+                        id "st::group::model-designer::layout-arrange::todo"
+                    item
+                        id "st::group::model-designer::layout-notation::done"
+                    item
+                        id "st::group::model-designer::layout-notation::todo"
+                    item
+                        id "st::group::model-designer::generate-generate::done"
+                    item
+                        id "st::group::model-designer::generate-generate::todo"
+                    item
+                        id "st::group::model-designer::generate-compare::done"
+                    item
+                        id "st::group::model-designer::generate-compare::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 708
+                height 400
+        background
+            color "#ffffff"
+
+view "area-model-designer-dialogs" as "chart.basic@1"
+    with
+        id "area-model-designer-dialogs"
+        title "Model designer: how much of each dialog is done"
+        selection
+            include
+                item
+                    id "st::dialog::model-designer::dp-model-designer-new-model::done"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-new-model::todo"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::done"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::todo"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-data-type-map::done"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-data-type-map::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::dialog::model-designer::dp-model-designer-new-model::done"
+                    item
+                        id "st::dialog::model-designer::dp-model-designer-new-model::todo"
+                    item
+                        id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::done"
+                    item
+                        id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver::todo"
+                    item
+                        id "st::dialog::model-designer::dp-model-designer-data-type-map::done"
+                    item
+                        id "st::dialog::model-designer::dp-model-designer-data-type-map::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "group-model-designer-model-level" as "chart.basic@1"
+    with
+        id "group-model-designer-model-level"
+        title "Model designer, Level: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::dp-model-designer-model-level-level::done"
+                item
+                    id "st::control::dp-model-designer-model-level-level::todo"
+                item
+                    id "st::control::dp-model-designer-model-level-conceptual::done"
+                item
+                    id "st::control::dp-model-designer-model-level-conceptual::todo"
+                item
+                    id "st::control::dp-model-designer-model-level-logical::done"
+                item
+                    id "st::control::dp-model-designer-model-level-logical::todo"
+                item
+                    id "st::control::dp-model-designer-model-level-physical::done"
+                item
+                    id "st::control::dp-model-designer-model-level-physical::todo"
+                item
+                    id "st::control::dp-model-designer-model-level-deployment::done"
+                item
+                    id "st::control::dp-model-designer-model-level-deployment::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::dp-model-designer-model-level-level::done"
+                    item
+                        id "st::control::dp-model-designer-model-level-level::todo"
+                    item
+                        id "st::control::dp-model-designer-model-level-conceptual::done"
+                    item
+                        id "st::control::dp-model-designer-model-level-conceptual::todo"
+                    item
+                        id "st::control::dp-model-designer-model-level-logical::done"
+                    item
+                        id "st::control::dp-model-designer-model-level-logical::todo"
+                    item
+                        id "st::control::dp-model-designer-model-level-physical::done"
+                    item
+                        id "st::control::dp-model-designer-model-level-physical::todo"
+                    item
+                        id "st::control::dp-model-designer-model-level-deployment::done"
+                    item
+                        id "st::control::dp-model-designer-model-level-deployment::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-compare-and-change-plan" as "chart.basic@1"
+    with
+        id "area-compare-and-change-plan"
+        title "Compare and change plan: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::compare-and-change-plan::compare-compare::done"
+                item
+                    id "st::group::compare-and-change-plan::compare-compare::todo"
+                item
+                    id "st::group::compare-and-change-plan::compare-carry::done"
+                item
+                    id "st::group::compare-and-change-plan::compare-carry::todo"
+                item
+                    id "st::group::compare-and-change-plan::compare-plan::done"
+                item
+                    id "st::group::compare-and-change-plan::compare-plan::todo"
+                item
+                    id "st::group::compare-and-change-plan::filters-show::done"
+                item
+                    id "st::group::compare-and-change-plan::filters-show::todo"
+                item
+                    id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::done"
+                item
+                    id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::compare-and-change-plan::compare-compare::done"
+                    item
+                        id "st::group::compare-and-change-plan::compare-compare::todo"
+                    item
+                        id "st::group::compare-and-change-plan::compare-carry::done"
+                    item
+                        id "st::group::compare-and-change-plan::compare-carry::todo"
+                    item
+                        id "st::group::compare-and-change-plan::compare-plan::done"
+                    item
+                        id "st::group::compare-and-change-plan::compare-plan::todo"
+                    item
+                        id "st::group::compare-and-change-plan::filters-show::done"
+                    item
+                        id "st::group::compare-and-change-plan::filters-show::todo"
+                    item
+                        id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::done"
+                    item
+                        id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 710
+                height 400
+        background
+            color "#ffffff"
+
+view "area-diagram" as "chart.basic@1"
+    with
+        id "area-diagram"
+        title "Diagram: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::diagram::diagram-add::done"
+                item
+                    id "st::group::diagram::diagram-add::todo"
+                item
+                    id "st::group::diagram::diagram-notation::done"
+                item
+                    id "st::group::diagram::diagram-notation::todo"
+                item
+                    id "st::group::diagram::arrange-layout::done"
+                item
+                    id "st::group::diagram::arrange-layout::todo"
+                item
+                    id "st::group::diagram::data-bind::done"
+                item
+                    id "st::group::diagram::data-bind::todo"
+                item
+                    id "st::group::diagram::review-version::done"
+                item
+                    id "st::group::diagram::review-version::todo"
+                item
+                    id "st::group::diagram::export-export::done"
+                item
+                    id "st::group::diagram::export-export::todo"
+                item
+                    id "st::dialog::diagram::dp-diagram-save-diagram::done"
+                item
+                    id "st::dialog::diagram::dp-diagram-save-diagram::todo"
+                item
+                    id "st::dialog::diagram::dp-diagram-bind-to-data::done"
+                item
+                    id "st::dialog::diagram::dp-diagram-bind-to-data::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::diagram::diagram-add::done"
+                    item
+                        id "st::group::diagram::diagram-add::todo"
+                    item
+                        id "st::group::diagram::diagram-notation::done"
+                    item
+                        id "st::group::diagram::diagram-notation::todo"
+                    item
+                        id "st::group::diagram::arrange-layout::done"
+                    item
+                        id "st::group::diagram::arrange-layout::todo"
+                    item
+                        id "st::group::diagram::data-bind::done"
+                    item
+                        id "st::group::diagram::data-bind::todo"
+                    item
+                        id "st::group::diagram::review-version::done"
+                    item
+                        id "st::group::diagram::review-version::todo"
+                    item
+                        id "st::group::diagram::export-export::done"
+                    item
+                        id "st::group::diagram::export-export::todo"
+                    item
+                        id "st::dialog::diagram::dp-diagram-save-diagram::done"
+                    item
+                        id "st::dialog::diagram::dp-diagram-save-diagram::todo"
+                    item
+                        id "st::dialog::diagram::dp-diagram-bind-to-data::done"
+                    item
+                        id "st::dialog::diagram::dp-diagram-bind-to-data::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1136
+                height 400
+        background
+            color "#ffffff"
+
+view "area-landscape" as "chart.basic@1"
+    with
+        id "area-landscape"
+        title "Landscape: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::landscape::landscape-add::done"
+                item
+                    id "st::group::landscape::landscape-add::todo"
+                item
+                    id "st::group::landscape::landscape-overlay::done"
+                item
+                    id "st::group::landscape::landscape-overlay::todo"
+                item
+                    id "st::group::landscape::landscape-generate::done"
+                item
+                    id "st::group::landscape::landscape-generate::todo"
+                item
+                    id "st::group::landscape::deployment-places::done"
+                item
+                    id "st::group::landscape::deployment-places::todo"
+                item
+                    id "st::group::landscape::deployment-devices::done"
+                item
+                    id "st::group::landscape::deployment-devices::todo"
+                item
+                    id "st::group::landscape::deployment-rack::done"
+                item
+                    id "st::group::landscape::deployment-rack::todo"
+                item
+                    id "st::group::landscape::drift-resolve::done"
+                item
+                    id "st::group::landscape::drift-resolve::todo"
+                item
+                    id "st::group::landscape::save-save::done"
+                item
+                    id "st::group::landscape::save-save::todo"
+                item
+                    id "st::group::landscape::save-share::done"
+                item
+                    id "st::group::landscape::save-share::todo"
+                item
+                    id "st::dialog::landscape::dp-landscape-drift-overlay-choice::done"
+                item
+                    id "st::dialog::landscape::dp-landscape-drift-overlay-choice::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::landscape::landscape-add::done"
+                    item
+                        id "st::group::landscape::landscape-add::todo"
+                    item
+                        id "st::group::landscape::landscape-overlay::done"
+                    item
+                        id "st::group::landscape::landscape-overlay::todo"
+                    item
+                        id "st::group::landscape::landscape-generate::done"
+                    item
+                        id "st::group::landscape::landscape-generate::todo"
+                    item
+                        id "st::group::landscape::deployment-places::done"
+                    item
+                        id "st::group::landscape::deployment-places::todo"
+                    item
+                        id "st::group::landscape::deployment-devices::done"
+                    item
+                        id "st::group::landscape::deployment-devices::todo"
+                    item
+                        id "st::group::landscape::deployment-rack::done"
+                    item
+                        id "st::group::landscape::deployment-rack::todo"
+                    item
+                        id "st::group::landscape::drift-resolve::done"
+                    item
+                        id "st::group::landscape::drift-resolve::todo"
+                    item
+                        id "st::group::landscape::save-save::done"
+                    item
+                        id "st::group::landscape::save-save::todo"
+                    item
+                        id "st::group::landscape::save-share::done"
+                    item
+                        id "st::group::landscape::save-share::todo"
+                    item
+                        id "st::dialog::landscape::dp-landscape-drift-overlay-choice::done"
+                    item
+                        id "st::dialog::landscape::dp-landscape-drift-overlay-choice::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1920
+                height 400
+        background
+            color "#ffffff"
+
+view "area-whiteboard" as "chart.basic@1"
+    with
+        id "area-whiteboard"
+        title "Whiteboard: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::whiteboard::draw-draw::done"
+                item
+                    id "st::group::whiteboard::draw-draw::todo"
+                item
+                    id "st::group::whiteboard::draw-sticky::done"
+                item
+                    id "st::group::whiteboard::draw-sticky::todo"
+                item
+                    id "st::group::whiteboard::promote-promote::done"
+                item
+                    id "st::group::whiteboard::promote-promote::todo"
+                item
+                    id "st::group::whiteboard::save-save::done"
+                item
+                    id "st::group::whiteboard::save-save::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::whiteboard::draw-draw::done"
+                    item
+                        id "st::group::whiteboard::draw-draw::todo"
+                    item
+                        id "st::group::whiteboard::draw-sticky::done"
+                    item
+                        id "st::group::whiteboard::draw-sticky::todo"
+                    item
+                        id "st::group::whiteboard::promote-promote::done"
+                    item
+                        id "st::group::whiteboard::promote-promote::todo"
+                    item
+                        id "st::group::whiteboard::save-save::done"
+                    item
+                        id "st::group::whiteboard::save-save::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "group-whiteboard-draw-draw" as "chart.basic@1"
+    with
+        id "group-whiteboard-draw-draw"
+        title "Whiteboard, Draw: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::dp-whiteboard-draw-draw-box::done"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-box::todo"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-link::done"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-link::todo"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-note::done"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-note::todo"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-pen::done"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-pen::todo"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-image::done"
+                item
+                    id "st::control::dp-whiteboard-draw-draw-image::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-box::done"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-box::todo"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-link::done"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-link::todo"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-note::done"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-note::todo"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-pen::done"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-pen::todo"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-image::done"
+                    item
+                        id "st::control::dp-whiteboard-draw-draw-image::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-mind-map" as "chart.basic@1"
+    with
+        id "area-mind-map"
+        title "Mind map: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::mind-map::branch-branch::done"
+                item
+                    id "st::group::mind-map::branch-branch::todo"
+                item
+                    id "st::group::mind-map::branch-link::done"
+                item
+                    id "st::group::mind-map::branch-link::todo"
+                item
+                    id "st::group::mind-map::branch-notes::done"
+                item
+                    id "st::group::mind-map::branch-notes::todo"
+                item
+                    id "st::group::mind-map::work-convert::done"
+                item
+                    id "st::group::mind-map::work-convert::todo"
+                item
+                    id "st::group::mind-map::export-export::done"
+                item
+                    id "st::group::mind-map::export-export::todo"
+                item
+                    id "st::dialog::mind-map::dp-mind-map-link-branch::done"
+                item
+                    id "st::dialog::mind-map::dp-mind-map-link-branch::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::mind-map::branch-branch::done"
+                    item
+                        id "st::group::mind-map::branch-branch::todo"
+                    item
+                        id "st::group::mind-map::branch-link::done"
+                    item
+                        id "st::group::mind-map::branch-link::todo"
+                    item
+                        id "st::group::mind-map::branch-notes::done"
+                    item
+                        id "st::group::mind-map::branch-notes::todo"
+                    item
+                        id "st::group::mind-map::work-convert::done"
+                    item
+                        id "st::group::mind-map::work-convert::todo"
+                    item
+                        id "st::group::mind-map::export-export::done"
+                    item
+                        id "st::group::mind-map::export-export::todo"
+                    item
+                        id "st::dialog::mind-map::dp-mind-map-link-branch::done"
+                    item
+                        id "st::dialog::mind-map::dp-mind-map-link-branch::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 852
+                height 400
+        background
+            color "#ffffff"
+
+view "area-document" as "chart.basic@1"
+    with
+        id "area-document"
+        title "Document: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::document::format-text::done"
+                item
+                    id "st::group::document::format-text::todo"
+                item
+                    id "st::group::document::format-insert::done"
+                item
+                    id "st::group::document::format-insert::todo"
+                item
+                    id "st::group::document::link-link::done"
+                item
+                    id "st::group::document::link-link::todo"
+                item
+                    id "st::group::document::link-notes::done"
+                item
+                    id "st::group::document::link-notes::todo"
+                item
+                    id "st::group::document::dictionary-generate::done"
+                item
+                    id "st::group::document::dictionary-generate::todo"
+                item
+                    id "st::group::document::dictionary-history::done"
+                item
+                    id "st::group::document::dictionary-history::todo"
+                item
+                    id "st::group::document::publish-publish::done"
+                item
+                    id "st::group::document::publish-publish::todo"
+                item
+                    id "st::group::document::publish-output::done"
+                item
+                    id "st::group::document::publish-output::todo"
+                item
+                    id "st::group::document::publish-find::done"
+                item
+                    id "st::group::document::publish-find::todo"
+                item
+                    id "st::dialog::document::dp-document-publish::done"
+                item
+                    id "st::dialog::document::dp-document-publish::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::document::format-text::done"
+                    item
+                        id "st::group::document::format-text::todo"
+                    item
+                        id "st::group::document::format-insert::done"
+                    item
+                        id "st::group::document::format-insert::todo"
+                    item
+                        id "st::group::document::link-link::done"
+                    item
+                        id "st::group::document::link-link::todo"
+                    item
+                        id "st::group::document::link-notes::done"
+                    item
+                        id "st::group::document::link-notes::todo"
+                    item
+                        id "st::group::document::dictionary-generate::done"
+                    item
+                        id "st::group::document::dictionary-generate::todo"
+                    item
+                        id "st::group::document::dictionary-history::done"
+                    item
+                        id "st::group::document::dictionary-history::todo"
+                    item
+                        id "st::group::document::publish-publish::done"
+                    item
+                        id "st::group::document::publish-publish::todo"
+                    item
+                        id "st::group::document::publish-output::done"
+                    item
+                        id "st::group::document::publish-output::todo"
+                    item
+                        id "st::group::document::publish-find::done"
+                    item
+                        id "st::group::document::publish-find::todo"
+                    item
+                        id "st::dialog::document::dp-document-publish::done"
+                    item
+                        id "st::dialog::document::dp-document-publish::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1200
+                height 400
+        background
+            color "#ffffff"
+
+view "group-document-format-text" as "chart.basic@1"
+    with
+        id "group-document-format-text"
+        title "Document, Text: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::dp-document-format-text-bold::done"
+                item
+                    id "st::control::dp-document-format-text-bold::todo"
+                item
+                    id "st::control::dp-document-format-text-italic::done"
+                item
+                    id "st::control::dp-document-format-text-italic::todo"
+                item
+                    id "st::control::dp-document-format-text-heading::done"
+                item
+                    id "st::control::dp-document-format-text-heading::todo"
+                item
+                    id "st::control::dp-document-format-text-list::done"
+                item
+                    id "st::control::dp-document-format-text-list::todo"
+                item
+                    id "st::control::dp-document-format-text-quote::done"
+                item
+                    id "st::control::dp-document-format-text-quote::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::dp-document-format-text-bold::done"
+                    item
+                        id "st::control::dp-document-format-text-bold::todo"
+                    item
+                        id "st::control::dp-document-format-text-italic::done"
+                    item
+                        id "st::control::dp-document-format-text-italic::todo"
+                    item
+                        id "st::control::dp-document-format-text-heading::done"
+                    item
+                        id "st::control::dp-document-format-text-heading::todo"
+                    item
+                        id "st::control::dp-document-format-text-list::done"
+                    item
+                        id "st::control::dp-document-format-text-list::todo"
+                    item
+                        id "st::control::dp-document-format-text-quote::done"
+                    item
+                        id "st::control::dp-document-format-text-quote::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "group-document-format-insert" as "chart.basic@1"
+    with
+        id "group-document-format-insert"
+        title "Document, Insert: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::dp-document-format-insert-table::done"
+                item
+                    id "st::control::dp-document-format-insert-table::todo"
+                item
+                    id "st::control::dp-document-format-insert-image::done"
+                item
+                    id "st::control::dp-document-format-insert-image::todo"
+                item
+                    id "st::control::dp-document-format-insert-link::done"
+                item
+                    id "st::control::dp-document-format-insert-link::todo"
+                item
+                    id "st::control::dp-document-format-insert-code-block::done"
+                item
+                    id "st::control::dp-document-format-insert-code-block::todo"
+                item
+                    id "st::control::dp-document-format-insert-diagram::done"
+                item
+                    id "st::control::dp-document-format-insert-diagram::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::dp-document-format-insert-table::done"
+                    item
+                        id "st::control::dp-document-format-insert-table::todo"
+                    item
+                        id "st::control::dp-document-format-insert-image::done"
+                    item
+                        id "st::control::dp-document-format-insert-image::todo"
+                    item
+                        id "st::control::dp-document-format-insert-link::done"
+                    item
+                        id "st::control::dp-document-format-insert-link::todo"
+                    item
+                        id "st::control::dp-document-format-insert-code-block::done"
+                    item
+                        id "st::control::dp-document-format-insert-code-block::todo"
+                    item
+                        id "st::control::dp-document-format-insert-diagram::done"
+                    item
+                        id "st::control::dp-document-format-insert-diagram::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-data-dictionary" as "chart.basic@1"
+    with
+        id "area-data-dictionary"
+        title "Data dictionary: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::data-dictionary::dictionary-model::done"
+                item
+                    id "st::group::data-dictionary::dictionary-model::todo"
+                item
+                    id "st::group::data-dictionary::dictionary-show::done"
+                item
+                    id "st::group::data-dictionary::dictionary-show::todo"
+                item
+                    id "st::group::data-dictionary::describe-describe::done"
+                item
+                    id "st::group::data-dictionary::describe-describe::todo"
+                item
+                    id "st::group::data-dictionary::describe-history::done"
+                item
+                    id "st::group::data-dictionary::describe-history::todo"
+                item
+                    id "st::group::data-dictionary::describe-shared::done"
+                item
+                    id "st::group::data-dictionary::describe-shared::todo"
+                item
+                    id "st::group::data-dictionary::database-compare::done"
+                item
+                    id "st::group::data-dictionary::database-compare::todo"
+                item
+                    id "st::group::data-dictionary::database-comments::done"
+                item
+                    id "st::group::data-dictionary::database-comments::todo"
+                item
+                    id "st::group::data-dictionary::publish-publish::done"
+                item
+                    id "st::group::data-dictionary::publish-publish::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::data-dictionary::dictionary-model::done"
+                    item
+                        id "st::group::data-dictionary::dictionary-model::todo"
+                    item
+                        id "st::group::data-dictionary::dictionary-show::done"
+                    item
+                        id "st::group::data-dictionary::dictionary-show::todo"
+                    item
+                        id "st::group::data-dictionary::describe-describe::done"
+                    item
+                        id "st::group::data-dictionary::describe-describe::todo"
+                    item
+                        id "st::group::data-dictionary::describe-history::done"
+                    item
+                        id "st::group::data-dictionary::describe-history::todo"
+                    item
+                        id "st::group::data-dictionary::describe-shared::done"
+                    item
+                        id "st::group::data-dictionary::describe-shared::todo"
+                    item
+                        id "st::group::data-dictionary::database-compare::done"
+                    item
+                        id "st::group::data-dictionary::database-compare::todo"
+                    item
+                        id "st::group::data-dictionary::database-comments::done"
+                    item
+                        id "st::group::data-dictionary::database-comments::todo"
+                    item
+                        id "st::group::data-dictionary::publish-publish::done"
+                    item
+                        id "st::group::data-dictionary::publish-publish::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 944
+                height 400
+        background
+            color "#ffffff"
+
+view "area-screen-mesh-designer" as "chart.basic@1"
+    with
+        id "area-screen-mesh-designer"
+        title "Screen mesh designer: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::screen-mesh-designer::screen-add::done"
+                item
+                    id "st::group::screen-mesh-designer::screen-add::todo"
+                item
+                    id "st::group::screen-mesh-designer::screen-controls::done"
+                item
+                    id "st::group::screen-mesh-designer::screen-controls::todo"
+                item
+                    id "st::group::screen-mesh-designer::link-data::done"
+                item
+                    id "st::group::screen-mesh-designer::link-data::todo"
+                item
+                    id "st::group::screen-mesh-designer::link-flow::done"
+                item
+                    id "st::group::screen-mesh-designer::link-flow::todo"
+                item
+                    id "st::group::screen-mesh-designer::image-screenshot::done"
+                item
+                    id "st::group::screen-mesh-designer::image-screenshot::todo"
+                item
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::done"
+                item
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::todo"
+                item
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::done"
+                item
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::screen-mesh-designer::screen-add::done"
+                    item
+                        id "st::group::screen-mesh-designer::screen-add::todo"
+                    item
+                        id "st::group::screen-mesh-designer::screen-controls::done"
+                    item
+                        id "st::group::screen-mesh-designer::screen-controls::todo"
+                    item
+                        id "st::group::screen-mesh-designer::link-data::done"
+                    item
+                        id "st::group::screen-mesh-designer::link-data::todo"
+                    item
+                        id "st::group::screen-mesh-designer::link-flow::done"
+                    item
+                        id "st::group::screen-mesh-designer::link-flow::todo"
+                    item
+                        id "st::group::screen-mesh-designer::image-screenshot::done"
+                    item
+                        id "st::group::screen-mesh-designer::image-screenshot::todo"
+                    item
+                        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::done"
+                    item
+                        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions::todo"
+                    item
+                        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::done"
+                    item
+                        id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1344
+                height 400
+        background
+            color "#ffffff"
+
+view "area-cube-designer" as "chart.basic@1"
+    with
+        id "area-cube-designer"
+        title "Cube designer: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::cube-designer::cube-add::done"
+                item
+                    id "st::group::cube-designer::cube-add::todo"
+                item
+                    id "st::group::cube-designer::cube-usage::done"
+                item
+                    id "st::group::cube-designer::cube-usage::todo"
+                item
+                    id "st::group::cube-designer::aggregations-plan::done"
+                item
+                    id "st::group::cube-designer::aggregations-plan::todo"
+                item
+                    id "st::group::cube-designer::versions-versions::done"
+                item
+                    id "st::group::cube-designer::versions-versions::todo"
+                item
+                    id "st::group::cube-designer::versions-status::done"
+                item
+                    id "st::group::cube-designer::versions-status::todo"
+                item
+                    id "st::group::cube-designer::exchange-export::done"
+                item
+                    id "st::group::cube-designer::exchange-export::todo"
+                item
+                    id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::done"
+                item
+                    id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::cube-designer::cube-add::done"
+                    item
+                        id "st::group::cube-designer::cube-add::todo"
+                    item
+                        id "st::group::cube-designer::cube-usage::done"
+                    item
+                        id "st::group::cube-designer::cube-usage::todo"
+                    item
+                        id "st::group::cube-designer::aggregations-plan::done"
+                    item
+                        id "st::group::cube-designer::aggregations-plan::todo"
+                    item
+                        id "st::group::cube-designer::versions-versions::done"
+                    item
+                        id "st::group::cube-designer::versions-versions::todo"
+                    item
+                        id "st::group::cube-designer::versions-status::done"
+                    item
+                        id "st::group::cube-designer::versions-status::todo"
+                    item
+                        id "st::group::cube-designer::exchange-export::done"
+                    item
+                        id "st::group::cube-designer::exchange-export::todo"
+                    item
+                        id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::done"
+                    item
+                        id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1302
+                height 400
+        background
+            color "#ffffff"
+
+view "tree" as "wbs.tree@1"
+    with
+        id "tree"
+        title "Design & Planning"
+        selection
+            include
+                item
+                    id "st::root"
+                item
+                    id "st::area::model-designer"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-new-model"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-naming-standards-waiver"
+                item
+                    id "st::dialog::model-designer::dp-model-designer-data-type-map"
+                item
+                    id "st::area::compare-and-change-plan"
+                item
+                    id "st::dialog::compare-and-change-plan::dp-compare-and-change-plan-change-plan"
+                item
+                    id "st::area::diagram"
+                item
+                    id "st::dialog::diagram::dp-diagram-save-diagram"
+                item
+                    id "st::dialog::diagram::dp-diagram-bind-to-data"
+                item
+                    id "st::area::landscape"
+                item
+                    id "st::dialog::landscape::dp-landscape-drift-overlay-choice"
+                item
+                    id "st::area::whiteboard"
+                item
+                    id "st::area::mind-map"
+                item
+                    id "st::dialog::mind-map::dp-mind-map-link-branch"
+                item
+                    id "st::area::document"
+                item
+                    id "st::dialog::document::dp-document-publish"
+                item
+                    id "st::area::data-dictionary"
+                item
+                    id "st::area::screen-mesh-designer"
+                item
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-redact-regions"
+                item
+                    id "st::dialog::screen-mesh-designer::dp-screen-mesh-designer-bind-control-to-data"
+                item
+                    id "st::area::cube-designer"
+                item
+                    id "st::dialog::cube-designer::dp-cube-designer-accept-cube-version"
+                item
+                    id "st::link::1"
+                item
+                    id "st::link::2"
+                item
+                    id "st::link::3"
+                item
+                    id "st::link::4"
+                item
+                    id "st::link::5"
+                item
+                    id "st::link::6"
+                item
+                    id "st::link::7"
+                item
+                    id "st::link::8"
+                item
+                    id "st::link::9"
+                item
+                    id "st::link::10"
+                item
+                    id "st::link::11"
+                item
+                    id "st::link::12"
+                item
+                    id "st::link::13"
+                item
+                    id "st::link::14"
+                item
+                    id "st::link::15"
+                item
+                    id "st::link::16"
+                item
+                    id "st::link::17"
+                item
+                    id "st::link::18"
+                item
+                    id "st::link::19"
+                item
+                    id "st::link::20"
+                item
+                    id "st::link::21"
+                item
+                    id "st::link::22"
+        layout
+            algorithm "tree"
+            direction "right"
+            gap 150
+            row_gap 64
+            root
+                id "st::root"
+            hierarchy "analysis.decomposes"
+        background
+            color "#ffffff"
+
+view "dependencies" as "matrix.relations@1"
+    with
+        id "dependencies"
+        title "Design & Planning: what waits on what"
+        selection
+            include
+                item
+                    id "st::area::model-designer"
+                item
+                    id "st::area::compare-and-change-plan"
+                item
+                    id "st::area::diagram"
+                item
+                    id "st::area::landscape"
+                item
+                    id "st::area::whiteboard"
+                item
+                    id "st::area::mind-map"
+                item
+                    id "st::area::document"
+                item
+                    id "st::area::data-dictionary"
+                item
+                    id "st::area::screen-mesh-designer"
+                item
+                    id "st::area::cube-designer"
+                item
+                    id "st::module::notation-tools"
+                item
+                    id "st::module::data-developer"
+                item
+                    id "st::module::health-reporter"
+                item
+                    id "st::module::project-manager"
+                item
+                    id "st::module::reporting"
+                item
+                    id "st::module::analytics"
+                item
+                    id "st::link::23"
+                item
+                    id "st::link::24"
+                item
+                    id "st::link::25"
+                item
+                    id "st::link::26"
+                item
+                    id "st::link::27"
+                item
+                    id "st::link::28"
+                item
+                    id "st::link::29"
+                item
+                    id "st::link::30"
+                item
+                    id "st::link::31"
+                item
+                    id "st::link::32"
+                item
+                    id "st::link::33"
+                item
+                    id "st::link::34"
+                item
+                    id "st::link::35"
+                item
+                    id "st::link::36"
+                item
+                    id "st::link::37"
+                item
+                    id "st::link::38"
+                item
+                    id "st::link::39"
+                item
+                    id "st::link::40"
+                item
+                    id "st::link::41"
+                item
+                    id "st::link::42"
+                item
+                    id "st::link::43"
+                item
+                    id "st::link::44"
+                item
+                    id "st::link::45"
+                item
+                    id "st::link::46"
+        projection
+            options
+                rows
+                    item
+                        id "st::area::model-designer"
+                    item
+                        id "st::area::compare-and-change-plan"
+                    item
+                        id "st::area::diagram"
+                    item
+                        id "st::area::landscape"
+                    item
+                        id "st::area::whiteboard"
+                    item
+                        id "st::area::mind-map"
+                    item
+                        id "st::area::document"
+                    item
+                        id "st::area::data-dictionary"
+                    item
+                        id "st::area::screen-mesh-designer"
+                    item
+                        id "st::area::cube-designer"
+                columns
+                    item
+                        id "st::area::data-dictionary"
+                    item
+                        id "st::module::notation-tools"
+                    item
+                        id "st::module::data-developer"
+                    item
+                        id "st::area::model-designer"
+                    item
+                        id "st::module::health-reporter"
+                    item
+                        id "st::module::project-manager"
+                    item
+                        id "st::module::reporting"
+                    item
+                        id "st::area::document"
+                    item
+                        id "st::module::analytics"
+                relation "depends"
+        background
+            color "#ffffff"

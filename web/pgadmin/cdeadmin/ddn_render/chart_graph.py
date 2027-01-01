@@ -1,5 +1,5 @@
 """Hierarchy and link marks of the chart profiles: treemap, tidytree, radialtree, circlepack, sunburst, packedbubble (hierarchy) and sankey, arc, force,
-edgebundle (weighted links). ScratchBird Studio's own implementation of the layouts that DDN's ``rendering-chart-common.md`` and the reference tool describe; every
+edgebundle (weighted links). ScratchBird Studio's own implementation of the layouts that SBN's ``rendering-chart-common.md`` and the reference tool describe; every
 layout is deterministic (fixed iteration counts, fixed seed, fixed tie-breaks), and items are added in the reference's order."""
 from __future__ import annotations
 

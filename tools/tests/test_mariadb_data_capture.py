@@ -38,7 +38,7 @@ def test_sample_preserves_native_uint64_and_explicit_coverage_and_finishes_its_t
     result=capture(native,'demo',address(),endpoint_id='endpoint',target_id='target',expected_server_uid='server-identity',row_limit=1)
     assert result['acquisition']['rows']==1 and result['acquisition']['more_rows_observed']
     assert result['acquisition']['consistent_innodb_table_snapshot']
-    assert '18446744073709551615' in result['snapshot']['files']['result-1.ddn']
+    assert '18446744073709551615' in result['snapshot']['files']['result-1.sbnd']
     assert stream.execute.call_args.args==('SELECT `value` FROM `demo`.`a``table` LIMIT ?',(2,))
     assert result['acquisition']['native_columns'][0]['column_type']=='bigint unsigned'
     assert any(call.args[0]=='START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY' for call in control.execute.call_args_list)

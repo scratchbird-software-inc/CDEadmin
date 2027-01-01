@@ -1,13 +1,13 @@
 // A manual data-source editor. A grid whose first row is the column names and whose
-// other rows are the data; it produces an ordinary DDN dataset (columns with types, rows of values).
+// other rows are the data; it produces an ordinary SBN dataset (columns with types, rows of values).
 import { createStandardDialog } from './dialogs.js';
 import { t } from '../../viewer/src/i18n.js';
 import './messages-parts-en.js';
-const gridStyle = `.ddn-data-grid-wrap{overflow:auto;max-height:min(50vh,420px);border:1px solid var(--ddn-ui-border);border-radius:6px}
-.ddn-data-grid{border-collapse:collapse;font-size:12px}.ddn-data-grid td{padding:0;border:1px solid var(--ddn-ui-border)}
-.ddn-data-grid input{box-sizing:border-box;width:9em;border:0;padding:4px 6px;background:transparent;color:var(--ddn-ui-text);font:inherit}
-.ddn-data-grid tr:first-child input{font-weight:650;background:color-mix(in srgb,var(--ddn-ui-accent) 10%,transparent)}
-.ddn-data-grid-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ddn-data-grid-note{font-size:12px;color:var(--ddn-ui-muted);margin:4px 0}`;
+const gridStyle = `.sbn-data-grid-wrap{overflow:auto;max-height:min(50vh,420px);border:1px solid var(--sbn-ui-border);border-radius:6px}
+.sbn-data-grid{border-collapse:collapse;font-size:12px}.sbn-data-grid td{padding:0;border:1px solid var(--sbn-ui-border)}
+.sbn-data-grid input{box-sizing:border-box;width:9em;border:0;padding:4px 6px;background:transparent;color:var(--sbn-ui-text);font:inherit}
+.sbn-data-grid tr:first-child input{font-weight:650;background:color-mix(in srgb,var(--sbn-ui-accent) 10%,transparent)}
+.sbn-data-grid-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sbn-data-grid-note{font-size:12px;color:var(--sbn-ui-muted);margin:4px 0}`;
 /** A column is a number column when every non-empty cell in it is a number. */
 export function gridToData(name, cells) {
     const [header = [], ...body] = cells;
@@ -47,16 +47,16 @@ export function openDataGrid(host, options) {
     label.append(document.createTextNode(t('dataGrid.name')), nameInput);
     dialog.body.append(label);
     const note = document.createElement('p');
-    note.className = 'ddn-data-grid-note';
+    note.className = 'sbn-data-grid-note';
     note.textContent = t('dataGrid.note');
     const wrap = document.createElement('div');
-    wrap.className = 'ddn-data-grid-wrap';
+    wrap.className = 'sbn-data-grid-wrap';
     const table = document.createElement('table');
-    table.className = 'ddn-data-grid';
+    table.className = 'sbn-data-grid';
     table.setAttribute('aria-label', t('dataGrid.label'));
     wrap.append(table);
     const actions = document.createElement('div');
-    actions.className = 'ddn-data-grid-actions';
+    actions.className = 'sbn-data-grid-actions';
     dialog.body.append(note, wrap, actions);
     const read = () => { cells = [...table.rows].map(row => [...row.cells].map(cell => cell.querySelector('input').value)); };
     const render = () => {

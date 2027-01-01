@@ -43,7 +43,7 @@ def rows():
 def test_the_document_has_the_data_and_a_view_in_the_charts_profile():
     d = normalize_display({'name': 'Orders by status', 'chart_type': 'bar', 'datasources': ['orders']}, SOURCES)
     text = display_ddn(d, ['status', 'n', 'amount', 'day'], rows())
-    assert text.startswith('version ddn-next-1') and 'view "display_view" as "chart.basic@1"' in text
+    assert text.startswith('version sbnd_v1.00') and 'view "display_view" as "chart.basic@1"' in text
     assert 'mark "bar"' in text and 'x "status"' in text and 'y "n"' in text
     assert 'item 12.5' in text and 'item "2026-11-01"' in text
     info = inspect_ddn_text(text)                                       # the repo's own SBN reader accepts it

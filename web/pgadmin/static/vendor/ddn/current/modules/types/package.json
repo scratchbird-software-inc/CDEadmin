@@ -1,9 +1,9 @@
 {
-  "name": "@ddn/types",
+  "name": "@sbn/types",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Declaration-only contracts for the new DDN language and standalone utilities.",
+  "description": "Declaration-only contracts for the new SBN language and standalone utilities.",
   "types": "./src/index.d.ts",
   "exports": {
     ".": {
