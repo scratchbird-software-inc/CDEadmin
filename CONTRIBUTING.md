@@ -43,7 +43,8 @@ Current work must follow these rules:
 - Native transaction completion belongs to the provider session; common code
   must not replay mutations or infer commit success.
 - Existing upstream copyright headers and the PostgreSQL Licence must remain.
-- New names use ScratchBird Studio or SBStudio. Existing identifiers that begin with
+- Text that people read says ScratchBird Studio in full; `SBStudio` is for
+  technical names. Existing identifiers that begin with
   `pgadmin`, `cdeadmin` or `scratchrobin` stay until they are renamed by plan.
 
 Development reports, workplans and test evidence stay outside this repository.

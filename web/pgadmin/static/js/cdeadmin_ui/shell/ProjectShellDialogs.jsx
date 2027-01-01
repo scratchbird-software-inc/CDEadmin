@@ -406,10 +406,10 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
             }}
           >
             {[
-              {iconKey: 'brand.scratchbird', name: 'ScratchBird'},
+              {iconKey: 'brand.scratchbird', name: 'ScratchBird Engine'},
               {iconKey: 'brand.scratchrobin', name: 'ScratchBird Studio'},
-              {iconKey: 'brand.scratchweaver', name: 'ScratchWeaver'},
-              {iconKey: 'brand.ddn', name: 'SBN'},
+              {iconKey: 'brand.scratchweaver', name: 'ScratchBird Collaboration'},
+              {iconKey: 'brand.ddn', name: 'ScratchBird Notation'},
               {iconKey: 'brand.opensource', name: 'Open Source'},
             ].map((item) => (
               <span

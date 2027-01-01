@@ -20,7 +20,7 @@
 ## What each screen is for
 
 * **Table object editor** (`10-table-editor`): The family editor opened from the tree (DM-EDIT-01, DM-TREE-01). Canonical tabs; the SQL preview and plan warnings are on the screen and the SQL tab; apply needs the warnings acknowledged. The right drawer is the inspector (DM-INSP-01).
-* **New connection** (`11-new-connection`): Register a server through its engine form (DM-CONN-01, DM-CONN-03, DM-CONN-04, DM-CONN-05). Engine pick shows only the six beta engines as available; ScratchBird is shown as planned. The verify result states what was checked. Registering does not change a database, so there is no SQL tab (decision 1).
+* **New connection** (`11-new-connection`): Register a server through its engine form (DM-CONN-01, DM-CONN-03, DM-CONN-04, DM-CONN-05). Engine pick shows only the six beta engines as available; the ScratchBird Engine is shown as planned. The verify result states what was checked. Registering does not change a database, so there is no SQL tab (decision 1).
 * **Open a database file: password prompt** (`12-open-file-password`): File databases (DM-CONN-03): silent first try, prompt only when no credential is stored and the file refuses; the prompt explains why it appeared and never appears for a stored credential (findings 71, 83).
 * **Server administration: sessions** (`13-server-sessions`): Per-engine administration tab opened from the tree (DM-MENU-06, DM-OPS-04 area; no requirement ID covers sessions: gap G1). Shows the blocker first. A measure the engine does not report is shown as not reported.
 * **End session: confirmation** (`14-end-session-confirm`): A mutating action: plan on a SQL tab, a stated consequence, an explicit acknowledgement, and an unknown shown as unknown (DM-EDIT-02, principle 3).
@@ -61,4 +61,4 @@ Not drawn here and why: import wizard (DM-OPS-02, reachability per engine still 
 * **G6.** Alerting (DM-MON-06) is a gap, so the dashboard can only say "no rules"; there is no definition of what a dropped-connection alert shows.
 * **G7.** No acceptance for "unknown" presentation across screens beyond Home; screens use ? plus the word and a dashed outline (also ✔ ▲ ✕ ○) as the status set. Confirm that set as the module standard.
 * **G8.** DM-SEC-02 MariaDB has no security descriptor, so no MariaDB security screen can be drawn; MySQL, Firebird and PostgreSQL would use the same grid with their own privilege columns.
-* **G9.** Row and column security and ScratchBird features are not shown (they wait on SBsql; ScratchBird is shown as planned only).
+* **G9.** Row and column security and ScratchBird features are not shown (they wait on SBsql; ScratchBird Engine is shown as planned only).

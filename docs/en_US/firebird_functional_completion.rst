@@ -168,7 +168,7 @@ Required workflows
   FlameRobin's residual IBPP path is not current fb-cpp qualification evidence.
 * FB-COMP-18: SBN dashboards. Use a display-only SBN viewer and a separate SBN
   editor reached from an authorized context-menu item. Collect real provider
-  measurements through dedicated monitoring connections; use ScratchBird as the
+  measurements through dedicated monitoring connections; use the ScratchBird Engine as the
   intended historical store. Persist versioned definitions/bindings separately
   from observations and handle stale/unavailable data and native capabilities.
   Simulated FlameRobin replication values must not become product telemetry.

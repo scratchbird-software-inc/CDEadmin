@@ -29,6 +29,12 @@ PROGRAM_HISTORY = re.compile(r'^(tools/name_check\.py|tools/tests/test_name_chec
                              r'|tools/cdeadmin_(?:firebird_index_editor|mongodb_collation|mongodb_collection_collation)_gate\.py|tools/tests/test_(?:cdeadmin_firebird_expressions|health_engine|user_configuration_database)\.py)')
 
 
+# Owner direction 2027-01-01: public text names the projects in full. SBStudio is a technical name, and Weaver became ScratchBird Collaboration.
+# The pages of the status report are made from files that are looked at themselves, and made again only from committed code.
+SHORT = re.compile(r'\bSBStudio\b|\bSBNotation\b|\b(?:Scratch)?Weaver\b')
+EXPLAINED = re.compile(r'program file|for\s+technical names|was called Weaver|formerly Weaver|ScratchWeaver\'s|standalone open tree in|commercial Weaver|ScratchWeaver checkout', re.I)
+
+
 def blank(match: re.Match) -> str:
     return re.sub(r'[^\n]', ' ', match[0])
 
@@ -38,9 +44,9 @@ def leftovers(name: str, text: str) -> list[str]:
     if name.endswith('.rst'):                           # a literal block: the indented lines after a line that ends in "::"
         plain = re.sub(r'(?m)(?:::|^\.\. code-block::.*)\n\n(?:(?:[ \t]+.*)?\n)+', blank, plain)
     out = []
-    for m in OLD.finditer(plain):
+    for m in sorted([*OLD.finditer(plain), *(() if name.startswith('website/status/') else SHORT.finditer(plain))], key=lambda m: m.start()):
         around = plain[max(0, m.start() - 160):m.end() + 160]
-        if not ALLOWED.search(around):
+        if not (EXPLAINED if SHORT.fullmatch(m[0]) else ALLOWED).search(around):
             line = plain.count('\n', 0, m.start())
             out.append('%s:%d: %s' % (name, line + 1, text.split('\n')[line].strip()[:140]))
     return out

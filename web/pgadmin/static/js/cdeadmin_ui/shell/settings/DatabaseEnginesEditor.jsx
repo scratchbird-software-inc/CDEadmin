@@ -37,7 +37,7 @@ export const FALLBACK_DATABASE_ENGINES = Object.freeze([
   {id: 'mysql', label: 'MySQL', category: 'Relational SQL', interfaces: 'MySQL Protocol 3306'},
   {id: 'sqlite', label: 'SQLite', category: 'Embedded & Analytical', interfaces: 'Local File / VFS'},
   {id: 'duckdb', label: 'DuckDB', category: 'Embedded & Analytical', interfaces: 'Embedded OLAP'},
-  {id: 'scratchbird', label: 'ScratchBird', category: 'Convergent (CDE)', interfaces: 'SBsql / Native'},
+  {id: 'scratchbird', label: 'ScratchBird Engine', category: 'Convergent (CDE)', interfaces: 'SBsql / Native'},
   {id: 'cockroachdb', label: 'CockroachDB', category: 'Distributed SQL', interfaces: 'PG Wire 26257'},
   {id: 'yugabytedb', label: 'YugabyteDB', category: 'Distributed SQL', interfaces: 'YSQL / YCQL 5433'},
   {id: 'tidb', label: 'TiDB', category: 'Distributed SQL', interfaces: 'MySQL Wire 4000'},

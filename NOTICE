@@ -1,7 +1,7 @@
 ScratchBird Studio hard-fork notice and upstream attribution
 ============================================================
 
-ScratchBird Studio (SBStudio) is the product name. Until 31 December 2026 it was
+ScratchBird Studio is the product name. Until 31 December 2026 it was
 ScratchRobin, and before that CDEadmin. The repository was called CDEadmin until
 1 January 2027.
 ScratchBird Studio is an independent hard fork of pgAdmin 4, based on pgAdmin 4 9.17.
@@ -19,8 +19,7 @@ Modifications are copyright their respective contributors.
 The main differences from the upstream project are a provider for each database
 engine, administration of relational and non-relational engines, query workspaces
 for several data models, analytic models and cubes, and modules for projects,
-design, reporting, data development and monitoring. Support for the ScratchBird
-engine is not included yet.
+design, reporting, data development and monitoring. Support for the ScratchBird Engine is not included yet.
 
 Older identifiers are kept where changing them would break configuration,
 migrations, extensions or builds: the Python package `pgadmin`, the JavaScript

@@ -6,6 +6,7 @@ The pages in this folder are made by a program. Do not edit them by hand.
 | --- | --- | --- |
 | The words on a page | `tools/website/pages/<page>.html` | `python3 tools/website/build.py` |
 | A translation | `tools/website/languages/<language>.json` | the same |
+| A diagram drawn by Studio | `website/assets/diagrams/<name>.sbnd` | `PYTHONPATH=web .venv/bin/python tools/website/diagrams.py`, then `build.py` |
 | The menus, the header and the footer | `tools/website/build.py` | the same |
 | The colours and the layout | `website/assets/site.css` | nothing |
 | The status report (`status/`) | the records in `tools/status_report/` | `make status-report` ([how it works](../docs/STATUS_REPORT.md)) |
@@ -41,5 +42,5 @@ Never add passwords, test data or generated manuals to this folder.
 
 The files in `assets/brand/` are exact exports from the owner's `ScratchBirdLogos.svg`, first made by the notation project at revision `babd5f8a`; the
 ICO files came with `92daf754`. The file name `scratchrobin` is the mark of ScratchBird Studio, `scratchbird` that of the engine, `ddn` that of the
-notation, `scratchweaver` that of Weaver, and `opensource` that of the open-source projects. Each `-dark.svg` is for dark surfaces. Replace both files
+notation, `scratchweaver` that of ScratchBird Collaboration, and `opensource` that of the open-source projects. Each `-dark.svg` is for dark surfaces. Replace both files
 together when the artwork changes. Each `.ico` holds seven sizes from 16 to 256 pixels.

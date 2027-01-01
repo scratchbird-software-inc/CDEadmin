@@ -3,8 +3,8 @@
 Status: **deferred by the owner, 6 December 2026. Not to be built now; kept as a possible add-on.**
 
 Owner decision: Studio is a client whose AI uses only the internally registered AI APIs. Database features, including
-ScratchBird's vector index and vector types and other engines' NoSQL and vector plugins, are reached through the engines'
-drivers and the connector the AI is given (ScratchBird's SBsql carries both SQL and NoSQL features), so an MCP client would
+the ScratchBird Engine's vector index and vector types and other engines' NoSQL and vector plugins, are reached through the engines'
+drivers and the connector the AI is given (the ScratchBird Engine's SBsql carries both SQL and NoSQL features), so an MCP client would
 duplicate that path with weaker governance. It could be justified later only for an engine that has no driver yet, or for a
 service that is not data related; neither justifies it now. Until then `scratchbird_mcp`, `mcp_generic` and
 `external_service` connectors stay `unconfigured` ("no adapter is installed") and `ai.mcp.tool.invoke` stays refused. The

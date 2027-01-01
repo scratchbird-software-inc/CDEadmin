@@ -48,7 +48,7 @@ A few things to know:
 
 Samples are normally kept **in memory**, so they are lost when Studio stops or the lease ends. The time ranges on a chart, such as 24 hours, show only what was sampled.
 
-The code for a history that stays on disk is there for MySQL, MariaDB, SQLite and DuckDB. You choose it in the collection settings, and it is kept in a local file on the computer that runs Studio. The box for it is still labelled **Persist observations in ScratchBird**; that label is out of date, and ScratchBird is not needed. We have not tried this in the running program, so do not depend on it.
+The code for a history that stays on disk is there for MySQL, MariaDB, SQLite and DuckDB. You choose it in the collection settings, and it is kept in a local file on the computer that runs Studio. The box for it is still labelled **Persist observations in ScratchBird**; that label is out of date, and the ScratchBird Engine is not needed. We have not tried this in the running program, so do not depend on it.
 
 ## Known problem: detailed statistics
 

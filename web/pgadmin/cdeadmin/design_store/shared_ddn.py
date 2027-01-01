@@ -829,7 +829,7 @@ def build_four_level_erd_ddn(
 DESTRUCTIVE_METADATA_WARNING = (
     'Metadata changes may lose data and are not reversible: the metadata can '
     'be recreated, but the data it referred to cannot unless the target '
-    'database retains version history (for example ScratchBird). Review the '
+    'database retains version history (for example the ScratchBird Engine). Review the '
     'native operation plan before applying.'
 )
 

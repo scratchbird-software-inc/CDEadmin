@@ -16,33 +16,36 @@ It says openly that AI writes much of the code and that AI made the audit.
 
 *The first page of the report shows the paragraphs below. Correct them here. (Owner's account, 31 December 2026.)*
 
-ScratchBird Studio began as a tool for building something else: ScratchBird, a Convergent Data Engine. We use that name because ScratchBird is meant to be far more than a database. Its design is closer to an operating system or a virtualisation system.
+ScratchBird Studio began as a tool for building something else: the ScratchBird Engine, a Convergent Data Engine. We use that name because the ScratchBird Engine is meant to be far more than a database. Its design is closer to an operating system or a virtualisation system.
 
-ScratchBird has been tested and works up to a point. AI helps write its code, and at times the AI lost sight of the design and wrote parts that go against it. Full testing showed this, so we are taking out whole sections and writing them again. It is an open-source hobby project, and no completion date has been set.
+The ScratchBird Engine has been tested and works up to a point. AI helps write its code, and at times the AI lost sight of the design and wrote parts that go against it. Full testing showed this, so we are taking out whole sections and writing them again. It is an independent open-source project in active development, and no completion date has been set.
 
-ScratchBird brings together features from 24 open-source database engines. To do that properly, we need to see how each engine really behaves: run the same task on all of them, then compare the results with ScratchBird. Studio was started for that work, and as the place to build the screens ScratchBird will need. A recorded comparison of the engines is still the goal.
+The ScratchBird Engine brings together features from 24 open-source database engines. To do that properly, we need to see how each engine really behaves: run the same task on all of them, then compare the results with the ScratchBird Engine. Studio was started for that work, and as the place to build the screens the ScratchBird Engine will need. A recorded comparison of the engines is still the goal.
 
-Studio has since become a project of its own. It is a standalone tool for working with many databases, as DBeaver is, with most of its attention on the low-level features of each engine. Many of its modules were designed with ScratchBird in mind, but they are useful with today's databases, and this report describes them by what they do with those.
+Studio has since become a project of its own. It is a standalone tool for working with many databases, as DBeaver is, with most of its attention on the low-level features of each engine. Many of its modules were designed with the ScratchBird Engine in mind, but they are useful with today's databases, and this report describes them by what they do with those.
 
-For now, Studio keeps its own data in FirebirdSQL, the engine closest to ScratchBird's design. The diagrams in this report are written in ScratchBird Notation, which began as a library inside Studio and is now a separate project too. Any of the three may outlive the others. Support for the other database engines will stay.
+For now, Studio keeps its own data in FirebirdSQL, the engine closest to the ScratchBird Engine's design. The diagrams in this report are written in ScratchBird Notation, which began as a library inside Studio and is now a separate project too. Any of the three may outlive the others. Support for the other database engines will stay.
 
-There is a lot left to do. We would like you to be able to see how the work is going, what is missing, and why we are doing it. ScratchBird will have a status report of its own, so please look there for its details.
+There is a lot left to do. We would like you to be able to see how the work is going, what is missing, and why we are doing it. The ScratchBird Engine will have a status report of its own, so please look there for its details.
 
 ## 3. Names
 
-The owner has decided the names below. The logos stay the same. **The rename is partly done.** On 31 December 2026 the documents people read (README, notices, wiki, manual, guides) and the website took the new names, and `tools/name_check.py` finds any use of the old one. The program's screens, translations, program text and pictures followed on the same day. Still to do, by a plan of its own: the repository name, `cdeadmin` paths, and the old identifiers kept so that existing set-ups and saved work still open (saved-file format names, environment variables, project folders and stored settings). Records of the past keep the name they were written with.
+The owner has decided the names below. The logos stay the same. Public text uses the full names (owner, 1 January 2027). SBS, for Studio, and the other short forms are for messages between people and agents. **The rename is partly done.** On 31 December 2026 the documents people read (README, notices, wiki, manual, guides) and the website took the new names, and `tools/name_check.py` finds any use of the old one. The program's screens, translations, program text and pictures followed on the same day. Still to do, by a plan of its own: the repository name, `cdeadmin` paths, and the old identifiers kept so that existing set-ups and saved work still open (saved-file format names, environment variables, project folders and stored settings). Records of the past keep the name they were written with.
 
 | Name | What it is |
 | --- | --- |
-| ScratchBird Studio, SBStudio | This project, formerly ScratchRobin or Robin. SBStudio is also the name of the program file |
+| ScratchBird Engine | The database engine: a Convergent Data Engine. Open source |
+| ScratchBird Studio | This project. Formerly ScratchRobin, or Robin. SBStudio is the name of the program file |
+| ScratchBird Notation, SBN | Formerly Diagram Design Notation (DDN). Its files end in `.sbnd`, `.sbna` and `.sbnn`. Studio writes these and still opens files saved as `.ddn` |
+| ScratchBird Studio Enterprise | Coming soon. Commercial: Studio with more functions for small groups, on servers of their own |
+| ScratchBird Collaboration | Coming soon. Commercial: a subscription service on the web. Formerly Weaver |
 | SBsrv | The ScratchBird server |
-| SBSql | ScratchBird's SQL language |
+| SBSql | The SQL language of the ScratchBird Engine |
 | SBiSql | The interactive command-line client |
 | SBBackup | The backup utility |
 | SBSec | The security utility |
 | SBMgr | The instance manager on each node |
 | SBcMgr | The cluster version of SBMgr |
-| ScratchBird Notation, SBNotation, SBN | Formerly DDN. Files end in `.sbnd` (diagrams), `.sbna` (animation) and `.sbnn` (notes). Studio writes these and still opens `.ddn` |
 
 ## 4. Stages
 
@@ -127,7 +130,7 @@ The check is not yet part of `make check-gates` or `verify_all.sh`. That follows
 
 ## 8. Decided and still to do
 
-* **ScratchBird support** is no longer part of Alpha 0.4. It is blocked until ScratchBird is ready.
+* **ScratchBird support** is no longer part of Alpha 0.4. It is blocked until the ScratchBird Engine is ready.
 * **The baseline** is a goal of the project (Planned): a recorded comparison of how the reference engines behave, to hold ScratchBird against. It needs a short specification of its own.
 * Data Developer was used in a browser on 31 December 2026, with two SQLite sample databases. What was found is in `docs/ALPHA400_FINDINGS.md`, items 135 to 153. Live servers were not used.
 * The other modules, and twenty more database engines, were audited on 31 December 2026 by reading the code. They have not been used in a browser for the report. What was found is in items 155 to 354 of the same list.

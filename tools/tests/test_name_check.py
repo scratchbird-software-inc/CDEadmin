@@ -21,3 +21,8 @@ def test_program_text_is_looked_at_and_stored_names_are_kept():
     left = lambda line: bool(name_check.FORMER.search(name_check.KEPT.sub('', line)))  # noqa: E731
     assert left("title = 'ScratchRobin'") and left('class RobinCanvas') and left('// the Robin canvas') and left('useRobinTiles()')
     assert not left("os.environ['SCRATCHROBIN_PYTHON']") and not left('DCAwareRoundRobinPolicy()') and not left('scratchrobin.erd.model@1')
+
+
+def test_short_names_are_found_unless_the_text_explains_them():
+    assert name_check.leftovers('a.md', 'Start SBStudio.\n') and name_check.leftovers('a.md', 'See Weaver.\n')
+    assert not name_check.leftovers('a.md', 'SBStudio is the name of the program file.\n') and not name_check.leftovers('a.md', 'It was called Weaver.\n')

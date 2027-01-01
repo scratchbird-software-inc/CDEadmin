@@ -2729,7 +2729,7 @@ const BUILTIN_DEFINITIONS = [
     'brand.scratchbird',
     ICON_CATEGORIES.BRAND,
     ScratchBirdBrandIcon,
-    'ScratchBird',
+    'ScratchBird Engine',
     {
       darkComponent: ScratchBirdBrandDarkIcon,
       license: 'PostgreSQL',
@@ -2740,7 +2740,7 @@ const BUILTIN_DEFINITIONS = [
     'brand.scratchweaver',
     ICON_CATEGORIES.BRAND,
     ScratchWeaverBrandIcon,
-    'ScratchWeaver',
+    'ScratchBird Collaboration',
     {
       darkComponent: ScratchWeaverBrandDarkIcon,
       license: 'PostgreSQL',

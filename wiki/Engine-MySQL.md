@@ -135,7 +135,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Binary-log reader limits.** Tagged GTIDs, some statement-format loads, incidents, XA and compressed events are refused.
 - **Backup against a live server.** The provider flow is tested with a simulated connection. Several live cases have not been run, such as password-protected accounts and unusual character sets.
 - **Test restore (practice restore).** Built for other databases, not yet for MySQL.
-- **Monitoring proof.** Dashboards are tested for wiring, not run live. Saving history to ScratchBird is deferred.
+- **Monitoring proof.** Dashboards are tested for wiring, not run live. Saving history to the ScratchBird Engine is deferred.
 - **Remaining checks.** The final list of MySQL workflows has not all been reconciled and closed. Windows and macOS testing, and sign-off of the screen layouts, belong to other teams and are not recorded.
 - **Server-lifecycle, topology, and Router features** were qualified on Linux only, from the project's documents. We did not re-run them.
 
@@ -147,7 +147,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - Tagged-GTID support in the binary-log reader, once MySQL publishes the layout.
 - Practice restore for MySQL.
 - Windows and macOS testing (owned by the platform teams).
-- Saved-history testing against ScratchBird, when that work resumes.
+- Saved-history testing against the ScratchBird Engine, when that work resumes.
 
 ## Not planned for Alpha 0.4
 

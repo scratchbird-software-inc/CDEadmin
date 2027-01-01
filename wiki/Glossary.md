@@ -8,7 +8,7 @@
 
 **Connection / connector** · a *connector* is a kind of database Studio knows (for example PostgreSQL). A *connection* is your saved way of reaching one particular database.
 
-**Convergent Data Engine (CDE)** · what ScratchBird is meant to be: one engine for many kinds of data, designed more like an operating system than like a single database.
+**Convergent Data Engine (CDE)** · what the ScratchBird Engine is meant to be: one engine for many kinds of data, designed more like an operating system than like a single database.
 
 **Dashboard** · several charts and tables on one page, usually with filters.
 
@@ -24,9 +24,11 @@
 
 **Production** · the real database your business depends on. Do not point an alpha build at it.
 
+**ScratchBird Engine** · the database engine that Studio was first made for, a Convergent Data Engine. Studio works without it and does not support it yet.
+
 **ScratchBird Notation (SBN)** · an open text format for describing diagrams and designs, formerly Diagram Design Notation (DDN). Studio uses it to save and compare your designs. Its files end in `.sbnd` (diagrams), `.sbna` (animation) and `.sbnn` (notes); designs saved as `.ddn` still open. See [the notation's website](https://scratchbird-software-inc.github.io/ScratchBird-Notation/).
 
-**ScratchBird Studio (SBStudio)** · this application, called Studio in these pages. It was named ScratchRobin (Robin) until 31 December 2026, and some settings and saved files keep that name.
+**ScratchBird Studio** · this application, called Studio in these pages. It was named ScratchRobin (Robin) until 31 December 2026, and some settings and saved files keep that name.
 
 **Schema** · the structure of a database: its tables, columns and relationships.
 

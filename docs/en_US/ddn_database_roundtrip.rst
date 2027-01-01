@@ -259,7 +259,7 @@ Owner correction, 2026-10-10: dashboard instances are display-only. Layout and
 binding changes occur in a separate SBN dashboard editor opened through an
 engine/server/database context-menu item. This separation does not remove ERD
 editing or the native metadata-plan requirements above. Dashboard collection
-uses dedicated native connections independent of users; ScratchBird is the
+uses dedicated native connections independent of users; the ScratchBird Engine is the
 intended historical observation store. ``firebird_dashboards.rst`` owns the
 connection, scheduling, history and viewer/editor separation requirements.
 

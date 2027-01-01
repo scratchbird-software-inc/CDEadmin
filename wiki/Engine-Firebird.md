@@ -142,7 +142,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Older-format upgrade over a network.** The embedded upgrade is verified. The network version has only been tried when no upgrade was needed.
 - **Drop of lingering connections.** The action exists, but Firebird gives no way to read the result back, so the app shows it as "acknowledged", not "observed".
 - **Managed trace.** There is a screen for it, but the trace is kept in memory only and is lost when Studio stops. Server-wide capture and audit configuration are outstanding.
-- **ScratchBird as the long-term history store for dashboards.** The local history file works. The ScratchBird history target is not tested yet.
+- **The ScratchBird Engine as the long-term history store for dashboards.** The local history file works. The ScratchBird history target is not tested yet.
 - **Firebird 3.0 and 4.0.** Connecting and listing objects were run live. Each action was not.
 - **Test restore depth.** It compares objects and row counts only, not indexes, generator values or grants.
 - **Windows and macOS.** Docker start-up, `isql` launch and local maintenance are qualified on Linux only. Windows and macOS belong to the platform teams.
@@ -158,7 +158,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - Record backup and restore history for every route.
 - Windows and macOS qualification of the desktop tools.
 - Replace the remaining `nbackup` and `gfix` calls in replication with built-in code.
-- Acceptance of ScratchBird as the dashboard history store.
+- Acceptance of the ScratchBird Engine as the dashboard history store.
 - Change capture for Firebird, with its stated limits.
 - Ship Firebird support as a signed, separate driver pack.
 

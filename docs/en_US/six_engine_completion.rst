@@ -29,7 +29,7 @@ admission, authorization and native-operation validation remain required.
 Windows/macOS qualification remains assigned to the platform teams and is
 required for a cross-platform completion claim.
 
-Owner correction, 2026-10-16: ScratchBird is under heavy development. Keep its
+Owner correction, 2026-10-16: the ScratchBird Engine is under heavy development. Keep its
 client-driver and archive integration wired, but do not run history tests until
 the owner resumes qualification. History acceptance is deferred; it must not
 hold up implementation of the other matrix items.

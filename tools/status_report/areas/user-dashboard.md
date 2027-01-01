@@ -75,7 +75,7 @@ List from: the written AI interface specification kept with the code (28 screens
 
 Setting up models, connections and the rules an AI must follow.
 
-List from: the written AI interface specification kept with the code. Outside tool servers (MCP) are deferred by the owner and access to ScratchBird waits for ScratchBird, so neither is counted.
+List from: the written AI interface specification kept with the code. Outside tool servers (MCP) are deferred by the owner and access to the ScratchBird Engine waits for the ScratchBird Engine, so neither is counted.
 
 ### Tabbed icon bar
 

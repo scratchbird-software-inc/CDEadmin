@@ -214,7 +214,7 @@ OS dynamic linker and signing invariants
      - Est. download
    * - *(Core built-in)*
      - SQLite, ClickHouse, InfluxDB 3, OpenSearch (Query DSL + SQL/PPL),
-       ScratchBird (``SBsql``)
+       the ScratchBird Engine (``SBsql``)
      - Tracked ``libsqlite3`` 3.53.0 + 5 C helpers; HTTP/JSONL
        ``analytic_stream`` drivers; pure-Python ``scratchbird`` SDK
      - ``0 MiB``

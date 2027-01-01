@@ -84,7 +84,7 @@ COPY, EXPORT DATABASE and IMPORT DATABASE remain native SQL workflows. Native
 file format, filesystem permissions, extension installation, locking and
 multi-database write restrictions apply. SQL transaction rollback does not
 promise to remove externally written files. DuckDB's own recovery files remain
-native DuckDB behavior, unrelated to ScratchBird's MGA contract.
+native DuckDB behavior, unrelated to the ScratchBird Engine's MGA contract.
 
 References
 ----------

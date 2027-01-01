@@ -87,7 +87,7 @@ Analytics work is paused until the SBN team is ready. Listed so they are not los
 | V-AN-02 | AN-DLV-10 | Per-process rate limiter is a residual risk before multi-process use | Run |
 | V-AN-03 | Phase 6 | A live test of each delivery channel | Run, external (mail server) |
 
-## 7. ScratchBird (`docs/SCRATCHBIRD_SUPPORT.md`)
+## 7. The ScratchBird Engine (`docs/SCRATCHBIRD_SUPPORT.md`)
 
 | # | Row | What to check | Kind |
 | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ These specifications carry no **verify** rows. Their open items are in `docs/SPE
 | Cubes | 3 | 18 |
 | Design & Planning | 2 | |
 | Analytics (paused) | 3 | |
-| ScratchBird | 2 | |
+| ScratchBird Engine | 2 | |
 | Health Reporter, Reporting, dashboard, attachments | 5 | |
 | **Total** | **32** | **48** |
 

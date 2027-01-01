@@ -6,7 +6,7 @@ describes the existing Linux-hosted reference estate and its WSL/remote wrappers
 
 This is the setup guide for a developer with a fresh checkout, not a production
 deployment guide. It includes the Python application, built browser UI, native
-client tools, and reference-engine Docker samples. Native ScratchBird is excluded.
+client tools, and reference-engine Docker samples. Native ScratchBird Engine is excluded.
 The scripts reuse the existing engine-specific fixtures rather than creating a
 second, incompatible Compose stack.
 

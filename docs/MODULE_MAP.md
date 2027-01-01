@@ -71,7 +71,7 @@ The combined plan that joins the module specifications (shared foundations, orde
 
 ## ScratchBird support (owner, 2026-12-03)
 
-Studio supports ScratchBird as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
+Studio supports the ScratchBird Engine as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
 
 ## What exists in the code today (6 December 2026)
 

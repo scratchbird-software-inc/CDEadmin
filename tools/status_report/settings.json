@@ -7,15 +7,18 @@
     "naming_note": "The program, its documents and its website use the new name. Some file names, and the names inside saved files and settings keep the old ones, so that existing set-ups and saved work still open."
   },
   "names": [
-    ["SBStudio", "ScratchBird Studio, this project. Formerly ScratchRobin, or Robin."],
+    ["ScratchBird Engine", "The database engine: a Convergent Data Engine. Open source."],
+    ["ScratchBird Studio", "This project. Formerly ScratchRobin, or Robin. SBStudio is the name of the program file."],
+    ["ScratchBird Notation, SBN", "Formerly Diagram Design Notation (DDN). Its files end in .sbnd, .sbna and .sbnn. Studio writes these and still opens files saved as .ddn."],
+    ["ScratchBird Studio Enterprise", "Coming soon. Commercial: Studio with more functions for small groups, on servers of their own."],
+    ["ScratchBird Collaboration", "Coming soon. Commercial: a subscription service on the web. Formerly Weaver."],
     ["SBsrv", "The ScratchBird server."],
-    ["SBSql", "ScratchBird's SQL language."],
+    ["SBSql", "The SQL language of the ScratchBird Engine."],
     ["SBiSql", "The interactive command-line client."],
     ["SBBackup", "The backup utility."],
     ["SBSec", "The security utility."],
     ["SBMgr", "The instance manager on each node."],
-    ["SBcMgr", "The cluster version of SBMgr."],
-    ["SBN", "ScratchBird Notation, formerly Diagram Design Notation (DDN). Its files end in .sbnd, .sbna and .sbnn. Studio writes these and still opens files saved as .ddn."]
+    ["SBcMgr", "The cluster version of SBMgr."]
   ],
   "stages": [
     {"id": "complete", "word": "Complete", "symbol": [4], "tone": "success", "meaning": "Reviewed and accepted by a person."},

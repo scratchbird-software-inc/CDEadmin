@@ -1,0 +1,205 @@
+version sbnd_v1.00
+
+element "health" as "object"
+    with
+        id "health"
+        title "Health Reporter: notice a problem"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "project" as "object"
+    with
+        id "project"
+        title "Project Manager: record it, and what it affects"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "manager" as "object"
+    with
+        id "manager"
+        title "Data & Engine Manager: look into the database"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "design" as "object"
+    with
+        id "design"
+        title "Design & Planning: see which tables depend on it"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "developer" as "object"
+    with
+        id "developer"
+        title "Data Developer: prepare a repair, review it, run it"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "reporting" as "object"
+    with
+        id "reporting"
+        title "Reporting: write down what happened"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+relation "next1" as "assoc"
+    with
+        id "next1"
+        endpoints
+            item
+                definition
+                    id "health"
+            item
+                definition
+                    id "project"
+
+relation "next2" as "assoc"
+    with
+        id "next2"
+        endpoints
+            item
+                definition
+                    id "project"
+            item
+                definition
+                    id "manager"
+
+relation "next3" as "assoc"
+    with
+        id "next3"
+        endpoints
+            item
+                definition
+                    id "manager"
+            item
+                definition
+                    id "design"
+
+relation "next4" as "assoc"
+    with
+        id "next4"
+        endpoints
+            item
+                definition
+                    id "design"
+            item
+                definition
+                    id "developer"
+
+relation "next5" as "assoc"
+    with
+        id "next5"
+        endpoints
+            item
+                definition
+                    id "developer"
+            item
+                definition
+                    id "reporting"
+
+view "view" as "block.grid@1"
+    with
+        id "view"
+        title "The goal"
+        selection
+            include
+                item
+                    id "health"
+                item
+                    id "project"
+                item
+                    id "manager"
+                item
+                    id "design"
+                item
+                    id "developer"
+                item
+                    id "reporting"
+                item
+                    id "next1"
+                item
+                    id "next2"
+                item
+                    id "next3"
+                item
+                    id "next4"
+                item
+                    id "next5"
+        layout
+            columns 2
+            gap 40
+            row_gap 40
+        background
+            color "#ffffff"
+
+    use "health"
+        with
+            border
+                color "#5B8EC4"
+
+    use "project"
+        with
+            border
+                color "#5B8EC4"
+
+    use "manager"
+        with
+            border
+                color "#5B8EC4"
+
+    use "design"
+        with
+            border
+                color "#5B8EC4"
+
+    use "developer"
+        with
+            border
+                color "#5B8EC4"
+
+    use "reporting"
+        with
+            border
+                color "#5B8EC4"

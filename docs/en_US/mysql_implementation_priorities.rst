@@ -479,7 +479,7 @@ Scope boundaries retained from the owner
   Their remaining work does not hold up this implementation-focus handoff;
   their evidence is still required before cross-platform acceptance is claimed.
 * ScratchBird driver/history wiring remains in scope, but native and unit
-  history qualification remains deferred. Do not start/build ScratchBird or
+  history qualification remains deferred. Do not start/build the ScratchBird Engine or
   run those tests until the owner resumes qualification.
 * Closed-source MySQL Enterprise masking and server MLE remain post beta.
   Competitor GUI integrations do not make their required implementations

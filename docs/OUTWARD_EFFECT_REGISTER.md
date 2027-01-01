@@ -39,7 +39,7 @@
 | OE-25 | User dashboard | **Master registration** | This Studio reports status to an organisation master | **Off**: an administrator registers explicitly; until then the Organisation tile says "No master registered" | Administrator | Registration and each upload | UD section 7 |
 | OE-26 | Attachments | **Sending, exporting or reporting with an attachment** | A file leaves Studio | **Never automatic**; a separate, chosen step; sensitive attachments left out unless chosen | The person | The send or export | AT-D3, AT-10 |
 | OE-27 | Attachments | **Link checking** | Studio fetches a web address | Only on request; a link is shown as *not checked* | The person | The check | AT-05 |
-| OE-28 | ScratchBird | **Every ScratchBird server option** | Studio talks to a ScratchBird server | **Off by default**; Studio works with no ScratchBird present | The person | Each connection | SB-REQ-16 |
+| OE-28 | ScratchBird Engine | **Every ScratchBird server option** | Studio talks to a ScratchBird server | **Off by default**; Studio works with no ScratchBird present | The person | Each connection | SB-REQ-16 |
 
 ## Gaps found while compiling
 

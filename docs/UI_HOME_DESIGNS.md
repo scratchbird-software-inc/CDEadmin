@@ -20,7 +20,7 @@ Each mockup is an HTML file (open it in a browser; the Light / Dark button switc
 
 ## What each Home emphasises
 
-* **Data & Engine Manager:** connections at a glance, dropped and unverified connections, version currency, backup proof as *unknown* when nothing is recorded, database health, the engine list with ScratchBird marked planned.
+* **Data & Engine Manager:** connections at a glance, dropped and unverified connections, version currency, backup proof as *unknown* when nothing is recorded, database health, the engine list with the ScratchBird Engine marked planned.
 * **User dashboard:** who and how long, what needs attention across every module, what is running, database and machine health, the organisation tile (empty state when no master is registered), and a **locked** variant that hides names and values and keeps counts and colours.
 * **Analytics:** jobs by status (WIP, DRAFT, PENDING, APPROVED), failing refreshes, jobs awaiting approval, pinned dashboards, the refresh and delivery picture with delivery shown as off until enabled.
 * **Project Manager:** open items, due dates, expiring assets, open incidents with an unwritten report, on call now, the asset registry by type, the next 14 days, linked tickets as read-only.

@@ -481,7 +481,7 @@ REFERENCE_TOPICS: dict[str, dict[str, Any]] = {
             },
             {
                 'id': 'scratchbird',
-                'title': 'ScratchBird (SBsql)',
+                'title': 'ScratchBird Engine (SBsql)',
                 'summary': 'Convergent data engine with UUID-backed canonical resource identity and multi-surface dialect access.',
             },
         ],

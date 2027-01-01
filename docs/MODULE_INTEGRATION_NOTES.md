@@ -352,7 +352,7 @@ Each module specification was checked row by row against the code and its tests 
 * `accept_cube` returns a review plan and checks permission but does not block acceptance until database changes are reviewed, as `CUBES.md` / DP-D13 says it should (unverified; possible gap).
 * AI drafting in Analytics was tested only against a local TLS receiver, not a live provider.
 * The Customise dashboard screen has no tile settings drawer, no preview-locked mode, no per-tile refresh or permission fields; the Add-a-tile screen is not built.
-* Not examined in this pass: the remaining Analytics matrix rows and sections 1 to 12 of the job model; ALPHA04 rows for Analytics, Data & Engine Manager, ScratchBird, Cubes and Design & Planning; F9, F11, F12 and F13.
+* Not examined in this pass: the remaining Analytics matrix rows and sections 1 to 12 of the job model; ALPHA04 rows for Analytics, Data & Engine Manager, ScratchBird Engine, Cubes and Design & Planning; F9, F11, F12 and F13.
 
 **Effect on the order of work in section 5.** Item 3 (make the specifications true) is done to this extent. Item 5 (journal producers) is narrower: only the connection-state producer exists, so query runs, operation receipts, job runs and report sends are the work. Item 9 (test-data surface) becomes "bring the existing dialogs into the Data Developer module and add masked copy".
 

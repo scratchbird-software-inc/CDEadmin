@@ -58,8 +58,8 @@ describe('Official ScratchBird CDE Family Brand Logos & About Box', () => {
     const {container} = render(
       <div>
         <Icon iconKey="tool.scratchrobin" label="ScratchBird Studio Tool" />
-        <Icon iconKey="brand.scratchbird" label="ScratchBird" />
-        <Icon iconKey="brand.scratchweaver" label="ScratchWeaver" />
+        <Icon iconKey="brand.scratchbird" label="ScratchBird Engine" />
+        <Icon iconKey="brand.scratchweaver" label="ScratchBird Collaboration" />
         <Icon iconKey="brand.ddn" label="SBN" />
         <Icon iconKey="brand.opensource" label="Open Source" />
       </div>

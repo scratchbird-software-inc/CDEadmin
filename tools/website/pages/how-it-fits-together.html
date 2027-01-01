@@ -1,0 +1,23 @@
+<!--
+title: How it fits together
+description: How the modules of ScratchBird Studio share one workspace, and how one job is meant to pass from module to module.
+layout: learning
+-->
+<p class="place" t>Explore</p><h1 t>How it fits together</h1>
+<p class="lead" t>Looking after data often takes several programs: one for SQL, one for charts, one for diagrams, one that watches the servers. Studio is meant to hold these jobs in one place, so that the work on one can be used in the next.</p>
+<section><h2 t>One workspace</h2>
+<div class="two">@@diagram studio-modules | The parts of ScratchBird Studio, from the shared workspace to the databases | The parts of Studio. The seven modules in the middle share everything above and below them.@@
+<ul><li t>The workspace is shared. You set up a connection once, and every module can use it.</li>
+<li t><a href="modules.html">The seven modules</a> each have their own job.</li>
+<li t>ScratchBird Notation is the one format for database models, charts and dashboards. It is text, so you can compare versions and keep them in Git.</li>
+<li t>Each kind of database has its own adapter. That is how <a href="engines.html">each database</a> keeps what is special about it.</li></ul></div></section>
+<section><h2 t>From a problem to a report</h2>
+<p t>This is where we want to go, not what works today. Parts of these steps exist, but you cannot yet follow the whole path from beginning to end.</p>
+<div class="two">@@diagram from-problem-to-report | Six steps from a problem to a report, one below the other | The goal: one problem, followed through six modules.@@
+<ol class="steps"><li t><strong>Health Reporter</strong> notices that a database server has a problem.</li>
+<li t><strong>Project Manager</strong> records the problem, and which equipment and people it affects.</li>
+<li t><strong>Data &amp; Engine Manager</strong> opens the database, so that you can look for the cause.</li>
+<li t><strong>Design &amp; Planning</strong> shows which tables depend on the one that is wrong.</li>
+<li t><strong>Data Developer</strong> prepares a repair. You review it before anything is changed.</li>
+<li t><strong>Reporting</strong> writes down what happened and what was done.</li></ol></div>
+<div class="ctas"><a class="cta" href="what-you-could-do.html" t>What you could do with it</a><a class="cta" href="status/index.html" t>The status report</a></div></section>

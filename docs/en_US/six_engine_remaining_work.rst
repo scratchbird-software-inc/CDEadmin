@@ -831,7 +831,7 @@ Shared acceptance
   workflow receipts for the expanded native inventories. Record exact source,
   refreshed paired SBN artifacts, engine/tool identities and platform scope.
 * HISTORY-QUALIFICATION: Owner-deferred. ScratchBird drivers and history
-  integrations remain wired. Do not run history tests or start/build ScratchBird
+  integrations remain wired. Do not run history tests or start/build the ScratchBird Engine
   for history acceptance until the owner resumes qualification.
 * HUMAN-FORMS: Externally owned by the human form-validation team.
 * NATIVE-PLATFORMS: Externally owned by the Windows/macOS platform teams.

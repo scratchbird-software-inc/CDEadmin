@@ -733,6 +733,10 @@ report or describing progress in the README, website or wiki.
   blocked until ScratchBird is ready. The standalone requirement is unchanged.
   Update, 2027-01-01 (owner): the repository is renamed from `CDEadmin` to `ScratchBird-Studio`; the website moves with it to
   https://scratchbird-software-inc.github.io/ScratchBird-Studio/ and the old website address stops working. Folders, packages and programs named `cdeadmin` stay.
+  Update, 2027-01-01 (owner): the full names are ScratchBird Engine (SB, the Convergent Data Engine), ScratchBird Notation (SBN), ScratchBird Studio (SBS),
+  ScratchBird Studio Enterprise (SBE, coming soon: commercial, on-premises servers for small groups) and ScratchBird Collaboration (SBC, coming soon: a web
+  subscription service, formerly Weaver). The short forms are for messages between agents and people. Documents, the website and the program's texts use the full
+  names, unless a short form is explained there. `SBStudio` stays as a technical name (session names, headers, the program file).
   Progress is written only in the status report; the wiki, README and website link to it. The release gate is in `docs/RELEASE_GATE.md`.
 - Release stages (owner, 2027-01-01): **Alpha** is a partial implementation (a chosen part of each module), **Beta** is fully implemented and in QA
   with fault repair, **Gold** is when QA passes. 0.4 is the first public binary release, so its goal is an installer: users do not build it. The status

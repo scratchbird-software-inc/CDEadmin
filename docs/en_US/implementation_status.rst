@@ -38,7 +38,7 @@ What does not change from report to report
 * Alpha 0.4 is for six databases: PostgreSQL, MySQL, MariaDB, Firebird (server and
   embedded), SQLite and DuckDB. The others follow one at a time, each when it meets
   what the first six have to meet.
-* Support for ScratchBird is not part of Alpha 0.4.
+* Support for the ScratchBird Engine is not part of Alpha 0.4.
 * There are no installers. Studio is built from its source code.
 * The program needs Python 3.14 or newer (:doc:`python_runtime_policy`).
 

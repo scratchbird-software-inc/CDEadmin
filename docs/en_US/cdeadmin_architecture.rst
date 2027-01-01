@@ -36,7 +36,7 @@ An exact provider declares only capabilities implemented by the corresponding
 engine. Unsupported capabilities are not simulated, inherited from another
 engine or exposed through a generic raw-command substitute. ScratchBird legacy
 interfaces will use the same provider experience as the corresponding original
-engine. Native ScratchBird will have its own provider when that stage begins.
+engine. Native ScratchBird Engine will have its own provider when that stage begins.
 
 The delivery target is full replacement of each engine's own management
 console. Shared components must accommodate the union of native workflows,
@@ -644,7 +644,7 @@ defaults, dependencies, validation, preview, execution, progress, errors and
 outcome handling. The human-interface team refines their presentation. Visual
 refinement is a separate acceptance item and must not stand in for missing
 native operations. Work on reference-engine providers prepares reusable
-components for ScratchBird; its native provider still needs its own explicit
+components for the ScratchBird Engine; its native provider still needs its own explicit
 contracts and qualification.
 
 Properties are informational. Providers may expose summary fields, creation
@@ -1229,7 +1229,7 @@ Restore validates the source, uses an escaped read-only URI and the native
 backup API into the selected live attachment. Neither operation is admitted
 inside a retained transaction. Both have an explicit bounded deadline and
 preserve failure diagnostics. SQLite's journal/WAL behavior remains its own;
-ScratchBird's transaction design is not substituted for SQLite semantics.
+the ScratchBird Engine's transaction design is not substituted for SQLite semantics.
 
 DuckDB native driver contract
 -----------------------------

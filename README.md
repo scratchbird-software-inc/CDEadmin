@@ -1,6 +1,6 @@
 # ScratchBird Studio
 
-**One window for many databases.** ScratchBird Studio (SBStudio) lets you look at, query, design and monitor the data in many different database systems from a single application, without losing what makes each one different.
+**One window for many databases.** ScratchBird Studio lets you look at, query, design and monitor the data in many different database systems from a single application, without losing what makes each one different.
 
 *Alpha 0.4 (in preparation) · open source · PostgreSQL Licence · by ScratchBird Software Inc.*
 
@@ -49,7 +49,7 @@ More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchB
 | **Fast stores and ledgers** | Redis, Apache Cassandra, FoundationDB, TiKV, Apache Ignite, immudb |
 | **Documents, graphs, search, vectors, time series** | MongoDB, Neo4j, OpenSearch, Milvus, InfluxDB |
 
-Studio began as the tool for building **ScratchBird**, our Convergent Data Engine, and is meant to become its native console. **ScratchBird support is not in Studio yet:** large parts of ScratchBird are being rewritten, so the work waits until it is ready, and there is no date (see [the specification](docs/SCRATCHBIRD_SUPPORT.md)). **Studio works fully on its own:** you do not need to install ScratchBird, and it keeps its own files in an embedded database that ships inside Studio (FirebirdSQL for now).
+Studio began as the tool for building **the ScratchBird Engine**, our Convergent Data Engine, and is meant to become its native console. **ScratchBird support is not in Studio yet:** large parts of the ScratchBird Engine are being rewritten, so the work waits until it is ready, and there is no date (see [the specification](docs/SCRATCHBIRD_SUPPORT.md)). **Studio works fully on its own:** you do not need to install the ScratchBird Engine, and it keeps its own files in an embedded database that ships inside Studio (FirebirdSQL for now).
 
 ---
 
@@ -116,7 +116,7 @@ make verify
 
 ## The name
 
-ScratchBird Studio was called **ScratchRobin** (Robin for short) until 31 December 2026. SBStudio is the short form. The repository was called `CDEadmin` until 1 January 2027. GitHub sends the old repository address on to the new one, but the old website address no longer works. Some file names, settings and saved-file formats keep the old names, so that existing set-ups and saved work still open. The diagram notation changed its name too, from Diagram Design Notation (DDN) to [**ScratchBird Notation (SBN)**](https://scratchbird-software-inc.github.io/ScratchBird-Notation/). Its files end in `.sbnd`, `.sbna` and `.sbnn`; designs saved as `.ddn` still open.
+ScratchBird Studio was called **ScratchRobin** (Robin for short) until 31 December 2026. `SBStudio` is the name of the program file, and of its sessions on a database server. The repository was called `CDEadmin` until 1 January 2027. GitHub sends the old repository address on to the new one, but the old website address no longer works. Some file names, settings and saved-file formats keep the old names, so that existing set-ups and saved work still open. The diagram notation changed its name too, from Diagram Design Notation (DDN) to [**ScratchBird Notation (SBN)**](https://scratchbird-software-inc.github.io/ScratchBird-Notation/). Its files end in `.sbnd`, `.sbna` and `.sbnn`; designs saved as `.ddn` still open.
 
 ## How it is made
 

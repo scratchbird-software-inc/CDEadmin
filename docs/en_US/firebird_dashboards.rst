@@ -291,7 +291,7 @@ Authorization failure or absent capability means unavailable, not healthy/zero.
 
 Every series carries scope/identity, source field, unit, counter/gauge/config
 classification, collection interval, coverage, last-success time and reset epoch.
-ScratchBird is the intended persistent history database, separate from monitored
+The ScratchBird Engine is the intended persistent history database, separate from monitored
 source databases. Store authorized observations and catalog/configuration snapshots
 with source identity, observation/ingestion times, scope, coverage and revision;
 apply configurable retention/downsampling. History storage is future implementation
@@ -427,7 +427,7 @@ the worker's monotonic clock. Expose disabled, unknown, observed, overdue and
 stopped states independently of the latest probe status. Expiry/revocation/
 shutdown stops heartbeat reporting. An overdue heartbeat is an observation gap,
 not evidence of rollback, committed outcome, membership loss or permission to
-fence a node. ScratchBird must implement its own qualified MGA refresh adapter
+fence a node. The ScratchBird Engine must implement its own qualified MGA refresh adapter
 under this same lifecycle rule; Firebird SQL is not its native implementation.
 
 Owner correction: connections, history and editor separation

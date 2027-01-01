@@ -48,7 +48,7 @@ ENGINE_LABELS = {
     'opensearch': 'OpenSearch',
     'postgresql': 'PostgreSQL',
     'redis': 'Redis',
-    'scratchbird': 'ScratchBird',
+    'scratchbird': 'ScratchBird Engine',
     'sqlite': 'SQLite',
     'tidb': 'TiDB',
     'tikv': 'TiKV',

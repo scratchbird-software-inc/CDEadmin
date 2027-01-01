@@ -265,7 +265,7 @@ def _resolve_engine_info(server, fallback_engine_id: str = '') -> dict[str, Any]
             ('tidb', 'TiDB'),
             ('mongodb', 'MongoDB'),
             ('opensearch', 'OpenSearch'),
-            ('scratchbird', 'ScratchBird'),
+            ('scratchbird', 'ScratchBird Engine'),
         ):
             if eng_id == canonical_id:
                 eng_label = canonical_name

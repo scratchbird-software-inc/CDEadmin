@@ -9,7 +9,7 @@ ScratchBird Studio hard-fork status
    technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
 
 
-ScratchBird Studio (SBStudio), formerly ScratchRobin and before that CDEadmin, is an
+ScratchBird Studio, formerly ScratchRobin and before that CDEadmin, is an
 independent hard fork of pgAdmin 4, based on pgAdmin 4 9.17.
 It is not pgAdmin 4 and is not affiliated with or endorsed by the pgAdmin
 Development Team.
@@ -29,7 +29,7 @@ provider-driven administration environment. Its major divergences include:
 * distributed-system control-plane operations with validation, approval,
   progress, cancellation, persistence, redaction and audit evidence.
 
-Support for the ScratchBird engine is not included yet.
+Support for the ScratchBird Engine is not included yet.
 
 Product identity
 ================

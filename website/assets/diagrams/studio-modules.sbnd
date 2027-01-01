@@ -1,0 +1,258 @@
+version sbnd_v1.00
+
+element "studio" as "object"
+    with
+        id "studio"
+        title "ScratchBird Studio"
+        background
+            color "#24496E"
+        text
+            color "#FFFFFF"
+        style
+            font_size 19
+        metadata
+            x_grid
+                span 2
+
+element "shared" as "object"
+    with
+        id "shared"
+        title "User Dashboard, connections and settings: shared by every module"
+        background
+            color "#E4E8EE"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "manager" as "object"
+    with
+        id "manager"
+        title "Data & Engine Manager"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "analytics" as "object"
+    with
+        id "analytics"
+        title "Analytics"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "developer" as "object"
+    with
+        id "developer"
+        title "Data Developer"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "design" as "object"
+    with
+        id "design"
+        title "Design & Planning"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "reporting" as "object"
+    with
+        id "reporting"
+        title "Reporting"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "project" as "object"
+    with
+        id "project"
+        title "Project Manager"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "health" as "object"
+    with
+        id "health"
+        title "Health Reporter"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+element "notation" as "object"
+    with
+        id "notation"
+        title "ScratchBird Notation: one format for diagrams and charts"
+        background
+            color "#E3F1EE"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "adapters" as "object"
+    with
+        id "adapters"
+        title "Database adapters: what is special about each database"
+        background
+            color "#E3F1EE"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "six" as "object"
+    with
+        id "six"
+        title "Six databases first"
+        background
+            color "#F1F3F6"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "eighteen" as "object"
+    with
+        id "eighteen"
+        title "Eighteen more to follow"
+        background
+            color "#FFFFFF"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+view "view" as "block.grid@1"
+    with
+        id "view"
+        title "How it fits together"
+        selection
+            include
+                item
+                    id "studio"
+                item
+                    id "shared"
+                item
+                    id "manager"
+                item
+                    id "analytics"
+                item
+                    id "developer"
+                item
+                    id "design"
+                item
+                    id "reporting"
+                item
+                    id "project"
+                item
+                    id "health"
+                item
+                    id "notation"
+                item
+                    id "adapters"
+                item
+                    id "six"
+                item
+                    id "eighteen"
+        layout
+            columns 2
+            gap 14
+            row_gap 14
+        background
+            color "#ffffff"
+
+    use "studio"
+        with
+            border
+                color "#24496E"
+
+    use "shared"
+        with
+            border
+                color "#8C99A8"
+
+    use "manager"
+        with
+            border
+                color "#5B8EC4"
+
+    use "analytics"
+        with
+            border
+                color "#5B8EC4"
+
+    use "developer"
+        with
+            border
+                color "#5B8EC4"
+
+    use "design"
+        with
+            border
+                color "#5B8EC4"
+
+    use "reporting"
+        with
+            border
+                color "#5B8EC4"
+
+    use "project"
+        with
+            border
+                color "#5B8EC4"
+
+    use "health"
+        with
+            border
+                color "#5B8EC4"
+
+    use "notation"
+        with
+            border
+                color "#3F9484"
+
+    use "adapters"
+        with
+            border
+                color "#3F9484"
+
+    use "six"
+        with
+            border
+                color "#8C99A8"
+
+    use "eighteen"
+        with
+            border
+                color "#8C99A8"
+                style "dashed"

@@ -9,7 +9,7 @@ ScratchBird Studio
    technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
 
 
-Welcome to ScratchBird Studio (SBStudio), an independent hard fork of pgAdmin 4 9.17.
+Welcome to ScratchBird Studio, an independent hard fork of pgAdmin 4 9.17.
 It is one application for administering and developing with many kinds of database.
 PostgreSQL is one of the supported engines.
 

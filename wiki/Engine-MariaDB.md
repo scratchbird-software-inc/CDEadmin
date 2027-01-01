@@ -135,7 +135,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Transfer between databases through a diagram file:** the back end is built, but a MariaDB live run is not recorded.
 - **Backup records:** the record keeping is built, but only a SQLite backup has been shown end to end, not MariaDB.
 - **Logical backup, one follow-up:** `test_threads_and_fallback` passes. The backup with a stored password was not run separately.
-- **History in ScratchBird:** the connection is wired, but its testing is deliberately on hold. The local file history is the default.
+- **History in the ScratchBird Engine:** the connection is wired, but its testing is deliberately on hold. The local file history is the default.
 - **MariaDB 13.0 and 13.1:** accepted, but their end-of-support dates rest on one reading of the vendor page. Support for 13.0 is listed as ending on 31 December 2026, so Studio will refuse it from 1 January 2027.
 - **Windows and macOS:** not checked here. Those teams provide their own evidence.
 
@@ -166,7 +166,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Binary log sign-in using the ed25519 plugin:** refused at connect.
 - **MariaDB 10.6 and older:** no longer supported by the MariaDB project.
 - **SQL MariaDB lacks** (FULL OUTER JOIN, CUBE, GROUPING SETS, LATERAL and others): shown as unavailable in the visual builder.
-- **Row and column security in Analytics:** waits for ScratchBird's SQL.
+- **Row and column security in Analytics:** waits for the ScratchBird Engine's SQL.
 - **Several people editing a design at the same time:** not provided.
 
 ## Known issues we have found

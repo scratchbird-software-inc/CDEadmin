@@ -18,10 +18,10 @@ import getApiInstance from '../../../static/js/api_instance';
 import {usePgAdmin} from '../../../static/js/PgAdminProvider';
 
 const FAMILY_BRANDS = [
-  {iconKey: 'brand.scratchbird', name: 'ScratchBird'},
+  {iconKey: 'brand.scratchbird', name: 'ScratchBird Engine'},
   {iconKey: 'brand.scratchrobin', name: 'ScratchBird Studio'},
-  {iconKey: 'brand.scratchweaver', name: 'ScratchWeaver'},
-  {iconKey: 'brand.ddn', name: 'SBN'},
+  {iconKey: 'brand.scratchweaver', name: 'ScratchBird Collaboration'},
+  {iconKey: 'brand.ddn', name: 'ScratchBird Notation'},
   {iconKey: 'brand.opensource', name: 'Open Source'},
 ];
 

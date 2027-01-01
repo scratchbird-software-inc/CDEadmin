@@ -28,7 +28,7 @@ file and its table are created on first use. Retention is 7 days raw and 90 days
 ``raw_days``, ``rollup_days`` or ``bucket_seconds`` are set. It is tested against a real local file
 (``tools/tests/test_monitoring_history_local.py``: write, roll up, read, page, prune, reopen).
 
-To archive to ScratchBird instead, give ``connection``, ``password_env`` and ``namespace`` as below.
+To archive to the ScratchBird Engine instead, give ``connection``, ``password_env`` and ``namespace`` as below.
 
 Install the official ScratchBird Python native DB-API driver from the engine
 release matching your deployed ScratchBird runtime. No alternate SQL database is

@@ -12,7 +12,7 @@ creating isolated developer test databases (`create_test_database.py` /
 
 This directory contains the portable lifecycle, configuration, seed, and
 verification materials for every CDEadmin reference engine except native
-ScratchBird. It creates the same field-service sample in each engine through
+ScratchBird Engine. It creates the same field-service sample in each engine through
 that engine's native client and data model. No database files, downloaded
 images, credentials from a real system, logs, or generated binaries are
 committed.
@@ -268,7 +268,7 @@ licenses and image terms apply. The Vitess Compose topology is adapted from the
 Vitess 23.0.3 local example and remains subject to the Apache License 2.0; see
 `VITESS_NOTICE.md`.
 
-This fixture excludes native ScratchBird by design. A future native fixture can
+This fixture excludes native ScratchBird Engine by design. A future native fixture can
 be added only when its engine and driver work has completed; legacy-interface
 emulation must continue to be exercised as the corresponding reference engine,
 without special-case behavior in CDEadmin.

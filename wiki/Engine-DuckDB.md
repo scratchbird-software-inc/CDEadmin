@@ -106,7 +106,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Remaining diagram and schema changes.** Reason: some changes that need dependent objects to be rebuilt are not yet handled.
 - **SQL editor depth.** Reason: smarter completion for computed arguments, function families and overloads is open.
 - **Extensions and attachments.** Reason: remote database attachments, and copying from extension-backed foreign catalogs, remain open.
-- **Saved monitoring history.** Reason: a local history file can be switched on. Keeping history in ScratchBird is wired in, but its testing is on hold.
+- **Saved monitoring history.** Reason: a local history file can be switched on. Keeping history in the ScratchBird Engine is wired in, but its testing is on hold.
 - **Dashboard viewer routing, Search objects and Test restore live runs.** Reason: declared and tested in code, but not run live.
 - **Recorded backups.** Reason: export, import and test restore write backup records. We have not confirmed that the physical snapshot and SQL dump paths are recorded the same way.
 - **Saved test-data recipe revisions.** Reason: version history and conflict checks for saved recipes are not in place for DuckDB.

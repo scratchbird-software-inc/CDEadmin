@@ -35,7 +35,7 @@ NOTATION = 'https://scratchbird-software-inc.github.io/ScratchBird-Notation/'
 REPORT = 'status/index.html'
 CHECKED = '1 January 2027'          # when a person or an AI last read these pages through
 # A menu, or a page that stands in the menu line by itself
-MENUS = [('Explore', [('tour.html', 'Pictures'), ('modules.html', 'Modules'), ('engines.html', 'Databases')]),
+MENUS = [('Explore', [('tour.html', 'Pictures'), ('modules.html', 'Modules'), ('how-it-fits-together.html', 'How it fits together'), ('what-you-could-do.html', 'What you could do with it'), ('engines.html', 'Databases')]),
          ('Learn', [('who-is-it-for.html', 'Who it is for'), ('start.html', 'Getting started'), (WIKI, 'Wiki'), ('faq.html', 'Questions and answers')]),
          ('Status report', REPORT),
          ('Project', [('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
@@ -175,6 +175,16 @@ def picture(m) -> str:
             % (name, html.escape(alt), caption))
 
 
+def diagram(m) -> str:
+    """``@@diagram name | label | caption@@``: a drawing made by diagrams.py, inline so that it uses the font of the page. It has no ids, so two can stand in one page."""
+    name, label, caption = [x.strip() for x in m[1].split('|')]
+    art = (SITE / 'assets/diagrams' / (name + '.svg')).read_text(encoding='utf-8').strip()
+    assert ' id="' not in art, name
+    wide = round(float(re.search(r'\swidth="([\d.]+)"', art)[1]) * 1.3)               # larger than this, its letters would be larger than the text of the page
+    return ('<figure class="diagram" style="max-width:%dpx"><div role="img" t-aria-label="%s">%s</div><figcaption><span t>%s</span> <a href="assets/diagrams/%s.sbnd" t>The diagram as text</a></figcaption></figure>'
+            % (wide, html.escape(label), art.replace('<svg ', '<svg aria-hidden="true" focusable="false" ', 1), caption, name))
+
+
 def make() -> tuple[dict[str, str], Texts, dict[str, list[str]]]:
     texts, links, out = Texts({'date': CHECKED}), {}, {}
     values = {'REPO': REPO, 'WIKI': WIKI, 'BLOB': BLOB, 'NOTATION': NOTATION}
@@ -183,6 +193,7 @@ def make() -> tuple[dict[str, str], Texts, dict[str, list[str]]]:
         meta = dict(line.split(': ', 1) for line in re.match(r'<!--\n(.*?)\n-->', source, re.S)[1].split('\n'))
         body = source.partition('-->')[2]
         body = re.sub(r'@@picture (.*?)@@', picture, body, flags=re.S)
+        body = re.sub(r'@@diagram (.*?)@@', diagram, body, flags=re.S)
         body = re.sub(r'@@logo (\w+)@@', lambda m: logo(m[1]), body)
         body = re.sub(r'@@(\w+)@@', lambda m: values[m[1]], body)
         out[path.name] = mark(frame(path.name, meta, body), texts, links)

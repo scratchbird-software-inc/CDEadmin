@@ -1,0 +1,158 @@
+version sbnd_v1.00
+
+element "company" as "object"
+    with
+        id "company"
+        title "ScratchBird Software Inc."
+        background
+            color "#24496E"
+        text
+            color "#FFFFFF"
+        style
+            font_size 19
+        metadata
+            x_grid
+                span 2
+
+element "engine" as "object"
+    with
+        id "engine"
+        title "ScratchBird Engine"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "studio" as "object"
+    with
+        id "studio"
+        title "ScratchBird Studio"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "notation" as "object"
+    with
+        id "notation"
+        title "ScratchBird Notation"
+        background
+            color "#EAF2FB"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "enterprise" as "object"
+    with
+        id "enterprise"
+        title "ScratchBird Studio Enterprise (coming soon)"
+        background
+            color "#FFFFFF"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+
+element "collaboration" as "object"
+    with
+        id "collaboration"
+        title "ScratchBird Collaboration (coming soon)"
+        background
+            color "#FFFFFF"
+        text
+            color "#1F2933"
+        style
+            font_size 16
+        metadata
+            x_grid
+                span 2
+
+relation "r1" as "assoc"
+    with
+        id "r1"
+        title "with more functions"
+        endpoints
+            item
+                definition
+                    id "studio"
+            item
+                definition
+                    id "enterprise"
+
+relation "r2" as "assoc"
+    with
+        id "r2"
+        title "draws with"
+        endpoints
+            item
+                definition
+                    id "studio"
+            item
+                definition
+                    id "notation"
+
+view "view" as "block.grid@1"
+    with
+        id "view"
+        title "The projects"
+        selection
+            include
+                item
+                    id "company"
+                item
+                    id "engine"
+                item
+                    id "studio"
+                item
+                    id "notation"
+                item
+                    id "enterprise"
+                item
+                    id "collaboration"
+                item
+                    id "r1"
+                item
+                    id "r2"
+        layout
+            columns 2
+            gap 64
+            row_gap 48
+        background
+            color "#ffffff"
+
+    use "company"
+        with
+            border
+                color "#24496E"
+
+    use "engine"
+        with
+            border
+                color "#5B8EC4"
+
+    use "studio"
+        with
+            border
+                color "#5B8EC4"
+
+    use "notation"
+        with
+            border
+                color "#5B8EC4"
+
+    use "enterprise"
+        with
+            border
+                color "#8C99A8"
+                style "dashed"
+
+    use "collaboration"
+        with
+            border
+                color "#8C99A8"
+                style "dashed"
