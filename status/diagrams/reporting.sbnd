@@ -1,0 +1,3632 @@
+version sbnd_v1.00
+
+element "st::area::template-designer::done" as "record"
+    with
+        id "st::area::template-designer::done"
+        title "Template designer (538): Done"
+        metadata
+            x_record
+                label "Template designer (538)"
+                value 20
+                series "Done"
+
+element "st::area::template-designer::todo" as "record"
+    with
+        id "st::area::template-designer::todo"
+        title "Template designer (538): Still to do"
+        metadata
+            x_record
+                label "Template designer (538)"
+                value 80
+                series "Still to do"
+
+element "st::area::report-editor::done" as "record"
+    with
+        id "st::area::report-editor::done"
+        title "Report editor (308): Done"
+        metadata
+            x_record
+                label "Report editor (308)"
+                value 66
+                series "Done"
+
+element "st::area::report-editor::todo" as "record"
+    with
+        id "st::area::report-editor::todo"
+        title "Report editor (308): Still to do"
+        metadata
+            x_record
+                label "Report editor (308)"
+                value 34
+                series "Still to do"
+
+element "st::area::send::done" as "record"
+    with
+        id "st::area::send::done"
+        title "Send (142): Done"
+        metadata
+            x_record
+                label "Send (142)"
+                value 54
+                series "Done"
+
+element "st::area::send::todo" as "record"
+    with
+        id "st::area::send::todo"
+        title "Send (142): Still to do"
+        metadata
+            x_record
+                label "Send (142)"
+                value 46
+                series "Still to do"
+
+element "st::area::schedules::done" as "record"
+    with
+        id "st::area::schedules::done"
+        title "Schedules (112): Done"
+        metadata
+            x_record
+                label "Schedules (112)"
+                value 34
+                series "Done"
+
+element "st::area::schedules::todo" as "record"
+    with
+        id "st::area::schedules::todo"
+        title "Schedules (112): Still to do"
+        metadata
+            x_record
+                label "Schedules (112)"
+                value 66
+                series "Still to do"
+
+element "st::area::library::done" as "record"
+    with
+        id "st::area::library::done"
+        title "Library (89): Done"
+        metadata
+            x_record
+                label "Library (89)"
+                value 13
+                series "Done"
+
+element "st::area::library::todo" as "record"
+    with
+        id "st::area::library::todo"
+        title "Library (89): Still to do"
+        metadata
+            x_record
+                label "Library (89)"
+                value 87
+                series "Still to do"
+
+element "st::group::template-designer::template-template::done" as "record"
+    with
+        id "st::group::template-designer::template-template::done"
+        title "Template (50): Done"
+        metadata
+            x_record
+                label "Template (50)"
+                value 42
+                series "Done"
+
+element "st::group::template-designer::template-template::todo" as "record"
+    with
+        id "st::group::template-designer::template-template::todo"
+        title "Template (50): Still to do"
+        metadata
+            x_record
+                label "Template (50)"
+                value 58
+                series "Still to do"
+
+element "st::group::template-designer::template-status::done" as "record"
+    with
+        id "st::group::template-designer::template-status::done"
+        title "Status (20): Done"
+        metadata
+            x_record
+                label "Status (20)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::template-status::todo" as "record"
+    with
+        id "st::group::template-designer::template-status::todo"
+        title "Status (20): Still to do"
+        metadata
+            x_record
+                label "Status (20)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::template-check::done" as "record"
+    with
+        id "st::group::template-designer::template-check::done"
+        title "Check (30): Done"
+        metadata
+            x_record
+                label "Check (30)"
+                value 45
+                series "Done"
+
+element "st::group::template-designer::template-check::todo" as "record"
+    with
+        id "st::group::template-designer::template-check::todo"
+        title "Check (30): Still to do"
+        metadata
+            x_record
+                label "Check (30)"
+                value 55
+                series "Still to do"
+
+element "st::group::template-designer::page-header-and-footer::done" as "record"
+    with
+        id "st::group::template-designer::page-header-and-footer::done"
+        title "Header and footer (16): Done"
+        metadata
+            x_record
+                label "Header and footer (16)"
+                value 0
+                series "Done"
+
+element "st::group::template-designer::page-header-and-footer::todo" as "record"
+    with
+        id "st::group::template-designer::page-header-and-footer::todo"
+        title "Header and footer (16): Still to do"
+        metadata
+            x_record
+                label "Header and footer (16)"
+                value 100
+                series "Still to do"
+
+element "st::group::template-designer::page-numbers::done" as "record"
+    with
+        id "st::group::template-designer::page-numbers::done"
+        title "Numbers (4): Done"
+        metadata
+            x_record
+                label "Numbers (4)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::page-numbers::todo" as "record"
+    with
+        id "st::group::template-designer::page-numbers::todo"
+        title "Numbers (4): Still to do"
+        metadata
+            x_record
+                label "Numbers (4)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::sections-add::done" as "record"
+    with
+        id "st::group::template-designer::sections-add::done"
+        title "Add (5): Done"
+        metadata
+            x_record
+                label "Add (5)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::sections-add::todo" as "record"
+    with
+        id "st::group::template-designer::sections-add::todo"
+        title "Add (5): Still to do"
+        metadata
+            x_record
+                label "Add (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::sections-flow::done" as "record"
+    with
+        id "st::group::template-designer::sections-flow::done"
+        title "Flow (1): Done"
+        metadata
+            x_record
+                label "Flow (1)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::sections-flow::todo" as "record"
+    with
+        id "st::group::template-designer::sections-flow::todo"
+        title "Flow (1): Still to do"
+        metadata
+            x_record
+                label "Flow (1)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::sections-arrange::done" as "record"
+    with
+        id "st::group::template-designer::sections-arrange::done"
+        title "Arrange (2): Done"
+        metadata
+            x_record
+                label "Arrange (2)"
+                value 100
+                series "Done"
+
+element "st::group::template-designer::sections-arrange::todo" as "record"
+    with
+        id "st::group::template-designer::sections-arrange::todo"
+        title "Arrange (2): Still to do"
+        metadata
+            x_record
+                label "Arrange (2)"
+                value 0
+                series "Still to do"
+
+element "st::group::template-designer::insert-text::done" as "record"
+    with
+        id "st::group::template-designer::insert-text::done"
+        title "Text (13): Done"
+        metadata
+            x_record
+                label "Text (13)"
+                value 15
+                series "Done"
+
+element "st::group::template-designer::insert-text::todo" as "record"
+    with
+        id "st::group::template-designer::insert-text::todo"
+        title "Text (13): Still to do"
+        metadata
+            x_record
+                label "Text (13)"
+                value 85
+                series "Still to do"
+
+element "st::group::template-designer::insert-data::done" as "record"
+    with
+        id "st::group::template-designer::insert-data::done"
+        title "Data (25): Done"
+        metadata
+            x_record
+                label "Data (25)"
+                value 20
+                series "Done"
+
+element "st::group::template-designer::insert-data::todo" as "record"
+    with
+        id "st::group::template-designer::insert-data::todo"
+        title "Data (25): Still to do"
+        metadata
+            x_record
+                label "Data (25)"
+                value 80
+                series "Still to do"
+
+element "st::group::template-designer::insert-charts::done" as "record"
+    with
+        id "st::group::template-designer::insert-charts::done"
+        title "Charts (20): Done"
+        metadata
+            x_record
+                label "Charts (20)"
+                value 0
+                series "Done"
+
+element "st::group::template-designer::insert-charts::todo" as "record"
+    with
+        id "st::group::template-designer::insert-charts::todo"
+        title "Charts (20): Still to do"
+        metadata
+            x_record
+                label "Charts (20)"
+                value 100
+                series "Still to do"
+
+element "st::group::template-designer::insert-graphics::done" as "record"
+    with
+        id "st::group::template-designer::insert-graphics::done"
+        title "Graphics (5): Done"
+        metadata
+            x_record
+                label "Graphics (5)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::insert-graphics::todo" as "record"
+    with
+        id "st::group::template-designer::insert-graphics::todo"
+        title "Graphics (5): Still to do"
+        metadata
+            x_record
+                label "Graphics (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::data-sources::done" as "record"
+    with
+        id "st::group::template-designer::data-sources::done"
+        title "Sources (30): Done"
+        metadata
+            x_record
+                label "Sources (30)"
+                value 0
+                series "Done"
+
+element "st::group::template-designer::data-sources::todo" as "record"
+    with
+        id "st::group::template-designer::data-sources::todo"
+        title "Sources (30): Still to do"
+        metadata
+            x_record
+                label "Sources (30)"
+                value 100
+                series "Still to do"
+
+element "st::group::template-designer::data-parameters::done" as "record"
+    with
+        id "st::group::template-designer::data-parameters::done"
+        title "Parameters (5): Done"
+        metadata
+            x_record
+                label "Parameters (5)"
+                value 0
+                series "Done"
+
+element "st::group::template-designer::data-parameters::todo" as "record"
+    with
+        id "st::group::template-designer::data-parameters::todo"
+        title "Parameters (5): Still to do"
+        metadata
+            x_record
+                label "Parameters (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::template-designer::logic-show::done" as "record"
+    with
+        id "st::group::template-designer::logic-show::done"
+        title "Show (10): Done"
+        metadata
+            x_record
+                label "Show (10)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::logic-show::todo" as "record"
+    with
+        id "st::group::template-designer::logic-show::todo"
+        title "Show (10): Still to do"
+        metadata
+            x_record
+                label "Show (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::logic-sensitive::done" as "record"
+    with
+        id "st::group::template-designer::logic-sensitive::done"
+        title "Sensitive (1): Done"
+        metadata
+            x_record
+                label "Sensitive (1)"
+                value 25
+                series "Done"
+
+element "st::group::template-designer::logic-sensitive::todo" as "record"
+    with
+        id "st::group::template-designer::logic-sensitive::todo"
+        title "Sensitive (1): Still to do"
+        metadata
+            x_record
+                label "Sensitive (1)"
+                value 75
+                series "Still to do"
+
+element "st::group::template-designer::style-styles::done" as "record"
+    with
+        id "st::group::template-designer::style-styles::done"
+        title "Styles (13): Done"
+        metadata
+            x_record
+                label "Styles (13)"
+                value 0
+                series "Done"
+
+element "st::group::template-designer::style-styles::todo" as "record"
+    with
+        id "st::group::template-designer::style-styles::todo"
+        title "Styles (13): Still to do"
+        metadata
+            x_record
+                label "Styles (13)"
+                value 100
+                series "Still to do"
+
+element "st::group::template-designer::run-preview::done" as "record"
+    with
+        id "st::group::template-designer::run-preview::done"
+        title "Preview (30): Done"
+        metadata
+            x_record
+                label "Preview (30)"
+                value 4
+                series "Done"
+
+element "st::group::template-designer::run-preview::todo" as "record"
+    with
+        id "st::group::template-designer::run-preview::todo"
+        title "Preview (30): Still to do"
+        metadata
+            x_record
+                label "Preview (30)"
+                value 96
+                series "Still to do"
+
+element "st::group::template-designer::run-output::done" as "record"
+    with
+        id "st::group::template-designer::run-output::done"
+        title "Output (30): Done"
+        metadata
+            x_record
+                label "Output (30)"
+                value 0
+                series "Done"
+
+element "st::group::template-designer::run-output::todo" as "record"
+    with
+        id "st::group::template-designer::run-output::todo"
+        title "Output (30): Still to do"
+        metadata
+            x_record
+                label "Output (30)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-page-setup::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-page-setup::done"
+        title "Page setup dialog (16): Done"
+        metadata
+            x_record
+                label "Page setup dialog (16)"
+                value 0
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-page-setup::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-page-setup::todo"
+        title "Page setup dialog (16): Still to do"
+        metadata
+            x_record
+                label "Page setup dialog (16)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-header-and-footer::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-header-and-footer::done"
+        title "Header and footer dialog (28): Done"
+        metadata
+            x_record
+                label "Header and footer dialog (28)"
+                value 17
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-header-and-footer::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-header-and-footer::todo"
+        title "Header and footer dialog (28): Still to do"
+        metadata
+            x_record
+                label "Header and footer dialog (28)"
+                value 83
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-section-properties::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-section-properties::done"
+        title "Section properties dialog (22): Done"
+        metadata
+            x_record
+                label "Section properties dialog (22)"
+                value 0
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-section-properties::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-section-properties::todo"
+        title "Section properties dialog (22): Still to do"
+        metadata
+            x_record
+                label "Section properties dialog (22)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-data-sources::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-data-sources::done"
+        title "Data sources dialog (52): Done"
+        metadata
+            x_record
+                label "Data sources dialog (52)"
+                value 9
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-data-sources::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-data-sources::todo"
+        title "Data sources dialog (52): Still to do"
+        metadata
+            x_record
+                label "Data sources dialog (52)"
+                value 91
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-parameters::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-parameters::done"
+        title "Parameters dialog (15): Done"
+        metadata
+            x_record
+                label "Parameters dialog (15)"
+                value 60
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-parameters::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-parameters::todo"
+        title "Parameters dialog (15): Still to do"
+        metadata
+            x_record
+                label "Parameters dialog (15)"
+                value 40
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-expression-builder::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-expression-builder::done"
+        title "Expression builder dialog (33): Done"
+        metadata
+            x_record
+                label "Expression builder dialog (33)"
+                value 0
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-expression-builder::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-expression-builder::todo"
+        title "Expression builder dialog (33): Still to do"
+        metadata
+            x_record
+                label "Expression builder dialog (33)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::done"
+        title "Chart or diagram block dialog (14): Done"
+        metadata
+            x_record
+                label "Chart or diagram block dialog (14)"
+                value 14
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::todo"
+        title "Chart or diagram block dialog (14): Still to do"
+        metadata
+            x_record
+                label "Chart or diagram block dialog (14)"
+                value 86
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-table-block::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-table-block::done"
+        title "Table block dialog (19): Done"
+        metadata
+            x_record
+                label "Table block dialog (19)"
+                value 63
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-table-block::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-table-block::todo"
+        title "Table block dialog (19): Still to do"
+        metadata
+            x_record
+                label "Table block dialog (19)"
+                value 37
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-prompted-field::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-prompted-field::done"
+        title "Prompted field dialog (9): Done"
+        metadata
+            x_record
+                label "Prompted field dialog (9)"
+                value 88
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-prompted-field::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-prompted-field::todo"
+        title "Prompted field dialog (9): Still to do"
+        metadata
+            x_record
+                label "Prompted field dialog (9)"
+                value 12
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-save-template::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-save-template::done"
+        title "Save template dialog (8): Done"
+        metadata
+            x_record
+                label "Save template dialog (8)"
+                value 75
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-save-template::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-save-template::todo"
+        title "Save template dialog (8): Still to do"
+        metadata
+            x_record
+                label "Save template dialog (8)"
+                value 25
+                series "Still to do"
+
+element "st::dialog::template-designer::rp-template-designer-send-for-approval::done" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-send-for-approval::done"
+        title "Send for approval dialog (12): Done"
+        metadata
+            x_record
+                label "Send for approval dialog (12)"
+                value 41
+                series "Done"
+
+element "st::dialog::template-designer::rp-template-designer-send-for-approval::todo" as "record"
+    with
+        id "st::dialog::template-designer::rp-template-designer-send-for-approval::todo"
+        title "Send for approval dialog (12): Still to do"
+        metadata
+            x_record
+                label "Send for approval dialog (12)"
+                value 59
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-new::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-new::done"
+        title "New (5): Done"
+        metadata
+            x_record
+                label "New (5)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-new::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-new::todo"
+        title "New (5): Still to do"
+        metadata
+            x_record
+                label "New (5)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-save::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-save::done"
+        title "Save (5): Done"
+        metadata
+            x_record
+                label "Save (5)"
+                value 100
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-save::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-save::todo"
+        title "Save (5): Still to do"
+        metadata
+            x_record
+                label "Save (5)"
+                value 0
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-save-as::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-save-as::done"
+        title "Save as (5): Done"
+        metadata
+            x_record
+                label "Save as (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-save-as::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-save-as::todo"
+        title "Save as (5): Still to do"
+        metadata
+            x_record
+                label "Save as (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-versions::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-versions::done"
+        title "Versions (20): Done"
+        metadata
+            x_record
+                label "Versions (20)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-versions::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-versions::todo"
+        title "Versions (20): Still to do"
+        metadata
+            x_record
+                label "Versions (20)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-copy::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-copy::done"
+        title "Copy (5): Done"
+        metadata
+            x_record
+                label "Copy (5)"
+                value 100
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-copy::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-copy::todo"
+        title "Copy (5): Still to do"
+        metadata
+            x_record
+                label "Copy (5)"
+                value 0
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-export::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-export::done"
+        title "Export (5): Done"
+        metadata
+            x_record
+                label "Export (5)"
+                value 75
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-export::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-export::todo"
+        title "Export (5): Still to do"
+        metadata
+            x_record
+                label "Export (5)"
+                value 25
+                series "Still to do"
+
+element "st::control::rp-template-designer-template-template-import::done" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-import::done"
+        title "Import (5): Done"
+        metadata
+            x_record
+                label "Import (5)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-template-template-import::todo" as "record"
+    with
+        id "st::control::rp-template-designer-template-template-import::todo"
+        title "Import (5): Still to do"
+        metadata
+            x_record
+                label "Import (5)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-insert-text-heading::done" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-heading::done"
+        title "Heading (1): Done"
+        metadata
+            x_record
+                label "Heading (1)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-insert-text-heading::todo" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-heading::todo"
+        title "Heading (1): Still to do"
+        metadata
+            x_record
+                label "Heading (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-insert-text-paragraph::done" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-paragraph::done"
+        title "Paragraph (1): Done"
+        metadata
+            x_record
+                label "Paragraph (1)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-insert-text-paragraph::todo" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-paragraph::todo"
+        title "Paragraph (1): Still to do"
+        metadata
+            x_record
+                label "Paragraph (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-insert-text-rich-text-with-fields::done" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-rich-text-with-fields::done"
+        title "Rich text with fields (5): Done"
+        metadata
+            x_record
+                label "Rich text with fields (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-insert-text-rich-text-with-fields::todo" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-rich-text-with-fields::todo"
+        title "Rich text with fields (5): Still to do"
+        metadata
+            x_record
+                label "Rich text with fields (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-insert-text-field::done" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-field::done"
+        title "Field (1): Done"
+        metadata
+            x_record
+                label "Field (1)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-insert-text-field::todo" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-field::todo"
+        title "Field (1): Still to do"
+        metadata
+            x_record
+                label "Field (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-insert-text-prompted-field::done" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-prompted-field::done"
+        title "Prompted field (5): Done"
+        metadata
+            x_record
+                label "Prompted field (5)"
+                value 25
+                series "Done"
+
+element "st::control::rp-template-designer-insert-text-prompted-field::todo" as "record"
+    with
+        id "st::control::rp-template-designer-insert-text-prompted-field::todo"
+        title "Prompted field (5): Still to do"
+        metadata
+            x_record
+                label "Prompted field (5)"
+                value 75
+                series "Still to do"
+
+element "st::control::rp-template-designer-style-styles-fonts::done" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-fonts::done"
+        title "Fonts (5): Done"
+        metadata
+            x_record
+                label "Fonts (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-style-styles-fonts::todo" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-fonts::todo"
+        title "Fonts (5): Still to do"
+        metadata
+            x_record
+                label "Fonts (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-style-styles-sizes::done" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-sizes::done"
+        title "Sizes (1): Done"
+        metadata
+            x_record
+                label "Sizes (1)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-style-styles-sizes::todo" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-sizes::todo"
+        title "Sizes (1): Still to do"
+        metadata
+            x_record
+                label "Sizes (1)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-style-styles-colours::done" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-colours::done"
+        title "Colours (1): Done"
+        metadata
+            x_record
+                label "Colours (1)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-style-styles-colours::todo" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-colours::todo"
+        title "Colours (1): Still to do"
+        metadata
+            x_record
+                label "Colours (1)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-style-styles-spacing::done" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-spacing::done"
+        title "Spacing (1): Done"
+        metadata
+            x_record
+                label "Spacing (1)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-style-styles-spacing::todo" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-spacing::todo"
+        title "Spacing (1): Still to do"
+        metadata
+            x_record
+                label "Spacing (1)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-style-styles-style-sets::done" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-style-sets::done"
+        title "Style sets (5): Done"
+        metadata
+            x_record
+                label "Style sets (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-style-styles-style-sets::todo" as "record"
+    with
+        id "st::control::rp-template-designer-style-styles-style-sets::todo"
+        title "Style sets (5): Still to do"
+        metadata
+            x_record
+                label "Style sets (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-run-output-export-pdf::done" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-pdf::done"
+        title "Export PDF (5): Done"
+        metadata
+            x_record
+                label "Export PDF (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-run-output-export-pdf::todo" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-pdf::todo"
+        title "Export PDF (5): Still to do"
+        metadata
+            x_record
+                label "Export PDF (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-run-output-export-word::done" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-word::done"
+        title "Export Word (5): Done"
+        metadata
+            x_record
+                label "Export Word (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-run-output-export-word::todo" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-word::todo"
+        title "Export Word (5): Still to do"
+        metadata
+            x_record
+                label "Export Word (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-run-output-export-odt::done" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-odt::done"
+        title "Export ODT (5): Done"
+        metadata
+            x_record
+                label "Export ODT (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-run-output-export-odt::todo" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-odt::todo"
+        title "Export ODT (5): Still to do"
+        metadata
+            x_record
+                label "Export ODT (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-run-output-export-html::done" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-html::done"
+        title "Export HTML (5): Done"
+        metadata
+            x_record
+                label "Export HTML (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-run-output-export-html::todo" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-html::todo"
+        title "Export HTML (5): Still to do"
+        metadata
+            x_record
+                label "Export HTML (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-run-output-export-markdown::done" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-markdown::done"
+        title "Export Markdown (5): Done"
+        metadata
+            x_record
+                label "Export Markdown (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-run-output-export-markdown::todo" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-markdown::todo"
+        title "Export Markdown (5): Still to do"
+        metadata
+            x_record
+                label "Export Markdown (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::rp-template-designer-run-output-export-excel::done" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-excel::done"
+        title "Export Excel (5): Done"
+        metadata
+            x_record
+                label "Export Excel (5)"
+                value 0
+                series "Done"
+
+element "st::control::rp-template-designer-run-output-export-excel::todo" as "record"
+    with
+        id "st::control::rp-template-designer-run-output-export-excel::todo"
+        title "Export Excel (5): Still to do"
+        metadata
+            x_record
+                label "Export Excel (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::report-editor::report-report::done" as "record"
+    with
+        id "st::group::report-editor::report-report::done"
+        title "Report (65): Done"
+        metadata
+            x_record
+                label "Report (65)"
+                value 59
+                series "Done"
+
+element "st::group::report-editor::report-report::todo" as "record"
+    with
+        id "st::group::report-editor::report-report::todo"
+        title "Report (65): Still to do"
+        metadata
+            x_record
+                label "Report (65)"
+                value 41
+                series "Still to do"
+
+element "st::group::report-editor::report-data::done" as "record"
+    with
+        id "st::group::report-editor::report-data::done"
+        title "Data (1): Done"
+        metadata
+            x_record
+                label "Data (1)"
+                value 25
+                series "Done"
+
+element "st::group::report-editor::report-data::todo" as "record"
+    with
+        id "st::group::report-editor::report-data::todo"
+        title "Data (1): Still to do"
+        metadata
+            x_record
+                label "Data (1)"
+                value 75
+                series "Still to do"
+
+element "st::group::report-editor::edit-edit::done" as "record"
+    with
+        id "st::group::report-editor::edit-edit::done"
+        title "Edit (20): Done"
+        metadata
+            x_record
+                label "Edit (20)"
+                value 81
+                series "Done"
+
+element "st::group::report-editor::edit-edit::todo" as "record"
+    with
+        id "st::group::report-editor::edit-edit::todo"
+        title "Edit (20): Still to do"
+        metadata
+            x_record
+                label "Edit (20)"
+                value 19
+                series "Still to do"
+
+element "st::group::report-editor::review-review::done" as "record"
+    with
+        id "st::group::report-editor::review-review::done"
+        title "Review (45): Done"
+        metadata
+            x_record
+                label "Review (45)"
+                value 61
+                series "Done"
+
+element "st::group::report-editor::review-review::todo" as "record"
+    with
+        id "st::group::report-editor::review-review::todo"
+        title "Review (45): Still to do"
+        metadata
+            x_record
+                label "Review (45)"
+                value 39
+                series "Still to do"
+
+element "st::group::report-editor::review-checks::done" as "record"
+    with
+        id "st::group::report-editor::review-checks::done"
+        title "Checks (5): Done"
+        metadata
+            x_record
+                label "Checks (5)"
+                value 0
+                series "Done"
+
+element "st::group::report-editor::review-checks::todo" as "record"
+    with
+        id "st::group::report-editor::review-checks::todo"
+        title "Checks (5): Still to do"
+        metadata
+            x_record
+                label "Checks (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::report-editor::review-approvers::done" as "record"
+    with
+        id "st::group::report-editor::review-approvers::done"
+        title "Approvers (10): Done"
+        metadata
+            x_record
+                label "Approvers (10)"
+                value 25
+                series "Done"
+
+element "st::group::report-editor::review-approvers::todo" as "record"
+    with
+        id "st::group::report-editor::review-approvers::todo"
+        title "Approvers (10): Still to do"
+        metadata
+            x_record
+                label "Approvers (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::report-editor::export-export::done" as "record"
+    with
+        id "st::group::report-editor::export-export::done"
+        title "Export (70): Done"
+        metadata
+            x_record
+                label "Export (70)"
+                value 91
+                series "Done"
+
+element "st::group::report-editor::export-export::todo" as "record"
+    with
+        id "st::group::report-editor::export-export::todo"
+        title "Export (70): Still to do"
+        metadata
+            x_record
+                label "Export (70)"
+                value 9
+                series "Still to do"
+
+element "st::dialog::report-editor::rp-report-editor-generate-report::done" as "record"
+    with
+        id "st::dialog::report-editor::rp-report-editor-generate-report::done"
+        title "Generate report dialog (28): Done"
+        metadata
+            x_record
+                label "Generate report dialog (28)"
+                value 92
+                series "Done"
+
+element "st::dialog::report-editor::rp-report-editor-generate-report::todo" as "record"
+    with
+        id "st::dialog::report-editor::rp-report-editor-generate-report::todo"
+        title "Generate report dialog (28): Still to do"
+        metadata
+            x_record
+                label "Generate report dialog (28)"
+                value 8
+                series "Still to do"
+
+element "st::dialog::report-editor::rp-report-editor-sign-off::done" as "record"
+    with
+        id "st::dialog::report-editor::rp-report-editor-sign-off::done"
+        title "Sign-off dialog (32): Done"
+        metadata
+            x_record
+                label "Sign-off dialog (32)"
+                value 31
+                series "Done"
+
+element "st::dialog::report-editor::rp-report-editor-sign-off::todo" as "record"
+    with
+        id "st::dialog::report-editor::rp-report-editor-sign-off::todo"
+        title "Sign-off dialog (32): Still to do"
+        metadata
+            x_record
+                label "Sign-off dialog (32)"
+                value 69
+                series "Still to do"
+
+element "st::dialog::report-editor::rp-report-editor-export::done" as "record"
+    with
+        id "st::dialog::report-editor::rp-report-editor-export::done"
+        title "Export dialog (32): Done"
+        metadata
+            x_record
+                label "Export dialog (32)"
+                value 65
+                series "Done"
+
+element "st::dialog::report-editor::rp-report-editor-export::todo" as "record"
+    with
+        id "st::dialog::report-editor::rp-report-editor-export::todo"
+        title "Export dialog (32): Still to do"
+        metadata
+            x_record
+                label "Export dialog (32)"
+                value 35
+                series "Still to do"
+
+element "st::control::rp-report-editor-export-export-export-pdf::done" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-pdf::done"
+        title "Export PDF (20): Done"
+        metadata
+            x_record
+                label "Export PDF (20)"
+                value 75
+                series "Done"
+
+element "st::control::rp-report-editor-export-export-export-pdf::todo" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-pdf::todo"
+        title "Export PDF (20): Still to do"
+        metadata
+            x_record
+                label "Export PDF (20)"
+                value 25
+                series "Still to do"
+
+element "st::control::rp-report-editor-export-export-export-word::done" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-word::done"
+        title "Export Word (20): Done"
+        metadata
+            x_record
+                label "Export Word (20)"
+                value 100
+                series "Done"
+
+element "st::control::rp-report-editor-export-export-export-word::todo" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-word::todo"
+        title "Export Word (20): Still to do"
+        metadata
+            x_record
+                label "Export Word (20)"
+                value 0
+                series "Still to do"
+
+element "st::control::rp-report-editor-export-export-export-odt::done" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-odt::done"
+        title "Export ODT (20): Done"
+        metadata
+            x_record
+                label "Export ODT (20)"
+                value 100
+                series "Done"
+
+element "st::control::rp-report-editor-export-export-export-odt::todo" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-odt::todo"
+        title "Export ODT (20): Still to do"
+        metadata
+            x_record
+                label "Export ODT (20)"
+                value 0
+                series "Still to do"
+
+element "st::control::rp-report-editor-export-export-export-markdown::done" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-markdown::done"
+        title "Export Markdown (5): Done"
+        metadata
+            x_record
+                label "Export Markdown (5)"
+                value 75
+                series "Done"
+
+element "st::control::rp-report-editor-export-export-export-markdown::todo" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-markdown::todo"
+        title "Export Markdown (5): Still to do"
+        metadata
+            x_record
+                label "Export Markdown (5)"
+                value 25
+                series "Still to do"
+
+element "st::control::rp-report-editor-export-export-export-html::done" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-html::done"
+        title "Export HTML (5): Done"
+        metadata
+            x_record
+                label "Export HTML (5)"
+                value 100
+                series "Done"
+
+element "st::control::rp-report-editor-export-export-export-html::todo" as "record"
+    with
+        id "st::control::rp-report-editor-export-export-export-html::todo"
+        title "Export HTML (5): Still to do"
+        metadata
+            x_record
+                label "Export HTML (5)"
+                value 0
+                series "Still to do"
+
+element "st::group::send::send-send::done" as "record"
+    with
+        id "st::group::send::send-send::done"
+        title "Send (45): Done"
+        metadata
+            x_record
+                label "Send (45)"
+                value 77
+                series "Done"
+
+element "st::group::send::send-send::todo" as "record"
+    with
+        id "st::group::send::send-send::todo"
+        title "Send (45): Still to do"
+        metadata
+            x_record
+                label "Send (45)"
+                value 23
+                series "Still to do"
+
+element "st::group::send::send-check::done" as "record"
+    with
+        id "st::group::send::send-check::done"
+        title "Check (11): Done"
+        metadata
+            x_record
+                label "Check (11)"
+                value 61
+                series "Done"
+
+element "st::group::send::send-check::todo" as "record"
+    with
+        id "st::group::send::send-check::todo"
+        title "Check (11): Still to do"
+        metadata
+            x_record
+                label "Check (11)"
+                value 39
+                series "Still to do"
+
+element "st::group::send::send-message::done" as "record"
+    with
+        id "st::group::send::send-message::done"
+        title "Message (2): Done"
+        metadata
+            x_record
+                label "Message (2)"
+                value 0
+                series "Done"
+
+element "st::group::send::send-message::todo" as "record"
+    with
+        id "st::group::send::send-message::todo"
+        title "Message (2): Still to do"
+        metadata
+            x_record
+                label "Message (2)"
+                value 100
+                series "Still to do"
+
+element "st::group::send::delivery-channel::done" as "record"
+    with
+        id "st::group::send::delivery-channel::done"
+        title "Channel (25): Done"
+        metadata
+            x_record
+                label "Channel (25)"
+                value 25
+                series "Done"
+
+element "st::group::send::delivery-channel::todo" as "record"
+    with
+        id "st::group::send::delivery-channel::todo"
+        title "Channel (25): Still to do"
+        metadata
+            x_record
+                label "Channel (25)"
+                value 75
+                series "Still to do"
+
+element "st::group::send::delivery-safety::done" as "record"
+    with
+        id "st::group::send::delivery-safety::done"
+        title "Safety (11): Done"
+        metadata
+            x_record
+                label "Safety (11)"
+                value 25
+                series "Done"
+
+element "st::group::send::delivery-safety::todo" as "record"
+    with
+        id "st::group::send::delivery-safety::todo"
+        title "Safety (11): Still to do"
+        metadata
+            x_record
+                label "Safety (11)"
+                value 75
+                series "Still to do"
+
+element "st::group::send::history-log::done" as "record"
+    with
+        id "st::group::send::history-log::done"
+        title "Log (10): Done"
+        metadata
+            x_record
+                label "Log (10)"
+                value 12
+                series "Done"
+
+element "st::group::send::history-log::todo" as "record"
+    with
+        id "st::group::send::history-log::todo"
+        title "Log (10): Still to do"
+        metadata
+            x_record
+                label "Log (10)"
+                value 88
+                series "Still to do"
+
+element "st::dialog::send::rp-send-review-and-send::done" as "record"
+    with
+        id "st::dialog::send::rp-send-review-and-send::done"
+        title "Review and send dialog (38): Done"
+        metadata
+            x_record
+                label "Review and send dialog (38)"
+                value 65
+                series "Done"
+
+element "st::dialog::send::rp-send-review-and-send::todo" as "record"
+    with
+        id "st::dialog::send::rp-send-review-and-send::todo"
+        title "Review and send dialog (38): Still to do"
+        metadata
+            x_record
+                label "Review and send dialog (38)"
+                value 35
+                series "Still to do"
+
+element "st::group::schedules::schedule-schedule::done" as "record"
+    with
+        id "st::group::schedules::schedule-schedule::done"
+        title "Schedule (35): Done"
+        metadata
+            x_record
+                label "Schedule (35)"
+                value 60
+                series "Done"
+
+element "st::group::schedules::schedule-schedule::todo" as "record"
+    with
+        id "st::group::schedules::schedule-schedule::todo"
+        title "Schedule (35): Still to do"
+        metadata
+            x_record
+                label "Schedule (35)"
+                value 40
+                series "Still to do"
+
+element "st::group::schedules::schedule-check::done" as "record"
+    with
+        id "st::group::schedules::schedule-check::done"
+        title "Check (15): Done"
+        metadata
+            x_record
+                label "Check (15)"
+                value 41
+                series "Done"
+
+element "st::group::schedules::schedule-check::todo" as "record"
+    with
+        id "st::group::schedules::schedule-check::todo"
+        title "Check (15): Still to do"
+        metadata
+            x_record
+                label "Check (15)"
+                value 59
+                series "Still to do"
+
+element "st::group::schedules::triggers-event::done" as "record"
+    with
+        id "st::group::schedules::triggers-event::done"
+        title "Event (20): Done"
+        metadata
+            x_record
+                label "Event (20)"
+                value 0
+                series "Done"
+
+element "st::group::schedules::triggers-event::todo" as "record"
+    with
+        id "st::group::schedules::triggers-event::todo"
+        title "Event (20): Still to do"
+        metadata
+            x_record
+                label "Event (20)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::schedules::rp-schedules-new-schedule::done" as "record"
+    with
+        id "st::dialog::schedules::rp-schedules-new-schedule::done"
+        title "New schedule dialog (42): Done"
+        metadata
+            x_record
+                label "New schedule dialog (42)"
+                value 26
+                series "Done"
+
+element "st::dialog::schedules::rp-schedules-new-schedule::todo" as "record"
+    with
+        id "st::dialog::schedules::rp-schedules-new-schedule::todo"
+        title "New schedule dialog (42): Still to do"
+        metadata
+            x_record
+                label "New schedule dialog (42)"
+                value 74
+                series "Still to do"
+
+element "st::group::library::library-open::done" as "record"
+    with
+        id "st::group::library::library-open::done"
+        title "Open (10): Done"
+        metadata
+            x_record
+                label "Open (10)"
+                value 25
+                series "Done"
+
+element "st::group::library::library-open::todo" as "record"
+    with
+        id "st::group::library::library-open::todo"
+        title "Open (10): Still to do"
+        metadata
+            x_record
+                label "Open (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::library::library-organise::done" as "record"
+    with
+        id "st::group::library::library-organise::done"
+        title "Organise (5): Done"
+        metadata
+            x_record
+                label "Organise (5)"
+                value 25
+                series "Done"
+
+element "st::group::library::library-organise::todo" as "record"
+    with
+        id "st::group::library::library-organise::todo"
+        title "Organise (5): Still to do"
+        metadata
+            x_record
+                label "Organise (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::library::library-trash::done" as "record"
+    with
+        id "st::group::library::library-trash::done"
+        title "Trash (15): Done"
+        metadata
+            x_record
+                label "Trash (15)"
+                value 0
+                series "Done"
+
+element "st::group::library::library-trash::todo" as "record"
+    with
+        id "st::group::library::library-trash::todo"
+        title "Trash (15): Still to do"
+        metadata
+            x_record
+                label "Trash (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::library::exchange-import::done" as "record"
+    with
+        id "st::group::library::exchange-import::done"
+        title "Import (5): Done"
+        metadata
+            x_record
+                label "Import (5)"
+                value 25
+                series "Done"
+
+element "st::group::library::exchange-import::todo" as "record"
+    with
+        id "st::group::library::exchange-import::todo"
+        title "Import (5): Still to do"
+        metadata
+            x_record
+                label "Import (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::library::exchange-export::done" as "record"
+    with
+        id "st::group::library::exchange-export::done"
+        title "Export (5): Done"
+        metadata
+            x_record
+                label "Export (5)"
+                value 25
+                series "Done"
+
+element "st::group::library::exchange-export::todo" as "record"
+    with
+        id "st::group::library::exchange-export::todo"
+        title "Export (5): Still to do"
+        metadata
+            x_record
+                label "Export (5)"
+                value 75
+                series "Still to do"
+
+element "st::group::library::find-find::done" as "record"
+    with
+        id "st::group::library::find-find::done"
+        title "Find (3): Done"
+        metadata
+            x_record
+                label "Find (3)"
+                value 16
+                series "Done"
+
+element "st::group::library::find-find::todo" as "record"
+    with
+        id "st::group::library::find-find::todo"
+        title "Find (3): Still to do"
+        metadata
+            x_record
+                label "Find (3)"
+                value 84
+                series "Still to do"
+
+element "st::dialog::library::rp-library-import-template::done" as "record"
+    with
+        id "st::dialog::library::rp-library-import-template::done"
+        title "Import template dialog (46): Done"
+        metadata
+            x_record
+                label "Import template dialog (46)"
+                value 10
+                series "Done"
+
+element "st::dialog::library::rp-library-import-template::todo" as "record"
+    with
+        id "st::dialog::library::rp-library-import-template::todo"
+        title "Import template dialog (46): Still to do"
+        metadata
+            x_record
+                label "Import template dialog (46)"
+                value 90
+                series "Still to do"
+
+element "st::root" as "analysis.task"
+    with
+        id "st::root"
+        title "Reporting"
+
+element "st::area::template-designer" as "analysis.task"
+    with
+        id "st::area::template-designer"
+        title "Template designer 20%"
+
+relation "st::link::1" as "analysis.decomposes"
+    with
+        id "st::link::1"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::template-designer"
+
+element "st::dialog::template-designer::rp-template-designer-page-setup" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-page-setup"
+        title "Page setup: Planned"
+
+relation "st::link::2" as "analysis.decomposes"
+    with
+        id "st::link::2"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-page-setup"
+
+element "st::dialog::template-designer::rp-template-designer-header-and-footer" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-header-and-footer"
+        title "Header and footer 17%"
+
+relation "st::link::3" as "analysis.decomposes"
+    with
+        id "st::link::3"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-header-and-footer"
+
+element "st::dialog::template-designer::rp-template-designer-section-properties" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-section-properties"
+        title "Section properties 0%"
+
+relation "st::link::4" as "analysis.decomposes"
+    with
+        id "st::link::4"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-section-properties"
+
+element "st::dialog::template-designer::rp-template-designer-data-sources" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-data-sources"
+        title "Data sources 9%"
+
+relation "st::link::5" as "analysis.decomposes"
+    with
+        id "st::link::5"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-data-sources"
+
+element "st::dialog::template-designer::rp-template-designer-parameters" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-parameters"
+        title "Parameters 60%"
+
+relation "st::link::6" as "analysis.decomposes"
+    with
+        id "st::link::6"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-parameters"
+
+element "st::dialog::template-designer::rp-template-designer-expression-builder" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-expression-builder"
+        title "Expression builder: Planned"
+
+relation "st::link::7" as "analysis.decomposes"
+    with
+        id "st::link::7"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-expression-builder"
+
+element "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block"
+        title "Chart or diagram block 14%"
+
+relation "st::link::8" as "analysis.decomposes"
+    with
+        id "st::link::8"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block"
+
+element "st::dialog::template-designer::rp-template-designer-table-block" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-table-block"
+        title "Table block 63%"
+
+relation "st::link::9" as "analysis.decomposes"
+    with
+        id "st::link::9"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-table-block"
+
+element "st::dialog::template-designer::rp-template-designer-prompted-field" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-prompted-field"
+        title "Prompted field 88%"
+
+relation "st::link::10" as "analysis.decomposes"
+    with
+        id "st::link::10"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-prompted-field"
+
+element "st::dialog::template-designer::rp-template-designer-save-template" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-save-template"
+        title "Save template 75%"
+
+relation "st::link::11" as "analysis.decomposes"
+    with
+        id "st::link::11"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-save-template"
+
+element "st::dialog::template-designer::rp-template-designer-send-for-approval" as "analysis.task"
+    with
+        id "st::dialog::template-designer::rp-template-designer-send-for-approval"
+        title "Send for approval 41%"
+
+relation "st::link::12" as "analysis.decomposes"
+    with
+        id "st::link::12"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::dialog::template-designer::rp-template-designer-send-for-approval"
+
+element "st::area::report-editor" as "analysis.task"
+    with
+        id "st::area::report-editor"
+        title "Report editor 66%"
+
+relation "st::link::13" as "analysis.decomposes"
+    with
+        id "st::link::13"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::report-editor"
+
+element "st::dialog::report-editor::rp-report-editor-generate-report" as "analysis.task"
+    with
+        id "st::dialog::report-editor::rp-report-editor-generate-report"
+        title "Generate report 92%"
+
+relation "st::link::14" as "analysis.decomposes"
+    with
+        id "st::link::14"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::report-editor"
+            item
+                definition
+                    id "st::dialog::report-editor::rp-report-editor-generate-report"
+
+element "st::dialog::report-editor::rp-report-editor-sign-off" as "analysis.task"
+    with
+        id "st::dialog::report-editor::rp-report-editor-sign-off"
+        title "Sign-off 31%"
+
+relation "st::link::15" as "analysis.decomposes"
+    with
+        id "st::link::15"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::report-editor"
+            item
+                definition
+                    id "st::dialog::report-editor::rp-report-editor-sign-off"
+
+element "st::dialog::report-editor::rp-report-editor-export" as "analysis.task"
+    with
+        id "st::dialog::report-editor::rp-report-editor-export"
+        title "Export 65%"
+
+relation "st::link::16" as "analysis.decomposes"
+    with
+        id "st::link::16"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::report-editor"
+            item
+                definition
+                    id "st::dialog::report-editor::rp-report-editor-export"
+
+element "st::area::send" as "analysis.task"
+    with
+        id "st::area::send"
+        title "Send 54%"
+
+relation "st::link::17" as "analysis.decomposes"
+    with
+        id "st::link::17"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::send"
+
+element "st::dialog::send::rp-send-review-and-send" as "analysis.task"
+    with
+        id "st::dialog::send::rp-send-review-and-send"
+        title "Review and send 65%"
+
+relation "st::link::18" as "analysis.decomposes"
+    with
+        id "st::link::18"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::send"
+            item
+                definition
+                    id "st::dialog::send::rp-send-review-and-send"
+
+element "st::area::schedules" as "analysis.task"
+    with
+        id "st::area::schedules"
+        title "Schedules 34%"
+
+relation "st::link::19" as "analysis.decomposes"
+    with
+        id "st::link::19"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::schedules"
+
+element "st::dialog::schedules::rp-schedules-new-schedule" as "analysis.task"
+    with
+        id "st::dialog::schedules::rp-schedules-new-schedule"
+        title "New schedule 26%"
+
+relation "st::link::20" as "analysis.decomposes"
+    with
+        id "st::link::20"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::schedules"
+            item
+                definition
+                    id "st::dialog::schedules::rp-schedules-new-schedule"
+
+element "st::area::library" as "analysis.task"
+    with
+        id "st::area::library"
+        title "Library 13%"
+
+relation "st::link::21" as "analysis.decomposes"
+    with
+        id "st::link::21"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::library"
+
+element "st::dialog::library::rp-library-import-template" as "analysis.task"
+    with
+        id "st::dialog::library::rp-library-import-template"
+        title "Import template 10%"
+
+relation "st::link::22" as "analysis.decomposes"
+    with
+        id "st::link::22"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::library"
+            item
+                definition
+                    id "st::dialog::library::rp-library-import-template"
+
+element "st::module::project-manager" as "analysis.task"
+    with
+        id "st::module::project-manager"
+        title "Project Manager"
+
+relation "st::link::23" as "depends"
+    with
+        id "st::link::23"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::module::project-manager"
+
+element "st::module::analytics" as "analysis.task"
+    with
+        id "st::module::analytics"
+        title "Analytics"
+
+relation "st::link::24" as "depends"
+    with
+        id "st::link::24"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::module::analytics"
+
+element "st::module::health-reporter" as "analysis.task"
+    with
+        id "st::module::health-reporter"
+        title "Health Reporter"
+
+relation "st::link::25" as "depends"
+    with
+        id "st::link::25"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::module::health-reporter"
+
+element "st::module::notation-tools" as "analysis.task"
+    with
+        id "st::module::notation-tools"
+        title "Notation tools"
+
+relation "st::link::26" as "depends"
+    with
+        id "st::link::26"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::template-designer"
+            item
+                definition
+                    id "st::module::notation-tools"
+
+relation "st::link::27" as "depends"
+    with
+        id "st::link::27"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::report-editor"
+            item
+                definition
+                    id "st::area::template-designer"
+
+relation "st::link::28" as "depends"
+    with
+        id "st::link::28"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::report-editor"
+            item
+                definition
+                    id "st::area::send"
+
+relation "st::link::29" as "depends"
+    with
+        id "st::link::29"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::send"
+            item
+                definition
+                    id "st::area::report-editor"
+
+relation "st::link::30" as "depends"
+    with
+        id "st::link::30"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::send"
+            item
+                definition
+                    id "st::area::schedules"
+
+relation "st::link::31" as "depends"
+    with
+        id "st::link::31"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::schedules"
+            item
+                definition
+                    id "st::area::template-designer"
+
+relation "st::link::32" as "depends"
+    with
+        id "st::link::32"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::schedules"
+            item
+                definition
+                    id "st::area::send"
+
+relation "st::link::33" as "depends"
+    with
+        id "st::link::33"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::schedules"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::34" as "depends"
+    with
+        id "st::link::34"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::library"
+            item
+                definition
+                    id "st::area::template-designer"
+
+view "overview" as "chart.basic@1"
+    with
+        id "overview"
+        title "Reporting: how much of each work area is done"
+        selection
+            include
+                item
+                    id "st::area::template-designer::done"
+                item
+                    id "st::area::template-designer::todo"
+                item
+                    id "st::area::report-editor::done"
+                item
+                    id "st::area::report-editor::todo"
+                item
+                    id "st::area::send::done"
+                item
+                    id "st::area::send::todo"
+                item
+                    id "st::area::schedules::done"
+                item
+                    id "st::area::schedules::todo"
+                item
+                    id "st::area::library::done"
+                item
+                    id "st::area::library::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::area::template-designer::done"
+                    item
+                        id "st::area::template-designer::todo"
+                    item
+                        id "st::area::report-editor::done"
+                    item
+                        id "st::area::report-editor::todo"
+                    item
+                        id "st::area::send::done"
+                    item
+                        id "st::area::send::todo"
+                    item
+                        id "st::area::schedules::done"
+                    item
+                        id "st::area::schedules::todo"
+                    item
+                        id "st::area::library::done"
+                    item
+                        id "st::area::library::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 710
+                height 400
+        background
+            color "#ffffff"
+
+view "area-template-designer-groups-1" as "chart.basic@1"
+    with
+        id "area-template-designer-groups-1"
+        title "Template designer: how much of each button group is done, part 1 of 2"
+        selection
+            include
+                item
+                    id "st::group::template-designer::template-template::done"
+                item
+                    id "st::group::template-designer::template-template::todo"
+                item
+                    id "st::group::template-designer::template-status::done"
+                item
+                    id "st::group::template-designer::template-status::todo"
+                item
+                    id "st::group::template-designer::template-check::done"
+                item
+                    id "st::group::template-designer::template-check::todo"
+                item
+                    id "st::group::template-designer::page-header-and-footer::done"
+                item
+                    id "st::group::template-designer::page-header-and-footer::todo"
+                item
+                    id "st::group::template-designer::page-numbers::done"
+                item
+                    id "st::group::template-designer::page-numbers::todo"
+                item
+                    id "st::group::template-designer::sections-add::done"
+                item
+                    id "st::group::template-designer::sections-add::todo"
+                item
+                    id "st::group::template-designer::sections-flow::done"
+                item
+                    id "st::group::template-designer::sections-flow::todo"
+                item
+                    id "st::group::template-designer::sections-arrange::done"
+                item
+                    id "st::group::template-designer::sections-arrange::todo"
+                item
+                    id "st::group::template-designer::insert-text::done"
+                item
+                    id "st::group::template-designer::insert-text::todo"
+                item
+                    id "st::group::template-designer::insert-data::done"
+                item
+                    id "st::group::template-designer::insert-data::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::template-designer::template-template::done"
+                    item
+                        id "st::group::template-designer::template-template::todo"
+                    item
+                        id "st::group::template-designer::template-status::done"
+                    item
+                        id "st::group::template-designer::template-status::todo"
+                    item
+                        id "st::group::template-designer::template-check::done"
+                    item
+                        id "st::group::template-designer::template-check::todo"
+                    item
+                        id "st::group::template-designer::page-header-and-footer::done"
+                    item
+                        id "st::group::template-designer::page-header-and-footer::todo"
+                    item
+                        id "st::group::template-designer::page-numbers::done"
+                    item
+                        id "st::group::template-designer::page-numbers::todo"
+                    item
+                        id "st::group::template-designer::sections-add::done"
+                    item
+                        id "st::group::template-designer::sections-add::todo"
+                    item
+                        id "st::group::template-designer::sections-flow::done"
+                    item
+                        id "st::group::template-designer::sections-flow::todo"
+                    item
+                        id "st::group::template-designer::sections-arrange::done"
+                    item
+                        id "st::group::template-designer::sections-arrange::todo"
+                    item
+                        id "st::group::template-designer::insert-text::done"
+                    item
+                        id "st::group::template-designer::insert-text::todo"
+                    item
+                        id "st::group::template-designer::insert-data::done"
+                    item
+                        id "st::group::template-designer::insert-data::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1370
+                height 400
+        background
+            color "#ffffff"
+
+view "area-template-designer-groups-2" as "chart.basic@1"
+    with
+        id "area-template-designer-groups-2"
+        title "Template designer: how much of each button group is done, part 2 of 2"
+        selection
+            include
+                item
+                    id "st::group::template-designer::insert-charts::done"
+                item
+                    id "st::group::template-designer::insert-charts::todo"
+                item
+                    id "st::group::template-designer::insert-graphics::done"
+                item
+                    id "st::group::template-designer::insert-graphics::todo"
+                item
+                    id "st::group::template-designer::data-sources::done"
+                item
+                    id "st::group::template-designer::data-sources::todo"
+                item
+                    id "st::group::template-designer::data-parameters::done"
+                item
+                    id "st::group::template-designer::data-parameters::todo"
+                item
+                    id "st::group::template-designer::logic-show::done"
+                item
+                    id "st::group::template-designer::logic-show::todo"
+                item
+                    id "st::group::template-designer::logic-sensitive::done"
+                item
+                    id "st::group::template-designer::logic-sensitive::todo"
+                item
+                    id "st::group::template-designer::style-styles::done"
+                item
+                    id "st::group::template-designer::style-styles::todo"
+                item
+                    id "st::group::template-designer::run-preview::done"
+                item
+                    id "st::group::template-designer::run-preview::todo"
+                item
+                    id "st::group::template-designer::run-output::done"
+                item
+                    id "st::group::template-designer::run-output::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::template-designer::insert-charts::done"
+                    item
+                        id "st::group::template-designer::insert-charts::todo"
+                    item
+                        id "st::group::template-designer::insert-graphics::done"
+                    item
+                        id "st::group::template-designer::insert-graphics::todo"
+                    item
+                        id "st::group::template-designer::data-sources::done"
+                    item
+                        id "st::group::template-designer::data-sources::todo"
+                    item
+                        id "st::group::template-designer::data-parameters::done"
+                    item
+                        id "st::group::template-designer::data-parameters::todo"
+                    item
+                        id "st::group::template-designer::logic-show::done"
+                    item
+                        id "st::group::template-designer::logic-show::todo"
+                    item
+                        id "st::group::template-designer::logic-sensitive::done"
+                    item
+                        id "st::group::template-designer::logic-sensitive::todo"
+                    item
+                        id "st::group::template-designer::style-styles::done"
+                    item
+                        id "st::group::template-designer::style-styles::todo"
+                    item
+                        id "st::group::template-designer::run-preview::done"
+                    item
+                        id "st::group::template-designer::run-preview::todo"
+                    item
+                        id "st::group::template-designer::run-output::done"
+                    item
+                        id "st::group::template-designer::run-output::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1062
+                height 400
+        background
+            color "#ffffff"
+
+view "area-template-designer-dialogs" as "chart.basic@1"
+    with
+        id "area-template-designer-dialogs"
+        title "Template designer: how much of each dialog is done"
+        selection
+            include
+                item
+                    id "st::dialog::template-designer::rp-template-designer-page-setup::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-page-setup::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-header-and-footer::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-header-and-footer::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-section-properties::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-section-properties::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-data-sources::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-data-sources::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-parameters::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-parameters::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-expression-builder::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-expression-builder::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-table-block::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-table-block::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-prompted-field::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-prompted-field::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-save-template::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-save-template::todo"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-send-for-approval::done"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-send-for-approval::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-page-setup::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-page-setup::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-header-and-footer::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-header-and-footer::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-section-properties::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-section-properties::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-data-sources::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-data-sources::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-parameters::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-parameters::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-expression-builder::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-expression-builder::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-table-block::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-table-block::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-prompted-field::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-prompted-field::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-save-template::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-save-template::todo"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-send-for-approval::done"
+                    item
+                        id "st::dialog::template-designer::rp-template-designer-send-for-approval::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 2233
+                height 400
+        background
+            color "#ffffff"
+
+view "group-template-designer-template-template" as "chart.basic@1"
+    with
+        id "group-template-designer-template-template"
+        title "Template designer, Template: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::rp-template-designer-template-template-new::done"
+                item
+                    id "st::control::rp-template-designer-template-template-new::todo"
+                item
+                    id "st::control::rp-template-designer-template-template-save::done"
+                item
+                    id "st::control::rp-template-designer-template-template-save::todo"
+                item
+                    id "st::control::rp-template-designer-template-template-save-as::done"
+                item
+                    id "st::control::rp-template-designer-template-template-save-as::todo"
+                item
+                    id "st::control::rp-template-designer-template-template-versions::done"
+                item
+                    id "st::control::rp-template-designer-template-template-versions::todo"
+                item
+                    id "st::control::rp-template-designer-template-template-copy::done"
+                item
+                    id "st::control::rp-template-designer-template-template-copy::todo"
+                item
+                    id "st::control::rp-template-designer-template-template-export::done"
+                item
+                    id "st::control::rp-template-designer-template-template-export::todo"
+                item
+                    id "st::control::rp-template-designer-template-template-import::done"
+                item
+                    id "st::control::rp-template-designer-template-template-import::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::rp-template-designer-template-template-new::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-new::todo"
+                    item
+                        id "st::control::rp-template-designer-template-template-save::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-save::todo"
+                    item
+                        id "st::control::rp-template-designer-template-template-save-as::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-save-as::todo"
+                    item
+                        id "st::control::rp-template-designer-template-template-versions::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-versions::todo"
+                    item
+                        id "st::control::rp-template-designer-template-template-copy::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-copy::todo"
+                    item
+                        id "st::control::rp-template-designer-template-template-export::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-export::todo"
+                    item
+                        id "st::control::rp-template-designer-template-template-import::done"
+                    item
+                        id "st::control::rp-template-designer-template-template-import::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 826
+                height 400
+        background
+            color "#ffffff"
+
+view "group-template-designer-insert-text" as "chart.basic@1"
+    with
+        id "group-template-designer-insert-text"
+        title "Template designer, Text: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::rp-template-designer-insert-text-heading::done"
+                item
+                    id "st::control::rp-template-designer-insert-text-heading::todo"
+                item
+                    id "st::control::rp-template-designer-insert-text-paragraph::done"
+                item
+                    id "st::control::rp-template-designer-insert-text-paragraph::todo"
+                item
+                    id "st::control::rp-template-designer-insert-text-rich-text-with-fields::done"
+                item
+                    id "st::control::rp-template-designer-insert-text-rich-text-with-fields::todo"
+                item
+                    id "st::control::rp-template-designer-insert-text-field::done"
+                item
+                    id "st::control::rp-template-designer-insert-text-field::todo"
+                item
+                    id "st::control::rp-template-designer-insert-text-prompted-field::done"
+                item
+                    id "st::control::rp-template-designer-insert-text-prompted-field::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::rp-template-designer-insert-text-heading::done"
+                    item
+                        id "st::control::rp-template-designer-insert-text-heading::todo"
+                    item
+                        id "st::control::rp-template-designer-insert-text-paragraph::done"
+                    item
+                        id "st::control::rp-template-designer-insert-text-paragraph::todo"
+                    item
+                        id "st::control::rp-template-designer-insert-text-rich-text-with-fields::done"
+                    item
+                        id "st::control::rp-template-designer-insert-text-rich-text-with-fields::todo"
+                    item
+                        id "st::control::rp-template-designer-insert-text-field::done"
+                    item
+                        id "st::control::rp-template-designer-insert-text-field::todo"
+                    item
+                        id "st::control::rp-template-designer-insert-text-prompted-field::done"
+                    item
+                        id "st::control::rp-template-designer-insert-text-prompted-field::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 765
+                height 400
+        background
+            color "#ffffff"
+
+view "group-template-designer-style-styles" as "chart.basic@1"
+    with
+        id "group-template-designer-style-styles"
+        title "Template designer, Styles: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::rp-template-designer-style-styles-fonts::done"
+                item
+                    id "st::control::rp-template-designer-style-styles-fonts::todo"
+                item
+                    id "st::control::rp-template-designer-style-styles-sizes::done"
+                item
+                    id "st::control::rp-template-designer-style-styles-sizes::todo"
+                item
+                    id "st::control::rp-template-designer-style-styles-colours::done"
+                item
+                    id "st::control::rp-template-designer-style-styles-colours::todo"
+                item
+                    id "st::control::rp-template-designer-style-styles-spacing::done"
+                item
+                    id "st::control::rp-template-designer-style-styles-spacing::todo"
+                item
+                    id "st::control::rp-template-designer-style-styles-style-sets::done"
+                item
+                    id "st::control::rp-template-designer-style-styles-style-sets::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::rp-template-designer-style-styles-fonts::done"
+                    item
+                        id "st::control::rp-template-designer-style-styles-fonts::todo"
+                    item
+                        id "st::control::rp-template-designer-style-styles-sizes::done"
+                    item
+                        id "st::control::rp-template-designer-style-styles-sizes::todo"
+                    item
+                        id "st::control::rp-template-designer-style-styles-colours::done"
+                    item
+                        id "st::control::rp-template-designer-style-styles-colours::todo"
+                    item
+                        id "st::control::rp-template-designer-style-styles-spacing::done"
+                    item
+                        id "st::control::rp-template-designer-style-styles-spacing::todo"
+                    item
+                        id "st::control::rp-template-designer-style-styles-style-sets::done"
+                    item
+                        id "st::control::rp-template-designer-style-styles-style-sets::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "group-template-designer-run-output" as "chart.basic@1"
+    with
+        id "group-template-designer-run-output"
+        title "Template designer, Output: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::rp-template-designer-run-output-export-pdf::done"
+                item
+                    id "st::control::rp-template-designer-run-output-export-pdf::todo"
+                item
+                    id "st::control::rp-template-designer-run-output-export-word::done"
+                item
+                    id "st::control::rp-template-designer-run-output-export-word::todo"
+                item
+                    id "st::control::rp-template-designer-run-output-export-odt::done"
+                item
+                    id "st::control::rp-template-designer-run-output-export-odt::todo"
+                item
+                    id "st::control::rp-template-designer-run-output-export-html::done"
+                item
+                    id "st::control::rp-template-designer-run-output-export-html::todo"
+                item
+                    id "st::control::rp-template-designer-run-output-export-markdown::done"
+                item
+                    id "st::control::rp-template-designer-run-output-export-markdown::todo"
+                item
+                    id "st::control::rp-template-designer-run-output-export-excel::done"
+                item
+                    id "st::control::rp-template-designer-run-output-export-excel::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::rp-template-designer-run-output-export-pdf::done"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-pdf::todo"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-word::done"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-word::todo"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-odt::done"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-odt::todo"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-html::done"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-html::todo"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-markdown::done"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-markdown::todo"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-excel::done"
+                    item
+                        id "st::control::rp-template-designer-run-output-export-excel::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 720
+                height 400
+        background
+            color "#ffffff"
+
+view "area-report-editor" as "chart.basic@1"
+    with
+        id "area-report-editor"
+        title "Report editor: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::report-editor::report-report::done"
+                item
+                    id "st::group::report-editor::report-report::todo"
+                item
+                    id "st::group::report-editor::report-data::done"
+                item
+                    id "st::group::report-editor::report-data::todo"
+                item
+                    id "st::group::report-editor::edit-edit::done"
+                item
+                    id "st::group::report-editor::edit-edit::todo"
+                item
+                    id "st::group::report-editor::review-review::done"
+                item
+                    id "st::group::report-editor::review-review::todo"
+                item
+                    id "st::group::report-editor::review-checks::done"
+                item
+                    id "st::group::report-editor::review-checks::todo"
+                item
+                    id "st::group::report-editor::review-approvers::done"
+                item
+                    id "st::group::report-editor::review-approvers::todo"
+                item
+                    id "st::group::report-editor::export-export::done"
+                item
+                    id "st::group::report-editor::export-export::todo"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-generate-report::done"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-generate-report::todo"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-sign-off::done"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-sign-off::todo"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-export::done"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-export::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::report-editor::report-report::done"
+                    item
+                        id "st::group::report-editor::report-report::todo"
+                    item
+                        id "st::group::report-editor::report-data::done"
+                    item
+                        id "st::group::report-editor::report-data::todo"
+                    item
+                        id "st::group::report-editor::edit-edit::done"
+                    item
+                        id "st::group::report-editor::edit-edit::todo"
+                    item
+                        id "st::group::report-editor::review-review::done"
+                    item
+                        id "st::group::report-editor::review-review::todo"
+                    item
+                        id "st::group::report-editor::review-checks::done"
+                    item
+                        id "st::group::report-editor::review-checks::todo"
+                    item
+                        id "st::group::report-editor::review-approvers::done"
+                    item
+                        id "st::group::report-editor::review-approvers::todo"
+                    item
+                        id "st::group::report-editor::export-export::done"
+                    item
+                        id "st::group::report-editor::export-export::todo"
+                    item
+                        id "st::dialog::report-editor::rp-report-editor-generate-report::done"
+                    item
+                        id "st::dialog::report-editor::rp-report-editor-generate-report::todo"
+                    item
+                        id "st::dialog::report-editor::rp-report-editor-sign-off::done"
+                    item
+                        id "st::dialog::report-editor::rp-report-editor-sign-off::todo"
+                    item
+                        id "st::dialog::report-editor::rp-report-editor-export::done"
+                    item
+                        id "st::dialog::report-editor::rp-report-editor-export::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1640
+                height 400
+        background
+            color "#ffffff"
+
+view "group-report-editor-export-export" as "chart.basic@1"
+    with
+        id "group-report-editor-export-export"
+        title "Report editor, Export: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::rp-report-editor-export-export-export-pdf::done"
+                item
+                    id "st::control::rp-report-editor-export-export-export-pdf::todo"
+                item
+                    id "st::control::rp-report-editor-export-export-export-word::done"
+                item
+                    id "st::control::rp-report-editor-export-export-export-word::todo"
+                item
+                    id "st::control::rp-report-editor-export-export-export-odt::done"
+                item
+                    id "st::control::rp-report-editor-export-export-export-odt::todo"
+                item
+                    id "st::control::rp-report-editor-export-export-export-markdown::done"
+                item
+                    id "st::control::rp-report-editor-export-export-export-markdown::todo"
+                item
+                    id "st::control::rp-report-editor-export-export-export-html::done"
+                item
+                    id "st::control::rp-report-editor-export-export-export-html::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::rp-report-editor-export-export-export-pdf::done"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-pdf::todo"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-word::done"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-word::todo"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-odt::done"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-odt::todo"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-markdown::done"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-markdown::todo"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-html::done"
+                    item
+                        id "st::control::rp-report-editor-export-export-export-html::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-send" as "chart.basic@1"
+    with
+        id "area-send"
+        title "Send: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::send::send-send::done"
+                item
+                    id "st::group::send::send-send::todo"
+                item
+                    id "st::group::send::send-check::done"
+                item
+                    id "st::group::send::send-check::todo"
+                item
+                    id "st::group::send::send-message::done"
+                item
+                    id "st::group::send::send-message::todo"
+                item
+                    id "st::group::send::delivery-channel::done"
+                item
+                    id "st::group::send::delivery-channel::todo"
+                item
+                    id "st::group::send::delivery-safety::done"
+                item
+                    id "st::group::send::delivery-safety::todo"
+                item
+                    id "st::group::send::history-log::done"
+                item
+                    id "st::group::send::history-log::todo"
+                item
+                    id "st::dialog::send::rp-send-review-and-send::done"
+                item
+                    id "st::dialog::send::rp-send-review-and-send::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::send::send-send::done"
+                    item
+                        id "st::group::send::send-send::todo"
+                    item
+                        id "st::group::send::send-check::done"
+                    item
+                        id "st::group::send::send-check::todo"
+                    item
+                        id "st::group::send::send-message::done"
+                    item
+                        id "st::group::send::send-message::todo"
+                    item
+                        id "st::group::send::delivery-channel::done"
+                    item
+                        id "st::group::send::delivery-channel::todo"
+                    item
+                        id "st::group::send::delivery-safety::done"
+                    item
+                        id "st::group::send::delivery-safety::todo"
+                    item
+                        id "st::group::send::history-log::done"
+                    item
+                        id "st::group::send::history-log::todo"
+                    item
+                        id "st::dialog::send::rp-send-review-and-send::done"
+                    item
+                        id "st::dialog::send::rp-send-review-and-send::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1148
+                height 400
+        background
+            color "#ffffff"
+
+view "area-schedules" as "chart.basic@1"
+    with
+        id "area-schedules"
+        title "Schedules: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::schedules::schedule-schedule::done"
+                item
+                    id "st::group::schedules::schedule-schedule::todo"
+                item
+                    id "st::group::schedules::schedule-check::done"
+                item
+                    id "st::group::schedules::schedule-check::todo"
+                item
+                    id "st::group::schedules::triggers-event::done"
+                item
+                    id "st::group::schedules::triggers-event::todo"
+                item
+                    id "st::dialog::schedules::rp-schedules-new-schedule::done"
+                item
+                    id "st::dialog::schedules::rp-schedules-new-schedule::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::schedules::schedule-schedule::done"
+                    item
+                        id "st::group::schedules::schedule-schedule::todo"
+                    item
+                        id "st::group::schedules::schedule-check::done"
+                    item
+                        id "st::group::schedules::schedule-check::todo"
+                    item
+                        id "st::group::schedules::triggers-event::done"
+                    item
+                        id "st::group::schedules::triggers-event::todo"
+                    item
+                        id "st::dialog::schedules::rp-schedules-new-schedule::done"
+                    item
+                        id "st::dialog::schedules::rp-schedules-new-schedule::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-library" as "chart.basic@1"
+    with
+        id "area-library"
+        title "Library: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::library::library-open::done"
+                item
+                    id "st::group::library::library-open::todo"
+                item
+                    id "st::group::library::library-organise::done"
+                item
+                    id "st::group::library::library-organise::todo"
+                item
+                    id "st::group::library::library-trash::done"
+                item
+                    id "st::group::library::library-trash::todo"
+                item
+                    id "st::group::library::exchange-import::done"
+                item
+                    id "st::group::library::exchange-import::todo"
+                item
+                    id "st::group::library::exchange-export::done"
+                item
+                    id "st::group::library::exchange-export::todo"
+                item
+                    id "st::group::library::find-find::done"
+                item
+                    id "st::group::library::find-find::todo"
+                item
+                    id "st::dialog::library::rp-library-import-template::done"
+                item
+                    id "st::dialog::library::rp-library-import-template::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::library::library-open::done"
+                    item
+                        id "st::group::library::library-open::todo"
+                    item
+                        id "st::group::library::library-organise::done"
+                    item
+                        id "st::group::library::library-organise::todo"
+                    item
+                        id "st::group::library::library-trash::done"
+                    item
+                        id "st::group::library::library-trash::todo"
+                    item
+                        id "st::group::library::exchange-import::done"
+                    item
+                        id "st::group::library::exchange-import::todo"
+                    item
+                        id "st::group::library::exchange-export::done"
+                    item
+                        id "st::group::library::exchange-export::todo"
+                    item
+                        id "st::group::library::find-find::done"
+                    item
+                        id "st::group::library::find-find::todo"
+                    item
+                        id "st::dialog::library::rp-library-import-template::done"
+                    item
+                        id "st::dialog::library::rp-library-import-template::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1148
+                height 400
+        background
+            color "#ffffff"
+
+view "tree" as "wbs.tree@1"
+    with
+        id "tree"
+        title "Reporting"
+        selection
+            include
+                item
+                    id "st::root"
+                item
+                    id "st::area::template-designer"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-page-setup"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-header-and-footer"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-section-properties"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-data-sources"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-parameters"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-expression-builder"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-chart-or-diagram-block"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-table-block"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-prompted-field"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-save-template"
+                item
+                    id "st::dialog::template-designer::rp-template-designer-send-for-approval"
+                item
+                    id "st::area::report-editor"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-generate-report"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-sign-off"
+                item
+                    id "st::dialog::report-editor::rp-report-editor-export"
+                item
+                    id "st::area::send"
+                item
+                    id "st::dialog::send::rp-send-review-and-send"
+                item
+                    id "st::area::schedules"
+                item
+                    id "st::dialog::schedules::rp-schedules-new-schedule"
+                item
+                    id "st::area::library"
+                item
+                    id "st::dialog::library::rp-library-import-template"
+                item
+                    id "st::link::1"
+                item
+                    id "st::link::2"
+                item
+                    id "st::link::3"
+                item
+                    id "st::link::4"
+                item
+                    id "st::link::5"
+                item
+                    id "st::link::6"
+                item
+                    id "st::link::7"
+                item
+                    id "st::link::8"
+                item
+                    id "st::link::9"
+                item
+                    id "st::link::10"
+                item
+                    id "st::link::11"
+                item
+                    id "st::link::12"
+                item
+                    id "st::link::13"
+                item
+                    id "st::link::14"
+                item
+                    id "st::link::15"
+                item
+                    id "st::link::16"
+                item
+                    id "st::link::17"
+                item
+                    id "st::link::18"
+                item
+                    id "st::link::19"
+                item
+                    id "st::link::20"
+                item
+                    id "st::link::21"
+                item
+                    id "st::link::22"
+        layout
+            algorithm "tree"
+            direction "right"
+            gap 150
+            row_gap 64
+            root
+                id "st::root"
+            hierarchy "analysis.decomposes"
+        background
+            color "#ffffff"
+
+view "dependencies" as "matrix.relations@1"
+    with
+        id "dependencies"
+        title "Reporting: what waits on what"
+        selection
+            include
+                item
+                    id "st::area::template-designer"
+                item
+                    id "st::area::report-editor"
+                item
+                    id "st::area::send"
+                item
+                    id "st::area::schedules"
+                item
+                    id "st::area::library"
+                item
+                    id "st::module::project-manager"
+                item
+                    id "st::module::analytics"
+                item
+                    id "st::module::health-reporter"
+                item
+                    id "st::module::notation-tools"
+                item
+                    id "st::link::23"
+                item
+                    id "st::link::24"
+                item
+                    id "st::link::25"
+                item
+                    id "st::link::26"
+                item
+                    id "st::link::27"
+                item
+                    id "st::link::28"
+                item
+                    id "st::link::29"
+                item
+                    id "st::link::30"
+                item
+                    id "st::link::31"
+                item
+                    id "st::link::32"
+                item
+                    id "st::link::33"
+                item
+                    id "st::link::34"
+        projection
+            options
+                rows
+                    item
+                        id "st::area::template-designer"
+                    item
+                        id "st::area::report-editor"
+                    item
+                        id "st::area::send"
+                    item
+                        id "st::area::schedules"
+                    item
+                        id "st::area::library"
+                columns
+                    item
+                        id "st::module::project-manager"
+                    item
+                        id "st::module::analytics"
+                    item
+                        id "st::module::health-reporter"
+                    item
+                        id "st::module::notation-tools"
+                    item
+                        id "st::area::template-designer"
+                    item
+                        id "st::area::send"
+                    item
+                        id "st::area::report-editor"
+                    item
+                        id "st::area::schedules"
+                relation "depends"
+        background
+            color "#ffffff"

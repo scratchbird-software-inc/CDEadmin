@@ -1,0 +1,1476 @@
+version sbnd_v1.00
+
+element "st::area::viewer::done" as "record"
+    with
+        id "st::area::viewer::done"
+        title "Viewer (260): Done"
+        metadata
+            x_record
+                label "Viewer (260)"
+                value 46
+                series "Done"
+
+element "st::area::viewer::todo" as "record"
+    with
+        id "st::area::viewer::todo"
+        title "Viewer (260): Still to do"
+        metadata
+            x_record
+                label "Viewer (260)"
+                value 54
+                series "Still to do"
+
+element "st::area::verifier::done" as "record"
+    with
+        id "st::area::verifier::done"
+        title "Verifier (155): Done"
+        metadata
+            x_record
+                label "Verifier (155)"
+                value 6
+                series "Done"
+
+element "st::area::verifier::todo" as "record"
+    with
+        id "st::area::verifier::todo"
+        title "Verifier (155): Still to do"
+        metadata
+            x_record
+                label "Verifier (155)"
+                value 94
+                series "Still to do"
+
+element "st::area::designer::done" as "record"
+    with
+        id "st::area::designer::done"
+        title "Designer (216): Done"
+        metadata
+            x_record
+                label "Designer (216)"
+                value 14
+                series "Done"
+
+element "st::area::designer::todo" as "record"
+    with
+        id "st::area::designer::todo"
+        title "Designer (216): Still to do"
+        metadata
+            x_record
+                label "Designer (216)"
+                value 86
+                series "Still to do"
+
+element "st::area::converter::done" as "record"
+    with
+        id "st::area::converter::done"
+        title "Converter (185): Done"
+        metadata
+            x_record
+                label "Converter (185)"
+                value 67
+                series "Done"
+
+element "st::area::converter::todo" as "record"
+    with
+        id "st::area::converter::todo"
+        title "Converter (185): Still to do"
+        metadata
+            x_record
+                label "Converter (185)"
+                value 33
+                series "Still to do"
+
+element "st::part::viewer::nt-view-1::done" as "record"
+    with
+        id "st::part::viewer::nt-view-1::done"
+        title "Layout on the host (20): Done"
+        metadata
+            x_record
+                label "Layout on the host (20)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-1::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-1::todo"
+        title "Layout on the host (20): Still to do"
+        metadata
+            x_record
+                label "Layout on the host (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-2::done" as "record"
+    with
+        id "st::part::viewer::nt-view-2::done"
+        title "Every diagram type (60): Done"
+        metadata
+            x_record
+                label "Every diagram type (60)"
+                value 0
+                series "Done"
+
+element "st::part::viewer::nt-view-2::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-2::todo"
+        title "Every diagram type (60): Still to do"
+        metadata
+            x_record
+                label "Every diagram type (60)"
+                value 100
+                series "Still to do"
+
+element "st::part::viewer::nt-view-3::done" as "record"
+    with
+        id "st::part::viewer::nt-view-3::done"
+        title "Same drawing rules (20): Done"
+        metadata
+            x_record
+                label "Same drawing rules (20)"
+                value 0
+                series "Done"
+
+element "st::part::viewer::nt-view-3::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-3::todo"
+        title "Same drawing rules (20): Still to do"
+        metadata
+            x_record
+                label "Same drawing rules (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::viewer::nt-view-4::done" as "record"
+    with
+        id "st::part::viewer::nt-view-4::done"
+        title "Tiles for tables (20): Done"
+        metadata
+            x_record
+                label "Tiles for tables (20)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-4::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-4::todo"
+        title "Tiles for tables (20): Still to do"
+        metadata
+            x_record
+                label "Tiles for tables (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-5::done" as "record"
+    with
+        id "st::part::viewer::nt-view-5::done"
+        title "Tiles for charts (20): Done"
+        metadata
+            x_record
+                label "Tiles for charts (20)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-5::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-5::todo"
+        title "Tiles for charts (20): Still to do"
+        metadata
+            x_record
+                label "Tiles for charts (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-6::done" as "record"
+    with
+        id "st::part::viewer::nt-view-6::done"
+        title "Very large diagrams (60): Done"
+        metadata
+            x_record
+                label "Very large diagrams (60)"
+                value 0
+                series "Done"
+
+element "st::part::viewer::nt-view-6::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-6::todo"
+        title "Very large diagrams (60): Still to do"
+        metadata
+            x_record
+                label "Very large diagrams (60)"
+                value 100
+                series "Still to do"
+
+element "st::part::viewer::nt-view-7::done" as "record"
+    with
+        id "st::part::viewer::nt-view-7::done"
+        title "Low browser memory (5): Done"
+        metadata
+            x_record
+                label "Low browser memory (5)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-7::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-7::todo"
+        title "Low browser memory (5): Still to do"
+        metadata
+            x_record
+                label "Low browser memory (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-8::done" as "record"
+    with
+        id "st::part::viewer::nt-view-8::done"
+        title "Pan, zoom and fit (5): Done"
+        metadata
+            x_record
+                label "Pan, zoom and fit (5)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-8::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-8::todo"
+        title "Pan, zoom and fit (5): Still to do"
+        metadata
+            x_record
+                label "Pan, zoom and fit (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-9::done" as "record"
+    with
+        id "st::part::viewer::nt-view-9::done"
+        title "Choose a view (5): Done"
+        metadata
+            x_record
+                label "Choose a view (5)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-9::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-9::todo"
+        title "Choose a view (5): Still to do"
+        metadata
+            x_record
+                label "Choose a view (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-10::done" as "record"
+    with
+        id "st::part::viewer::nt-view-10::done"
+        title "Export as SVG (5): Done"
+        metadata
+            x_record
+                label "Export as SVG (5)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-10::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-10::todo"
+        title "Export as SVG (5): Still to do"
+        metadata
+            x_record
+                label "Export as SVG (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-11::done" as "record"
+    with
+        id "st::part::viewer::nt-view-11::done"
+        title "Used by every screen (20): Done"
+        metadata
+            x_record
+                label "Used by every screen (20)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-11::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-11::todo"
+        title "Used by every screen (20): Still to do"
+        metadata
+            x_record
+                label "Used by every screen (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::viewer::nt-view-12::done" as "record"
+    with
+        id "st::part::viewer::nt-view-12::done"
+        title "Memory setting (20): Done"
+        metadata
+            x_record
+                label "Memory setting (20)"
+                value 100
+                series "Done"
+
+element "st::part::viewer::nt-view-12::todo" as "record"
+    with
+        id "st::part::viewer::nt-view-12::todo"
+        title "Memory setting (20): Still to do"
+        metadata
+            x_record
+                label "Memory setting (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-1::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-1::done"
+        title "Syntax, with the place (20): Done"
+        metadata
+            x_record
+                label "Syntax, with the place (20)"
+                value 0
+                series "Done"
+
+element "st::part::verifier::nt-ver-1::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-1::todo"
+        title "Syntax, with the place (20): Still to do"
+        metadata
+            x_record
+                label "Syntax, with the place (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-2::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-2::done"
+        title "References that lead somewhere (20): Done"
+        metadata
+            x_record
+                label "References that lead somewhere (20)"
+                value 0
+                series "Done"
+
+element "st::part::verifier::nt-ver-2::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-2::todo"
+        title "References that lead somewhere (20): Still to do"
+        metadata
+            x_record
+                label "References that lead somewhere (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-3::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-3::done"
+        title "Rules of each diagram type (60): Done"
+        metadata
+            x_record
+                label "Rules of each diagram type (60)"
+                value 0
+                series "Done"
+
+element "st::part::verifier::nt-ver-3::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-3::todo"
+        title "Rules of each diagram type (60): Still to do"
+        metadata
+            x_record
+                label "Rules of each diagram type (60)"
+                value 100
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-4::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-4::done"
+        title "Stricter during review (5): Done"
+        metadata
+            x_record
+                label "Stricter during review (5)"
+                value 100
+                series "Done"
+
+element "st::part::verifier::nt-ver-4::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-4::todo"
+        title "Stricter during review (5): Still to do"
+        metadata
+            x_record
+                label "Stricter during review (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-5::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-5::done"
+        title "Check catalogs and data (20): Done"
+        metadata
+            x_record
+                label "Check catalogs and data (20)"
+                value 0
+                series "Done"
+
+element "st::part::verifier::nt-ver-5::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-5::todo"
+        title "Check catalogs and data (20): Still to do"
+        metadata
+            x_record
+                label "Check catalogs and data (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-6::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-6::done"
+        title "Check dashboards (5): Done"
+        metadata
+            x_record
+                label "Check dashboards (5)"
+                value 100
+                series "Done"
+
+element "st::part::verifier::nt-ver-6::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-6::todo"
+        title "Check dashboards (5): Still to do"
+        metadata
+            x_record
+                label "Check dashboards (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-7::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-7::done"
+        title "Show faults while editing (5): Done"
+        metadata
+            x_record
+                label "Show faults while editing (5)"
+                value 0
+                series "Done"
+
+element "st::part::verifier::nt-ver-7::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-7::todo"
+        title "Show faults while editing (5): Still to do"
+        metadata
+            x_record
+                label "Show faults while editing (5)"
+                value 100
+                series "Still to do"
+
+element "st::part::verifier::nt-ver-8::done" as "record"
+    with
+        id "st::part::verifier::nt-ver-8::done"
+        title "Same answers as the reference (20): Done"
+        metadata
+            x_record
+                label "Same answers as the reference (20)"
+                value 0
+                series "Done"
+
+element "st::part::verifier::nt-ver-8::todo" as "record"
+    with
+        id "st::part::verifier::nt-ver-8::todo"
+        title "Same answers as the reference (20): Still to do"
+        metadata
+            x_record
+                label "Same answers as the reference (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::designer::nt-des-1::done" as "record"
+    with
+        id "st::part::designer::nt-des-1::done"
+        title "Edit data models (20): Done"
+        metadata
+            x_record
+                label "Edit data models (20)"
+                value 100
+                series "Done"
+
+element "st::part::designer::nt-des-1::todo" as "record"
+    with
+        id "st::part::designer::nt-des-1::todo"
+        title "Edit data models (20): Still to do"
+        metadata
+            x_record
+                label "Edit data models (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::designer::nt-des-2::done" as "record"
+    with
+        id "st::part::designer::nt-des-2::done"
+        title "Keep the author's text (20): Done"
+        metadata
+            x_record
+                label "Keep the author's text (20)"
+                value 0
+                series "Done"
+
+element "st::part::designer::nt-des-2::todo" as "record"
+    with
+        id "st::part::designer::nt-des-2::todo"
+        title "Keep the author's text (20): Still to do"
+        metadata
+            x_record
+                label "Keep the author's text (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::designer::nt-des-3::done" as "record"
+    with
+        id "st::part::designer::nt-des-3::done"
+        title "Move and pin items (5): Done"
+        metadata
+            x_record
+                label "Move and pin items (5)"
+                value 0
+                series "Done"
+
+element "st::part::designer::nt-des-3::todo" as "record"
+    with
+        id "st::part::designer::nt-des-3::todo"
+        title "Move and pin items (5): Still to do"
+        metadata
+            x_record
+                label "Move and pin items (5)"
+                value 100
+                series "Still to do"
+
+element "st::part::designer::nt-des-4::done" as "record"
+    with
+        id "st::part::designer::nt-des-4::done"
+        title "Edit any diagram type (60): Done"
+        metadata
+            x_record
+                label "Edit any diagram type (60)"
+                value 0
+                series "Done"
+
+element "st::part::designer::nt-des-4::todo" as "record"
+    with
+        id "st::part::designer::nt-des-4::todo"
+        title "Edit any diagram type (60): Still to do"
+        metadata
+            x_record
+                label "Edit any diagram type (60)"
+                value 100
+                series "Still to do"
+
+element "st::part::designer::nt-des-5::done" as "record"
+    with
+        id "st::part::designer::nt-des-5::done"
+        title "Undo and redo (20): Done"
+        metadata
+            x_record
+                label "Undo and redo (20)"
+                value 0
+                series "Done"
+
+element "st::part::designer::nt-des-5::todo" as "record"
+    with
+        id "st::part::designer::nt-des-5::todo"
+        title "Undo and redo (20): Still to do"
+        metadata
+            x_record
+                label "Undo and redo (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::designer::nt-des-6::done" as "record"
+    with
+        id "st::part::designer::nt-des-6::done"
+        title "Redraw only what changed (60): Done"
+        metadata
+            x_record
+                label "Redraw only what changed (60)"
+                value 0
+                series "Done"
+
+element "st::part::designer::nt-des-6::todo" as "record"
+    with
+        id "st::part::designer::nt-des-6::todo"
+        title "Redraw only what changed (60): Still to do"
+        metadata
+            x_record
+                label "Redraw only what changed (60)"
+                value 100
+                series "Still to do"
+
+element "st::part::designer::nt-des-7::done" as "record"
+    with
+        id "st::part::designer::nt-des-7::done"
+        title "Edit the notation text (1): Done"
+        metadata
+            x_record
+                label "Edit the notation text (1)"
+                value 100
+                series "Done"
+
+element "st::part::designer::nt-des-7::todo" as "record"
+    with
+        id "st::part::designer::nt-des-7::todo"
+        title "Edit the notation text (1): Still to do"
+        metadata
+            x_record
+                label "Edit the notation text (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::designer::nt-des-8::done" as "record"
+    with
+        id "st::part::designer::nt-des-8::done"
+        title "Save without overwriting (5): Done"
+        metadata
+            x_record
+                label "Save without overwriting (5)"
+                value 100
+                series "Done"
+
+element "st::part::designer::nt-des-8::todo" as "record"
+    with
+        id "st::part::designer::nt-des-8::todo"
+        title "Save without overwriting (5): Still to do"
+        metadata
+            x_record
+                label "Save without overwriting (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::designer::nt-des-9::done" as "record"
+    with
+        id "st::part::designer::nt-des-9::done"
+        title "Start a new diagram (5): Done"
+        metadata
+            x_record
+                label "Start a new diagram (5)"
+                value 100
+                series "Done"
+
+element "st::part::designer::nt-des-9::todo" as "record"
+    with
+        id "st::part::designer::nt-des-9::todo"
+        title "Start a new diagram (5): Still to do"
+        metadata
+            x_record
+                label "Start a new diagram (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::designer::nt-des-10::done" as "record"
+    with
+        id "st::part::designer::nt-des-10::done"
+        title "Edit monitoring dashboards (20): Done"
+        metadata
+            x_record
+                label "Edit monitoring dashboards (20)"
+                value 0
+                series "Done"
+
+element "st::part::designer::nt-des-10::todo" as "record"
+    with
+        id "st::part::designer::nt-des-10::todo"
+        title "Edit monitoring dashboards (20): Still to do"
+        metadata
+            x_record
+                label "Edit monitoring dashboards (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::converter::nt-con-1::done" as "record"
+    with
+        id "st::part::converter::nt-con-1::done"
+        title "From an SQL script (20): Done"
+        metadata
+            x_record
+                label "From an SQL script (20)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-1::todo" as "record"
+    with
+        id "st::part::converter::nt-con-1::todo"
+        title "From an SQL script (20): Still to do"
+        metadata
+            x_record
+                label "From an SQL script (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-2::done" as "record"
+    with
+        id "st::part::converter::nt-con-2::done"
+        title "From DBML (5): Done"
+        metadata
+            x_record
+                label "From DBML (5)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-2::todo" as "record"
+    with
+        id "st::part::converter::nt-con-2::todo"
+        title "From DBML (5): Still to do"
+        metadata
+            x_record
+                label "From DBML (5)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-3::done" as "record"
+    with
+        id "st::part::converter::nt-con-3::done"
+        title "From a live database (20): Done"
+        metadata
+            x_record
+                label "From a live database (20)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-3::todo" as "record"
+    with
+        id "st::part::converter::nt-con-3::todo"
+        title "From a live database (20): Still to do"
+        metadata
+            x_record
+                label "From a live database (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-4::done" as "record"
+    with
+        id "st::part::converter::nt-con-4::done"
+        title "Between database engines (20): Done"
+        metadata
+            x_record
+                label "Between database engines (20)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-4::todo" as "record"
+    with
+        id "st::part::converter::nt-con-4::todo"
+        title "Between database engines (20): Still to do"
+        metadata
+            x_record
+                label "Between database engines (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-5::done" as "record"
+    with
+        id "st::part::converter::nt-con-5::done"
+        title "To an SQL change plan (20): Done"
+        metadata
+            x_record
+                label "To an SQL change plan (20)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-5::todo" as "record"
+    with
+        id "st::part::converter::nt-con-5::todo"
+        title "To an SQL change plan (20): Still to do"
+        metadata
+            x_record
+                label "To an SQL change plan (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-6::done" as "record"
+    with
+        id "st::part::converter::nt-con-6::done"
+        title "Superset, both ways (20): Done"
+        metadata
+            x_record
+                label "Superset, both ways (20)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-6::todo" as "record"
+    with
+        id "st::part::converter::nt-con-6::todo"
+        title "Superset, both ways (20): Still to do"
+        metadata
+            x_record
+                label "Superset, both ways (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-7::done" as "record"
+    with
+        id "st::part::converter::nt-con-7::done"
+        title "Metabase, both ways (20): Done"
+        metadata
+            x_record
+                label "Metabase, both ways (20)"
+                value 100
+                series "Done"
+
+element "st::part::converter::nt-con-7::todo" as "record"
+    with
+        id "st::part::converter::nt-con-7::todo"
+        title "Metabase, both ways (20): Still to do"
+        metadata
+            x_record
+                label "Metabase, both ways (20)"
+                value 0
+                series "Still to do"
+
+element "st::part::converter::nt-con-8::done" as "record"
+    with
+        id "st::part::converter::nt-con-8::done"
+        title "Read catalogs and data (20): Done"
+        metadata
+            x_record
+                label "Read catalogs and data (20)"
+                value 0
+                series "Done"
+
+element "st::part::converter::nt-con-8::todo" as "record"
+    with
+        id "st::part::converter::nt-con-8::todo"
+        title "Read catalogs and data (20): Still to do"
+        metadata
+            x_record
+                label "Read catalogs and data (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::converter::nt-con-9::done" as "record"
+    with
+        id "st::part::converter::nt-con-9::done"
+        title "Combine two versions (20): Done"
+        metadata
+            x_record
+                label "Combine two versions (20)"
+                value 0
+                series "Done"
+
+element "st::part::converter::nt-con-9::todo" as "record"
+    with
+        id "st::part::converter::nt-con-9::todo"
+        title "Combine two versions (20): Still to do"
+        metadata
+            x_record
+                label "Combine two versions (20)"
+                value 100
+                series "Still to do"
+
+element "st::part::converter::nt-con-10::done" as "record"
+    with
+        id "st::part::converter::nt-con-10::done"
+        title "One converter, one report (20): Done"
+        metadata
+            x_record
+                label "One converter, one report (20)"
+                value 0
+                series "Done"
+
+element "st::part::converter::nt-con-10::todo" as "record"
+    with
+        id "st::part::converter::nt-con-10::todo"
+        title "One converter, one report (20): Still to do"
+        metadata
+            x_record
+                label "One converter, one report (20)"
+                value 100
+                series "Still to do"
+
+view "overview" as "chart.basic@1"
+    with
+        id "overview"
+        title "Notation tools: how much of each tool is done"
+        selection
+            include
+                item
+                    id "st::area::viewer::done"
+                item
+                    id "st::area::viewer::todo"
+                item
+                    id "st::area::verifier::done"
+                item
+                    id "st::area::verifier::todo"
+                item
+                    id "st::area::designer::done"
+                item
+                    id "st::area::designer::todo"
+                item
+                    id "st::area::converter::done"
+                item
+                    id "st::area::converter::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::area::viewer::done"
+                    item
+                        id "st::area::viewer::todo"
+                    item
+                        id "st::area::verifier::done"
+                    item
+                        id "st::area::verifier::todo"
+                    item
+                        id "st::area::designer::done"
+                    item
+                        id "st::area::designer::todo"
+                    item
+                        id "st::area::converter::done"
+                    item
+                        id "st::area::converter::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-viewer-1" as "chart.basic@1"
+    with
+        id "tool-viewer-1"
+        title "Viewer: which parts are done, chart 1 of 2"
+        selection
+            include
+                item
+                    id "st::part::viewer::nt-view-1::done"
+                item
+                    id "st::part::viewer::nt-view-1::todo"
+                item
+                    id "st::part::viewer::nt-view-2::done"
+                item
+                    id "st::part::viewer::nt-view-2::todo"
+                item
+                    id "st::part::viewer::nt-view-3::done"
+                item
+                    id "st::part::viewer::nt-view-3::todo"
+                item
+                    id "st::part::viewer::nt-view-4::done"
+                item
+                    id "st::part::viewer::nt-view-4::todo"
+                item
+                    id "st::part::viewer::nt-view-5::done"
+                item
+                    id "st::part::viewer::nt-view-5::todo"
+                item
+                    id "st::part::viewer::nt-view-6::done"
+                item
+                    id "st::part::viewer::nt-view-6::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::viewer::nt-view-1::done"
+                    item
+                        id "st::part::viewer::nt-view-1::todo"
+                    item
+                        id "st::part::viewer::nt-view-2::done"
+                    item
+                        id "st::part::viewer::nt-view-2::todo"
+                    item
+                        id "st::part::viewer::nt-view-3::done"
+                    item
+                        id "st::part::viewer::nt-view-3::todo"
+                    item
+                        id "st::part::viewer::nt-view-4::done"
+                    item
+                        id "st::part::viewer::nt-view-4::todo"
+                    item
+                        id "st::part::viewer::nt-view-5::done"
+                    item
+                        id "st::part::viewer::nt-view-5::todo"
+                    item
+                        id "st::part::viewer::nt-view-6::done"
+                    item
+                        id "st::part::viewer::nt-view-6::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 888
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-viewer-2" as "chart.basic@1"
+    with
+        id "tool-viewer-2"
+        title "Viewer: which parts are done, chart 2 of 2"
+        selection
+            include
+                item
+                    id "st::part::viewer::nt-view-7::done"
+                item
+                    id "st::part::viewer::nt-view-7::todo"
+                item
+                    id "st::part::viewer::nt-view-8::done"
+                item
+                    id "st::part::viewer::nt-view-8::todo"
+                item
+                    id "st::part::viewer::nt-view-9::done"
+                item
+                    id "st::part::viewer::nt-view-9::todo"
+                item
+                    id "st::part::viewer::nt-view-10::done"
+                item
+                    id "st::part::viewer::nt-view-10::todo"
+                item
+                    id "st::part::viewer::nt-view-11::done"
+                item
+                    id "st::part::viewer::nt-view-11::todo"
+                item
+                    id "st::part::viewer::nt-view-12::done"
+                item
+                    id "st::part::viewer::nt-view-12::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::viewer::nt-view-7::done"
+                    item
+                        id "st::part::viewer::nt-view-7::todo"
+                    item
+                        id "st::part::viewer::nt-view-8::done"
+                    item
+                        id "st::part::viewer::nt-view-8::todo"
+                    item
+                        id "st::part::viewer::nt-view-9::done"
+                    item
+                        id "st::part::viewer::nt-view-9::todo"
+                    item
+                        id "st::part::viewer::nt-view-10::done"
+                    item
+                        id "st::part::viewer::nt-view-10::todo"
+                    item
+                        id "st::part::viewer::nt-view-11::done"
+                    item
+                        id "st::part::viewer::nt-view-11::todo"
+                    item
+                        id "st::part::viewer::nt-view-12::done"
+                    item
+                        id "st::part::viewer::nt-view-12::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 918
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-verifier-1" as "chart.basic@1"
+    with
+        id "tool-verifier-1"
+        title "Verifier: which parts are done, chart 1 of 2"
+        selection
+            include
+                item
+                    id "st::part::verifier::nt-ver-1::done"
+                item
+                    id "st::part::verifier::nt-ver-1::todo"
+                item
+                    id "st::part::verifier::nt-ver-2::done"
+                item
+                    id "st::part::verifier::nt-ver-2::todo"
+                item
+                    id "st::part::verifier::nt-ver-3::done"
+                item
+                    id "st::part::verifier::nt-ver-3::todo"
+                item
+                    id "st::part::verifier::nt-ver-4::done"
+                item
+                    id "st::part::verifier::nt-ver-4::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::verifier::nt-ver-1::done"
+                    item
+                        id "st::part::verifier::nt-ver-1::todo"
+                    item
+                        id "st::part::verifier::nt-ver-2::done"
+                    item
+                        id "st::part::verifier::nt-ver-2::todo"
+                    item
+                        id "st::part::verifier::nt-ver-3::done"
+                    item
+                        id "st::part::verifier::nt-ver-3::todo"
+                    item
+                        id "st::part::verifier::nt-ver-4::done"
+                    item
+                        id "st::part::verifier::nt-ver-4::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 832
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-verifier-2" as "chart.basic@1"
+    with
+        id "tool-verifier-2"
+        title "Verifier: which parts are done, chart 2 of 2"
+        selection
+            include
+                item
+                    id "st::part::verifier::nt-ver-5::done"
+                item
+                    id "st::part::verifier::nt-ver-5::todo"
+                item
+                    id "st::part::verifier::nt-ver-6::done"
+                item
+                    id "st::part::verifier::nt-ver-6::todo"
+                item
+                    id "st::part::verifier::nt-ver-7::done"
+                item
+                    id "st::part::verifier::nt-ver-7::todo"
+                item
+                    id "st::part::verifier::nt-ver-8::done"
+                item
+                    id "st::part::verifier::nt-ver-8::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::verifier::nt-ver-5::done"
+                    item
+                        id "st::part::verifier::nt-ver-5::todo"
+                    item
+                        id "st::part::verifier::nt-ver-6::done"
+                    item
+                        id "st::part::verifier::nt-ver-6::todo"
+                    item
+                        id "st::part::verifier::nt-ver-7::done"
+                    item
+                        id "st::part::verifier::nt-ver-7::todo"
+                    item
+                        id "st::part::verifier::nt-ver-8::done"
+                    item
+                        id "st::part::verifier::nt-ver-8::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 812
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-designer-1" as "chart.basic@1"
+    with
+        id "tool-designer-1"
+        title "Designer: which parts are done, chart 1 of 2"
+        selection
+            include
+                item
+                    id "st::part::designer::nt-des-1::done"
+                item
+                    id "st::part::designer::nt-des-1::todo"
+                item
+                    id "st::part::designer::nt-des-2::done"
+                item
+                    id "st::part::designer::nt-des-2::todo"
+                item
+                    id "st::part::designer::nt-des-3::done"
+                item
+                    id "st::part::designer::nt-des-3::todo"
+                item
+                    id "st::part::designer::nt-des-4::done"
+                item
+                    id "st::part::designer::nt-des-4::todo"
+                item
+                    id "st::part::designer::nt-des-5::done"
+                item
+                    id "st::part::designer::nt-des-5::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::designer::nt-des-1::done"
+                    item
+                        id "st::part::designer::nt-des-1::todo"
+                    item
+                        id "st::part::designer::nt-des-2::done"
+                    item
+                        id "st::part::designer::nt-des-2::todo"
+                    item
+                        id "st::part::designer::nt-des-3::done"
+                    item
+                        id "st::part::designer::nt-des-3::todo"
+                    item
+                        id "st::part::designer::nt-des-4::done"
+                    item
+                        id "st::part::designer::nt-des-4::todo"
+                    item
+                        id "st::part::designer::nt-des-5::done"
+                    item
+                        id "st::part::designer::nt-des-5::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 820
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-designer-2" as "chart.basic@1"
+    with
+        id "tool-designer-2"
+        title "Designer: which parts are done, chart 2 of 2"
+        selection
+            include
+                item
+                    id "st::part::designer::nt-des-6::done"
+                item
+                    id "st::part::designer::nt-des-6::todo"
+                item
+                    id "st::part::designer::nt-des-7::done"
+                item
+                    id "st::part::designer::nt-des-7::todo"
+                item
+                    id "st::part::designer::nt-des-8::done"
+                item
+                    id "st::part::designer::nt-des-8::todo"
+                item
+                    id "st::part::designer::nt-des-9::done"
+                item
+                    id "st::part::designer::nt-des-9::todo"
+                item
+                    id "st::part::designer::nt-des-10::done"
+                item
+                    id "st::part::designer::nt-des-10::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::designer::nt-des-6::done"
+                    item
+                        id "st::part::designer::nt-des-6::todo"
+                    item
+                        id "st::part::designer::nt-des-7::done"
+                    item
+                        id "st::part::designer::nt-des-7::todo"
+                    item
+                        id "st::part::designer::nt-des-8::done"
+                    item
+                        id "st::part::designer::nt-des-8::todo"
+                    item
+                        id "st::part::designer::nt-des-9::done"
+                    item
+                        id "st::part::designer::nt-des-9::todo"
+                    item
+                        id "st::part::designer::nt-des-10::done"
+                    item
+                        id "st::part::designer::nt-des-10::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 930
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-converter-1" as "chart.basic@1"
+    with
+        id "tool-converter-1"
+        title "Converter: which parts are done, chart 1 of 2"
+        selection
+            include
+                item
+                    id "st::part::converter::nt-con-1::done"
+                item
+                    id "st::part::converter::nt-con-1::todo"
+                item
+                    id "st::part::converter::nt-con-2::done"
+                item
+                    id "st::part::converter::nt-con-2::todo"
+                item
+                    id "st::part::converter::nt-con-3::done"
+                item
+                    id "st::part::converter::nt-con-3::todo"
+                item
+                    id "st::part::converter::nt-con-4::done"
+                item
+                    id "st::part::converter::nt-con-4::todo"
+                item
+                    id "st::part::converter::nt-con-5::done"
+                item
+                    id "st::part::converter::nt-con-5::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::converter::nt-con-1::done"
+                    item
+                        id "st::part::converter::nt-con-1::todo"
+                    item
+                        id "st::part::converter::nt-con-2::done"
+                    item
+                        id "st::part::converter::nt-con-2::todo"
+                    item
+                        id "st::part::converter::nt-con-3::done"
+                    item
+                        id "st::part::converter::nt-con-3::todo"
+                    item
+                        id "st::part::converter::nt-con-4::done"
+                    item
+                        id "st::part::converter::nt-con-4::todo"
+                    item
+                        id "st::part::converter::nt-con-5::done"
+                    item
+                        id "st::part::converter::nt-con-5::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 875
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-converter-2" as "chart.basic@1"
+    with
+        id "tool-converter-2"
+        title "Converter: which parts are done, chart 2 of 2"
+        selection
+            include
+                item
+                    id "st::part::converter::nt-con-6::done"
+                item
+                    id "st::part::converter::nt-con-6::todo"
+                item
+                    id "st::part::converter::nt-con-7::done"
+                item
+                    id "st::part::converter::nt-con-7::todo"
+                item
+                    id "st::part::converter::nt-con-8::done"
+                item
+                    id "st::part::converter::nt-con-8::todo"
+                item
+                    id "st::part::converter::nt-con-9::done"
+                item
+                    id "st::part::converter::nt-con-9::todo"
+                item
+                    id "st::part::converter::nt-con-10::done"
+                item
+                    id "st::part::converter::nt-con-10::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::converter::nt-con-6::done"
+                    item
+                        id "st::part::converter::nt-con-6::todo"
+                    item
+                        id "st::part::converter::nt-con-7::done"
+                    item
+                        id "st::part::converter::nt-con-7::todo"
+                    item
+                        id "st::part::converter::nt-con-8::done"
+                    item
+                        id "st::part::converter::nt-con-8::todo"
+                    item
+                        id "st::part::converter::nt-con-9::done"
+                    item
+                        id "st::part::converter::nt-con-9::todo"
+                    item
+                        id "st::part::converter::nt-con-10::done"
+                    item
+                        id "st::part::converter::nt-con-10::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 905
+                height 400
+        background
+            color "#ffffff"

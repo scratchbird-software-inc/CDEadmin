@@ -1,0 +1,2808 @@
+version sbnd_v1.00
+
+element "st::area::clickhouse::done" as "record"
+    with
+        id "st::area::clickhouse::done"
+        title "ClickHouse (276): Done"
+        metadata
+            x_record
+                label "ClickHouse (276)"
+                value 9
+                series "Done"
+
+element "st::area::clickhouse::todo" as "record"
+    with
+        id "st::area::clickhouse::todo"
+        title "ClickHouse (276): Still to do"
+        metadata
+            x_record
+                label "ClickHouse (276)"
+                value 91
+                series "Still to do"
+
+element "st::area::dolt::done" as "record"
+    with
+        id "st::area::dolt::done"
+        title "Dolt (281): Done"
+        metadata
+            x_record
+                label "Dolt (281)"
+                value 66
+                series "Done"
+
+element "st::area::dolt::todo" as "record"
+    with
+        id "st::area::dolt::todo"
+        title "Dolt (281): Still to do"
+        metadata
+            x_record
+                label "Dolt (281)"
+                value 34
+                series "Still to do"
+
+element "st::area::xtdb::done" as "record"
+    with
+        id "st::area::xtdb::done"
+        title "XTDB (281): Done"
+        metadata
+            x_record
+                label "XTDB (281)"
+                value 9
+                series "Done"
+
+element "st::area::xtdb::todo" as "record"
+    with
+        id "st::area::xtdb::todo"
+        title "XTDB (281): Still to do"
+        metadata
+            x_record
+                label "XTDB (281)"
+                value 91
+                series "Still to do"
+
+element "st::area::cockroachdb::done" as "record"
+    with
+        id "st::area::cockroachdb::done"
+        title "CockroachDB (281): Done"
+        metadata
+            x_record
+                label "CockroachDB (281)"
+                value 67
+                series "Done"
+
+element "st::area::cockroachdb::todo" as "record"
+    with
+        id "st::area::cockroachdb::todo"
+        title "CockroachDB (281): Still to do"
+        metadata
+            x_record
+                label "CockroachDB (281)"
+                value 33
+                series "Still to do"
+
+element "st::area::tidb::done" as "record"
+    with
+        id "st::area::tidb::done"
+        title "TiDB (281): Done"
+        metadata
+            x_record
+                label "TiDB (281)"
+                value 46
+                series "Done"
+
+element "st::area::tidb::todo" as "record"
+    with
+        id "st::area::tidb::todo"
+        title "TiDB (281): Still to do"
+        metadata
+            x_record
+                label "TiDB (281)"
+                value 54
+                series "Still to do"
+
+element "st::area::vitess::done" as "record"
+    with
+        id "st::area::vitess::done"
+        title "Vitess (261): Done"
+        metadata
+            x_record
+                label "Vitess (261)"
+                value 17
+                series "Done"
+
+element "st::area::vitess::todo" as "record"
+    with
+        id "st::area::vitess::todo"
+        title "Vitess (261): Still to do"
+        metadata
+            x_record
+                label "Vitess (261)"
+                value 83
+                series "Still to do"
+
+element "st::area::yugabytedb::done" as "record"
+    with
+        id "st::area::yugabytedb::done"
+        title "YugabyteDB (281): Done"
+        metadata
+            x_record
+                label "YugabyteDB (281)"
+                value 46
+                series "Done"
+
+element "st::area::yugabytedb::todo" as "record"
+    with
+        id "st::area::yugabytedb::todo"
+        title "YugabyteDB (281): Still to do"
+        metadata
+            x_record
+                label "YugabyteDB (281)"
+                value 54
+                series "Still to do"
+
+element "st::area::yugabytedb-ycql::done" as "record"
+    with
+        id "st::area::yugabytedb-ycql::done"
+        title "YugabyteDB YCQL (276): Done"
+        metadata
+            x_record
+                label "YugabyteDB YCQL (276)"
+                value 11
+                series "Done"
+
+element "st::area::yugabytedb-ycql::todo" as "record"
+    with
+        id "st::area::yugabytedb-ycql::todo"
+        title "YugabyteDB YCQL (276): Still to do"
+        metadata
+            x_record
+                label "YugabyteDB YCQL (276)"
+                value 89
+                series "Still to do"
+
+element "st::area::redis::done" as "record"
+    with
+        id "st::area::redis::done"
+        title "Redis (276): Done"
+        metadata
+            x_record
+                label "Redis (276)"
+                value 9
+                series "Done"
+
+element "st::area::redis::todo" as "record"
+    with
+        id "st::area::redis::todo"
+        title "Redis (276): Still to do"
+        metadata
+            x_record
+                label "Redis (276)"
+                value 91
+                series "Still to do"
+
+element "st::area::cassandra::done" as "record"
+    with
+        id "st::area::cassandra::done"
+        title "Apache Cassandra (271): Done"
+        metadata
+            x_record
+                label "Apache Cassandra (271)"
+                value 9
+                series "Done"
+
+element "st::area::cassandra::todo" as "record"
+    with
+        id "st::area::cassandra::todo"
+        title "Apache Cassandra (271): Still to do"
+        metadata
+            x_record
+                label "Apache Cassandra (271)"
+                value 91
+                series "Still to do"
+
+element "st::area::foundationdb::done" as "record"
+    with
+        id "st::area::foundationdb::done"
+        title "FoundationDB (256): Done"
+        metadata
+            x_record
+                label "FoundationDB (256)"
+                value 0
+                series "Done"
+
+element "st::area::foundationdb::todo" as "record"
+    with
+        id "st::area::foundationdb::todo"
+        title "FoundationDB (256): Still to do"
+        metadata
+            x_record
+                label "FoundationDB (256)"
+                value 100
+                series "Still to do"
+
+element "st::area::tikv::done" as "record"
+    with
+        id "st::area::tikv::done"
+        title "TiKV (256): Done"
+        metadata
+            x_record
+                label "TiKV (256)"
+                value 1
+                series "Done"
+
+element "st::area::tikv::todo" as "record"
+    with
+        id "st::area::tikv::todo"
+        title "TiKV (256): Still to do"
+        metadata
+            x_record
+                label "TiKV (256)"
+                value 99
+                series "Still to do"
+
+element "st::area::apache-ignite::done" as "record"
+    with
+        id "st::area::apache-ignite::done"
+        title "Apache Ignite (281): Done"
+        metadata
+            x_record
+                label "Apache Ignite (281)"
+                value 1
+                series "Done"
+
+element "st::area::apache-ignite::todo" as "record"
+    with
+        id "st::area::apache-ignite::todo"
+        title "Apache Ignite (281): Still to do"
+        metadata
+            x_record
+                label "Apache Ignite (281)"
+                value 99
+                series "Still to do"
+
+element "st::area::immudb::done" as "record"
+    with
+        id "st::area::immudb::done"
+        title "immudb (281): Done"
+        metadata
+            x_record
+                label "immudb (281)"
+                value 9
+                series "Done"
+
+element "st::area::immudb::todo" as "record"
+    with
+        id "st::area::immudb::todo"
+        title "immudb (281): Still to do"
+        metadata
+            x_record
+                label "immudb (281)"
+                value 91
+                series "Still to do"
+
+element "st::area::mongodb::done" as "record"
+    with
+        id "st::area::mongodb::done"
+        title "MongoDB (281): Done"
+        metadata
+            x_record
+                label "MongoDB (281)"
+                value 9
+                series "Done"
+
+element "st::area::mongodb::todo" as "record"
+    with
+        id "st::area::mongodb::todo"
+        title "MongoDB (281): Still to do"
+        metadata
+            x_record
+                label "MongoDB (281)"
+                value 91
+                series "Still to do"
+
+element "st::area::neo4j::done" as "record"
+    with
+        id "st::area::neo4j::done"
+        title "Neo4j (281): Done"
+        metadata
+            x_record
+                label "Neo4j (281)"
+                value 7
+                series "Done"
+
+element "st::area::neo4j::todo" as "record"
+    with
+        id "st::area::neo4j::todo"
+        title "Neo4j (281): Still to do"
+        metadata
+            x_record
+                label "Neo4j (281)"
+                value 93
+                series "Still to do"
+
+element "st::area::opensearch::done" as "record"
+    with
+        id "st::area::opensearch::done"
+        title "OpenSearch (276): Done"
+        metadata
+            x_record
+                label "OpenSearch (276)"
+                value 7
+                series "Done"
+
+element "st::area::opensearch::todo" as "record"
+    with
+        id "st::area::opensearch::todo"
+        title "OpenSearch (276): Still to do"
+        metadata
+            x_record
+                label "OpenSearch (276)"
+                value 93
+                series "Still to do"
+
+element "st::area::opensearch-sql-ppl::done" as "record"
+    with
+        id "st::area::opensearch-sql-ppl::done"
+        title "OpenSearch SQL and PPL (276): Done"
+        metadata
+            x_record
+                label "OpenSearch SQL and PPL (276)"
+                value 7
+                series "Done"
+
+element "st::area::opensearch-sql-ppl::todo" as "record"
+    with
+        id "st::area::opensearch-sql-ppl::todo"
+        title "OpenSearch SQL and PPL (276): Still to do"
+        metadata
+            x_record
+                label "OpenSearch SQL and PPL (276)"
+                value 93
+                series "Still to do"
+
+element "st::area::milvus::done" as "record"
+    with
+        id "st::area::milvus::done"
+        title "Milvus (271): Done"
+        metadata
+            x_record
+                label "Milvus (271)"
+                value 7
+                series "Done"
+
+element "st::area::milvus::todo" as "record"
+    with
+        id "st::area::milvus::todo"
+        title "Milvus (271): Still to do"
+        metadata
+            x_record
+                label "Milvus (271)"
+                value 93
+                series "Still to do"
+
+element "st::area::influxdb::done" as "record"
+    with
+        id "st::area::influxdb::done"
+        title "InfluxDB (276): Done"
+        metadata
+            x_record
+                label "InfluxDB (276)"
+                value 9
+                series "Done"
+
+element "st::area::influxdb::todo" as "record"
+    with
+        id "st::area::influxdb::todo"
+        title "InfluxDB (276): Still to do"
+        metadata
+            x_record
+                label "InfluxDB (276)"
+                value 91
+                series "Still to do"
+
+element "st::jobs::clickhouse::Basic connection::done" as "record"
+    with
+        id "st::jobs::clickhouse::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::clickhouse::Basic connection::todo" as "record"
+    with
+        id "st::jobs::clickhouse::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::clickhouse::Everyday work::done" as "record"
+    with
+        id "st::jobs::clickhouse::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 6
+                series "Done"
+
+element "st::jobs::clickhouse::Everyday work::todo" as "record"
+    with
+        id "st::jobs::clickhouse::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 94
+                series "Still to do"
+
+element "st::jobs::clickhouse::Administration::done" as "record"
+    with
+        id "st::jobs::clickhouse::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::clickhouse::Administration::todo" as "record"
+    with
+        id "st::jobs::clickhouse::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::dolt::Basic connection::done" as "record"
+    with
+        id "st::jobs::dolt::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::dolt::Basic connection::todo" as "record"
+    with
+        id "st::jobs::dolt::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::dolt::Everyday work::done" as "record"
+    with
+        id "st::jobs::dolt::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 29
+                series "Done"
+
+element "st::jobs::dolt::Everyday work::todo" as "record"
+    with
+        id "st::jobs::dolt::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 71
+                series "Still to do"
+
+element "st::jobs::dolt::Administration::done" as "record"
+    with
+        id "st::jobs::dolt::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 87
+                series "Done"
+
+element "st::jobs::dolt::Administration::todo" as "record"
+    with
+        id "st::jobs::dolt::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 13
+                series "Still to do"
+
+element "st::jobs::xtdb::Basic connection::done" as "record"
+    with
+        id "st::jobs::xtdb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::xtdb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::xtdb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::xtdb::Everyday work::done" as "record"
+    with
+        id "st::jobs::xtdb::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 5
+                series "Done"
+
+element "st::jobs::xtdb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::xtdb::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 95
+                series "Still to do"
+
+element "st::jobs::xtdb::Administration::done" as "record"
+    with
+        id "st::jobs::xtdb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::xtdb::Administration::todo" as "record"
+    with
+        id "st::jobs::xtdb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::cockroachdb::Basic connection::done" as "record"
+    with
+        id "st::jobs::cockroachdb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::cockroachdb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::cockroachdb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::cockroachdb::Everyday work::done" as "record"
+    with
+        id "st::jobs::cockroachdb::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 35
+                series "Done"
+
+element "st::jobs::cockroachdb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::cockroachdb::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 65
+                series "Still to do"
+
+element "st::jobs::cockroachdb::Administration::done" as "record"
+    with
+        id "st::jobs::cockroachdb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 87
+                series "Done"
+
+element "st::jobs::cockroachdb::Administration::todo" as "record"
+    with
+        id "st::jobs::cockroachdb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 13
+                series "Still to do"
+
+element "st::jobs::tidb::Basic connection::done" as "record"
+    with
+        id "st::jobs::tidb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::tidb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::tidb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::tidb::Everyday work::done" as "record"
+    with
+        id "st::jobs::tidb::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 35
+                series "Done"
+
+element "st::jobs::tidb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::tidb::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 65
+                series "Still to do"
+
+element "st::jobs::tidb::Administration::done" as "record"
+    with
+        id "st::jobs::tidb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 50
+                series "Done"
+
+element "st::jobs::tidb::Administration::todo" as "record"
+    with
+        id "st::jobs::tidb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 50
+                series "Still to do"
+
+element "st::jobs::vitess::Basic connection::done" as "record"
+    with
+        id "st::jobs::vitess::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::vitess::Basic connection::todo" as "record"
+    with
+        id "st::jobs::vitess::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::vitess::Everyday work::done" as "record"
+    with
+        id "st::jobs::vitess::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 29
+                series "Done"
+
+element "st::jobs::vitess::Everyday work::todo" as "record"
+    with
+        id "st::jobs::vitess::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 71
+                series "Still to do"
+
+element "st::jobs::vitess::Administration::done" as "record"
+    with
+        id "st::jobs::vitess::Administration::done"
+        title "Administration (140): Done"
+        metadata
+            x_record
+                label "Administration (140)"
+                value 0
+                series "Done"
+
+element "st::jobs::vitess::Administration::todo" as "record"
+    with
+        id "st::jobs::vitess::Administration::todo"
+        title "Administration (140): Still to do"
+        metadata
+            x_record
+                label "Administration (140)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::yugabytedb::Basic connection::done" as "record"
+    with
+        id "st::jobs::yugabytedb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::yugabytedb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::yugabytedb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::yugabytedb::Everyday work::done" as "record"
+    with
+        id "st::jobs::yugabytedb::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 35
+                series "Done"
+
+element "st::jobs::yugabytedb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::yugabytedb::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 65
+                series "Still to do"
+
+element "st::jobs::yugabytedb::Administration::done" as "record"
+    with
+        id "st::jobs::yugabytedb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 50
+                series "Done"
+
+element "st::jobs::yugabytedb::Administration::todo" as "record"
+    with
+        id "st::jobs::yugabytedb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 50
+                series "Still to do"
+
+element "st::jobs::yugabytedb-ycql::Basic connection::done" as "record"
+    with
+        id "st::jobs::yugabytedb-ycql::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::yugabytedb-ycql::Basic connection::todo" as "record"
+    with
+        id "st::jobs::yugabytedb-ycql::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::yugabytedb-ycql::Everyday work::done" as "record"
+    with
+        id "st::jobs::yugabytedb-ycql::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 12
+                series "Done"
+
+element "st::jobs::yugabytedb-ycql::Everyday work::todo" as "record"
+    with
+        id "st::jobs::yugabytedb-ycql::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 88
+                series "Still to do"
+
+element "st::jobs::yugabytedb-ycql::Administration::done" as "record"
+    with
+        id "st::jobs::yugabytedb-ycql::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::yugabytedb-ycql::Administration::todo" as "record"
+    with
+        id "st::jobs::yugabytedb-ycql::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::redis::Basic connection::done" as "record"
+    with
+        id "st::jobs::redis::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::redis::Basic connection::todo" as "record"
+    with
+        id "st::jobs::redis::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::redis::Everyday work::done" as "record"
+    with
+        id "st::jobs::redis::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 6
+                series "Done"
+
+element "st::jobs::redis::Everyday work::todo" as "record"
+    with
+        id "st::jobs::redis::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 94
+                series "Still to do"
+
+element "st::jobs::redis::Administration::done" as "record"
+    with
+        id "st::jobs::redis::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::redis::Administration::todo" as "record"
+    with
+        id "st::jobs::redis::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::cassandra::Basic connection::done" as "record"
+    with
+        id "st::jobs::cassandra::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::cassandra::Basic connection::todo" as "record"
+    with
+        id "st::jobs::cassandra::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::cassandra::Everyday work::done" as "record"
+    with
+        id "st::jobs::cassandra::Everyday work::done"
+        title "Everyday work (75): Done"
+        metadata
+            x_record
+                label "Everyday work (75)"
+                value 6
+                series "Done"
+
+element "st::jobs::cassandra::Everyday work::todo" as "record"
+    with
+        id "st::jobs::cassandra::Everyday work::todo"
+        title "Everyday work (75): Still to do"
+        metadata
+            x_record
+                label "Everyday work (75)"
+                value 94
+                series "Still to do"
+
+element "st::jobs::cassandra::Administration::done" as "record"
+    with
+        id "st::jobs::cassandra::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::cassandra::Administration::todo" as "record"
+    with
+        id "st::jobs::cassandra::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::foundationdb::Basic connection::done" as "record"
+    with
+        id "st::jobs::foundationdb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 0
+                series "Done"
+
+element "st::jobs::foundationdb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::foundationdb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::foundationdb::Everyday work::done" as "record"
+    with
+        id "st::jobs::foundationdb::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 0
+                series "Done"
+
+element "st::jobs::foundationdb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::foundationdb::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::foundationdb::Administration::done" as "record"
+    with
+        id "st::jobs::foundationdb::Administration::done"
+        title "Administration (140): Done"
+        metadata
+            x_record
+                label "Administration (140)"
+                value 0
+                series "Done"
+
+element "st::jobs::foundationdb::Administration::todo" as "record"
+    with
+        id "st::jobs::foundationdb::Administration::todo"
+        title "Administration (140): Still to do"
+        metadata
+            x_record
+                label "Administration (140)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::tikv::Basic connection::done" as "record"
+    with
+        id "st::jobs::tikv::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 13
+                series "Done"
+
+element "st::jobs::tikv::Basic connection::todo" as "record"
+    with
+        id "st::jobs::tikv::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 87
+                series "Still to do"
+
+element "st::jobs::tikv::Everyday work::done" as "record"
+    with
+        id "st::jobs::tikv::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 0
+                series "Done"
+
+element "st::jobs::tikv::Everyday work::todo" as "record"
+    with
+        id "st::jobs::tikv::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::tikv::Administration::done" as "record"
+    with
+        id "st::jobs::tikv::Administration::done"
+        title "Administration (140): Done"
+        metadata
+            x_record
+                label "Administration (140)"
+                value 0
+                series "Done"
+
+element "st::jobs::tikv::Administration::todo" as "record"
+    with
+        id "st::jobs::tikv::Administration::todo"
+        title "Administration (140): Still to do"
+        metadata
+            x_record
+                label "Administration (140)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::apache-ignite::Basic connection::done" as "record"
+    with
+        id "st::jobs::apache-ignite::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 13
+                series "Done"
+
+element "st::jobs::apache-ignite::Basic connection::todo" as "record"
+    with
+        id "st::jobs::apache-ignite::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 87
+                series "Still to do"
+
+element "st::jobs::apache-ignite::Everyday work::done" as "record"
+    with
+        id "st::jobs::apache-ignite::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 0
+                series "Done"
+
+element "st::jobs::apache-ignite::Everyday work::todo" as "record"
+    with
+        id "st::jobs::apache-ignite::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::apache-ignite::Administration::done" as "record"
+    with
+        id "st::jobs::apache-ignite::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::apache-ignite::Administration::todo" as "record"
+    with
+        id "st::jobs::apache-ignite::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::immudb::Basic connection::done" as "record"
+    with
+        id "st::jobs::immudb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::immudb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::immudb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::immudb::Everyday work::done" as "record"
+    with
+        id "st::jobs::immudb::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 5
+                series "Done"
+
+element "st::jobs::immudb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::immudb::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 95
+                series "Still to do"
+
+element "st::jobs::immudb::Administration::done" as "record"
+    with
+        id "st::jobs::immudb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::immudb::Administration::todo" as "record"
+    with
+        id "st::jobs::immudb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::mongodb::Basic connection::done" as "record"
+    with
+        id "st::jobs::mongodb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::mongodb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::mongodb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::mongodb::Everyday work::done" as "record"
+    with
+        id "st::jobs::mongodb::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 5
+                series "Done"
+
+element "st::jobs::mongodb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::mongodb::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 95
+                series "Still to do"
+
+element "st::jobs::mongodb::Administration::done" as "record"
+    with
+        id "st::jobs::mongodb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::mongodb::Administration::todo" as "record"
+    with
+        id "st::jobs::mongodb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::neo4j::Basic connection::done" as "record"
+    with
+        id "st::jobs::neo4j::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 44
+                series "Done"
+
+element "st::jobs::neo4j::Basic connection::todo" as "record"
+    with
+        id "st::jobs::neo4j::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 56
+                series "Still to do"
+
+element "st::jobs::neo4j::Everyday work::done" as "record"
+    with
+        id "st::jobs::neo4j::Everyday work::done"
+        title "Everyday work (85): Done"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 5
+                series "Done"
+
+element "st::jobs::neo4j::Everyday work::todo" as "record"
+    with
+        id "st::jobs::neo4j::Everyday work::todo"
+        title "Everyday work (85): Still to do"
+        metadata
+            x_record
+                label "Everyday work (85)"
+                value 95
+                series "Still to do"
+
+element "st::jobs::neo4j::Administration::done" as "record"
+    with
+        id "st::jobs::neo4j::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::neo4j::Administration::todo" as "record"
+    with
+        id "st::jobs::neo4j::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::opensearch::Basic connection::done" as "record"
+    with
+        id "st::jobs::opensearch::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::opensearch::Basic connection::todo" as "record"
+    with
+        id "st::jobs::opensearch::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::opensearch::Everyday work::done" as "record"
+    with
+        id "st::jobs::opensearch::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 0
+                series "Done"
+
+element "st::jobs::opensearch::Everyday work::todo" as "record"
+    with
+        id "st::jobs::opensearch::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::opensearch::Administration::done" as "record"
+    with
+        id "st::jobs::opensearch::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::opensearch::Administration::todo" as "record"
+    with
+        id "st::jobs::opensearch::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::opensearch-sql-ppl::Basic connection::done" as "record"
+    with
+        id "st::jobs::opensearch-sql-ppl::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::opensearch-sql-ppl::Basic connection::todo" as "record"
+    with
+        id "st::jobs::opensearch-sql-ppl::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::opensearch-sql-ppl::Everyday work::done" as "record"
+    with
+        id "st::jobs::opensearch-sql-ppl::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 0
+                series "Done"
+
+element "st::jobs::opensearch-sql-ppl::Everyday work::todo" as "record"
+    with
+        id "st::jobs::opensearch-sql-ppl::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::opensearch-sql-ppl::Administration::done" as "record"
+    with
+        id "st::jobs::opensearch-sql-ppl::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::opensearch-sql-ppl::Administration::todo" as "record"
+    with
+        id "st::jobs::opensearch-sql-ppl::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::milvus::Basic connection::done" as "record"
+    with
+        id "st::jobs::milvus::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 44
+                series "Done"
+
+element "st::jobs::milvus::Basic connection::todo" as "record"
+    with
+        id "st::jobs::milvus::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 56
+                series "Still to do"
+
+element "st::jobs::milvus::Everyday work::done" as "record"
+    with
+        id "st::jobs::milvus::Everyday work::done"
+        title "Everyday work (75): Done"
+        metadata
+            x_record
+                label "Everyday work (75)"
+                value 6
+                series "Done"
+
+element "st::jobs::milvus::Everyday work::todo" as "record"
+    with
+        id "st::jobs::milvus::Everyday work::todo"
+        title "Everyday work (75): Still to do"
+        metadata
+            x_record
+                label "Everyday work (75)"
+                value 94
+                series "Still to do"
+
+element "st::jobs::milvus::Administration::done" as "record"
+    with
+        id "st::jobs::milvus::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::milvus::Administration::todo" as "record"
+    with
+        id "st::jobs::milvus::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+element "st::jobs::influxdb::Basic connection::done" as "record"
+    with
+        id "st::jobs::influxdb::Basic connection::done"
+        title "Basic connection (36): Done"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 58
+                series "Done"
+
+element "st::jobs::influxdb::Basic connection::todo" as "record"
+    with
+        id "st::jobs::influxdb::Basic connection::todo"
+        title "Basic connection (36): Still to do"
+        metadata
+            x_record
+                label "Basic connection (36)"
+                value 42
+                series "Still to do"
+
+element "st::jobs::influxdb::Everyday work::done" as "record"
+    with
+        id "st::jobs::influxdb::Everyday work::done"
+        title "Everyday work (80): Done"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 6
+                series "Done"
+
+element "st::jobs::influxdb::Everyday work::todo" as "record"
+    with
+        id "st::jobs::influxdb::Everyday work::todo"
+        title "Everyday work (80): Still to do"
+        metadata
+            x_record
+                label "Everyday work (80)"
+                value 94
+                series "Still to do"
+
+element "st::jobs::influxdb::Administration::done" as "record"
+    with
+        id "st::jobs::influxdb::Administration::done"
+        title "Administration (160): Done"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 0
+                series "Done"
+
+element "st::jobs::influxdb::Administration::todo" as "record"
+    with
+        id "st::jobs::influxdb::Administration::todo"
+        title "Administration (160): Still to do"
+        metadata
+            x_record
+                label "Administration (160)"
+                value 100
+                series "Still to do"
+
+view "overview" as "chart.basic@1"
+    with
+        id "overview"
+        title "Other database engines: how much of each tool is done"
+        selection
+            include
+                item
+                    id "st::area::clickhouse::done"
+                item
+                    id "st::area::clickhouse::todo"
+                item
+                    id "st::area::dolt::done"
+                item
+                    id "st::area::dolt::todo"
+                item
+                    id "st::area::xtdb::done"
+                item
+                    id "st::area::xtdb::todo"
+                item
+                    id "st::area::cockroachdb::done"
+                item
+                    id "st::area::cockroachdb::todo"
+                item
+                    id "st::area::tidb::done"
+                item
+                    id "st::area::tidb::todo"
+                item
+                    id "st::area::vitess::done"
+                item
+                    id "st::area::vitess::todo"
+                item
+                    id "st::area::yugabytedb::done"
+                item
+                    id "st::area::yugabytedb::todo"
+                item
+                    id "st::area::yugabytedb-ycql::done"
+                item
+                    id "st::area::yugabytedb-ycql::todo"
+                item
+                    id "st::area::redis::done"
+                item
+                    id "st::area::redis::todo"
+                item
+                    id "st::area::cassandra::done"
+                item
+                    id "st::area::cassandra::todo"
+                item
+                    id "st::area::foundationdb::done"
+                item
+                    id "st::area::foundationdb::todo"
+                item
+                    id "st::area::tikv::done"
+                item
+                    id "st::area::tikv::todo"
+                item
+                    id "st::area::apache-ignite::done"
+                item
+                    id "st::area::apache-ignite::todo"
+                item
+                    id "st::area::immudb::done"
+                item
+                    id "st::area::immudb::todo"
+                item
+                    id "st::area::mongodb::done"
+                item
+                    id "st::area::mongodb::todo"
+                item
+                    id "st::area::neo4j::done"
+                item
+                    id "st::area::neo4j::todo"
+                item
+                    id "st::area::opensearch::done"
+                item
+                    id "st::area::opensearch::todo"
+                item
+                    id "st::area::opensearch-sql-ppl::done"
+                item
+                    id "st::area::opensearch-sql-ppl::todo"
+                item
+                    id "st::area::milvus::done"
+                item
+                    id "st::area::milvus::todo"
+                item
+                    id "st::area::influxdb::done"
+                item
+                    id "st::area::influxdb::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::area::clickhouse::done"
+                    item
+                        id "st::area::clickhouse::todo"
+                    item
+                        id "st::area::dolt::done"
+                    item
+                        id "st::area::dolt::todo"
+                    item
+                        id "st::area::xtdb::done"
+                    item
+                        id "st::area::xtdb::todo"
+                    item
+                        id "st::area::cockroachdb::done"
+                    item
+                        id "st::area::cockroachdb::todo"
+                    item
+                        id "st::area::tidb::done"
+                    item
+                        id "st::area::tidb::todo"
+                    item
+                        id "st::area::vitess::done"
+                    item
+                        id "st::area::vitess::todo"
+                    item
+                        id "st::area::yugabytedb::done"
+                    item
+                        id "st::area::yugabytedb::todo"
+                    item
+                        id "st::area::yugabytedb-ycql::done"
+                    item
+                        id "st::area::yugabytedb-ycql::todo"
+                    item
+                        id "st::area::redis::done"
+                    item
+                        id "st::area::redis::todo"
+                    item
+                        id "st::area::cassandra::done"
+                    item
+                        id "st::area::cassandra::todo"
+                    item
+                        id "st::area::foundationdb::done"
+                    item
+                        id "st::area::foundationdb::todo"
+                    item
+                        id "st::area::tikv::done"
+                    item
+                        id "st::area::tikv::todo"
+                    item
+                        id "st::area::apache-ignite::done"
+                    item
+                        id "st::area::apache-ignite::todo"
+                    item
+                        id "st::area::immudb::done"
+                    item
+                        id "st::area::immudb::todo"
+                    item
+                        id "st::area::mongodb::done"
+                    item
+                        id "st::area::mongodb::todo"
+                    item
+                        id "st::area::neo4j::done"
+                    item
+                        id "st::area::neo4j::todo"
+                    item
+                        id "st::area::opensearch::done"
+                    item
+                        id "st::area::opensearch::todo"
+                    item
+                        id "st::area::opensearch-sql-ppl::done"
+                    item
+                        id "st::area::opensearch-sql-ppl::todo"
+                    item
+                        id "st::area::milvus::done"
+                    item
+                        id "st::area::milvus::todo"
+                    item
+                        id "st::area::influxdb::done"
+                    item
+                        id "st::area::influxdb::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 3400
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-clickhouse-1" as "chart.basic@1"
+    with
+        id "tool-clickhouse-1"
+        title "ClickHouse: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::clickhouse::Basic connection::done"
+                item
+                    id "st::jobs::clickhouse::Basic connection::todo"
+                item
+                    id "st::jobs::clickhouse::Everyday work::done"
+                item
+                    id "st::jobs::clickhouse::Everyday work::todo"
+                item
+                    id "st::jobs::clickhouse::Administration::done"
+                item
+                    id "st::jobs::clickhouse::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::clickhouse::Basic connection::done"
+                    item
+                        id "st::jobs::clickhouse::Basic connection::todo"
+                    item
+                        id "st::jobs::clickhouse::Everyday work::done"
+                    item
+                        id "st::jobs::clickhouse::Everyday work::todo"
+                    item
+                        id "st::jobs::clickhouse::Administration::done"
+                    item
+                        id "st::jobs::clickhouse::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-dolt-1" as "chart.basic@1"
+    with
+        id "tool-dolt-1"
+        title "Dolt: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::dolt::Basic connection::done"
+                item
+                    id "st::jobs::dolt::Basic connection::todo"
+                item
+                    id "st::jobs::dolt::Everyday work::done"
+                item
+                    id "st::jobs::dolt::Everyday work::todo"
+                item
+                    id "st::jobs::dolt::Administration::done"
+                item
+                    id "st::jobs::dolt::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::dolt::Basic connection::done"
+                    item
+                        id "st::jobs::dolt::Basic connection::todo"
+                    item
+                        id "st::jobs::dolt::Everyday work::done"
+                    item
+                        id "st::jobs::dolt::Everyday work::todo"
+                    item
+                        id "st::jobs::dolt::Administration::done"
+                    item
+                        id "st::jobs::dolt::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-xtdb-1" as "chart.basic@1"
+    with
+        id "tool-xtdb-1"
+        title "XTDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::xtdb::Basic connection::done"
+                item
+                    id "st::jobs::xtdb::Basic connection::todo"
+                item
+                    id "st::jobs::xtdb::Everyday work::done"
+                item
+                    id "st::jobs::xtdb::Everyday work::todo"
+                item
+                    id "st::jobs::xtdb::Administration::done"
+                item
+                    id "st::jobs::xtdb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::xtdb::Basic connection::done"
+                    item
+                        id "st::jobs::xtdb::Basic connection::todo"
+                    item
+                        id "st::jobs::xtdb::Everyday work::done"
+                    item
+                        id "st::jobs::xtdb::Everyday work::todo"
+                    item
+                        id "st::jobs::xtdb::Administration::done"
+                    item
+                        id "st::jobs::xtdb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-cockroachdb-1" as "chart.basic@1"
+    with
+        id "tool-cockroachdb-1"
+        title "CockroachDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::cockroachdb::Basic connection::done"
+                item
+                    id "st::jobs::cockroachdb::Basic connection::todo"
+                item
+                    id "st::jobs::cockroachdb::Everyday work::done"
+                item
+                    id "st::jobs::cockroachdb::Everyday work::todo"
+                item
+                    id "st::jobs::cockroachdb::Administration::done"
+                item
+                    id "st::jobs::cockroachdb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::cockroachdb::Basic connection::done"
+                    item
+                        id "st::jobs::cockroachdb::Basic connection::todo"
+                    item
+                        id "st::jobs::cockroachdb::Everyday work::done"
+                    item
+                        id "st::jobs::cockroachdb::Everyday work::todo"
+                    item
+                        id "st::jobs::cockroachdb::Administration::done"
+                    item
+                        id "st::jobs::cockroachdb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-tidb-1" as "chart.basic@1"
+    with
+        id "tool-tidb-1"
+        title "TiDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::tidb::Basic connection::done"
+                item
+                    id "st::jobs::tidb::Basic connection::todo"
+                item
+                    id "st::jobs::tidb::Everyday work::done"
+                item
+                    id "st::jobs::tidb::Everyday work::todo"
+                item
+                    id "st::jobs::tidb::Administration::done"
+                item
+                    id "st::jobs::tidb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::tidb::Basic connection::done"
+                    item
+                        id "st::jobs::tidb::Basic connection::todo"
+                    item
+                        id "st::jobs::tidb::Everyday work::done"
+                    item
+                        id "st::jobs::tidb::Everyday work::todo"
+                    item
+                        id "st::jobs::tidb::Administration::done"
+                    item
+                        id "st::jobs::tidb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-vitess-1" as "chart.basic@1"
+    with
+        id "tool-vitess-1"
+        title "Vitess: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::vitess::Basic connection::done"
+                item
+                    id "st::jobs::vitess::Basic connection::todo"
+                item
+                    id "st::jobs::vitess::Everyday work::done"
+                item
+                    id "st::jobs::vitess::Everyday work::todo"
+                item
+                    id "st::jobs::vitess::Administration::done"
+                item
+                    id "st::jobs::vitess::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::vitess::Basic connection::done"
+                    item
+                        id "st::jobs::vitess::Basic connection::todo"
+                    item
+                        id "st::jobs::vitess::Everyday work::done"
+                    item
+                        id "st::jobs::vitess::Everyday work::todo"
+                    item
+                        id "st::jobs::vitess::Administration::done"
+                    item
+                        id "st::jobs::vitess::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-yugabytedb-1" as "chart.basic@1"
+    with
+        id "tool-yugabytedb-1"
+        title "YugabyteDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::yugabytedb::Basic connection::done"
+                item
+                    id "st::jobs::yugabytedb::Basic connection::todo"
+                item
+                    id "st::jobs::yugabytedb::Everyday work::done"
+                item
+                    id "st::jobs::yugabytedb::Everyday work::todo"
+                item
+                    id "st::jobs::yugabytedb::Administration::done"
+                item
+                    id "st::jobs::yugabytedb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::yugabytedb::Basic connection::done"
+                    item
+                        id "st::jobs::yugabytedb::Basic connection::todo"
+                    item
+                        id "st::jobs::yugabytedb::Everyday work::done"
+                    item
+                        id "st::jobs::yugabytedb::Everyday work::todo"
+                    item
+                        id "st::jobs::yugabytedb::Administration::done"
+                    item
+                        id "st::jobs::yugabytedb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-yugabytedb-ycql-1" as "chart.basic@1"
+    with
+        id "tool-yugabytedb-ycql-1"
+        title "YugabyteDB YCQL: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::yugabytedb-ycql::Basic connection::done"
+                item
+                    id "st::jobs::yugabytedb-ycql::Basic connection::todo"
+                item
+                    id "st::jobs::yugabytedb-ycql::Everyday work::done"
+                item
+                    id "st::jobs::yugabytedb-ycql::Everyday work::todo"
+                item
+                    id "st::jobs::yugabytedb-ycql::Administration::done"
+                item
+                    id "st::jobs::yugabytedb-ycql::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::yugabytedb-ycql::Basic connection::done"
+                    item
+                        id "st::jobs::yugabytedb-ycql::Basic connection::todo"
+                    item
+                        id "st::jobs::yugabytedb-ycql::Everyday work::done"
+                    item
+                        id "st::jobs::yugabytedb-ycql::Everyday work::todo"
+                    item
+                        id "st::jobs::yugabytedb-ycql::Administration::done"
+                    item
+                        id "st::jobs::yugabytedb-ycql::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-redis-1" as "chart.basic@1"
+    with
+        id "tool-redis-1"
+        title "Redis: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::redis::Basic connection::done"
+                item
+                    id "st::jobs::redis::Basic connection::todo"
+                item
+                    id "st::jobs::redis::Everyday work::done"
+                item
+                    id "st::jobs::redis::Everyday work::todo"
+                item
+                    id "st::jobs::redis::Administration::done"
+                item
+                    id "st::jobs::redis::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::redis::Basic connection::done"
+                    item
+                        id "st::jobs::redis::Basic connection::todo"
+                    item
+                        id "st::jobs::redis::Everyday work::done"
+                    item
+                        id "st::jobs::redis::Everyday work::todo"
+                    item
+                        id "st::jobs::redis::Administration::done"
+                    item
+                        id "st::jobs::redis::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-cassandra-1" as "chart.basic@1"
+    with
+        id "tool-cassandra-1"
+        title "Apache Cassandra: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::cassandra::Basic connection::done"
+                item
+                    id "st::jobs::cassandra::Basic connection::todo"
+                item
+                    id "st::jobs::cassandra::Everyday work::done"
+                item
+                    id "st::jobs::cassandra::Everyday work::todo"
+                item
+                    id "st::jobs::cassandra::Administration::done"
+                item
+                    id "st::jobs::cassandra::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::cassandra::Basic connection::done"
+                    item
+                        id "st::jobs::cassandra::Basic connection::todo"
+                    item
+                        id "st::jobs::cassandra::Everyday work::done"
+                    item
+                        id "st::jobs::cassandra::Everyday work::todo"
+                    item
+                        id "st::jobs::cassandra::Administration::done"
+                    item
+                        id "st::jobs::cassandra::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-foundationdb-1" as "chart.basic@1"
+    with
+        id "tool-foundationdb-1"
+        title "FoundationDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::foundationdb::Basic connection::done"
+                item
+                    id "st::jobs::foundationdb::Basic connection::todo"
+                item
+                    id "st::jobs::foundationdb::Everyday work::done"
+                item
+                    id "st::jobs::foundationdb::Everyday work::todo"
+                item
+                    id "st::jobs::foundationdb::Administration::done"
+                item
+                    id "st::jobs::foundationdb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::foundationdb::Basic connection::done"
+                    item
+                        id "st::jobs::foundationdb::Basic connection::todo"
+                    item
+                        id "st::jobs::foundationdb::Everyday work::done"
+                    item
+                        id "st::jobs::foundationdb::Everyday work::todo"
+                    item
+                        id "st::jobs::foundationdb::Administration::done"
+                    item
+                        id "st::jobs::foundationdb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-tikv-1" as "chart.basic@1"
+    with
+        id "tool-tikv-1"
+        title "TiKV: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::tikv::Basic connection::done"
+                item
+                    id "st::jobs::tikv::Basic connection::todo"
+                item
+                    id "st::jobs::tikv::Everyday work::done"
+                item
+                    id "st::jobs::tikv::Everyday work::todo"
+                item
+                    id "st::jobs::tikv::Administration::done"
+                item
+                    id "st::jobs::tikv::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::tikv::Basic connection::done"
+                    item
+                        id "st::jobs::tikv::Basic connection::todo"
+                    item
+                        id "st::jobs::tikv::Everyday work::done"
+                    item
+                        id "st::jobs::tikv::Everyday work::todo"
+                    item
+                        id "st::jobs::tikv::Administration::done"
+                    item
+                        id "st::jobs::tikv::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-apache-ignite-1" as "chart.basic@1"
+    with
+        id "tool-apache-ignite-1"
+        title "Apache Ignite: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::apache-ignite::Basic connection::done"
+                item
+                    id "st::jobs::apache-ignite::Basic connection::todo"
+                item
+                    id "st::jobs::apache-ignite::Everyday work::done"
+                item
+                    id "st::jobs::apache-ignite::Everyday work::todo"
+                item
+                    id "st::jobs::apache-ignite::Administration::done"
+                item
+                    id "st::jobs::apache-ignite::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::apache-ignite::Basic connection::done"
+                    item
+                        id "st::jobs::apache-ignite::Basic connection::todo"
+                    item
+                        id "st::jobs::apache-ignite::Everyday work::done"
+                    item
+                        id "st::jobs::apache-ignite::Everyday work::todo"
+                    item
+                        id "st::jobs::apache-ignite::Administration::done"
+                    item
+                        id "st::jobs::apache-ignite::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-immudb-1" as "chart.basic@1"
+    with
+        id "tool-immudb-1"
+        title "immudb: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::immudb::Basic connection::done"
+                item
+                    id "st::jobs::immudb::Basic connection::todo"
+                item
+                    id "st::jobs::immudb::Everyday work::done"
+                item
+                    id "st::jobs::immudb::Everyday work::todo"
+                item
+                    id "st::jobs::immudb::Administration::done"
+                item
+                    id "st::jobs::immudb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::immudb::Basic connection::done"
+                    item
+                        id "st::jobs::immudb::Basic connection::todo"
+                    item
+                        id "st::jobs::immudb::Everyday work::done"
+                    item
+                        id "st::jobs::immudb::Everyday work::todo"
+                    item
+                        id "st::jobs::immudb::Administration::done"
+                    item
+                        id "st::jobs::immudb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-mongodb-1" as "chart.basic@1"
+    with
+        id "tool-mongodb-1"
+        title "MongoDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::mongodb::Basic connection::done"
+                item
+                    id "st::jobs::mongodb::Basic connection::todo"
+                item
+                    id "st::jobs::mongodb::Everyday work::done"
+                item
+                    id "st::jobs::mongodb::Everyday work::todo"
+                item
+                    id "st::jobs::mongodb::Administration::done"
+                item
+                    id "st::jobs::mongodb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::mongodb::Basic connection::done"
+                    item
+                        id "st::jobs::mongodb::Basic connection::todo"
+                    item
+                        id "st::jobs::mongodb::Everyday work::done"
+                    item
+                        id "st::jobs::mongodb::Everyday work::todo"
+                    item
+                        id "st::jobs::mongodb::Administration::done"
+                    item
+                        id "st::jobs::mongodb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-neo4j-1" as "chart.basic@1"
+    with
+        id "tool-neo4j-1"
+        title "Neo4j: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::neo4j::Basic connection::done"
+                item
+                    id "st::jobs::neo4j::Basic connection::todo"
+                item
+                    id "st::jobs::neo4j::Everyday work::done"
+                item
+                    id "st::jobs::neo4j::Everyday work::todo"
+                item
+                    id "st::jobs::neo4j::Administration::done"
+                item
+                    id "st::jobs::neo4j::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::neo4j::Basic connection::done"
+                    item
+                        id "st::jobs::neo4j::Basic connection::todo"
+                    item
+                        id "st::jobs::neo4j::Everyday work::done"
+                    item
+                        id "st::jobs::neo4j::Everyday work::todo"
+                    item
+                        id "st::jobs::neo4j::Administration::done"
+                    item
+                        id "st::jobs::neo4j::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-opensearch-1" as "chart.basic@1"
+    with
+        id "tool-opensearch-1"
+        title "OpenSearch: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::opensearch::Basic connection::done"
+                item
+                    id "st::jobs::opensearch::Basic connection::todo"
+                item
+                    id "st::jobs::opensearch::Everyday work::done"
+                item
+                    id "st::jobs::opensearch::Everyday work::todo"
+                item
+                    id "st::jobs::opensearch::Administration::done"
+                item
+                    id "st::jobs::opensearch::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::opensearch::Basic connection::done"
+                    item
+                        id "st::jobs::opensearch::Basic connection::todo"
+                    item
+                        id "st::jobs::opensearch::Everyday work::done"
+                    item
+                        id "st::jobs::opensearch::Everyday work::todo"
+                    item
+                        id "st::jobs::opensearch::Administration::done"
+                    item
+                        id "st::jobs::opensearch::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-opensearch-sql-ppl-1" as "chart.basic@1"
+    with
+        id "tool-opensearch-sql-ppl-1"
+        title "OpenSearch SQL and PPL: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::opensearch-sql-ppl::Basic connection::done"
+                item
+                    id "st::jobs::opensearch-sql-ppl::Basic connection::todo"
+                item
+                    id "st::jobs::opensearch-sql-ppl::Everyday work::done"
+                item
+                    id "st::jobs::opensearch-sql-ppl::Everyday work::todo"
+                item
+                    id "st::jobs::opensearch-sql-ppl::Administration::done"
+                item
+                    id "st::jobs::opensearch-sql-ppl::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::opensearch-sql-ppl::Basic connection::done"
+                    item
+                        id "st::jobs::opensearch-sql-ppl::Basic connection::todo"
+                    item
+                        id "st::jobs::opensearch-sql-ppl::Everyday work::done"
+                    item
+                        id "st::jobs::opensearch-sql-ppl::Everyday work::todo"
+                    item
+                        id "st::jobs::opensearch-sql-ppl::Administration::done"
+                    item
+                        id "st::jobs::opensearch-sql-ppl::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-milvus-1" as "chart.basic@1"
+    with
+        id "tool-milvus-1"
+        title "Milvus: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::milvus::Basic connection::done"
+                item
+                    id "st::jobs::milvus::Basic connection::todo"
+                item
+                    id "st::jobs::milvus::Everyday work::done"
+                item
+                    id "st::jobs::milvus::Everyday work::todo"
+                item
+                    id "st::jobs::milvus::Administration::done"
+                item
+                    id "st::jobs::milvus::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::milvus::Basic connection::done"
+                    item
+                        id "st::jobs::milvus::Basic connection::todo"
+                    item
+                        id "st::jobs::milvus::Everyday work::done"
+                    item
+                        id "st::jobs::milvus::Everyday work::todo"
+                    item
+                        id "st::jobs::milvus::Administration::done"
+                    item
+                        id "st::jobs::milvus::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "tool-influxdb-1" as "chart.basic@1"
+    with
+        id "tool-influxdb-1"
+        title "InfluxDB: how much of each kind of work is done"
+        selection
+            include
+                item
+                    id "st::jobs::influxdb::Basic connection::done"
+                item
+                    id "st::jobs::influxdb::Basic connection::todo"
+                item
+                    id "st::jobs::influxdb::Everyday work::done"
+                item
+                    id "st::jobs::influxdb::Everyday work::todo"
+                item
+                    id "st::jobs::influxdb::Administration::done"
+                item
+                    id "st::jobs::influxdb::Administration::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::jobs::influxdb::Basic connection::done"
+                    item
+                        id "st::jobs::influxdb::Basic connection::todo"
+                    item
+                        id "st::jobs::influxdb::Everyday work::done"
+                    item
+                        id "st::jobs::influxdb::Everyday work::todo"
+                    item
+                        id "st::jobs::influxdb::Administration::done"
+                    item
+                        id "st::jobs::influxdb::Administration::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"

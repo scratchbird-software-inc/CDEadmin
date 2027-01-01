@@ -1,0 +1,5548 @@
+version sbnd_v1.00
+
+element "st::area::source-control::done" as "record"
+    with
+        id "st::area::source-control::done"
+        title "Source control (183): Done"
+        metadata
+            x_record
+                label "Source control (183)"
+                value 44
+                series "Done"
+
+element "st::area::source-control::todo" as "record"
+    with
+        id "st::area::source-control::todo"
+        title "Source control (183): Still to do"
+        metadata
+            x_record
+                label "Source control (183)"
+                value 56
+                series "Still to do"
+
+element "st::area::compare::done" as "record"
+    with
+        id "st::area::compare::done"
+        title "Compare (185): Done"
+        metadata
+            x_record
+                label "Compare (185)"
+                value 41
+                series "Done"
+
+element "st::area::compare::todo" as "record"
+    with
+        id "st::area::compare::todo"
+        title "Compare (185): Still to do"
+        metadata
+            x_record
+                label "Compare (185)"
+                value 59
+                series "Still to do"
+
+element "st::area::deploy::done" as "record"
+    with
+        id "st::area::deploy::done"
+        title "Deploy (232): Done"
+        metadata
+            x_record
+                label "Deploy (232)"
+                value 37
+                series "Done"
+
+element "st::area::deploy::todo" as "record"
+    with
+        id "st::area::deploy::todo"
+        title "Deploy (232): Still to do"
+        metadata
+            x_record
+                label "Deploy (232)"
+                value 63
+                series "Still to do"
+
+element "st::area::migrations::done" as "record"
+    with
+        id "st::area::migrations::done"
+        title "Migrations (86): Done"
+        metadata
+            x_record
+                label "Migrations (86)"
+                value 46
+                series "Done"
+
+element "st::area::migrations::todo" as "record"
+    with
+        id "st::area::migrations::todo"
+        title "Migrations (86): Still to do"
+        metadata
+            x_record
+                label "Migrations (86)"
+                value 54
+                series "Still to do"
+
+element "st::area::move-data::done" as "record"
+    with
+        id "st::area::move-data::done"
+        title "Move data (224): Done"
+        metadata
+            x_record
+                label "Move data (224)"
+                value 54
+                series "Done"
+
+element "st::area::move-data::todo" as "record"
+    with
+        id "st::area::move-data::todo"
+        title "Move data (224): Still to do"
+        metadata
+            x_record
+                label "Move data (224)"
+                value 46
+                series "Still to do"
+
+element "st::area::test-data::done" as "record"
+    with
+        id "st::area::test-data::done"
+        title "Test data (116): Done"
+        metadata
+            x_record
+                label "Test data (116)"
+                value 71
+                series "Done"
+
+element "st::area::test-data::todo" as "record"
+    with
+        id "st::area::test-data::todo"
+        title "Test data (116): Still to do"
+        metadata
+            x_record
+                label "Test data (116)"
+                value 29
+                series "Still to do"
+
+element "st::area::pipelines::done" as "record"
+    with
+        id "st::area::pipelines::done"
+        title "Pipelines (259): Done"
+        metadata
+            x_record
+                label "Pipelines (259)"
+                value 36
+                series "Done"
+
+element "st::area::pipelines::todo" as "record"
+    with
+        id "st::area::pipelines::todo"
+        title "Pipelines (259): Still to do"
+        metadata
+            x_record
+                label "Pipelines (259)"
+                value 64
+                series "Still to do"
+
+element "st::area::streaming::done" as "record"
+    with
+        id "st::area::streaming::done"
+        title "Streaming (584): Done"
+        metadata
+            x_record
+                label "Streaming (584)"
+                value 27
+                series "Done"
+
+element "st::area::streaming::todo" as "record"
+    with
+        id "st::area::streaming::todo"
+        title "Streaming (584): Still to do"
+        metadata
+            x_record
+                label "Streaming (584)"
+                value 73
+                series "Still to do"
+
+element "st::area::environments::done" as "record"
+    with
+        id "st::area::environments::done"
+        title "Environments (17): Done"
+        metadata
+            x_record
+                label "Environments (17)"
+                value 25
+                series "Done"
+
+element "st::area::environments::todo" as "record"
+    with
+        id "st::area::environments::todo"
+        title "Environments (17): Still to do"
+        metadata
+            x_record
+                label "Environments (17)"
+                value 75
+                series "Still to do"
+
+element "st::area::lineage::done" as "record"
+    with
+        id "st::area::lineage::done"
+        title "Lineage (103): Done"
+        metadata
+            x_record
+                label "Lineage (103)"
+                value 0
+                series "Done"
+
+element "st::area::lineage::todo" as "record"
+    with
+        id "st::area::lineage::todo"
+        title "Lineage (103): Still to do"
+        metadata
+            x_record
+                label "Lineage (103)"
+                value 100
+                series "Still to do"
+
+element "st::area::data-contracts::done" as "record"
+    with
+        id "st::area::data-contracts::done"
+        title "Data contracts (136): Done"
+        metadata
+            x_record
+                label "Data contracts (136)"
+                value 1
+                series "Done"
+
+element "st::area::data-contracts::todo" as "record"
+    with
+        id "st::area::data-contracts::todo"
+        title "Data contracts (136): Still to do"
+        metadata
+            x_record
+                label "Data contracts (136)"
+                value 99
+                series "Still to do"
+
+element "st::area::api-designer::done" as "record"
+    with
+        id "st::area::api-designer::done"
+        title "API designer (158): Done"
+        metadata
+            x_record
+                label "API designer (158)"
+                value 0
+                series "Done"
+
+element "st::area::api-designer::todo" as "record"
+    with
+        id "st::area::api-designer::todo"
+        title "API designer (158): Still to do"
+        metadata
+            x_record
+                label "API designer (158)"
+                value 100
+                series "Still to do"
+
+element "st::group::source-control::source-commit::done" as "record"
+    with
+        id "st::group::source-control::source-commit::done"
+        title "Commit (15): Done"
+        metadata
+            x_record
+                label "Commit (15)"
+                value 33
+                series "Done"
+
+element "st::group::source-control::source-commit::todo" as "record"
+    with
+        id "st::group::source-control::source-commit::todo"
+        title "Commit (15): Still to do"
+        metadata
+            x_record
+                label "Commit (15)"
+                value 67
+                series "Still to do"
+
+element "st::group::source-control::source-branch::done" as "record"
+    with
+        id "st::group::source-control::source-branch::done"
+        title "Branch (31): Done"
+        metadata
+            x_record
+                label "Branch (31)"
+                value 33
+                series "Done"
+
+element "st::group::source-control::source-branch::todo" as "record"
+    with
+        id "st::group::source-control::source-branch::todo"
+        title "Branch (31): Still to do"
+        metadata
+            x_record
+                label "Branch (31)"
+                value 67
+                series "Still to do"
+
+element "st::group::source-control::source-remote::done" as "record"
+    with
+        id "st::group::source-control::source-remote::done"
+        title "Remote (30): Done"
+        metadata
+            x_record
+                label "Remote (30)"
+                value 41
+                series "Done"
+
+element "st::group::source-control::source-remote::todo" as "record"
+    with
+        id "st::group::source-control::source-remote::todo"
+        title "Remote (30): Still to do"
+        metadata
+            x_record
+                label "Remote (30)"
+                value 59
+                series "Still to do"
+
+element "st::group::source-control::source-structure::done" as "record"
+    with
+        id "st::group::source-control::source-structure::done"
+        title "Structure (60): Done"
+        metadata
+            x_record
+                label "Structure (60)"
+                value 50
+                series "Done"
+
+element "st::group::source-control::source-structure::todo" as "record"
+    with
+        id "st::group::source-control::source-structure::todo"
+        title "Structure (60): Still to do"
+        metadata
+            x_record
+                label "Structure (60)"
+                value 50
+                series "Still to do"
+
+element "st::group::source-control::history-log::done" as "record"
+    with
+        id "st::group::source-control::history-log::done"
+        title "Log (5): Done"
+        metadata
+            x_record
+                label "Log (5)"
+                value 75
+                series "Done"
+
+element "st::group::source-control::history-log::todo" as "record"
+    with
+        id "st::group::source-control::history-log::todo"
+        title "Log (5): Still to do"
+        metadata
+            x_record
+                label "Log (5)"
+                value 25
+                series "Still to do"
+
+element "st::group::source-control::history-fix::done" as "record"
+    with
+        id "st::group::source-control::history-fix::done"
+        title "Fix (20): Done"
+        metadata
+            x_record
+                label "Fix (20)"
+                value 50
+                series "Done"
+
+element "st::group::source-control::history-fix::todo" as "record"
+    with
+        id "st::group::source-control::history-fix::todo"
+        title "Fix (20): Still to do"
+        metadata
+            x_record
+                label "Fix (20)"
+                value 50
+                series "Still to do"
+
+element "st::dialog::source-control::commit::done" as "record"
+    with
+        id "st::dialog::source-control::commit::done"
+        title "Commit dialog (9): Done"
+        metadata
+            x_record
+                label "Commit dialog (9)"
+                value 33
+                series "Done"
+
+element "st::dialog::source-control::commit::todo" as "record"
+    with
+        id "st::dialog::source-control::commit::todo"
+        title "Commit dialog (9): Still to do"
+        metadata
+            x_record
+                label "Commit dialog (9)"
+                value 67
+                series "Still to do"
+
+element "st::dialog::source-control::push-and-pull::done" as "record"
+    with
+        id "st::dialog::source-control::push-and-pull::done"
+        title "Push and pull dialog (13): Done"
+        metadata
+            x_record
+                label "Push and pull dialog (13)"
+                value 53
+                series "Done"
+
+element "st::dialog::source-control::push-and-pull::todo" as "record"
+    with
+        id "st::dialog::source-control::push-and-pull::todo"
+        title "Push and pull dialog (13): Still to do"
+        metadata
+            x_record
+                label "Push and pull dialog (13)"
+                value 47
+                series "Still to do"
+
+element "st::group::compare::compare-compare::done" as "record"
+    with
+        id "st::group::compare::compare-compare::done"
+        title "Compare (26): Done"
+        metadata
+            x_record
+                label "Compare (26)"
+                value 63
+                series "Done"
+
+element "st::group::compare::compare-compare::todo" as "record"
+    with
+        id "st::group::compare::compare-compare::todo"
+        title "Compare (26): Still to do"
+        metadata
+            x_record
+                label "Compare (26)"
+                value 37
+                series "Still to do"
+
+element "st::group::compare::compare-sides::done" as "record"
+    with
+        id "st::group::compare::compare-sides::done"
+        title "Sides (45): Done"
+        metadata
+            x_record
+                label "Sides (45)"
+                value 50
+                series "Done"
+
+element "st::group::compare::compare-sides::todo" as "record"
+    with
+        id "st::group::compare::compare-sides::todo"
+        title "Sides (45): Still to do"
+        metadata
+            x_record
+                label "Sides (45)"
+                value 50
+                series "Still to do"
+
+element "st::group::compare::compare-options::done" as "record"
+    with
+        id "st::group::compare::compare-options::done"
+        title "Options (10): Done"
+        metadata
+            x_record
+                label "Options (10)"
+                value 25
+                series "Done"
+
+element "st::group::compare::compare-options::todo" as "record"
+    with
+        id "st::group::compare::compare-options::todo"
+        title "Options (10): Still to do"
+        metadata
+            x_record
+                label "Options (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::compare::plan-plan::done" as "record"
+    with
+        id "st::group::compare::plan-plan::done"
+        title "Plan (30): Done"
+        metadata
+            x_record
+                label "Plan (30)"
+                value 66
+                series "Done"
+
+element "st::group::compare::plan-plan::todo" as "record"
+    with
+        id "st::group::compare::plan-plan::todo"
+        title "Plan (30): Still to do"
+        metadata
+            x_record
+                label "Plan (30)"
+                value 34
+                series "Still to do"
+
+element "st::group::compare::plan-mapping::done" as "record"
+    with
+        id "st::group::compare::plan-mapping::done"
+        title "Mapping (40): Done"
+        metadata
+            x_record
+                label "Mapping (40)"
+                value 37
+                series "Done"
+
+element "st::group::compare::plan-mapping::todo" as "record"
+    with
+        id "st::group::compare::plan-mapping::todo"
+        title "Mapping (40): Still to do"
+        metadata
+            x_record
+                label "Mapping (40)"
+                value 63
+                series "Still to do"
+
+element "st::group::compare::plan-order::done" as "record"
+    with
+        id "st::group::compare::plan-order::done"
+        title "Order (20): Done"
+        metadata
+            x_record
+                label "Order (20)"
+                value 0
+                series "Done"
+
+element "st::group::compare::plan-order::todo" as "record"
+    with
+        id "st::group::compare::plan-order::todo"
+        title "Order (20): Still to do"
+        metadata
+            x_record
+                label "Order (20)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::compare::mapping-review::done" as "record"
+    with
+        id "st::dialog::compare::mapping-review::done"
+        title "Mapping review dialog (7): Done"
+        metadata
+            x_record
+                label "Mapping review dialog (7)"
+                value 14
+                series "Done"
+
+element "st::dialog::compare::mapping-review::todo" as "record"
+    with
+        id "st::dialog::compare::mapping-review::todo"
+        title "Mapping review dialog (7): Still to do"
+        metadata
+            x_record
+                label "Mapping review dialog (7)"
+                value 86
+                series "Still to do"
+
+element "st::dialog::compare::comparison-options::done" as "record"
+    with
+        id "st::dialog::compare::comparison-options::done"
+        title "Comparison options dialog (7): Done"
+        metadata
+            x_record
+                label "Comparison options dialog (7)"
+                value 0
+                series "Done"
+
+element "st::dialog::compare::comparison-options::todo" as "record"
+    with
+        id "st::dialog::compare::comparison-options::todo"
+        title "Comparison options dialog (7): Still to do"
+        metadata
+            x_record
+                label "Comparison options dialog (7)"
+                value 100
+                series "Still to do"
+
+element "st::group::deploy::deploy-deploy::done" as "record"
+    with
+        id "st::group::deploy::deploy-deploy::done"
+        title "Deploy (85): Done"
+        metadata
+            x_record
+                label "Deploy (85)"
+                value 44
+                series "Done"
+
+element "st::group::deploy::deploy-deploy::todo" as "record"
+    with
+        id "st::group::deploy::deploy-deploy::todo"
+        title "Deploy (85): Still to do"
+        metadata
+            x_record
+                label "Deploy (85)"
+                value 56
+                series "Still to do"
+
+element "st::group::deploy::deploy-plan::done" as "record"
+    with
+        id "st::group::deploy::deploy-plan::done"
+        title "Plan (30): Done"
+        metadata
+            x_record
+                label "Plan (30)"
+                value 29
+                series "Done"
+
+element "st::group::deploy::deploy-plan::todo" as "record"
+    with
+        id "st::group::deploy::deploy-plan::todo"
+        title "Plan (30): Still to do"
+        metadata
+            x_record
+                label "Plan (30)"
+                value 71
+                series "Still to do"
+
+element "st::group::deploy::deploy-record::done" as "record"
+    with
+        id "st::group::deploy::deploy-record::done"
+        title "Record (10): Done"
+        metadata
+            x_record
+                label "Record (10)"
+                value 37
+                series "Done"
+
+element "st::group::deploy::deploy-record::todo" as "record"
+    with
+        id "st::group::deploy::deploy-record::todo"
+        title "Record (10): Still to do"
+        metadata
+            x_record
+                label "Record (10)"
+                value 63
+                series "Still to do"
+
+element "st::group::deploy::safeguards-checks::done" as "record"
+    with
+        id "st::group::deploy::safeguards-checks::done"
+        title "Checks (45): Done"
+        metadata
+            x_record
+                label "Checks (45)"
+                value 36
+                series "Done"
+
+element "st::group::deploy::safeguards-checks::todo" as "record"
+    with
+        id "st::group::deploy::safeguards-checks::todo"
+        title "Checks (45): Still to do"
+        metadata
+            x_record
+                label "Checks (45)"
+                value 64
+                series "Still to do"
+
+element "st::group::deploy::promote-path::done" as "record"
+    with
+        id "st::group::deploy::promote-path::done"
+        title "Path (30): Done"
+        metadata
+            x_record
+                label "Path (30)"
+                value 25
+                series "Done"
+
+element "st::group::deploy::promote-path::todo" as "record"
+    with
+        id "st::group::deploy::promote-path::todo"
+        title "Path (30): Still to do"
+        metadata
+            x_record
+                label "Path (30)"
+                value 75
+                series "Still to do"
+
+element "st::dialog::deploy::deploy-plan::done" as "record"
+    with
+        id "st::dialog::deploy::deploy-plan::done"
+        title "Deploy plan dialog (18): Done"
+        metadata
+            x_record
+                label "Deploy plan dialog (18)"
+                value 38
+                series "Done"
+
+element "st::dialog::deploy::deploy-plan::todo" as "record"
+    with
+        id "st::dialog::deploy::deploy-plan::todo"
+        title "Deploy plan dialog (18): Still to do"
+        metadata
+            x_record
+                label "Deploy plan dialog (18)"
+                value 62
+                series "Still to do"
+
+element "st::dialog::deploy::deployment-receipt::done" as "record"
+    with
+        id "st::dialog::deploy::deployment-receipt::done"
+        title "Deployment receipt dialog (14): Done"
+        metadata
+            x_record
+                label "Deployment receipt dialog (14)"
+                value 50
+                series "Done"
+
+element "st::dialog::deploy::deployment-receipt::todo" as "record"
+    with
+        id "st::dialog::deploy::deployment-receipt::todo"
+        title "Deployment receipt dialog (14): Still to do"
+        metadata
+            x_record
+                label "Deployment receipt dialog (14)"
+                value 50
+                series "Still to do"
+
+element "st::group::migrations::migration-migration::done" as "record"
+    with
+        id "st::group::migrations::migration-migration::done"
+        title "Migration (41): Done"
+        metadata
+            x_record
+                label "Migration (41)"
+                value 49
+                series "Done"
+
+element "st::group::migrations::migration-migration::todo" as "record"
+    with
+        id "st::group::migrations::migration-migration::todo"
+        title "Migration (41): Still to do"
+        metadata
+            x_record
+                label "Migration (41)"
+                value 51
+                series "Still to do"
+
+element "st::group::migrations::migration-record::done" as "record"
+    with
+        id "st::group::migrations::migration-record::done"
+        title "Record (10): Done"
+        metadata
+            x_record
+                label "Record (10)"
+                value 50
+                series "Done"
+
+element "st::group::migrations::migration-record::todo" as "record"
+    with
+        id "st::group::migrations::migration-record::todo"
+        title "Record (10): Still to do"
+        metadata
+            x_record
+                label "Record (10)"
+                value 50
+                series "Still to do"
+
+element "st::group::migrations::migration-remote::done" as "record"
+    with
+        id "st::group::migrations::migration-remote::done"
+        title "Remote (10): Done"
+        metadata
+            x_record
+                label "Remote (10)"
+                value 25
+                series "Done"
+
+element "st::group::migrations::migration-remote::todo" as "record"
+    with
+        id "st::group::migrations::migration-remote::todo"
+        title "Remote (10): Still to do"
+        metadata
+            x_record
+                label "Remote (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::migrations::drift-drift::done" as "record"
+    with
+        id "st::group::migrations::drift-drift::done"
+        title "Drift (25): Done"
+        metadata
+            x_record
+                label "Drift (25)"
+                value 50
+                series "Done"
+
+element "st::group::migrations::drift-drift::todo" as "record"
+    with
+        id "st::group::migrations::drift-drift::todo"
+        title "Drift (25): Still to do"
+        metadata
+            x_record
+                label "Drift (25)"
+                value 50
+                series "Still to do"
+
+element "st::group::move-data::move-move::done" as "record"
+    with
+        id "st::group::move-data::move-move::done"
+        title "Move (85): Done"
+        metadata
+            x_record
+                label "Move (85)"
+                value 67
+                series "Done"
+
+element "st::group::move-data::move-move::todo" as "record"
+    with
+        id "st::group::move-data::move-move::todo"
+        title "Move (85): Still to do"
+        metadata
+            x_record
+                label "Move (85)"
+                value 33
+                series "Still to do"
+
+element "st::group::move-data::move-format::done" as "record"
+    with
+        id "st::group::move-data::move-format::done"
+        title "Format (40): Done"
+        metadata
+            x_record
+                label "Format (40)"
+                value 37
+                series "Done"
+
+element "st::group::move-data::move-format::todo" as "record"
+    with
+        id "st::group::move-data::move-format::todo"
+        title "Format (40): Still to do"
+        metadata
+            x_record
+                label "Format (40)"
+                value 63
+                series "Still to do"
+
+element "st::group::move-data::move-progress::done" as "record"
+    with
+        id "st::group::move-data::move-progress::done"
+        title "Progress (30): Done"
+        metadata
+            x_record
+                label "Progress (30)"
+                value 50
+                series "Done"
+
+element "st::group::move-data::move-progress::todo" as "record"
+    with
+        id "st::group::move-data::move-progress::todo"
+        title "Progress (30): Still to do"
+        metadata
+            x_record
+                label "Progress (30)"
+                value 50
+                series "Still to do"
+
+element "st::group::move-data::mapping-mapping::done" as "record"
+    with
+        id "st::group::move-data::mapping-mapping::done"
+        title "Mapping (30): Done"
+        metadata
+            x_record
+                label "Mapping (30)"
+                value 50
+                series "Done"
+
+element "st::group::move-data::mapping-mapping::todo" as "record"
+    with
+        id "st::group::move-data::mapping-mapping::todo"
+        title "Mapping (30): Still to do"
+        metadata
+            x_record
+                label "Mapping (30)"
+                value 50
+                series "Still to do"
+
+element "st::group::move-data::saved-saved::done" as "record"
+    with
+        id "st::group::move-data::saved-saved::done"
+        title "Saved (10): Done"
+        metadata
+            x_record
+                label "Saved (10)"
+                value 0
+                series "Done"
+
+element "st::group::move-data::saved-saved::todo" as "record"
+    with
+        id "st::group::move-data::saved-saved::todo"
+        title "Saved (10): Still to do"
+        metadata
+            x_record
+                label "Saved (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::move-data::preview-preview::done" as "record"
+    with
+        id "st::group::move-data::preview-preview::done"
+        title "Preview (5): Done"
+        metadata
+            x_record
+                label "Preview (5)"
+                value 50
+                series "Done"
+
+element "st::group::move-data::preview-preview::todo" as "record"
+    with
+        id "st::group::move-data::preview-preview::todo"
+        title "Preview (5): Still to do"
+        metadata
+            x_record
+                label "Preview (5)"
+                value 50
+                series "Still to do"
+
+element "st::dialog::move-data::transfer::done" as "record"
+    with
+        id "st::dialog::move-data::transfer::done"
+        title "Transfer dialog (24): Done"
+        metadata
+            x_record
+                label "Transfer dialog (24)"
+                value 75
+                series "Done"
+
+element "st::dialog::move-data::transfer::todo" as "record"
+    with
+        id "st::dialog::move-data::transfer::todo"
+        title "Transfer dialog (24): Still to do"
+        metadata
+            x_record
+                label "Transfer dialog (24)"
+                value 25
+                series "Still to do"
+
+element "st::control::move-format-csv::done" as "record"
+    with
+        id "st::control::move-format-csv::done"
+        title "CSV (5): Done"
+        metadata
+            x_record
+                label "CSV (5)"
+                value 50
+                series "Done"
+
+element "st::control::move-format-csv::todo" as "record"
+    with
+        id "st::control::move-format-csv::todo"
+        title "CSV (5): Still to do"
+        metadata
+            x_record
+                label "CSV (5)"
+                value 50
+                series "Still to do"
+
+element "st::control::move-format-json::done" as "record"
+    with
+        id "st::control::move-format-json::done"
+        title "JSON (5): Done"
+        metadata
+            x_record
+                label "JSON (5)"
+                value 50
+                series "Done"
+
+element "st::control::move-format-json::todo" as "record"
+    with
+        id "st::control::move-format-json::todo"
+        title "JSON (5): Still to do"
+        metadata
+            x_record
+                label "JSON (5)"
+                value 50
+                series "Still to do"
+
+element "st::control::move-format-excel::done" as "record"
+    with
+        id "st::control::move-format-excel::done"
+        title "Excel (5): Done"
+        metadata
+            x_record
+                label "Excel (5)"
+                value 50
+                series "Done"
+
+element "st::control::move-format-excel::todo" as "record"
+    with
+        id "st::control::move-format-excel::todo"
+        title "Excel (5): Still to do"
+        metadata
+            x_record
+                label "Excel (5)"
+                value 50
+                series "Still to do"
+
+element "st::control::move-format-ods::done" as "record"
+    with
+        id "st::control::move-format-ods::done"
+        title "ODS (5): Done"
+        metadata
+            x_record
+                label "ODS (5)"
+                value 50
+                series "Done"
+
+element "st::control::move-format-ods::todo" as "record"
+    with
+        id "st::control::move-format-ods::todo"
+        title "ODS (5): Still to do"
+        metadata
+            x_record
+                label "ODS (5)"
+                value 50
+                series "Still to do"
+
+element "st::control::move-format-sql::done" as "record"
+    with
+        id "st::control::move-format-sql::done"
+        title "SQL (20): Done"
+        metadata
+            x_record
+                label "SQL (20)"
+                value 25
+                series "Done"
+
+element "st::control::move-format-sql::todo" as "record"
+    with
+        id "st::control::move-format-sql::todo"
+        title "SQL (20): Still to do"
+        metadata
+            x_record
+                label "SQL (20)"
+                value 75
+                series "Still to do"
+
+element "st::group::test-data::create-create::done" as "record"
+    with
+        id "st::group::test-data::create-create::done"
+        title "Create (70): Done"
+        metadata
+            x_record
+                label "Create (70)"
+                value 85
+                series "Done"
+
+element "st::group::test-data::create-create::todo" as "record"
+    with
+        id "st::group::test-data::create-create::todo"
+        title "Create (70): Still to do"
+        metadata
+            x_record
+                label "Create (70)"
+                value 15
+                series "Still to do"
+
+element "st::group::test-data::create-size::done" as "record"
+    with
+        id "st::group::test-data::create-size::done"
+        title "Size (2): Done"
+        metadata
+            x_record
+                label "Size (2)"
+                value 0
+                series "Done"
+
+element "st::group::test-data::create-size::todo" as "record"
+    with
+        id "st::group::test-data::create-size::todo"
+        title "Size (2): Still to do"
+        metadata
+            x_record
+                label "Size (2)"
+                value 100
+                series "Still to do"
+
+element "st::group::test-data::rules-rules::done" as "record"
+    with
+        id "st::group::test-data::rules-rules::done"
+        title "Rules (15): Done"
+        metadata
+            x_record
+                label "Rules (15)"
+                value 25
+                series "Done"
+
+element "st::group::test-data::rules-rules::todo" as "record"
+    with
+        id "st::group::test-data::rules-rules::todo"
+        title "Rules (15): Still to do"
+        metadata
+            x_record
+                label "Rules (15)"
+                value 75
+                series "Still to do"
+
+element "st::group::test-data::report-report::done" as "record"
+    with
+        id "st::group::test-data::report-report::done"
+        title "Report (10): Done"
+        metadata
+            x_record
+                label "Report (10)"
+                value 12
+                series "Done"
+
+element "st::group::test-data::report-report::todo" as "record"
+    with
+        id "st::group::test-data::report-report::todo"
+        title "Report (10): Still to do"
+        metadata
+            x_record
+                label "Report (10)"
+                value 88
+                series "Still to do"
+
+element "st::dialog::test-data::masked-copy::done" as "record"
+    with
+        id "st::dialog::test-data::masked-copy::done"
+        title "Masked copy dialog (19): Done"
+        metadata
+            x_record
+                label "Masked copy dialog (19)"
+                value 94
+                series "Done"
+
+element "st::dialog::test-data::masked-copy::todo" as "record"
+    with
+        id "st::dialog::test-data::masked-copy::todo"
+        title "Masked copy dialog (19): Still to do"
+        metadata
+            x_record
+                label "Masked copy dialog (19)"
+                value 6
+                series "Still to do"
+
+element "st::group::pipelines::pipeline-pipeline::done" as "record"
+    with
+        id "st::group::pipelines::pipeline-pipeline::done"
+        title "Pipeline (80): Done"
+        metadata
+            x_record
+                label "Pipeline (80)"
+                value 43
+                series "Done"
+
+element "st::group::pipelines::pipeline-pipeline::todo" as "record"
+    with
+        id "st::group::pipelines::pipeline-pipeline::todo"
+        title "Pipeline (80): Still to do"
+        metadata
+            x_record
+                label "Pipeline (80)"
+                value 57
+                series "Still to do"
+
+element "st::group::pipelines::pipeline-run::done" as "record"
+    with
+        id "st::group::pipelines::pipeline-run::done"
+        title "Run (30): Done"
+        metadata
+            x_record
+                label "Run (30)"
+                value 50
+                series "Done"
+
+element "st::group::pipelines::pipeline-run::todo" as "record"
+    with
+        id "st::group::pipelines::pipeline-run::todo"
+        title "Run (30): Still to do"
+        metadata
+            x_record
+                label "Run (30)"
+                value 50
+                series "Still to do"
+
+element "st::group::pipelines::pipeline-schedule::done" as "record"
+    with
+        id "st::group::pipelines::pipeline-schedule::done"
+        title "Schedule (49): Done"
+        metadata
+            x_record
+                label "Schedule (49)"
+                value 29
+                series "Done"
+
+element "st::group::pipelines::pipeline-schedule::todo" as "record"
+    with
+        id "st::group::pipelines::pipeline-schedule::todo"
+        title "Schedule (49): Still to do"
+        metadata
+            x_record
+                label "Schedule (49)"
+                value 71
+                series "Still to do"
+
+element "st::group::pipelines::pipeline-nodes::done" as "record"
+    with
+        id "st::group::pipelines::pipeline-nodes::done"
+        title "Nodes (30): Done"
+        metadata
+            x_record
+                label "Nodes (30)"
+                value 33
+                series "Done"
+
+element "st::group::pipelines::pipeline-nodes::todo" as "record"
+    with
+        id "st::group::pipelines::pipeline-nodes::todo"
+        title "Nodes (30): Still to do"
+        metadata
+            x_record
+                label "Nodes (30)"
+                value 67
+                series "Still to do"
+
+element "st::group::pipelines::pipeline-runs::done" as "record"
+    with
+        id "st::group::pipelines::pipeline-runs::done"
+        title "Runs (10): Done"
+        metadata
+            x_record
+                label "Runs (10)"
+                value 25
+                series "Done"
+
+element "st::group::pipelines::pipeline-runs::todo" as "record"
+    with
+        id "st::group::pipelines::pipeline-runs::todo"
+        title "Runs (10): Still to do"
+        metadata
+            x_record
+                label "Runs (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::pipelines::nodes-sources::done" as "record"
+    with
+        id "st::group::pipelines::nodes-sources::done"
+        title "Sources (25): Done"
+        metadata
+            x_record
+                label "Sources (25)"
+                value 5
+                series "Done"
+
+element "st::group::pipelines::nodes-sources::todo" as "record"
+    with
+        id "st::group::pipelines::nodes-sources::todo"
+        title "Sources (25): Still to do"
+        metadata
+            x_record
+                label "Sources (25)"
+                value 95
+                series "Still to do"
+
+element "st::group::pipelines::layout-canvas::done" as "record"
+    with
+        id "st::group::pipelines::layout-canvas::done"
+        title "Canvas (10): Done"
+        metadata
+            x_record
+                label "Canvas (10)"
+                value 0
+                series "Done"
+
+element "st::group::pipelines::layout-canvas::todo" as "record"
+    with
+        id "st::group::pipelines::layout-canvas::todo"
+        title "Canvas (10): Still to do"
+        metadata
+            x_record
+                label "Canvas (10)"
+                value 100
+                series "Still to do"
+
+element "st::dialog::pipelines::add-pipeline-node::done" as "record"
+    with
+        id "st::dialog::pipelines::add-pipeline-node::done"
+        title "Add pipeline node dialog (8): Done"
+        metadata
+            x_record
+                label "Add pipeline node dialog (8)"
+                value 75
+                series "Done"
+
+element "st::dialog::pipelines::add-pipeline-node::todo" as "record"
+    with
+        id "st::dialog::pipelines::add-pipeline-node::todo"
+        title "Add pipeline node dialog (8): Still to do"
+        metadata
+            x_record
+                label "Add pipeline node dialog (8)"
+                value 25
+                series "Still to do"
+
+element "st::dialog::pipelines::settle-unknown-run::done" as "record"
+    with
+        id "st::dialog::pipelines::settle-unknown-run::done"
+        title "Settle unknown run dialog (9): Done"
+        metadata
+            x_record
+                label "Settle unknown run dialog (9)"
+                value 22
+                series "Done"
+
+element "st::dialog::pipelines::settle-unknown-run::todo" as "record"
+    with
+        id "st::dialog::pipelines::settle-unknown-run::todo"
+        title "Settle unknown run dialog (9): Still to do"
+        metadata
+            x_record
+                label "Settle unknown run dialog (9)"
+                value 78
+                series "Still to do"
+
+element "st::shared::schedule-authority::done" as "record"
+    with
+        id "st::shared::schedule-authority::done"
+        title "Schedule authority dialog (8): Done"
+        metadata
+            x_record
+                label "Schedule authority dialog (8)"
+                value 87
+                series "Done"
+
+element "st::shared::schedule-authority::todo" as "record"
+    with
+        id "st::shared::schedule-authority::todo"
+        title "Schedule authority dialog (8): Still to do"
+        metadata
+            x_record
+                label "Schedule authority dialog (8)"
+                value 13
+                series "Still to do"
+
+element "st::control::pipeline-schedule-schedule::done" as "record"
+    with
+        id "st::control::pipeline-schedule-schedule::done"
+        title "Schedule (20): Done"
+        metadata
+            x_record
+                label "Schedule (20)"
+                value 25
+                series "Done"
+
+element "st::control::pipeline-schedule-schedule::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-schedule::todo"
+        title "Schedule (20): Still to do"
+        metadata
+            x_record
+                label "Schedule (20)"
+                value 75
+                series "Still to do"
+
+element "st::control::pipeline-schedule-authorise-per-server::done" as "record"
+    with
+        id "st::control::pipeline-schedule-authorise-per-server::done"
+        title "Authorise per server (20): Done"
+        metadata
+            x_record
+                label "Authorise per server (20)"
+                value 25
+                series "Done"
+
+element "st::control::pipeline-schedule-authorise-per-server::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-authorise-per-server::todo"
+        title "Authorise per server (20): Still to do"
+        metadata
+            x_record
+                label "Authorise per server (20)"
+                value 75
+                series "Still to do"
+
+element "st::control::pipeline-schedule-pause::done" as "record"
+    with
+        id "st::control::pipeline-schedule-pause::done"
+        title "Pause (1): Done"
+        metadata
+            x_record
+                label "Pause (1)"
+                value 50
+                series "Done"
+
+element "st::control::pipeline-schedule-pause::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-pause::todo"
+        title "Pause (1): Still to do"
+        metadata
+            x_record
+                label "Pause (1)"
+                value 50
+                series "Still to do"
+
+element "st::control::pipeline-schedule-resume::done" as "record"
+    with
+        id "st::control::pipeline-schedule-resume::done"
+        title "Resume (1): Done"
+        metadata
+            x_record
+                label "Resume (1)"
+                value 50
+                series "Done"
+
+element "st::control::pipeline-schedule-resume::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-resume::todo"
+        title "Resume (1): Still to do"
+        metadata
+            x_record
+                label "Resume (1)"
+                value 50
+                series "Still to do"
+
+element "st::control::pipeline-schedule-run-once-now::done" as "record"
+    with
+        id "st::control::pipeline-schedule-run-once-now::done"
+        title "Run once now (5): Done"
+        metadata
+            x_record
+                label "Run once now (5)"
+                value 50
+                series "Done"
+
+element "st::control::pipeline-schedule-run-once-now::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-run-once-now::todo"
+        title "Run once now (5): Still to do"
+        metadata
+            x_record
+                label "Run once now (5)"
+                value 50
+                series "Still to do"
+
+element "st::control::pipeline-schedule-revoke::done" as "record"
+    with
+        id "st::control::pipeline-schedule-revoke::done"
+        title "Revoke (1): Done"
+        metadata
+            x_record
+                label "Revoke (1)"
+                value 50
+                series "Done"
+
+element "st::control::pipeline-schedule-revoke::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-revoke::todo"
+        title "Revoke (1): Still to do"
+        metadata
+            x_record
+                label "Revoke (1)"
+                value 50
+                series "Still to do"
+
+element "st::control::pipeline-schedule-remove::done" as "record"
+    with
+        id "st::control::pipeline-schedule-remove::done"
+        title "Remove (1): Done"
+        metadata
+            x_record
+                label "Remove (1)"
+                value 50
+                series "Done"
+
+element "st::control::pipeline-schedule-remove::todo" as "record"
+    with
+        id "st::control::pipeline-schedule-remove::todo"
+        title "Remove (1): Still to do"
+        metadata
+            x_record
+                label "Remove (1)"
+                value 50
+                series "Still to do"
+
+element "st::group::streaming::cdc-capture::done" as "record"
+    with
+        id "st::group::streaming::cdc-capture::done"
+        title "Capture (40): Done"
+        metadata
+            x_record
+                label "Capture (40)"
+                value 50
+                series "Done"
+
+element "st::group::streaming::cdc-capture::todo" as "record"
+    with
+        id "st::group::streaming::cdc-capture::todo"
+        title "Capture (40): Still to do"
+        metadata
+            x_record
+                label "Capture (40)"
+                value 50
+                series "Still to do"
+
+element "st::group::streaming::cdc-flow::done" as "record"
+    with
+        id "st::group::streaming::cdc-flow::done"
+        title "Flow (80): Done"
+        metadata
+            x_record
+                label "Flow (80)"
+                value 25
+                series "Done"
+
+element "st::group::streaming::cdc-flow::todo" as "record"
+    with
+        id "st::group::streaming::cdc-flow::todo"
+        title "Flow (80): Still to do"
+        metadata
+            x_record
+                label "Flow (80)"
+                value 75
+                series "Still to do"
+
+element "st::group::streaming::cdc-method::done" as "record"
+    with
+        id "st::group::streaming::cdc-method::done"
+        title "Method (105): Done"
+        metadata
+            x_record
+                label "Method (105)"
+                value 44
+                series "Done"
+
+element "st::group::streaming::cdc-method::todo" as "record"
+    with
+        id "st::group::streaming::cdc-method::todo"
+        title "Method (105): Still to do"
+        metadata
+            x_record
+                label "Method (105)"
+                value 56
+                series "Still to do"
+
+element "st::group::streaming::cdc-targets::done" as "record"
+    with
+        id "st::group::streaming::cdc-targets::done"
+        title "Targets (25): Done"
+        metadata
+            x_record
+                label "Targets (25)"
+                value 45
+                series "Done"
+
+element "st::group::streaming::cdc-targets::todo" as "record"
+    with
+        id "st::group::streaming::cdc-targets::todo"
+        title "Targets (25): Still to do"
+        metadata
+            x_record
+                label "Targets (25)"
+                value 55
+                series "Still to do"
+
+element "st::group::streaming::cdc-schema::done" as "record"
+    with
+        id "st::group::streaming::cdc-schema::done"
+        title "Schema (11): Done"
+        metadata
+            x_record
+                label "Schema (11)"
+                value 25
+                series "Done"
+
+element "st::group::streaming::cdc-schema::todo" as "record"
+    with
+        id "st::group::streaming::cdc-schema::todo"
+        title "Schema (11): Still to do"
+        metadata
+            x_record
+                label "Schema (11)"
+                value 75
+                series "Still to do"
+
+element "st::group::streaming::cdc-schedule::done" as "record"
+    with
+        id "st::group::streaming::cdc-schedule::done"
+        title "Schedule (19): Done"
+        metadata
+            x_record
+                label "Schedule (19)"
+                value 11
+                series "Done"
+
+element "st::group::streaming::cdc-schedule::todo" as "record"
+    with
+        id "st::group::streaming::cdc-schedule::todo"
+        title "Schedule (19): Still to do"
+        metadata
+            x_record
+                label "Schedule (19)"
+                value 89
+                series "Still to do"
+
+element "st::group::streaming::health-health::done" as "record"
+    with
+        id "st::group::streaming::health-health::done"
+        title "Health (15): Done"
+        metadata
+            x_record
+                label "Health (15)"
+                value 8
+                series "Done"
+
+element "st::group::streaming::health-health::todo" as "record"
+    with
+        id "st::group::streaming::health-health::todo"
+        title "Health (15): Still to do"
+        metadata
+            x_record
+                label "Health (15)"
+                value 92
+                series "Still to do"
+
+element "st::group::streaming::health-alert-rules::done" as "record"
+    with
+        id "st::group::streaming::health-alert-rules::done"
+        title "Alert rules (10): Done"
+        metadata
+            x_record
+                label "Alert rules (10)"
+                value 25
+                series "Done"
+
+element "st::group::streaming::health-alert-rules::todo" as "record"
+    with
+        id "st::group::streaming::health-alert-rules::todo"
+        title "Alert rules (10): Still to do"
+        metadata
+            x_record
+                label "Alert rules (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::streaming::replication-manage::done" as "record"
+    with
+        id "st::group::streaming::replication-manage::done"
+        title "Manage (80): Done"
+        metadata
+            x_record
+                label "Manage (80)"
+                value 12
+                series "Done"
+
+element "st::group::streaming::replication-manage::todo" as "record"
+    with
+        id "st::group::streaming::replication-manage::todo"
+        title "Manage (80): Still to do"
+        metadata
+            x_record
+                label "Manage (80)"
+                value 88
+                series "Still to do"
+
+element "st::group::streaming::replication-check::done" as "record"
+    with
+        id "st::group::streaming::replication-check::done"
+        title "Check (30): Done"
+        metadata
+            x_record
+                label "Check (30)"
+                value 45
+                series "Done"
+
+element "st::group::streaming::replication-check::todo" as "record"
+    with
+        id "st::group::streaming::replication-check::todo"
+        title "Check (30): Still to do"
+        metadata
+            x_record
+                label "Check (30)"
+                value 55
+                series "Still to do"
+
+element "st::group::streaming::replication-topology::done" as "record"
+    with
+        id "st::group::streaming::replication-topology::done"
+        title "Topology (5): Done"
+        metadata
+            x_record
+                label "Topology (5)"
+                value 50
+                series "Done"
+
+element "st::group::streaming::replication-topology::todo" as "record"
+    with
+        id "st::group::streaming::replication-topology::todo"
+        title "Topology (5): Still to do"
+        metadata
+            x_record
+                label "Topology (5)"
+                value 50
+                series "Still to do"
+
+element "st::group::streaming::replication-limits::done" as "record"
+    with
+        id "st::group::streaming::replication-limits::done"
+        title "Limits (1): Done"
+        metadata
+            x_record
+                label "Limits (1)"
+                value 25
+                series "Done"
+
+element "st::group::streaming::replication-limits::todo" as "record"
+    with
+        id "st::group::streaming::replication-limits::todo"
+        title "Limits (1): Still to do"
+        metadata
+            x_record
+                label "Limits (1)"
+                value 75
+                series "Still to do"
+
+element "st::group::streaming::history-events::done" as "record"
+    with
+        id "st::group::streaming::history-events::done"
+        title "Events (20): Done"
+        metadata
+            x_record
+                label "Events (20)"
+                value 25
+                series "Done"
+
+element "st::group::streaming::history-events::todo" as "record"
+    with
+        id "st::group::streaming::history-events::todo"
+        title "Events (20): Still to do"
+        metadata
+            x_record
+                label "Events (20)"
+                value 75
+                series "Still to do"
+
+element "st::group::streaming::history-lag-limit::done" as "record"
+    with
+        id "st::group::streaming::history-lag-limit::done"
+        title "Lag limit (2): Done"
+        metadata
+            x_record
+                label "Lag limit (2)"
+                value 25
+                series "Done"
+
+element "st::group::streaming::history-lag-limit::todo" as "record"
+    with
+        id "st::group::streaming::history-lag-limit::todo"
+        title "Lag limit (2): Still to do"
+        metadata
+            x_record
+                label "Lag limit (2)"
+                value 75
+                series "Still to do"
+
+element "st::group::streaming::schedule-observe::done" as "record"
+    with
+        id "st::group::streaming::schedule-observe::done"
+        title "Observe (19): Done"
+        metadata
+            x_record
+                label "Observe (19)"
+                value 21
+                series "Done"
+
+element "st::group::streaming::schedule-observe::todo" as "record"
+    with
+        id "st::group::streaming::schedule-observe::todo"
+        title "Observe (19): Still to do"
+        metadata
+            x_record
+                label "Observe (19)"
+                value 79
+                series "Still to do"
+
+element "st::dialog::streaming::new-capture::done" as "record"
+    with
+        id "st::dialog::streaming::new-capture::done"
+        title "New capture dialog (25): Done"
+        metadata
+            x_record
+                label "New capture dialog (25)"
+                value 16
+                series "Done"
+
+element "st::dialog::streaming::new-capture::todo" as "record"
+    with
+        id "st::dialog::streaming::new-capture::todo"
+        title "New capture dialog (25): Still to do"
+        metadata
+            x_record
+                label "New capture dialog (25)"
+                value 84
+                series "Still to do"
+
+element "st::dialog::streaming::log-method-setup::done" as "record"
+    with
+        id "st::dialog::streaming::log-method-setup::done"
+        title "Log method setup dialog (86): Done"
+        metadata
+            x_record
+                label "Log method setup dialog (86)"
+                value 4
+                series "Done"
+
+element "st::dialog::streaming::log-method-setup::todo" as "record"
+    with
+        id "st::dialog::streaming::log-method-setup::todo"
+        title "Log method setup dialog (86): Still to do"
+        metadata
+            x_record
+                label "Log method setup dialog (86)"
+                value 96
+                series "Still to do"
+
+element "st::dialog::streaming::lag-limit::done" as "record"
+    with
+        id "st::dialog::streaming::lag-limit::done"
+        title "Lag limit dialog (3): Done"
+        metadata
+            x_record
+                label "Lag limit dialog (3)"
+                value 66
+                series "Done"
+
+element "st::dialog::streaming::lag-limit::todo" as "record"
+    with
+        id "st::dialog::streaming::lag-limit::todo"
+        title "Lag limit dialog (3): Still to do"
+        metadata
+            x_record
+                label "Lag limit dialog (3)"
+                value 34
+                series "Still to do"
+
+element "st::control::cdc-schedule-schedule-passes::done" as "record"
+    with
+        id "st::control::cdc-schedule-schedule-passes::done"
+        title "Schedule passes (5): Done"
+        metadata
+            x_record
+                label "Schedule passes (5)"
+                value 0
+                series "Done"
+
+element "st::control::cdc-schedule-schedule-passes::todo" as "record"
+    with
+        id "st::control::cdc-schedule-schedule-passes::todo"
+        title "Schedule passes (5): Still to do"
+        metadata
+            x_record
+                label "Schedule passes (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::cdc-schedule-authorise-per-server::done" as "record"
+    with
+        id "st::control::cdc-schedule-authorise-per-server::done"
+        title "Authorise per server (5): Done"
+        metadata
+            x_record
+                label "Authorise per server (5)"
+                value 0
+                series "Done"
+
+element "st::control::cdc-schedule-authorise-per-server::todo" as "record"
+    with
+        id "st::control::cdc-schedule-authorise-per-server::todo"
+        title "Authorise per server (5): Still to do"
+        metadata
+            x_record
+                label "Authorise per server (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::cdc-schedule-pause::done" as "record"
+    with
+        id "st::control::cdc-schedule-pause::done"
+        title "Pause (1): Done"
+        metadata
+            x_record
+                label "Pause (1)"
+                value 25
+                series "Done"
+
+element "st::control::cdc-schedule-pause::todo" as "record"
+    with
+        id "st::control::cdc-schedule-pause::todo"
+        title "Pause (1): Still to do"
+        metadata
+            x_record
+                label "Pause (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::cdc-schedule-resume::done" as "record"
+    with
+        id "st::control::cdc-schedule-resume::done"
+        title "Resume (1): Done"
+        metadata
+            x_record
+                label "Resume (1)"
+                value 25
+                series "Done"
+
+element "st::control::cdc-schedule-resume::todo" as "record"
+    with
+        id "st::control::cdc-schedule-resume::todo"
+        title "Resume (1): Still to do"
+        metadata
+            x_record
+                label "Resume (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::cdc-schedule-run-once-now::done" as "record"
+    with
+        id "st::control::cdc-schedule-run-once-now::done"
+        title "Run once now (5): Done"
+        metadata
+            x_record
+                label "Run once now (5)"
+                value 25
+                series "Done"
+
+element "st::control::cdc-schedule-run-once-now::todo" as "record"
+    with
+        id "st::control::cdc-schedule-run-once-now::todo"
+        title "Run once now (5): Still to do"
+        metadata
+            x_record
+                label "Run once now (5)"
+                value 75
+                series "Still to do"
+
+element "st::control::cdc-schedule-revoke::done" as "record"
+    with
+        id "st::control::cdc-schedule-revoke::done"
+        title "Revoke (1): Done"
+        metadata
+            x_record
+                label "Revoke (1)"
+                value 25
+                series "Done"
+
+element "st::control::cdc-schedule-revoke::todo" as "record"
+    with
+        id "st::control::cdc-schedule-revoke::todo"
+        title "Revoke (1): Still to do"
+        metadata
+            x_record
+                label "Revoke (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::cdc-schedule-remove::done" as "record"
+    with
+        id "st::control::cdc-schedule-remove::done"
+        title "Remove (1): Done"
+        metadata
+            x_record
+                label "Remove (1)"
+                value 25
+                series "Done"
+
+element "st::control::cdc-schedule-remove::todo" as "record"
+    with
+        id "st::control::cdc-schedule-remove::todo"
+        title "Remove (1): Still to do"
+        metadata
+            x_record
+                label "Remove (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::schedule-observe-schedule-observations::done" as "record"
+    with
+        id "st::control::schedule-observe-schedule-observations::done"
+        title "Schedule observations (5): Done"
+        metadata
+            x_record
+                label "Schedule observations (5)"
+                value 25
+                series "Done"
+
+element "st::control::schedule-observe-schedule-observations::todo" as "record"
+    with
+        id "st::control::schedule-observe-schedule-observations::todo"
+        title "Schedule observations (5): Still to do"
+        metadata
+            x_record
+                label "Schedule observations (5)"
+                value 75
+                series "Still to do"
+
+element "st::control::schedule-observe-authorise-read-only::done" as "record"
+    with
+        id "st::control::schedule-observe-authorise-read-only::done"
+        title "Authorise read-only (5): Done"
+        metadata
+            x_record
+                label "Authorise read-only (5)"
+                value 0
+                series "Done"
+
+element "st::control::schedule-observe-authorise-read-only::todo" as "record"
+    with
+        id "st::control::schedule-observe-authorise-read-only::todo"
+        title "Authorise read-only (5): Still to do"
+        metadata
+            x_record
+                label "Authorise read-only (5)"
+                value 100
+                series "Still to do"
+
+element "st::control::schedule-observe-pause::done" as "record"
+    with
+        id "st::control::schedule-observe-pause::done"
+        title "Pause (1): Done"
+        metadata
+            x_record
+                label "Pause (1)"
+                value 50
+                series "Done"
+
+element "st::control::schedule-observe-pause::todo" as "record"
+    with
+        id "st::control::schedule-observe-pause::todo"
+        title "Pause (1): Still to do"
+        metadata
+            x_record
+                label "Pause (1)"
+                value 50
+                series "Still to do"
+
+element "st::control::schedule-observe-resume::done" as "record"
+    with
+        id "st::control::schedule-observe-resume::done"
+        title "Resume (1): Done"
+        metadata
+            x_record
+                label "Resume (1)"
+                value 50
+                series "Done"
+
+element "st::control::schedule-observe-resume::todo" as "record"
+    with
+        id "st::control::schedule-observe-resume::todo"
+        title "Resume (1): Still to do"
+        metadata
+            x_record
+                label "Resume (1)"
+                value 50
+                series "Still to do"
+
+element "st::control::schedule-observe-run-once-now::done" as "record"
+    with
+        id "st::control::schedule-observe-run-once-now::done"
+        title "Run once now (5): Done"
+        metadata
+            x_record
+                label "Run once now (5)"
+                value 25
+                series "Done"
+
+element "st::control::schedule-observe-run-once-now::todo" as "record"
+    with
+        id "st::control::schedule-observe-run-once-now::todo"
+        title "Run once now (5): Still to do"
+        metadata
+            x_record
+                label "Run once now (5)"
+                value 75
+                series "Still to do"
+
+element "st::control::schedule-observe-revoke::done" as "record"
+    with
+        id "st::control::schedule-observe-revoke::done"
+        title "Revoke (1): Done"
+        metadata
+            x_record
+                label "Revoke (1)"
+                value 25
+                series "Done"
+
+element "st::control::schedule-observe-revoke::todo" as "record"
+    with
+        id "st::control::schedule-observe-revoke::todo"
+        title "Revoke (1): Still to do"
+        metadata
+            x_record
+                label "Revoke (1)"
+                value 75
+                series "Still to do"
+
+element "st::control::schedule-observe-remove::done" as "record"
+    with
+        id "st::control::schedule-observe-remove::done"
+        title "Remove (1): Done"
+        metadata
+            x_record
+                label "Remove (1)"
+                value 25
+                series "Done"
+
+element "st::control::schedule-observe-remove::todo" as "record"
+    with
+        id "st::control::schedule-observe-remove::todo"
+        title "Remove (1): Still to do"
+        metadata
+            x_record
+                label "Remove (1)"
+                value 75
+                series "Still to do"
+
+element "st::group::environments::environments-path::done" as "record"
+    with
+        id "st::group::environments::environments-path::done"
+        title "Path (7): Done"
+        metadata
+            x_record
+                label "Path (7)"
+                value 25
+                series "Done"
+
+element "st::group::environments::environments-path::todo" as "record"
+    with
+        id "st::group::environments::environments-path::todo"
+        title "Path (7): Still to do"
+        metadata
+            x_record
+                label "Path (7)"
+                value 75
+                series "Still to do"
+
+element "st::group::environments::environments-rules::done" as "record"
+    with
+        id "st::group::environments::environments-rules::done"
+        title "Rules (10): Done"
+        metadata
+            x_record
+                label "Rules (10)"
+                value 25
+                series "Done"
+
+element "st::group::environments::environments-rules::todo" as "record"
+    with
+        id "st::group::environments::environments-rules::todo"
+        title "Rules (10): Still to do"
+        metadata
+            x_record
+                label "Rules (10)"
+                value 75
+                series "Still to do"
+
+element "st::group::lineage::explore-scope::done" as "record"
+    with
+        id "st::group::lineage::explore-scope::done"
+        title "Scope (25): Done"
+        metadata
+            x_record
+                label "Scope (25)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::explore-scope::todo" as "record"
+    with
+        id "st::group::lineage::explore-scope::todo"
+        title "Scope (25): Still to do"
+        metadata
+            x_record
+                label "Scope (25)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::explore-trace::done" as "record"
+    with
+        id "st::group::lineage::explore-trace::done"
+        title "Trace (10): Done"
+        metadata
+            x_record
+                label "Trace (10)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::explore-trace::todo" as "record"
+    with
+        id "st::group::lineage::explore-trace::todo"
+        title "Trace (10): Still to do"
+        metadata
+            x_record
+                label "Trace (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::explore-view::done" as "record"
+    with
+        id "st::group::lineage::explore-view::done"
+        title "View (7): Done"
+        metadata
+            x_record
+                label "View (7)"
+                value 7
+                series "Done"
+
+element "st::group::lineage::explore-view::todo" as "record"
+    with
+        id "st::group::lineage::explore-view::todo"
+        title "View (7): Still to do"
+        metadata
+            x_record
+                label "View (7)"
+                value 93
+                series "Still to do"
+
+element "st::group::lineage::explore-fields::done" as "record"
+    with
+        id "st::group::lineage::explore-fields::done"
+        title "Fields (5): Done"
+        metadata
+            x_record
+                label "Fields (5)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::explore-fields::todo" as "record"
+    with
+        id "st::group::lineage::explore-fields::todo"
+        title "Fields (5): Still to do"
+        metadata
+            x_record
+                label "Fields (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::impact-analysis::done" as "record"
+    with
+        id "st::group::lineage::impact-analysis::done"
+        title "Analysis (5): Done"
+        metadata
+            x_record
+                label "Analysis (5)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::impact-analysis::todo" as "record"
+    with
+        id "st::group::lineage::impact-analysis::todo"
+        title "Analysis (5): Still to do"
+        metadata
+            x_record
+                label "Analysis (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::history-snapshots::done" as "record"
+    with
+        id "st::group::lineage::history-snapshots::done"
+        title "Snapshots (10): Done"
+        metadata
+            x_record
+                label "Snapshots (10)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::history-snapshots::todo" as "record"
+    with
+        id "st::group::lineage::history-snapshots::todo"
+        title "Snapshots (10): Still to do"
+        metadata
+            x_record
+                label "Snapshots (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::evidence-edge::done" as "record"
+    with
+        id "st::group::lineage::evidence-edge::done"
+        title "Edge (11): Done"
+        metadata
+            x_record
+                label "Edge (11)"
+                value 2
+                series "Done"
+
+element "st::group::lineage::evidence-edge::todo" as "record"
+    with
+        id "st::group::lineage::evidence-edge::todo"
+        title "Edge (11): Still to do"
+        metadata
+            x_record
+                label "Edge (11)"
+                value 98
+                series "Still to do"
+
+element "st::group::lineage::evidence-sources::done" as "record"
+    with
+        id "st::group::lineage::evidence-sources::done"
+        title "Sources (5): Done"
+        metadata
+            x_record
+                label "Sources (5)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::evidence-sources::todo" as "record"
+    with
+        id "st::group::lineage::evidence-sources::todo"
+        title "Sources (5): Still to do"
+        metadata
+            x_record
+                label "Sources (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::evidence-exchange::done" as "record"
+    with
+        id "st::group::lineage::evidence-exchange::done"
+        title "Exchange (10): Done"
+        metadata
+            x_record
+                label "Exchange (10)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::evidence-exchange::todo" as "record"
+    with
+        id "st::group::lineage::evidence-exchange::todo"
+        title "Exchange (10): Still to do"
+        metadata
+            x_record
+                label "Exchange (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::lineage::project-keep::done" as "record"
+    with
+        id "st::group::lineage::project-keep::done"
+        title "Keep (15): Done"
+        metadata
+            x_record
+                label "Keep (15)"
+                value 0
+                series "Done"
+
+element "st::group::lineage::project-keep::todo" as "record"
+    with
+        id "st::group::lineage::project-keep::todo"
+        title "Keep (15): Still to do"
+        metadata
+            x_record
+                label "Keep (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::contracts-find::done" as "record"
+    with
+        id "st::group::data-contracts::contracts-find::done"
+        title "Find (6): Done"
+        metadata
+            x_record
+                label "Find (6)"
+                value 4
+                series "Done"
+
+element "st::group::data-contracts::contracts-find::todo" as "record"
+    with
+        id "st::group::data-contracts::contracts-find::todo"
+        title "Find (6): Still to do"
+        metadata
+            x_record
+                label "Find (6)"
+                value 96
+                series "Still to do"
+
+element "st::group::data-contracts::contracts-keep::done" as "record"
+    with
+        id "st::group::data-contracts::contracts-keep::done"
+        title "Keep (15): Done"
+        metadata
+            x_record
+                label "Keep (15)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::contracts-keep::todo" as "record"
+    with
+        id "st::group::data-contracts::contracts-keep::todo"
+        title "Keep (15): Still to do"
+        metadata
+            x_record
+                label "Keep (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::contracts-exchange::done" as "record"
+    with
+        id "st::group::data-contracts::contracts-exchange::done"
+        title "Exchange (10): Done"
+        metadata
+            x_record
+                label "Exchange (10)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::contracts-exchange::todo" as "record"
+    with
+        id "st::group::data-contracts::contracts-exchange::todo"
+        title "Exchange (10): Still to do"
+        metadata
+            x_record
+                label "Exchange (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::content-schema::done" as "record"
+    with
+        id "st::group::data-contracts::content-schema::done"
+        title "Schema (10): Done"
+        metadata
+            x_record
+                label "Schema (10)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::content-schema::todo" as "record"
+    with
+        id "st::group::data-contracts::content-schema::todo"
+        title "Schema (10): Still to do"
+        metadata
+            x_record
+                label "Schema (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::content-serving::done" as "record"
+    with
+        id "st::group::data-contracts::content-serving::done"
+        title "Serving (10): Done"
+        metadata
+            x_record
+                label "Serving (10)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::content-serving::todo" as "record"
+    with
+        id "st::group::data-contracts::content-serving::todo"
+        title "Serving (10): Still to do"
+        metadata
+            x_record
+                label "Serving (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::content-promises::done" as "record"
+    with
+        id "st::group::data-contracts::content-promises::done"
+        title "Promises (10): Done"
+        metadata
+            x_record
+                label "Promises (10)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::content-promises::todo" as "record"
+    with
+        id "st::group::data-contracts::content-promises::todo"
+        title "Promises (10): Still to do"
+        metadata
+            x_record
+                label "Promises (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::content-people::done" as "record"
+    with
+        id "st::group::data-contracts::content-people::done"
+        title "People (10): Done"
+        metadata
+            x_record
+                label "People (10)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::content-people::todo" as "record"
+    with
+        id "st::group::data-contracts::content-people::todo"
+        title "People (10): Still to do"
+        metadata
+            x_record
+                label "People (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::binding-resource::done" as "record"
+    with
+        id "st::group::data-contracts::binding-resource::done"
+        title "Resource (25): Done"
+        metadata
+            x_record
+                label "Resource (25)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::binding-resource::todo" as "record"
+    with
+        id "st::group::data-contracts::binding-resource::todo"
+        title "Resource (25): Still to do"
+        metadata
+            x_record
+                label "Resource (25)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::check-check::done" as "record"
+    with
+        id "st::group::data-contracts::check-check::done"
+        title "Check (25): Done"
+        metadata
+            x_record
+                label "Check (25)"
+                value 5
+                series "Done"
+
+element "st::group::data-contracts::check-check::todo" as "record"
+    with
+        id "st::group::data-contracts::check-check::todo"
+        title "Check (25): Still to do"
+        metadata
+            x_record
+                label "Check (25)"
+                value 95
+                series "Still to do"
+
+element "st::group::data-contracts::versions-life-cycle::done" as "record"
+    with
+        id "st::group::data-contracts::versions-life-cycle::done"
+        title "Life cycle (5): Done"
+        metadata
+            x_record
+                label "Life cycle (5)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::versions-life-cycle::todo" as "record"
+    with
+        id "st::group::data-contracts::versions-life-cycle::todo"
+        title "Life cycle (5): Still to do"
+        metadata
+            x_record
+                label "Life cycle (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::data-contracts::versions-versions::done" as "record"
+    with
+        id "st::group::data-contracts::versions-versions::done"
+        title "Versions (10): Done"
+        metadata
+            x_record
+                label "Versions (10)"
+                value 0
+                series "Done"
+
+element "st::group::data-contracts::versions-versions::todo" as "record"
+    with
+        id "st::group::data-contracts::versions-versions::todo"
+        title "Versions (10): Still to do"
+        metadata
+            x_record
+                label "Versions (10)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::definition-keep::done" as "record"
+    with
+        id "st::group::api-designer::definition-keep::done"
+        title "Keep (15): Done"
+        metadata
+            x_record
+                label "Keep (15)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::definition-keep::todo" as "record"
+    with
+        id "st::group::api-designer::definition-keep::todo"
+        title "Keep (15): Still to do"
+        metadata
+            x_record
+                label "Keep (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::definition-exchange::done" as "record"
+    with
+        id "st::group::api-designer::definition-exchange::done"
+        title "Exchange (50): Done"
+        metadata
+            x_record
+                label "Exchange (50)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::definition-exchange::todo" as "record"
+    with
+        id "st::group::api-designer::definition-exchange::todo"
+        title "Exchange (50): Still to do"
+        metadata
+            x_record
+                label "Exchange (50)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::definition-read::done" as "record"
+    with
+        id "st::group::api-designer::definition-read::done"
+        title "Read (3): Done"
+        metadata
+            x_record
+                label "Read (3)"
+                value 16
+                series "Done"
+
+element "st::group::api-designer::definition-read::todo" as "record"
+    with
+        id "st::group::api-designer::definition-read::todo"
+        title "Read (3): Still to do"
+        metadata
+            x_record
+                label "Read (3)"
+                value 84
+                series "Still to do"
+
+element "st::group::api-designer::definition-check::done" as "record"
+    with
+        id "st::group::api-designer::definition-check::done"
+        title "Check (5): Done"
+        metadata
+            x_record
+                label "Check (5)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::definition-check::todo" as "record"
+    with
+        id "st::group::api-designer::definition-check::todo"
+        title "Check (5): Still to do"
+        metadata
+            x_record
+                label "Check (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::design-operations::done" as "record"
+    with
+        id "st::group::api-designer::design-operations::done"
+        title "Operations (30): Done"
+        metadata
+            x_record
+                label "Operations (30)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::design-operations::todo" as "record"
+    with
+        id "st::group::api-designer::design-operations::todo"
+        title "Operations (30): Still to do"
+        metadata
+            x_record
+                label "Operations (30)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::design-events::done" as "record"
+    with
+        id "st::group::api-designer::design-events::done"
+        title "Events (5): Done"
+        metadata
+            x_record
+                label "Events (5)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::design-events::todo" as "record"
+    with
+        id "st::group::api-designer::design-events::todo"
+        title "Events (5): Still to do"
+        metadata
+            x_record
+                label "Events (5)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::design-shared::done" as "record"
+    with
+        id "st::group::api-designer::design-shared::done"
+        title "Shared (15): Done"
+        metadata
+            x_record
+                label "Shared (15)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::design-shared::todo" as "record"
+    with
+        id "st::group::api-designer::design-shared::todo"
+        title "Shared (15): Still to do"
+        metadata
+            x_record
+                label "Shared (15)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::test-and-release-test::done" as "record"
+    with
+        id "st::group::api-designer::test-and-release-test::done"
+        title "Test (30): Done"
+        metadata
+            x_record
+                label "Test (30)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::test-and-release-test::todo" as "record"
+    with
+        id "st::group::api-designer::test-and-release-test::todo"
+        title "Test (30): Still to do"
+        metadata
+            x_record
+                label "Test (30)"
+                value 100
+                series "Still to do"
+
+element "st::group::api-designer::test-and-release-release::done" as "record"
+    with
+        id "st::group::api-designer::test-and-release-release::done"
+        title "Release (5): Done"
+        metadata
+            x_record
+                label "Release (5)"
+                value 0
+                series "Done"
+
+element "st::group::api-designer::test-and-release-release::todo" as "record"
+    with
+        id "st::group::api-designer::test-and-release-release::todo"
+        title "Release (5): Still to do"
+        metadata
+            x_record
+                label "Release (5)"
+                value 100
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-window::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-window::done"
+        title "Opens as a dialog (1): Done"
+        metadata
+            x_record
+                label "Opens as a dialog (1)"
+                value 0
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-window::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-window::todo"
+        title "Opens as a dialog (1): Still to do"
+        metadata
+            x_record
+                label "Opens as a dialog (1)"
+                value 100
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-cron-expression::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-cron-expression::done"
+        title "Cron expression (1): Done"
+        metadata
+            x_record
+                label "Cron expression (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-cron-expression::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-cron-expression::todo"
+        title "Cron expression (1): Still to do"
+        metadata
+            x_record
+                label "Cron expression (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-time-zone::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-time-zone::done"
+        title "Time zone (1): Done"
+        metadata
+            x_record
+                label "Time zone (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-time-zone::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-time-zone::todo"
+        title "Time zone (1): Still to do"
+        metadata
+            x_record
+                label "Time zone (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-days-of-authority::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-days-of-authority::done"
+        title "Days of authority (1): Done"
+        metadata
+            x_record
+                label "Days of authority (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-days-of-authority::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-days-of-authority::todo"
+        title "Days of authority (1): Still to do"
+        metadata
+            x_record
+                label "Days of authority (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::done"
+        title "One authority for each server (1): Done"
+        metadata
+            x_record
+                label "One authority for each server (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::todo"
+        title "One authority for each server (1): Still to do"
+        metadata
+            x_record
+                label "One authority for each server (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-target-name-typed::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-target-name-typed::done"
+        title "Target name typed (1): Done"
+        metadata
+            x_record
+                label "Target name typed (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-target-name-typed::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-target-name-typed::todo"
+        title "Target name typed (1): Still to do"
+        metadata
+            x_record
+                label "Target name typed (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-effect-acknowledged::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-effect-acknowledged::done"
+        title "Effect acknowledged (1): Done"
+        metadata
+            x_record
+                label "Effect acknowledged (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-effect-acknowledged::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-effect-acknowledged::todo"
+        title "Effect acknowledged (1): Still to do"
+        metadata
+            x_record
+                label "Effect acknowledged (1)"
+                value 0
+                series "Still to do"
+
+element "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::done" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::done"
+        title "Authorise and schedule button (1): Done"
+        metadata
+            x_record
+                label "Authorise and schedule button (1)"
+                value 100
+                series "Done"
+
+element "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::todo" as "record"
+    with
+        id "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::todo"
+        title "Authorise and schedule button (1): Still to do"
+        metadata
+            x_record
+                label "Authorise and schedule button (1)"
+                value 0
+                series "Still to do"
+
+element "st::root" as "analysis.task"
+    with
+        id "st::root"
+        title "Data Developer"
+
+element "st::area::source-control" as "analysis.task"
+    with
+        id "st::area::source-control"
+        title "Source control 44%"
+
+relation "st::link::1" as "analysis.decomposes"
+    with
+        id "st::link::1"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::source-control"
+
+element "st::dialog::source-control::commit" as "analysis.task"
+    with
+        id "st::dialog::source-control::commit"
+        title "Commit 33%"
+
+relation "st::link::2" as "analysis.decomposes"
+    with
+        id "st::link::2"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::source-control"
+            item
+                definition
+                    id "st::dialog::source-control::commit"
+
+element "st::dialog::source-control::push-and-pull" as "analysis.task"
+    with
+        id "st::dialog::source-control::push-and-pull"
+        title "Push and pull 53%"
+
+relation "st::link::3" as "analysis.decomposes"
+    with
+        id "st::link::3"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::source-control"
+            item
+                definition
+                    id "st::dialog::source-control::push-and-pull"
+
+element "st::area::compare" as "analysis.task"
+    with
+        id "st::area::compare"
+        title "Compare 41%"
+
+relation "st::link::4" as "analysis.decomposes"
+    with
+        id "st::link::4"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::compare"
+
+element "st::dialog::compare::mapping-review" as "analysis.task"
+    with
+        id "st::dialog::compare::mapping-review"
+        title "Mapping review 14%"
+
+relation "st::link::5" as "analysis.decomposes"
+    with
+        id "st::link::5"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::compare"
+            item
+                definition
+                    id "st::dialog::compare::mapping-review"
+
+element "st::dialog::compare::comparison-options" as "analysis.task"
+    with
+        id "st::dialog::compare::comparison-options"
+        title "Comparison options: Planned"
+
+relation "st::link::6" as "analysis.decomposes"
+    with
+        id "st::link::6"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::compare"
+            item
+                definition
+                    id "st::dialog::compare::comparison-options"
+
+element "st::area::deploy" as "analysis.task"
+    with
+        id "st::area::deploy"
+        title "Deploy 37%"
+
+relation "st::link::7" as "analysis.decomposes"
+    with
+        id "st::link::7"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::deploy"
+
+element "st::dialog::deploy::deploy-plan" as "analysis.task"
+    with
+        id "st::dialog::deploy::deploy-plan"
+        title "Deploy plan 38%"
+
+relation "st::link::8" as "analysis.decomposes"
+    with
+        id "st::link::8"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::deploy"
+            item
+                definition
+                    id "st::dialog::deploy::deploy-plan"
+
+element "st::dialog::deploy::deployment-receipt" as "analysis.task"
+    with
+        id "st::dialog::deploy::deployment-receipt"
+        title "Deployment receipt 50%"
+
+relation "st::link::9" as "analysis.decomposes"
+    with
+        id "st::link::9"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::deploy"
+            item
+                definition
+                    id "st::dialog::deploy::deployment-receipt"
+
+element "st::area::migrations" as "analysis.task"
+    with
+        id "st::area::migrations"
+        title "Migrations 46%"
+
+relation "st::link::10" as "analysis.decomposes"
+    with
+        id "st::link::10"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::migrations"
+
+element "st::area::move-data" as "analysis.task"
+    with
+        id "st::area::move-data"
+        title "Move data 54%"
+
+relation "st::link::11" as "analysis.decomposes"
+    with
+        id "st::link::11"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::move-data"
+
+element "st::dialog::move-data::transfer" as "analysis.task"
+    with
+        id "st::dialog::move-data::transfer"
+        title "Transfer 75%"
+
+relation "st::link::12" as "analysis.decomposes"
+    with
+        id "st::link::12"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::move-data"
+            item
+                definition
+                    id "st::dialog::move-data::transfer"
+
+element "st::area::test-data" as "analysis.task"
+    with
+        id "st::area::test-data"
+        title "Test data 71%"
+
+relation "st::link::13" as "analysis.decomposes"
+    with
+        id "st::link::13"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::test-data"
+
+element "st::dialog::test-data::masked-copy" as "analysis.task"
+    with
+        id "st::dialog::test-data::masked-copy"
+        title "Masked copy 94%"
+
+relation "st::link::14" as "analysis.decomposes"
+    with
+        id "st::link::14"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::test-data"
+            item
+                definition
+                    id "st::dialog::test-data::masked-copy"
+
+element "st::area::pipelines" as "analysis.task"
+    with
+        id "st::area::pipelines"
+        title "Pipelines 36%"
+
+relation "st::link::15" as "analysis.decomposes"
+    with
+        id "st::link::15"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::pipelines"
+
+element "st::dialog::pipelines::add-pipeline-node" as "analysis.task"
+    with
+        id "st::dialog::pipelines::add-pipeline-node"
+        title "Add pipeline node 75%"
+
+relation "st::link::16" as "analysis.decomposes"
+    with
+        id "st::link::16"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::pipelines"
+            item
+                definition
+                    id "st::dialog::pipelines::add-pipeline-node"
+
+element "st::dialog::pipelines::settle-unknown-run" as "analysis.task"
+    with
+        id "st::dialog::pipelines::settle-unknown-run"
+        title "Settle unknown run 22%"
+
+relation "st::link::17" as "analysis.decomposes"
+    with
+        id "st::link::17"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::pipelines"
+            item
+                definition
+                    id "st::dialog::pipelines::settle-unknown-run"
+
+element "st::area::streaming" as "analysis.task"
+    with
+        id "st::area::streaming"
+        title "Streaming 27%"
+
+relation "st::link::18" as "analysis.decomposes"
+    with
+        id "st::link::18"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::streaming"
+
+element "st::dialog::streaming::new-capture" as "analysis.task"
+    with
+        id "st::dialog::streaming::new-capture"
+        title "New capture 16%"
+
+relation "st::link::19" as "analysis.decomposes"
+    with
+        id "st::link::19"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::streaming"
+            item
+                definition
+                    id "st::dialog::streaming::new-capture"
+
+element "st::dialog::streaming::log-method-setup" as "analysis.task"
+    with
+        id "st::dialog::streaming::log-method-setup"
+        title "Log method setup 4%"
+
+relation "st::link::20" as "analysis.decomposes"
+    with
+        id "st::link::20"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::streaming"
+            item
+                definition
+                    id "st::dialog::streaming::log-method-setup"
+
+element "st::dialog::streaming::lag-limit" as "analysis.task"
+    with
+        id "st::dialog::streaming::lag-limit"
+        title "Lag limit 66%"
+
+relation "st::link::21" as "analysis.decomposes"
+    with
+        id "st::link::21"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::area::streaming"
+            item
+                definition
+                    id "st::dialog::streaming::lag-limit"
+
+element "st::area::environments" as "analysis.task"
+    with
+        id "st::area::environments"
+        title "Environments 25%"
+
+relation "st::link::22" as "analysis.decomposes"
+    with
+        id "st::link::22"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::environments"
+
+element "st::area::lineage" as "analysis.task"
+    with
+        id "st::area::lineage"
+        title "Lineage 0%"
+
+relation "st::link::23" as "analysis.decomposes"
+    with
+        id "st::link::23"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::lineage"
+
+element "st::area::data-contracts" as "analysis.task"
+    with
+        id "st::area::data-contracts"
+        title "Data contracts 1%"
+
+relation "st::link::24" as "analysis.decomposes"
+    with
+        id "st::link::24"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::data-contracts"
+
+element "st::area::api-designer" as "analysis.task"
+    with
+        id "st::area::api-designer"
+        title "API designer 0%"
+
+relation "st::link::25" as "analysis.decomposes"
+    with
+        id "st::link::25"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::area::api-designer"
+
+element "st::shared" as "analysis.task"
+    with
+        id "st::shared"
+        title "Shared dialogs"
+
+relation "st::link::26" as "analysis.decomposes"
+    with
+        id "st::link::26"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::root"
+            item
+                definition
+                    id "st::shared"
+
+element "st::shared::schedule-authority" as "analysis.task"
+    with
+        id "st::shared::schedule-authority"
+        title "Schedule authority 87%"
+
+relation "st::link::27" as "analysis.decomposes"
+    with
+        id "st::link::27"
+        title "has"
+        endpoints
+            item
+                definition
+                    id "st::shared"
+            item
+                definition
+                    id "st::shared::schedule-authority"
+
+element "st::module::project-manager" as "analysis.task"
+    with
+        id "st::module::project-manager"
+        title "Project Manager"
+
+relation "st::link::28" as "depends"
+    with
+        id "st::link::28"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::source-control"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::29" as "depends"
+    with
+        id "st::link::29"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::compare"
+            item
+                definition
+                    id "st::area::source-control"
+
+relation "st::link::30" as "depends"
+    with
+        id "st::link::30"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::deploy"
+            item
+                definition
+                    id "st::area::compare"
+
+relation "st::link::31" as "depends"
+    with
+        id "st::link::31"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::deploy"
+            item
+                definition
+                    id "st::area::environments"
+
+relation "st::link::32" as "depends"
+    with
+        id "st::link::32"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::deploy"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::33" as "depends"
+    with
+        id "st::link::33"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::migrations"
+            item
+                definition
+                    id "st::area::source-control"
+
+relation "st::link::34" as "depends"
+    with
+        id "st::link::34"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::migrations"
+            item
+                definition
+                    id "st::area::compare"
+
+element "st::module::data-and-engine-manager" as "analysis.task"
+    with
+        id "st::module::data-and-engine-manager"
+        title "Data & Engine Manager"
+
+relation "st::link::35" as "depends"
+    with
+        id "st::link::35"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::test-data"
+            item
+                definition
+                    id "st::module::data-and-engine-manager"
+
+relation "st::link::36" as "depends"
+    with
+        id "st::link::36"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::pipelines"
+            item
+                definition
+                    id "st::area::move-data"
+
+relation "st::link::37" as "depends"
+    with
+        id "st::link::37"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::streaming"
+            item
+                definition
+                    id "st::area::move-data"
+
+element "st::module::user-dashboard" as "analysis.task"
+    with
+        id "st::module::user-dashboard"
+        title "User Dashboard"
+
+relation "st::link::38" as "depends"
+    with
+        id "st::link::38"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::streaming"
+            item
+                definition
+                    id "st::module::user-dashboard"
+
+relation "st::link::39" as "depends"
+    with
+        id "st::link::39"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::environments"
+            item
+                definition
+                    id "st::module::data-and-engine-manager"
+
+relation "st::link::40" as "depends"
+    with
+        id "st::link::40"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::lineage"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::41" as "depends"
+    with
+        id "st::link::41"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::lineage"
+            item
+                definition
+                    id "st::area::pipelines"
+
+relation "st::link::42" as "depends"
+    with
+        id "st::link::42"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::data-contracts"
+            item
+                definition
+                    id "st::module::project-manager"
+
+relation "st::link::43" as "depends"
+    with
+        id "st::link::43"
+        title "Needs"
+        endpoints
+            item
+                definition
+                    id "st::area::api-designer"
+            item
+                definition
+                    id "st::module::project-manager"
+
+view "overview" as "chart.basic@1"
+    with
+        id "overview"
+        title "Data Developer: how much of each work area is done"
+        selection
+            include
+                item
+                    id "st::area::source-control::done"
+                item
+                    id "st::area::source-control::todo"
+                item
+                    id "st::area::compare::done"
+                item
+                    id "st::area::compare::todo"
+                item
+                    id "st::area::deploy::done"
+                item
+                    id "st::area::deploy::todo"
+                item
+                    id "st::area::migrations::done"
+                item
+                    id "st::area::migrations::todo"
+                item
+                    id "st::area::move-data::done"
+                item
+                    id "st::area::move-data::todo"
+                item
+                    id "st::area::test-data::done"
+                item
+                    id "st::area::test-data::todo"
+                item
+                    id "st::area::pipelines::done"
+                item
+                    id "st::area::pipelines::todo"
+                item
+                    id "st::area::streaming::done"
+                item
+                    id "st::area::streaming::todo"
+                item
+                    id "st::area::environments::done"
+                item
+                    id "st::area::environments::todo"
+                item
+                    id "st::area::lineage::done"
+                item
+                    id "st::area::lineage::todo"
+                item
+                    id "st::area::data-contracts::done"
+                item
+                    id "st::area::data-contracts::todo"
+                item
+                    id "st::area::api-designer::done"
+                item
+                    id "st::area::api-designer::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::area::source-control::done"
+                    item
+                        id "st::area::source-control::todo"
+                    item
+                        id "st::area::compare::done"
+                    item
+                        id "st::area::compare::todo"
+                    item
+                        id "st::area::deploy::done"
+                    item
+                        id "st::area::deploy::todo"
+                    item
+                        id "st::area::migrations::done"
+                    item
+                        id "st::area::migrations::todo"
+                    item
+                        id "st::area::move-data::done"
+                    item
+                        id "st::area::move-data::todo"
+                    item
+                        id "st::area::test-data::done"
+                    item
+                        id "st::area::test-data::todo"
+                    item
+                        id "st::area::pipelines::done"
+                    item
+                        id "st::area::pipelines::todo"
+                    item
+                        id "st::area::streaming::done"
+                    item
+                        id "st::area::streaming::todo"
+                    item
+                        id "st::area::environments::done"
+                    item
+                        id "st::area::environments::todo"
+                    item
+                        id "st::area::lineage::done"
+                    item
+                        id "st::area::lineage::todo"
+                    item
+                        id "st::area::data-contracts::done"
+                    item
+                        id "st::area::data-contracts::todo"
+                    item
+                        id "st::area::api-designer::done"
+                    item
+                        id "st::area::api-designer::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1512
+                height 400
+        background
+            color "#ffffff"
+
+view "area-source-control" as "chart.basic@1"
+    with
+        id "area-source-control"
+        title "Source control: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::source-control::source-commit::done"
+                item
+                    id "st::group::source-control::source-commit::todo"
+                item
+                    id "st::group::source-control::source-branch::done"
+                item
+                    id "st::group::source-control::source-branch::todo"
+                item
+                    id "st::group::source-control::source-remote::done"
+                item
+                    id "st::group::source-control::source-remote::todo"
+                item
+                    id "st::group::source-control::source-structure::done"
+                item
+                    id "st::group::source-control::source-structure::todo"
+                item
+                    id "st::group::source-control::history-log::done"
+                item
+                    id "st::group::source-control::history-log::todo"
+                item
+                    id "st::group::source-control::history-fix::done"
+                item
+                    id "st::group::source-control::history-fix::todo"
+                item
+                    id "st::dialog::source-control::commit::done"
+                item
+                    id "st::dialog::source-control::commit::todo"
+                item
+                    id "st::dialog::source-control::push-and-pull::done"
+                item
+                    id "st::dialog::source-control::push-and-pull::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::source-control::source-commit::done"
+                    item
+                        id "st::group::source-control::source-commit::todo"
+                    item
+                        id "st::group::source-control::source-branch::done"
+                    item
+                        id "st::group::source-control::source-branch::todo"
+                    item
+                        id "st::group::source-control::source-remote::done"
+                    item
+                        id "st::group::source-control::source-remote::todo"
+                    item
+                        id "st::group::source-control::source-structure::done"
+                    item
+                        id "st::group::source-control::source-structure::todo"
+                    item
+                        id "st::group::source-control::history-log::done"
+                    item
+                        id "st::group::source-control::history-log::todo"
+                    item
+                        id "st::group::source-control::history-fix::done"
+                    item
+                        id "st::group::source-control::history-fix::todo"
+                    item
+                        id "st::dialog::source-control::commit::done"
+                    item
+                        id "st::dialog::source-control::commit::todo"
+                    item
+                        id "st::dialog::source-control::push-and-pull::done"
+                    item
+                        id "st::dialog::source-control::push-and-pull::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1224
+                height 400
+        background
+            color "#ffffff"
+
+view "area-compare" as "chart.basic@1"
+    with
+        id "area-compare"
+        title "Compare: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::compare::compare-compare::done"
+                item
+                    id "st::group::compare::compare-compare::todo"
+                item
+                    id "st::group::compare::compare-sides::done"
+                item
+                    id "st::group::compare::compare-sides::todo"
+                item
+                    id "st::group::compare::compare-options::done"
+                item
+                    id "st::group::compare::compare-options::todo"
+                item
+                    id "st::group::compare::plan-plan::done"
+                item
+                    id "st::group::compare::plan-plan::todo"
+                item
+                    id "st::group::compare::plan-mapping::done"
+                item
+                    id "st::group::compare::plan-mapping::todo"
+                item
+                    id "st::group::compare::plan-order::done"
+                item
+                    id "st::group::compare::plan-order::todo"
+                item
+                    id "st::dialog::compare::mapping-review::done"
+                item
+                    id "st::dialog::compare::mapping-review::todo"
+                item
+                    id "st::dialog::compare::comparison-options::done"
+                item
+                    id "st::dialog::compare::comparison-options::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::compare::compare-compare::done"
+                    item
+                        id "st::group::compare::compare-compare::todo"
+                    item
+                        id "st::group::compare::compare-sides::done"
+                    item
+                        id "st::group::compare::compare-sides::todo"
+                    item
+                        id "st::group::compare::compare-options::done"
+                    item
+                        id "st::group::compare::compare-options::todo"
+                    item
+                        id "st::group::compare::plan-plan::done"
+                    item
+                        id "st::group::compare::plan-plan::todo"
+                    item
+                        id "st::group::compare::plan-mapping::done"
+                    item
+                        id "st::group::compare::plan-mapping::todo"
+                    item
+                        id "st::group::compare::plan-order::done"
+                    item
+                        id "st::group::compare::plan-order::todo"
+                    item
+                        id "st::dialog::compare::mapping-review::done"
+                    item
+                        id "st::dialog::compare::mapping-review::todo"
+                    item
+                        id "st::dialog::compare::comparison-options::done"
+                    item
+                        id "st::dialog::compare::comparison-options::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1400
+                height 400
+        background
+            color "#ffffff"
+
+view "area-deploy" as "chart.basic@1"
+    with
+        id "area-deploy"
+        title "Deploy: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::deploy::deploy-deploy::done"
+                item
+                    id "st::group::deploy::deploy-deploy::todo"
+                item
+                    id "st::group::deploy::deploy-plan::done"
+                item
+                    id "st::group::deploy::deploy-plan::todo"
+                item
+                    id "st::group::deploy::deploy-record::done"
+                item
+                    id "st::group::deploy::deploy-record::todo"
+                item
+                    id "st::group::deploy::safeguards-checks::done"
+                item
+                    id "st::group::deploy::safeguards-checks::todo"
+                item
+                    id "st::group::deploy::promote-path::done"
+                item
+                    id "st::group::deploy::promote-path::todo"
+                item
+                    id "st::dialog::deploy::deploy-plan::done"
+                item
+                    id "st::dialog::deploy::deploy-plan::todo"
+                item
+                    id "st::dialog::deploy::deployment-receipt::done"
+                item
+                    id "st::dialog::deploy::deployment-receipt::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::deploy::deploy-deploy::done"
+                    item
+                        id "st::group::deploy::deploy-deploy::todo"
+                    item
+                        id "st::group::deploy::deploy-plan::done"
+                    item
+                        id "st::group::deploy::deploy-plan::todo"
+                    item
+                        id "st::group::deploy::deploy-record::done"
+                    item
+                        id "st::group::deploy::deploy-record::todo"
+                    item
+                        id "st::group::deploy::safeguards-checks::done"
+                    item
+                        id "st::group::deploy::safeguards-checks::todo"
+                    item
+                        id "st::group::deploy::promote-path::done"
+                    item
+                        id "st::group::deploy::promote-path::todo"
+                    item
+                        id "st::dialog::deploy::deploy-plan::done"
+                    item
+                        id "st::dialog::deploy::deploy-plan::todo"
+                    item
+                        id "st::dialog::deploy::deployment-receipt::done"
+                    item
+                        id "st::dialog::deploy::deployment-receipt::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1267
+                height 400
+        background
+            color "#ffffff"
+
+view "area-migrations" as "chart.basic@1"
+    with
+        id "area-migrations"
+        title "Migrations: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::migrations::migration-migration::done"
+                item
+                    id "st::group::migrations::migration-migration::todo"
+                item
+                    id "st::group::migrations::migration-record::done"
+                item
+                    id "st::group::migrations::migration-record::todo"
+                item
+                    id "st::group::migrations::migration-remote::done"
+                item
+                    id "st::group::migrations::migration-remote::todo"
+                item
+                    id "st::group::migrations::drift-drift::done"
+                item
+                    id "st::group::migrations::drift-drift::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::migrations::migration-migration::done"
+                    item
+                        id "st::group::migrations::migration-migration::todo"
+                    item
+                        id "st::group::migrations::migration-record::done"
+                    item
+                        id "st::group::migrations::migration-record::todo"
+                    item
+                        id "st::group::migrations::migration-remote::done"
+                    item
+                        id "st::group::migrations::migration-remote::todo"
+                    item
+                        id "st::group::migrations::drift-drift::done"
+                    item
+                        id "st::group::migrations::drift-drift::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-move-data" as "chart.basic@1"
+    with
+        id "area-move-data"
+        title "Move data: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::move-data::move-move::done"
+                item
+                    id "st::group::move-data::move-move::todo"
+                item
+                    id "st::group::move-data::move-format::done"
+                item
+                    id "st::group::move-data::move-format::todo"
+                item
+                    id "st::group::move-data::move-progress::done"
+                item
+                    id "st::group::move-data::move-progress::todo"
+                item
+                    id "st::group::move-data::mapping-mapping::done"
+                item
+                    id "st::group::move-data::mapping-mapping::todo"
+                item
+                    id "st::group::move-data::saved-saved::done"
+                item
+                    id "st::group::move-data::saved-saved::todo"
+                item
+                    id "st::group::move-data::preview-preview::done"
+                item
+                    id "st::group::move-data::preview-preview::todo"
+                item
+                    id "st::dialog::move-data::transfer::done"
+                item
+                    id "st::dialog::move-data::transfer::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::move-data::move-move::done"
+                    item
+                        id "st::group::move-data::move-move::todo"
+                    item
+                        id "st::group::move-data::move-format::done"
+                    item
+                        id "st::group::move-data::move-format::todo"
+                    item
+                        id "st::group::move-data::move-progress::done"
+                    item
+                        id "st::group::move-data::move-progress::todo"
+                    item
+                        id "st::group::move-data::mapping-mapping::done"
+                    item
+                        id "st::group::move-data::mapping-mapping::todo"
+                    item
+                        id "st::group::move-data::saved-saved::done"
+                    item
+                        id "st::group::move-data::saved-saved::todo"
+                    item
+                        id "st::group::move-data::preview-preview::done"
+                    item
+                        id "st::group::move-data::preview-preview::todo"
+                    item
+                        id "st::dialog::move-data::transfer::done"
+                    item
+                        id "st::dialog::move-data::transfer::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 882
+                height 400
+        background
+            color "#ffffff"
+
+view "group-move-data-move-format" as "chart.basic@1"
+    with
+        id "group-move-data-move-format"
+        title "Move data, Format: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::move-format-csv::done"
+                item
+                    id "st::control::move-format-csv::todo"
+                item
+                    id "st::control::move-format-json::done"
+                item
+                    id "st::control::move-format-json::todo"
+                item
+                    id "st::control::move-format-excel::done"
+                item
+                    id "st::control::move-format-excel::todo"
+                item
+                    id "st::control::move-format-ods::done"
+                item
+                    id "st::control::move-format-ods::todo"
+                item
+                    id "st::control::move-format-sql::done"
+                item
+                    id "st::control::move-format-sql::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::move-format-csv::done"
+                    item
+                        id "st::control::move-format-csv::todo"
+                    item
+                        id "st::control::move-format-json::done"
+                    item
+                        id "st::control::move-format-json::todo"
+                    item
+                        id "st::control::move-format-excel::done"
+                    item
+                        id "st::control::move-format-excel::todo"
+                    item
+                        id "st::control::move-format-ods::done"
+                    item
+                        id "st::control::move-format-ods::todo"
+                    item
+                        id "st::control::move-format-sql::done"
+                    item
+                        id "st::control::move-format-sql::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-test-data" as "chart.basic@1"
+    with
+        id "area-test-data"
+        title "Test data: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::test-data::create-create::done"
+                item
+                    id "st::group::test-data::create-create::todo"
+                item
+                    id "st::group::test-data::create-size::done"
+                item
+                    id "st::group::test-data::create-size::todo"
+                item
+                    id "st::group::test-data::rules-rules::done"
+                item
+                    id "st::group::test-data::rules-rules::todo"
+                item
+                    id "st::group::test-data::report-report::done"
+                item
+                    id "st::group::test-data::report-report::todo"
+                item
+                    id "st::dialog::test-data::masked-copy::done"
+                item
+                    id "st::dialog::test-data::masked-copy::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::test-data::create-create::done"
+                    item
+                        id "st::group::test-data::create-create::todo"
+                    item
+                        id "st::group::test-data::create-size::done"
+                    item
+                        id "st::group::test-data::create-size::todo"
+                    item
+                        id "st::group::test-data::rules-rules::done"
+                    item
+                        id "st::group::test-data::rules-rules::todo"
+                    item
+                        id "st::group::test-data::report-report::done"
+                    item
+                        id "st::group::test-data::report-report::todo"
+                    item
+                        id "st::dialog::test-data::masked-copy::done"
+                    item
+                        id "st::dialog::test-data::masked-copy::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 710
+                height 400
+        background
+            color "#ffffff"
+
+view "area-pipelines" as "chart.basic@1"
+    with
+        id "area-pipelines"
+        title "Pipelines: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::pipelines::pipeline-pipeline::done"
+                item
+                    id "st::group::pipelines::pipeline-pipeline::todo"
+                item
+                    id "st::group::pipelines::pipeline-run::done"
+                item
+                    id "st::group::pipelines::pipeline-run::todo"
+                item
+                    id "st::group::pipelines::pipeline-schedule::done"
+                item
+                    id "st::group::pipelines::pipeline-schedule::todo"
+                item
+                    id "st::group::pipelines::pipeline-nodes::done"
+                item
+                    id "st::group::pipelines::pipeline-nodes::todo"
+                item
+                    id "st::group::pipelines::pipeline-runs::done"
+                item
+                    id "st::group::pipelines::pipeline-runs::todo"
+                item
+                    id "st::group::pipelines::nodes-sources::done"
+                item
+                    id "st::group::pipelines::nodes-sources::todo"
+                item
+                    id "st::group::pipelines::layout-canvas::done"
+                item
+                    id "st::group::pipelines::layout-canvas::todo"
+                item
+                    id "st::dialog::pipelines::add-pipeline-node::done"
+                item
+                    id "st::dialog::pipelines::add-pipeline-node::todo"
+                item
+                    id "st::dialog::pipelines::settle-unknown-run::done"
+                item
+                    id "st::dialog::pipelines::settle-unknown-run::todo"
+                item
+                    id "st::shared::schedule-authority::done"
+                item
+                    id "st::shared::schedule-authority::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::pipelines::pipeline-pipeline::done"
+                    item
+                        id "st::group::pipelines::pipeline-pipeline::todo"
+                    item
+                        id "st::group::pipelines::pipeline-run::done"
+                    item
+                        id "st::group::pipelines::pipeline-run::todo"
+                    item
+                        id "st::group::pipelines::pipeline-schedule::done"
+                    item
+                        id "st::group::pipelines::pipeline-schedule::todo"
+                    item
+                        id "st::group::pipelines::pipeline-nodes::done"
+                    item
+                        id "st::group::pipelines::pipeline-nodes::todo"
+                    item
+                        id "st::group::pipelines::pipeline-runs::done"
+                    item
+                        id "st::group::pipelines::pipeline-runs::todo"
+                    item
+                        id "st::group::pipelines::nodes-sources::done"
+                    item
+                        id "st::group::pipelines::nodes-sources::todo"
+                    item
+                        id "st::group::pipelines::layout-canvas::done"
+                    item
+                        id "st::group::pipelines::layout-canvas::todo"
+                    item
+                        id "st::dialog::pipelines::add-pipeline-node::done"
+                    item
+                        id "st::dialog::pipelines::add-pipeline-node::todo"
+                    item
+                        id "st::dialog::pipelines::settle-unknown-run::done"
+                    item
+                        id "st::dialog::pipelines::settle-unknown-run::todo"
+                    item
+                        id "st::shared::schedule-authority::done"
+                    item
+                        id "st::shared::schedule-authority::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1750
+                height 400
+        background
+            color "#ffffff"
+
+view "group-pipelines-pipeline-schedule" as "chart.basic@1"
+    with
+        id "group-pipelines-pipeline-schedule"
+        title "Pipelines, Schedule: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::pipeline-schedule-schedule::done"
+                item
+                    id "st::control::pipeline-schedule-schedule::todo"
+                item
+                    id "st::control::pipeline-schedule-authorise-per-server::done"
+                item
+                    id "st::control::pipeline-schedule-authorise-per-server::todo"
+                item
+                    id "st::control::pipeline-schedule-pause::done"
+                item
+                    id "st::control::pipeline-schedule-pause::todo"
+                item
+                    id "st::control::pipeline-schedule-resume::done"
+                item
+                    id "st::control::pipeline-schedule-resume::todo"
+                item
+                    id "st::control::pipeline-schedule-run-once-now::done"
+                item
+                    id "st::control::pipeline-schedule-run-once-now::todo"
+                item
+                    id "st::control::pipeline-schedule-revoke::done"
+                item
+                    id "st::control::pipeline-schedule-revoke::todo"
+                item
+                    id "st::control::pipeline-schedule-remove::done"
+                item
+                    id "st::control::pipeline-schedule-remove::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::pipeline-schedule-schedule::done"
+                    item
+                        id "st::control::pipeline-schedule-schedule::todo"
+                    item
+                        id "st::control::pipeline-schedule-authorise-per-server::done"
+                    item
+                        id "st::control::pipeline-schedule-authorise-per-server::todo"
+                    item
+                        id "st::control::pipeline-schedule-pause::done"
+                    item
+                        id "st::control::pipeline-schedule-pause::todo"
+                    item
+                        id "st::control::pipeline-schedule-resume::done"
+                    item
+                        id "st::control::pipeline-schedule-resume::todo"
+                    item
+                        id "st::control::pipeline-schedule-run-once-now::done"
+                    item
+                        id "st::control::pipeline-schedule-run-once-now::todo"
+                    item
+                        id "st::control::pipeline-schedule-revoke::done"
+                    item
+                        id "st::control::pipeline-schedule-revoke::todo"
+                    item
+                        id "st::control::pipeline-schedule-remove::done"
+                    item
+                        id "st::control::pipeline-schedule-remove::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1071
+                height 400
+        background
+            color "#ffffff"
+
+view "area-streaming-groups-1" as "chart.basic@1"
+    with
+        id "area-streaming-groups-1"
+        title "Streaming: how much of each button group is done, part 1 of 2"
+        selection
+            include
+                item
+                    id "st::group::streaming::cdc-capture::done"
+                item
+                    id "st::group::streaming::cdc-capture::todo"
+                item
+                    id "st::group::streaming::cdc-flow::done"
+                item
+                    id "st::group::streaming::cdc-flow::todo"
+                item
+                    id "st::group::streaming::cdc-method::done"
+                item
+                    id "st::group::streaming::cdc-method::todo"
+                item
+                    id "st::group::streaming::cdc-targets::done"
+                item
+                    id "st::group::streaming::cdc-targets::todo"
+                item
+                    id "st::group::streaming::cdc-schema::done"
+                item
+                    id "st::group::streaming::cdc-schema::todo"
+                item
+                    id "st::group::streaming::cdc-schedule::done"
+                item
+                    id "st::group::streaming::cdc-schedule::todo"
+                item
+                    id "st::group::streaming::health-health::done"
+                item
+                    id "st::group::streaming::health-health::todo"
+                item
+                    id "st::group::streaming::health-alert-rules::done"
+                item
+                    id "st::group::streaming::health-alert-rules::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::streaming::cdc-capture::done"
+                    item
+                        id "st::group::streaming::cdc-capture::todo"
+                    item
+                        id "st::group::streaming::cdc-flow::done"
+                    item
+                        id "st::group::streaming::cdc-flow::todo"
+                    item
+                        id "st::group::streaming::cdc-method::done"
+                    item
+                        id "st::group::streaming::cdc-method::todo"
+                    item
+                        id "st::group::streaming::cdc-targets::done"
+                    item
+                        id "st::group::streaming::cdc-targets::todo"
+                    item
+                        id "st::group::streaming::cdc-schema::done"
+                    item
+                        id "st::group::streaming::cdc-schema::todo"
+                    item
+                        id "st::group::streaming::cdc-schedule::done"
+                    item
+                        id "st::group::streaming::cdc-schedule::todo"
+                    item
+                        id "st::group::streaming::health-health::done"
+                    item
+                        id "st::group::streaming::health-health::todo"
+                    item
+                        id "st::group::streaming::health-alert-rules::done"
+                    item
+                        id "st::group::streaming::health-alert-rules::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 944
+                height 400
+        background
+            color "#ffffff"
+
+view "area-streaming-groups-2" as "chart.basic@1"
+    with
+        id "area-streaming-groups-2"
+        title "Streaming: how much of each button group is done, part 2 of 2"
+        selection
+            include
+                item
+                    id "st::group::streaming::replication-manage::done"
+                item
+                    id "st::group::streaming::replication-manage::todo"
+                item
+                    id "st::group::streaming::replication-check::done"
+                item
+                    id "st::group::streaming::replication-check::todo"
+                item
+                    id "st::group::streaming::replication-topology::done"
+                item
+                    id "st::group::streaming::replication-topology::todo"
+                item
+                    id "st::group::streaming::replication-limits::done"
+                item
+                    id "st::group::streaming::replication-limits::todo"
+                item
+                    id "st::group::streaming::history-events::done"
+                item
+                    id "st::group::streaming::history-events::todo"
+                item
+                    id "st::group::streaming::history-lag-limit::done"
+                item
+                    id "st::group::streaming::history-lag-limit::todo"
+                item
+                    id "st::group::streaming::schedule-observe::done"
+                item
+                    id "st::group::streaming::schedule-observe::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::streaming::replication-manage::done"
+                    item
+                        id "st::group::streaming::replication-manage::todo"
+                    item
+                        id "st::group::streaming::replication-check::done"
+                    item
+                        id "st::group::streaming::replication-check::todo"
+                    item
+                        id "st::group::streaming::replication-topology::done"
+                    item
+                        id "st::group::streaming::replication-topology::todo"
+                    item
+                        id "st::group::streaming::replication-limits::done"
+                    item
+                        id "st::group::streaming::replication-limits::todo"
+                    item
+                        id "st::group::streaming::history-events::done"
+                    item
+                        id "st::group::streaming::history-events::todo"
+                    item
+                        id "st::group::streaming::history-lag-limit::done"
+                    item
+                        id "st::group::streaming::history-lag-limit::todo"
+                    item
+                        id "st::group::streaming::schedule-observe::done"
+                    item
+                        id "st::group::streaming::schedule-observe::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 826
+                height 400
+        background
+            color "#ffffff"
+
+view "area-streaming-dialogs" as "chart.basic@1"
+    with
+        id "area-streaming-dialogs"
+        title "Streaming: how much of each dialog is done"
+        selection
+            include
+                item
+                    id "st::dialog::streaming::new-capture::done"
+                item
+                    id "st::dialog::streaming::new-capture::todo"
+                item
+                    id "st::dialog::streaming::log-method-setup::done"
+                item
+                    id "st::dialog::streaming::log-method-setup::todo"
+                item
+                    id "st::dialog::streaming::lag-limit::done"
+                item
+                    id "st::dialog::streaming::lag-limit::todo"
+                item
+                    id "st::shared::schedule-authority::done"
+                item
+                    id "st::shared::schedule-authority::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::dialog::streaming::new-capture::done"
+                    item
+                        id "st::dialog::streaming::new-capture::todo"
+                    item
+                        id "st::dialog::streaming::log-method-setup::done"
+                    item
+                        id "st::dialog::streaming::log-method-setup::todo"
+                    item
+                        id "st::dialog::streaming::lag-limit::done"
+                    item
+                        id "st::dialog::streaming::lag-limit::todo"
+                    item
+                        id "st::shared::schedule-authority::done"
+                    item
+                        id "st::shared::schedule-authority::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 700
+                height 400
+        background
+            color "#ffffff"
+
+view "group-streaming-cdc-schedule" as "chart.basic@1"
+    with
+        id "group-streaming-cdc-schedule"
+        title "Streaming, Schedule: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::cdc-schedule-schedule-passes::done"
+                item
+                    id "st::control::cdc-schedule-schedule-passes::todo"
+                item
+                    id "st::control::cdc-schedule-authorise-per-server::done"
+                item
+                    id "st::control::cdc-schedule-authorise-per-server::todo"
+                item
+                    id "st::control::cdc-schedule-pause::done"
+                item
+                    id "st::control::cdc-schedule-pause::todo"
+                item
+                    id "st::control::cdc-schedule-resume::done"
+                item
+                    id "st::control::cdc-schedule-resume::todo"
+                item
+                    id "st::control::cdc-schedule-run-once-now::done"
+                item
+                    id "st::control::cdc-schedule-run-once-now::todo"
+                item
+                    id "st::control::cdc-schedule-revoke::done"
+                item
+                    id "st::control::cdc-schedule-revoke::todo"
+                item
+                    id "st::control::cdc-schedule-remove::done"
+                item
+                    id "st::control::cdc-schedule-remove::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::cdc-schedule-schedule-passes::done"
+                    item
+                        id "st::control::cdc-schedule-schedule-passes::todo"
+                    item
+                        id "st::control::cdc-schedule-authorise-per-server::done"
+                    item
+                        id "st::control::cdc-schedule-authorise-per-server::todo"
+                    item
+                        id "st::control::cdc-schedule-pause::done"
+                    item
+                        id "st::control::cdc-schedule-pause::todo"
+                    item
+                        id "st::control::cdc-schedule-resume::done"
+                    item
+                        id "st::control::cdc-schedule-resume::todo"
+                    item
+                        id "st::control::cdc-schedule-run-once-now::done"
+                    item
+                        id "st::control::cdc-schedule-run-once-now::todo"
+                    item
+                        id "st::control::cdc-schedule-revoke::done"
+                    item
+                        id "st::control::cdc-schedule-revoke::todo"
+                    item
+                        id "st::control::cdc-schedule-remove::done"
+                    item
+                        id "st::control::cdc-schedule-remove::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1036
+                height 400
+        background
+            color "#ffffff"
+
+view "group-streaming-schedule-observe" as "chart.basic@1"
+    with
+        id "group-streaming-schedule-observe"
+        title "Streaming, Observe: how much of each control is done"
+        selection
+            include
+                item
+                    id "st::control::schedule-observe-schedule-observations::done"
+                item
+                    id "st::control::schedule-observe-schedule-observations::todo"
+                item
+                    id "st::control::schedule-observe-authorise-read-only::done"
+                item
+                    id "st::control::schedule-observe-authorise-read-only::todo"
+                item
+                    id "st::control::schedule-observe-pause::done"
+                item
+                    id "st::control::schedule-observe-pause::todo"
+                item
+                    id "st::control::schedule-observe-resume::done"
+                item
+                    id "st::control::schedule-observe-resume::todo"
+                item
+                    id "st::control::schedule-observe-run-once-now::done"
+                item
+                    id "st::control::schedule-observe-run-once-now::todo"
+                item
+                    id "st::control::schedule-observe-revoke::done"
+                item
+                    id "st::control::schedule-observe-revoke::todo"
+                item
+                    id "st::control::schedule-observe-remove::done"
+                item
+                    id "st::control::schedule-observe-remove::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::control::schedule-observe-schedule-observations::done"
+                    item
+                        id "st::control::schedule-observe-schedule-observations::todo"
+                    item
+                        id "st::control::schedule-observe-authorise-read-only::done"
+                    item
+                        id "st::control::schedule-observe-authorise-read-only::todo"
+                    item
+                        id "st::control::schedule-observe-pause::done"
+                    item
+                        id "st::control::schedule-observe-pause::todo"
+                    item
+                        id "st::control::schedule-observe-resume::done"
+                    item
+                        id "st::control::schedule-observe-resume::todo"
+                    item
+                        id "st::control::schedule-observe-run-once-now::done"
+                    item
+                        id "st::control::schedule-observe-run-once-now::todo"
+                    item
+                        id "st::control::schedule-observe-revoke::done"
+                    item
+                        id "st::control::schedule-observe-revoke::todo"
+                    item
+                        id "st::control::schedule-observe-remove::done"
+                    item
+                        id "st::control::schedule-observe-remove::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1071
+                height 400
+        background
+            color "#ffffff"
+
+view "area-environments" as "chart.basic@1"
+    with
+        id "area-environments"
+        title "Environments: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::environments::environments-path::done"
+                item
+                    id "st::group::environments::environments-path::todo"
+                item
+                    id "st::group::environments::environments-rules::done"
+                item
+                    id "st::group::environments::environments-rules::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::environments::environments-path::done"
+                    item
+                        id "st::group::environments::environments-path::todo"
+                    item
+                        id "st::group::environments::environments-rules::done"
+                    item
+                        id "st::group::environments::environments-rules::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-lineage" as "chart.basic@1"
+    with
+        id "area-lineage"
+        title "Lineage: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::lineage::explore-scope::done"
+                item
+                    id "st::group::lineage::explore-scope::todo"
+                item
+                    id "st::group::lineage::explore-trace::done"
+                item
+                    id "st::group::lineage::explore-trace::todo"
+                item
+                    id "st::group::lineage::explore-view::done"
+                item
+                    id "st::group::lineage::explore-view::todo"
+                item
+                    id "st::group::lineage::explore-fields::done"
+                item
+                    id "st::group::lineage::explore-fields::todo"
+                item
+                    id "st::group::lineage::impact-analysis::done"
+                item
+                    id "st::group::lineage::impact-analysis::todo"
+                item
+                    id "st::group::lineage::history-snapshots::done"
+                item
+                    id "st::group::lineage::history-snapshots::todo"
+                item
+                    id "st::group::lineage::evidence-edge::done"
+                item
+                    id "st::group::lineage::evidence-edge::todo"
+                item
+                    id "st::group::lineage::evidence-sources::done"
+                item
+                    id "st::group::lineage::evidence-sources::todo"
+                item
+                    id "st::group::lineage::evidence-exchange::done"
+                item
+                    id "st::group::lineage::evidence-exchange::todo"
+                item
+                    id "st::group::lineage::project-keep::done"
+                item
+                    id "st::group::lineage::project-keep::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::lineage::explore-scope::done"
+                    item
+                        id "st::group::lineage::explore-scope::todo"
+                    item
+                        id "st::group::lineage::explore-trace::done"
+                    item
+                        id "st::group::lineage::explore-trace::todo"
+                    item
+                        id "st::group::lineage::explore-view::done"
+                    item
+                        id "st::group::lineage::explore-view::todo"
+                    item
+                        id "st::group::lineage::explore-fields::done"
+                    item
+                        id "st::group::lineage::explore-fields::todo"
+                    item
+                        id "st::group::lineage::impact-analysis::done"
+                    item
+                        id "st::group::lineage::impact-analysis::todo"
+                    item
+                        id "st::group::lineage::history-snapshots::done"
+                    item
+                        id "st::group::lineage::history-snapshots::todo"
+                    item
+                        id "st::group::lineage::evidence-edge::done"
+                    item
+                        id "st::group::lineage::evidence-edge::todo"
+                    item
+                        id "st::group::lineage::evidence-sources::done"
+                    item
+                        id "st::group::lineage::evidence-sources::todo"
+                    item
+                        id "st::group::lineage::evidence-exchange::done"
+                    item
+                        id "st::group::lineage::evidence-exchange::todo"
+                    item
+                        id "st::group::lineage::project-keep::done"
+                    item
+                        id "st::group::lineage::project-keep::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1180
+                height 400
+        background
+            color "#ffffff"
+
+view "area-data-contracts-groups-1" as "chart.basic@1"
+    with
+        id "area-data-contracts-groups-1"
+        title "Data contracts: how much of each button group is done, part 1 of 2"
+        selection
+            include
+                item
+                    id "st::group::data-contracts::contracts-find::done"
+                item
+                    id "st::group::data-contracts::contracts-find::todo"
+                item
+                    id "st::group::data-contracts::contracts-keep::done"
+                item
+                    id "st::group::data-contracts::contracts-keep::todo"
+                item
+                    id "st::group::data-contracts::contracts-exchange::done"
+                item
+                    id "st::group::data-contracts::contracts-exchange::todo"
+                item
+                    id "st::group::data-contracts::content-schema::done"
+                item
+                    id "st::group::data-contracts::content-schema::todo"
+                item
+                    id "st::group::data-contracts::content-serving::done"
+                item
+                    id "st::group::data-contracts::content-serving::todo"
+                item
+                    id "st::group::data-contracts::content-promises::done"
+                item
+                    id "st::group::data-contracts::content-promises::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::data-contracts::contracts-find::done"
+                    item
+                        id "st::group::data-contracts::contracts-find::todo"
+                    item
+                        id "st::group::data-contracts::contracts-keep::done"
+                    item
+                        id "st::group::data-contracts::contracts-keep::todo"
+                    item
+                        id "st::group::data-contracts::contracts-exchange::done"
+                    item
+                        id "st::group::data-contracts::contracts-exchange::todo"
+                    item
+                        id "st::group::data-contracts::content-schema::done"
+                    item
+                        id "st::group::data-contracts::content-schema::todo"
+                    item
+                        id "st::group::data-contracts::content-serving::done"
+                    item
+                        id "st::group::data-contracts::content-serving::todo"
+                    item
+                        id "st::group::data-contracts::content-promises::done"
+                    item
+                        id "st::group::data-contracts::content-promises::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 708
+                height 400
+        background
+            color "#ffffff"
+
+view "area-data-contracts-groups-2" as "chart.basic@1"
+    with
+        id "area-data-contracts-groups-2"
+        title "Data contracts: how much of each button group is done, part 2 of 2"
+        selection
+            include
+                item
+                    id "st::group::data-contracts::content-people::done"
+                item
+                    id "st::group::data-contracts::content-people::todo"
+                item
+                    id "st::group::data-contracts::binding-resource::done"
+                item
+                    id "st::group::data-contracts::binding-resource::todo"
+                item
+                    id "st::group::data-contracts::check-check::done"
+                item
+                    id "st::group::data-contracts::check-check::todo"
+                item
+                    id "st::group::data-contracts::versions-life-cycle::done"
+                item
+                    id "st::group::data-contracts::versions-life-cycle::todo"
+                item
+                    id "st::group::data-contracts::versions-versions::done"
+                item
+                    id "st::group::data-contracts::versions-versions::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::data-contracts::content-people::done"
+                    item
+                        id "st::group::data-contracts::content-people::todo"
+                    item
+                        id "st::group::data-contracts::binding-resource::done"
+                    item
+                        id "st::group::data-contracts::binding-resource::todo"
+                    item
+                        id "st::group::data-contracts::check-check::done"
+                    item
+                        id "st::group::data-contracts::check-check::todo"
+                    item
+                        id "st::group::data-contracts::versions-life-cycle::done"
+                    item
+                        id "st::group::data-contracts::versions-life-cycle::todo"
+                    item
+                        id "st::group::data-contracts::versions-versions::done"
+                    item
+                        id "st::group::data-contracts::versions-versions::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 620
+                height 400
+        background
+            color "#ffffff"
+
+view "area-api-designer" as "chart.basic@1"
+    with
+        id "area-api-designer"
+        title "API designer: how much of each group and dialog is done"
+        selection
+            include
+                item
+                    id "st::group::api-designer::definition-keep::done"
+                item
+                    id "st::group::api-designer::definition-keep::todo"
+                item
+                    id "st::group::api-designer::definition-exchange::done"
+                item
+                    id "st::group::api-designer::definition-exchange::todo"
+                item
+                    id "st::group::api-designer::definition-read::done"
+                item
+                    id "st::group::api-designer::definition-read::todo"
+                item
+                    id "st::group::api-designer::definition-check::done"
+                item
+                    id "st::group::api-designer::definition-check::todo"
+                item
+                    id "st::group::api-designer::design-operations::done"
+                item
+                    id "st::group::api-designer::design-operations::todo"
+                item
+                    id "st::group::api-designer::design-events::done"
+                item
+                    id "st::group::api-designer::design-events::todo"
+                item
+                    id "st::group::api-designer::design-shared::done"
+                item
+                    id "st::group::api-designer::design-shared::todo"
+                item
+                    id "st::group::api-designer::test-and-release-test::done"
+                item
+                    id "st::group::api-designer::test-and-release-test::todo"
+                item
+                    id "st::group::api-designer::test-and-release-release::done"
+                item
+                    id "st::group::api-designer::test-and-release-release::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::group::api-designer::definition-keep::done"
+                    item
+                        id "st::group::api-designer::definition-keep::todo"
+                    item
+                        id "st::group::api-designer::definition-exchange::done"
+                    item
+                        id "st::group::api-designer::definition-exchange::todo"
+                    item
+                        id "st::group::api-designer::definition-read::done"
+                    item
+                        id "st::group::api-designer::definition-read::todo"
+                    item
+                        id "st::group::api-designer::definition-check::done"
+                    item
+                        id "st::group::api-designer::definition-check::todo"
+                    item
+                        id "st::group::api-designer::design-operations::done"
+                    item
+                        id "st::group::api-designer::design-operations::todo"
+                    item
+                        id "st::group::api-designer::design-events::done"
+                    item
+                        id "st::group::api-designer::design-events::todo"
+                    item
+                        id "st::group::api-designer::design-shared::done"
+                    item
+                        id "st::group::api-designer::design-shared::todo"
+                    item
+                        id "st::group::api-designer::test-and-release-test::done"
+                    item
+                        id "st::group::api-designer::test-and-release-test::todo"
+                    item
+                        id "st::group::api-designer::test-and-release-release::done"
+                    item
+                        id "st::group::api-designer::test-and-release-release::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1062
+                height 400
+        background
+            color "#ffffff"
+
+view "dialog-schedule-authority" as "chart.basic@1"
+    with
+        id "dialog-schedule-authority"
+        title "Schedule authority: which parts are done"
+        selection
+            include
+                item
+                    id "st::part::schedule-authority::schedule-authority-window::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-window::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-cron-expression::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-cron-expression::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-time-zone::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-time-zone::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-days-of-authority::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-days-of-authority::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-target-name-typed::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-target-name-typed::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-effect-acknowledged::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-effect-acknowledged::todo"
+                item
+                    id "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::done"
+                item
+                    id "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::todo"
+        projection
+            options
+                records
+                    item
+                        id "st::part::schedule-authority::schedule-authority-window::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-window::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-cron-expression::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-cron-expression::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-time-zone::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-time-zone::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-days-of-authority::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-days-of-authority::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-one-authority-for-each-server::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-target-name-typed::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-target-name-typed::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-effect-acknowledged::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-effect-acknowledged::todo"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::done"
+                    item
+                        id "st::part::schedule-authority::schedule-authority-authorise-and-schedule-button::todo"
+                mark "bar"
+                x "metadata.x_record.label"
+                y "metadata.x_record.value"
+                series "metadata.x_record.series"
+                layers
+                    item
+                        mark "bar"
+                        color "#34976E"
+                    item
+                        mark "bar"
+                        color "#C6D5E6"
+                arrangement "percent"
+                unit "%"
+                width 1576
+                height 400
+        background
+            color "#ffffff"
+
+view "tree" as "wbs.tree@1"
+    with
+        id "tree"
+        title "Data Developer"
+        selection
+            include
+                item
+                    id "st::root"
+                item
+                    id "st::area::source-control"
+                item
+                    id "st::dialog::source-control::commit"
+                item
+                    id "st::dialog::source-control::push-and-pull"
+                item
+                    id "st::area::compare"
+                item
+                    id "st::dialog::compare::mapping-review"
+                item
+                    id "st::dialog::compare::comparison-options"
+                item
+                    id "st::area::deploy"
+                item
+                    id "st::dialog::deploy::deploy-plan"
+                item
+                    id "st::dialog::deploy::deployment-receipt"
+                item
+                    id "st::area::migrations"
+                item
+                    id "st::area::move-data"
+                item
+                    id "st::dialog::move-data::transfer"
+                item
+                    id "st::area::test-data"
+                item
+                    id "st::dialog::test-data::masked-copy"
+                item
+                    id "st::area::pipelines"
+                item
+                    id "st::dialog::pipelines::add-pipeline-node"
+                item
+                    id "st::dialog::pipelines::settle-unknown-run"
+                item
+                    id "st::area::streaming"
+                item
+                    id "st::dialog::streaming::new-capture"
+                item
+                    id "st::dialog::streaming::log-method-setup"
+                item
+                    id "st::dialog::streaming::lag-limit"
+                item
+                    id "st::area::environments"
+                item
+                    id "st::area::lineage"
+                item
+                    id "st::area::data-contracts"
+                item
+                    id "st::area::api-designer"
+                item
+                    id "st::shared"
+                item
+                    id "st::shared::schedule-authority"
+                item
+                    id "st::link::1"
+                item
+                    id "st::link::2"
+                item
+                    id "st::link::3"
+                item
+                    id "st::link::4"
+                item
+                    id "st::link::5"
+                item
+                    id "st::link::6"
+                item
+                    id "st::link::7"
+                item
+                    id "st::link::8"
+                item
+                    id "st::link::9"
+                item
+                    id "st::link::10"
+                item
+                    id "st::link::11"
+                item
+                    id "st::link::12"
+                item
+                    id "st::link::13"
+                item
+                    id "st::link::14"
+                item
+                    id "st::link::15"
+                item
+                    id "st::link::16"
+                item
+                    id "st::link::17"
+                item
+                    id "st::link::18"
+                item
+                    id "st::link::19"
+                item
+                    id "st::link::20"
+                item
+                    id "st::link::21"
+                item
+                    id "st::link::22"
+                item
+                    id "st::link::23"
+                item
+                    id "st::link::24"
+                item
+                    id "st::link::25"
+                item
+                    id "st::link::26"
+                item
+                    id "st::link::27"
+        layout
+            algorithm "tree"
+            direction "right"
+            gap 150
+            row_gap 64
+            root
+                id "st::root"
+            hierarchy "analysis.decomposes"
+        background
+            color "#ffffff"
+
+view "dependencies" as "matrix.relations@1"
+    with
+        id "dependencies"
+        title "Data Developer: what waits on what"
+        selection
+            include
+                item
+                    id "st::area::source-control"
+                item
+                    id "st::area::compare"
+                item
+                    id "st::area::deploy"
+                item
+                    id "st::area::migrations"
+                item
+                    id "st::area::test-data"
+                item
+                    id "st::area::pipelines"
+                item
+                    id "st::area::streaming"
+                item
+                    id "st::area::environments"
+                item
+                    id "st::area::lineage"
+                item
+                    id "st::area::data-contracts"
+                item
+                    id "st::area::api-designer"
+                item
+                    id "st::module::project-manager"
+                item
+                    id "st::module::data-and-engine-manager"
+                item
+                    id "st::area::move-data"
+                item
+                    id "st::module::user-dashboard"
+                item
+                    id "st::link::28"
+                item
+                    id "st::link::29"
+                item
+                    id "st::link::30"
+                item
+                    id "st::link::31"
+                item
+                    id "st::link::32"
+                item
+                    id "st::link::33"
+                item
+                    id "st::link::34"
+                item
+                    id "st::link::35"
+                item
+                    id "st::link::36"
+                item
+                    id "st::link::37"
+                item
+                    id "st::link::38"
+                item
+                    id "st::link::39"
+                item
+                    id "st::link::40"
+                item
+                    id "st::link::41"
+                item
+                    id "st::link::42"
+                item
+                    id "st::link::43"
+        projection
+            options
+                rows
+                    item
+                        id "st::area::source-control"
+                    item
+                        id "st::area::compare"
+                    item
+                        id "st::area::deploy"
+                    item
+                        id "st::area::migrations"
+                    item
+                        id "st::area::test-data"
+                    item
+                        id "st::area::pipelines"
+                    item
+                        id "st::area::streaming"
+                    item
+                        id "st::area::environments"
+                    item
+                        id "st::area::lineage"
+                    item
+                        id "st::area::data-contracts"
+                    item
+                        id "st::area::api-designer"
+                columns
+                    item
+                        id "st::module::project-manager"
+                    item
+                        id "st::area::source-control"
+                    item
+                        id "st::area::compare"
+                    item
+                        id "st::area::environments"
+                    item
+                        id "st::module::data-and-engine-manager"
+                    item
+                        id "st::area::move-data"
+                    item
+                        id "st::module::user-dashboard"
+                    item
+                        id "st::area::pipelines"
+                relation "depends"
+        background
+            color "#ffffff"
