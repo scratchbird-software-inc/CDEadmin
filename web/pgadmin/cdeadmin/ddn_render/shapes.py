@@ -10,7 +10,7 @@
 """The shape of each element role (DDN rendering part 3, ``rendering-shapes.md``).
 
 The per-role geometry is data that DDN generates from its reference code: every number of every primitive written as ``c + kw*w + kh*h`` of the box width and height
-(``reference/shapes.json``, vendored by the DDN intake as ``shape-formulas.json`` without the raw drawings). This module evaluates those formulas for a box and returns
+(the standard's ``reference/shapes.json``, kept in ``resources/standard`` as ``shape-formulas.json`` without the sample drawings). This module evaluates those formulas for a box and returns
 the primitives in painting order. The numbers that are not of that form (a minimum, the actor figure) follow the rules of section 4 of the chapter; a role whose
 rule this module does not implement raises :class:`ShapeUnsupported` rather than being drawn approximately.
 """
@@ -23,7 +23,7 @@ import threading
 from pathlib import Path
 from typing import Any, Mapping
 
-REFERENCE_ROOT = Path(__file__).resolve().parents[2] / 'static' / 'vendor' / 'ddn' / 'current' / 'reference'
+REFERENCE_ROOT = Path(__file__).resolve().parent / 'resources' / 'standard'
 _TERM = re.compile(r'([+-]?)(\d*\.?\d+)?([wh])?')
 _lock = threading.Lock()
 _cache: dict[str, dict[str, Any]] = {}

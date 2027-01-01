@@ -82,8 +82,17 @@ distributions.
 
 Server-side diagram rendering measures text with fontTools 4.x (https://github.com/fonttools/fonttools, Copyright (c) 2017 Just van Rossum, MIT licence) and
 uharfbuzz 0.x (https://github.com/harfbuzz/uharfbuzz, MIT licence, wrapping HarfBuzz, Copyright (c) Google, Adobe, Mozilla, Behdad Esfahbod, MIT licence), reading the
-Inter, Source Serif 4, JetBrains Mono and Caveat font files that the notation project supplies under the SIL Open Font License 1.1 (licences kept in
-web/pgadmin/static/vendor/ddn/current/fonts). The MIT licence texts accompany the installed packages and must be included in derived distributions.
+Inter, Source Serif 4, JetBrains Mono and Caveat font files in web/pgadmin/static/fonts/notation. Each came from its own project and is under the SIL Open Font
+License 1.1 (the licence is beside each font). The MIT licence texts accompany the installed packages and must be included in derived distributions.
+
+Diagram icons and drawing tables
+--------------------------------
+
+web/pgadmin/cdeadmin/ddn_render/resources/tabler holds the outlines of the icons that diagram elements use, from Tabler Icons 3.55.0
+(https://github.com/tabler/tabler-icons, Copyright (c) 2020-2026 Pawel Kuna, MIT licence, text beside them).
+web/pgadmin/cdeadmin/ddn_render/resources/standard holds tables of roles, line ends and shapes from the standard of the ScratchBird Notation
+(Copyright (c) 2026 ScratchBird Software Inc. and DDN contributors, PostgreSQL License, text beside them).
+resources.json in that folder names the source and the SHA-256 of every file.
 
 Ported PostgreSQL utilities
 ---------------------------

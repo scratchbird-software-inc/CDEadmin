@@ -24,6 +24,7 @@ import sbn
 import status_report as sr
 
 DDN = sr.ROOT / 'web/pgadmin/static/vendor/ddn/current'
+FONTS = sr.ROOT / 'web/pgadmin/static/fonts/notation'
 STATE = {'working': ((4,), 'Works', 'success'), 'partly': ((2,), 'Partly there', 'warning'), 'missing': ((0,), 'Not there yet', 'muted')}
 PROOF = {'no test': 'no test', 'failed': 'a test fails', 'skipped': 'needs a live server, not run', 'not run': 'not run'}
 
@@ -505,7 +506,7 @@ def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool
             shutil.copyfile(Path(screens) / screen['file'], out / 'images' / screen['file'])
     (out / 'fonts').mkdir(exist_ok=True)
     for name in ('Inter-Variable.woff2', 'OFL.txt'):
-        shutil.copyfile(DDN / 'fonts/inter' / name, out / 'fonts' / name)
+        shutil.copyfile(FONTS / 'inter' / name, out / 'fonts' / name)
     shutil.copyfile(sr.HERE / 'style.css', out / 'style.css')
     made = sr.revision()
     footer = ('<p>Made from commit <code>%s</code> of %s%s. Diagrams: ScratchBird Notation (still written as DDN), checked and drawn by its own tools, release <code>%s</code>.</p><p>The report is under the PostgreSQL Licence. '
@@ -546,7 +547,7 @@ def _history(modules: list[dict], out: Path, footer: str, made: dict, pages: dic
     book = sbn.summary(modules, past)
     svgs, titles = _capture(book, 'summary', out), resources.titles_of(book)
     pages['history.html'] = _history_page(modules, past, snapshots, svgs, titles, footer)
-    resources.write(modules, past, snapshots, made, svgs, titles, DDN / 'fonts/inter/Inter-Variable.woff2', out / 'resources')
+    resources.write(modules, past, snapshots, made, svgs, titles, FONTS / 'inter/Inter-Variable.woff2', out / 'resources')
 
 
 def _drawings(module: dict, out: Path) -> dict[str, str]:

@@ -312,7 +312,7 @@ def test_the_interface_pages_can_be_made_for_every_module():
 
 
 def test_a_chart_file_carries_its_own_letters():
-    font = ROOT / 'web/pgadmin/static/vendor/ddn/current/fonts/inter/Inter-Variable.woff2'
+    font = ROOT / 'web/pgadmin/static/fonts/notation/inter/Inter-Variable.woff2'
     svg = resources.with_font('<svg viewBox="0 0 9 9"><text>Done</text></svg>', font)
     assert svg.startswith('<svg viewBox="0 0 9 9"><style>@font-face{font-family:Inter') and len(svg) < 40000
 

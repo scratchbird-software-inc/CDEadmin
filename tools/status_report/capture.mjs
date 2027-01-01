@@ -19,6 +19,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DDN = path.resolve(HERE, '../../web/pgadmin/static/vendor/ddn/current');
+const INTER = path.resolve(HERE, '../../web/pgadmin/static/fonts/notation/inter/Inter-Variable.woff2');
 const out = process.argv[2];
 const documents = JSON.parse(fs.readFileSync(0, 'utf8'));
 const report = {};
@@ -35,7 +36,8 @@ if (out && Object.values(report).every((r) => r.diagnostics.length === 0)) {
   const types = {'.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.css': 'text/css'};
   const server = http.createServer((request, response) => {
     const file = path.join(DDN, decodeURIComponent(new URL(request.url, 'http://x').pathname));
-    if (request.url === '/page') { response.setHeader('content-type', 'text/html'); response.end('<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(/fonts/inter/Inter-Variable.woff2)}body{font-family:Inter}</style><div id="host" style="width:1400px;height:900px"></div>'); return; }
+    if (request.url === '/page') { response.setHeader('content-type', 'text/html'); response.end('<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(/inter.woff2)}body{font-family:Inter}</style><div id="host" style="width:1400px;height:900px"></div>'); return; }
+    if (request.url === '/inter.woff2') { response.setHeader('content-type', 'font/woff2'); fs.createReadStream(INTER).pipe(response); return; }
     if (!file.startsWith(DDN + path.sep) || !fs.existsSync(file)) { response.statusCode = 404; response.end(); return; }
     response.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream');
     fs.createReadStream(file).pipe(response);

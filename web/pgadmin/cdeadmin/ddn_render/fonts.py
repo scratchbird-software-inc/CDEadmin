@@ -10,8 +10,8 @@
 """The standard fonts and the width of a string in them (DDN rendering-foundations, section 4.1).
 
 Layout depends on how wide text is, so the font and the measurement are fixed by the DDN rendering specification: the font key ``sans`` is Inter, ``serif`` Source
-Serif 4, ``monospace`` (``mono``) JetBrains Mono and ``handwriting`` Caveat, read from the exact files DDN names (``static/vendor/ddn/current/fonts``, copied there with
-their SHA-256 by the DDN intake). The width of a string is the sum of the horizontal advances of its shaped glyphs (kerning and standard ligatures on, no letter or
+Serif 4, ``monospace`` (``mono``) JetBrains Mono and ``handwriting`` Caveat, read from the files in
+``static/fonts/notation``, which ``tools/free_resources.py`` fetched from each font's own project. The width of a string is the sum of the horizontal advances of its shaped glyphs (kerning and standard ligatures on, no letter or
 word spacing) times the size over the units per em, with the weight axis set from the run's weight and the optical-size axis automatic (the size in logical pixels,
 held to the axis range).
 
@@ -29,7 +29,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-FONT_ROOT = Path(__file__).resolve().parents[2] / 'static' / 'vendor' / 'ddn' / 'current' / 'fonts'
+FONT_ROOT = Path(__file__).resolve().parents[2] / 'static' / 'fonts' / 'notation'
 KEYS = {'sans': 'sans', 'serif': 'serif', 'mono': 'monospace', 'monospace': 'monospace', 'handwriting': 'handwriting'}
 DEFAULT_KEY = 'sans'
 # HarfBuzz returns whole numbers of its scale unit. At the default scale (one font unit) each varied advance is rounded, and a long string drifts from the
@@ -41,7 +41,7 @@ SUBUNITS = 64
 
 
 class FontError(Exception):
-    """A font file is missing or is not the one the DDN manifest names."""
+    """A font file is missing or is not the one the manifest names."""
 
 
 class _Face:
@@ -52,7 +52,7 @@ class _Face:
         import uharfbuzz as hb
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != sha256:
-            raise FontError('%s is not the font file DDN names (SHA-256 differs)' % path.name)
+            raise FontError('%s is not the font file the manifest names (SHA-256 differs)' % path.name)
         tt = TTFont(io.BytesIO(raw))
         tt.flavor = None
         data = io.BytesIO()
@@ -99,7 +99,7 @@ def manifest(root: Path | None = None) -> dict[str, Any]:
         if _manifest is None:
             path = FONT_ROOT / 'manifest.json'
             if not path.is_file():
-                raise FontError('the DDN font pack is missing (%s): refresh the vendored DDN copy' % FONT_ROOT)
+                raise FontError('the diagram fonts are missing (%s): run tools/free_resources.py' % FONT_ROOT)
             _manifest = json.loads(path.read_text(encoding='utf-8'))
         return _manifest
 
@@ -114,7 +114,7 @@ def face(font_key: str = DEFAULT_KEY, italic: bool = False) -> _Face:
         return cached
     family = next((f for f in manifest()['families'] if f['category'] == category), None)
     if family is None:
-        raise FontError('no font of category %s in the DDN manifest' % category)
+        raise FontError('no font of category %s in the manifest' % category)
     wanted = 'italic' if italic else 'normal'
     entry = next((f for f in family['files'] if f.get('style') == wanted), None) or family['files'][0]      # a family with no italic file draws upright
     loaded = _Face(FONT_ROOT / entry['path'], entry['sha256'])

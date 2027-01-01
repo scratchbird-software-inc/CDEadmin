@@ -9,8 +9,8 @@
 
 """The role table of the DDN rendering specification (``rendering-roles.md``): the type code, colours, outline width and icon artwork of each element role.
 
-Both files are vendored by the DDN intake (``static/vendor/ddn/current/reference``): ``roles.json`` is DDN's generated role table and ``role-icon-paths.json`` holds the
-icon artwork (Tabler Icons, MIT licence, Copyright (c) 2020-2026 Pawel Kuna) as SVG path data on a 24 unit grid.
+Both files are in ``resources``, put there from their own sources by ``tools/free_resources.py``: ``standard/roles.json`` is the notation standard's role table (PostgreSQL
+License) and ``tabler/role-icon-paths.json`` holds the icon outlines (Tabler Icons, MIT licence) as SVG path data on a 24 unit grid.
 """
 
 from __future__ import annotations
@@ -22,7 +22,9 @@ from typing import Any
 
 from .card import CardSpec
 
-REFERENCE_ROOT = Path(__file__).resolve().parents[2] / 'static' / 'vendor' / 'ddn' / 'current' / 'reference'
+RESOURCES = Path(__file__).resolve().parent / 'resources'
+REFERENCE_ROOT = RESOURCES / 'standard'
+ICON_PATHS = RESOURCES / 'tabler' / 'role-icon-paths.json'
 _lock = threading.Lock()
 _cache: dict[str, Any] = {}
 
@@ -32,7 +34,7 @@ def _load(root: Path) -> tuple[dict[str, Any], dict[str, list[str]]]:
         key = str(root)
         if key not in _cache:
             _cache[key] = (json.loads((root / 'roles.json').read_text(encoding='utf-8'))['elements'],
-                           json.loads((root / 'role-icon-paths.json').read_text(encoding='utf-8')))
+                           json.loads((ICON_PATHS if root == REFERENCE_ROOT else root / 'role-icon-paths.json').read_text(encoding='utf-8')))
         return _cache[key]
 
 

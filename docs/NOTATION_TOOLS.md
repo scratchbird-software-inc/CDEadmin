@@ -118,7 +118,9 @@ Where the drawing resources come from, checked on 31 December 2026:
 | Line ends and marks | `standard/presentation/reference/marks.json` | PostgreSQL |
 | Which icon each role uses | `standard/codex/role-icons.json` | PostgreSQL |
 | The outlines of those icons | Tabler Icons | MIT, with its notice |
-| Fonts | The font packs | SIL Open Font License |
+| Fonts | The font projects: Inter, Source Serif 4, JetBrains Mono, Caveat | SIL Open Font License |
 | Symbols drawn by the notation project (for example electrical and process symbols) | The folders `icons` and `symbols` under `website/assets` in the notation project | GPL-2.0-or-later as published |
 
 The owner, 31 December 2026: Studio may use the symbols in the last row under the PostgreSQL Licence. The permission covers the artwork that the notation project drew itself. It does not cover the source code of its tools, or artwork by others in the same folders, which keeps its own licence and notice. The manifest beside the icons names the licence of each one, and is checked for each symbol before it is copied.
+
+The owner, 31 December 2026: every free resource Studio uses is copied into Studio's own tree, not read from the reference copy of the notation's tools. Done for the first five rows: `tools/free_resources.py` fetches each from its own source, and `ddn_render/resources/resources.json` records the source, licence and SHA-256 of every file. No symbols from the last row are used yet. The program still runs some code from the reference copy (reading, checking and changing notation text); Steps 1 to 6 replace it.

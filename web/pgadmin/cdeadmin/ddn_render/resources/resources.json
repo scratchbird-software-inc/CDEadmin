@@ -1,0 +1,96 @@
+{
+ "web/pgadmin/cdeadmin/ddn_render/resources/standard/LICENSE": {
+  "licence": "PostgreSQL",
+  "sha256": "3d2bc5d5aa7642ec78dadd68f1eeac364e7f66765bba3a35d582ebd63272aab1",
+  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/LICENSE"
+ },
+ "web/pgadmin/cdeadmin/ddn_render/resources/standard/marks.json": {
+  "licence": "PostgreSQL",
+  "sha256": "3b6a4cfbc166d36c4e251cc2492f2f9c2c2faa8b90d3251074c153556295aa6f",
+  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/presentation/reference/marks.json"
+ },
+ "web/pgadmin/cdeadmin/ddn_render/resources/standard/roles.json": {
+  "licence": "PostgreSQL",
+  "sha256": "86e1636f9b3ae01cabd2ef36f6d42e5c787a20c7c826aa694cf25249895dfeed",
+  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/presentation/reference/roles.json"
+ },
+ "web/pgadmin/cdeadmin/ddn_render/resources/standard/shape-formulas.json": {
+  "change": "the sample drawings are left out",
+  "licence": "PostgreSQL",
+  "sha256": "15ba5da202ca260fcf7039744b7e84b05928af53ad8b196c555be1348bde5050",
+  "source": "Diagram-Design-Notation 2e05e7e25f0e57193bfde14a5f64566855ca23d6, standard/presentation/reference/shapes.json"
+ },
+ "web/pgadmin/cdeadmin/ddn_render/resources/tabler/LICENSE": {
+  "licence": "MIT",
+  "sha256": "b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db",
+  "source": "https://registry.npmjs.org/@tabler/icons/-/icons-3.55.0.tgz"
+ },
+ "web/pgadmin/cdeadmin/ddn_render/resources/tabler/role-icon-paths.json": {
+  "change": "the outlines of the 330 icons the roles use",
+  "licence": "MIT",
+  "sha256": "15914dc0fe8bf19c8485f3b66296f8fa7c545c1034bec93a6bd287d3055c705a",
+  "source": "https://registry.npmjs.org/@tabler/icons/-/icons-3.55.0.tgz"
+ },
+ "web/pgadmin/static/fonts/notation/caveat/Caveat-Variable.woff2": {
+  "change": "compressed to WOFF2; the font itself is unchanged",
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "c7d6a0ad1cbe120518b64ca8c5dac3c064bdfdb3cdc62f472c571f4a769ace9f",
+  "source": "https://raw.githubusercontent.com/googlefonts/caveat/59745e818ef7973e11e70cb1358d0e902b56c5fc/fonts/variable/Caveat%5Bwght%5D.ttf",
+  "source_sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988"
+ },
+ "web/pgadmin/static/fonts/notation/caveat/OFL.txt": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b",
+  "source": "https://raw.githubusercontent.com/googlefonts/caveat/59745e818ef7973e11e70cb1358d0e902b56c5fc/OFL.txt"
+ },
+ "web/pgadmin/static/fonts/notation/inter/Inter-Variable.woff2": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+  "source": "https://raw.githubusercontent.com/rsms/inter/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files/InterVariable.woff2"
+ },
+ "web/pgadmin/static/fonts/notation/inter/Inter-VariableItalic.woff2": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a",
+  "source": "https://raw.githubusercontent.com/rsms/inter/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files/InterVariable-Italic.woff2"
+ },
+ "web/pgadmin/static/fonts/notation/inter/OFL.txt": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+  "source": "https://raw.githubusercontent.com/rsms/inter/353b61b9f4430d5f420d56605a6e7993e0941470/LICENSE.txt"
+ },
+ "web/pgadmin/static/fonts/notation/jetbrains-mono/JetBrainsMono-Variable.woff2": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "31ec365b93e4bad6f202ce23352a56d01ca4462b2afc782ed2cf6fa42ca9ac0e",
+  "source": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/webfonts/JetBrainsMono%5Bwght%5D.woff2"
+ },
+ "web/pgadmin/static/fonts/notation/jetbrains-mono/JetBrainsMono-VariableItalic.woff2": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "76a805b6ea613ce2e3973f1bac6fa29db23116b2881390b59247d22890844ecc",
+  "source": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/webfonts/JetBrainsMono-Italic%5Bwght%5D.woff2"
+ },
+ "web/pgadmin/static/fonts/notation/jetbrains-mono/OFL.txt": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+  "source": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/OFL.txt"
+ },
+ "web/pgadmin/static/fonts/notation/manifest.json": {
+  "licence": "PostgreSQL",
+  "sha256": "efa7ae614193af48f603da9b04235e74ec3a694f0541ddcc909cf3db98cf7c06",
+  "source": "written by tools/free_resources.py"
+ },
+ "web/pgadmin/static/fonts/notation/source-serif/OFL.txt": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "c21d7293d87b6d7ab1d0229a2f55b77f33a7613a6a4e66f6693d68d7d8d09464",
+  "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/LICENSE.md"
+ },
+ "web/pgadmin/static/fonts/notation/source-serif/SourceSerif4-Variable.woff2": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "940a76eda1388de39d38c8e7a79bf6ea058a387faee0a9f33c8d25c6ba05e1be",
+  "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2"
+ },
+ "web/pgadmin/static/fonts/notation/source-serif/SourceSerif4-VariableItalic.woff2": {
+  "licence": "SIL Open Font License 1.1",
+  "sha256": "9d28b5749a1ad096a295cb607c521bd1af4cd9979b6f37332daf70143149fb44",
+  "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/WOFF2/VAR/SourceSerif4Variable-Italic.ttf.woff2"
+ }
+}

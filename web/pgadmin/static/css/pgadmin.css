@@ -47,6 +47,77 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* The letters of diagrams drawn on the host, which measures them in these same files. The names are our own, so the fonts of the interface do not change. */
+@font-face {
+  font-family: "Notation Sans";
+  src: url("~top/static/fonts/notation/inter/Inter-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: "Notation Sans";
+  src: url("~top/static/fonts/notation/inter/Inter-VariableItalic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: "Notation Serif";
+  src: url("~top/static/fonts/notation/source-serif/SourceSerif4-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+}
+
+@font-face {
+  font-family: "Notation Serif";
+  src: url("~top/static/fonts/notation/source-serif/SourceSerif4-VariableItalic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+}
+
+@font-face {
+  font-family: "Notation Mono";
+  src: url("~top/static/fonts/notation/jetbrains-mono/JetBrainsMono-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 800;
+}
+
+@font-face {
+  font-family: "Notation Mono";
+  src: url("~top/static/fonts/notation/jetbrains-mono/JetBrainsMono-VariableItalic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 800;
+}
+
+@font-face {
+  font-family: "Notation Handwriting";
+  src: url("~top/static/fonts/notation/caveat/Caveat-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+}
+
+/* Without this, browsers may round every letter to a whole pixel and the text no longer has the width the host measured. */
+[data-cdeadmin-host-drawing] {
+  text-rendering: geometricPrecision;
+}
+
+[data-cdeadmin-host-drawing] [font-family^="Inter"] {
+  font-family: "Notation Sans", Inter, sans-serif;
+}
+
+[data-cdeadmin-host-drawing] [font-family^="'Source Serif 4'"] {
+  font-family: "Notation Serif", 'Source Serif 4', serif;
+}
+
+[data-cdeadmin-host-drawing] [font-family^="'JetBrains Mono'"] {
+  font-family: "Notation Mono", 'JetBrains Mono', monospace;
+}
+
+[data-cdeadmin-host-drawing] [font-family^="Caveat"] {
+  font-family: "Notation Handwriting", Caveat, cursive;
+}
+
 @media screen and (forced-colors: active) {
   body {
     forced-color-adjust: none !important;
