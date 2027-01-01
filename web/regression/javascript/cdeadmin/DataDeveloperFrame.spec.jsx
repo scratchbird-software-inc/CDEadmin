@@ -24,6 +24,7 @@ import DeveloperRightDrawer from 'sources/cdeadmin_ui/modules/data_developer/Dev
 import {developerSelection} from 'sources/cdeadmin_ui/modules/data_developer/developerSelection';
 import {STATUS_PAGES, statusPage} from 'sources/cdeadmin_ui/modules/data_developer/statusPages';
 import {ENGINES, FEATURES, engineOf, limitsFor, summaryFor} from 'sources/cdeadmin_ui/modules/data_developer/limits';
+import {TActionsRegistry} from 'sources/cdeadmin_ui/actions/t_actions';
 import {DEVELOPER_HANDLERS, buildDataDeveloperMenus, buildDataDeveloperTiB} from 'sources/cdeadmin_ui/modules/data_developer/dataDeveloperTib';
 
 const STREAMS = {
@@ -183,12 +184,19 @@ describe('the icon bar and menus', () => {
     const compareShortcut = shortcuts.find((a) => a.id === 'dd.i1.compare.compare');
     compareShortcut.target.invoke();
     expect(area).toHaveBeenCalledWith('compare');
-    const inArea = buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'status', status: 'compare'}, handlers}).actions.find((a) => a.id.startsWith('dd.i1.area.compare.Compare.'));
+    const inArea = buildDataDeveloperTiB({pfx: 'dd.i1', state: {tab: 'status', status: 'compare'}, handlers}).actions.find((a) => a.id.startsWith('dd.i1.area.compare.compare.'));
     expect(inArea.defaultHint).toMatch(/Not wired to this bar yet/);
     expect(inArea.status).not.toBe(byId.get('dd.i1.data.copy').status);
     byId.get('dd.i1.data.copy').target.invoke();
     byId.get('dd.i1.view.right').target.invoke();
     expect(calls).toEqual(['maskedCopy', 'toggleRightDrawer']);
+  });
+  it.each(STATUS_PAGES.map((p) => p.id))('gives the action registry a bar it accepts when %s opens', (status) => {
+    const {handlers} = handlerSet();
+    const {actions} = buildDataDeveloperTiB({pfx: 'data-developer.data-developer-1', state: {tab: 'status', status}, handlers});
+    const registry = new TActionsRegistry();
+    actions.forEach((a) => registry.register(a));
+    expect(new Set(actions.map((a) => a.id)).size).toBe(actions.length);
   });
   it('offers menus only for what works: Data and View', () => {
     const {handlers} = handlerSet();

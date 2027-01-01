@@ -19,6 +19,9 @@ import {T_ACTION_STATUS, T_ACTION_TARGET_KIND} from '../../actions/t_actions';
 export const DEVELOPER_APPLICATION = 'data-developer';
 export const DEVELOPER_HANDLERS = Object.freeze(['home', 'area', 'testData', 'maskedCopy', 'refresh', 'customise', 'toggleLeftDrawer', 'toggleRightDrawer']);
 
+// The action registry takes small letters and digits only, so a name such as "Applied record" becomes "applied-record".
+const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
   const actions = [];
   const reg = (suffix, icon, text, invoke, {enabled = true, hint} = {}) => {
@@ -44,7 +47,7 @@ export function buildDataDeveloperTiB({pfx, state: s, handlers: h}) {
   const area = s.tab === 'status' ? AREA_BARS[s.status] : null;
   const areaTab = area ? [{id: `${pfx}.tab.area`, label: area.label, groups: area.groups.map(([name, controls]) => ({id: `area-${name}`, label: gettext(name), controls: controls.map((raw, i) => {
     const {label, req} = splitLabel(raw);
-    const id = reg(`area.${s.status}.${name}.${label}`.replace(/\s+/g, '_'), iconFor(label), gettext(label), () => {}, {enabled: false, hint: `${req ? `${req}. ` : ''}${gettext('Not wired to this bar yet; the work area\'s own panel carries the working buttons.')}`});
+    const id = reg(`area.${s.status}.${slug(name)}.${slug(label)}`, iconFor(label), gettext(label), () => {}, {enabled: false, hint: `${req ? `${req}. ` : ''}${gettext('Not wired to this bar yet; the work area\'s own panel carries the working buttons.')}`});
     return i === 0 ? {id, actionId: id, size: 'large'} : id;
   })}))}] : [];
   const goArea = (id, label, icon, name) => reg(`go.${name}`, icon, label, () => h.area(id), {hint: `${gettext('Open')} ${label}`});

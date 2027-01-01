@@ -69,3 +69,6 @@ web/regression/covhtml/
 web/regression/htmlcov/
 # Startup measurement left by an interrupted quality gate run
 /.cdeadmin-quality-startup-*/
+
+# Firebird lock files, made beside a local store when the program runs
+firebird_lock/

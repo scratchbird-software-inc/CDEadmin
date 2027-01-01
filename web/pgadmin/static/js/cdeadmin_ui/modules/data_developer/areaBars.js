@@ -33,7 +33,7 @@ export const AREA_BARS = Object.freeze({
     ['Pipeline', ['Run [DD-ETL]', 'Stop']], ['Run', ['Settle unknown run [DD-ETL]', 'Run history [DD-ETL]', 'Lineage [DD-ETL]']],
     ['Schedule', ['Schedule [DD-D7]', 'Authorise per server [DD-D7]', 'Pause', 'Resume', 'Run once now', 'Revoke', 'Remove [DD-D7]']], ['Nodes', ['Add node', 'Mapping', 'Preview']]]},
   capture: {label: gettext('Change capture'), groups: [
-    ['Capture', ['New capture [DD-D2]', 'Capture now [DD-CDC]', 'Stop']], ['Method', ['Compare snapshots [DD-CDC]', 'Follow the server']], ['Flow', ['Run', 'Settle unknown run']]]},
+    ['Capture', ['New capture [DD-D2]', 'Capture now [DD-CDC]']], ['Method', ['Compare snapshots [DD-CDC]', 'Follow the server']], ['Flow', ['Start [DD-D28]', 'Stop [DD-D28]', 'Settle unknown run']]]},
   replication: {label: gettext('Replication'), groups: [
     ['Topology', ['Read topology [DD-REP]', 'Lag history']], ['Events', ['Conflicts [DD-D20]', 'Failover plan']], ['Observe', ['Schedule observation', 'Pause', 'Resume']]]},
   environments: {label: gettext('Environments'), groups: [
