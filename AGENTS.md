@@ -721,6 +721,12 @@ report or describing progress in the README, website or wiki.
   Update, 2027-01-01 (owner): the repository is renamed from `CDEadmin` to `ScratchBird-Studio`; the website moves with it to
   https://scratchbird-software-inc.github.io/ScratchBird-Studio/ and the old website address stops working. Folders, packages and programs named `cdeadmin` stay.
   Progress is written only in the status report; the wiki, README and website link to it. The release gate is in `docs/RELEASE_GATE.md`.
+- Release stages (owner, 2027-01-01): **Alpha** is a partial implementation (a chosen part of each module), **Beta** is fully implemented and in QA
+  with fault repair, **Gold** is when QA passes. 0.4 is the first public binary release, so its goal is an installer: users do not build it. The status
+  report is the detailed task list and is updated as work is done. Speed, memory-leak and similar tests are release gates. Security is corrected in
+  stages. Checking the languages is part of QA. There are several alpha gates, each for specific tasks; beta gates after
+  the first follow from QA findings. The alpha is a single-user application for Linux, macOS and Windows, built and tested with GitHub's tools. What is not ready
+  is hidden. The open-source engines are in the alpha; only commercial engines are beta add-ons. Signing the installers comes later. Gold changes only by repairs until the next planned release. `docs/RELEASE_GATE.md` has the details.
 - The baseline (a recorded comparison of the reference engines' behaviour) is a
   planned goal and needs its own specification.
 - Unfixed security faults are published as a number only.

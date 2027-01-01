@@ -20,7 +20,7 @@ CROPS = {
     'six-duckdb': ('75-duckdb-table-menu', *TREE),
     'task-explore': ('09-data-viewer', 584, 212, 1224, 612),
     'task-ask': ('10-sql-editor', 584, 212, 1224, 612),
-    'task-design': ('31-erd-frappe-books', 600, 700, 1000, 950),
+    'task-design': ('31-erd-frappe-books', 560, 330, 1200, 730),
     'task-answer': ('17-analytics-dashboard', 330, 392, 970, 792),
     'task-move': ('12-schema-comparison', 64, 296, 704, 696),
     'task-watch': ('49-mysql-database-dashboard', 594, 222, 1234, 622),

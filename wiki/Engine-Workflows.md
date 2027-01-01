@@ -31,7 +31,7 @@ That is why the menus differ from one database to the next. It is not finished: 
 
 [The six databases at a glance](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) shows what works for each.
 
-**The other 18 follow one at a time** (for example ClickHouse, CockroachDB, Redis, MongoDB or Neo4j). Some of them can be switched on now, but they are not supported, and most accept only one exact version of the database. We finish one before we start the next. We begin with open-source databases and plan commercial ones for the beta period.
+**The other 18 follow one at a time** (for example ClickHouse, CockroachDB, Redis, MongoDB or Neo4j). Some of them can be switched on now, but they are not supported, and most accept only one exact version of the database. We finish one before we start the next. We begin with open-source databases. Commercial ones are planned as add-ons during the beta, once the first six are solid.
 
 ## Connecting
 

@@ -40,7 +40,7 @@ More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchB
 
 **The other 18 follow one at a time.** We work on a single database until it passes the same tests and meets the same requirements as the first six, release its support, and then start the next. Until a database has had its turn it is not part of the supported set. The ones coming are listed below.
 
-**We are starting with open-source databases.** All six above are open source. We plan to add support for commercial databases during the beta period, one at a time and to the same standard.
+**We are starting with open-source databases.** All six above are open source. Commercial databases are planned as add-ons during the beta, once the first six are solid, one at a time and to the same standard.
 
 | Kind | Coming next, as each one is ready |
 | :--- | :--- |

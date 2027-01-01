@@ -3145,6 +3145,17 @@
    "where": "project_manager",
    "controls": [],
    "fixed_in": null
+  },
+  {
+   "number": 380,
+   "title": "The list of a data model does not show which level a name belongs to",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "design_planning",
+   "controls": [],
+   "fixed_in": null
   }
  ]
 }

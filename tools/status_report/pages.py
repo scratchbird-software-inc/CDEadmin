@@ -466,7 +466,9 @@ def _gate_page(modules: list[dict], footer: str) -> str:
     return _page('Release gate', (
         '<h1>The release gate</h1><p class="lead">What must be true before Alpha 0.4 is released, and how far each condition is.</p>'
         + _facts([('Met', str(states.count('met'))), ('Partly', str(states.count('part'))), ('Not met', str(states.count('not')))] + ([('Not checked', str(states.count('unchecked')))] if 'unchecked' in states else []))
-        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner of the project has not approved it yet, and some conditions may move to a later release.</p>')
+        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner has set what each release means. Which part of each module is in the alpha, and the limits of the tests, are still being decided.</p>')
+        + '<h2>What each release means</h2>' + _table(['Release', 'Meaning', 'It ends when'], ['<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>' % (e(r['name']), e(r['means']), e(r['ends'])) for r in gate['releases']])
+        + '<h2>The conditions for Alpha 0.4</h2>'
         + _table(['No.', 'Condition', 'What it requires', 'State', 'Now', 'Who acts'], rows)
         + '<p>The state of each condition was last read on %s. The counts are made again with each report.</p>' % _date(gate['read_on'])), here='release-gate.html', footer=footer)
 

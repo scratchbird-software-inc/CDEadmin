@@ -1,46 +1,90 @@
-# The release gate for Alpha 0.4
+# Releases and their gates
 
-*Documentation last reviewed: 1 January 2027. The list below is a draft, and the proposal in section 3 waits for the owner.*
+*Documentation last reviewed: 1 January 2027. Section 1 is decided. Sections 3 to 7 are proposals that wait for the owner.*
 
-Alpha 0.4 is released when it passes the gate: a list of conditions. This document says how the list is kept and what we propose to change. The conditions themselves, and how far each one is, are on [the release gate page](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/release-gate.html) of the status report.
+A release goes out when it passes its gate: a list of conditions. The conditions for Alpha 0.4, and how far each one is, are on [the release gate page](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/release-gate.html) of the status report.
 
-## 1. Where it is kept
+## 1. Decided (owner, 1 January 2027)
 
-* `tools/status_report/release_gate.json` holds the conditions in plain words, their state, what is known now, who acts, and the files that show it. Numbers such as the count of serious faults are not typed there. The report counts them.
-* The conditions come from section 7 of `docs/ALPHA04_WORK_ORDER.md`, with the same numbers.
+| Release | Meaning | It ends when |
+| --- | --- | --- |
+| Alpha | Partly built. A chosen part of each module works. | Everything planned is built. |
+| Beta | Everything planned is built. It is in quality assurance, and faults are repaired. | Quality assurance passes. |
+| Gold | Quality assurance has passed. | |
+
+* **Alpha 0.4 is the first public release as a program people can install.** Nobody has to build it.
+* **The alpha holds a part of each module.** The status report is the detailed list of tasks, and is updated as work is done.
+* **Tests are gates:** speed, memory leaks and others of that kind.
+* **Security is repaired in stages.**
+* **Checking the languages is part of quality assurance,** so it belongs to the beta.
+* **There are several alpha gates,** each about certain tasks. There are several beta gates too, and what quality assurance finds decides the ones after the first.
+* **The alpha is for one person on one computer.**
+* **It is for Linux, macOS and Windows,** built and tested with GitHub's own tools.
+* **What is not ready is hidden.**
+* **The open-source database engines belong to the alpha.** Only the commercial ones wait for the beta, as add-ons, once the core is solid.
+* **Signing the installers comes later.**
+* **Gold stays as it is,** apart from repairs, until the next planned release.
+
+## 2. Where it is kept
+
+* `tools/status_report/release_gate.json` holds the release stages and the conditions in plain words, with their state, what is known now, who acts, and the files that show it. Counts are not typed there. The report makes them.
+* The conditions keep the numbers of section 7 of `docs/ALPHA04_WORK_ORDER.md`.
 * Only the owner changes what a condition requires. A state goes to `met` only with evidence that another person can look at.
 
-## 2. What makes the present list hard to pass
+## 3. Proposed: the alpha gates
 
-Condition 1 asks every module to pass its whole list. The status report shows that the modules are far from that, and the same list asks for seven days of running, every platform and every language. Taken as written, the gate describes a finished product. An alpha is meant to be tried while it is unfinished, if it is safe to try and says what does not work.
+Each gate is a set of tasks that a person can do from start to end. A gate passes when its areas work, the tests of section 4 pass for them, and everything outside it is hidden. Inside an area, single controls can still be moved to a later gate.
 
-## 3. Proposal (waits for the owner)
+| Gate | What a person can do | Areas |
+| --- | --- | --- |
+| 1. Look and ask | Connect to one of the six databases, look around, edit a row, write SQL. Install, start and remove the program. | **Data & Engine Manager:** Connections, Data viewer, SQL editor, Inspector and search<br>**User Dashboard:** Dashboard, Colours, fonts and layout, Menus, icon bars and actions, Preferences and access, Window, search and help, Sign-in and accounts |
+| 2. Change and protect | Make and change tables, grant rights, import, export, back up and restore, see how a server is doing. | **Data & Engine Manager:** Object editor, Security, Import and export, Backup and restore, Dashboard, Debugger<br>**User Dashboard:** Background jobs and files |
+| 3. Design and move | Draw a database, compare two, prepare a change, copy data, keep scripts in Git. | **Design & Planning:** Model designer, Compare and change plan, Data dictionary, Cube designer<br>**Data Developer:** Source control, Compare, Migrations, Move data, Test data<br>**Notation tools:** Viewer, Designer, Converter |
+| 4. Answer | Turn data into charts, dashboards and reports. | **Analytics:** Library, Job workspace, Query builder, Display editor, Dashboard designer, Dashboard viewer<br>**Reporting:** Report editor, Template designer, Library |
+| 5. Work and watch | Keep what belongs to a piece of work together, and watch systems. | **Project Manager:** Project Explorer, Assets, Import assets, Plan<br>**Health Reporter:** Status, Configure |
 
-Split the list. The first part must be true before anyone is invited to try Studio. The second part moves to the beta.
+The remaining areas, and the other eighteen open-source databases, are for later alpha gates, because the beta begins when everything planned is built. **Data & Engine Manager:** Server administration, Engine tools, Version currency, Environments, Data quality, Command line, Discovery, ML and vector, Engine panels; **Project Manager:** Work items, Rotations and escalation, Schedules, Database state, Sharing, People and teams, Incident, Incident report, Runbook, Systems checks, Handover log, Notebooks; **Analytics:** Models, Monitor; **Design & Planning:** Diagram, Landscape, Whiteboard, Mind map, Document, Screen mesh designer; **Reporting:** Send, Schedules; **Data Developer:** Deploy, Pipelines, Streaming, Environments, Lineage, Data contracts, API designer; **Health Reporter:** Status map, Control, Reports, Engine, Import and export, Containment hierarchy, Tracing; **User Dashboard:** Customise, AI assistant, AI administration; **Notation tools:** Verifier.
 
-### Before the first alpha
+When the gates are agreed, each control gets its gate in the records, and the status report shows every gate as its own list of tasks with its own percentage.
 
-| No. | Condition | Change proposed |
-| ---: | --- | --- |
-| 1, 2 | Modules | Replace "every module passes its list" with a short list of whole tasks that work on all six databases and that a person has tried: connect, browse, edit a row, run a query, export, back up, restore. Parts that are not ready are marked in the program or hidden. |
-| new | No silent damage | No open fault that loses or changes data without saying so, or that reports success when something failed. |
-| 5 | Security | The known faults are repaired or the part that has them is switched off. There is a private way to report a fault. |
-| 7 | Studio's own data | An upgrade, a backup and a restore of Studio's own data are tried on a whole installation. |
-| 8 | Licences | The five programs that use the notation project's GPL library are replaced, and the copy of it is left out of the release. |
-| 12, 14 | Installing | One installer for Linux that brings everything the six databases need. |
-| 3, 9, 11, 13, 15 | Honesty | As they are. |
+## 4. Proposed: the tests
 
-### Moved to the beta
+Each test is a program in the repository that gives a figure, compares it with a limit and keeps the result for the report. Measure first, then set the limit, then hold every later build to it.
 
-| No. | Condition | Why it can wait |
-| ---: | --- | --- |
-| 1 | Every module complete | The status report says how far each one is. |
-| 4 | Seven days without stopping | It matters when people leave Studio running to watch their systems. A run of one day is enough for an alpha. |
-| 6 | Every text translated and checked | New text appears in English until it is translated. The program says that AI made the translations. |
-| 10, 14 | Windows and macOS | Each follows when the people who work on it have tested it. |
+| Test | What it measures | For |
+| --- | --- | --- |
+| Speed | Starting, opening a connection, listing 10,000 tables, showing and scrolling a million rows, typing in the SQL editor, drawing a large diagram | Alpha |
+| Memory leaks | The same work repeated hundreds of times, in the host program and in the window: open and close tabs, run queries, connect and disconnect | Alpha |
+| Things left open | Database sessions, files, processes and temporary folders still there after everything is closed | Alpha |
+| Large and awkward data | Very wide tables, very long texts, empty results, all data types of each database | Alpha |
+| Broken connections | The server stops, the network drops or the disk is full in the middle of a change. Studio never says that something succeeded when it did not | Alpha |
+| Installing | A clean computer: install, start, connect to each of the six, upgrade, remove | Alpha |
+| Long run | One day for the alpha, seven days for Gold | Alpha, Gold |
+| Many people at once | Several people on one server installation | Beta |
+| Use without a mouse or with a screen reader | Every screen in the release | Beta |
+| Languages | A person who speaks the language reads every screen | Beta |
 
-### Decisions needed
+## 5. Proposed: how security is staged
 
-1. Is the split accepted, and is anything in the wrong half?
-2. Which whole tasks must work on all six databases?
-3. May a release leave out the modules that are least finished, or must it show them marked as unfinished?
+Only the number of open faults is published. The stages are described here without saying which faults are in them.
+
+1. **Before the first alpha gate:** everything that can harm one person on their own computer, and a private way to report a fault. Running Studio as a shared server is hidden.
+2. **Before the beta:** who may see and change what when several people share an installation, and everything else that is known.
+3. **During the beta:** a second reading of the whole program by somebody who did not write the repairs.
+4. **Before Gold:** no known fault is open.
+
+## 6. Proposed: how the installers are built
+
+GitHub lends computers that run Linux, Windows and macOS. Python programs of this kind cannot be built for one system on another, so each system's installer is built on a computer of that system, and then installed and tested there. `docs/en_US/native_packaging_and_driver_packs.rst` describes the program files and the driver packs.
+
+1. Allow GitHub Actions to use the published building blocks it needs. Today the repository's setting refuses them, and every automatic run stops before it begins.
+2. Make the small Linux program start without Python being installed, with SQLite only.
+3. Do the same on Windows and macOS.
+4. Add the client libraries of the other five databases.
+5. Make the installers, and on a clean computer: install, start, connect to all six, upgrade and remove.
+6. Later: sign them. Until then Windows and macOS warn that the program is not signed, and the download page has to say so.
+
+## 7. Still to decide
+
+1. Are the five gates in section 3 right, and is their order?
+2. Is Alpha 0.4 the first gate, or the release after all five?

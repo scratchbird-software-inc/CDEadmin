@@ -21,38 +21,37 @@ How deep the reviews on the report date went, from what each document's own revi
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
 | `CONTRIBUTING.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `SECURITY.md` | 2026-12-31 | 1 | 31 Dec 2026 |
 | `README.md` | 2027-01-01 | 0 | 1 Jan 2027 |
+| `SECURITY.md` | 2027-01-01 | 0 | 31 Dec 2026 |
 
 ## Wiki
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `wiki/A-tour-of-ScratchBird-Studio.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Analytics.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Dashboards-and-Monitoring.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Engine-DuckDB.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Engine-Firebird.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Engine-MySQL.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Engine-PostgreSQL.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Engine-SQLite.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Engine-Workflows.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Getting-Started.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Home.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/README.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/SQL-History-and-Saved-Work.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Schema-Review.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/Troubleshooting.md` | 2026-12-31 | 1 | 31 Dec 2026 |
-| `wiki/_Sidebar.md` | 2026-12-31 | 1 | 31 Dec 2026 |
+| `wiki/A-tour-of-ScratchBird-Studio.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Analytics.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Dashboards-and-Monitoring.md` | 2027-01-01 | 0 | 31 Dec 2026 |
 | `wiki/Development-and-Qualification.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Engine-DuckDB.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Engine-Firebird.md` | 2027-01-01 | 0 | 31 Dec 2026 |
 | `wiki/Engine-MariaDB.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Engine-MySQL.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Engine-PostgreSQL.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Engine-SQLite.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Engine-Workflows.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Getting-Started.md` | 2027-01-01 | 0 | 31 Dec 2026 |
 | `wiki/Glossary.md` | 2027-01-01 | 0 | 3 Dec 2026 |
+| `wiki/Home.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/README.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/SQL-History-and-Saved-Work.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Schema-Review.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/Troubleshooting.md` | 2027-01-01 | 0 | 31 Dec 2026 |
+| `wiki/_Sidebar.md` | 2027-01-01 | 0 | 31 Dec 2026 |
 
 ## Website
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `website/start.html` | not in Git |  | **not reviewed** |
 | `website/whats-in-alpha-400.html` | 2026-12-31 | 1 | **not reviewed** |
 | `website/engines.html` | 2027-01-01 | 0 | **not reviewed** |
 | `website/faq.html` | 2027-01-01 | 0 | **not reviewed** |
@@ -60,6 +59,7 @@ How deep the reviews on the report date went, from what each document's own revi
 | `website/license.html` | 2027-01-01 | 0 | **not reviewed** |
 | `website/modules.html` | 2027-01-01 | 0 | **not reviewed** |
 | `website/projects.html` | 2027-01-01 | 0 | **not reviewed** |
+| `website/start.html` | 2027-01-01 | 0 | **not reviewed** |
 | `website/status.html` | 2027-01-01 | 0 | **not reviewed** |
 | `website/tour.html` | 2027-01-01 | 0 | **not reviewed** |
 | `website/whats-in-alpha-0-4.html` | 2027-01-01 | 0 | **not reviewed** |
@@ -69,7 +69,6 @@ How deep the reviews on the report date went, from what each document's own revi
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `docs/RELEASE_GATE.md` | not in Git |  | 1 Jan 2027 |
 | `docs/UI_DATA_DEVELOPER_SCREENS.md` | 2026-12-03 | 29 | 3 Dec 2026 |
 | `docs/UI_DATA_ENGINE_MANAGER_SCREENS.md` | 2026-12-03 | 29 | 3 Dec 2026 |
 | `docs/UI_HOME_DESIGNS.md` | 2026-12-03 | 29 | 3 Dec 2026 |
@@ -136,6 +135,7 @@ How deep the reviews on the report date went, from what each document's own revi
 | `docs/NOTATION_TOOLS.md` | 2027-01-01 | 0 | **not reviewed** |
 | `docs/PROJECT_MANAGER.md` | 2027-01-01 | 0 | 28 Dec 2026 |
 | `docs/QUERY_TOOL_FEATURE_DIFF.md` | 2027-01-01 | 0 | **not reviewed** |
+| `docs/RELEASE_GATE.md` | 2027-01-01 | 0 | 1 Jan 2027 |
 | `docs/REPORTING.md` | 2027-01-01 | 0 | 3 Dec 2026 |
 | `docs/REPRODUCIBLE_TEST_RUN.md` | 2027-01-01 | 0 | **not reviewed** |
 | `docs/SPEC_GAP_REGISTER.md` | 2027-01-01 | 0 | 3 Dec 2026 |
@@ -376,7 +376,6 @@ Pages not yet reviewed, by kind: 2 ScratchBird Studio specification; 1 generated
 | `docs/en_US/query_tool.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
 | `docs/en_US/query_tool_toolbar.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
 | `docs/en_US/redis_driver_development.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
-| `docs/en_US/release_notes.rst` | 2026-12-04 | 28 | 1 Jan 2027 |
 | `docs/en_US/replica_nodes_dialog.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
 | `docs/en_US/restore_dialog.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
 | `docs/en_US/restore_locked_user.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
@@ -417,7 +416,6 @@ Pages not yet reviewed, by kind: 2 ScratchBird Studio specification; 1 generated
 | `docs/en_US/yugabytedb_ysql_driver_development.rst` | 2026-12-04 | 28 | 4 Dec 2026 |
 | `docs/en_US/mysql_sql_notebooks.rst` | 2026-12-12 | 20 | 4 Dec 2026 |
 | `docs/en_US/sql_editor_notifications.rst` *(ScratchBird Studio specification)* | 2026-12-18 | 14 | **not reviewed** |
-| `docs/en_US/implementation_status.rst` | 2026-12-27 | 5 | 1 Jan 2027 |
 | `docs/en_US/auto_update_desktop_app.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/cdeadmin_architecture.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/cdeadmin_hard_fork.rst` | 2026-12-31 | 1 | 3 Dec 2026 |
@@ -440,13 +438,11 @@ Pages not yet reviewed, by kind: 2 ScratchBird Studio specification; 1 generated
 | `docs/en_US/native_dialect_tooling.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/postgresql_driver_development.rst` | 2026-12-31 | 1 | 17 Dec 2026 |
 | `docs/en_US/postgresql_wire_parity.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
-| `docs/en_US/project_governance.rst` | 2026-12-31 | 1 | 3 Dec 2026 |
 | `docs/en_US/project_shell_behaviour.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/python_runtime_policy.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/report_delivery.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/server_dialog.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/sql_builder.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
-| `docs/en_US/submitting_pull_requests.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/ui_standard.rst` *(ScratchBird Studio specification)* | 2026-12-31 | 1 | **not reviewed** |
 | `docs/en_US/user_interface.rst` | 2026-12-31 | 1 | 4 Dec 2026 |
 | `docs/en_US/analytics_dashboard_ui.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
@@ -475,6 +471,7 @@ Pages not yet reviewed, by kind: 2 ScratchBird Studio specification; 1 generated
 | `docs/en_US/firebird_form_parity.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/firebird_functional_completion.rst` | 2027-01-01 | 0 | 17 Dec 2026 |
 | `docs/en_US/firebird_platform_release.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
+| `docs/en_US/implementation_status.rst` | 2027-01-01 | 0 | 1 Jan 2027 |
 | `docs/en_US/index.rst` | 2027-01-01 | 0 | 3 Dec 2026 |
 | `docs/en_US/mariadb_functional_completion.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/menu_bar.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
@@ -488,12 +485,15 @@ Pages not yet reviewed, by kind: 2 ScratchBird Studio specification; 1 generated
 | `docs/en_US/native_navigation_forms.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/native_packaging_and_driver_packs.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/postgresql_functional_completion.rst` | 2027-01-01 | 0 | 17 Dec 2026 |
+| `docs/en_US/project_governance.rst` | 2027-01-01 | 0 | 3 Dec 2026 |
+| `docs/en_US/release_notes.rst` | 2027-01-01 | 0 | 1 Jan 2027 |
 | `docs/en_US/six_engine_audit_implementation.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/six_engine_completion.rst` | 2027-01-01 | 0 | 3 Dec 2026 |
 | `docs/en_US/six_engine_remaining_work.rst` | 2027-01-01 | 0 | 19 Dec 2026 |
 | `docs/en_US/sqlite_driver_development.rst` | 2027-01-01 | 0 | 18 Dec 2026 |
 | `docs/en_US/sqlite_functional_completion.rst` | 2027-01-01 | 0 | 18 Dec 2026 |
 | `docs/en_US/studio_master_plan.rst` | 2027-01-01 | 0 | 3 Dec 2026 |
+| `docs/en_US/submitting_pull_requests.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/ui_unification_status.rst` | 2027-01-01 | 0 | 19 Dec 2026 |
 | `docs/en_US/ui_unified_design.rst` | 2027-01-01 | 0 | 4 Dec 2026 |
 | `docs/en_US/workspace_handoff_status.rst` | 2027-01-01 | 0 | 3 Dec 2026 |

@@ -125,13 +125,13 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
 <link rel="icon" href="assets/brand/favicon.ico"><link rel="icon" type="image/svg+xml" href="assets/brand/scratchrobin.svg">
 <link rel="stylesheet" href="assets/site.css"><script>{FIRST}</script></head>
 <body data-layout="{meta['layout']}"><a class="skip" href="#main" t>Skip to content</a>
-<header class="top"><div class="top-row"><a class="name" href="index.html">{logo('scratchrobin')}<span>ScratchBird Studio</span></a>
+<header class="top"><div class="top-row"><a class="name" href="index.html">{logo('scratchrobin')}<span>ScratchBird Studio<small t>Explore · query · design</small></span></a>
 <nav class="menus" id="menus" t-aria-label="Main menu">{menus}</nav>
 <div class="controls"><form role="search" action="tour.html"><input type="search" name="q" t-placeholder="Search pictures" t-aria-label="Search pictures" autocomplete="off"></form>
 <label><span class="hidden-text" t>Language</span><select data-language-list>{languages}</select></label>
 <label><span class="hidden-text" t>Colours</span><select data-theme-list>{themes}</select></label>
 <button class="menu-button" type="button" aria-expanded="false" aria-controls="menus" t>Menu</button></div></div>
-<div class="licence-line"><div><p t>Open source (<a href="license.html">PostgreSQL Licence</a>) · Alpha 0.4, not released yet · By <a href="https://scratchbird.ca">ScratchBird Software Inc.</a></p><a class="cta main" href="start.html" t>Get started</a></div></div></header>
+<div class="licence-line"><div><p t>Open source (<a href="license.html">PostgreSQL Licence</a>) · <a href="who-is-it-for.html">Alpha 0.4: not released yet, and not for data you need</a> · By <a href="https://scratchbird.ca">ScratchBird Software Inc.</a></p><a class="cta main" href="start.html" t>Get started</a></div></div></header>
 <main id="main">
 {body.strip()}
 </main>
@@ -140,7 +140,7 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
 <p t>It began as an independent fork of pgAdmin 4 (9.17) and is not affiliated with the pgAdmin Development Team.</p>
 <p data-only-translated hidden t>This translation was made by AI and has not been checked by a person. If it differs from the English text, the English text is right.</p>
 {checked}</div></footer>
-<dialog><form method="dialog"><img alt=""><button class="cta" t>Close</button></form></dialog>
+<dialog t-aria-label="Large picture"><form method="dialog"><button class="cta" t>Close</button></form></dialog>
 <script src="assets/site.js"></script></body></html>
 '''
 

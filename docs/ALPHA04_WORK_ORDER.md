@@ -174,7 +174,7 @@ Cutting is always stated in the product as "planned" or "not viable, because", n
 
 ## 7. The release gate (consolidated acceptance)
 
-*Since 1 January 2027 the state of each condition is kept in `tools/status_report/release_gate.json` and shown in the status report. `docs/RELEASE_GATE.md` proposes changes to this list; until the owner accepts them, the list below stands.*
+*Since 1 January 2027 the conditions and their state are kept in `tools/status_report/release_gate.json` and shown in the status report. That day the owner set what Alpha, Beta and Gold mean, which changes conditions 1, 4, 5, 6 and 14 below. `docs/RELEASE_GATE.md` has the decisions; where it differs from this list, it applies.*
 
 Alpha 0.4 is released when **every** item below holds. Each module's own acceptance list (its section 9, 12 or 8) is part of this; the items below are the cross-cutting ones.
 
