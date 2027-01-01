@@ -2,7 +2,7 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "42c46aa4a",
+  "commit": "411332b26",
   "date": "2027-01-01",
   "uncommitted_code": false
  },
@@ -43148,6 +43148,16 @@
    "state": "open",
    "found": "2027-01-01",
    "where": "project_manager",
+   "controls": []
+  },
+  {
+   "number": 380,
+   "title": "The list of a data model does not show which level a name belongs to",
+   "kind": "misleading",
+   "severity": "medium",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "design_planning",
    "controls": []
   }
  ],
