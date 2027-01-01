@@ -2,7 +2,7 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "b813ac3c4",
+  "commit": "3e41ba74e",
   "date": "2027-01-01",
   "uncommitted_code": false
  },
@@ -7578,20 +7578,20 @@
    "forecast": {
     "points_done": 1227,
     "points_left": 3634,
-    "commits": 1268,
-    "hours_seen": 515.8,
+    "commits": 1270,
+    "hours_seen": 517.3,
     "hours_left": [
-     1205.4,
-     1554.9,
-     2076.0
+     1208.1,
+     1559.8,
+     2096.6
     ],
     "back_test": {
      "guessed": [
-      976.8,
-      2133.6,
-      12948.1
+      972.0,
+      2149.3,
+      13047.5
      ],
-     "happened": 285.5,
+     "happened": 286.4,
      "held": false
     },
     "weight_follows_time": 0.04,
@@ -21336,18 +21336,18 @@
    "forecast": {
     "points_done": 345,
     "points_left": 1201,
-    "commits": 153,
-    "hours_seen": 65.5,
+    "commits": 154,
+    "hours_seen": 66.3,
     "hours_left": [
-     133.4,
-     243.9,
-     590.5
+     134.0,
+     246.8,
+     592.1
     ],
     "back_test": {
      "guessed": [
-      13.8,
-      28.6,
-      187.0
+      14.3,
+      29.2,
+      186.6
      ],
      "happened": 24.4,
      "held": true
@@ -33508,12 +33508,12 @@
    "forecast": {
     "points_done": 368,
     "points_left": 856,
-    "commits": 154,
-    "hours_seen": 87.2,
+    "commits": 155,
+    "hours_seen": 88.0,
     "hours_left": [
-     141.1,
-     205.9,
-     341.9
+     141.6,
+     207.8,
+     344.8
     ],
     "back_test": {
      "guessed": [
@@ -33521,7 +33521,7 @@
       13.6,
       25.7
      ],
-     "happened": 40.0,
+     "happened": 40.8,
      "held": false
     },
     "weight_follows_time": 0.03,
@@ -43158,6 +43158,46 @@
    "state": "open",
    "found": "2027-01-01",
    "where": "design_planning",
+   "controls": []
+  },
+  {
+   "number": 381,
+   "title": "Several of the automatic checks on GitHub cannot start their work",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": []
+  },
+  {
+   "number": 382,
+   "title": "The program looked for its database library in a folder of the computer it was written on",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": []
+  },
+  {
+   "number": 383,
+   "title": "Studio could open its own settings with the wrong Firebird library",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": []
+  },
+  {
+   "number": 384,
+   "title": "Three packages that Studio uses are under the GPL, and how a release handles that is not decided",
+   "kind": "incomplete",
+   "severity": "high",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
    "controls": []
   }
  ],
