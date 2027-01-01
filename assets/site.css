@@ -85,6 +85,13 @@ section::before{content:"";position:absolute;top:-1px;inset-inline-start:0;width
 .sheet img{display:block;width:100%}
 .sheet figcaption{padding-top:var(--s3);color:var(--muted);font-size:.95rem}
 .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+/* A diagram drawn by Studio. It is always on white paper, as in the program. */
+.diagram{margin:var(--s5) 0}
+.diagram>div{padding:var(--s4);background:#fff;border:1px solid var(--border-strong);border-radius:4px}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram figcaption{padding-top:var(--s3);color:var(--muted);font-size:.95rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:var(--s5) var(--s6);align-items:start}
+.two .diagram{margin:0}.two .steps{margin-top:0}.two .steps li{margin-bottom:var(--s4)}
 .pictures{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,27rem),1fr));gap:var(--s5);margin:var(--s5) 0}
 .pictures figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden}
 .pictures img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;object-position:top left}
