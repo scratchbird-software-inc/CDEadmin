@@ -494,7 +494,7 @@ def _gate_page(modules: list[dict], footer: str) -> str:
     return _page('Release gate', (
         '<h1>The release gate</h1><p class="lead">What must be true before Alpha 0.4 is released, and how far each condition is.</p>'
         + _facts([('Met', str(states.count('met'))), ('Partly', str(states.count('part'))), ('Not met', str(states.count('not')))] + ([('Not checked', str(states.count('unchecked')))] if 'unchecked' in states else []))
-        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner has set what each release means and approved the alpha gates. Which of them Alpha 0.4 has to pass, and the limits of the tests, are still being decided.</p>')
+        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner has set what each release means and approved the alpha gates. Alpha 0.4 has to pass the first one. The limits of the tests are still being decided.</p>')
         + '<h2>What each release means</h2>' + _table(['Release', 'Meaning', 'It ends when'], ['<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>' % (e(r['name']), e(r['means']), e(r['ends'])) for r in gate['releases']])
         + '<h2>The alpha gates</h2><p>Each gate is a set of tasks that a person can do from start to end, and has its own list of what is left. An area that is in none of them is for a later alpha gate.</p>'
         + _table(['Gate', 'What a person can do', 'Done', 'Do their job', 'Left to finish'], ['<tr><th scope="row"><a href="alpha-gate-%d.html">%d. %s</a></th><td>%s</td><td class="n">%s</td><td class="n">%d of %d</td><td class="n">%d</td></tr>' % (

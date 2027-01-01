@@ -13,7 +13,8 @@ A release goes out when it passes its gate: a list of conditions. The conditions
 | Gold | Quality assurance has passed. | |
 
 * **Alpha 0.4 is the first official build,** with installers for the three systems. Nobody has to build it. It is the fourth release: 0.1, 0.2 and 0.3 were given privately to a few people.
-* **The alpha holds a part of each module.** The status report is the detailed list of tasks, and is updated as work is done.
+* **Alpha 0.4 has to pass gate 1 only:** look and ask (section 3). The later gates belong to the alpha releases after it.
+* **The alpha as a whole holds a part of each module.** The status report is the detailed list of tasks, and is updated as work is done.
 * **Tests are gates:** speed, memory leaks and others of that kind.
 * **Security is repaired in stages.**
 * **Checking the languages is part of quality assurance,** so it belongs to the beta.
@@ -77,8 +78,8 @@ Only the number of open faults is published. The stages are described here witho
 
 GitHub lends computers that run Linux, Windows and macOS. Python programs of this kind cannot be built for one system on another, so each system's installer is built on a computer of that system, and then installed and tested there. `docs/en_US/native_packaging_and_driver_packs.rst` describes the program files and the driver packs.
 
-1. Allow GitHub Actions to use the published building blocks it needs. Today the repository's setting refuses them, and every automatic run stops before it begins.
-2. Make the small Linux program start without Python being installed, with SQLite only.
+1. Done on 1 January 2027: GitHub Actions may use the published building blocks it needs. The runs start now. Several fail, because they use an older Python or miss a file (finding 381).
+2. In progress: make the small Linux program start without Python being installed, with SQLite only. The first one was made on 1 January 2027 with `tools/packaging`, and runs on the computer that made it with an empty home folder and nothing of the project or of a Python from that computer. A computer that has never had Studio has not been tried.
 3. Do the same on Windows and macOS.
 4. Add the client libraries of the other five databases.
 5. Make the installers, and on a clean computer: install, start, connect to all six, upgrade and remove.
@@ -86,4 +87,5 @@ GitHub lends computers that run Linux, Windows and macOS. Python programs of thi
 
 ## 7. Still to decide
 
-1. Which gates must Alpha 0.4 pass? Gate 1 alone covers two modules. All five cover a part of every module.
+1. The limits of the tests in section 4, and the stages for security in section 5.
+2. How a release handles the packages and small programs that are under the GPL.

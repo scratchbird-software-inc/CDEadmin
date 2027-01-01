@@ -3156,6 +3156,50 @@
    "where": "design_planning",
    "controls": [],
    "fixed_in": null
+  },
+  {
+   "number": 381,
+   "title": "Several of the automatic checks on GitHub cannot start their work",
+   "kind": "incomplete",
+   "severity": "medium",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 382,
+   "title": "The program looked for its database library in a folder of the computer it was written on",
+   "kind": "does not work",
+   "severity": "low",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": [],
+   "fixed_in": "f5e6aa467"
+  },
+  {
+   "number": 383,
+   "title": "Studio could open its own settings with the wrong Firebird library",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": [],
+   "fixed_in": "f5e6aa467"
+  },
+  {
+   "number": 384,
+   "title": "Three packages that Studio uses are under the GPL, and how a release handles that is not decided",
+   "kind": "incomplete",
+   "severity": "high",
+   "state": "open",
+   "found": "2027-01-01",
+   "where": "user_dashboard",
+   "controls": [],
+   "fixed_in": null
   }
  ]
 }

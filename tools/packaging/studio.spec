@@ -1,0 +1,43 @@
+# The stand-alone program (PyInstaller, one folder). build_linux.sh runs this; docs/en_US/native_packaging_and_driver_packs.rst is the specification.
+import os
+import subprocess
+from pathlib import Path
+
+from PyInstaller.utils.hooks import collect_submodules
+
+ROOT = Path(SPECPATH).parents[1]
+WEB = ROOT / 'web'
+SQLITE = ROOT / 'tools/reference_engine_demos/runtime/sqlite-tracked/3.53.0'
+TOP = ['pgAdmin4', 'CDEadmin', 'config', 'config_overrides', 'branding', 'version', 'platform_helpers', 'sqlite_startup', 'sqlite_native_component']
+
+# Only files that Git knows go in, so nothing that lies about on the computer that builds does; and the screen code, which is made by the build.
+known = subprocess.run(['git', 'ls-files', '-z', 'web/pgadmin', 'web/migrations'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0')
+made = [str(p.relative_to(ROOT)) for p in (WEB / 'pgadmin/static/js/generated').rglob('*') if p.is_file()] + [str(p.relative_to(ROOT)) for p in (WEB / 'pgadmin/cdeadmin/ddn_render/native').glob('*.so')]
+made += [str(p.relative_to(ROOT)) for p in (WEB / 'pgadmin/translations').rglob('*.mo')]
+LEFT_OUT = ('.map', '.po', '.pot', '.go', '.jsx', '.spec.js', '.ts', '.tsx')
+
+
+def wanted(name):
+    parts = name.split('/')
+    return name and 'tests' not in parts and not name.endswith(LEFT_OUT) and 'go_helper' not in parts and (ROOT / name).is_file()
+
+
+files = [n for n in known + made if wanted(n)]
+modules = sorted({n[len('web/'):-len('.py')].replace('/', '.').removesuffix('.__init__') for n in files if n.endswith('.py') and n.startswith('web/pgadmin/')})
+datas = [(str(ROOT / n), str(Path(n).relative_to('web').parent)) for n in files if not n.endswith('.py') or n.startswith('web/migrations/')]
+datas += [(str(ROOT / 'tools/packaging/studio_settings.py'), '.'), (str(ROOT / 'LICENSE'), 'licences'), (str(ROOT / 'NOTICE'), 'licences')]
+helpers = [(str(p), 'sqlite') for p in SQLITE.glob('helpers/*/*.so')]
+datas += [(str(p), 'sqlite') for p in SQLITE.glob('helpers/*/*.so.json')]      # Studio checks each helper against the record beside it, so both go in unchanged
+datas += [(str(p), 'pgadmin/cdeadmin/native') for p in Path(os.environ.get('SBSTUDIO_SQLITE_CONFIG', ROOT / '.venv/lib')).glob('_cdeadmin_dbconfig*')]      # sqlite_native_component.py checks it against its .json, so it goes in unchanged
+
+# The clients of other databases come later as driver packs. pglast, mysql and libgravatar are also under the GPL: how a release handles that is not decided. Studio says which one is missing when a person picks such a database.
+LATER = ['mariadb', 'mysql', '_mysql_connector', 'pglast', 'libgravatar', 'pyarrow', 'pandas', 'numpy', 'duckdb', '_duckdb', 'googleapiclient', 'google_auth_oauthlib', 'boto3', 'botocore', 'azure', 'msal', 'grpc', 'pymilvus', 'neo4j', 'cassandra', 'pymongo', 'bson',
+         'clickhouse_connect', 'influxdb_client_3', 'opensearchpy', 'selenium', 'pytest', 'pip', 'setuptools', 'tkinter', 'IPython', 'matplotlib', 'config_local', 'config_distro']
+
+a = Analysis([str(ROOT / 'tools/packaging/studio_main.py')], pathex=[str(WEB)], binaries=helpers, datas=datas,
+             hiddenimports=TOP + modules + collect_submodules('passlib.handlers') + ['engineio.async_drivers.threading', 'sqlalchemy_firebird', 'sqlalchemy.dialects.sqlite', 'logging.config', 'firebird.driver', 'psycopg_c', 'psycopg_c._psycopg', 'psycopg_c.pq'],
+             excludes=LATER, module_collection_mode={'pgadmin': 'py', **{name: 'py' for name in TOP}})
+a.binaries = [b for b in a.binaries if not Path(b[0]).name.startswith('libfbclient')]     # the system's own, if it has one; ours is in the folder firebird
+pyz = PYZ(a.pure)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='studio', console=True, strip=True, upx=False)
+COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='studio')

@@ -310,6 +310,14 @@ Implementation proceeds in four sequential phases:
    ``FrozenPackLoader``, fast-loop ``scratchrobin-core`` binary, ``.srpack``
    wheelhouse builder (``patchelf`` / ``install_name_tool`` /
    ``add_dll_directory``) and Electron sidecar integration.
+   *Status, 1 January 2027:* a first Linux program exists (``tools/packaging``:
+   ``build_python.sh``, ``build_linux.sh``, ``check_program.py``). It differs
+   from this specification for now: the application's files are in a folder
+   instead of a compressed pack, there is no module manifest, the databases
+   other than SQLite are missing, it needs the C library of the system it was
+   built on (2.39 on the first computer, where ``manylinux_2_28`` is the goal),
+   and it opens in the browser, not in a window of its own.
+
 3. **Phase 3 (Electron + Nuitka ``--standalone``):** Native C/LTO compilation
    for release targets alongside PyInstaller PR gates across all six OS/arch
    targets.
