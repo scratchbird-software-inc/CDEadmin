@@ -33,6 +33,7 @@ code{font:.88em ui-monospace,Menlo,Consolas,monospace;padding:.1em .35em;backgro
 .top{border-bottom:1px solid var(--border)}
 .top-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);max-width:var(--wide);margin:auto;padding:var(--s3) 1.25rem}
 .name{display:flex;align-items:center;gap:var(--s3);margin-inline-end:auto;color:var(--text);font-weight:600;font-size:1.05rem;text-decoration:none;line-height:1.2}
+.name small{display:block;margin-top:.15rem;color:var(--muted);font-weight:400;font-size:.78rem}
 .name svg{width:2.9rem;height:2.9rem;flex:none}
 .menus{display:flex;flex-wrap:wrap;gap:var(--s1)}
 .menus details{position:relative}

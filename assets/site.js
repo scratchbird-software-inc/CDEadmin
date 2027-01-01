@@ -78,7 +78,7 @@
   // Pictures open larger.
   const box = document.querySelector('dialog');
   if (box) {
-    all('.zoom').forEach(z => z.addEventListener('click', () => { const from = z.querySelector('img'), to = box.querySelector('img'); to.src = from.src; to.alt = from.alt; box.showModal(); }));
+    all('.zoom').forEach(z => z.addEventListener('click', () => { const from = z.querySelector('img'), to = new Image(); to.src = from.src; to.alt = from.alt; box.querySelector('img')?.remove(); box.querySelector('form').prepend(to); box.showModal(); }));
     box.addEventListener('click', event => { if (event.target === box) box.close(); });
   }
 
