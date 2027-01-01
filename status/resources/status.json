@@ -2,13 +2,13 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "4abe7e33e",
+  "commit": "42c46aa4a",
   "date": "2027-01-01",
-  "uncommitted_code": true
+  "uncommitted_code": false
  },
  "rules": 2,
  "license": "PostgreSQL",
- "note": "The figures describe the working copy, which has code changes that are not committed yet.",
+ "note": "The figures describe the commit.",
  "complexity": {
   "simple": 1,
   "moderate": 5,
@@ -711,7 +711,10 @@
        "proven_by_tests": false,
        "seen": null,
        "note": null,
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       }
      ]
     },
@@ -7503,6 +7506,10 @@
      "2026-12-31": {
       "controls": 5,
       "points": 66
+     },
+     "2027-01-01": {
+      "controls": 1,
+      "points": 5
      }
     },
     "spans": {
@@ -7512,7 +7519,7 @@
      ],
      "object-editor": [
       "2026-10-27",
-      "2026-11-27"
+      "2027-01-01"
      ],
      "data-viewer": [
       "2026-11-16",
@@ -7569,25 +7576,25 @@
     }
    },
    "forecast": {
-    "points_done": 1222,
+    "points_done": 1227,
     "points_left": 3634,
-    "commits": 1267,
-    "hours_seen": 515.1,
+    "commits": 1268,
+    "hours_seen": 515.8,
     "hours_left": [
-     1208.4,
-     1557.8,
-     2077.1
+     1205.4,
+     1554.9,
+     2076.0
     ],
     "back_test": {
      "guessed": [
-      966.3,
-      2126.6,
-      12877.7
+      976.8,
+      2133.6,
+      12948.1
      ],
      "happened": 285.5,
      "held": false
     },
-    "weight_follows_time": 0.06,
+    "weight_follows_time": 0.04,
     "trusted": false,
     "unit": "hours of active work seen in commits",
     "covers": "only the jobs of controls that are partly done or missing; not icon bars, repairs, live-server tests, translation or a person's acceptance"
@@ -13868,21 +13875,21 @@
    "forecast": {
     "points_done": 621,
     "points_left": 1122,
-    "commits": 31,
-    "hours_seen": 16.4,
+    "commits": 32,
+    "hours_seen": 17.1,
     "hours_left": [
-     22.0,
-     30.2,
-     42.6
+     23.2,
+     31.6,
+     44.9
     ],
     "back_test": {
      "guessed": [
-      7.9,
-      12.0,
-      21.8
+      7.0,
+      10.4,
+      17.6
      ],
-     "happened": 7.6,
-     "held": false
+     "happened": 7.7,
+     "held": true
     },
     "weight_follows_time": -0.26,
     "trusted": false,
@@ -17576,12 +17583,12 @@
    "forecast": {
     "points_done": 872,
     "points_left": 428,
-    "commits": 68,
-    "hours_seen": 33.5,
+    "commits": 69,
+    "hours_seen": 34.3,
     "hours_left": [
-     12.7,
-     16.7,
-     23.4
+     13.1,
+     17.0,
+     23.3
     ],
     "back_test": {
      "guessed": [
@@ -17589,7 +17596,7 @@
       27.9,
       50.0
      ],
-     "happened": 18.6,
+     "happened": 19.3,
      "held": true
     },
     "weight_follows_time": 0.36,
@@ -21329,12 +21336,12 @@
    "forecast": {
     "points_done": 345,
     "points_left": 1201,
-    "commits": 152,
-    "hours_seen": 64.8,
+    "commits": 153,
+    "hours_seen": 65.5,
     "hours_left": [
-     130.6,
-     241.9,
-     589.5
+     133.4,
+     243.9,
+     590.5
     ],
     "back_test": {
      "guessed": [
@@ -21342,7 +21349,7 @@
       28.6,
       187.0
      ],
-     "happened": 23.7,
+     "happened": 24.4,
      "held": true
     },
     "weight_follows_time": -0.2,
@@ -33501,20 +33508,20 @@
    "forecast": {
     "points_done": 368,
     "points_left": 856,
-    "commits": 153,
-    "hours_seen": 86.5,
+    "commits": 154,
+    "hours_seen": 87.2,
     "hours_left": [
-     138.4,
-     205.4,
-     342.1
+     141.1,
+     205.9,
+     341.9
     ],
     "back_test": {
      "guessed": [
-      9.7,
-      15.2,
-      29.5
+      8.8,
+      13.6,
+      25.7
      ],
-     "happened": 39.6,
+     "happened": 40.0,
      "held": false
     },
     "weight_follows_time": 0.03,
@@ -39352,7 +39359,10 @@
        "proven_by_tests": true,
        "seen": null,
        "note": null,
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       },
       {
        "id": "nt-view-6",
@@ -39378,7 +39388,10 @@
        "proven_by_tests": false,
        "seen": null,
        "note": null,
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       },
       {
        "id": "nt-view-8",
@@ -39439,7 +39452,10 @@
        "proven_by_tests": false,
        "seen": null,
        "note": null,
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       },
       {
        "id": "nt-view-12",
@@ -39452,7 +39468,10 @@
        "proven_by_tests": false,
        "seen": null,
        "note": "Two settings under Preferences: one for the host and one for the browser.",
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       }
      ]
     },
@@ -39543,7 +39562,10 @@
        "proven_by_tests": true,
        "seen": null,
        "note": null,
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       },
       {
        "id": "nt-ver-7",
@@ -39708,7 +39730,10 @@
        "proven_by_tests": true,
        "seen": null,
        "note": "The host writes the first text of a new diagram of any registered type. Types that a database cannot fill start with a small example.",
-       "code_complete_since": null
+       "code_complete_since": {
+        "commit": "a0e008319",
+        "date": "2027-01-01"
+       }
       },
       {
        "id": "nt-des-10",
@@ -39915,20 +39940,24 @@
      "2026-12-31": {
       "controls": 6,
       "points": 56
+     },
+     "2027-01-01": {
+      "controls": 6,
+      "points": 75
      }
     },
     "spans": {
      "viewer": [
       "2026-10-29",
-      "2026-12-31"
+      "2027-01-01"
      ],
      "verifier": [
       "2026-12-31",
-      "2026-12-31"
+      "2027-01-01"
      ],
      "designer": [
       "2026-11-12",
-      "2026-12-31"
+      "2027-01-01"
      ],
      "converter": [
       "2026-11-10",
@@ -43424,6 +43453,105 @@
      "partly": 120,
      "missing": 120,
      "tested": 63,
+     "seen": 0
+    },
+    "project_manager": {
+     "percent": 18,
+     "accepted": 311,
+     "working": 114,
+     "partly": 73,
+     "missing": 124,
+     "tested": 71,
+     "seen": 0
+    },
+    "analytics": {
+     "percent": 46,
+     "accepted": 176,
+     "working": 107,
+     "partly": 46,
+     "missing": 23,
+     "tested": 55,
+     "seen": 0
+    },
+    "design_planning": {
+     "percent": 18,
+     "accepted": 185,
+     "working": 56,
+     "partly": 59,
+     "missing": 70,
+     "tested": 27,
+     "seen": 0
+    },
+    "reporting": {
+     "percent": 37,
+     "accepted": 110,
+     "working": 60,
+     "partly": 36,
+     "missing": 14,
+     "tested": 37,
+     "seen": 0
+    },
+    "data_developer": {
+     "percent": 32,
+     "accepted": 214,
+     "working": 107,
+     "partly": 57,
+     "missing": 50,
+     "tested": 78,
+     "seen": 44
+    },
+    "health_reporter": {
+     "percent": 17,
+     "accepted": 165,
+     "working": 35,
+     "partly": 61,
+     "missing": 69,
+     "tested": 16,
+     "seen": 0
+    },
+    "user_dashboard": {
+     "percent": 27,
+     "accepted": 94,
+     "working": 30,
+     "partly": 9,
+     "missing": 55,
+     "tested": 17,
+     "seen": 0
+    },
+    "other_engines": {
+     "percent": 18,
+     "accepted": 385,
+     "working": 119,
+     "partly": 189,
+     "missing": 77,
+     "tested": 5,
+     "seen": 0
+    },
+    "notation_tools": {
+     "percent": 35,
+     "accepted": 40,
+     "working": 22,
+     "partly": 11,
+     "missing": 7,
+     "tested": 17,
+     "seen": 0
+    }
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "commit": "d018032bf",
+   "uncommitted_code": true,
+   "rules": 2,
+   "areas": 113,
+   "modules": {
+    "data_engine_manager": {
+     "percent": 27,
+     "accepted": 396,
+     "working": 155,
+     "partly": 121,
+     "missing": 120,
+     "tested": 62,
      "seen": 0
     },
     "project_manager": {

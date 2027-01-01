@@ -64,3 +64,4 @@ details ul{margin:6px 0 4px;padding-left:18px}code{font:13px/1.5 ui-monospace,"C
 @media print{.contents,.parts{display:none}}
 
 .contents + .place { margin-top: var(--s4); }
+td>.stage{padding-inline-end:.8rem}
