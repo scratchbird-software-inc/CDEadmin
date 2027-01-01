@@ -1,6 +1,6 @@
 # Releases and their gates
 
-*Documentation last reviewed: 1 January 2027. Section 1 is decided. Sections 3 to 7 are proposals that wait for the owner.*
+*Documentation last reviewed: 1 January 2027. Section 1 is decided. Section 3 is approved. Sections 4 to 7 are proposals that wait for the owner.*
 
 A release goes out when it passes its gate: a list of conditions. The conditions for Alpha 0.4, and how far each one is, are on [the release gate page](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/release-gate.html) of the status report.
 
@@ -12,7 +12,7 @@ A release goes out when it passes its gate: a list of conditions. The conditions
 | Beta | Everything planned is built. It is in quality assurance, and faults are repaired. | Quality assurance passes. |
 | Gold | Quality assurance has passed. | |
 
-* **Alpha 0.4 is the first public release as a program people can install.** Nobody has to build it.
+* **Alpha 0.4 is the first official build,** with installers for the three systems. Nobody has to build it. It is the fourth release: 0.1, 0.2 and 0.3 were given privately to a few people.
 * **The alpha holds a part of each module.** The status report is the detailed list of tasks, and is updated as work is done.
 * **Tests are gates:** speed, memory leaks and others of that kind.
 * **Security is repaired in stages.**
@@ -31,7 +31,7 @@ A release goes out when it passes its gate: a list of conditions. The conditions
 * The conditions keep the numbers of section 7 of `docs/ALPHA04_WORK_ORDER.md`.
 * Only the owner changes what a condition requires. A state goes to `met` only with evidence that another person can look at.
 
-## 3. Proposed: the alpha gates
+## 3. The alpha gates (approved 1 January 2027)
 
 Each gate is a set of tasks that a person can do from start to end. A gate passes when its areas work, the tests of section 4 pass for them, and everything outside it is hidden. Inside an area, single controls can still be moved to a later gate.
 
@@ -45,7 +45,7 @@ Each gate is a set of tasks that a person can do from start to end. A gate passe
 
 The remaining areas, and the other eighteen open-source databases, are for later alpha gates, because the beta begins when everything planned is built. **Data & Engine Manager:** Server administration, Engine tools, Version currency, Environments, Data quality, Command line, Discovery, ML and vector, Engine panels; **Project Manager:** Work items, Rotations and escalation, Schedules, Database state, Sharing, People and teams, Incident, Incident report, Runbook, Systems checks, Handover log, Notebooks; **Analytics:** Models, Monitor; **Design & Planning:** Diagram, Landscape, Whiteboard, Mind map, Document, Screen mesh designer; **Reporting:** Send, Schedules; **Data Developer:** Deploy, Pipelines, Streaming, Environments, Lineage, Data contracts, API designer; **Health Reporter:** Status map, Control, Reports, Engine, Import and export, Containment hierarchy, Tracing; **User Dashboard:** Customise, AI assistant, AI administration; **Notation tools:** Verifier.
 
-When the gates are agreed, each control gets its gate in the records, and the status report shows every gate as its own list of tasks with its own percentage.
+`tools/status_report/alpha_gates.json` says which areas belong to each gate. The status report shows every gate as its own list of tasks, with its own percentage, and the page of each area names its gate.
 
 ## 4. Proposed: the tests
 
@@ -86,5 +86,4 @@ GitHub lends computers that run Linux, Windows and macOS. Python programs of thi
 
 ## 7. Still to decide
 
-1. Are the five gates in section 3 right, and is their order?
-2. Is Alpha 0.4 the first gate, or the release after all five?
+1. Which gates must Alpha 0.4 pass? Gate 1 alone covers two modules. All five cover a part of every module.

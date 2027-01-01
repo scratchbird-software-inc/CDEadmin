@@ -8,7 +8,7 @@
 
 ![ScratchBird Studio showing a database's tables and a live query result](docs/screenshots/10-sql-editor.png)
 
-> **This will be an alpha.** Alpha 0.4 will be the first build we make available to everyone. It is for people to play with, review and give feedback on. **It promises nothing and is not for production use.** Use disposable databases while you evaluate it, and tell us what you find, and read [What works today](#what-works-today).
+> **This will be an alpha.** Alpha 0.4 will be the first official build, with installers, and the first one for everyone. Versions 0.1 to 0.3 were given privately to a few people. It is for people to play with, review and give feedback on. **It promises nothing and is not for production use.** Use disposable databases while you evaluate it, and tell us what you find, and read [What works today](#what-works-today).
 
 ---
 

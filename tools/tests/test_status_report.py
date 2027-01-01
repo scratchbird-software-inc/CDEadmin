@@ -387,3 +387,21 @@ def test_a_draft_covers_the_specification_and_one_engine_that_lacks_a_job_makes_
     draft._record({**item, 'engines': mixed}, 'data_engine_manager/x', wrong)
     draft._record({**item, 'engines': {}}, 'data_engine_manager/x', wrong)
     assert len(wrong) == 2
+
+
+def test_every_alpha_gate_names_areas_that_exist_and_no_area_is_in_two():
+    import gates
+    assert gates.problems() == []
+    wrong = [{'number': 1, 'areas': {'data_developer': ['compare', 'nowhere']}}, {'number': 2, 'areas': {'data_developer': ['compare']}}]
+    assert gates.problems(wrong) == ['alpha gate 1 names "data_developer/nowhere", which has no record', 'alpha gates 1 and 2 both name "data_developer/compare"']
+
+
+def test_an_alpha_gate_counts_a_shared_dialog_once_and_leaves_proposals_out():
+    import gates
+    part = {**control('missing', id='shared-part'), 'state': 'missing', 'score': 0}
+    shared = {'title': 'Shared', 'parts': [part]}
+    area = lambda n, *c: {'id': 'a%d' % n, 'controls': list(c), 'uses': [{'shared': shared}], 'score': sr.Fraction(1, n), 'weight': 1}  # noqa: E731
+    module = {'meta': {'id': 'm'}, 'areas': [area(1, control(id='c1'), control('proposed', id='p')), area(2, control('partly', id='c2')), area(3, control(id='elsewhere'))]}
+    gate = gates.assess({'number': 1, 'areas': {'m': ['a1', 'a2']}}, [module])
+    assert (gate['accepted'], gate['working'], gate['left'], gate['percent']) == (3, 1, 2, 75)
+    assert [[i['id'] for i in r['left']] for r in gate['rows']] == [['shared-part'], ['c2']]

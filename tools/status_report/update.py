@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import covered
+import gates
 import history
 import pages
 import status_report as sr
@@ -118,7 +119,7 @@ def run(modules: list[str], out: Path, screens: Path | None, work: Path, skip_te
     if os.environ.get('SR_APP_URL') and screens:
         use_in_browser(modules, Path(screens).resolve(), work)
         photograph_navigators(Path(screens).resolve(), work)
-    again, errors = [], sr.finding_problems() + sr.id_problems() + covered.problems()
+    again, errors = [], sr.finding_problems() + sr.id_problems() + covered.problems() + gates.problems()
     for module in modules:
         wrong, notices = sr.problems(module)
         errors += wrong

@@ -117,6 +117,7 @@ Beside the pages for each module, the report has pages that go across all of the
 | Sections | Each group of buttons that several bars share, drawn with its icons, and where its use differs |
 | Actions and icons | Every action, with the icon it has, one that is drawn and not shown yet, or a mark that one must be drawn |
 | Coverage | What is judged and what is not (section 9) |
+| Release gate | What each release means, the conditions for Alpha 0.4, and a page for each alpha gate with the list of what is left (`release_gate.json`, `alpha_gates.json`) |
 
 The diagrams are written as notation text and drawn on the host by Studio's own renderer. `make status-report-check` has the notation project's verifier read them as well (`verify.mjs`), so that they are right for its tools too. Only the review in a browser needs `SR_PLAYWRIGHT`, the folder that holds the `playwright` package.
 

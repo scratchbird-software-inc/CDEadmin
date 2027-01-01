@@ -1,0 +1,21 @@
+{
+ "about": "The alpha gates, approved by the owner on 2027-01-01. Each is a set of tasks that a person can do from start to end. An area belongs to one gate; an area that is named nowhere is for a later alpha gate. docs/RELEASE_GATE.md explains them.",
+ "gates": [
+  {"number": 1, "title": "Look and ask", "tasks": "Install, start and remove the program. Connect to one of the six databases, look around, edit a row and write SQL.", "areas": {
+   "data_engine_manager": ["connections", "data-viewer", "sql-editor", "inspector-and-search"],
+   "user_dashboard": ["dashboard", "colours-fonts-and-layout", "menus-icon-bars-and-actions", "preferences-and-access", "window-search-and-help", "sign-in-and-accounts"]}},
+  {"number": 2, "title": "Change and protect", "tasks": "Make and change tables, grant rights, import, export, back up and restore, and see how a server is doing.", "areas": {
+   "data_engine_manager": ["object-editor", "security", "import-and-export", "backup-and-restore", "dashboard", "debugger"],
+   "user_dashboard": ["background-jobs-and-files"]}},
+  {"number": 3, "title": "Design and move", "tasks": "Draw a database, compare two, prepare a change, copy data and keep scripts in Git.", "areas": {
+   "design_planning": ["model-designer", "compare-and-change-plan", "data-dictionary", "cube-designer"],
+   "data_developer": ["source-control", "compare", "migrations", "move-data", "test-data"],
+   "notation_tools": ["viewer", "designer", "converter"]}},
+  {"number": 4, "title": "Answer", "tasks": "Turn data into charts, dashboards and reports.", "areas": {
+   "analytics": ["library", "job-workspace", "query-builder", "display-editor", "dashboard-designer", "dashboard-viewer"],
+   "reporting": ["report-editor", "template-designer", "library"]}},
+  {"number": 5, "title": "Work and watch", "tasks": "Keep what belongs to a piece of work together, and watch systems.", "areas": {
+   "project_manager": ["project-explorer", "assets", "import-assets", "plan"],
+   "health_reporter": ["status", "configure"]}}
+ ]
+}

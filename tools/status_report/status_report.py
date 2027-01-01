@@ -634,7 +634,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'check':
         failed = 0
         import covered
-        for line in finding_problems() + id_problems() + covered.problems():
+        import gates
+        for line in finding_problems() + id_problems() + covered.problems() + gates.problems():
             print('ERROR       ' + line)
             failed += 1
         for module in chosen:

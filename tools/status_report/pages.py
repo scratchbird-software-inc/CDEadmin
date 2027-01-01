@@ -23,6 +23,7 @@ from functools import lru_cache
 from html import escape as e
 from pathlib import Path
 
+import gates
 import sbn
 import status_report as sr
 
@@ -199,7 +200,7 @@ def _screens(area: dict) -> str:
 def _area_page(module: dict, area: dict, svgs: dict, footer: str) -> str:
     totals, source = area['totals'], module['meta']['id'].replace('_', '-')
     proposals = [c['label'] for c in area['controls'] if c['state'] == 'proposed']
-    body = ['<h1>%s</h1><p class="lead">%s</p><p>%s</p>' % (e(area['title']), e(area['purpose']), _stage(area))]
+    body = ['<h1>%s</h1><p class="lead">%s</p><p>%s</p>%s' % (e(area['title']), e(area['purpose']), _stage(area), _in_gate(module, area))]
     body.append(_facts(_elements(totals) + [('Proven by tests', str(totals['tested'])), ('Seen working', str(totals['seen'])), ('Proposed, not counted', str(totals['proposed']))]))
     charts = [name for name in svgs if name == 'area-' + area['id'] or name.startswith(('area-%s-groups-' % area['id'], 'area-%s-dialogs' % area['id']))]
     for n, name in enumerate(charts, 1):
@@ -290,7 +291,7 @@ def _engines_page(module: dict, svgs: dict, footer: str) -> str:
 
 def _tool_page(module: dict, tool: dict, svgs: dict, footer: str) -> str:
     source, charts = module['meta']['id'].replace('_', '-'), [n for n in svgs if n.startswith('tool-%s-' % tool['id'])]
-    body = ['<h1>%s</h1><p class="lead">%s</p><p>%s</p>' % (e(tool['title']), e(tool['purpose']), _stage(tool)), _facts(_tool_facts(tool['totals']))]
+    body = ['<h1>%s</h1><p class="lead">%s</p><p>%s</p>%s' % (e(tool['title']), e(tool['purpose']), _stage(tool), _in_gate(module, tool)), _facts(_tool_facts(tool['totals']))]
     for n, name in enumerate(charts, 1):
         caption = 'The whole is the weighted average of all its parts. The number after each name is its weight.' if n == len(charts) else ''
         body.append(_picture(name, svgs, caption, '%s: how much is done, chart %d of %d' % (tool['title'], n, len(charts)), source))
@@ -450,6 +451,33 @@ def _coverage_page(modules: list[dict], footer: str) -> str:
 GATE = {'met': ('Met', 'success', (4,)), 'part': ('Partly', 'warning', (1,)), 'not': ('Not met', 'danger', (4, 'square')), 'unchecked': ('Not checked', 'muted', (0,))}
 
 
+def _in_gate(module: dict, area: dict) -> str:
+    gate = gates.gate_of(module['meta']['id'], area['id'])
+    return '<p>%s</p>' % ('For <a href="alpha-gate-%d.html">alpha gate %d, %s</a>.' % (gate['number'], gate['number'], e(gate['title'])) if gate else 'For a later alpha gate.')
+
+
+def _alpha_gate_page(gate: dict, footer: str) -> str:
+    """One alpha gate as a list of tasks: what is left in each of its areas."""
+    def link(row):
+        return '<a href="%s">%s</a>' % (_area_file(row['module'], row['area']), e(row['area']['title']))
+    words = {'partly': ('Partly', 'warning', (2,)), 'missing': ('Not built', 'muted', (0,))}
+    heavy = {c['id']: n for n, c in enumerate(sr.settings()['complexity'])}
+    body = ['<h1>Alpha gate %d: %s</h1><p class="lead">%s</p>' % (gate['number'], e(gate['title']), e(gate['tasks'])),
+            _facts([('Done', '%d%%' % gate['percent']), ('Do their job', '%d of %d' % (gate['working'], gate['accepted'])), ('Left to finish', str(gate['left'])), ('Known faults', str(len(gate['faults'])))]),
+            '<p>The percentage is worked out as on every other page, so a control that works but has no button in its place is not fully done.</p><h2>The areas</h2>',
+            _table(['Area', 'Module', 'Done', 'Do their job', 'Left to finish', 'Work, but their button is not right'], ['<tr><th scope="row">%s</th><td>%s</td><td class="n">%s</td><td class="n">%d of %d</td><td class="n">%d</td><td class="n">%d</td></tr>' % (
+                link(r), e(r['module']['meta']['title']), _meter(r['area']['percent']), len(r['items']) - len(r['left']), len(r['items']), len(r['left']), len(r['button'])) for r in gate['rows']]),
+            '<h2>What is left to finish</h2><p>The largest first. An area that is not listed has nothing left here.</p>']
+    for row in gate['rows']:
+        if row['left']:
+            left = sorted(row['left'], key=lambda i: -heavy[i['complexity']])
+            body.append('<h3>%s</h3>' % link(row) + _table(['What', 'State', 'What is missing', 'Size'], ['<tr><th scope="row">%s</th><td><span class="stage t-%s">%s %s</span></td><td>%s</td><td>%s</td></tr>' % (
+                e('%s: %s' % (i['dialog'], i['label']) if i.get('dialog') else i['label']), words[i['state']][1], _symbol(*words[i['state']][2]), words[i['state']][0], e(i.get('note', '')), e(i['complexity'].capitalize())) for i in left]))
+    if gate['faults']:
+        body.append('<h2>Known faults in these areas</h2>' + _findings(gate['faults']))
+    return _page('Alpha gate %d, %s' % (gate['number'], gate['title']), ''.join(body), here='release-gate.html', footer=footer)
+
+
 def _gate_page(modules: list[dict], footer: str) -> str:
     """What must be true before a release, and how far each condition is. The counts come from the records."""
     gate = json.loads((sr.HERE / 'release_gate.json').read_text(encoding='utf-8'))
@@ -466,8 +494,11 @@ def _gate_page(modules: list[dict], footer: str) -> str:
     return _page('Release gate', (
         '<h1>The release gate</h1><p class="lead">What must be true before Alpha 0.4 is released, and how far each condition is.</p>'
         + _facts([('Met', str(states.count('met'))), ('Partly', str(states.count('part'))), ('Not met', str(states.count('not')))] + ([('Not checked', str(states.count('unchecked')))] if 'unchecked' in states else []))
-        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner has set what each release means. Which part of each module is in the alpha, and the limits of the tests, are still being decided.</p>')
+        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner has set what each release means and approved the alpha gates. Which of them Alpha 0.4 has to pass, and the limits of the tests, are still being decided.</p>')
         + '<h2>What each release means</h2>' + _table(['Release', 'Meaning', 'It ends when'], ['<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>' % (e(r['name']), e(r['means']), e(r['ends'])) for r in gate['releases']])
+        + '<h2>The alpha gates</h2><p>Each gate is a set of tasks that a person can do from start to end, and has its own list of what is left. An area that is in none of them is for a later alpha gate.</p>'
+        + _table(['Gate', 'What a person can do', 'Done', 'Do their job', 'Left to finish'], ['<tr><th scope="row"><a href="alpha-gate-%d.html">%d. %s</a></th><td>%s</td><td class="n">%s</td><td class="n">%d of %d</td><td class="n">%d</td></tr>' % (
+            g['number'], g['number'], e(g['title']), e(g['tasks']), _meter(g['percent']), g['working'], g['accepted'], g['left']) for g in (gates.assess(g, modules) for g in gates.gates())])
         + '<h2>The conditions for Alpha 0.4</h2>'
         + _table(['No.', 'Condition', 'What it requires', 'State', 'Now', 'Who acts'], rows)
         + '<p>The state of each condition was last read on %s. The counts are made again with each report.</p>' % _date(gate['read_on'])), here='release-gate.html', footer=footer)
@@ -484,7 +515,7 @@ def _index_page(modules: list[dict], footer: str) -> str:
     return _page('%s, status report' % project['name'], (
         '<p class="place">Status report</p><h1>Where %s stands</h1><p class="lead">What works, what is half done, and what has not been started, taken from the code and its tests.</p>' % e(project['name'])
         + _table(['Module', 'Stage', 'What was found'], rows)
-        + '<p>What must be true before the first release is on <a href="release-gate.html">the release gate</a>.</p>'
+        + '<p>What must be true before the first release is on <a href="release-gate.html">the release gate</a>, with a list of what is left for each alpha gate.</p>'
         + _not_audited()
         + '<h2>Why this project exists</h2><div class="prose">%s</div>' % _why()
         + '<h2>What the stages mean</h2>' + _table(['Stage', 'Meaning'], stages)
@@ -548,7 +579,8 @@ def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool
     made = sr.revision()
     footer = ('<p>Made from commit <code>%s</code> of %s%s. Diagrams: ScratchBird Notation, drawn by Studio itself.</p><p>The report is under the PostgreSQL Licence.</p>' % (
                   e(made['commit']), _date(made['date']), ', with code changes that are not committed yet' if made['uncommitted_code'] else ''))
-    pages = {'index.html': _index_page(modules, footer), 'coverage.html': _coverage_page(modules, footer), 'release-gate.html': _gate_page(modules, footer)}
+    pages = {'index.html': _index_page(modules, footer), 'coverage.html': _coverage_page(modules, footer), 'release-gate.html': _gate_page(modules, footer),
+             **{'alpha-gate-%d.html' % g['number']: _alpha_gate_page(gates.assess(g, modules), footer) for g in gates.gates()}}
     for module, svgs in zip(modules, drawn):
         here = '%s.html' % module['meta']['id'].replace('_', '-')
         if module['meta'].get('kind') == 'tools':
