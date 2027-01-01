@@ -22,7 +22,7 @@ PostgreSQL's older tree opens an older **Query Tool** instead. This page does no
 ## What helps you while you type
 
 - **Completion** offers the language's keywords. On Firebird and DuckDB it also offers the names of objects already loaded.
-- The **visual builder** draws a query and writes the SQL. There is [a guide to it](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/how-to/visual-builder-cte-and-window-queries.md).
+- The **visual builder** draws a query and writes the SQL. There is [a guide to it](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/how-to/visual-builder-cte-and-window-queries.md).
 
 ## Take care with these
 
@@ -31,7 +31,7 @@ PostgreSQL's older tree opens an older **Query Tool** instead. This page does no
 - **A failed save can go unreported.** With Auto-Commit on, if the commit after a statement fails, the screen still shows success. PostgreSQL is not affected. Read the data back when it matters.
 - **Explain Plan** works for PostgreSQL and Firebird only. On the other four the button is there and is always refused.
 
-These are numbers 171 to 174 in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
+These are numbers 171 to 174 in [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
 ## History
 
@@ -57,7 +57,7 @@ Query results are not kept. The grid shows a limited number of rows, and an expo
 
 - [Working with different databases](Engine-Workflows)
 - [Troubleshooting](Troubleshooting)
-- [Developer notes on the SQL dialects](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/native_dialect_tooling.rst)
+- [Developer notes on the SQL dialects](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/en_US/native_dialect_tooling.rst)
 
 ---
 *Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

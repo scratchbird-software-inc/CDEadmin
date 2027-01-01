@@ -2,7 +2,7 @@
 Release Notes
 *************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the version string ``0.4-alpha`` is the product version (``web/version.py``), the six supported databases and "the other 18" match the README and the implementation status page, and the ERD import claim was corrected to match finding 89 of ``docs/ALPHA400_FINDINGS.md``. The "earlier history" below is retained pgAdmin release history and is not reviewed.*
+*Documentation last reviewed: 1 January 2027 (the list for Alpha 0.4); 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked that day: the version string ``0.4-alpha`` is the product version (``web/version.py``), the six supported databases and "the other 18" match the README and the implementation status page, and the ERD import claim was corrected to match finding 89 of ``docs/ALPHA400_FINDINGS.md``. The "earlier history" below is retained pgAdmin release history and is not reviewed.*
 
 
 Alpha 0.4 (December 2026)
@@ -24,6 +24,13 @@ the date and time of the build on the sign-in page and in Help, About.
   and messages were rewritten in plain language; raw JSON text boxes were
   replaced by typed editors; known problems are listed in
   ``docs/ALPHA400_FINDINGS.md``.
+* The program has a new name: ScratchRobin became ScratchBird Studio on 31 December
+  2026. Its diagrams use ScratchBird Notation (files ending in ``.sbnd``, ``.sbna`` and
+  ``.sbnn``), formerly DDN. Older designs still open.
+* Studio draws its diagrams itself, on the host, and sends them to the window in tiles,
+  so that large diagrams can be shown.
+* A status report made from the code and its tests replaces the hand-written progress
+  pages.
 * Not done: installers, signing, Windows and macOS qualification, and release
   approval.
 
@@ -32,7 +39,7 @@ Earlier history
 
 The entries below are the retained historical pgAdmin release notes through the
 9.17 source baseline. They document provenance and inherited PostgreSQL-provider
-behavior; they are not ScratchRobin release notes and do not describe the
+behavior; they are not ScratchBird Studio release notes and do not describe the
 current multi-engine implementation.
 
 .. toctree::

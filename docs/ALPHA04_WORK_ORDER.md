@@ -174,6 +174,8 @@ Cutting is always stated in the product as "planned" or "not viable, because", n
 
 ## 7. The release gate (consolidated acceptance)
 
+*Since 1 January 2027 the state of each condition is kept in `tools/status_report/release_gate.json` and shown in the status report. `docs/RELEASE_GATE.md` proposes changes to this list; until the owner accepts them, the list below stands.*
+
 Alpha 0.4 is released when **every** item below holds. Each module's own acceptance list (its section 9, 12 or 8) is part of this; the items below are the cross-cutting ones.
 
 1. **Each module's acceptance list passes,** with the evidence recorded in the module's document.

@@ -4,29 +4,9 @@ PostgreSQL is a widely used open-source database. ScratchBird Studio can registe
 
 **Versions.** Studio follows the PostgreSQL project's own support list: any version the project still supports is accepted, and end-of-life versions are not. The lowest version described in the product is 15. The versions named in the tests are 16, 17 and 18. The server in the pictures runs PostgreSQL 18.3, and most live checks were done on 18.3.
 
-## At a glance (recounted 13 Dec 2026)
+**How far it is:** [the status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) counts what works for each database. This page is a guide to what is there and where the limits are, and gives no figures. Most of it was checked by reading the code and by automated tests, not by a person using it. Finding numbers refer to [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
-| Item | Count |
-| --- | ---: |
-| Object kinds the product knows (tables, roles, indexes and so on) | 52 |
-| Kinds shown in the browsing tree | 56, in 10 groups |
-| Editing forms marked complete | 42 |
-| Maintenance, host and similar operations | 81 (76 complete, 5 blocked, 0 draft; recounted 19 Dec 2026) |
-| Create, alter, drop and grant entries | 156 |
-| Tool entries declared for menus (some cannot be opened yet, see below) | 47 (recounted 31 Dec 2026) |
-| Automated test files with "postgresql" in the name | 108 (1,913 tests run on 19 Dec 2026) |
-
-**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
-
-"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
-
-**One thing to know first.** PostgreSQL still opens the older, inherited tree and menu by default. A newer tree, the one the other databases use, can be switched on for each server. Below, "newer tree only" means that you see the feature only after switching it on.
-
-![The server dashboard for the demo PostgreSQL server, with the tree on the left.](images/52-postgresql-server-dashboard.png)
-
-*Look at the server dashboard on the right: it shows version 18.7, uptime, connections and charts. The tree on the left lists the demo server's databases, roles and tablespaces.*
-
-## What you can do today (Implemented)
+## What you can do
 
 Many of the live checks were recorded on an earlier run and were not repeated for this page.
 
@@ -93,7 +73,7 @@ Many of the live checks were recorded on an earlier run and were not repeated fo
 - Export a database's structure to a design file, open it in the ERD designer, and send a table to the cube, screen-mesh or query tools.
 - Export a bounded, read-only sample of a table's data as a design file.
 
-## In progress
+## Limits to know about
 
 ### Limits that apply to all six databases
 
@@ -124,7 +104,6 @@ Each item below is built or partly built, but is held back for the reason given.
 - **Host utilities that need a real server install.** Initialize a server, upgrade a server, rewind a server, create a subscriber and reset the log are blocked: they need the vendor programs from your own install. The reset has a safe dry run built in but cannot write.
 - **Schema comparison.** Uses the older Schema Diff tool for now.
 - **Replication and failover workflows.** Large parts are built; production restore, promotion, failover and upgrade workflows are still open.
-- **Live proof.** On 19 Dec 2026 the 108 PostgreSQL test files ran against a live PostgreSQL 18.3 server: 1,913 passed, none failed, none skipped. That run covers the tests that exist; it is not a browser click-through, and it does not cover the inherited tree and menu. It used 18.3 only; earlier operation checks on 16.15 were not repeated.
 - **Monitoring history** is off unless switched on; ScratchBird history testing is deferred.
 
 ## Planned
@@ -159,6 +138,4 @@ Each item below is built or partly built, but is held back for the reason given.
 - A removed server can leave its tab on screen until the page is reloaded (finding 73).
 - The data viewer once reused one server's view for another; this was fixed on 13 Dec (finding 96) and checked in the demo on the other databases.
 
-Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
-
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

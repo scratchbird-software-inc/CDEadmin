@@ -6,25 +6,9 @@ MySQL is one of the most widely used databases in the world. ScratchBird Studio 
 
 **Versions supported:** MySQL 8.4 LTS and 9.7 LTS. Version 9.7 is the reference version the screens and SQL help are built for. MySQL 8.0 and 9.0 to 9.6 are refused, because the MySQL project no longer supports them.
 
-## At a glance (recounted 13 Dec 2026)
+**How far it is:** [the status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) counts what works for each database. This page is a guide to what is there and where the limits are, and gives no figures. Most of it was checked by reading the code and by automated tests, not by a person using it. Finding numbers refer to [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
-| Item | Count |
-| --- | --- |
-| Kinds of object shown in the tree (tables, views, users and so on) | 37 |
-| Groups in the tree | 16 |
-| Operations (things you can do to an object) listed for MySQL | 123 |
-| Editing forms | 29 |
-| Tools (menu entries that open a larger screen) | 41 |
-
-Two cautions on these numbers. First, the 123 operations include two column-masking operations that are not usable (see "In progress"), so treat 123 as slightly high. Second, these are counts of what is built, not of what has been proven against a live server.
-
-**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
-
-"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
-
-## What you can do today (Implemented)
-
-See "Known issues" for the test results from 19 December.
+## What you can do
 
 ### Connect and browse
 
@@ -110,7 +94,7 @@ See "Known issues" for the test results from 19 December.
 
 - Set, persist and reset server variables, and shut down or restart the server.
 - Manage replication channels, filters and failover sources.
-- Manage Group Replication (a way to run several servers as one group) and see its members. Managing clusters and replica sets needs an outside tool (see "In progress").
+- Manage Group Replication (a way to run several servers as one group) and see its members. Managing clusters and replica sets needs an outside tool (see "Limits to know about").
 - Set up, start and stop a MySQL service on a Linux machine over an SSH login. The check before an upgrade needs MySQL Shell.
 
 ### Design tools
@@ -118,7 +102,7 @@ See "Known issues" for the test results from 19 December.
 - Capture a database's structure into a diagram, and start an ERD (entity-relationship diagram), cube or screen design from a table.
 - Round-trip structure through the diagram format.
 
-## In progress
+## Limits to know about
 
 ### Limits that apply to all six databases
 
@@ -179,14 +163,10 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 
 ## Known issues we have found
 
-- **Test run on 19 December 2026.** All 176 MySQL test files ran against a live MySQL 9.7.0 server: 2,842 passed, none failed. The dump deadlock and the binary-log failures seen on 13 December did not recur; the cause of those was never diagnosed, so they may have come from shared test servers.
 - **Three tests were skipped:** MySQL clone needs a second reachable server (`ut08-recipient`), so clone was not exercised; one binary-log test is skipped because the test source accepts an empty password; and the sequence test applies only to MariaDB.
 - **The data viewer failed for MySQL until 13 December** ("Request failed with status code 400"). This was fixed the same day and checked in the running demo (finding 96).
 - **Databases are not listed under a registered MySQL server.** You add each one with "Register existing database" first (finding 61).
 - **The first cell in the data grid is left-aligned** while the others are right-aligned. Cosmetic (finding 105).
 - **Defaults are written differently** from other databases in diagrams: MySQL shows the bare value, MariaDB shows it quoted (finding 60).
-- **The counts in the main design document differ** from our recount (for example forms and tools). We use our recount.
 
-Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
-
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

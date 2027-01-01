@@ -11,7 +11,7 @@
    "found": "2026-12-31",
    "where": "data_developer",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 136,
@@ -2878,7 +2878,7 @@
    "found": "2026-12-31",
    "where": "platform",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 356,
@@ -2909,7 +2909,7 @@
    "found": "2026-12-31",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 359,
@@ -2920,7 +2920,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 360,
@@ -2931,7 +2931,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 361,
@@ -2953,7 +2953,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 363,
@@ -2997,7 +2997,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 367,
@@ -3008,7 +3008,7 @@
    "found": "2027-01-01",
    "where": "design_planning",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 368,
@@ -3019,7 +3019,7 @@
    "found": "2027-01-01",
    "where": "data_engine_manager",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 369,
@@ -3030,7 +3030,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 370,
@@ -3041,7 +3041,7 @@
    "found": "2027-01-01",
    "where": "data_engine_manager",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 371,
@@ -3065,7 +3065,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 373,
@@ -3076,7 +3076,7 @@
    "found": "2027-01-01",
    "where": "design_planning",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 374,
@@ -3133,7 +3133,7 @@
    "found": "2027-01-01",
    "where": "notation_tools",
    "controls": [],
-   "fixed_in": null
+   "fixed_in": "a0e008319"
   },
   {
    "number": 379,

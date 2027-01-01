@@ -46,7 +46,7 @@ In Schema Comparison the options can be ticked but change nothing yet, and the t
 - The SQL leaves out primary keys and indexes, writes foreign keys only as comments, and has the wrong form for changed columns on MySQL, MariaDB and SQLite.
 - The plan cannot be carried out from there, even after it is approved.
 
-These are numbers 214 to 219 in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
+These are numbers 214 to 219 in [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
 ## Diagrams are not backups
 

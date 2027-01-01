@@ -2,7 +2,8 @@ ScratchBird Studio hard-fork notice and upstream attribution
 ============================================================
 
 ScratchBird Studio (SBStudio) is the product name. Until 31 December 2026 it was
-ScratchRobin, and before that CDEadmin, which is still the name of the repository.
+ScratchRobin, and before that CDEadmin. The repository was called CDEadmin until
+1 January 2027.
 ScratchBird Studio is an independent hard fork of pgAdmin 4, based on pgAdmin 4 9.17.
 It is a separate product for administering many kinds of database and is not pgAdmin 4.
 It is not affiliated with or endorsed by the pgAdmin Development Team.

@@ -1,28 +1,14 @@
 # MariaDB in ScratchBird Studio Alpha 0.4
 
-MariaDB is a popular free database, often used for websites and business applications. ScratchBird Studio lets you connect to a MariaDB server, browse what is inside it, edit data and structures, watch its health and manage its users. Many of the screens and the checks behind them are built and have automated tests. Some tasks still lean on an outside vendor tool, and some screens cannot be opened yet. Those are listed under "In progress".
+MariaDB is a popular free database, often used for websites and business applications. ScratchBird Studio lets you connect to a MariaDB server, browse what is inside it, edit data and structures, watch its health and manage its users. Many of the screens and the checks behind them are built and have automated tests. Some tasks still lean on an outside vendor tool, and some screens cannot be opened yet. Those are listed under "Limits to know about".
 
 **Before you start:** No Studio package brings the MariaDB client library yet, because the list of parts that the installers use does not name it (finding 354). Today only the developer set-up installs it. A person who installs a package cannot open a MariaDB connection.
 
 **Versions:** MariaDB 12.2.2 is the reference version, and the one most testing used. The oldest version Studio accepts is 10.11. Versions 11.4, 11.8, 12.3 and 13.x are also accepted. For 10.11, 11.4, 11.8 and 12.3 only identifying the server and listing its objects was tried live. Versions 12.0 to 12.2 are accepted under an owner exception until 28 May 2027. Version 10.6 and older are refused because the MariaDB project no longer supports them.
 
-## At a glance (recounted 13 Dec 2026)
+**How far it is:** [the status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) counts what works for each database. This page is a guide to what is there and where the limits are, and gives no figures. Most of it was checked by reading the code and by automated tests, not by a person using it. Finding numbers refer to [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
-| Item | Count |
-| --- | --- |
-| Kinds of object shown in the browser tree (tables, users, logs and so on) | 37, sorted into 12 groups |
-| Operations the app declares for MariaDB (create, change, back up and so on) | 94 |
-| Editor forms | 32 |
-| Tool entries in menus | 29 |
-| MariaDB test files | 56 (about 390 individual tests) |
-
-A count of 94 operations means they are built and described in the app. It does not mean each one was run against a live server (see "In progress").
-
-**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
-
-"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
-
-## What you can do today (Implemented)
+## What you can do
 
 ### Connect and browse
 
@@ -50,7 +36,7 @@ A count of 94 operations means they are built and described in the app. It does 
 
 ### Design and change objects
 
-- Create and drop tables, columns, constraints, indexes, views, sequences, triggers, procedures, functions, events, databases, users, roles, plugins and replication channels, and change most of them. Changing an existing column in the table form is refused (see "In progress").
+- Create and drop tables, columns, constraints, indexes, views, sequences, triggers, procedures, functions, events, databases, users, roles, plugins and replication channels, and change most of them. Changing an existing column in the table form is refused (see "Limits to know about").
 - Preview the SQL before applying a change, using the "Preview SQL" button.
 - Replace a view, procedure, function or trigger with a new definition, after confirming its name.
 - Hide an index from the query planner, or rename it.
@@ -114,7 +100,7 @@ A count of 94 operations means they are built and described in the app. It does 
 
 - Create, change, start, stop and reset replication channels, and start or stop all of them.
 
-## In progress
+## Limits to know about
 
 ### Limits that apply to all six databases
 
@@ -142,14 +128,13 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Offline repair tools (aria_chk, myisamchk and similar):** these run vendor programs on the server machine. No live run was found.
 - **Converting a table to or from a partition, and exchanging partitions:** the plan is checked, but applying it failed on the 10.11 test server because it needs newer MariaDB syntax. It needs a 12.x test run.
 - **Pre-upgrade table check:** the test needs the exact 12.2.2 tool, and the test machine has 10.11 tools, so the test skips.
-- **Live proof for the 94 operations:** on 19 December 2026 the 56 MariaDB test files ran against a live MariaDB 12.2.2 server: 565 passed, 1 failed and 1 was skipped (the failure is fixed, see below). The earlier 13 December skips (the special connection component was not built on the test machine) no longer occurred. The one failure was a proof-record check: the dialect contract and the metrics contract pinned different checksums for the same receipt file, because the metrics pin was missed when the receipts were regenerated on 18 December. It is fixed: the metrics contract now pins the current receipt, the five current receipts are kept beside the contracts, and the proof test passes. Nothing was run on 10.11 in this pass.
 - **Tests that need a dedicated test server:** the shutdown test is still skipped because it needs a disposable server whose exit can be observed independently. The 19 December run did not skip the index-cache, XA, sequence, session-blocking or diagnostics tests.
 - **Users and roles:** giving and taking back a right was clicked through in a browser on 11 December 2026. Column-level and package-level grants and a Membership tab are not built yet.
 - **Dashboards:** the dashboard viewer opened from the server menu was not run live for MariaDB.
 - **Search objects:** declared for MariaDB, not run live.
 - **Transfer between databases through a diagram file:** the back end is built, but a MariaDB live run is not recorded.
 - **Backup records:** the record keeping is built, but only a SQLite backup has been shown end to end, not MariaDB.
-- **Logical backup, one follow-up:** `test_threads_and_fallback` passed in the 19 December run. The backup with a stored password was not run separately.
+- **Logical backup, one follow-up:** `test_threads_and_fallback` passes. The backup with a stored password was not run separately.
 - **History in ScratchBird:** the connection is wired, but its testing is deliberately on hold. The local file history is the default.
 - **MariaDB 13.0 and 13.1:** accepted, but their end-of-support dates rest on one reading of the vendor page. Support for 13.0 is listed as ending on 31 December 2026, so Studio will refuse it from 1 January 2027.
 - **Windows and macOS:** not checked here. Those teams provide their own evidence.
@@ -190,9 +175,6 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - MariaDB databases are not listed under a registered server. Each has to be added with "Register existing database" first (finding 61).
 - The registration form insists on a typed password, even for a test account that has none (finding 59).
 - In the data grid, the first selected cell is left-aligned while the others are right-aligned. Cosmetic (finding 105).
-- Older documents give different counts of declared tasks (88, 90 and 94). The app's own files say 94 operations, 37 kinds and 29 tools.
 - A data viewer fault, where a table could open another server's data, was fixed on 13 December 2026. Opening data was then confirmed in the running demo for MariaDB (finding 96).
 
-Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
-
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

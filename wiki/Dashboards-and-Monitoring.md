@@ -52,7 +52,7 @@ The code for a history that stays on disk is there for MySQL, MariaDB, SQLite an
 
 ## Known problem: detailed statistics
 
-On PostgreSQL, MySQL, MariaDB and DuckDB, asking for detailed statistics of a **whole server or database** can say "complete" when nothing was worked out. This is number 155 in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
+On PostgreSQL, MySQL, MariaDB and DuckDB, asking for detailed statistics of a **whole server or database** can say "complete" when nothing was worked out. This is number 155 in [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
 ## More
 

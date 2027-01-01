@@ -2,26 +2,11 @@
 
 Firebird is a free, long-established database. Many small businesses and desktop programs use it, either as a server or as a single file.
 
-ScratchBird Studio can work with both kinds: a Firebird server on the network, and a Firebird database file opened directly on your own computer ("embedded"). You can browse and edit data, design tables, run maintenance, back up, watch the server's health and manage users. The tested version is Firebird 5.0.4. Versions 3.0 and 4.0 are accepted, but they have been tested much less (see "In progress").
+ScratchBird Studio can work with both kinds: a Firebird server on the network, and a Firebird database file opened directly on your own computer ("embedded"). You can browse and edit data, design tables, run maintenance, back up, watch the server's health and manage users. The tested version is Firebird 5.0.4. Versions 3.0 and 4.0 are accepted, but they have been tested much less (see "Limits to know about").
 
-## At a glance
+**How far it is:** [the status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) counts what works for each database. This page is a guide to what is there and where the limits are, and gives no figures. Most of it was checked by reading the code and by automated tests, not by a person using it. Finding numbers refer to [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
-Counts were recounted from the source files on 13 Dec 2026.
-
-| Item | Count |
-| --- | --- |
-| Kinds of database object the app understands | 30 (plus a "metric" kind used for monitoring) |
-| Ready-made actions (backup, maintenance, security and so on) | 44 |
-| Edit forms | 26 |
-| Menu and tool entries | 49 |
-| Test files with "firebird" in the name | about 300 |
-| Supported versions | 5.0.4 tested; 3.0 and 4.0 accepted; 2.5 and older refused |
-
-**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
-
-"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
-
-## What you can do today (Implemented)
+## What you can do
 
 ### Connect and set up
 
@@ -60,7 +45,7 @@ Counts were recounted from the source files on 13 Dec 2026.
 ### Design and change objects
 
 - Create, change and drop views, indexes, procedures, functions, packages, triggers, sequences, domains, exceptions and more, using forms.
-- Create and drop tables, and add, drop and rename their columns. Changing an existing column or constraint in the table form is refused (see "In progress").
+- Create and drop tables, and add, drop and rename their columns. Changing an existing column or constraint in the table form is refused (see "Limits to know about").
 - Preview the SQL before you apply it.
 - Reorder the columns of a table with a preview.
 - Rebuild a table with its data after a reviewed change.
@@ -102,9 +87,9 @@ These use Firebird's own service interface built into Studio. They do not run th
 - Look at database statistics.
 - List stuck "two-phase commit" transactions and commit or roll them back.
 - Refresh the statistics of an index, one index at a time.
-- Read the database's lock table and show it in readable form, without the Firebird tool that normally does this. See the limits under "In progress".
+- Read the database's lock table and show it in readable form, without the Firebird tool that normally does this. See the limits under "Limits to know about".
 - Move an older database file to a newer on-disk format.
-- Edit Firebird's server configuration files and add plug-ins. See the limits under "In progress".
+- Edit Firebird's server configuration files and add plug-ins. See the limits under "Limits to know about".
 
 ![The Maintenance submenu on the table menu](images/67-firebird-maintenance-menu.png)
 
@@ -131,7 +116,7 @@ These use Firebird's own service interface built into Studio. They do not run th
 - Import a data archive with checks before anything is stored.
 - Turn a database into a diagram ("Design from this database"), compare what you designed with what is live, and generate the matching Firebird statements.
 
-## In progress
+## Limits to know about
 
 ### Limits that apply to all six databases
 
@@ -162,7 +147,6 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Test restore depth.** It compares objects and row counts only, not indexes, generator values or grants.
 - **Windows and macOS.** Docker start-up, `isql` launch and local maintenance are qualified on Linux only. Windows and macOS belong to the platform teams.
 - **Embedded files.** Connection lists and server-wide user management are not offered for an embedded file, and local user management was not confirmed.
-- **Whole-suite run in one process.** This used to crash with a segmentation fault inside the Firebird driver. The cause was a test, not the product: a migration test generated a script that never closed its database engine, so a pooled connection was cleaned up late and the driver failed. The test now closes it. On 19 Dec 2026 all 300 Firebird test files ran together in one process against a live Firebird 5.0.4 server: 11,656 passed, none failed, none skipped, no crash, in 39 minutes.
 - **Per-action live proof.** Our record says each of the 44 actions was run against a live Firebird. Our run on 13 Dec did not repeat it, because it needs a setting that was not supplied.
 - **Reconciliation of the full catalog.** Matching every capability against current source is still open for network and embedded separately.
 
@@ -198,10 +182,7 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - The data viewer once showed an error ("request failed") for Firebird because it reused the wrong server's data (finding 96). This was fixed on 13 Dec 2026 and verified in the running demo for Firebird.
 - The demo Firebird database contains a leftover test table named `test`, which appears in the screenshots on this page (finding 100).
 - The registration form needs a typed password even for a test account that has none (finding 59).
-- Test runs on 19 Dec 2026 against a live Firebird 5.0.4 server. First pass, 300 files run one at a time: 11,649 passed, none skipped and 7 failed in 3 files. All 7 were fixed the same day: five were test drift (the form tests had not been updated for Test restore and the attachment cancel and end actions) and two were stale evidence (the embedded-attachment proof recorded the hash of a source file that had since changed, so it was regenerated from a fresh run of the embedded qualification). The lock-table timing failure of 13 December did not recur. Final pass after the fixes, all 300 files in one process: 11,656 passed, none failed. The live qualification matrix and the scripts that start their own servers were not run.
 - A fuller run of the whole test suite has not been repeated since the latest changes. The last recorded whole run (28 Nov 2026) is out of date.
 - Importing a Firebird database into a diagram was verified live on Firebird 5.0.4 (finding 55).
 
-Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
-
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

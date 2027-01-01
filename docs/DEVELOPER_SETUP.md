@@ -24,12 +24,12 @@ mkdir -p ~/src
 cd ~/src
 
 # 1. Clone ScratchBird Studio on the shared development branch (master)
-git clone https://github.com/scratchbird-software-inc/CDEadmin.git
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git
 
 # 2. Clone the public ScratchBird Notation repository next to it
 git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
 
-cd ~/src/CDEadmin
+cd ~/src/ScratchBird-Studio
 ```
 
 By default, `tools/refresh_ddn.py` reads `../ScratchBird-Notation` (`subtree project/sbn`). If you place that checkout elsewhere or want an explicit disposable build directory for SBN capture, export:

@@ -29,7 +29,7 @@ That is why the menus differ from one database to the next. It is not finished: 
 | **[DuckDB](Engine-DuckDB)** | A **file**, not a server. Files you attach belong to that session only. |
 | **[SQLite](Engine-SQLite)** | A **file** is the database. Files you attach belong to that session only. |
 
-[The six databases at a glance](Engine-Status-Matrix) shows what works for each.
+[The six databases at a glance](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) shows what works for each.
 
 **The other 18 follow one at a time** (for example ClickHouse, CockroachDB, Redis, MongoDB or Neo4j). Some of them can be switched on now, but they are not supported, and most accept only one exact version of the database. We finish one before we start the next. We begin with open-source databases and plan commercial ones for the beta period.
 
@@ -83,4 +83,4 @@ You can read a database's tables into a diagram: right-click the database, choos
 - [Troubleshooting](Troubleshooting)
 
 ---
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

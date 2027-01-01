@@ -6,22 +6,9 @@ DuckDB is a small database that lives in a single file on your computer. It has 
 
 **Versions.** Studio supports DuckDB 1.5 and 2.0. Version 2.0.1 is the reference version the app is designed against. Version 1.5.2 is also tested, and both must pass the tests. The developer set-up uses 1.5.2. Whether to move it to 2.0 is not decided yet. DuckDB 1.4 and older are not supported.
 
-## At a glance
+**How far it is:** [the status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) counts what works for each database. This page is a guide to what is there and where the limits are, and gives no figures. Most of it was checked by reading the code and by automated tests, not by a person using it. Finding numbers refer to [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
-Counts recounted 13 Dec 2026 from the source code.
-
-| Item | Count |
-| --- | --- |
-| Object kinds the app knows (tables, views, indexes, and so on) | 16 |
-| Operations (reviewed actions such as create, alter, export) | 35 |
-| Tools and menu openers declared for DuckDB | 29 |
-| Test files with DuckDB in the name | 46 |
-
-**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
-
-"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
-
-## What you can do today (Implemented)
+## What you can do
 
 ### Connect and browse
 
@@ -92,7 +79,7 @@ Counts recounted 13 Dec 2026 from the source code.
 - Set alert rules on three storage measures.
 - Open the separate dashboard editor from a menu.
 
-## In progress
+## Limits to know about
 
 ### Limits that apply to all six databases
 
@@ -116,8 +103,6 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Automatic commit.** Reason: if the commit after a statement fails, the screen still shows success (finding 173).
 - **Dependencies.** Reason: Studio shows only the table that a foreign key points to.
 - **Moving to DuckDB 2.0.** Reason: the developer set-up stays at 1.5.2 until the project decides. Support for the 1.5 line ends on 1 March 2027.
-- **Evidence for the 1.5.2 build.** On 19 Dec 2026 the 46 DuckDB test files passed on 1.5.2 with no failures, including the provenance tests that failed on 13 December, so that mismatch no longer shows on the test machine.
-- **Test results.** On 19 Dec 2026 the 46 DuckDB test files ran on both versions: 1.5.2 had 1,065 passed; 2.0.1 had 1,064 passed and 1 skipped; none failed. The 15 browser-side test files were not part of this run.
 - **Remaining diagram and schema changes.** Reason: some changes that need dependent objects to be rebuilt are not yet handled.
 - **SQL editor depth.** Reason: smarter completion for computed arguments, function families and overloads is open.
 - **Extensions and attachments.** Reason: remote database attachments, and copying from extension-backed foreign catalogs, remain open.
@@ -161,6 +146,4 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - The demo's saved Analytics job sample reported a DuckDB column problem when it was seeded (finding 6).
 - Earlier, opening the data viewer for some engines including DuckDB failed with a "400" error because one server's view was reused for another. This was fixed on 13 Dec 2026 and checked in the running demo for DuckDB (finding 96).
 
-Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
-
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

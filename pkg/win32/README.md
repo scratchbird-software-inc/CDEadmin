@@ -182,7 +182,7 @@ want to build an installer.
 
 1. Check out the source code:
 
-        git clone <CDEadmin-repository-URL> cdeadmin
+        git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git cdeadmin
 
 2. Install and build the JS dependencies:
 

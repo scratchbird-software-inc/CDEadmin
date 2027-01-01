@@ -27,7 +27,8 @@ LANGUAGES = {'cs': 'Čeština', 'de': 'Deutsch', 'es': 'Español', 'fr': 'Franç
              'pl': 'Polski', 'pt-BR': 'Português (Brasil)', 'ru': 'Русский', 'sv': 'Svenska', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文'}
 THEMES = {'system': 'Follow this computer', 'dark': 'Dark', 'light': 'Light', 'midnight': 'Midnight', 'warm': 'Warm', 'forest': 'Forest', 'graphite': 'Graphite',
           'contrast-light': 'High contrast light', 'contrast-dark': 'High contrast dark'}
-REPO = 'https://github.com/scratchbird-software-inc/CDEadmin'
+REPO = 'https://github.com/scratchbird-software-inc/ScratchBird-Studio'
+ADDRESS = 'https://scratchbird-software-inc.github.io/ScratchBird-Studio/'      # where the site is published
 WIKI = REPO + '/wiki'
 BLOB = REPO + '/blob/master/'
 NOTATION = 'https://scratchbird-software-inc.github.io/ScratchBird-Notation/'
@@ -35,7 +36,7 @@ REPORT = 'status/index.html'
 CHECKED = '1 January 2027'          # when a person or an AI last read these pages through
 # A menu, or a page that stands in the menu line by itself
 MENUS = [('Explore', [('tour.html', 'Pictures'), ('modules.html', 'Modules'), ('engines.html', 'Databases')]),
-         ('Learn', [('who-is-it-for.html', 'Who it is for'), (WIKI + '/Getting-Started', 'Getting started'), (WIKI, 'Wiki'), ('faq.html', 'Questions and answers')]),
+         ('Learn', [('who-is-it-for.html', 'Who it is for'), ('start.html', 'Getting started'), (WIKI, 'Wiki'), ('faq.html', 'Questions and answers')]),
          ('Status report', REPORT),
          ('Project', [('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
 TAG = re.compile(r'<(\w+)((?:\s[^<>]*?)?)\st((?:\s[^<>]*?)?)>(.*?)</\1>', re.S)
@@ -119,16 +120,18 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
 <!-- Made by tools/website/build.py. Change the text in tools/website/pages. -->
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
 <meta name="description" t-content="{html.escape(meta['description'])}"><title t>{meta['title']} · ScratchBird Studio</title>
+<link rel="canonical" href="{ADDRESS}{"" if name == "index.html" else name}"><meta property="og:type" content="website"><meta property="og:site_name" content="ScratchBird Studio"><meta property="og:title" content="{html.escape(html.unescape(meta["title"]))}">
+<meta property="og:description" content="{html.escape(meta["description"])}"><meta property="og:image" content="{ADDRESS}assets/screenshots/10-sql-editor.png">
 <link rel="icon" href="assets/brand/favicon.ico"><link rel="icon" type="image/svg+xml" href="assets/brand/scratchrobin.svg">
 <link rel="stylesheet" href="assets/site.css"><script>{FIRST}</script></head>
 <body data-layout="{meta['layout']}"><a class="skip" href="#main" t>Skip to content</a>
 <header class="top"><div class="top-row"><a class="name" href="index.html">{logo('scratchrobin')}<span>ScratchBird Studio</span></a>
 <nav class="menus" id="menus" t-aria-label="Main menu">{menus}</nav>
-<div class="controls"><form role="search" action="tour.html"><input type="search" name="q" t-placeholder="Search" t-aria-label="Search pictures" autocomplete="off"></form>
+<div class="controls"><form role="search" action="tour.html"><input type="search" name="q" t-placeholder="Search pictures" t-aria-label="Search pictures" autocomplete="off"></form>
 <label><span class="hidden-text" t>Language</span><select data-language-list>{languages}</select></label>
 <label><span class="hidden-text" t>Colours</span><select data-theme-list>{themes}</select></label>
 <button class="menu-button" type="button" aria-expanded="false" aria-controls="menus" t>Menu</button></div></div>
-<div class="licence-line"><div><p t>Open source (<a href="license.html">PostgreSQL Licence</a>) · Alpha 0.4, not released yet · By <a href="https://scratchbird.ca">ScratchBird Software Inc.</a></p><a class="cta main" href="{WIKI}/Getting-Started" t>Get started</a></div></div></header>
+<div class="licence-line"><div><p t>Open source (<a href="license.html">PostgreSQL Licence</a>) · Alpha 0.4, not released yet · By <a href="https://scratchbird.ca">ScratchBird Software Inc.</a></p><a class="cta main" href="start.html" t>Get started</a></div></div></header>
 <main id="main">
 {body.strip()}
 </main>
@@ -188,6 +191,8 @@ def make() -> tuple[dict[str, str], Texts, dict[str, list[str]]]:
     for path in sorted((SITE / 'status').glob('*.html')):
         out['status/' + path.name] = reframed(path.read_text(encoding='utf-8'), texts, links)
     texts.key(CHECKED)                 # the date is a text too: every language writes it its own way
+    out['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % ''.join(
+        '<url><loc>%s%s</loc></url>\n' % (ADDRESS, '' if name == 'index.html' else name) for name in sorted(out))
     out['whats-in-alpha-400.html'] = redirect('What is in Alpha 0.4', 'whats-in-alpha-0-4.html')
     out['status.html'] = redirect('Status report', REPORT)
     return out, texts, links

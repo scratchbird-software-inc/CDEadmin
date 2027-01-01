@@ -64,7 +64,7 @@ These are known faults in this build. The screen does not warn you about them.
 - **Some charts are drawn smaller than their cards.** The funnel is the smallest.
 - **Retry** in the Monitor says it has started even when it failed.
 
-Each one is in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md) (numbers 192 to 204).
+Each one is in [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md) (numbers 192 to 204).
 
 ## Sharing and delivery
 

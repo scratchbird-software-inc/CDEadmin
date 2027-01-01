@@ -379,5 +379,5 @@ def test_github_transport_uses_exact_endpoint_without_a_shell(monkeypatch):
     assert candidate.api('actions/runs/123') == {'id': 123}
     assert calls[0][0] == [
         'gh', 'api',
-        'repos/scratchbird-software-inc/CDEadmin/actions/runs/123']
+        'repos/scratchbird-software-inc/ScratchBird-Studio/actions/runs/123']
     assert 'shell' not in calls[0][1]

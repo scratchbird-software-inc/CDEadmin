@@ -17,7 +17,7 @@ can afford to lose. Do not make it reachable from the internet.
 first release.
 
 Until then, please do not put the details in a public issue. Open an
-[issue](https://github.com/scratchbird-software-inc/CDEadmin/issues) that says only that
+[issue](https://github.com/scratchbird-software-inc/ScratchBird-Studio/issues) that says only that
 you have a security report, without saying what or where, and a maintainer will arrange
 how to receive it.
 

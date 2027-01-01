@@ -169,15 +169,15 @@ For the complete single-page onboarding reference — including the **full 29-im
 Docker catalog**, **Electron desktop setup**, and **processes for creating new
 test databases** — see [../../docs/DEVELOPER_SETUP.md](../../docs/DEVELOPER_SETUP.md) and [../../docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md](../../docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md).
 
-In the Linux execution environment, clone **both** `CDEadmin` and the mandatory
+In the Linux execution environment, clone **both** `ScratchBird-Studio` and the mandatory
 public `ScratchBird-Notation` (`sbnd_v1.00`) sister repository side by side:
 
 ```bash
 mkdir -p ~/src
 cd ~/src
-git clone https://github.com/scratchbird-software-inc/CDEadmin.git
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git
 git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
-cd CDEadmin
+cd ScratchBird-Studio
 git rev-parse HEAD
 export SCRATCHROBIN_PYTHON=/absolute/path/to/python3.14
 bash tools/development/dev.sh doctor

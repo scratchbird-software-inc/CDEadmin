@@ -4,7 +4,7 @@
 
 *Alpha 0.4 (in preparation) · open source · PostgreSQL Licence · by ScratchBird Software Inc.*
 
-**Documentation last reviewed: 31 December 2026.** Alpha 0.4 is not released yet. This page describes the development build as it stood on that date; if today is much later, expect it to be out of date. The [documentation status page](docs/DOCUMENTATION_STATUS.md) lists how old every document is.
+**Documentation last reviewed: 1 January 2027.** Alpha 0.4 is not released yet. This page describes the development build as it stood on that date; if today is much later, expect it to be out of date. The [documentation status page](docs/DOCUMENTATION_STATUS.md) lists how old every document is.
 
 ![ScratchBird Studio showing a database's tables and a live query result](docs/screenshots/10-sql-editor.png)
 
@@ -55,7 +55,7 @@ Studio began as the tool for building **ScratchBird**, our Convergent Data Engin
 
 ## What works today
 
-Some of it works, some is half done, and some is only planned. The **[status report](https://scratchbird-software-inc.github.io/CDEadmin/status/)** says which, for every part of Studio. A program makes it from the source code and the test results, so we give no figures here: they would soon be out of date.
+Some of it works, some is half done, and some is only planned. The **[status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/)** says which, for every part of Studio. A program makes it from the source code and the test results, so we give no figures here: they would soon be out of date. What must be true before the first release is on [the release gate](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/release-gate.html).
 
 What to know before you try it:
 
@@ -63,7 +63,7 @@ What to know before you try it:
 - **There are known security faults that are not fixed yet.** The status report gives their number, and we do not publish the details. Do not run this build where other people can reach it.
 - **Little of it has been tried by a person from start to end.** Most of what the report says comes from reading the code and running tests.
 - **PostgreSQL still opens an older tree and menu.** Moving it to the same tree as the other databases is planned.
-- **Some work still needs a database vendor's own command-line tool.** We are replacing those one by one. Each database has its own page: [PostgreSQL](wiki/Engine-PostgreSQL.md), [MySQL](wiki/Engine-MySQL.md), [MariaDB](wiki/Engine-MariaDB.md), [Firebird](wiki/Engine-Firebird.md), [SQLite](wiki/Engine-SQLite.md), [DuckDB](wiki/Engine-DuckDB.md), and [all six side by side](wiki/Engine-Status-Matrix.md).
+- **Some work still needs a database vendor's own command-line tool.** We are replacing those one by one. Each database has a guide of its own: [PostgreSQL](wiki/Engine-PostgreSQL.md), [MySQL](wiki/Engine-MySQL.md), [MariaDB](wiki/Engine-MariaDB.md), [Firebird](wiki/Engine-Firebird.md), [SQLite](wiki/Engine-SQLite.md) and [DuckDB](wiki/Engine-DuckDB.md).
 - **These parts send data out, and start switched off:** alerts, e-mailed reports, embedded dashboards, the dashboard server and AI drafting. A person has to turn each one on. Git and copying data send it only where you tell them to.
 - **"Supported" does not mean you can depend on it.** It means we are working on that database now. Do not use a database you cannot afford to lose.
 
@@ -73,7 +73,7 @@ How we count, and what each word means, is in [docs/STATUS_REPORT.md](docs/STATU
 
 ## Try it
 
-Installers are not published yet. Until they are, you build Studio from the source; the guide below is written step by step.
+Installers are not published yet. Until they are, you build Studio from the source. [The website](https://scratchbird-software-inc.github.io/ScratchBird-Studio/start.html) shows the steps in short, in 17 languages.
 
 1. **[Getting started](wiki/Getting-Started.md)**: install, connect to your first database, run your first query.
 2. **[Developer setup](docs/DEVELOPER_SETUP.md)**: the build instructions for Windows, macOS and Linux.
@@ -89,7 +89,7 @@ Installers are not published yet. Until they are, you build Studio from the sour
 | 🧭 **[Tour](wiki/A-tour-of-ScratchBird-Studio.md)** | A picture-by-picture walk through the application. |
 | ❓ **[Words explained](wiki/Glossary.md)** | What "connector", "job" and "SBN" mean. |
 | 🛠 **[Troubleshooting](wiki/Troubleshooting.md)** | When something does not work. |
-| 🌐 **[Project site](https://scratchbird-software-inc.github.io/CDEadmin/)** · **[Product page](https://scratchbird.ca/robin)** | The public face of the project. |
+| 🌐 **[Project site](https://scratchbird-software-inc.github.io/ScratchBird-Studio/)** · **[Product page](https://scratchbird.ca/robin)** | The public face of the project. |
 
 ---
 
@@ -106,9 +106,9 @@ Studio is a Python/Flask server with a React interface and an Electron desktop s
 Minimal Linux / WSL2 build:
 
 ```bash
-git clone https://github.com/scratchbird-software-inc/CDEadmin.git
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git
 git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
-cd CDEadmin
+cd ScratchBird-Studio
 bash tools/development/dev.sh doctor
 bash tools/development/dev.sh python && bash tools/development/dev.sh frontend && bash tools/development/dev.sh clients
 make verify
@@ -116,7 +116,7 @@ make verify
 
 ## The name
 
-ScratchBird Studio was called **ScratchRobin** (Robin for short) until 31 December 2026. SBStudio is the short form. The repository is still named `CDEadmin`, and some file names, settings and saved-file formats keep the old names, so that existing set-ups and saved work still open. The diagram notation changed its name too, from Diagram Design Notation (DDN) to [**ScratchBird Notation (SBN)**](https://scratchbird-software-inc.github.io/ScratchBird-Notation/). Its files end in `.sbnd`, `.sbna` and `.sbnn`; designs saved as `.ddn` still open.
+ScratchBird Studio was called **ScratchRobin** (Robin for short) until 31 December 2026. SBStudio is the short form. The repository was called `CDEadmin` until 1 January 2027. GitHub sends the old repository address on to the new one, but the old website address no longer works. Some file names, settings and saved-file formats keep the old names, so that existing set-ups and saved work still open. The diagram notation changed its name too, from Diagram Design Notation (DDN) to [**ScratchBird Notation (SBN)**](https://scratchbird-software-inc.github.io/ScratchBird-Notation/). Its files end in `.sbnd`, `.sbna` and `.sbnn`; designs saved as `.ddn` still open.
 
 ## How it is made
 

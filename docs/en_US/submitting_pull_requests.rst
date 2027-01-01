@@ -16,7 +16,7 @@ the GIT source code repository, and not a release tarball. This ensures that
 you're working with the latest code on the branch and makes it easier to
 generate Pull Requests correctly.
 
-Use the active CDEadmin repository remote. A typical workflow for a relatively
+Use the active ScratchBird-Studio repository remote. A typical workflow for a relatively
 simple change is:
 
 1. Create a personal fork or feature branch from the active ScratchBird Studio
@@ -26,7 +26,7 @@ simple change is:
 
    .. code-block:: bash
 
-      $ git clone <CDEadmin-repository-URL> cdeadmin
+      $ git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git cdeadmin
 
 3. Develop and test your change in your local development environment.
 
@@ -54,7 +54,7 @@ simple change is:
    significant time on it.
 
 For more complex changes, you may wish to use a *Feature Branch* in your fork
-of the CDEadmin repository, and use that to create the Pull Request.
+of the ScratchBird-Studio repository, and use that to create the Pull Request.
 
 .. note::
    This is a simple example of a workflow. You may choose to use other

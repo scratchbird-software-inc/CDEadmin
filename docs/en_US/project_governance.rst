@@ -24,7 +24,7 @@ repository. GitHub's *fork network* flag is separate hosting metadata. Renaming
 a fork or changing a Git remote does not remove that flag. The repository owner
 can use *Settings -> General -> Danger Zone -> Leave fork network* when the
 repository meets GitHub's eligibility rules. At this checkpoint the public
-CDEadmin repository is below 1 GB and has no child forks, so those published
+ScratchBird-Studio repository is below 1 GB and has no child forks, so those published
 rules are satisfied. This action is permanent. Git commit metadata is retained,
 but GitHub warns that issues, pull requests, wikis, stars, watchers, comments,
 child forks and other hosted metadata are not retained. Back up any required

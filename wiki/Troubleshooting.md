@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common problems in ScratchBird Studio (Studio for short), and what to do. Many of them are faults we know about. They are in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md).
+Common problems in ScratchBird Studio (Studio for short), and what to do. Many of them are faults we know about. They are in [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
 ## I cannot sign in
 
@@ -25,7 +25,7 @@ The **Connection** list shows only connections that are open. Go to the Data Nav
 - Check the server, port, user name and password in the connection's form.
 - Make sure the database is running and your computer can reach it.
 - For SQLite and DuckDB, the *file* must exist and be readable.
-- MySQL, MariaDB and DuckDB need extra client libraries. The developer tools install them; the [developer setup guide](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/DEVELOPER_SETUP.md) lists them.
+- MySQL, MariaDB and DuckDB need extra client libraries. The developer tools install them; the [developer setup guide](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/DEVELOPER_SETUP.md) lists them.
 
 ## A file database asks for a password it does not have
 
@@ -73,9 +73,9 @@ Studio is designed for a normal laptop or desktop screen. If part of a panel is 
 
 ## Where do I report a problem?
 
-Look in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md) first, then open an issue on the [project page](https://github.com/scratchbird-software-inc/CDEadmin/issues). **Do not paste passwords or keys** into an issue.
+Look in [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md) first, then open an issue on the [project page](https://github.com/scratchbird-software-inc/ScratchBird-Studio/issues). **Do not paste passwords or keys** into an issue.
 
-**For a security problem, do not put the details in a public issue.** Read [SECURITY.md](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md) first.
+**For a security problem, do not put the details in a public issue.** Read [SECURITY.md](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/SECURITY.md) first.
 
 ---
 *Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

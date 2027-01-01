@@ -18,7 +18,7 @@ The left bar has seven modules: **Data Navigator**, **Analytics**, **Project Man
 ## Connecting and exploring
 
 ![Database connectors](images/32-connectors.png)
-**Connectors.** The Data Navigator lists the kinds of database that are switched on. **Register…** adds a connection to one. Six kinds are supported for Alpha 0.4; see [the six databases at a glance](Engine-Status-Matrix).
+**Connectors.** The Data Navigator lists the kinds of database that are switched on. **Register…** adds a connection to one. Six kinds are supported for Alpha 0.4; see [the six databases at a glance](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines).
 
 ![Register a connection](images/05-register-connection.png)
 **Register a connection.** Each kind of database has its own form. This one is for an SQLite file.
@@ -136,7 +136,7 @@ Several other screens, such as the CDC, Data Contracts, API and Tracing screens,
 
 The **gear** at the bottom left opens **Configure**, the same settings as Preferences. Studio sizes its text and buttons to your window. At 1280 × 800 or larger it is full size, and in a smaller window it shrinks to fit.
 
-The figures for each module are in the README, under [What works today](https://github.com/scratchbird-software-inc/CDEadmin#what-works-today).
+The figures for each module are in the README, under [What works today](https://github.com/scratchbird-software-inc/ScratchBird-Studio#what-works-today).
 
 ---
 *Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

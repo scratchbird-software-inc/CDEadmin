@@ -8,7 +8,7 @@ This page takes you from nothing to your first query in ScratchBird Studio (Stud
 
 ## 1. Get Studio running
 
-**First, build it.** The [developer setup guide](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/DEVELOPER_SETUP.md) has step-by-step instructions for Windows, macOS and Linux.
+**First, build it.** The [developer setup guide](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/DEVELOPER_SETUP.md) has step-by-step instructions for Windows, macOS and Linux.
 
 **Then, if you like, start the demo (Linux, or Windows with WSL2).** It starts Studio with small sample databases already in it. Most of those run in Docker, so Docker must be installed:
 

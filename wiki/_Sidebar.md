@@ -10,7 +10,7 @@
 **More guides**
 
 - [Engine workflows](Engine-Workflows)
-- [The six databases at a glance](Engine-Status-Matrix)
+- [The six databases at a glance](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines)
   - [PostgreSQL](Engine-PostgreSQL) · [MySQL](Engine-MySQL) · [MariaDB](Engine-MariaDB)
   - [Firebird](Engine-Firebird) · [SQLite](Engine-SQLite) · [DuckDB](Engine-DuckDB)
 - [Schema review](Schema-Review)

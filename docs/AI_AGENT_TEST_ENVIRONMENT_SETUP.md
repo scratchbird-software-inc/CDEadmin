@@ -67,9 +67,9 @@ Clone `CDEadmin` and the public `ScratchBird-Notation` (`sbnd_v1.00`) repository
 - **Linux / WSL2 / macOS**:
   ```bash
   mkdir -p ~/src && cd ~/src
-  git clone https://github.com/scratchbird-software-inc/CDEadmin.git
+  git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git
   git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
-  cd ~/src/CDEadmin
+  cd ~/src/ScratchBird-Studio
   ```
   *(In WSL2, verify `pwd` starts with `/home/`, never `/mnt/c/`.)*
 
@@ -78,7 +78,7 @@ Clone `CDEadmin` and the public `ScratchBird-Notation` (`sbnd_v1.00`) repository
   New-Item -ItemType Directory -Force -Path C:\src | Out-Null
   Set-Location C:\src
   git config --global core.longpaths true
-  git clone https://github.com/scratchbird-software-inc/CDEadmin.git
+  git clone https://github.com/scratchbird-software-inc/ScratchBird-Studio.git
   git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
   Set-Location C:\src\CDEadmin
   ```

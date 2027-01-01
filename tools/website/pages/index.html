@@ -3,24 +3,33 @@ title: One window for many databases
 description: ScratchBird Studio is a free, open-source application for looking at, querying, designing and monitoring many kinds of database. Alpha 0.4 is in preparation and is not released yet.
 layout: landing
 -->
-<h1 t>One window.<br>Many databases.</h1>
+<div class="opening"><div><h1 t>One window.<br>Many databases.</h1>
 <p class="lead" t>Browse tables, write SQL, draw how the data fits together and turn it into charts. ScratchBird Studio keeps what is special about each database. It is free and open source.</p>
-<div class="ctas"><a class="cta main" href="@@WIKI@@/Getting-Started" t>Get started</a><a class="cta" href="tour.html" t>See the pictures</a><a class="cta" href="status/index.html" t>See how far it is</a></div>
+<div class="ctas"><a class="cta main" href="start.html" t>Get started</a><a class="cta" href="tour.html" t>See the pictures</a><a class="cta" href="status/index.html" t>See how far it is</a></div></div>
+<figure class="sheet"><button class="zoom" type="button"><img src="assets/screenshots/10-sql-editor.png" width="1280" height="1024" t-alt="The main window: a tree of databases on the left, and an SQL query with its result on the right"></button><figcaption t>The SQL editor with a query and its result. Real screen, taken from the program.</figcaption></figure></div>
 <div class="note"><p t><strong>It is not finished.</strong> Alpha 0.4 is still being prepared. It will be for trying out and for telling us what is wrong. Use it only with databases you can afford to lose.</p></div>
-<figure class="sheet"><button class="zoom" type="button"><img src="assets/screenshots/10-sql-editor.png" width="1280" height="1024" t-alt="The main window: a tree of databases on the left, and an SQL query with its result on the right"></button><figcaption t>The SQL editor with a query and its result. Real screen, taken from the program.</figcaption></figure>
 
 <section><h2 t>What you can do with it</h2>
-<ul class="cards">
-<li><h3 t>Explore</h3><p t>A tree shows the servers, databases and tables you can reach. Open a table to see its rows.</p></li>
-<li><h3 t>Ask</h3><p t>An SQL editor that knows the language of the database you are connected to, with the result below it.</p></li>
-<li><h3 t>Design</h3><p t>Draw a database as a diagram, or start a design from nothing.</p></li>
-<li><h3 t>Answer</h3><p t>Bring data from several databases together, and show it as charts and dashboards.</p></li>
-<li><h3 t>Move</h3><p t>Copy data between databases, prepare test data, and keep scripts and designs in Git.</p></li>
-<li><h3 t>Watch</h3><p t>See how a server is doing, plan the work around it, and write reports.</p></li>
+<ul class="tasks">
+<li><img src="assets/crops/task-explore.webp" width="640" height="400" loading="lazy" t-alt="The rows of a table in a grid"><h3 t>Explore</h3><p t>A tree shows the servers, databases and tables you can reach. Open a table to see its rows.</p></li>
+<li><img src="assets/crops/task-ask.webp" width="640" height="400" loading="lazy" t-alt="The SQL editor with a query and its result"><h3 t>Ask</h3><p t>An SQL editor that knows the language of the database you are connected to, with the result below it.</p></li>
+<li><img src="assets/crops/task-design.webp" width="640" height="400" loading="lazy" t-alt="A diagram of tables and their relations"><h3 t>Design</h3><p t>Draw a database as a diagram, or start a design from nothing.</p></li>
+<li><img src="assets/crops/task-answer.webp" width="640" height="400" loading="lazy" t-alt="A dashboard with several charts and filters"><h3 t>Answer</h3><p t>Bring data from several databases together, and show it as charts and dashboards.</p></li>
+<li><img src="assets/crops/task-move.webp" width="640" height="400" loading="lazy" t-alt="The page where you choose what to compare"><h3 t>Move</h3><p t>Copy data between databases, prepare test data, and keep scripts and designs in Git.</p></li>
+<li><img src="assets/crops/task-watch.webp" width="640" height="400" loading="lazy" t-alt="A dashboard of a MySQL database"><h3 t>Watch</h3><p t>See how a server is doing, plan the work around it, and write reports.</p></li>
 </ul><p t>Some of this works today, some is half done, and some is only planned. <a href="status/index.html">The status report</a> says which.</p></section>
 
 <section><h2 t>Each database stays itself</h2>
 <p t>A tool that treats every database the same leaves out what makes each one different. We try the other way: the tree, the forms, the menus and the SQL editor follow the database you open.</p>
+<p t>Below is the same right-click on a table in six databases. Choose one to see its tree and its menu.</p>
+<fieldset class="six"><legend class="hidden-text" t>Databases</legend>
+<label><input type="radio" name="six" checked><strong>PostgreSQL</strong><span t>Schemas, domains, sequences and partitions in the tree, and backup and restore in the menu. PostgreSQL still opens an older tree unless you choose this one.</span></label><img src="assets/crops/six-postgresql.webp" width="520" height="778" loading="lazy" t-alt="The tree of a database, and the menu that opens on a table">
+<label><input type="radio" name="six"><strong>MySQL</strong><span t>Resource groups, spatial reference systems and X collections have their own places in the tree.</span></label><img src="assets/crops/six-mysql.webp" width="520" height="778" loading="lazy" t-alt="The tree of a database, and the menu that opens on a table">
+<label><input type="radio" name="six"><strong>MariaDB</strong><span t>Packages, sequences and slow queries have their own places in the tree.</span></label><img src="assets/crops/six-mariadb.webp" width="520" height="778" loading="lazy" t-alt="The tree of a database, and the menu that opens on a table">
+<label><input type="radio" name="six"><strong>Firebird</strong><span t>Each table lists its comments, dependencies and grants. Tables stand directly under the database, because Firebird 5 has no schemas.</span></label><img src="assets/crops/six-firebird.webp" width="520" height="778" loading="lazy" t-alt="The tree of a database, and the menu that opens on a table">
+<label><input type="radio" name="six"><strong>SQLite</strong><span t>One file, with its pragmas, compile options and full-text tables.</span></label><img src="assets/crops/six-sqlite.webp" width="520" height="778" loading="lazy" t-alt="The tree of a database, and the menu that opens on a table">
+<label><input type="radio" name="six"><strong>DuckDB</strong><span t>Macros and views are inside each schema. The menu has no security entry, because DuckDB has no user accounts.</span></label><img src="assets/crops/six-duckdb.webp" width="520" height="778" loading="lazy" t-alt="The tree of a database, and the menu that opens on a table">
+</fieldset>
 <p t>We work on six databases first: PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB. Eighteen more can be registered, and we will finish them one at a time.</p>
 <div class="ctas"><a class="cta" href="engines.html" t>The databases, one by one</a></div></section>
 

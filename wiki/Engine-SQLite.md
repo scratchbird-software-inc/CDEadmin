@@ -6,21 +6,9 @@ SQLite has no server and no user accounts, so some features other databases have
 
 **Versions supported:** SQLite 3.35.0 and newer. The reference version is 3.53.0. Features that need a newer SQLite are shown as unavailable, with the version they need, when you connect to an older one.
 
-## At a glance (recounted 13 Dec 2026)
+**How far it is:** [the status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/data-engine-manager.html#engines) counts what works for each database. This page is a guide to what is there and where the limits are, and gives no figures. Most of it was checked by reading the code and by automated tests, not by a person using it. Finding numbers refer to [the list of findings](https://github.com/scratchbird-software-inc/ScratchBird-Studio/blob/master/docs/ALPHA400_FINDINGS.md).
 
-| Item | Count |
-| --- | --- |
-| Kinds of object shown in the tree | 16 (tables, virtual tables, full-text search tables, views, indexes, triggers, columns, constraints, attached databases, pragmas, extensions, built-in functions, collations, compile options, the file itself, the connection) |
-| Operations defined (things you can do to an object) | 214: 204 complete, 10 blocked (see In progress) |
-| Editing forms | 13 |
-| Tools and openers in menus | 29 (recounted 31 Dec 2026) |
-| Automated tests with "sqlite" in the name | 1,418 tests in 97 files (19 Dec 2026 run) |
-
-**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
-
-"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
-
-## What you can do today (Implemented)
+## What you can do
 
 ### Connect and browse
 
@@ -103,7 +91,7 @@ SQLite has no server and no user accounts, so some features other databases have
 
 - Connect to any SQLite from 3.35.0 up; each feature is switched on or off by the version found.
 
-## In progress
+## Limits to know about
 
 ### Limits that apply to all six databases
 
@@ -124,10 +112,9 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - **Resumable bulk update.** The row changes must be typed by hand as structured text.
 - **Dependencies.** Studio shows only the table that a foreign key points to.
 - **Automatic commit.** If the commit after a statement fails, the screen still shows success (finding 173).
-- **Renaming things that other objects depend on** (views, triggers, full-text content views): built, with about 120 tests, but it calls the outside `sqlite3` command-line program and refuses unless it matches the loaded SQLite exactly. Until Studio does this natively, it is not counted as done.
+- **Renaming things that other objects depend on** (views, triggers, full-text content views): built, but it calls the outside `sqlite3` command-line program and refuses unless it matches the loaded SQLite exactly. Until Studio does this natively, it is not counted as done.
 - **Shell inspection (read-only `.schema`, `.tables` and similar):** also relies on the outside `sqlite3` program, in exactly the same version, and needs administrator rights; a native replacement is intended.
 - **Ten blocked operations:** these need special SQLite builds or platforms that were not available for proof. Two are directory settings (need a helper that is not built on the test machine; one exists only on Windows). Seven are debug-only settings (need a debug build of SQLite). One is a macOS-only locking setting. Refusals are tested; real effects are not.
-- **Reference-version proof:** on 19 Dec 2026 the 97 SQLite test files ran on SQLite 3.53.0 (the reference version): 1,370 passed, 48 skipped and none failed. The skips depend on the runtime (features it lacks or a missing outside program) and were not itemised. The 13 December failures all came from running on an older SQLite (3.45.1). Version 3.35.0, the minimum, was not run.
 - **Recovery, resumable bulk update, index advisor and session helpers:** built, but their helper libraries were not usable on the test machine, so they are not proven here.
 - **Password question on file databases:** a plain file has no password, but the connect dialog can still ask for one after a restart (findings 46 and 71, partly fixed).
 - **Backup records:** SQLite SQL-script backups are not yet written into the backup history.
@@ -166,6 +153,4 @@ These were found on 31 December 2026 by reading the code. None is repaired yet.
 - A SQLite connection test on a new file once failed with "not persisted"; this was fixed on a hand check, and an automated test for it is still owed (finding 39).
 - The entity-relationship diagram import was checked through the app on SQLite (finding 55), but the diagram designer still gets surface fixes only until other modules are finished.
 
-Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
-
-*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings; links and figures checked 1 January 2027. Not tried in a running program that day.*

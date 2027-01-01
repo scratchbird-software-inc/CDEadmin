@@ -94,7 +94,7 @@ def _page(title: str, body: str, *, module: dict | None = None, tabs: tuple = ()
 
     def line(kind, name, links):
         return '<nav class="%s" aria-label="%s">%s</nav>' % (kind, name, ''.join(link(*i) for i in links))
-    parts = [('index.html', 'Summary'), ('history.html', 'History and faults'), ('interface.html', 'Interface'), ('coverage.html', 'Coverage')] + [('%s.html' % m['id'].replace('_', '-'), m['title']) for m in sr.settings()['modules']]
+    parts = [('index.html', 'Summary'), ('history.html', 'History and faults'), ('interface.html', 'Interface'), ('coverage.html', 'Coverage'), ('release-gate.html', 'Release gate')] + [('%s.html' % m['id'].replace('_', '-'), m['title']) for m in sr.settings()['modules']]
     within = line('parts', 'The interface', tabs) if tabs else line('parts', 'In this module', [(_area_file(module, a), a['title']) for a in module['areas']]) if module else ''
     return SITE.report_page(title, line('contents', 'The status report', parts) + within + body, footer)
 
@@ -447,6 +447,30 @@ def _coverage_page(modules: list[dict], footer: str) -> str:
     return _page('What the report covers', ''.join(body), here='coverage.html', footer=footer)
 
 
+GATE = {'met': ('Met', 'success', (4,)), 'part': ('Partly', 'warning', (1,)), 'not': ('Not met', 'danger', (4, 'square')), 'unchecked': ('Not checked', 'muted', (0,))}
+
+
+def _gate_page(modules: list[dict], footer: str) -> str:
+    """What must be true before a release, and how far each condition is. The counts come from the records."""
+    gate = json.loads((sr.HERE / 'release_gate.json').read_text(encoding='utf-8'))
+    faults, found = sr.settings()['security_faults'], json.loads((sr.HERE / 'findings.json').read_text(encoding='utf-8'))['findings']
+    counted = {'modules': len(modules), 'complete': sum(m['stage'] == 'complete' for m in modules), 'high': sum(f['state'] == 'open' and f['severity'] == 'high' for f in found),
+               'security': faults['open'], 'security_date': _date(faults['as_of'])}
+    for g in gate['gates']:
+        absent = [f for f in g['evidence'] if not (sr.ROOT / f).exists()]
+        if absent:
+            raise SystemExit('Release gate %d names a file that does not exist: %s' % (g['number'], ', '.join(absent)))
+    rows = ['<tr><td class="n">%d</td><th scope="row">%s</th><td>%s</td><td><span class="stage t-%s">%s %s</span></td><td>%s</td><td>%s</td></tr>' % (
+        g['number'], e(g['title']), e(g['requires']), GATE[g['state']][1], _symbol(*GATE[g['state']][2]), e(GATE[g['state']][0]), e(g['now'].format(**counted)), e(g['who'])) for g in gate['gates']]
+    states = [g['state'] for g in gate['gates']]
+    return _page('Release gate', (
+        '<h1>The release gate</h1><p class="lead">What must be true before Alpha 0.4 is released, and how far each condition is.</p>'
+        + _facts([('Met', str(states.count('met'))), ('Partly', str(states.count('part'))), ('Not met', str(states.count('not')))] + ([('Not checked', str(states.count('unchecked')))] if 'unchecked' in states else []))
+        + ('' if gate['approved'] else '<p class="note">The list is a draft. The owner of the project has not approved it yet, and some conditions may move to a later release.</p>')
+        + _table(['No.', 'Condition', 'What it requires', 'State', 'Now', 'Who acts'], rows)
+        + '<p>The state of each condition was last read on %s. The counts are made again with each report.</p>' % _date(gate['read_on'])), here='release-gate.html', footer=footer)
+
+
 def _index_page(modules: list[dict], footer: str) -> str:
     config = sr.settings()
     project = config['project']
@@ -458,6 +482,7 @@ def _index_page(modules: list[dict], footer: str) -> str:
     return _page('%s, status report' % project['name'], (
         '<p class="place">Status report</p><h1>Where %s stands</h1><p class="lead">What works, what is half done, and what has not been started, taken from the code and its tests.</p>' % e(project['name'])
         + _table(['Module', 'Stage', 'What was found'], rows)
+        + '<p>What must be true before the first release is on <a href="release-gate.html">the release gate</a>.</p>'
         + _not_audited()
         + '<h2>Why this project exists</h2><div class="prose">%s</div>' % _why()
         + '<h2>What the stages mean</h2>' + _table(['Stage', 'Meaning'], stages)
@@ -521,7 +546,7 @@ def _write(module_ids: list[str], out: Path, screens: Path | None, history: bool
     made = sr.revision()
     footer = ('<p>Made from commit <code>%s</code> of %s%s. Diagrams: ScratchBird Notation, drawn by Studio itself.</p><p>The report is under the PostgreSQL Licence.</p>' % (
                   e(made['commit']), _date(made['date']), ', with code changes that are not committed yet' if made['uncommitted_code'] else ''))
-    pages = {'index.html': _index_page(modules, footer), 'coverage.html': _coverage_page(modules, footer)}
+    pages = {'index.html': _index_page(modules, footer), 'coverage.html': _coverage_page(modules, footer), 'release-gate.html': _gate_page(modules, footer)}
     for module, svgs in zip(modules, drawn):
         here = '%s.html' % module['meta']['id'].replace('_', '-')
         if module['meta'].get('kind') == 'tools':

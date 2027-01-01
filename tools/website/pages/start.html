@@ -1,0 +1,28 @@
+<!--
+title: Get started
+description: How to build and start ScratchBird Studio with sample databases, and what to try first.
+layout: learning
+-->
+<p class="place" t>Learn</p><h1 t>Try it on your own computer</h1>
+<p class="lead" t>There is no installer yet. You build Studio from its source code, which takes some technical knowledge.</p>
+<div class="note"><p t><strong>It is not finished.</strong> Alpha 0.4 is still being prepared. It will be for trying out and for telling us what is wrong. Use it only with databases you can afford to lose.</p></div>
+<section><h2 t>What you need</h2><ul>
+<li t>Linux, or Windows with WSL2. Building directly on Windows or macOS is described too, but nearly all our tests ran on Linux.</li>
+<li t>Git, Python 3.14, Node.js 22 and Docker. <a href="@@BLOB@@docs/DEVELOPER_SETUP.md">The setup guide</a> says how to install each of them.</li></ul></section>
+<section><h2 t>Start it</h2><ol class="steps">
+<li><p t>Copy the source code of Studio and of ScratchBird Notation, side by side.</p>
+<pre><code>git clone @@REPO@@.git
+git clone https://github.com/scratchbird-software-inc/ScratchBird-Notation.git
+cd ScratchBird-Studio</code></pre></li>
+<li><p t>Build it. <a href="@@BLOB@@docs/DEVELOPER_SETUP.md">The setup guide</a> has each command.</p></li>
+<li><p t>Start the demo. It opens Studio with small sample databases already in it.</p>
+<pre><code>bash tools/development/demo.sh up</code></pre></li>
+<li><p t>When you have finished, stop it together with its databases.</p>
+<pre><code>bash tools/development/demo.sh down --engines</code></pre></li></ol></section>
+<section><h2 t>Four things to do first</h2><ul>
+<li t>Open the SQLite sample in the tree on the left, and look at its dashboard.</li>
+<li t>Right-click a table and choose Browse data.</li>
+<li t>Open the SQL Editor from the Applications menu, choose your connection and run a query.</li>
+<li t>Change the language and the colours at the top right.</li></ul>
+<p t><a href="@@WIKI@@/Getting-Started">The wiki</a> shows these steps with pictures, in English. If something does not work, see <a href="@@WIKI@@/Troubleshooting">Troubleshooting</a>.</p></section>
+<section><h2 t>What helps us</h2><p t>Tell us what confused you, what broke and what is missing, in <a href="@@REPO@@/issues">the issue list</a>. To help build it, start with <a href="@@BLOB@@CONTRIBUTING.md">the guide for contributors</a>.</p></section>

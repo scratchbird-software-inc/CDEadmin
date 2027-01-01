@@ -718,6 +718,9 @@ report or describing progress in the README, website or wiki.
   repository, read ScratchBird Notation and the repository above.
 - ScratchBird support is no longer in the Alpha 0.4 scope or release gate. It is
   blocked until ScratchBird is ready. The standalone requirement is unchanged.
+  Update, 2027-01-01 (owner): the repository is renamed from `CDEadmin` to `ScratchBird-Studio`; the website moves with it to
+  https://scratchbird-software-inc.github.io/ScratchBird-Studio/ and the old website address stops working. Folders, packages and programs named `cdeadmin` stay.
+  Progress is written only in the status report; the wiki, README and website link to it. The release gate is in `docs/RELEASE_GATE.md`.
 - The baseline (a recorded comparison of the reference engines' behaviour) is a
   planned goal and needs its own specification.
 - Unfixed security faults are published as a number only.

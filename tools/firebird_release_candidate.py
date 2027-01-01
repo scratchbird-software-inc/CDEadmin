@@ -22,7 +22,7 @@ from tools.firebird_release_evidence import (
     source_snapshot,
 )
 
-REPOSITORY = "scratchbird-software-inc/CDEadmin"
+REPOSITORY = "scratchbird-software-inc/ScratchBird-Studio"
 WORKFLOW = ".github/workflows/native-development.yml"
 RUNNERS = {
     "windows-x64": "windows-2025",
