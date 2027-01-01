@@ -52,7 +52,7 @@ def qualify(output,binary_path,*,browser_binary=None,driver_binary=None,slot_com
     from pgadmin.cdeadmin.workspace import service_for_app
     from pgadmin.cdeadmin.workspace import postgresql_logical_stream as stream
     from flask import url_for
-    app=create_app('ScratchRobin owned logical replication admission');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio owned logical replication admission');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None
     try:
         with owned_server(output/'fixture',server_options=('-c','wal_level=logical','-c','wal_sender_timeout=5s',

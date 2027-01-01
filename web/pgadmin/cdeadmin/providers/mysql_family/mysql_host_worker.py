@@ -1,7 +1,7 @@
 """Standalone host-side MySQL diagnostics, launched only by the pinned SSH port.
 
 This module deliberately needs only the Python standard library and the
-ScratchRobin file-permission helper injected by the transport. It can run on a
+ScratchBird Studio file-permission helper injected by the transport. It can run on a
 database host without installing the web application or its database drivers.
 """
 import base64

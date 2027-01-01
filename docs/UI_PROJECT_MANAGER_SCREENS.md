@@ -53,7 +53,7 @@
 * **Incident**: number format (INC-n), severity source, the states being fixed at four, and whether a second person can join in single-user use.
 * **Report**: the cause choice list, how a regenerate matches edited text to generated text, and how provenance is stored per line are not specified; the screens show a source label per generated block.
 * **Runbook**: whether a runbook step can run a query or open an editor is not stated; the screen shows reference code only and never runs anything. "Opens beside the alert" needs the alert screen of Health Reporter or Analytics, which is not specified here.
-* **Backup and restore proof**: how a restore test is recorded (form, fields) and what counts as a backup made outside Robin; the dependency DM-OPS-01 result recording is "to be added".
+* **Backup and restore proof**: how a restore test is recorded (form, fields) and what counts as a backup made outside Studio; the dependency DM-OPS-01 result recording is "to be added".
 * **Access review**: review period, scope selection, what a sign-off record contains, and how removal is requested.
 * **Handover log**: entry structure, shift boundaries, how acknowledging works in single-user use.
 * **Version currency** and **Capacity** (PM-SYS-01, PM-SYS-04) are named in the tab strip of the systems screens but not drawn here: version currency is a column of the asset grid, capacity waits on persistent history.

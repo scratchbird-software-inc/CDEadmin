@@ -55,7 +55,7 @@ const fullView = (over = {}) => viewOf([
   waiting('machines', 'The Health Reporter is not built yet.'),
   waiting('on_call', 'The Project Manager is not built yet.'),
   tile('quick_starts', 'ok', {actions: [{id: 'new_query', title: 'New query', detail: 'In any connection'}]}),
-  tile('organisation', 'ok', {registered: false, how: 'An administrator registers this Robin.'}),
+  tile('organisation', 'ok', {registered: false, how: 'An administrator registers this Studio.'}),
 ], over);
 
 describe('editing the layout draft', () => {
@@ -134,7 +134,7 @@ describe('the page with the attention feed', () => {
     expect(screen.getByText(/The Health Reporter is not built yet/)).toBeInTheDocument();
     expect(screen.getByText('On call and due soon')).toBeInTheDocument();
     expect(screen.getByText('No master registered')).toBeInTheDocument();
-    expect(screen.getByText('An administrator registers this Robin.')).toBeInTheDocument();
+    expect(screen.getByText('An administrator registers this Studio.')).toBeInTheDocument();
   });
 
   it('offers Customise only when open and the host gave a layout to edit', () => {
@@ -295,15 +295,15 @@ describe('the host', () => {
 
   describe('the desktop shell', () => {
     const desktop = () => ({setStatus: jest.fn(), notify: jest.fn()});
-    const tray = {worst: 'warning', unread: 2, tooltip: 'Robin: 2 need attention'};
+    const tray = {worst: 'warning', unread: 2, tooltip: 'Studio: 2 need attention'};
 
     it('hands the shell the tray and notifications exactly as the host decided them, and asks for notifications', async () => {
       const bridge = desktop();
       const api = client({summary: jest.fn(() => Promise.resolve(fullView({
-        tray, notifications: [{severity: 'warning', title: 'Robin', body: 'Orders dropped its connection'}]})))});
+        tray, notifications: [{severity: 'warning', title: 'Studio', body: 'Orders dropped its connection'}]})))});
       render(<Host client={api} mode="minimised" bridge={bridge} {...idle} />);
       await waitFor(() => expect(bridge.setStatus).toHaveBeenCalledWith(tray));
-      expect(bridge.notify).toHaveBeenCalledWith({severity: 'warning', title: 'Robin', body: 'Orders dropped its connection'});
+      expect(bridge.notify).toHaveBeenCalledWith({severity: 'warning', title: 'Studio', body: 'Orders dropped its connection'});
       expect(api.summary).toHaveBeenCalledWith('minimised', expect.objectContaining({notify: true}));
     });
 
@@ -323,7 +323,7 @@ describe('the host', () => {
 
     it('does not decide anything itself: a later view with no notifications sends none', async () => {
       const bridge = desktop();
-      const queue = [fullView({tray, notifications: [{severity: 'warning', title: 'Robin', body: 'x'}]}), fullView({tray})];
+      const queue = [fullView({tray, notifications: [{severity: 'warning', title: 'Studio', body: 'x'}]}), fullView({tray})];
       const api = client({summary: jest.fn(() => Promise.resolve(queue.length > 1 ? queue.shift() : queue[0]))});
       let tick = () => {};
       render(<Host client={api} mode="minimised" bridge={bridge}

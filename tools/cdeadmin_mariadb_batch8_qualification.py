@@ -121,7 +121,7 @@ def _create_app(app_dir: Path):
         setattr(config, name, str(app_dir / rel))
     from pgadmin import create_app
 
-    app = create_app('ScratchRobin-native-mariadb-batch8-qualification')
+    app = create_app('SBStudio-native-mariadb-batch8-qualification')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     app.run_before_app_start()
@@ -638,7 +638,7 @@ def qualify_connections(output_dir: Path, work_dir: Path, app, tools_1222: dict)
     # Generate CA, server cert (SAN IP:127.0.0.1, DNS:localhost), valid client X509 cert, and untrusted cert
     for cmd in [
         ['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
-         '-subj', '/CN=ScratchRobin-MariaDB-Test-CA', '-keyout', str(certs_dir / 'ca.key'), '-out', str(certs_dir / 'ca.crt')],
+         '-subj', '/CN=ScratchBird Studio-MariaDB-Test-CA', '-keyout', str(certs_dir / 'ca.key'), '-out', str(certs_dir / 'ca.crt')],
         ['openssl', 'req', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=127.0.0.1',
          '-keyout', str(certs_dir / 'server.key'), '-out', str(certs_dir / 'server.csr')],
         ['openssl', 'req', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=sr-x509-client',
@@ -741,7 +741,7 @@ def qualify_connections(output_dir: Path, work_dir: Path, app, tools_1222: dict)
 
                 cur.execute(
                     "CREATE USER 'u_x509'@'%' IDENTIFIED BY ? "
-                    "REQUIRE SUBJECT '/CN=sr-x509-client' AND ISSUER '/CN=ScratchRobin-MariaDB-Test-CA'",
+                    "REQUIRE SUBJECT '/CN=sr-x509-client' AND ISSUER '/CN=ScratchBird Studio-MariaDB-Test-CA'",
                     (pw_x509,),
                 )
                 cur.execute("GRANT SELECT ON conn_qual.* TO 'u_x509'@'%'")
@@ -1405,7 +1405,7 @@ def qualify_data_encoding(output_dir: Path, work_dir: Path, app, m_route: dict, 
 
     big_blob = os.urandom(2_600_000)  # >2.5 MiB binary LOB
     big_blob_sha = hashlib.sha256(big_blob).hexdigest()
-    big_text = ('😀日本語éüñ-ScratchRobin-' * 110_000)  # >2.6 MiB UTF-8 LONGTEXT
+    big_text = ('😀日本語éüñ-ScratchBird Studio-' * 110_000)  # >2.6 MiB UTF-8 LONGTEXT
     big_text_sha = hashlib.sha256(big_text.encode('utf-8')).hexdigest()
     vec_floats = [0.25, -1.5, 3.125, 42.0]
     vec_bytes = struct.pack('<4f', *vec_floats)

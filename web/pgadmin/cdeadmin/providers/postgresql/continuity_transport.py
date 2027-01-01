@@ -60,7 +60,7 @@ def replication_identity(parameters):
     import psycopg
     from psycopg.rows import tuple_row
     options = {key:value for key,value in parameters.items() if key not in {'service','passfile','replication'}}
-    options.update(replication='true',autocommit=True,connect_timeout=5,application_name='ScratchRobin backup admission')
+    options.update(replication='true',autocommit=True,connect_timeout=5,application_name='SBStudio backup admission')
     try:
         with psycopg.connect(**options) as connection:
             with psycopg.ClientCursor(connection,row_factory=tuple_row) as cursor:
@@ -109,7 +109,7 @@ def capture(provider, route, *, server=None, wal_details=False):
         # Freeze the selected peer instead of repeating a multihost/service
         # search after the review. Keep its hostname for certificate checking.
         parameters.update(host=info.host,port=info.port,user=info.user,dbname=info.dbname,
-                          application_name='ScratchRobin physical backup')
+                          application_name='SBStudio physical backup')
         if info.hostaddr:parameters['hostaddr']=info.hostaddr
         secrets={}
         password=connection.pgconn.password

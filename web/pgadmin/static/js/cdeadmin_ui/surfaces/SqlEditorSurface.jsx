@@ -60,7 +60,7 @@ import {useModalCloseGuard} from '../../helpers/ModalCloseGuard';
 import {promptAbandonUncommittedWork} from '../overlays/UncommittedWorkDialog';
 import CodeEditor from '../editors/CodeEditor';
 import {sqlLanguageConfig, sqlLanguageProfile} from '../editors/sqlLanguageProfiles';
-import {RobinTiledCanvas} from '../integrations/ddn/RobinTiledCanvas';
+import {StudioTiledCanvas} from '../integrations/ddn/StudioTiledCanvas';
 import SurfaceExportDialog from './SurfaceExportDialog';
 import RecordDataView from './RecordDataView';
 import UnifiedDataGrid from '../data/UnifiedDataGrid';
@@ -245,7 +245,7 @@ LiveDrawerView.propTypes = {
  *   - Zero inline execution toolbars, connection banners, or sub-tabs inside Area 3e
  *   - TiB Pill 1 (7 full-Area-3e views):
  *       SQL | Visual Builder | SQL + Data | Data | Metrics & Plan | Fields | Messages
- *   - Visual Builder: 100% Area 3e shared DDN `<RobinTiledCanvas />` with Right Drawer
+ *   - Visual Builder: 100% Area 3e shared SBN `<StudioTiledCanvas />` with Right Drawer
  *       clause/join inspector and bidirectional SQL sync (`exact` / `lossy` / `none`)
  *   - Data & SQL + Data: 100% Surface 1 Display Modes (`Standard Grid`, `Mini-Forms`,
  *       `Hybrid`, `Single Form`, `Hybrid-When-Editing`) + live row editing & batch staging
@@ -352,7 +352,7 @@ export default function SqlEditorSurface({
   const [viewportWidth, setViewportWidth] = useState(960);
   const workAreaRef = useRef(null);
 
-  // Visual Query Builder State (100% Area 3e RobinTiledCanvas + 3b Inspector)
+  // Visual Query Builder State (100% Area 3e StudioTiledCanvas + 3b Inspector)
   const [visualModel, setVisualModel] = useState(defaultVisualModel);
   const visualModelRef = useRef(visualModel);
   visualModelRef.current = visualModel;
@@ -4196,7 +4196,7 @@ export default function SqlEditorSurface({
 
     const areaOptions = [
       [SQL_SURFACE_VIEWS.SQL, gettext('SQL')],
-      [SQL_SURFACE_VIEWS.VISUAL_BUILDER, gettext('Visual Query Builder (DDN)')],
+      [SQL_SURFACE_VIEWS.VISUAL_BUILDER, gettext('Visual Query Builder (SBN)')],
       [SQL_SURFACE_VIEWS.DATA, gettext('Data')],
       [SQL_SURFACE_VIEWS.METRICS_PLAN, gettext('Metrics & Plan')],
       [SQL_SURFACE_VIEWS.FIELDS, gettext('Result Fields')],
@@ -4659,7 +4659,7 @@ export default function SqlEditorSurface({
           },
           ...[
             [SQL_SURFACE_VIEWS.SQL, gettext('SQL Editor')],
-            [SQL_SURFACE_VIEWS.VISUAL_BUILDER, gettext('Visual Query Builder (DDN)')],
+            [SQL_SURFACE_VIEWS.VISUAL_BUILDER, gettext('Visual Query Builder (SBN)')],
             [SQL_SURFACE_VIEWS.SQL_DATA, gettext('SQL + Data Split')],
             [SQL_SURFACE_VIEWS.DATA, gettext('Data View')],
             [SQL_SURFACE_VIEWS.METRICS_PLAN, gettext('Metrics & Plan')],
@@ -5178,7 +5178,7 @@ export default function SqlEditorSurface({
         }}
       />
 
-      <RobinTiledCanvas
+      <StudioTiledCanvas
         scene={visualScene}
         selectedNodeId={selectedCanvasNodeId}
         onSelectNode={(node) => {
@@ -5203,7 +5203,7 @@ export default function SqlEditorSurface({
           pushVisualModelUpdate(next, false);
         }}
         canvasApiRef={canvasApiRef}
-        ariaLabel={gettext('DDN Visual Query Builder Canvas')}
+        ariaLabel={gettext('SBN Visual Query Builder Canvas')}
       />
 
       {canvasDropActive && (

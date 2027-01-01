@@ -1,4 +1,4 @@
-"""DuckDB endpoint DDN bundles retain file boundaries and report missing files."""
+"""DuckDB endpoint SBN bundles retain file boundaries and report missing files."""
 
 import json
 from types import SimpleNamespace

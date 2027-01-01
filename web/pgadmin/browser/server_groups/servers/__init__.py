@@ -1432,7 +1432,7 @@ class ServerNode(PGChildNodeView):
                 )
             except Exception:
                 current_app.logger.exception(
-                    'ScratchRobin database navigator request failed'
+                    'ScratchBird Studio database navigator request failed'
                 )
                 return make_json_response(
                     status=502, success=0,
@@ -3437,7 +3437,7 @@ class ServerNode(PGChildNodeView):
             'provider_endpoint', 'legacy_preserved',
         }:
             return bad_request(gettext(
-                'This endpoint has no shared ScratchRobin workspace.'
+                'This endpoint has no shared ScratchBird Studio workspace.'
             ))
         service = provider_workspace_for_app(current_app)
         try:
@@ -4556,7 +4556,7 @@ class ServerNode(PGChildNodeView):
             SemanticModelError,
         ):
             current_app.logger.exception(
-                'ScratchRobin provider workspace request failed'
+                'ScratchBird Studio provider workspace request failed'
             )
             response = make_json_response(
                 status=400,
@@ -4569,7 +4569,7 @@ class ServerNode(PGChildNodeView):
             return response
         except Exception:
             current_app.logger.exception(
-                'ScratchRobin provider workspace adapter failed'
+                'ScratchBird Studio provider workspace adapter failed'
             )
             response = make_json_response(
                 status=502,
@@ -4683,7 +4683,7 @@ class ServerNode(PGChildNodeView):
 
         if _cde_registration(server)['workflow'] == 'provider_endpoint':
             return bad_request(gettext(
-                'Provider endpoints must use the ScratchRobin endpoint '
+                'Provider endpoints must use the ScratchBird Studio endpoint '
                 'verification and workspace path.'
             ))
 

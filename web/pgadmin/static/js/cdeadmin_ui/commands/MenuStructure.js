@@ -231,7 +231,7 @@ export const PROJECT_MINIMAL_MENUS = Object.freeze([
   Object.freeze({
     name: 'system',
     id: 'mnu_system',
-    label: 'ScratchRobin',
+    label: 'ScratchBird Studio',
     index: PROJECT_TOP_MENU_INDICES.SYSTEM,
     iconKey: 'tool.scratchrobin',
     isSystemIcon: true,

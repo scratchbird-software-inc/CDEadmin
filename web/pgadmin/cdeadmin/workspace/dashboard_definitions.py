@@ -1,4 +1,4 @@
-"""Owner-scoped DDN drafts; saving is not dashboard publication."""
+"""Owner-scoped SBN drafts; saving is not dashboard publication."""
 
 import hashlib
 import json
@@ -63,7 +63,7 @@ class DashboardDefinitions:
     def save(self, owner, sid, target, body):
         scope, reference = self._identity(owner, sid, target)
         if not isinstance(body, dict) or set(body) != {'schema', 'assetRef', 'snapshot'}:
-            raise ProjectAssetError('Expected a DDN draft asset envelope')
+            raise ProjectAssetError('Expected an SBN draft asset envelope')
         supplied = body.get('assetRef')
         if (body.get('schema') != 'cdeadmin.ddn-asset.v1' or
                 not isinstance(supplied, dict) or

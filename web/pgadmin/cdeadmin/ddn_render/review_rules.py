@@ -9,7 +9,7 @@
 
 """The structural and graph-profile rules of a view that depend on the review flag (``completeProfileDiagnostics`` in ``packages/profiles/src/semantic.ts``).
 
-Code and severity follow the reference; the message text is ScratchRobin's. ``incomplete(...)`` in the reference is a warning (``DDN-PROFILE-INCOMPLETE``) that is only
+Code and severity follow the reference; the message text is ScratchBird Studio's. ``incomplete(...)`` in the reference is a warning (``DDN-PROFILE-INCOMPLETE``) that is only
 emitted when the document is in review; the rules written ``review &&`` there are emitted as errors in a review only. Everything else is an error in a draft too.
 
 Covered: org.tree/wbs.tree, family.tree, the flow and activity profiles (``flow.*`` but not ``flow.metrics``, ``uml.activity``, ``sysml.activity``), ``dfd.*``, the use-case

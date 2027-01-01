@@ -895,7 +895,7 @@ def registry_for_app(app) -> ProviderRegistry:
         return app.extensions[APP_EXTENSION_KEY]
     except (AttributeError, KeyError) as exc:
         raise ProviderUnavailableError(
-            'ScratchRobin provider registry is not initialized'
+            'ScratchBird Studio provider registry is not initialized'
         ) from exc
 
 

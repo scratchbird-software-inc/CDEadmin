@@ -3,7 +3,7 @@ those chapters do not yet cover, the reference tools' own drawing): bar, top-k, 
 linear trend), pie, donut, gauge, funnel, radar, parallel coordinates and candlestick. The sample, distribution, dense and hierarchy marks
 are in ``chart_stats`` and ``chart_graph``.
 
-ScratchRobin's own implementation: records become points (filter, order, aggregate, transform) and every mark is drawn through
+ScratchBird Studio's own implementation: records become points (filter, order, aggregate, transform) and every mark is drawn through
 :class:`datascene.DataScene`. Where DDN has not specified a mark, the diagnostic ``chart-mark-inferred`` says that it follows the reference tools.
 """
 from __future__ import annotations

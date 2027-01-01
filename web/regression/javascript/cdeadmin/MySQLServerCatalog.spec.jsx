@@ -3,19 +3,19 @@ import MySQLServerCatalog from 'sources/Dialogs/MySQLServerCatalog';
 import {withTheme} from '../fake_theme';
 let mockViewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: props => {
-  mockViewer=props; return <div>Server DDN viewer</div>;
+  mockViewer=props; return <div>Server SBN viewer</div>;
 }}));
 const Component=withTheme(MySQLServerCatalog);
 const result={server_uuid: 'native-id', snapshot: {view: 'inventory_1', entry: 'server.ddn', files: {'server.ddn': 'server metadata'}},
   views: [{id: 'inventory_1', label: 'Inventory', entry: 'server.ddn'}], databases: [],
   registered_targets: [{target_id: 'db', database: 'demo', display_name: 'Demo'}]};
-describe('MySQL server DDN discovery', () => {
-  it('captures no database implicitly and displays a readonly native DDN projection', async () => {
+describe('MySQL server SBN discovery', () => {
+  it('captures no database implicitly and displays a readonly native SBN projection', async () => {
     const post=jest.fn().mockResolvedValue(result);
     render(<Component post={post} />);
     expect(post).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', {name: 'Capture server inventory'}));
-    await screen.findByText('Server DDN viewer');
+    await screen.findByText('Server SBN viewer');
     expect(post).toHaveBeenCalledWith({action: 'mysql_server_catalog', request: {include_system: true, targets: []}});
     expect(mockViewer.presentation).toBe(true);
     expect(mockViewer.snapshot.files).toEqual(result.snapshot.files);
@@ -30,14 +30,14 @@ describe('MySQL server DDN discovery', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Capture server inventory'}));
     mounted.rerender(<Component post={jest.fn()} />);
     await act(async () => {finish(result);});
-    expect(screen.queryByText('Server DDN viewer')).not.toBeInTheDocument();
+    expect(screen.queryByText('Server SBN viewer')).not.toBeInTheDocument();
   });
   it('captures an explicit bounded SRID selection and resets it on endpoint changes', async () => {
     const post=jest.fn().mockResolvedValue(result);
     const mounted=render(<Component post={post} />);
     fireEvent.change(screen.getByLabelText('Spatial reference IDs to include'), {target:{value:'4326, 4294967000'}});
     fireEvent.click(screen.getByRole('button', {name:'Capture server inventory'}));
-    await screen.findByText('Server DDN viewer');
+    await screen.findByText('Server SBN viewer');
     expect(post).toHaveBeenCalledWith({action:'mysql_server_catalog',request:{include_system:true,targets:[],spatial_reference_ids:[4326,4294967000]}});
     mounted.rerender(<Component post={jest.fn()} />);
     expect(screen.getByLabelText('Spatial reference IDs to include')).toHaveValue('');

@@ -1,4 +1,4 @@
-"""The chart pictures of a report (docs/REPORTING.md RP-TPL-07, RP-D30): a display is drawn by the server-side DDN renderer and rasterised to a PNG; a display the
+"""The chart pictures of a report (docs/REPORTING.md RP-TPL-07, RP-D30): a display is drawn by the server-side SBN renderer and rasterised to a PNG; a display the
 renderer cannot draw says why. Real PNGs, read back with PIL."""
 import io
 import sys
@@ -86,8 +86,8 @@ def test_a_chart_that_cannot_be_drawn_says_why():
         draw_chart('kpi', ['v'], [['abc']])
     with pytest.raises(SourceUnavailable, match='0 to 100'):
         draw_chart('gauge', ['v'], [['5000']])
-    # the renderer's own refusal is the reason: DDN histograms and pies need what the data lacks
-    with pytest.raises(SourceUnavailable, match='DDN renderer could not draw'):
+    # the renderer's own refusal is the reason: SBN histograms and pies need what the data lacks
+    with pytest.raises(SourceUnavailable, match='SBN renderer could not draw'):
         draw_chart('pie', ['c', 'v'], [['a', '-1'], ['b', '-2']])
     with pytest.raises(SourceUnavailable, match='timeline'):
         draw_chart('timeline', ['a', 'b'], [['x', '1']])

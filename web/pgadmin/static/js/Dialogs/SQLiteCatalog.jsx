@@ -115,8 +115,8 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
       if(token === serial.current) setError(failure.response?.data?.errormsg || failure.message || 'SQLite review failed');
     } finally {if(token === serial.current) setBusy(false);}
   };
-  // Diagram review: the reviewed desired DDN replaces the draft. Explicit diagram renames return native
-  // rename arguments; the rewritten desired DDN is then generated natively, exactly like the rename dialog.
+  // Diagram review: the reviewed desired SBN replaces the draft. Explicit diagram renames return native
+  // rename arguments; the rewritten desired SBN is then generated natively, exactly like the rename dialog.
   const reviewDiagram = async review => {
     const token=++serial.current;setBusy(true);setError('');
     try {
@@ -218,14 +218,14 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
       <FormControlLabel label="Include system objects" control={<Checkbox checked={includeSystem} disabled={busy}
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => capture()}>Capture metadata</Button>
-      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download DDN</Button>
-      <Button component="label" disabled={busy}>Read DDN<input hidden disabled={busy} type="file" accept=".ddn,.json"
-        aria-label="SQLite catalog DDN file" onChange={async event => {
+      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json"
+        aria-label="SQLite catalog SBN file" onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = '';
           if(!file) return;
           if(file.size > 8 * 1024 * 1024) {setError('Catalog file exceeds 8 MiB'); return;}
           try {setNativeRenames([]);setFtsRebindings([]);setSource(await file.text()); setComparison(null); setSchemaPlan(null); setSchemaReceipt(null); setConfirmApply(false); setDeletions([]); setRebuilds([]); setColumnRenames([]); setError('');}
-          catch(failure) {setError(failure.message || 'Could not read DDN file');}
+          catch(failure) {setError(failure.message || 'Could not read SBN file');}
         }} /></Button>
       <Button disabled={busy || !source || !databaseTargetId} onClick={() => capture(true)}>Compare with live catalog</Button>
       <Button disabled={busy || includeSystem || !source || !baselineSource || !databaseTargetId} onClick={previewSchema}>Preview native changes</Button>
@@ -235,7 +235,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
         <MenuItem value="relations" disabled={!result?.diagram?.snapshot}>Relations</MenuItem>
         <MenuItem value="data" disabled={!data?.snapshot}>Captured relation data</MenuItem>
       </TextField>
-      {shown?.views && <TextField select size="small" label="DDN view" value={view} disabled={busy}
+      {shown?.views && <TextField select size="small" label="SBN view" value={view} disabled={busy}
         onChange={event => setView(event.target.value)}>
         {shown.views.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
       </TextField>}
@@ -276,7 +276,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
     </Box>}
     {result && <Box component="details" sx={{my: 1}}>
       <summary>Native FTS configuration</summary>
-      <Alert severity="info">Generate native settings without changing this file. Preview, review and confirm the resulting DDN change before applying. Existing settings remain unless explicitly reset to another native value. Index content is preserved.</Alert>
+      <Alert severity="info">Generate native settings without changing this file. Preview, review and confirm the resulting SBN change before applying. Existing settings remain unless explicitly reset to another native value. Index content is preserved.</Alert>
       <TextField select size="small" label="FTS configuration table" value={ftsConfigId} disabled={busy || includeSystem}
         onChange={event => {
           setFtsConfigId(event.target.value);
@@ -332,7 +332,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
       {nativeRenames.length>0 && <Alert severity="info">The generated rename intent is included in the next preview and review. Capture a fresh baseline after applying it.</Alert>}
     </Box>}
     {result && <Box component="details" sx={{my: 1}}><summary>Explicit native deletions ({deletions.length})</summary>
-      <Alert severity="warning">A missing DDN row alone never deletes a SQLite object. Select each exact target here and remove that target and its children from the desired DDN. Table and virtual-table deletion requires a separate review.</Alert>
+      <Alert severity="warning">A missing SBN row alone never deletes a SQLite object. Select each exact target here and remove that target and its children from the desired SBN. Table and virtual-table deletion requires a separate review.</Alert>
       <Box sx={{height: 230, overflow: 'auto'}}><PagedDataGrid readOnly gridId="sqlite/deletion-targets"
         aria-label="SQLite explicit deletion targets" rows={(result.objects || []).filter(item =>
           ['table', 'view', 'index', 'trigger', 'fts-table', 'virtual-table'].includes(item.kind))}
@@ -363,7 +363,7 @@ export default function SQLiteCatalog({post, databaseTargetId, resourceId}) {
           {key: 'path', name: 'Exact path', minWidth: 250, renderCell: ({row}) => row.path.join('.')},
         ]} /></Box>
       {rebuilds.length === 1 && <Box component="details" sx={{mt: 1}}><summary>Retained column renames ({columnRenames.length})</summary>
-        <Alert severity="info">Map each old non-key column to its new name in the desired DDN. Without an explicit mapping, a removed column is discarded and a new column receives its declared default.</Alert>
+        <Alert severity="info">Map each old non-key column to its new name in the desired SBN. Without an explicit mapping, a removed column is discarded and a new column receives its declared default.</Alert>
         {columnRenames.map((item, index) => <Box key={index} sx={{display: 'flex', gap: 1, alignItems: 'center', my: 0.5}}>
           <TextField select size="small" label="Existing column" value={item.from} disabled={busy}
             sx={{minWidth: 180}} onChange={event => {setColumnRenames(current => current.map((entry, position) =>

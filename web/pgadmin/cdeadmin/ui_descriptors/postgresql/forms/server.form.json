@@ -180,7 +180,7 @@
       "modes": [
         "create"
       ],
-      "help": "Shown for endpoints verified by ScratchRobin. Set by the registration, not entered here.",
+      "help": "Shown for endpoints verified by ScratchBird Studio. Set by the registration, not entered here.",
       "ui_only": true,
       "required": false,
       "hidden": true

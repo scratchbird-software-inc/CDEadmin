@@ -56,7 +56,7 @@ const envelope = files => ({
   view: 'dashboard',
   files
 });
-describe('DuckDB public DDN dashboards', () => {
+describe('DuckDB public SBN dashboards', () => {
   beforeAll(setupDDNDOM);
   it('binds only completed, current native file refreshes', async () => {
     expect(duckdbCurrentSample(snapshot())).toBeTruthy();

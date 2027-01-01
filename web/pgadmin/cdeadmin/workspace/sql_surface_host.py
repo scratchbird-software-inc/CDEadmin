@@ -1842,7 +1842,7 @@ def _build_pdf_bytes(
     orientation = str(settings.get('orientation') or 'landscape').lower()
     page_w, page_h = (base_h, base_w) if orientation == 'landscape' else (base_w, base_h)
 
-    title = str(settings.get('title') or 'ScratchRobin Query Report')
+    title = str(settings.get('title') or 'ScratchBird Studio Query Report')
     subtitle = str(settings.get('subtitle') or '')
     include_header_footer = (
         settings.get('include_header_footer')
@@ -2107,7 +2107,7 @@ def export_tabular_dataset(
 
 
 # ============================================================================
-# 6. Visual Query Builder <-> DDN Canvas Scene & SQL Synchronizer
+# 6. Visual Query Builder <-> SBN Canvas Scene & SQL Synchronizer
 # ============================================================================
 
 _FB_FIELD_TYPE_MAP: dict[int, str] = {
@@ -3064,7 +3064,7 @@ def build_visual_query_ddn_scene(
     engine_id: str = 'relational',
 ) -> tuple[dict[str, Any], str, list[str]]:
     """Build BOTH:
-    1. A `RobinTiledCanvas`-compatible DDN diagram scene (`loaded_tiles`, `nodes`, `edges`, `canvas_bounds`)
+    1. A `StudioTiledCanvas`-compatible SBN diagram scene (`loaded_tiles`, `nodes`, `edges`, `canvas_bounds`)
        for `100% Area 3e` visual rendering (for the active CTE/Anchor/Recursive/Final stage), and
     2. Synchronized dialect SQL (including WITH / WITH RECURSIVE CTEs, Window OVER specs, named WINDOWs,
        selectable stored procedures & table functions) + fan-out/recursion warnings!
@@ -3189,7 +3189,7 @@ def build_visual_query_ddn_scene(
     else:
         built_sql = ''
 
-    # 3. Resolve which stage's visual graph to render on RobinTiledCanvas
+    # 3. Resolve which stage's visual graph to render on StudioTiledCanvas
     active_stage_obj: Mapping[str, Any] = visual_model
     if active_stage_key.startswith('cte:'):
         parts = active_stage_key.split(':')

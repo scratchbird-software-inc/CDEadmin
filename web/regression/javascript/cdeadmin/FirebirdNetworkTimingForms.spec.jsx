@@ -1,4 +1,4 @@
-// ScratchRobin CDE Admin. PostgreSQL Licence; pgAdmin attribution retained.
+// ScratchBird Studio. PostgreSQL Licence; pgAdmin attribution retained.
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {ServerProfileWorkspace}
   from '../../../pgadmin/static/js/Dialogs/ProviderWorkspaceContent';

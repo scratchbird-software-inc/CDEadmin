@@ -12,7 +12,7 @@
 Record tables, matrices, panels, canvases and the label column of timelines are sized by their settings, not by fixed minimums: the width of a column is that of its
 text up to a maximum, wrapping or not, with the padding on both sides. Lengths are written at the base font size of 16 and multiplied by ``font_size / 16``.
 
-This is ScratchRobin's own implementation of the reference code (``grid-layout.ts``: ``readGrid``, ``trackWidths``, ``ellipsize``, ``alignedLine``, ``fitLines``,
+This is ScratchBird Studio's own implementation of the reference code (``grid-layout.ts``: ``readGrid``, ``trackWidths``, ``ellipsize``, ``alignedLine``, ``fitLines``,
 ``layoutTable``), checked against the conformance cases whose names begin ``grid``. A setting that is wrong is reported by a message (:class:`GridError`) that
 replaces the drawing, as the specification says.
 """

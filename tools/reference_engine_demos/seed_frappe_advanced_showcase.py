@@ -3698,7 +3698,7 @@ def seed_pillar_5_all_13_platform_modules(
         },
         "AIInstructionAsset": {
             "schemaVersion": 1, "instructionId": "instruction-clean-room",
-            "name": "ScratchRobin BYOK Clean-Room Drafting Rules",
+            "name": "ScratchBird Studio BYOK Clean-Room Drafting Rules",
             "scope": "project",
             "instructions": "Search existing accepted BI questions before proposing new drafts. Never auto-accept, publish, or execute DDL.",
             "locked": True, "versionNote": "Owner rule 2026-11-10 compliance",

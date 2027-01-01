@@ -13,7 +13,7 @@ menu/event handlers and selected native execution paths. This is a source-based
 form review, not a pixel comparison against a running wxWidgets application.
 Native Windows/macOS/Linux widget appearance differs even within FlameRobin.
 
-ScratchRobin counterpart: /home/dcalford/Sandbox/CDEadmin, revision
+ScratchBird Studio counterpart: /home/dcalford/Sandbox/CDEadmin, revision
 5aab659c8d29f1cd52b824617ddeba08a5eb849a with ongoing uncommitted Firebird UI work.
 This document specifies adaptation; it does not claim forms have been restyled,
 built, deployed or functionally qualified. No build/test was run for this review.
@@ -23,7 +23,7 @@ Conclusion
 
 Replicate FlameRobin's information hierarchy, compact grouping, immediately
 visible options and task-specific interactions in the React forms. Retain
-ScratchRobin's current native provider contracts and additional supported
+ScratchBird Studio's current native provider contracts and additional supported
 options. Use platform/theme-consistent controls rather than fixed wxWidgets
 pixel dimensions. Do not replace DDN ERD/dashboard tools with FlameRobin's
 visualization implementation.
@@ -47,7 +47,7 @@ implementation path was located, not that every control has live parity proof.
 
    * - FlameRobin source/form
      - Look and behavior to retain
-     - ScratchRobin counterpart / remaining work
+     - ScratchBird Studio counterpart / remaining work
    * - ServerRegistrationDialog.cpp
      - Compact Display name, Hostname, Port rows; Register/Save and Cancel.
      - Existing endpoint connection forms. Keep engine identity and verification;
@@ -227,7 +227,7 @@ Review and acceptance
 Implement layouts as Firebird presentation profiles over existing field
 contracts and callbacks. Keep other engines' forms intact. Static form reference
 numbers continue identifying the same form wherever reused. Preserve native
-option supersets rather than reducing ScratchRobin to the reference form's
+option supersets rather than reducing ScratchBird Studio to the reference form's
 older options or disabled controls.
 
 Per form verify control-by-control mapping, defaults, conditional visibility,

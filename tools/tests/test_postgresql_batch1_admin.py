@@ -701,7 +701,7 @@ def test_authenticated_http_field01_and_config01_host_lifecycle(pg18_cluster, tm
     from pgadmin import create_app
     from pgadmin.model import Server, ServerGroup, User, db
 
-    app = create_app('ScratchRobin-pg-batch1-http')
+    app = create_app('SBStudio-pg-batch1-http')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     # The tests authenticate through the session, not the encrypted user-configuration login.
@@ -770,7 +770,7 @@ def test_authenticated_http_field01_and_config01_host_lifecycle(pg18_cluster, tm
     )
     assert r_bad.status_code == 400 and 'postgres -C' in r_bad.get_json()['errormsg']
 
-    new_conf = orig_conf + '\n# ScratchRobin PG-AUDIT-CONFIG-01 verified\nlog_lock_waits = on\n'
+    new_conf = orig_conf + '\n# ScratchBird Studio PG-AUDIT-CONFIG-01 verified\nlog_lock_waits = on\n'
     r_rev = client.post(
         ws_url,
         json={

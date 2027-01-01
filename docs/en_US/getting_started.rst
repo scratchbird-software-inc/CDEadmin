@@ -11,7 +11,7 @@ Getting started
    technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
 
 
-ScratchRobin CDE Admin can run as a browser application, behind a production
+ScratchBird Studio can run as a browser application, behind a production
 web server, in a container, or through its desktop runtime. A packaged desktop
 build contains its Python application and browser runtime; an end user does not
 need a separate Python or browser installation.
@@ -40,8 +40,8 @@ reuse pgAdmin state locations.
 First sign-in
 =============
 
-Server mode asks for the first CDEadmin administrator account during setup.
-That account administers CDEadmin users, groups, permissions, connector
+Server mode asks for the first ScratchBird Studio administrator account during setup.
+That account administers ScratchBird Studio users, groups, permissions, connector
 visibility and personal state. Database-engine users and roles remain native
 objects owned by their respective providers.
 

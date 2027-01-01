@@ -1,4 +1,4 @@
-# Who ScratchRobin is for: audiences and targeting goals
+# Who ScratchBird Studio is for: audiences and targeting goals
 
 **Status: working list, 3 December 2026. Not yet approved; priorities not yet decided by the owner.**
 
@@ -6,7 +6,7 @@
 
 ## 1. What this list is for
 
-1. **A targeting-goals list:** which roles Robin should serve, in what order, and what each needs that does not exist yet.
+1. **A targeting-goals list:** which roles Studio should serve, in what order, and what each needs that does not exist yet.
 2. **The basis for rewriting the website, wiki and README:** each audience gets plain-language wording about what it can do, built from this list. The existing "who is it for" page and the front page should be rewritten from section 4.
 3. **A check on the module specifications:** a role that needs something no module provides is a gap in a specification.
 
@@ -14,7 +14,7 @@
 
 ## 2. The planned modules these roles rely on
 
-Data & Engine Manager, Analytics, Design & Planning, Data Developer, Project Manager, Reporting, Health Reporter, the user dashboard, and a separate master application for many Robin instances. See `docs/MODULE_MAP.md`.
+Data & Engine Manager, Analytics, Design & Planning, Data Developer, Project Manager, Reporting, Health Reporter, the user dashboard, and a separate master application for many Studio instances. See `docs/MODULE_MAP.md`.
 
 ## 3. Priority audiences (owner direction)
 
@@ -63,7 +63,7 @@ For each role, to be filled in during the website and documentation rewrite:
 * The role's main problem today, in their own words (for example "assets in a spreadsheet", "a 4 a.m. failure and a report written afterwards").
 * The one feature that gets them started (the "first ten minutes").
 * The proof they need before they trust it (for example a dated report an auditor accepts).
-* What Robin does **not** do for them, stated plainly.
+* What Studio does **not** do for them, stated plainly.
 * The module and specification that serves them, and whether it is built, specified or only suggested.
 
 ## 7. Using it for the website and documentation rewrite

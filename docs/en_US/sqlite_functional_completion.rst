@@ -711,7 +711,7 @@ Retained schema bases for native changegroups
 Native changegroup merging can select its schema basis from the current query
 session. Main, temporary and attached schemas include in-memory and uncommitted
 objects. SQLite reads the original connection's schema and native default values;
-ScratchRobin does not recreate DDL on another connection. Registered read-only
+ScratchBird Studio does not recreate DDL on another connection. Registered read-only
 file schema bases remain available independently.
 
 The review binds the exact query session, native connection generation,

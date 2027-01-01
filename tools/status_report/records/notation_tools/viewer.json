@@ -19,14 +19,14 @@
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
-     "text": "def compile_robin_scene(",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
+     "text": "def compile_studio_scene(",
      "hash": "18d396901c5f278d"
     }
    ],
    "tests": [
     "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling",
-    "tools/tests/test_robin_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine"
+    "tools/tests/test_studio_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine"
    ]
   },
   {
@@ -45,7 +45,7 @@
     }
    ],
    "tests": [
-    "tools/tests/test_robin_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
+    "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
    ]
   },
   {
@@ -58,7 +58,7 @@
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _host_drawn(",
      "hash": "3fae72dedfffb531"
     }
@@ -73,13 +73,13 @@
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _slice_scene_into_tiles(",
      "hash": "37faeed86c09a1d0"
     },
     {
      "side": "screen",
-     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/RobinTiledCanvas.jsx",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/StudioTiledCanvas.jsx",
      "text": "onRequestTiles(",
      "hash": "0b3e9afe52016102"
     }
@@ -99,13 +99,13 @@
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _compile_host_drawing(",
      "hash": "eae91fb0f13bee47"
     }
    ],
    "tests": [
-    "tools/tests/test_robin_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
+    "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines"
    ]
   },
   {
@@ -118,7 +118,7 @@
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def _route_orthogonal_edges(",
      "hash": "b5b2898fcc19ee64"
     }
@@ -150,7 +150,7 @@
    "evidence": [
     {
      "side": "screen",
-     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/RobinTiledCanvas.jsx",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/StudioTiledCanvas.jsx",
      "text": "const handleWheel",
      "hash": "9c5c53a6658f8647"
     }
@@ -186,7 +186,7 @@
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "def render_scene_to_svg(",
      "hash": "47af14cb79bedc78"
     }

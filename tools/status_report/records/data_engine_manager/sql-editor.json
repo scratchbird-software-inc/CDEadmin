@@ -1188,7 +1188,7 @@
    ],
    "tests": [
     "tools/tests/test_sql_surface_host.py::test_visual_query_ddn_scene_and_sql_sync",
-    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Visual Builder renders SVG diagram cards on RobinTiledCanvas when dragging Tables, Views & Selectable Stored Procedures",
+    "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Visual Builder renders SVG diagram cards on StudioTiledCanvas when dragging Tables, Views & Selectable Stored Procedures",
     "tools/tests/test_sql_surface_host.py::test_visual_builder_recursive_cte_and_window_analytics_compile_and_execute_live_sqlite",
     "tools/tests/test_sql_surface_host.py::test_visual_builder_selectable_stored_procedures_views_and_fk_auto_joins"
    ]
@@ -1257,7 +1257,7 @@
       {
        "side": "screen",
        "file": "web/pgadmin/static/js/cdeadmin_ui/surfaces/SqlEditorSurface.jsx",
-       "text": "ariaLabel={gettext('DDN Visual Query Builder Canvas')}",
+       "text": "ariaLabel={gettext('SBN Visual Query Builder Canvas')}",
        "hash": "751a7c51876a6269"
       },
       {
@@ -1268,7 +1268,7 @@
       }
      ],
      "tests": [
-      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Visual Builder renders SVG diagram cards on RobinTiledCanvas when dragging Tables, Views & Selectable Stored Procedures",
+      "web/regression/javascript/cdeadmin/SqlEditorSurface.spec.jsx::Visual Builder renders SVG diagram cards on StudioTiledCanvas when dragging Tables, Views & Selectable Stored Procedures",
       "tools/tests/test_sql_surface_host.py::test_visual_builder_selectable_stored_procedures_views_and_fk_auto_joins"
      ]
     },

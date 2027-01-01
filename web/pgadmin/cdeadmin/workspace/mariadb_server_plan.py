@@ -1,4 +1,4 @@
-"""Native server/security/storage DDN plans, with explicit mutation intent."""
+"""Native server/security/storage SBN plans, with explicit mutation intent."""
 from copy import deepcopy
 import json
 import re
@@ -25,7 +25,7 @@ def state(row):
 def root(document):
     rows = [row for row in document['rows'].values() if row['kind'] == 'server']
     if len(rows) != 1 or document['provenance'].get('mapping') != 'scratchrobin.mariadb.catalog@1':
-        raise ValueError('A native MariaDB server DDN inventory is required')
+        raise ValueError('A native MariaDB server SBN inventory is required')
     native = rows[0]['native']
     identity = native.get('catalog_row', {})
     uuid = native.get('server_uid')
@@ -53,7 +53,7 @@ def secret_free(value):
     if isinstance(value, dict):
         for key, item in value.items():
             if re.search(r'(^|_)(password|secret|token|dsn|authentication_string|private_key)($|_)', key.lower()) and key not in {'password_expired', 'password_lifetime'}:
-                raise ValueError('Credentials are not admitted in DDN migration instructions')
+                raise ValueError('Credentials are not admitted in SBN migration instructions')
             secret_free(item)
     elif isinstance(value, list):
         for item in value:
@@ -86,7 +86,7 @@ def compile_operation(row):
             return {'source': 'ALTER USER ' + name + ' ACCOUNT ' + ('UNLOCK' if draft['active'] else 'LOCK'), 'parameters': []}
         if action == 'rename' and set(draft) == {'new_user', 'new_host'}:
             return {'source': 'RENAME USER ' + name + ' TO ' + account(draft['new_user'], draft['new_host']), 'parameters': []}
-        raise ValueError('DDN accounts are created locked and credential-free; configure authentication separately')
+        raise ValueError('SBN accounts are created locked and credential-free; configure authentication separately')
     if kind == 'role':
         if facts.get('host') != '' or action not in {'create', 'drop', 'set_default'}:
             raise ValueError('MariaDB roles have no account-host suffix')
@@ -118,7 +118,7 @@ def compile_operation(row):
     target = {'resource_kind': kind, 'display_name': name, 'display_path': [name],
               'native': {**facts, **({'registration_origin': 'mysql.func'} if kind == 'loadable-function' else {})}}
     if action == 'create' and draft.get('name') != name:
-        raise ValueError('Creation draft differs from the native DDN target identity')
+        raise ValueError('Creation draft differs from the native SBN target identity')
     if kind == 'server-link' and action == 'create' and ('password' in draft or 'change_password' in draft):
         raise ValueError('Configure remote credentials separately')
     request = {'resource_kind': kind, 'operation_id': action, 'draft': draft, 'target_resource': target}
@@ -137,7 +137,7 @@ def plan(baseline, desired, live):
     for document in (baseline, desired):
         if root(document)[1] != uuid or any(document['provenance'].get(key) != live['provenance'].get(key)
                 for key in ('endpoint_id', 'database_target_id')):
-            raise ValueError('Server DDN belongs to another endpoint or instance')
+            raise ValueError('Server SBN belongs to another endpoint or instance')
     observations = {row['section']: row['available'] for row in server['native']['catalog_observations']}
     operations, blockers, conflicts = [], [], []
     for key, after in sorted(desired['rows'].items()):
@@ -205,5 +205,5 @@ def plan(baseline, desired, live):
             'ready_for_review': not blockers and not conflicts and 1 <= len(operations) <= 32,
             'ignored_missing_selections': sorted(set(baseline['rows']) - set(desired['rows'])),
             'warnings': ['Server operations have native, non-atomic effects. No automatic replay or multi-statement rollback is available.',
-                         'Advisory locks coordinate ScratchRobin only. External administration requires an exclusive maintenance window.',
+                         'Advisory locks coordinate ScratchBird Studio only. External administration requires an exclusive maintenance window.',
                          'Account creation is locked and credential-free. Configure authentication separately through native account administration.']}

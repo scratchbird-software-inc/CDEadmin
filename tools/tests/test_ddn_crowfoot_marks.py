@@ -1,10 +1,10 @@
 """Catalog diagrams carry crow's-foot cardinality on every foreign key.
 
 The Diagrams tool (owner direction 2026-11-06) defaults to crow's foot
-(DDN profile erd.crowfoot@1), whose relations carry source_mark and
+(SBN profile erd.crowfoot@1), whose relations carry source_mark and
 target_mark. The engines' catalog diagram builders write those marks on
 each foreign key, so "To Diagram" can place relations in a crow's-foot
-diagram without engine-specific code in the browser. DDN also draws the
+diagram without engine-specific code in the browser. SBN also draws the
 marks in the ddn@1 views of the catalog diagrams.
 
 The referencing side is zero or many; the referenced side is one when every
@@ -37,7 +37,7 @@ def marks(diagram):
 
 
 def admit(diagram, notation=None):
-    """DDN admits the diagram, also with its views in another notation."""
+    """SBN admits the diagram, also with its views in another notation."""
     snapshot = json.loads(json.dumps(diagram['snapshot']))
     if notation:
         for name, source in snapshot['files'].items():

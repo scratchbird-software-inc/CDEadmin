@@ -282,7 +282,7 @@ def test_a_migration_is_made_from_files_against_a_database_in_order_and_never_ru
     assert drop['destructive'] is True and drop['statement'].startswith('DROP TABLE') and preview['destructive'] == 1
     review = next(s for s in preview['steps'] if s['action'] == 'review')
     assert all(line.startswith('--') for line in review['statement'].splitlines()) and 'bigint' in review['statement']          # a comment only: no statement is guessed
-    assert 'Robin does not run it' in preview['script'] and '[DESTRUCTIVE]' in preview['script']
+    assert 'Studio does not run it' in preview['script'] and '[DESTRUCTIVE]' in preview['script']
     # writing: needs a name, makes the next number, never overwrites, and commits only the migrations folder
     assert post('migration', repository='shop', side={}, write=True, name='').status_code == 400
     first = post('migration', repository='shop', side={}, write=True, name='Bring up to date', commit=True).get_json()['data']

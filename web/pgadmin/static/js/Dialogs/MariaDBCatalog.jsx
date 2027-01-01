@@ -88,8 +88,8 @@ export default function MariaDBCatalog({post, databaseTargetId, focusImport = fa
       <FormControlLabel label="Include system objects" control={<Checkbox checked={includeSystem} disabled={busy}
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => capture()}>Capture metadata</Button>
-      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download DDN</Button>
-      <Button component="label" disabled={busy}>Read DDN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MariaDB catalog DDN file"
+      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MariaDB catalog SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = ++serial.current; event.target.value = '';
           if(!file) return;
@@ -106,7 +106,7 @@ export default function MariaDBCatalog({post, databaseTargetId, focusImport = fa
         <MenuItem value="relations" disabled={!result?.diagram?.snapshot}>Relations</MenuItem>
         <MenuItem value="data" disabled={!data?.snapshot}>Captured relation data</MenuItem>
       </TextField>
-      {shown?.views && <TextField select size="small" label="DDN view" value={view} disabled={busy} onChange={event => setView(event.target.value)}>
+      {shown?.views && <TextField select size="small" label="SBN view" value={view} disabled={busy} onChange={event => setView(event.target.value)}>
         {shown.views.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
       </TextField>}
     </Box>
@@ -133,7 +133,7 @@ export default function MariaDBCatalog({post, databaseTargetId, focusImport = fa
       capture={() => ({snapshot: source ? JSON.parse(source) : result.snapshot, baseline: reviewBaseline ? JSON.parse(reviewBaseline) : result.snapshot})}
       onLoad={value => {setReviewBaseline(JSON.stringify(value.baseline || result.snapshot)); setSource(JSON.stringify(value.snapshot)); setMetadata(null); setComparison(null);}} />}
     {(result?.snapshot || source) && <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
-      <Box component="small">Native SQL source: {source ? 'imported or saved DDN' : 'latest native capture'}.</Box>
+      <Box component="small">Native SQL source: {source ? 'imported or saved SBN' : 'latest native capture'}.</Box>
       <Button disabled={busy || !source} onClick={() => {setSource(''); setReviewBaseline(null); setMetadata(null); setComparison(null);}}>Use latest native capture</Button>
     </Box>}
     {metadata && <Box>

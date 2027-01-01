@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression tests for the DDN Screen Mesh Designer (F1-F4)."""
+"""Regression tests for the SBN Screen Mesh Designer (F1-F4)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from pgadmin.cdeadmin.design_store import (
 
 
 def _verify_ddn_with_runtime(documents: dict[str, str]) -> dict[str, dict]:
-    """Open and semantically verify DDN documents with bundled DDN runtime."""
+    """Open and semantically verify SBN documents with bundled SBN runtime."""
     repo_root = Path(__file__).resolve().parents[2]
     viewer_bundle = (
         repo_root
@@ -277,7 +277,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
             f'view "screen_mesh_main" as "{WIREFRAME_PROFILE}"', ddn_text
         )
         self.assertIn(f'view "screen_1" as "{WIREFRAME_PROFILE}"', ddn_text)
-        # DDN profiles (2026-12-09): drawn content in wireframe.ui@2, the flow in wireframe.flow@1, catalog bindings in a ddn@1 view.
+        # SBN profiles (2026-12-09): drawn content in wireframe.ui@2, the flow in wireframe.flow@1, catalog bindings in a ddn@1 view.
         from pgadmin.cdeadmin.design_store.screen_mesh_ddn import (
             BINDING_PROFILE, FLOW_PROFILE,
         )
@@ -286,14 +286,14 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
         self.assertIn(f'view "screen_bindings" as "{BINDING_PROFILE}"', ddn_text)
         self.assertNotIn('form_reference "', ddn_text.split('envelope_b64')[0])
         self.assertNotIn('access_mode "', ddn_text)
-        # A region's bounds are fractions of its screen in DDN (24/1024, 16/720...).
+        # A region's bounds are fractions of its screen in SBN (24/1024, 16/720...).
         self.assertIn('x 0.023438', ddn_text)
         self.assertTrue(all(is_uuid7(v) for v in id_map.values()))
 
         verified = _verify_ddn_with_runtime({'workbench': ddn_text})
         self.assertTrue(
             verified['workbench']['ok'],
-            msg=f"DDN diagnostics: {verified['workbench']['diagnostics']}",
+            msg=f"SBN diagnostics: {verified['workbench']['diagnostics']}",
         )
 
         roundtrip = ddn_to_screen_mesh(ddn_text)['mesh']
@@ -305,16 +305,16 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
         self.assertEqual(len(roundtrip['navigations']), 2)
         region = roundtrip['regions'][0]['bounds']
         self.assertEqual(region, {'x': 24.0, 'y': 16.0, 'width': 320.0, 'height': 72.0})          # pixels come back from the envelope
-        self.assertEqual(roundtrip['screens'][0]['form_reference'], 'SR-F-010027')                 # carried in the envelope, not a DDN property
+        self.assertEqual(roundtrip['screens'][0]['form_reference'], 'SR-F-010027')                 # carried in the envelope, not an SBN property
         self.assertEqual(sorted(b['access_mode'] for b in roundtrip['bindings']), ['read', 'read', 'read_write'])
-        # Without the envelope (a hand-written DDN) the fractions are read back as pixels of the screen.
+        # Without the envelope (a hand-written SBN) the fractions are read back as pixels of the screen.
         bare = ddn_text.replace('envelope_b64', 'envelope_ignored')
         scaled = ddn_to_screen_mesh(bare)['mesh']
         shot = scaled['screens'][0]
         self.assertAlmostEqual(scaled['regions'][0]['bounds']['width'] / shot['width'], 320.0 / 1024.0, delta=0.01)      # the proportion is kept
 
     def test_scope_guard_rejects_working_form_and_secret_keys(self):
-        """Working form builders and credentials in DDN are rejected."""
+        """Working form builders and credentials in SBN are rejected."""
         s1 = uuid7()
         for bad_key, bad_val in (
             ('event_handler', 'onClickSave()'),
@@ -429,7 +429,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
             self.assertEqual(accepted['version']['status'], 'accepted')
 
     def test_f3_descriptor_form_import_and_qa_screenshot_manifest(self):
-        """F3: discover 239 SR-F forms and import with QA manifest into DDN."""
+        """F3: discover 239 SR-F forms and import with QA manifest into SBN."""
         forms = list_available_descriptor_forms()
         self.assertEqual(len(forms), 239)
         self.assertTrue(
@@ -492,7 +492,7 @@ class ScreenMeshDesignerBackendTests(unittest.TestCase):
             verified = _verify_ddn_with_runtime({'f3_import': ddn_text})
             self.assertTrue(
                 verified['f3_import']['ok'],
-                msg=f"DDN diagnostics: {verified['f3_import']['diagnostics']}",
+                msg=f"SBN diagnostics: {verified['f3_import']['diagnostics']}",
             )
 
     def test_f4_destructive_screenshot_redaction_purges_unredacted_bytes(self):

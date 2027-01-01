@@ -39,7 +39,7 @@ def qualify(output,*,browser_binary=None,driver_binary=None,browser_only=False):
     from pgadmin.model import db,User,ServerGroup,Server
     from pgadmin.cdeadmin.workspace import service_for_app
     from flask import url_for
-    app=create_app('ScratchRobin-native-large-object-files');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-large-object-files');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None
     try:
         with owned_server(output/'fixture',initdb_options=('--locale=C','--encoding=UTF8')) as (route,password,fixture):

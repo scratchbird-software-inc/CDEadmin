@@ -1,7 +1,7 @@
 # Family icon source
 
 These SVGs come from named groups in the owner-maintained
-`/home/dcalford/Sandbox/ScratchBirdLogos.svg`. The DDN sister project's
+`ScratchBirdLogos.svg`. The DDN sister project's
 `tools/build-brand.mjs` produced the checked-in SVG copies at DDN revision
 `babd5f8a`; revision `92daf754` added the ICO exports.
 Each `-dark.svg` swaps blue and white for use against the navy family background.

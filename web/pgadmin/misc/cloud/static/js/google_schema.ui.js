@@ -362,7 +362,7 @@ class GoogleDatabaseSchema extends BaseUISchema {
     return [
       {
         id: 'gid',
-        label: gettext('ScratchRobin server group'),
+        label: gettext('ScratchBird Studio server group'),
         type: 'select',
         options: this.fieldOptions.server_groups,
         mode: ['create'],

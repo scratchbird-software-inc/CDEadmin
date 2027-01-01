@@ -17,7 +17,7 @@
   "gaps": [
     {
       "concept": "Reviewed trigger replacement in the family editor",
-      "reason": "Explicit native DROP/CREATE and DDN replacement workflows exist. Composed family-editor dispatch remains Decision9; the editor must not invent ALTER TRIGGER or silently recreate the trigger."
+      "reason": "Explicit native DROP/CREATE and SBN replacement workflows exist. Composed family-editor dispatch remains Decision9; the editor must not invent ALTER TRIGGER or silently recreate the trigger."
     }
   ],
   "fields": [
@@ -169,5 +169,5 @@
       "record_pattern": "@([^@]*)$"
     }
   ],
-  "notes": "Create binds the native trigger compiler with its review (SQL mode identity and MySQL Shell 9.7 grammar). MySQL has no ALTER TRIGGER and the editor does not recreate one (Decision 9 default; replacement stays an explicit DROP/CREATE or DDN workflow), so a reopened trigger shows its stored properties locked: name, database, table, timing, event, body and definer pre-fill from the inspected record. IF NOT EXISTS and FOLLOWS/PRECEDES are creation options (the catalog keeps only ACTION_ORDER). Round-tripped 2026-11-05 on the MySQL 9.7.0 demo (tools/tests/test_ui_descriptor_roundtrip_mysql.py): every field set, order and definer read back, and reopened values pre-filled."
+  "notes": "Create binds the native trigger compiler with its review (SQL mode identity and MySQL Shell 9.7 grammar). MySQL has no ALTER TRIGGER and the editor does not recreate one (Decision 9 default; replacement stays an explicit DROP/CREATE or SBN workflow), so a reopened trigger shows its stored properties locked: name, database, table, timing, event, body and definer pre-fill from the inspected record. IF NOT EXISTS and FOLLOWS/PRECEDES are creation options (the catalog keeps only ACTION_ORDER). Round-tripped 2026-11-05 on the MySQL 9.7.0 demo (tools/tests/test_ui_descriptor_roundtrip_mysql.py): every field set, order and definer read back, and reopened values pre-filled."
 }

@@ -56,7 +56,7 @@ class EmbeddedAdministration(RelationalAdministration):
                     if operation['operation_id'] == 'backup_logical':
                         for field in operation['form'].get('fields', []):
                             if field['field_id'] == 'backup_file':
-                                field['label'] = 'Backup filename on the ScratchRobin host'
+                                field['label'] = 'Backup filename on the ScratchBird Studio host'
                             if field['field_id'] == 'backup_volumes':
                                 field['help'] = ('Ordered absolute application-host filenames inside the approved '
                                     'filesystem root. Select unused files; existing files are never overwritten. '
@@ -64,18 +64,18 @@ class EmbeddedAdministration(RelationalAdministration):
                     if operation['operation_id'] == 'restore_logical':
                         for field in operation['form'].get('fields', []):
                             if field['field_id'] in {'backup_file','restore_database'}:
-                                field['label'] = ('Backup filename on the ScratchRobin host' if field['field_id']=='backup_file'
-                                                  else 'Destination database on the ScratchRobin host')
+                                field['label'] = ('Backup filename on the ScratchBird Studio host' if field['field_id']=='backup_file'
+                                                  else 'Destination database on the ScratchBird Studio host')
                     if operation['operation_id'] == 'backup_physical':
                         for field in operation['form'].get('fields', []):
                             if field['field_id'] == 'backup_file':
-                                field['label'] = 'Physical backup filename on the ScratchRobin host'
+                                field['label'] = 'Physical backup filename on the ScratchBird Studio host'
                     if operation['operation_id'] == 'restore_physical':
                         for field in operation['form'].get('fields', []):
                             if field['field_id'] == 'restore_database':
-                                field['label'] = 'Restored database filename on the ScratchRobin host'
+                                field['label'] = 'Restored database filename on the ScratchBird Studio host'
                     operation['form']['notes'] = (operation['form'].get('notes', '') + ' ' +
-                        'Runs on the ScratchRobin host against the approved local '
+                        'Runs on the ScratchBird Studio host against the approved local '
                         'database file. Uses filesystem access, with no network '
                         'service credentials. Native filename-sensitive tasks use '
                         'the canonical file with a reviewed identity recheck; '
@@ -86,7 +86,7 @@ class EmbeddedAdministration(RelationalAdministration):
                     if field['field_id'] == 'database_path':
                         field['label'] = (
                             'Absolute local database filename on the '
-                            'ScratchRobin host')
+                            'ScratchBird Studio host')
         return value
 
 

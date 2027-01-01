@@ -111,7 +111,7 @@ def test_statistics_native_virtual_operand_refuses_and_ddn_creation_applies(nati
     native.admin.execute(sql.SQL('ALTER TABLE {}.target ADD COLUMN v integer GENERATED ALWAYS AS (id*2) VIRTUAL').format(sql.Identifier(native.schema)))
     values={'schema':native.schema,'name':'bad_virtual','table_schema':native.schema,'table':'target','elements':[{'kind':'column','value':'id'},{'kind':'column','value':'v'}]}
     with pytest.raises(PostgreSQLStatementRejected):execute(p,request(native,'extended-statistics','create',values))
-    # Use the actual retained DDN capture/plan/review/apply path.
+    # Use the actual retained SBN capture/plan/review/apply path.
     import psycopg
     record={'plan':{'endpoint_id':'owned','database_target_id':'postgresql-database:'+str(native.dboid)}}
     with psycopg.connect(native.dsn,autocommit=True)as connection:before=_model(connection,record,native.dboid)

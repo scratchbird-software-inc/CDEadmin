@@ -163,16 +163,16 @@ export default function DuckDBCatalog({post, databaseTargetId}) {
       <FormControlLabel label="Include system objects" control={<Checkbox checked={includeSystem} disabled={busy}
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => capture()}>Capture metadata</Button>
-      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download DDN</Button>
-      <Button component="label" disabled={busy}>Read DDN<input hidden disabled={busy} type="file" accept=".ddn,.json"
-        aria-label="DuckDB catalog DDN file" onChange={async event => {
+      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json"
+        aria-label="DuckDB catalog SBN file" onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = '';
           if(!file) return;
           if(file.size > 8 * 1024 * 1024) {setError('Catalog file exceeds 8 MiB'); return;}
           try {setSource(await file.text()); setBaselineSource(''); setSchemaPlan(null); setSchemaReceipt(null); setConfirmApply(false); setComparison(null); setError('');}
-          catch(failure) {setError(failure.message || 'Could not read DDN file');}
+          catch(failure) {setError(failure.message || 'Could not read SBN file');}
         }} /></Button>
-      <Button disabled={busy || !source || !databaseTargetId} onClick={() => capture(true)}>Compare DDN with live catalog</Button>
+      <Button disabled={busy || !source || !databaseTargetId} onClick={() => capture(true)}>Compare SBN with live catalog</Button>
       <Button disabled={busy || !source || !baselineSource || !databaseTargetId} onClick={previewSchema}>Preview native changes</Button>
       <TextField select size="small" label="Display" value={display} disabled={busy || !result}
         onChange={event => {setDisplay(event.target.value); setView(event.target.value === 'relations' ? result.diagram.snapshot.view : event.target.value === 'data' ? data.snapshot.view : result.snapshot.view);}}>
@@ -180,7 +180,7 @@ export default function DuckDBCatalog({post, databaseTargetId}) {
         <MenuItem value="relations" disabled={!result?.diagram?.snapshot}>Relations</MenuItem>
         <MenuItem value="data" disabled={!data?.snapshot}>Captured relation data</MenuItem>
       </TextField>
-      {shown?.views && <TextField select size="small" label="DDN view" value={view} disabled={busy}
+      {shown?.views && <TextField select size="small" label="SBN view" value={view} disabled={busy}
         onChange={event => setView(event.target.value)}>
         {shown.views.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
       </TextField>}

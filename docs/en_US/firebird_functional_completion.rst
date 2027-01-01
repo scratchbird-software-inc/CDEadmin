@@ -21,14 +21,14 @@ or a successful application build do not close that scope. The requirements
 below remain open until their end-to-end acceptance rules are satisfied.
 
 All functionality identified by the FlameRobin source comparison is required
-for ScratchRobin. A SQL editor capable of executing an equivalent statement is
+for ScratchBird Studio. A SQL editor capable of executing an equivalent statement is
 not a substitute for an explicitly required management workflow. Reuse shared
 forms and infrastructure where appropriate, exposing only operations supported
 by the selected native engine and version.
 
 This is an acceptance backlog, not a claim that the features are implemented.
 The source comparison examined FlameRobin revision
-97358ac6e429c8f49217e6c67fd22825daf303d3 and ScratchRobin revision
+97358ac6e429c8f49217e6c67fd22825daf303d3 and ScratchBird Studio revision
 5aab659c8d29f1cd52b824617ddeba08a5eb849a plus ongoing Firebird navigation changes.
 The retained source evidence is
 /home/dcalford/SandBox/progress_reports/scratchrobin-flamerobin-comparison-20261010.txt.
@@ -201,7 +201,7 @@ DDN ownership and dependency intake
 
 The owner-designated source is
 /home/dcalford/Sandbox/Diagram-Design-Notation/.
-DDN owns ERD/dashboard rendering and visual editing. ScratchRobin owns native
+DDN owns ERD/dashboard rendering and visual editing. ScratchBird Studio owns native
 catalog adapters, authorized data bindings, persistence, identity mapping and
 validated native operation execution. Use documented public APIs; do not fork
 DDN internals or treat rendered SVG as authoritative database metadata.
@@ -213,7 +213,7 @@ and notices and record source revision plus artifact hashes. Reject unavailable,
 inconsistent or incompatible intake rather than silently testing an old copy.
 Build from an isolated source snapshot if current distributed artifacts are stale.
 
-Original migration finding: ScratchRobin's library.js expected runtime
+Original migration finding: ScratchBird Studio's library.js expected runtime
 0.5.0-draft.2 and DDNDesigner 0.1.0-preview.1. The sister project has since moved
 to the standalone ``ddn-next-1`` language and runtime, with a unified shipping
 tool instead of the old separate Designer bundle. Its current licensing/notices also differ from the old distribution.
@@ -243,7 +243,7 @@ Form adaptation
 ===============
 
 ``firebird_form_parity.rst`` maps FlameRobin's individual dialogs and frames to
-ScratchRobin equivalents, specifies control grouping and native bindings, and
+ScratchBird Studio equivalents, specifies control grouping and native bindings, and
 separates presentation work from missing backend workflows.
 
 Standard dashboards
@@ -516,7 +516,7 @@ session is not silently relabelled as a new provider session.
 Network event delivery requires Firebird's auxiliary event connection, in
 addition to the normal database port. NAT/container deployments must expose a
 reachable configured RemoteAuxPort; normal SQL connectivity alone does not prove
-event delivery. ScratchRobin does not silently change server configuration.
+event delivery. ScratchBird Studio does not silently change server configuration.
 A failed subscription reports the failure and its actual cleanup state. When
 opening fails before handing back a handle, cleanup remains unconfirmed unless
 separate native ownership evidence proves release.

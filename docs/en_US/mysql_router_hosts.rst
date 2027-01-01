@@ -33,7 +33,7 @@ multiple factors. Existing multi-factor MySQL client support is unchanged.
 
 Review the exact request and explicitly authorize it. An independent original
 guardian supervises native bootstrap and private input cleanup. The native
-utility creates accounts, metadata and deployment files. ScratchRobin records
+utility creates accounts, metadata and deployment files. ScratchBird Studio records
 the generated native Router ID and exact file hashes, ownership and modes; it
 does not invent a Router identity. Existing deployment directories are never
 replaced. Concurrent bootstrap into the same canonical destination is claimed

@@ -1,4 +1,4 @@
-"""Native rename design generation, DDN roundtrip, owned review and effects."""
+"""Native rename design generation, SBN roundtrip, owned review and effects."""
 from contextlib import closing
 from dataclasses import dataclass
 import json

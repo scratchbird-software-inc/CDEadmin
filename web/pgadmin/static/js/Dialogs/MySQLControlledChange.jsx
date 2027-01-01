@@ -83,7 +83,7 @@ export default function MySQLControlledChange({post,databaseTargetId,review,conf
     finally {if(token===generation.current)setBusy(false);}
   };
   if(!review?.plan?.operations?.some(op => op.execution))return null;
-  return <Box aria-label="Controlled MySQL DDN change" sx={{my:1}}>
+  return <Box aria-label="Controlled MySQL SBN change" sx={{my:1}}>
     <FormReference formKey="mysql-controlled-change" />
     <Alert severity="warning">Prevent external DDL during this operation. The cooperating application lock does not fence other tools.
       Native ALGORITHM/LOCK governs DML concurrency; brief metadata locks can still block it. There is no fallback to a different algorithm.

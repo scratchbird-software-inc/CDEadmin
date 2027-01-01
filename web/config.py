@@ -491,7 +491,7 @@ CDEADMIN_REPORT_WORKER_POLL_INTERVAL = 0.1
 CDEADMIN_REPORT_WORKER_MAX_POLLS = 600
 
 # Health Reporter's check engine (HR-D9). Nothing runs until an administrator turns command execution on and names the plugin folders
-# (absolute paths); a check command's program must be inside one of them. Checks run as the user running Robin.
+# (absolute paths); a check command's program must be inside one of them. Checks run as the user running Studio.
 CDEADMIN_HEALTH_COMMANDS_ENABLED = False
 CDEADMIN_HEALTH_PLUGIN_FOLDERS = []
 CDEADMIN_HEALTH_WORKERS = 16

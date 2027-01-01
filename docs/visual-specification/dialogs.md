@@ -237,7 +237,7 @@ All dialogs: 124 planned (or planned changes to an existing one) and 160 found i
 
 * **Back up** (Wizard; partly built; Per-engine dialogs; PostgreSQL inherited dialog.). Fields: Database; Type; Destination; Encrypt; Retention; Review plan. Buttons: Cancel, Back, Run.
 * **Restore** (Wizard; partly built; Per-engine.). Fields: Backup; Target; Options; Review plan; Consequence. Buttons: Cancel, Back, Restore.
-* **Record restore drill** (Simple input; partly built; Form 'Record a backup made outside Robin' has date/result/note; 'By' field absent.). Fields: Database; Date; By; Result; Notes. Buttons: Cancel, Record.
+* **Record restore drill** (Simple input; partly built; Form 'Record a backup made outside Studio' has date/result/note; 'By' field absent.). Fields: Database; Date; By; Result; Notes. Buttons: Cancel, Record.
 
 **Dashboard**
 

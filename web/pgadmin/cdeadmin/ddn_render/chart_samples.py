@@ -1,6 +1,6 @@
 """The sample marks (histogram, density, qq, quantiledot) of the chart profiles.
 
-ScratchRobin's own implementation of the behaviour DDN's reference tool shows for raw-sample charts: ``points`` carry one observation each
+ScratchBird Studio's own implementation of the behaviour DDN's reference tool shows for raw-sample charts: ``points`` carry one observation each
 (``x``), ``plot`` is the plot rectangle, ``axes`` draws the shared axes and every mark adds its items through ``scene.add`` in the reference order."""
 from __future__ import annotations
 

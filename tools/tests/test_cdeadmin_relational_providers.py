@@ -929,9 +929,9 @@ class RelationalInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(RelationalClientError, 'escapes'):
                 client.run_database_operation(None, route, 'backup_logical', {'path': '../outside'})
             (Path(temporary) / 'bare.sql').write_text('-- no metadata\n', encoding='utf-8')
-            with self.assertRaisesRegex(RelationalClientError, 'ScratchRobin metadata'):
+            with self.assertRaisesRegex(RelationalClientError, 'ScratchBird Studio metadata'):
                 client.run_database_operation(None, route, 'restore_logical', {'path': 'bare.sql'})
-            with self.assertRaisesRegex(RelationalClientError, 'ScratchRobin metadata'):
+            with self.assertRaisesRegex(RelationalClientError, 'ScratchBird Studio metadata'):
                 client.run_database_operation(None, route, 'verify_logical', {'path': 'bare.sql'})
         refuse.run.assert_not_called()
 

@@ -17,7 +17,7 @@ const fake = (over = {}) => ({
   setRemote: jest.fn().mockResolvedValue({}), pull: jest.fn().mockResolvedValue({state: 'updated'}), push: jest.fn().mockResolvedValue({state: 'pushed'}),
   resolve: jest.fn().mockResolvedValue({remaining: 0}), finishMerge: jest.fn().mockResolvedValue({}), abortMerge: jest.fn().mockResolvedValue({}),
   migration: jest.fn().mockImplementation((r, side, name, write) => Promise.resolve({creates: 2, review: 1, drops: 1, destructive: 1, steps: [{action: 'create'}], script: '-- Step 1: CREATE table x', ...(write ? {path: 'migrations/0001_up.sql'} : {})})),
-  deploy: jest.fn().mockResolvedValue({receipt: {outcome: 'unknown', note: 'The outcome is unknown. Robin has not retried and will not.', steps: [{n: 1, action: 'create', kind: 'table', name: 'orders', path: 'structure/_/table/orders.sql', state: 'unknown', error: ''}],
+  deploy: jest.fn().mockResolvedValue({receipt: {outcome: 'unknown', note: 'The outcome is unknown. Studio has not retried and will not.', steps: [{n: 1, action: 'create', kind: 'table', name: 'orders', path: 'structure/_/table/orders.sql', state: 'unknown', error: ''}],
     safeguards: [{step: 1, name: 'Window check', state: 'not_checked', detail: 'The window check is not connected to the Project Manager calendar yet.'}]}}),
   commit: jest.fn().mockResolvedValue({}), createBranch: jest.fn().mockResolvedValue({}), switchBranch: jest.fn().mockResolvedValue({}), tag: jest.fn().mockResolvedValue({}),
   diff: jest.fn().mockResolvedValue({files: [{state: 'changed', path: 'structure/public/table/orders.sql'}], text: '+total int', truncated: false}), ...over});
@@ -205,7 +205,7 @@ describe('SourceControlPanel migration record', () => {
     fireEvent.click(run);
     await waitFor(() => expect(c.migrationApply).toHaveBeenCalledWith('shop', {side: {sid: 1, database_target_id: null}, label: 'Shop', typed: 'Shop', number: 2, acknowledged: [2]}));
     expect(await screen.findByText('Applied and recorded')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', {name: 'Make Robin\'s record match the database'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Make Studio\'s record match the database'}));
     await waitFor(() => expect(c.migrationStatus).toHaveBeenCalledWith('shop', {sid: 1, database_target_id: null}, true));
   });
   it('does not offer a script that still needs a decision', async () => {
@@ -258,7 +258,7 @@ describe('SourceControlPanel mapping review', () => {
     await waitFor(() => expect(c.deploy.mock.calls[0][1]).toMatchObject({renames: [{from: proposal.from, to: proposal.to}], include_drops: false}));
   });
   it('does not let a rename the engine cannot write be confirmed', async () => {
-    const c = fake({migration: jest.fn().mockResolvedValue(preview({proposals: [{...proposal, can_rename: false, note: 'Robin does not write a rename of a table for firebird, so this stays a drop and a create.'}]}))});
+    const c = fake({migration: jest.fn().mockResolvedValue(preview({proposals: [{...proposal, can_rename: false, note: 'Studio does not write a rename of a table for firebird, so this stays a drop and a create.'}]}))});
     render(<Panel client={c} connections={connections} />);
     await screen.findByText(/no uncommitted changes/);
     choose('Database', 'Shop');

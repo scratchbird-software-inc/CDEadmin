@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Composed TiB three-tone icons
+// ScratchBird Studio — Composed TiB three-tone icons
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

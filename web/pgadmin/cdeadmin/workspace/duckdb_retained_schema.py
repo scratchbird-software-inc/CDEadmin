@@ -1,9 +1,9 @@
-"""Native DDN schema stages for the original retained DuckDB query session (DU-AUD-17).
+"""Native SBN schema stages for the original retained DuckDB query session (DU-AUD-17).
 
 Operates strictly on the caller's original DuckDB session handle (covering TEMP
 catalog objects, attached catalogs, and uncommitted session changes) without
 ever borrowing an independent connection or issuing COMMIT/ROLLBACK on the
-caller's transaction. Independent-file DDN documents and migration receipts are
+caller's transaction. Independent-file SBN documents and migration receipts are
 never transferable to or from this path.
 """
 
@@ -118,15 +118,15 @@ def context(client, handle, revision: int) -> dict:
 
 def _scope(document: dict, endpoint: str, session: str, *, observed: bool = False) -> None:
     if not isinstance(document, dict) or not isinstance(document.get('rows'), dict):
-        raise ValueError('Invalid DuckDB DDN document')
+        raise ValueError('Invalid DuckDB SBN document')
     prov = document.get('provenance') or {}
     target_id = prov.get('database_target_id')
     if not isinstance(target_id, str) or not target_id.startswith('retained-session:'):
-        raise ValueError('Independent-file DuckDB DDN models cannot authorize a retained-session migration')
+        raise ValueError('Independent-file DuckDB SBN models cannot authorize a retained-session migration')
     if (prov.get('mapping') != 'scratchrobin.duckdb.catalog@1' or
             prov.get('endpoint_id') != endpoint or
             target_id != 'retained-session:' + session):
-        raise ValueError('Retained DDN must belong to this exact original DuckDB session and endpoint')
+        raise ValueError('Retained SBN must belong to this exact original DuckDB session and endpoint')
     if observed:
         if prov.get('observation_scope') != 'retained-session' and any(
             row.get('native', {}).get('observation_scope') != 'retained-session'
@@ -145,7 +145,7 @@ def _validate_row_address(row: dict, writable_catalogs: set[str], all_catalogs: 
     if len(path) != expected_len or path[-1] != name:
         raise ValueError('Retained DuckDB object path does not match its kind and name')
     if row.get('system') != 'false' or row.get('native', {}).get('system_object') is True:
-        raise ValueError('System catalog objects cannot be mutated in retained-session DDN')
+        raise ValueError('System catalog objects cannot be mutated in retained-session SBN')
     if kind != 'constraint' and row.get('resource_id') != _resource_id(kind, path[:-1], name):
         raise ValueError('Retained DuckDB object resource_id is inconsistent with its path')
     cat = path[0]
@@ -298,7 +298,7 @@ def plan(
     for del_id in deletions:
         old_row = before.get(del_id)
         if old_row is None or old_row['kind'] not in (CREATABLE | {'column'}) or del_id in after:
-            raise ValueError('Explicit retained deletion requires an observed object absent from desired DDN')
+            raise ValueError('Explicit retained deletion requires an observed object absent from desired SBN')
         qual = _validate_row_address(old_row, writable_catalogs, all_catalogs, mutating=True)
         if old_row['kind'] == 'column':
             tbl_qual = '.'.join(_quote(p) for p in old_row['path'][:3])
@@ -341,7 +341,7 @@ def plan(
         old_t = before.get(rid)
         new_t = after.get(rid)
         if old_t is None or new_t is None or old_t['kind'] != 'table' or new_t['kind'] != 'table':
-            raise ValueError('Retained rebuild target must be an existing table present in desired DDN')
+            raise ValueError('Retained rebuild target must be an existing table present in desired SBN')
         qual = _validate_row_address(new_t, writable_catalogs, all_catalogs, mutating=True)
         final_ddl = _compile_create_ddl(new_t, qual, replace=False)
         from .duckdb_general_rebuild import validate_general_generated_columns, _validate_bounded_sql_expr
@@ -440,7 +440,7 @@ def plan(
         old_r = before.get(aid)
         new_r = after.get(aid)
         if old_r is None or new_r is None:
-            raise ValueError(f'Retained alteration target {aid!r} must exist in baseline and desired DDN')
+            raise ValueError(f'Retained alteration target {aid!r} must exist in baseline and desired SBN')
         qual = _validate_row_address(new_r, writable_catalogs, all_catalogs, mutating=True)
         if act == 'set-comment':
             comment = new_r['native'].get('catalog_metadata', {}).get('comment')
@@ -490,7 +490,7 @@ def plan(
         if brow['kind'] in KINDS and brow.get('system') == 'false' and bid not in after and bid not in removed_ids:
             if brow['kind'] == 'column' and tuple(brow['path'][:3]) in replaced_views:
                 continue
-            raise ValueError('An absent retained DDN fact is not an explicit deletion instruction')
+            raise ValueError('An absent retained SBN fact is not an explicit deletion instruction')
 
     # 5. Creations and view/macro/sequence/type replacements
     create_order = {'schema': 0, 'sequence': 1, 'type': 2, 'table': 3, 'column': 4, 'view': 5, 'macro': 6, 'index': 7}

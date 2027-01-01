@@ -225,9 +225,9 @@ def write_docx(document, include_sensitive=False, style=None, template=None) -> 
                  '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>')
     core = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
             'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-            '<dc:title>%s</dc:title><dc:creator>%s</dc:creator><dc:subject>%s</dc:subject></cp:coreProperties>') % (_t(meta.title), _t(meta.author or 'ScratchRobin'), _t(meta.template_name or 'Report'))
+            '<dc:title>%s</dc:title><dc:creator>%s</dc:creator><dc:subject>%s</dc:subject></cp:coreProperties>') % (_t(meta.title), _t(meta.author or 'ScratchBird Studio'), _t(meta.template_name or 'Report'))
     app = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
-           '<Application>ScratchRobin</Application></Properties>')
+           '<Application>ScratchBird Studio</Application></Properties>')
     output = io.BytesIO()
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as package:
         for name, text in (('[Content_Types].xml', content_types), ('_rels/.rels', root_rels), ('word/document.xml', document_xml), ('word/styles.xml', _styles(look)),

@@ -7,11 +7,11 @@
 #
 ##########################################################################
 
-"""Regression tests for Screen Mesh DDN Phase 1 & Phase 2 extensions.
+"""Regression tests for Screen Mesh SBN Phase 1 & Phase 2 extensions.
 
 Covers:
-1. ``look_handdrawn`` ("Sketch look") DDN round-trip & 0-diagnostic validation
-   in ``ddn-next-1`` (both companion envelope and hand-written DDN fallback).
+1. ``look_handdrawn`` ("Sketch look") SBN round-trip & 0-diagnostic validation
+   in ``ddn-next-1`` (both companion envelope and hand-written SBN fallback).
 2. ``trace_screenshot_regions_to_mesh`` ("Trace as mesh", SR-F-030021):
    control role inference (checkbox, dropdown, grid with inferred columns,
    button, tabs, input, explicit kind_hint), exact ``(x, y, width, height)``
@@ -61,7 +61,7 @@ from pgadmin.cdeadmin.design_store.screen_mesh_extensions import (
 
 
 def _verify_ddn_with_runtime(documents: dict[str, str]) -> dict[str, dict]:
-    """Open and semantically verify DDN documents with bundled DDN runtime."""
+    """Open and semantically verify SBN documents with bundled SBN runtime."""
     repo_root = Path(__file__).resolve().parents[2]
     viewer_bundle = (
         repo_root
@@ -223,7 +223,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
         parsed_crisp = ddn_to_screen_mesh(ddn_crisp)['mesh']
         self.assertFalse(parsed_crisp['look_handdrawn'])
 
-        # Strip companion envelope to verify hand-written DDN fallback parser
+        # Strip companion envelope to verify hand-written SBN fallback parser
         handwritten_lines = [
             line
             for line in ddn_sketch.splitlines()
@@ -232,7 +232,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
         handwritten_ddn = '\n'.join(handwritten_lines)
         parsed_handwritten = ddn_to_screen_mesh(handwritten_ddn)['mesh']
         self.assertTrue(parsed_handwritten['look_handdrawn'])
-        # DDN's bounds are fractions of the screen and a hand-written file does not say how big a screen is: the proportions are what is kept.
+        # SBN's bounds are fractions of the screen and a hand-written file does not say how big a screen is: the proportions are what is kept.
         hb = parsed_handwritten['controls'][0]['bounds']
         hs = parsed_handwritten['screens'][0]
         self.assertAlmostEqual(hb['x'] / hs['width'], 32 / 1024, delta=0.001)
@@ -473,7 +473,7 @@ class ScreenMeshDDNAndExtensionsTests(unittest.TestCase):
                 },
             )
 
-            # Saved DDN validates with 0 diagnostics in real ddn-next-1 runtime
+            # Saved SBN validates with 0 diagnostics in real ddn-next-1 runtime
             saved_ddn = traced['design']['version']['ddn_text']
             verified = _verify_ddn_with_runtime({'traced': saved_ddn})
             self.assertTrue(verified['traced']['ok'], verified['traced'])

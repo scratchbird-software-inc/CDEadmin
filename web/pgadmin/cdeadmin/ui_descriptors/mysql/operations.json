@@ -4449,7 +4449,7 @@
       },
       "confirmation": "confirm",
       "produces_log": true,
-      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs. Schema-level artifacts are native SQL scripts; instance-level dumps keep using MySQL Shell.",
+      "notes": "ScratchBird Studio writes and reads the SQL script itself; no external dump or client program runs. Schema-level artifacts are native SQL scripts; instance-level dumps keep using MySQL Shell.",
       "execution_host": false,
       "fields": [
         {
@@ -4457,7 +4457,7 @@
           "label": "SQL dump file",
           "control": "text",
           "required": true,
-          "help": "New file below the registered endpoint tool workspace on the ScratchRobin host. ScratchRobin writes the script and a checksum record beside it (<file>.cdeadmin.json)."
+          "help": "New file below the registered endpoint tool workspace on the ScratchBird Studio host. ScratchBird Studio writes the script and a checksum record beside it (<file>.cdeadmin.json)."
         },
         {
           "field_id": "include_schema",
@@ -4667,7 +4667,7 @@
       },
       "confirmation": "none",
       "produces_log": true,
-      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs. Schema-level artifacts are native SQL scripts; instance-level dumps keep using MySQL Shell.",
+      "notes": "ScratchBird Studio writes and reads the SQL script itself; no external dump or client program runs. Schema-level artifacts are native SQL scripts; instance-level dumps keep using MySQL Shell.",
       "execution_host": false,
       "fields": [
         {
@@ -4675,7 +4675,7 @@
           "label": "SQL dump file",
           "control": "text",
           "required": true,
-          "help": "Dump file written by ScratchRobin native backup."
+          "help": "Dump file written by ScratchBird Studio native backup."
         },
         {
           "field_id": "compare_live",
@@ -4700,7 +4700,7 @@
       },
       "confirmation": "typed_name",
       "produces_log": true,
-      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs. Schema-level artifacts are native SQL scripts; instance-level dumps keep using MySQL Shell.",
+      "notes": "ScratchBird Studio writes and reads the SQL script itself; no external dump or client program runs. Schema-level artifacts are native SQL scripts; instance-level dumps keep using MySQL Shell.",
       "execution_host": false,
       "fields": [
         {
@@ -4708,7 +4708,7 @@
           "label": "SQL dump file",
           "control": "text",
           "required": true,
-          "help": "File written by ScratchRobin native backup, below the registered endpoint tool workspace. Its checksum record must be beside it."
+          "help": "File written by ScratchBird Studio native backup, below the registered endpoint tool workspace. Its checksum record must be beside it."
         },
         {
           "field_id": "confirmation",

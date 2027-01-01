@@ -1,4 +1,4 @@
-# ScratchRobin module map
+# ScratchBird Studio module map
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Every document named below exists; the table of what is built was read from the code that day.*
 
@@ -57,9 +57,9 @@ the colour modes switch without a restart.
 
 ## User dashboard (owner direction, 2026-12-03)
 
-The user dashboard is shared by every module: it is the page Robin opens on and rests on (locked, minimised or covering the whole
+The user dashboard is shared by every module: it is the page Studio opens on and rests on (locked, minimised or covering the whole
 application area), and modules feed it tiles and attention items. Its specification is `docs/USER_DASHBOARD.md` (draft for owner review).
-A master coordinator for many Robin instances is a separate product; Robin is its client (section 7 of that document).
+A master coordinator for many Studio instances is a separate product; Studio is its client (section 7 of that document).
 
 ## Audiences
 
@@ -71,7 +71,7 @@ The combined plan that joins the module specifications (shared foundations, orde
 
 ## ScratchBird support (owner, 2026-12-03)
 
-Robin supports ScratchBird as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
+Studio supports ScratchBird as a first-class engine, starting from the Firebird provider as a template, and later offers a compatibility lab. See `docs/SCRATCHBIRD_SUPPORT.md`.
 
 ## What exists in the code today (6 December 2026)
 

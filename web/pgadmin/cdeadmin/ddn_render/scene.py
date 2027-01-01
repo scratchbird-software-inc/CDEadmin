@@ -386,7 +386,7 @@ def _child_projector(text: str, view: parse.Record, reference_root: Path | None,
     return project
 
 
-# The diagram types DDN added from 2026-12-12 that no ScratchRobin tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
+# The diagram types DDN added from 2026-12-12 that no ScratchBird Studio tool draws yet (the Project Manager and Design & Planning modules have no specification): a view of one
 # of them is refused with a message rather than drawn as cards, which would be a wrong picture.
 NOT_DRAWN: frozenset[str] = frozenset()
 
@@ -520,7 +520,7 @@ def _build_scene(text: str, view_id: str | None = None, *, reference_root: Path 
             return scene
     if str(view.props.get('profile') or view.role) in NOT_DRAWN:
         profile = str(view.props.get('profile') or view.role)
-        message = 'The %s diagram is not drawn by this version; no ScratchRobin tool uses it yet.' % profile
+        message = 'The %s diagram is not drawn by this version; no ScratchBird Studio tool uses it yet.' % profile
         diagnostics.append({'code': 'DDN-PROFILE-NOT-DRAWN', 'severity': 'error', 'message': message, 'target': view.id})
         text = {'kind': 'text', 'runs': [{'text': message, 'x': 40.0, 'y': 82.0, 'fontKey': 'sans', 'style': {'font-size': 12, 'fill': '#1f2933'}}]}
         paper = _path(view.props, 'background', 'color')

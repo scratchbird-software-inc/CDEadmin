@@ -779,7 +779,7 @@ export function summarizeGridSelection(
 
 /**
  * Shared React hook managing 2D spreadsheet-style selection, keyboard range
- * extension, drag selection, and clipboard copy across all ScratchRobin grids.
+ * extension, drag selection, and clipboard copy across all ScratchBird Studio grids.
  */
 export function useGridSelection({
   rows = [],

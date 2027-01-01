@@ -68,7 +68,7 @@ describe('CDEadmin project and asset API client', () => {
     );
   });
 
-  it('binds DDN saves and project membership to explicit identities', async () => {
+  it('binds SBN saves and project membership to explicit identities', async () => {
     const payload = {assetRef: {
       projectId: 'project-one', assetId: 'diagram-one',
     }};

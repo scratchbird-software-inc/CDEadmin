@@ -1,10 +1,12 @@
-# How to Create Firebird 5 Domains and All Constraint Variations
+# How to Create Firebird 5 Domains and Their Constraints
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 64 of 141 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 2 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
 
-This guide walks step-by-step through creating, constraining, previewing, applying, and modifying Firebird 5 **Domains** (`CREATE DOMAIN` / `ALTER DOMAIN`) using ScratchRobin's **Firebird Domain Editor (`SR-F-020036`)**.
+The labels in this guide were compared with the source. The steps and the sample SQL were not run in the program, so check the **`SQL`** tab before you apply anything, and use a database you can afford to lose.
 
-In Firebird 5, Domains are first-class database-level reusable types (`RDB$FIELDS`) capable of encapsulating scalar data types, extended precision (`INT128`, `DECFLOAT(16|34)`, `NUMERIC(38,s)`), character sets, collations, multi-dimensional array bounds, `BLOB` subtypes/segment sizes, defaults, `NOT NULL`, and `VALUE`-based `CHECK` predicates — referenced across table columns, stored procedure parameters, function return types, and PSQL local variables (`TYPE OF D_EMAIL_CI`).
+This guide shows how to create, constrain and change Firebird 5 **Domains** (`CREATE DOMAIN` / `ALTER DOMAIN`) using ScratchBird Studio's **Firebird Domain Editor (`SR-F-020036`)**.
+
+In Firebird 5, Domains are reusable types that belong to the database (`RDB$FIELDS`). They can hold scalar data types, extended precision (`INT128`, `DECFLOAT(16|34)`, `NUMERIC(38,s)`), character sets, collations, multi-dimensional array bounds, `BLOB` subtypes/segment sizes, defaults, `NOT NULL`, and `VALUE`-based `CHECK` predicates. They can be used in table columns, stored procedure parameters, function return types, and PSQL local variables (`TYPE OF D_EMAIL_CI`).
 
 ---
 
@@ -27,10 +29,10 @@ In Firebird 5, Domains are first-class database-level reusable types (`RDB$FIELD
 
 ## Step 1: Open Create Domain from Data Navigator
 
-1. Open **Data Navigator**, expand `Firebird -> <server> -> <database.fdb> -> programming -> domains`.
-2. Right-click **`domains`** (or right-click `programming` or the `.fdb` database node and choose **`Create -> Domain...`**) and click **`Create Domain...`**.
+1. Open **Data Navigator**, expand `Firebird -> <server> -> <database.fdb> -> Programming -> Domains`.
+2. Right-click **`Domains`** (or right-click `Programming` or the `.fdb` database node and choose **`Create -> Domain...`**) and click **`Create Domain...`**.
 
-![Opening Create Domain under Firebird programming -> domains in Data Navigator](images/custom-types/fb-01-navigator-programming-domains-menu.png)
+![Opening Create Domain under Firebird Programming -> Domains in Data Navigator](images/custom-types/fb-01-navigator-programming-domains-menu.png)
 
 ---
 
@@ -39,13 +41,13 @@ In Firebird 5, Domains are first-class database-level reusable types (`RDB$FIELD
 On the **`General`** tab of the Firebird Domain editor (`SR-F-020036`):
 
 1. Set **Name** to `D_EMAIL_CI`.
-2. Enter or select **Base data type** = `VARCHAR(254)` from the Firebird 5 type combo box (`SMALLINT`, `INTEGER`, `BIGINT`, `INT128`, `NUMERIC(p,s)`, `DECIMAL(p,s)`, `DECFLOAT(16)`, `DECFLOAT(34)`, `BOOLEAN`, `TIMESTAMP WITH TIME ZONE`, `VARCHAR(n)`, `BLOB SUB_TYPE TEXT SEGMENT SIZE 80`, etc.).
+2. Enter or select **Base data type** = `VARCHAR(254)` from the Firebird 5 type combo box (`SMALLINT`, `INTEGER`, `BIGINT`, `INT128`, `NUMERIC(p,s)`, `DECIMAL(p,s)`, `DECFLOAT(16)`, `DECFLOAT(34)`, `BOOLEAN`, `TIMESTAMP WITH TIME ZONE`, `VARCHAR(n)`, `BLOB SUB_TYPE TEXT SEGMENT SIZE 80`, etc).
 3. Choose **Character set** = `UTF8` (resolved live from `RDB$CHARACTER_SETS`).
 4. Choose **Collation** = `UNICODE_CI_AI` (case-insensitive, accent-insensitive Unicode collation resolved live from `RDB$COLLATIONS`).
 5. Enable **Not null** (`NOT NULL`), optionally set **Default expression** (without the `DEFAULT` keyword, e.g. `0.00`, `'NORMAL'`, `CURRENT_TIMESTAMP`, or `CURRENT_USER`), and enter a **Comment** (`RDB$DESCRIPTION`).
 
 > [!IMPORTANT]
-> Firebird's SQL grammar requires `CHARACTER SET` immediately after the base type (`VARCHAR(254) CHARACTER SET "UTF8"`), whereas `COLLATE` must appear **at the end** of `CREATE DOMAIN` *after* `DEFAULT`, `NOT NULL`, and `CHECK (...)`. ScratchRobin's compiler orders these clauses automatically.
+> Firebird's SQL grammar requires `CHARACTER SET` immediately after the base type (`VARCHAR(254) CHARACTER SET "UTF8"`), whereas `COLLATE` must appear **at the end** of `CREATE DOMAIN` *after* `DEFAULT`, `NOT NULL`, and `CHECK (...)`. Studio's compiler orders these clauses automatically.
 
 ![Configuring Firebird 5 domain base type, UTF8 character set, UNICODE_CI_AI collation, NOT NULL, and comment](images/custom-types/fb-02-domain-charset-collation-general.png)
 
@@ -60,8 +62,7 @@ VALUE SIMILAR TO '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 ```
 
 > [!WARNING]
-> **Nullability & `CHECK` Behavior in Firebird**:
-> Unlike PostgreSQL (where `CHECK (expr)` passes when `expr` evaluates to `UNKNOWN`), Firebird's `SIMILAR TO` or comparison predicates on a **nullable** domain should explicitly include `VALUE IS NULL OR ...` (for example, `VALUE IS NULL OR VALUE SIMILAR TO '[A-Z]{3}[0-9]{5}'`) whenever `NULL` values are permitted!
+> **Empty values.** If the domain may be empty (`NULL`), say so in the rule, so that its meaning is plain: `VALUE IS NULL OR VALUE SIMILAR TO '[A-Z]{3}[0-9]{5}'`. Then test it with an empty value.
 
 ![Authoring a Firebird VALUE SIMILAR TO regular expression check constraint](images/custom-types/fb-03-domain-value-check-constraint.png)
 
@@ -76,7 +77,7 @@ CREATE DOMAIN "D_EMAIL_CI" AS VARCHAR(254) CHARACTER SET "UTF8" NOT NULL CHECK (
 COMMENT ON DOMAIN "D_EMAIL_CI" IS 'Case-insensitive UTF-8 email domain with SIMILAR TO regex validation'
 ```
 
-Click **`Apply`** to execute the plan inside a native Firebird savepoint/DDL transaction and refresh **Data Navigator**.
+Click **`Apply`** to run the statements and refresh **Data Navigator**.
 
 ![Previewing and applying the native Firebird CREATE DOMAIN and COMMENT ON DOMAIN plan](images/custom-types/fb-04-domain-sql-preview-and-apply.png)
 
@@ -86,7 +87,7 @@ Click **`Apply`** to execute the plan inside a native Firebird savepoint/DDL tra
 
 1. **Multi-Dimensional Array Domains (`1..16` dimensions, `upper > lower`)**:
    - Open **`Create Domain...`**, set **Base data type** = `NUMERIC(14,2)`, and define dimensions either via the structured **Array dimensions** grid (`Lower bound = 1, Upper bound = 4`; `Lower bound = 1, Upper bound = 2` -> `NUMERIC(14,2)[1:4, 1:2]`) or via the **Array bounds** shorthand (`[1:4]`).
-   - In accordance with Firebird 5.0's native array rules, ScratchRobin enforces up to 16 signed 32-bit dimensions and requires every **Upper bound** to strictly exceed its **Lower bound** (rejecting `1:1` single-element bounds and `BLOB` array combinations before execution).
+   - In accordance with Firebird 5.0's native array rules, Studio enforces up to 16 signed 32-bit dimensions and requires every **Upper bound** to strictly exceed its **Lower bound** (rejecting `1:1` single-element bounds and `BLOB` array combinations before execution).
 2. **Structured `BLOB` Domains**:
    - Set **Base data type** = `BLOB`, choose **BLOB subtype** = `TEXT` (`1`), `BINARY` (`0`), or a custom signed 16-bit integer subtype, set **BLOB segment size** (for example `80`), and select **Character set** = `UTF8`.
 
@@ -96,16 +97,16 @@ Click **`Apply`** to execute the plan inside a native Firebird savepoint/DDL tra
 
 ## Step 6: Alter & Rename Existing Firebird Domains (`Edit...`)
 
-Firebird 5 allows a single `CHECK` constraint per domain (`RDB$VALIDATION_SOURCE`) and requires dropping any existing domain constraint before adding a replacement. ScratchRobin automates every `ALTER DOMAIN` clause cleanly:
+Firebird 5 allows a single `CHECK` constraint per domain (`RDB$VALIDATION_SOURCE`) and requires dropping any existing domain constraint before adding a replacement. Studio writes both steps for you:
 
-1. Expand `programming -> domains` in **Data Navigator**, right-click the domain (for example `D_EMAIL_CI`), and click **`Edit...`**.
+1. Expand `Programming -> Domains` in **Data Navigator**, right-click the domain (for example `D_EMAIL_CI`), and click **`Edit...`**.
 2. Modify any supported domain property:
    - **Rename**: enter a new identifier in **Rename to** (`ALTER DOMAIN "D_EMAIL_CI" TO "D_EMAIL_PRIMARY"`).
    - **Retype**: update **Base data type** (`ALTER DOMAIN ... TYPE ...`; note Firebird forbids changing `BLOB` or array domains to incompatible storage classes when referenced by table data).
-   - **Defaults & Nullability**: set **Default expression** (`SET DEFAULT ...`), check **Drop default** on the **`Engine`** tab (`DROP DEFAULT`), or toggle **Not null** (`SET NOT NULL` / `DROP NOT NULL`).
-   - **Atomic `CHECK` Replacement**: on **`Constraints`**, check **Drop existing check constraint** (or simply edit **Check expression** when an existing `CHECK` is present — ScratchRobin automatically prepends `DROP CONSTRAINT`!), optionally assign a **Constraint name** (`CHK_EMAIL_V2`), and enter the updated `VALUE` predicate.
+   - **Defaults & Nullability**: set **Default expression** (`SET DEFAULT ...`), check **Drop default** on the **`Firebird`** tab (`DROP DEFAULT`), or toggle **Not null** (`SET NOT NULL` / `DROP NOT NULL`).
+   - **Atomic `CHECK` Replacement**: on **`Constraints`**, check **Drop check constraint** (or simply edit **Check expression**; if there is a rule already, Studio writes `DROP CONSTRAINT` first), optionally assign a **Constraint name** (`CHK_EMAIL_V2`), and enter the updated `VALUE` predicate.
    - **Comments**: update **Comment** or check **Clear comment** (`COMMENT ON DOMAIN "..." IS NULL`).
-3. Switch to **`SQL`** to verify the atomic Firebird DDL (`ALTER DOMAIN "D_EMAIL_CI" SET DEFAULT 'noreply@example.org' DROP CONSTRAINT ADD CONSTRAINT "CHK_EMAIL_V2" CHECK (...)`) and click **`Apply`**.
+3. Switch to **`SQL`** to read the statement (`ALTER DOMAIN "D_EMAIL_CI" SET DEFAULT 'noreply@example.org' DROP CONSTRAINT ADD CONSTRAINT "CHK_EMAIL_V2" CHECK (...)`) and click **`Apply`**.
 
 ![Altering a Firebird 5 domain with atomic DROP CONSTRAINT + named ADD CONSTRAINT and SET DEFAULT](images/custom-types/fb-06-alter-domain-atomic-check-and-default.png)
 
@@ -113,19 +114,19 @@ Firebird 5 allows a single `CHECK` constraint per domain (`RDB$VALIDATION_SOURCE
 
 ## Step 7: Drop Firebird Domains Safely (`Drop...`)
 
-1. Right-click the domain under `programming -> domains` (for example `D_OBSOLETE_CODE`) and click **`Drop...`**.
+1. Right-click the domain under `Programming -> Domains` (for example `D_OBSOLETE_CODE`) and click **`Drop...`**.
 2. In the modal **Drop Domain Operation Dialog**:
    - Type the exact domain name in **`Type D_OBSOLETE_CODE to confirm`**.
    - Click **`Preview`** to inspect the **Planned Statement Impact** (`remove` / `destructive`) and **Provider plan** (`DROP DOMAIN "D_OBSOLETE_CODE"`).
-   - Note: Firebird always enforces dependency checks (`RDB$DEPENDENCIES`) when dropping a domain — if any table column, view, or PSQL routine still references the domain, Firebird aborts the transaction cleanly with a dependency error so live objects cannot be broken accidentally.
+   - Note: Firebird always enforces dependency checks (`RDB$DEPENDENCIES`) when dropping a domain — if any table column, view, or PSQL routine still references the domain, Firebird refuses and says what depends on it.
 3. Click **`Run`** to drop the domain and refresh **Data Navigator**.
 
 *[Screenshot to be added: Dropping a Firebird 5 domain safely through OperationDialog with typed confirmation and SQL plan preview]*
 
 ---
 
-## Step 8: Verify Live Constraint Enforcement Across Table Columns
+## Step 8: Try the Domains in a Table
 
-Open the **Firebird SQL Editor** (`SQL + Data Split`) to verify range, closed-set, nullable pattern, and text BLOB domains on a live table:
+Right-click the database and choose **Open Firebird SQL editor...** to try range, closed-set, nullable pattern, and text BLOB domains on a live table:
 
 *[Screenshot to be added: Live Firebird 5 execution verifying custom domains, defaults, collations, and check constraints]*

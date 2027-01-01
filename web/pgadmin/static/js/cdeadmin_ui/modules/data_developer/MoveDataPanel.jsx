@@ -76,7 +76,7 @@ function ImportPane({client, connections = []}) {
 
   return (
     <Box data-testid="import-pane" role="group" aria-label={gettext('Import a file')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
-      <p style={{margin: 0}}>{gettext('Import a file into an existing table. Robin reads the file, matches its columns to the table, converts every value to the column\'s type and shows what a run would write and what it would reject. Nothing is written until you run it. Rows are added; existing rows are never changed.')}</p>
+      <p style={{margin: 0}}>{gettext('Import a file into an existing table. Studio reads the file, matches its columns to the table, converts every value to the column\'s type and shows what a run would write and what it would reject. Nothing is written until you run it. Rows are added; existing rows are never changed.')}</p>
       {problem ? <div role="alert">{problem}</div> : null}
       <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
         <Select label={gettext('Database')} value={connection} options={[{value: '', label: usable.length ? gettext('Choose a connected database') : gettext('No database is connected')}, ...usable.map((c) => ({value: String(c.id), label: c.label || c.name || String(c.id)}))]} onChange={(v) => { setConnection(v); setShown(null); }} />
@@ -223,7 +223,7 @@ function TransferPane({client, connections = []}) {
   const reset = () => { setView(null); setResult(null); };
   return (
     <Box data-testid="transfer-pane" role="group" aria-label={gettext('Transfer tables')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
-      <p style={{margin: 0}}>{gettext('Copy tables and their rows from one connected database to another, including another kind of database. Each table is created in the target, or added to if you allow it. Robin shows every type it will use, lists the conversions that lose something and lets you change a type before anything is written. Keys, constraints, indexes, defaults, triggers, views and routines are not carried.')}</p>
+      <p style={{margin: 0}}>{gettext('Copy tables and their rows from one connected database to another, including another kind of database. Each table is created in the target, or added to if you allow it. Studio shows every type it will use, lists the conversions that lose something and lets you change a type before anything is written. Keys, constraints, indexes, defaults, triggers, views and routines are not carried.')}</p>
       {problem ? <div role="alert">{problem}</div> : null}
       <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
         <Select label={gettext('From database')} value={from} options={options} onChange={(v) => { setFrom(v); setFound(null); setPicked([]); reset(); }} />
@@ -240,7 +240,7 @@ function TransferPane({client, connections = []}) {
         </>) : null}
       {view ? (
         <section aria-label={gettext('Transfer plan')}>
-          <p role="status">{`${view.rows} ${gettext('row(s) from')} ${view.tables.length} ${gettext('table(s)')}. ${view.atomic ? gettext('Written in one transaction.') : gettext('This target cannot roll back a table definition: if the transfer fails, Robin drops the tables it created.')}`}</p>
+          <p role="status">{`${view.rows} ${gettext('row(s) from')} ${view.tables.length} ${gettext('table(s)')}. ${view.atomic ? gettext('Written in one transaction.') : gettext('This target cannot roll back a table definition: if the transfer fails, Studio drops the tables it created.')}`}</p>
           {view.tables.map((t) => (
             <div key={t.table} role="group" aria-label={t.table}>
               <strong>{`${t.table}: ${t.mode === 'create' ? gettext('created') : gettext('added to')}`}</strong>

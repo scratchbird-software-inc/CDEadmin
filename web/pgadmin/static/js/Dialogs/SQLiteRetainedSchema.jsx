@@ -39,7 +39,7 @@ export default function SQLiteRetainedSchema({post,ensureSession,sessionId,datab
       if(operation==='capture') {
         const value=await post({action:'source_catalog',session_id:sessionId,database_target_id:databaseTargetId,include_system:false});
         if(token!==serial.current || !active.current)return;
-        if(!value.document)throw new Error(value.export_warning || 'Native session DDN is unavailable');
+        if(!value.document)throw new Error(value.export_warning || 'Native session SBN is unavailable');
         captured.current=sessionId;setCatalog(value);setBaseline(JSON.stringify(value.document.snapshot));
         setDesired('');setPreview(null);setReceipt(null);setDeletions([]);setAlterations([]);live.current=false;return;
       }
@@ -101,7 +101,7 @@ export default function SQLiteRetainedSchema({post,ensureSession,sessionId,datab
     <FormReference formKey="sqlite-retained-schema" />
     <Alert severity="info">TEMP, attached and pending definitions stay on this original query connection. Begin a transaction before review. Apply leaves DDL pending your commit or rollback; no automatic commit or replay occurs.</Alert>
     {!sessionId && <Button disabled={disabled || pending} onClick={()=>perform('connect')}>Open original query connection</Button>}
-    <Button disabled={locked || !sessionId} onClick={()=>perform('capture')}>Capture original-session DDN</Button>
+    <Button disabled={locked || !sessionId} onClick={()=>perform('capture')}>Capture original-session SBN</Button>
     {error && <Alert severity="error">{error}</Alert>}
     {baseline && <>
       <SQLiteColumnDesign key={sessionId} sessionScope objects={objects} tables={objects.filter(row=>row.kind==='table')}
@@ -110,7 +110,7 @@ export default function SQLiteRetainedSchema({post,ensureSession,sessionId,datab
         disabled={locked} onGenerate={alter} />
       <FirebirdCatalogDesigner engine="sqlite" baseline={baseline} disabled={locked} storage={false}
         onReview={(value,original)=>{setBaseline(original);setDesired(value);setAlterations([]);setPreview(null);setReceipt(null);setConfirmed(false);live.current=false;}} />
-      <Button component="label" disabled={locked}>Load desired session DDN<input hidden type="file" aria-label="Desired original-session DDN file" accept=".json,.ddn" onChange={async event=>{
+      <Button component="label" disabled={locked}>Load desired session SBN<input hidden type="file" aria-label="Desired original-session SBN file" accept=".json,.ddn" onChange={async event=>{
         const file=event.target.files?.[0],token=serial.current;if(!file)return;
         try {const value=await file.text();if(token===serial.current && active.current){setDesired(value);setAlterations([]);setPreview(null);setReceipt(null);setConfirmed(false);live.current=false;}}
         catch(failure){if(token===serial.current && active.current)setError(failure.message);}

@@ -1,7 +1,7 @@
-"""Emit the adopted DDN source notation; native metadata stays namespaced data.
+"""Emit the adopted SBN source notation; native metadata stays namespaced data.
 
 This is an encoder, never an alternative parser or renderer. Consumers admit
-the result through the standalone DDN language/runtime/verifier APIs.
+the result through the standalone SBN language/runtime/verifier APIs.
 """
 import json
 import math
@@ -14,14 +14,14 @@ FORMAT = 'ddn-source-workspace@1'
 # The adopted verifier's source/model records require a larger bounded worker
 # heap than the former parser. The web process and input limits are unchanged.
 NODE_HEAP_OPTION = '--max-old-space-size=384'
-# DDN runners get only these variables: no HOME, credentials or proxies.
+# SBN runners get only these variables: no HOME, credentials or proxies.
 RUNNER_ENVIRONMENT = ('PATH', 'SYSTEMROOT', 'TMPDIR')
 _NODE_PATHS = {}
 _NODE_LOCK = threading.Lock()
 
 
 def runner_environment():
-    """The minimal environment every DDN runner process receives."""
+    """The minimal environment every SBN runner process receives."""
     return {key: os.environ[key] for key in RUNNER_ENVIRONMENT
             if key in os.environ}
 
@@ -57,7 +57,7 @@ def node_executable(node='node'):
 def quoted(value):
     value = str(value)
     if '\n' in value or '\r' in value or '\0' in value:
-        raise ValueError('DDN structural identifiers cannot contain line breaks or NUL')
+        raise ValueError('SBN structural identifiers cannot contain line breaks or NUL')
     return '"' + value.replace('"', '""') + '"'
 
 
@@ -66,9 +66,9 @@ def _scalar(value):
         return quoted(value)
     if value is None or isinstance(value, bool) or type(value) in (int, float):
         if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError('DDN numbers must be finite')
+            raise ValueError('SBN numbers must be finite')
         return json.dumps(value, allow_nan=False)
-    raise ValueError('Unsupported DDN scalar')
+    raise ValueError('Unsupported SBN scalar')
 
 
 def _value(key, value, indent):
@@ -94,10 +94,10 @@ def declaration(kind, identity, role, values):
 
 
 def header(module):
-    return 'version ' + CONTRACT + '\n// ScratchRobin mapping: ' + module + '\n\n'
+    return 'version ' + CONTRACT + '\n// ScratchBird Studio mapping: ' + module + '\n\n'
 
 
-def validate_workspace(value, label='DDN source'):
+def validate_workspace(value, label='SBN source'):
     if (not isinstance(value, dict) or set(value) != {'format', 'entry', 'view', 'files'} or
             value['format'] != FORMAT or not isinstance(value['files'], dict) or
             not 1 <= len(value['files']) <= 64 or not isinstance(value['entry'], str) or
@@ -111,7 +111,7 @@ def validate_workspace(value, label='DDN source'):
             raise ValueError('Invalid ' + label + ' file')
     encoded = json.dumps(value, ensure_ascii=False)
     if len(encoded.encode('utf-8')) > 8 * 1024 * 1024:
-        raise ValueError('DDN design exceeds 8 MiB')
+        raise ValueError('SBN design exceeds 8 MiB')
     return encoded
 
 
@@ -161,7 +161,7 @@ def connect_files(files):
             targets = list(files) if name == root else [root]
             files[name] += ''.join('\ninclude ' + quoted(target) + '\n' for target in targets if target != name)
             if len(files[name].encode('utf-16-le')) // 2 > 2000000:
-                raise ValueError('DDN linked source exceeds its per-file limit')
+                raise ValueError('SBN linked source exceeds its per-file limit')
     return files
 
 
@@ -240,7 +240,7 @@ def crowfoot_marks(nullable_columns):
 
 def relation_edge(identity, title, source, target, uid, native, module,
                   physical_values=None, marks=None):
-    # Marks are relation properties; DDN draws them in every ERD notation,
+    # Marks are relation properties; SBN draws them in every ERD notation,
     # including the ddn@1 views of the catalog diagrams (2026-11-08).
     return declaration('relation', identity, 'ref', {'title': title,
         'properties': {**(marks or {}), 'enforcement': 'database'},

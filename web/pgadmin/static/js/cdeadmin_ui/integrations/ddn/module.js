@@ -19,14 +19,14 @@ export const PROJECT_ASSET_SERVICE_ID = 'project.assets';
 
 function surfaceActionCommand(id, label, description, iconKey) {
   return {
-    // Needs the open DDN surface's invoke (owner direction 2026-11-08: not on
+    // Needs the open SBN surface's invoke (owner direction 2026-11-08: not on
     // the Tools menu).
     id, label, description, iconKey, surfaces: ['toolbar'],
     macroCallable: false,
     enabledWhen: (context) => context.enabled !== false,
     execute: (_args, context) => {
       if(typeof context.invoke !== 'function') {
-        throw new Error(`Command ${id} requires an active DDN surface.`);
+        throw new Error(`Command ${id} requires an active SBN surface.`);
       }
       return context.invoke();
     },
@@ -69,7 +69,7 @@ async function loadBoundAsset(descriptor, context) {
   if(!client) throw new Error('Project asset service is unavailable.');
   const asset = await client.asset(descriptor.projectId, descriptor.restoreRef);
   if(asset?.asset_type !== 'ddn-workspace') {
-    throw new Error('The requested project asset is not a DDN workspace.');
+    throw new Error('The requested project asset is not an SBN workspace.');
   }
   return {client, asset, ...splitDDNAssetContent(asset.content)};
 }
@@ -78,13 +78,13 @@ export function ddnModuleDefinition() {
   return {
     id: DDN_MODULE_ID,
     version: '1.0.0',
-    title: 'DDN diagrams',
+    title: 'SBN diagrams',
     iconKey: 'tool.erd',
     serviceRequirements: [PROJECT_ASSET_SERVICE_ID],
     contributions: {
       surfaces: [
         {
-          id: 'diagram.ddn.viewer', title: 'DDN Viewer',
+          id: 'diagram.ddn.viewer', title: 'SBN Viewer',
           iconKey: 'tool.erd', assetTypes: ['ddn-workspace'],
           readOnly: true, editable: false, detachable: true,
           duplicable: true, fullscreen: true, presentation: true,
@@ -100,7 +100,7 @@ export function ddnModuleDefinition() {
           },
         },
         {
-          id: 'diagram.ddn.designer', title: 'DDN Designer',
+          id: 'diagram.ddn.designer', title: 'SBN Designer',
           iconKey: 'tool.erd', assetTypes: ['ddn-workspace'],
           readOnly: true, editable: true, detachable: true,
           duplicable: false, fullscreen: true,
@@ -127,7 +127,7 @@ export function ddnModuleDefinition() {
           canClose: async (_descriptor, context) => {
             try {
               return (context.ddnBeforeClose ? await context.ddnBeforeClose() : context.dirty) ? {
-                allowed: false, reason: 'Save or discard the DDN changes first.',
+                allowed: false, reason: 'Save or discard the SBN changes first.',
               } : {allowed: true, reason: ''};
             } catch(error) { return {allowed: false, reason: error.message}; }
           },
@@ -136,19 +136,19 @@ export function ddnModuleDefinition() {
       commands: [
         // The open commands need a project asset, which a bare menu click cannot
         // supply (owner direction 2026-11-08). Owner direction 2026-11-08 (later):
-        // the proof-of-concept DDN viewer and designer stay off the menus; the
+        // the proof-of-concept SBN viewer and designer stay off the menus; the
         // task-specific designers are used instead. The commands remain callable
         // from the Project Explorer and other code, so only their surface changes.
         {
-          id: 'ddn.viewer.open', label: 'Open in DDN Viewer',
-          description: 'Open the selected DDN project asset read-only.',
+          id: 'ddn.viewer.open', label: 'Open in SBN Viewer',
+          description: 'Open the selected SBN project asset read-only.',
           iconKey: 'tool.erd', surfaces: ['toolbar'],
           validateArguments: assetArguments,
           execute: openCommand('diagram.ddn.viewer'),
         },
         {
-          id: 'ddn.designer.open', label: 'Open in DDN Designer',
-          description: 'Edit the selected DDN project asset.',
+          id: 'ddn.designer.open', label: 'Open in SBN Designer',
+          description: 'Edit the selected SBN project asset.',
           iconKey: 'tool.erd', surfaces: ['toolbar'],
           permission: ['project.asset.edit'],
           validateArguments: assetArguments,
@@ -175,20 +175,20 @@ export function ddnModuleDefinition() {
             return context.showActivity('activity.diagrams');
           },
         },
-        surfaceActionCommand('ddn.viewer.fit', 'Fit DDN View',
-          'Fit the active DDN view to its content.', 'action.fit'),
-        surfaceActionCommand('ddn.viewer.export', 'Export DDN View',
-          'Export the active DDN view through the DDN public API.', 'action.export'),
-        surfaceActionCommand('ddn.designer.save', 'Save DDN Workspace',
-          'Save the active DDN workspace as a versioned project asset.', 'action.save'),
-        surfaceActionCommand('ddn.designer.undo', 'Undo DDN Change',
-          'Undo the last DDN Designer source change.', 'action.undo'),
-        surfaceActionCommand('ddn.designer.redo', 'Redo DDN Change',
-          'Redo the last undone DDN Designer source change.', 'action.redo'),
-        surfaceActionCommand('ddn.designer.create', 'Create DDN Definition',
-          'Create a definition through the DDN Designer session API.', 'action.new'),
-        surfaceActionCommand('ddn.designer.export', 'Export DDN Design',
-          'Export the active DDN design through the DDN public API.', 'action.export'),
+        surfaceActionCommand('ddn.viewer.fit', 'Fit SBN View',
+          'Fit the active SBN view to its content.', 'action.fit'),
+        surfaceActionCommand('ddn.viewer.export', 'Export SBN View',
+          'Export the active SBN view through the SBN public API.', 'action.export'),
+        surfaceActionCommand('ddn.designer.save', 'Save SBN Workspace',
+          'Save the active SBN workspace as a versioned project asset.', 'action.save'),
+        surfaceActionCommand('ddn.designer.undo', 'Undo SBN Change',
+          'Undo the last SBN Designer source change.', 'action.undo'),
+        surfaceActionCommand('ddn.designer.redo', 'Redo SBN Change',
+          'Redo the last undone SBN Designer source change.', 'action.redo'),
+        surfaceActionCommand('ddn.designer.create', 'Create SBN Definition',
+          'Create a definition through the SBN Designer session API.', 'action.new'),
+        surfaceActionCommand('ddn.designer.export', 'Export SBN Design',
+          'Export the active SBN design through the SBN public API.', 'action.export'),
       ],
       activity: [{
         id: 'activity.diagrams', label: 'Diagrams', iconKey: 'tool.erd',
@@ -196,12 +196,12 @@ export function ddnModuleDefinition() {
         render: () => React.createElement(DiagramsNavigator),
       }],
       inspector: [{
-        id: 'inspector.ddn.validation', label: 'DDN validation',
+        id: 'inspector.ddn.validation', label: 'SBN validation',
         priority: 70, when: (context) => context.surfaceId?.startsWith('diagram.ddn.'),
         render: (context) => context.validation ?? [],
       }],
       status: [{
-        id: 'status.ddn.persistence', label: 'DDN save state', priority: 40,
+        id: 'status.ddn.persistence', label: 'SBN save state', priority: 40,
         when: (context) => context.surfaceId?.startsWith('diagram.ddn.'),
         value: (context) => context.persistence ?? 'clean',
       }],
@@ -211,7 +211,7 @@ export function ddnModuleDefinition() {
 
 export function registerDDNModule({modules, services, api}={}) {
   if(!modules || !services) {
-    throw new TypeError('DDN registration requires module and service registries.');
+    throw new TypeError('SBN registration requires module and service registries.');
   }
   const removeService = services.has(PROJECT_ASSET_SERVICE_ID) ? null :
     services.register({

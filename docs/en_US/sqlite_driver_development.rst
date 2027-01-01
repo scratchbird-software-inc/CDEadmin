@@ -48,7 +48,7 @@ packaging ``_sqlite3`` and its native library.
    (the interpreter's ``_sqlite3`` links libsqlite3 dynamically); ``conftest.py``
    then selects the matching tracked CLI.
 
-Check the interpreter which will run ScratchRobin::
+Check the interpreter which will run ScratchBird Studio::
 
     python -c "import sqlite3; print(sqlite3.sqlite_version, sqlite3.threadsafety)"
 

@@ -257,7 +257,7 @@ define('pgadmin.node.server', [
         }, {
           name: 'postgresql_server_catalog', node: 'server', module: this,
           applies: ['object', 'context'], callback: 'open_postgresql_server_catalog',
-          label: gettext('PostgreSQL server catalog DDN...'), priority: 9,
+          label: gettext('PostgreSQL server catalog SBN...'), priority: 9,
           enable: node => node?.connected && (!node.cde_endpoint || node.cde_profile_id === 'postgresql-native'),
         }, {
           name: 'postgresql_continuity', node: 'server', module: this,
@@ -583,7 +583,7 @@ define('pgadmin.node.server', [
             }
             return false;
           }
-          let title = gettext('ScratchRobin - %s', data.label || data._label);
+          let title = gettext('ScratchBird Studio - %s', data.label || data._label);
           if(initialContext.task_title) {
             title = gettext('%s — %s', initialContext.task_title,
               data.label || data._label);
@@ -718,7 +718,7 @@ define('pgadmin.node.server', [
         open_postgresql_server_catalog: function(args) {
           const item = args?.item || pgBrowser.tree.selected();
           const data = pgBrowser.tree.itemData(item);
-          showProviderWorkspace(gettext('PostgreSQL server catalog DDN'), this, data, item, 'export', {server_catalog: true});
+          showProviderWorkspace(gettext('PostgreSQL server catalog SBN'), this, data, item, 'export', {server_catalog: true});
           return false;
         },
         register_cde_sql_connection: function({item, databaseItem}) {
@@ -1213,7 +1213,7 @@ define('pgadmin.node.server', [
     let checkSupportedVersion = function (version, info) {
       if (!_.isUndefined(version) && !_.isNull(version) && version < 100000) {
         pgAdmin.Browser.notifier.warning(gettext('You have connected to a server version that is older ' +
-          'than is supported by ScratchRobin. This may cause ScratchRobin to behave in strange and ' +
+          'than is supported by ScratchBird Studio. This may cause ScratchBird Studio to behave in strange and ' +
           'unpredictable ways. Or a plague of frogs. Either way, you have been warned!') +
           '<br /><br />' + gettext('Server connected'), null);
       } else if (!_.isUndefined(info) && !_.isNull(info)) {

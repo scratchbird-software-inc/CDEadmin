@@ -1,4 +1,4 @@
-"""Native event DDN retains identity, complete schedules and event time zone."""
+"""Native event SBN retains identity, complete schedules and event time zone."""
 from copy import deepcopy
 import pytest
 from pgadmin.cdeadmin.workspace.mysql_event_plan import compile_event

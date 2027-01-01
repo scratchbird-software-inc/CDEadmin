@@ -1,4 +1,4 @@
-"""Retained SQLite/DuckDB native facts, transaction preservation and DDN scope."""
+"""Retained SQLite/DuckDB native facts, transaction preservation and SBN scope."""
 from types import SimpleNamespace
 from unittest.mock import Mock
 import json

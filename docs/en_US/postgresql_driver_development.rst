@@ -3,7 +3,7 @@ PostgreSQL driver development and platform qualification
 
 *Documentation last reviewed: 17 December 2026 (version policy only; the rest was last reviewed 4 December 2026), for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
 
-ScratchRobin preserves pgAdmin's PostgreSQL administration, connection editor,
+ScratchBird Studio preserves pgAdmin's PostgreSQL administration, connection editor,
 Query Tool, import/export, backup/restore and native utilities. Provider Data
 Studio sessions use the same manager and credential leases, with their own
 connection identities. Those sessions disable automatic reconnection and own
@@ -14,7 +14,7 @@ The current admitted server profile is PostgreSQL 18.3. Approved psycopg
 versions are 3.2.13 and 3.3.4.
 
 Owner decision, 2026-11-08 (recorded 2026-11-10): the server versions a
-registration may connect are no longer only the profile version. ScratchRobin
+registration may connect are no longer only the profile version. ScratchBird Studio
 admits every PostgreSQL version the PostgreSQL project supports and refuses a
 version the project has retired, with the reason and the final release date.
 The table of supported majors and the date it was read live in
@@ -183,7 +183,7 @@ earlier logical stream on the same backend. Its source resets the stream-end
 flags in physical startup but not in logical startup. A clean native end is
 recorded as ``native_stream_end`` with its actual frames and both native command
 completions; it is never represented as a reached client bound or caught-up
-checkpoint. ScratchRobin does not issue hidden physical commands, reconnect or
+checkpoint. ScratchBird Studio does not issue hidden physical commands, reconnect or
 recreate a temporary slot to work around that native behavior. A continuously
 retained first stream can use no local capture bounds under application policy.
 

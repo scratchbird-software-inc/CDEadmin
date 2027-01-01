@@ -3,7 +3,7 @@ MySQL driver development and platform handoff
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; each driver version named equals its pin (`requirements.txt`, `tools/reference_engine_demos/requirements.txt`, the provider's approved-version set) and the installed package; every script path named exists. The functional checklists, receipts, platform steps and behaviour described were not re-run.*
 
-ScratchRobin targets MySQL 9.7.0 with ``mysql-connector-python==26.7.0``.
+ScratchBird Studio targets MySQL 9.7.0 with ``mysql-connector-python==26.7.0``.
 The full engine acceptance contract is ``mysql_functional_completion.rst``;
 driver and shared-editor receipts alone do not establish full engine completion.
 
@@ -941,7 +941,7 @@ exact view name confirmation. Materialized views require their separate adapter.
 
 Existing views use a bounded native advisory lock keyed by database and view,
 then exact SHOW CREATE definition and creation-context revalidation immediately
-before dispatch. This serializes cooperating ScratchRobin DDN applications only;
+before dispatch. This serializes cooperating ScratchBird Studio DDN applications only;
 ordinary SQL and other administrators need not honor it. MySQL rejects view
 replacement under LOCK TABLES with error 1192, so no table-lock or atomic
 compare-and-swap guarantee is claimed for view updates/removals. Review exposes
@@ -1229,7 +1229,7 @@ is recorded as parse-only validation; other errors remain failures.
 
 Capture retains the native owner, timing, event and ACTION_ORDER. Existing trigger
 removal rechecks these facts and SHOW CREATE/context before dispatch. Trigger
-advisory locks coordinate ScratchRobin clients only; external DDL is not fenced.
+advisory locks coordinate ScratchBird Studio clients only; external DDL is not fenced.
 Metadata export orders triggers of each table/timing/event group by observed
 ACTION_ORDER. Ambiguous, duplicate or unavailable order in a multi-trigger group
 blocks export instead of silently changing execution order. Unselected sibling

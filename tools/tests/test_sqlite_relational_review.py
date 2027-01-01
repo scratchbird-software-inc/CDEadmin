@@ -1,4 +1,4 @@
-"""SQLite reverse DDN: forward ERD -> edited ERD -> desired native model."""
+"""SQLite reverse SBN: forward ERD -> edited ERD -> desired native model."""
 from copy import deepcopy
 import json
 import sqlite3

@@ -386,7 +386,7 @@ and blocks session reuse.
 The pinned source implements encrypted-to-encrypted changes through database
 copy (``test/sql/copy/encryption/reencrypt.test_slow`` and native COPY DATABASE
 execution). Its attachment storage options open/create stores with a key; they
-do not provide an in-place SQL REKEY operation. ScratchRobin does not replace
+do not provide an in-place SQL REKEY operation. ScratchBird Studio does not replace
 the source file or infer whether two attached stores use different keys.
 Qualification covers encrypt, decrypt and GCM/CTR encrypted-to-encrypted copies,
 caller-owned rollback/commit, original temporary state, repeated apply without
@@ -469,7 +469,7 @@ refuse before an HTTP request. The native source's ``IsHTTP`` predicate in
 ``src/main/extension/extension_install.cpp`` and independent native probes agree.
 An HTTP repository argument with HTTPFS loaded uses the engine's native HTTPS
 upgrade and its context-bound HTTP credentials; that HTTPS transport is
-independently qualified. ScratchRobin does not substitute its own downloader or
+independently qualified. ScratchBird Studio does not substitute its own downloader or
 report the failing direct-HTTPS interface as successful. Native HTTPS attachment
 and other installed-capability acceptance remain separate.
 

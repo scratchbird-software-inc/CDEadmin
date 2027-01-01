@@ -47,7 +47,7 @@ const envelope = files => ({
   view: 'dashboard',
   files
 });
-describe('SQLite public DDN dashboards', () => {
+describe('SQLite public SBN dashboards', () => {
   beforeAll(setupDDNDOM);
   it('binds only completed, current native file refreshes', async () => {
     expect(sqliteCurrentSample(snapshot())).toBeTruthy();

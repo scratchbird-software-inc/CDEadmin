@@ -13,7 +13,7 @@
 
 * **PostgreSQL** follows the project's versioning policy already carried for admission (``providers/postgresql/support_policy.py``, an owner decision of 2026-11-08): the final release of
   the major version is its support end.
-* **Any other engine** has no support table in Robin, and none is guessed here (PM-SYS-01 marks the sources as *verify*). If the person entered ``Support ends`` on the asset, that date is
+* **Any other engine** has no support table in Studio, and none is guessed here (PM-SYS-01 marks the sources as *verify*). If the person entered ``Support ends`` on the asset, that date is
   used and the line says it was **entered**; otherwise the asset is **not tracked**, never "fine".
 * An asset with no engine or no version reads **unknown**. A PostgreSQL major the table does not know (newer or older than it) reads **unknown** too, and says so.
 

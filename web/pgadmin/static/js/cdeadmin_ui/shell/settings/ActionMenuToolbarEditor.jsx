@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Unified Action, Menu, Standard Section & TiB Settings Editor
+// ScratchBird Studio — Unified Action, Menu, Standard Section & TiB Settings Editor
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

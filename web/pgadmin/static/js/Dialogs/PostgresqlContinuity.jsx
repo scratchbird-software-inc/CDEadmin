@@ -15,7 +15,7 @@ const SQL_SLOTS = new Set(['wal_slot_sql_physical_create','wal_slot_sql_logical_
 const NO_INPUT = new Set(['full_backup','wal_capture','wal_slot_create','wal_slot_drop','logical_slot_create',...SQL_SLOTS]);
 const REPLICATION_ADMISSION = new Set(['full_backup','incremental_backup','wal_capture','wal_slot_create','wal_slot_drop','logical_slot_create']);
 const defaults = () => ({format:'plain', wal_method:'stream', checkpoint:'fast', manifest_checksums:'SHA256',
-  label:'ScratchRobin physical backup', compression:'', max_rate_kib:'', slot:'', create_slot:false, no_slot:false,
+  label:'ScratchBird Studio physical backup', compression:'', max_rate_kib:'', slot:'', create_slot:false, no_slot:false,
   write_recovery_conf:false, verify_page_checksums:true, progress:true, estimate_size:true, sync:true, sync_method:'fsync', timeout_seconds:3600});
 const walDefaults = () => ({archive:'',compression:'none',slot:'',synchronous:true,sync:true,status_interval_seconds:10,end_lsn:'',no_loop:false,timeout_seconds:null});
 const slotDefaults = () => ({slot:'',if_not_exists:false,timeout_seconds:30,plugin:'test_decoding',two_phase:false,failover:false});

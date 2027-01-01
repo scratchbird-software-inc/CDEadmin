@@ -1,4 +1,4 @@
-"""The dense marks (heatmap, densityheatmap, calendar, wordcloud) of the chart profiles: ScratchRobin's own implementation of the reference
+"""The dense marks (heatmap, densityheatmap, calendar, wordcloud) of the chart profiles: ScratchBird Studio's own implementation of the reference
 tools' ``drawDense`` (DDN has not written a chapter for these marks yet)."""
 from __future__ import annotations
 

@@ -14,9 +14,9 @@ GROUPS = {
         'transport': 'sqlite_retained_schema',
         'operations': ('capture', 'columns', 'alter', 'preview', 'review', 'start'),
         'permissions': ['execute', 'administer'],
-        'admission': 'Owned original session and registered target; durable review store, exact DDN baseline/desired identities, original-context fingerprint and open caller transaction for apply. Native version/authorizer admission per stage.',
+        'admission': 'Owned original session and registered target; durable review store, exact SBN baseline/desired identities, original-context fingerprint and open caller transaction for apply. Native version/authorizer admission per stage.',
         'outcomes': ['document', 'snapshot', 'operations', 'execution_sha256', 'review_id', 'review_digest', 'state', 'worker_active', 'outcome', 'native_session_release_confirmed'],
-        'scope': 'Original-session DDN only. Successful native DDL is pending caller commit; never auto-commit. An owned savepoint bounds rollback; unknown outcomes block reuse. Poll durable receipt; cancellation does not establish rollback.',
+        'scope': 'Original-session SBN only. Successful native DDL is pending caller commit; never auto-commit. An owned savepoint bounds rollback; unknown outcomes block reuse. Poll durable receipt; cancellation does not establish rollback.',
     },
     'schema_receipt': {
         'transport': 'sqlite_retained_schema_receipts',

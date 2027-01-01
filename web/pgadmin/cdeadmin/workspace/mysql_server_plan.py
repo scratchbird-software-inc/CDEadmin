@@ -1,4 +1,4 @@
-"""Native server/security/storage DDN plans, with explicit mutation intent."""
+"""Native server/security/storage SBN plans, with explicit mutation intent."""
 from copy import deepcopy
 import json
 import re
@@ -19,7 +19,7 @@ def spatial_selection(*documents):
     values = [row['native']['catalog_row']['srs_id'] for document in documents
         for row in document['rows'].values() if row['kind'] == 'spatial-reference-system']
     if any(type(value) is not int for value in values):
-        raise ValueError('DDN spatial reference identities must be native unsigned integers')
+        raise ValueError('SBN spatial reference identities must be native unsigned integers')
     return spatial_ids(list(set(values)))
 
 
@@ -35,7 +35,7 @@ def state(row):
 def root(document):
     rows = [row for row in document['rows'].values() if row['kind'] == 'server']
     if len(rows) != 1 or document['provenance'].get('mapping') != 'scratchrobin.mysql.catalog@1':
-        raise ValueError('A native MySQL server DDN inventory is required')
+        raise ValueError('A native MySQL server SBN inventory is required')
     native = rows[0]['native']
     identity = native.get('catalog_row', {})
     uuid = native.get('server_uuid')
@@ -63,7 +63,7 @@ def secret_free(value):
     if isinstance(value, dict):
         for key, item in value.items():
             if re.search(r'(^|_)(password|secret|token|dsn|authentication_string|private_key)($|_)', key.lower()) and key not in {'password_expired', 'password_lifetime'}:
-                raise ValueError('Credentials are not admitted in DDN migration instructions')
+                raise ValueError('Credentials are not admitted in SBN migration instructions')
             secret_free(item)
     elif isinstance(value, list):
         for item in value:
@@ -107,7 +107,7 @@ def compile_operation(row):
         name = facts['server_name']
         if action == 'create':
             if draft.get('name') != name or ('wrapper' in facts and draft.get('wrapper') != facts['wrapper']):
-                raise ValueError('Foreign-server creation differs from the native DDN identity or wrapper')
+                raise ValueError('Foreign-server creation differs from the native SBN identity or wrapper')
             target = None
         else:
             if intent.get('confirmation') != row['name']:
@@ -131,7 +131,7 @@ def compile_operation(row):
             return {'source': 'ALTER USER ' + name + ' ACCOUNT ' + ('UNLOCK' if draft['active'] else 'LOCK'), 'parameters': []}
         if action == 'rename' and set(draft) == {'new_user', 'new_host'}:
             return {'source': 'RENAME USER ' + name + ' TO ' + account(draft['new_user'], draft['new_host']), 'parameters': []}
-        raise ValueError('DDN account creation is locked and credential-free; authentication is configured separately')
+        raise ValueError('SBN account creation is locked and credential-free; authentication is configured separately')
     if kind in {'role-membership', 'default-role'}:
         role_user, role_host = ((facts['from_user'], facts['from_host']) if kind == 'role-membership'
                                 else (facts['default_role_user'], facts['default_role_host']))
@@ -164,7 +164,7 @@ def compile_operation(row):
     if action == 'create':
         identity = 'name' if kind in {'plugin', 'tablespace', 'resource-group', 'replication-channel'} else None
         if identity and draft.get(identity) != name or kind == 'component' and draft.get('urns') != [name]:
-            raise ValueError('Creation draft differs from the DDN target identity')
+            raise ValueError('Creation draft differs from the SBN target identity')
     if kind=='replication-channel':
         from ..providers.mysql_family.mysql_failover import OPERATIONS
         if action in OPERATIONS:
@@ -187,7 +187,7 @@ def plan(baseline, desired, live):
     for document in (baseline, desired):
         if root(document)[1] != uuid or any(document['provenance'].get(key) != live['provenance'].get(key)
                 for key in ('endpoint_id', 'database_target_id')):
-            raise ValueError('Server DDN belongs to another endpoint or instance')
+            raise ValueError('Server SBN belongs to another endpoint or instance')
     observations = {row['section']: row['available'] for row in server['native']['catalog_observations']}
     operations, blockers, conflicts = [], [], []
     for key, after in sorted(desired['rows'].items()):
@@ -240,5 +240,5 @@ def plan(baseline, desired, live):
             'ready_for_review': not blockers and not conflicts and 1 <= len(operations) <= 32,
             'ignored_missing_selections': sorted(set(baseline['rows']) - set(desired['rows'])),
             'warnings': ['Server operations have native, non-atomic effects. No automatic replay or multi-statement rollback is available.',
-                         'Advisory locks coordinate ScratchRobin only. External administration requires an exclusive maintenance window.',
+                         'Advisory locks coordinate ScratchBird Studio only. External administration requires an exclusive maintenance window.',
                          'Account creation is locked and credential-free. Configure authentication separately through native account administration.']}

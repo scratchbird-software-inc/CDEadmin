@@ -1,4 +1,4 @@
-"""Explicit bounded DuckDB relation data acquisition for public DDN views."""
+"""Explicit bounded DuckDB relation data acquisition for public SBN views."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -75,7 +75,7 @@ def capture(provider, route, resource_id, *, endpoint_id, target_id, mode='sampl
         connection.execute('SELECT * FROM ' + qualified + ' LIMIT ?', [row_limit + 1])
         description = list(connection.description or ())
         if not 1 <= len(description) <= 256:
-            raise ValueError('DDN data capture needs 1–256 visible columns')
+            raise ValueError('SBN data capture needs 1–256 visible columns')
         reader = connection.to_arrow_reader(128)
         columns = [{'name': str(field.name), 'native_name': str(field.name), 'key': str(index), 'ordinal': index,
                     'native_type': str(description[index][1]), 'arrow_type': str(field.type)}
@@ -125,7 +125,7 @@ def capture(provider, route, resource_id, *, endpoint_id, target_id, mode='sampl
         connection.execute('ROLLBACK'); begun = False
         encoded = export_workspace(metadata, rows)
         if len(encoded) > 8 * 1024 * 1024:
-            raise ValueError('DuckDB DDN data document exceeds 8 MiB')
+            raise ValueError('DuckDB SBN data document exceeds 8 MiB')
         snapshot = json.loads(encoded)
         return {'snapshot': snapshot, 'acquisition': acquisition, 'columns': columns,
             'views': [{'id': 'result_' + str(number), 'label': 'Data page ' + str(number), 'entry': filename}

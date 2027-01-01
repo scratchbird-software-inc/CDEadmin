@@ -1,6 +1,6 @@
-***********************
-ScratchRobin CDE Admin
-***********************
+******************
+ScratchBird Studio
+******************
 
 .. note::
 
@@ -9,20 +9,16 @@ ScratchRobin CDE Admin
    technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
 
 
-Welcome to ScratchRobin CDE Admin (CDEadmin), an independent hard fork of pgAdmin 4 9.17.
-CDEadmin is a provider-driven, multi-engine and multi-model administration environment for
-ScratchBird and independently managed database platforms. PostgreSQL remains
-a supported engine, but it is not the global product identity.
+Welcome to ScratchBird Studio (SBStudio), an independent hard fork of pgAdmin 4 9.17.
+It is one application for administering and developing with many kinds of database.
+PostgreSQL is one of the supported engines.
 
-Owner direction, 2026-11-07: the product is named **ScratchRobin**, short name
-**Robin** (as ScratchBird's short name is Bird). A *CDE admin* is the class of
-product ScratchRobin belongs to. CDE stands for convergent data engine, a new
-approach to databases that works like a data hypervisor. A CDE admin
-administers many different types of engines and provides unified cross-engine
-tools, producing results that a single engine could not, or that would
-otherwise need several specialised tools. CDEadmin remains the repository name
-and the name of the application's directories and code namespaces. The naming
-in the paragraph above predates this direction.
+The product was named **ScratchRobin** (Robin for short) until 31 December 2026, and
+some settings and saved-file formats keep that name. ``CDEadmin`` remains the name of the
+repository, and ``cdeadmin`` the name of the application's directories and code.
+
+The diagram format these pages call **DDN** is now named **ScratchBird Notation (SBN)**.
+Its files still end in ``.ddn``.
 
 The inherited PostgreSQL administration chapters remain useful for the
 PostgreSQL provider. Other providers expose their own objects, forms, query
@@ -47,7 +43,7 @@ upstream attribution.
    data_navigator_outstanding_work
    ui_unification_status
    ui_server_editor_retirement
-   robin_master_plan
+   studio_master_plan
    firebird_driver_development
    mysql_driver_development
    mariadb_driver_development

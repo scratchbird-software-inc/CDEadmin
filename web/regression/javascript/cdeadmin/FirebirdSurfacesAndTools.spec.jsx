@@ -48,7 +48,7 @@ describe('Firebird surfaced SQL, Data, Operation, Recipe & Schema Compare UX (FB
         profiling={{
           state: 'complete',
           profile_id: '9001',
-          session: {session_id: '9001', description: 'ScratchRobin profile'},
+          session: {session_id: '9001', description: 'ScratchBird Studio profile'},
           requests: [{request_id: '1', total_elapsed_time: 410000}],
           psql_summary: [{line_num: 4, column_num: 1, counter: 2, total_elapsed_time: 310000}],
         }}

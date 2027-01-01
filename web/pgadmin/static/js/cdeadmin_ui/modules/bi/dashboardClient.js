@@ -51,7 +51,7 @@ export function createDashboardClient(call) {
       ...(present(filters) ? {filters} : {}),
     }),
 
-    /** Monitoring (DDN) snapshot to dashboard document: {dashboard, loss}. */
+    /** Monitoring (SBN) snapshot to dashboard document: {dashboard, loss}. */
     dashboardFromDdn: (snapshot, name) => call('bi_dashboard_from_ddn', {
       snapshot, ...(name ? {name} : {}),
     }),

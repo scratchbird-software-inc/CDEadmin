@@ -3,15 +3,15 @@ import PostgresqlCatalog from 'sources/Dialogs/PostgresqlCatalog';
 import {withTheme} from '../fake_theme';
 let mockDesigner, mockViewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => {mockViewer = props; return <div>Native DDN viewer</div>;},
-  DDNDesignerSurface: props => {mockDesigner = props; return <div>Native DDN designer</div>;},
+  DDNViewerSurface: props => {mockViewer = props; return <div>Native SBN viewer</div>;},
+  DDNDesignerSurface: props => {mockDesigner = props; return <div>Native SBN designer</div>;},
 }));
-const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': 'version ddn-next-1\n// ScratchRobin mapping: scratchrobin.postgresql.catalog\n'}};
+const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': 'version ddn-next-1\n// ScratchBird Studio mapping: scratchrobin.postgresql.catalog\n'}};
 const result = {snapshot, views: [{id: 'inventory_1', entry: 'catalog.ddn', label: 'Inventory'}],
   provenance: {warnings: ['Explicit incomplete coverage']}, objects: []};
 const Component = withTheme(PostgresqlCatalog);
 
-describe('PostgreSQL native catalog DDN', () => {
+describe('PostgreSQL native catalog SBN', () => {
   let originalHeight;
   beforeEach(() => {originalHeight = window.innerHeight; window.innerHeight = 1200;});
   afterEach(() => {window.innerHeight = originalHeight;});
@@ -19,7 +19,7 @@ describe('PostgreSQL native catalog DDN', () => {
     const post = jest.fn().mockResolvedValue(result);
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(post).toHaveBeenCalledWith({action: 'postgresql_catalog_export', request: {
       database_target_id: 'postgresql-database:42', include_system: false}});
     expect(screen.getByText('Explicit incomplete coverage')).toBeInTheDocument();
@@ -30,12 +30,12 @@ describe('PostgreSQL native catalog DDN', () => {
     const post = jest.fn().mockResolvedValue(result);
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
-    fireEvent.click(screen.getByRole('button', {name: 'Edit DDN draft'}));
+    await screen.findByText('Native SBN viewer');
+    fireEvent.click(screen.getByRole('button', {name: 'Edit SBN draft'}));
     const draft = {...snapshot, files: {'catalog.ddn': snapshot.files['catalog.ddn'] + '\n// authored'}};
     act(() => mockDesigner.onReady({snapshot: async () => draft}));
     fireEvent.click(screen.getByRole('button', {name: 'Keep draft'}));
-    await waitFor(() => expect(screen.queryByText('Native DDN designer')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText('Native SBN designer')).not.toBeInTheDocument());
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     post.mockResolvedValue({changes: [], counts: {equal: 1}});
@@ -44,16 +44,16 @@ describe('PostgreSQL native catalog DDN', () => {
     await waitFor(() => expect(post).toHaveBeenCalledWith({action: 'postgresql_catalog_compare', request: {
       database_target_id: 'postgresql-database:42', include_system: false, source: JSON.stringify(draft)}}));
   });
-  it('opens a plain DDN source file through the paired designer', async () => {
+  it('opens a plain SBN source file through the paired designer', async () => {
     const post = jest.fn().mockResolvedValue(result);
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     const source = snapshot.files['catalog.ddn'];
     const file = {size: source.length, text: async () => source};
-    fireEvent.change(screen.getByLabelText('PostgreSQL catalog DDN file'), {target: {files: [file]}});
+    fireEvent.change(screen.getByLabelText('PostgreSQL catalog SBN file'), {target: {files: [file]}});
     await screen.findByText('An imported or edited document is retained separately from the latest live capture.');
-    fireEvent.click(screen.getByRole('button', {name: 'Edit DDN draft'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Edit SBN draft'}));
     expect(mockDesigner.snapshot.files['catalog.ddn']).toBe(source);
     expect(mockDesigner.snapshot.format).toBe('ddn-source-workspace@1');
   });
@@ -62,9 +62,9 @@ describe('PostgreSQL native catalog DDN', () => {
     const post = jest.fn().mockResolvedValue(result);
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     const source = snapshot.files['catalog.ddn'] + '\n// desired';
-    fireEvent.change(screen.getByLabelText('PostgreSQL catalog DDN file'), {target: {files: [{size: source.length, text: async () => source}]}});
+    fireEvent.change(screen.getByLabelText('PostgreSQL catalog SBN file'), {target: {files: [{size: source.length, text: async () => source}]}});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
     post.mockResolvedValue({...result, snapshot: {...snapshot, files: {'catalog.ddn': '// newer capture'}}});
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
@@ -85,12 +85,12 @@ describe('PostgreSQL native catalog DDN', () => {
     const post = jest.fn().mockResolvedValue({...result, diagram});
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Display'}));
     fireEvent.click(await screen.findByRole('option', {name: 'Relational diagram'}));
     expect(mockViewer.snapshot.entry).toBe('relations.ddn');
     expect(mockViewer.snapshot.view).toBe('relations_1');
-    fireEvent.click(screen.getByRole('button', {name: 'Edit DDN draft'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Edit SBN draft'}));
     expect(mockDesigner.snapshot.entry).toBe('catalog.ddn');
   });
 
@@ -100,14 +100,14 @@ describe('PostgreSQL native catalog DDN', () => {
     const post = jest.fn().mockResolvedValue({...result, diagram});
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
-    fireEvent.click(screen.getByRole('button', {name: 'Edit relational DDN'}));
+    await screen.findByText('Native SBN viewer');
+    fireEvent.click(screen.getByRole('button', {name: 'Edit relational SBN'}));
     expect(mockDesigner.snapshot).toEqual(diagram.snapshot);
     const draft = {...diagram.snapshot, files: {'relations.ddn': 'authored relations'}};
     act(() => mockDesigner.onReady({snapshot: async () => draft}));
     post.mockResolvedValue({baseline: 'original catalog', desired: 'authored catalog'});
     fireEvent.click(screen.getByRole('button', {name: 'Keep draft'}));
-    await waitFor(() => expect(screen.queryByText('Native DDN designer')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText('Native SBN designer')).not.toBeInTheDocument());
     expect(post).toHaveBeenLastCalledWith({action: 'postgresql_relational_review', request: {
       database_target_id: 'postgresql-database:42', include_system: false, original: diagram.snapshot, snapshot: draft}});
     post.mockResolvedValue({operations: [], blockers: []});
@@ -124,8 +124,8 @@ describe('PostgreSQL native catalog DDN', () => {
     const post = jest.fn().mockResolvedValue(result);
     render(<Component post={post} databaseTargetId="postgresql-database:42" />);
     fireEvent.click(await screen.findByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
-    fireEvent.change(screen.getByLabelText('PostgreSQL catalog DDN file'), {target: {files: [{size: 5, text: async () => 'draft'}]}});
+    await screen.findByText('Native SBN viewer');
+    fireEvent.change(screen.getByLabelText('PostgreSQL catalog SBN file'), {target: {files: [{size: 5, text: async () => 'draft'}]}});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
     post.mockResolvedValue(plan);
     fireEvent.click(screen.getByRole('button', {name: 'Preview native changes'}));
@@ -157,8 +157,8 @@ it('ignores a source capture that completes after selecting another database', a
   const post=jest.fn().mockResolvedValue(result);
   const {rerender}=render(<Component post={post} databaseTargetId="postgresql-database:42" />);
   fireEvent.click(await screen.findByRole('button',{name:'Capture metadata'}));
-  await screen.findByText('Native DDN viewer');
-  fireEvent.click(screen.getByRole('button',{name:'Edit DDN draft'}));
+  await screen.findByText('Native SBN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Edit SBN draft'}));
   let complete;
   act(()=>mockDesigner.onReady({snapshot:()=>new Promise(resolve=>{complete=resolve;})}));
   fireEvent.click(screen.getByRole('button',{name:'Keep draft'}));

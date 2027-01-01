@@ -9,7 +9,7 @@
 
 """The geographic profiles ``geo.outline@1``, ``geo.symbols@1`` and ``geo.choropleth@1`` (analytics module section 14.1, tier 2 "map").
 
-ScratchRobin's own implementation of what the DDN reference tools draw for them (``data-geo.ts``): the six projections, the antimeridian and
+ScratchBird Studio's own implementation of what the DDN reference tools draw for them (``data-geo.ts``): the six projections, the antimeridian and
 hemisphere clipping, the GeoJSON reader and the outline, symbol and choropleth marks. Like every data view it draws through
 :class:`datascene.DataScene`; :func:`build` returns the items and the size of the frame (the same contract as :func:`chart.build`).
 

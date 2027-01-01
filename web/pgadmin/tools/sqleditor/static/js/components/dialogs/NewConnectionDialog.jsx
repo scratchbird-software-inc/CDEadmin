@@ -64,7 +64,7 @@ export default function NewConnectionDialog({onClose, onSave}) {
             'error',
             err,
             'Connection error',
-            gettext('Connection to ScratchRobin server has been lost.')
+            gettext('Connection to ScratchBird Studio server has been lost.')
           );
         } else {
           queryToolCtx.modal.showModal(

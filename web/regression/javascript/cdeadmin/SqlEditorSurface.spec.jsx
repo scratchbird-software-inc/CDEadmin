@@ -340,7 +340,7 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
       fireEvent.click(within(underTabs).getByRole('tab', {name: 'Query'}));
     });
 
-    // 5. Switch Pill 1 to `Visual Builder` -> 100% Area 3e is RobinTiledCanvas + Right Drawer opens Visual Inspector!
+    // 5. Switch Pill 1 to `Visual Builder` -> 100% Area 3e is StudioTiledCanvas + Right Drawer opens Visual Inspector!
     const vbBtn = screen.getByRole('radio', {name: 'Visual Builder'});
     await act(async () => {
       fireEvent.click(vbBtn);
@@ -833,7 +833,7 @@ describe('Surface 2 — SqlEditorSurface & SurfaceExportDialog', () => {
     expect(document.querySelector('[data-cdeadmin-qa-key="sql-editor-surface"]')).not.toBeNull();
   });
 
-  test('Visual Builder renders SVG diagram cards on RobinTiledCanvas when dragging Tables, Views & Selectable Stored Procedures', async () => {
+  test('Visual Builder renders SVG diagram cards on StudioTiledCanvas when dragging Tables, Views & Selectable Stored Procedures', async () => {
     const buildMockScene = (model) => {
       const nodes = (model.tables || []).map((t, i) => {
         const isProc = t.resource_kind === 'procedure';

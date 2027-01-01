@@ -45,7 +45,7 @@ def installation():
 def admission(connection, plan,replicas=None):
     op=plan['operations'][0];tool=installation()
     if op['context'].get('character_set_client')!='utf8mb4' or not op['context'].get('collation_connection','').startswith('utf8mb4_'):
-        raise ValueError('The admitted online-copy CLI requires UTF-8 native DDN statement context; other contexts retain native ALTER execution')
+        raise ValueError('The admitted online-copy CLI requires UTF-8 native SBN statement context; other contexts retain native ALTER execution')
     identity=rows(connection,'SELECT @@server_uuid AS server_uuid,CURRENT_USER() AS account,DATABASE() AS database_name')[0]
     if identity['server_uuid']!=plan['server_uuid'] or identity['database_name']!=plan['database']:
         raise ValueError('Online-copy review reached another native identity')

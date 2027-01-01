@@ -46,8 +46,8 @@ COMMENT_SUPPORT = {
     'postgresql': {'table': True, 'column': True},
     'firebird': {'table': True, 'column': True},
     'duckdb': {'table': True, 'column': True},
-    'mysql': {'table': True, 'column': 'a MySQL column comment is part of the column\'s whole definition (type, nullability, default); Robin does not restate a live column from the model'},
-    'mariadb': {'table': True, 'column': 'a MariaDB column comment is part of the column\'s whole definition (type, nullability, default); Robin does not restate a live column from the model'},
+    'mysql': {'table': True, 'column': 'a MySQL column comment is part of the column\'s whole definition (type, nullability, default); Studio does not restate a live column from the model'},
+    'mariadb': {'table': True, 'column': 'a MariaDB column comment is part of the column\'s whole definition (type, nullability, default); Studio does not restate a live column from the model'},
     'sqlite': {'table': 'SQLite has no comments on tables', 'column': 'SQLite has no comments on columns'},
 }
 
@@ -277,7 +277,7 @@ def comment_plan(rows: list[Mapping[str, Any]], engine: str, catalog_tables: Any
         statements.append({'element_id': row['element_id'], 'table': row['table'], 'column': row['name'] if row['kind'] == 'column' else '', 'statement': sql})
     return {'engine': engine, 'statements': statements, 'refused': refused, 'executed': False,
             'migration_sql': '\n'.join(s['statement'] for s in statements),
-            'note': 'A comment changes metadata only; no data is touched. Review the statements; Robin runs nothing until the review approves it.'}
+            'note': 'A comment changes metadata only; no data is touched. Review the statements; Studio runs nothing until the review approves it.'}
 
 
 def submit_comment_plan(plan: Mapping[str, Any], *, design_id: str, design_key: str, version: int, actor_id: int, endpoint_id: str, app: Any = None,

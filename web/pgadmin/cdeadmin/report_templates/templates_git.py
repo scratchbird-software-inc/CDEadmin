@@ -45,7 +45,7 @@ class TemplateGit:
         try:
             out = git_store.commit_file(self._repo(), self.rel(template_id), text.encode('utf-8'), subject='Template %s (%s, version %d)' % (found['name'], found['status'], found['version']),
                                         trailers={'Template-Id': template_id, 'Template-Status': found['status'], 'Template-Version': found['version'], 'Saved-By': user_id},
-                                        author=author or 'ScratchRobin')
+                                        author=author or 'ScratchBird Studio')
         except BIJobError as error:
             raise ReportStoreError('Saving to Git failed: %s' % error) from None
         return out

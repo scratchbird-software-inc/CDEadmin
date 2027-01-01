@@ -1,4 +1,4 @@
-"""Explicit DDN relationship intent becomes reviewed native foreign-key clauses."""
+"""Explicit SBN relationship intent becomes reviewed native foreign-key clauses."""
 import json
 from .firebird_catalog_import import _equal
 from .mysql_schema_plan import parts

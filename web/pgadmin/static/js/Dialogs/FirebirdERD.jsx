@@ -45,7 +45,7 @@ export default function FirebirdERD({diagram, post, databaseTargetId, generation
   };
   const closeEditor = async () => {
     try {await captureEditor(); editor.current = null; setEditing(false);}
-    catch {setError('Unable to capture the current design. Keep the editor open and download it from DDN.');}
+    catch {setError('Unable to capture the current design. Keep the editor open and download it from SBN.');}
   };
   if (diagram.unavailable) return <Alert severity="warning">Relational diagram unavailable: {diagram.unavailable}</Alert>;
   return <Box sx={{display: 'flex', flexDirection: 'column', minHeight: 600, gap: 1}}>
@@ -60,7 +60,7 @@ export default function FirebirdERD({diagram, post, databaseTargetId, generation
       }}>Open in ERD Designer</Button>
       <Button disabled={editing || merging || reviewing} onClick={() => {
         seed.current = snapshot(); editor.current = null; setEditing(true);
-      }}>Edit relational diagram in DDN</Button>
+      }}>Edit relational diagram in SBN</Button>
       <Button component="label" disabled={merging || reviewing}>Load relational design
         <input hidden type="file" disabled={merging || reviewing} aria-label="Relational design file" onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
@@ -71,7 +71,7 @@ export default function FirebirdERD({diagram, post, databaseTargetId, generation
             validateDDNSnapshot(value);
             if (serial !== fileToken.current) return;
             setEditing(false); setDraft(value); selected.current = {entry: value.entry, view: value.view}; setError(null);
-          } catch {if (serial === fileToken.current) setError('Load a valid UTF-8 DDN workspace JSON file, maximum 8 MiB.');}
+          } catch {if (serial === fileToken.current) setError('Load a valid UTF-8 SBN workspace JSON file, maximum 8 MiB.');}
         }} />
       </Button>
       <Button onClick={async () => download(JSON.stringify(editing ? await captureEditor() : snapshot()), `${engine}-relations.ddn-workspace.json`, 'application/json')}>Download relational design</Button>

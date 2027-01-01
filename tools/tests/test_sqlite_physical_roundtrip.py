@@ -158,7 +158,7 @@ def test_omitted_vocabulary_is_not_deletion_or_clear_intent(env):
 # ------------------------------------------------------------------ renames
 
 def rename_plan(env, result):
-    """Diagram handoff -> native rename design (desired DDN) -> native rename plan."""
+    """Diagram handoff -> native rename design (desired SBN) -> native rename plan."""
     from pgadmin.cdeadmin.workspace import sqlite_rename
     baseline = read_catalog(result['baseline'], engine='sqlite')
     desired, selected, _ = sqlite_rename.generate(baseline, result['renames'])

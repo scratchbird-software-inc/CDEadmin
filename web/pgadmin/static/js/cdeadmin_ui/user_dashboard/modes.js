@@ -24,7 +24,7 @@ export function isMode(mode) {
   return MODES.includes(mode);
 }
 
-// After a crash or a restart Robin comes back locked on the dashboard, not to an
+// After a crash or a restart Studio comes back locked on the dashboard, not to an
 // empty window; a fresh sign-in opens it.
 export function startMode({resumed = false} = {}) {
   return resumed ? 'locked' : 'open';

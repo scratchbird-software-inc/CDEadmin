@@ -1,6 +1,6 @@
-"""ScratchRobin's DDN capture shares frozen profile data between runtimes.
+"""ScratchBird Studio's DDN capture shares frozen profile data between runtimes.
 
-Owner direction 2026-11-07: ScratchRobin extends its own DDN capture through
+Owner direction 2026-11-07: ScratchBird Studio extends its own DDN capture through
 reviewed consumer patches in tools/dependency_patches and pushes nothing back
 to the DDN repository. The registry pack cache patch keeps one frozen copy
 of each deep-frozen profile, lets freeze() skip what is already deep-frozen,
@@ -8,7 +8,7 @@ and builds each profile descriptor once, so the DDN surfaces of every engine
 (catalogs, diagrams, dashboards) stop copying and re-freezing about 480 KB of
 profile data for each runtime and verifier.
 
-These tests check the vendored distribution that ScratchRobin ships: the
+These tests check the vendored distribution that ScratchBird Studio ships: the
 modules the browser loads and the single-file bundles the jest suite loads.
 They also check that the patch refuses a changed DDN source instead of
 skipping an edit.

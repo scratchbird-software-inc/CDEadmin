@@ -1,4 +1,4 @@
-"""Native DuckDB identities survive catalog capture and public DDN rendering."""
+"""Native DuckDB identities survive catalog capture and public SBN rendering."""
 
 import json
 from pathlib import Path

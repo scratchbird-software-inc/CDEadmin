@@ -191,7 +191,7 @@ export class BIJobsClient {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/push`, {}));
   }
 
-  /** Commits the job's DDN file to its repository (local only; nothing is pushed). */
+  /** Commits the job's SBN file to its repository (local only; nothing is pushed). */
   gitCommit(jobId, message = '') {
     return call(() => this.api.post(`${ROOT}/${seg(jobId)}/git/commit`, {message}));
   }

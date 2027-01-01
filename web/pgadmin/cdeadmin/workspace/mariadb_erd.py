@@ -1,4 +1,4 @@
-"""Map native MariaDB relations into shared public DDN graph notation."""
+"""Map native MariaDB relations into shared public SBN graph notation."""
 from .mysql_erd import build_diagram as _build
 
 

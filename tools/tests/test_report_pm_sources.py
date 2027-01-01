@@ -121,7 +121,7 @@ def test_backup_proof_says_not_recorded_where_nothing_is_written_down(store):
     assert by['Orders'][2] == 'passed' and by['Orders'][4] == 'failed' and by['Orders'][5] == 'A backup and a restore test are recorded' and by['Billing'][5] == 'A backup is recorded; it was never test restored'
     assert by['Billing'][2] == 'unknown' and by['Billing'][4] == 'not recorded' and by['Empty'][1:] == ['', 'not recorded', '', 'not recorded', 'Not recorded']
     columns, rows = sources.provider({'kind': 'backup', 'report': 'records', 'days': 36500})
-    assert len(rows) == 3 and {r[5] for r in rows} == {'by Robin', 'made elsewhere, not verified'} and rows[0][1] == 'Billing'
+    assert len(rows) == 3 and {r[5] for r in rows} == {'by Studio', 'made elsewhere, not verified'} and rows[0][1] == 'Billing'
     assert ReportSources(backup=backup_adapter(records, 2)).provider({'kind': 'backup', 'report': 'records', 'days': 36500})[1] == []      # another person's records are not read
 
 

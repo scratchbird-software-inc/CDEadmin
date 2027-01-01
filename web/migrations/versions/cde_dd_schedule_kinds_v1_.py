@@ -32,16 +32,29 @@ depends_on = None
 TABLE = 'cde_dd_etl_schedule'
 
 
+UNIQUE = 'uq_cde_dd_etl_schedule_pipeline'
+
+
+def rename(*pairs):
+    # Firebird, the normal configuration store, words this differently and refuses to rename a column that a unique rule uses, so the rule is
+    # taken off and put back. SQLite renames the column inside the rule by itself and cannot drop a rule without copying the table.
+    firebird = op.get_bind().dialect.name.startswith('firebird')
+    if firebird:
+        op.drop_constraint(UNIQUE, TABLE, type_='unique')
+    for old, new in pairs:
+        op.execute('ALTER TABLE %s %s %s TO %s' % (TABLE, 'ALTER COLUMN' if firebird else 'RENAME COLUMN', old, new))
+    if firebird:
+        op.create_unique_constraint(UNIQUE, TABLE, ['user_id', pairs[0][1]])
+
+
 def upgrade():
     # Plain statements, not a batch copy: the table is referenced by delegations and occurrences, and SQLite's copy-and-drop would delete them.
-    op.execute('ALTER TABLE %s RENAME COLUMN pipeline_id TO subject_id' % TABLE)
-    op.execute('ALTER TABLE %s RENAME COLUMN pipeline_version TO subject_version' % TABLE)
+    rename(('pipeline_id', 'subject_id'), ('pipeline_version', 'subject_version'))
     op.add_column(TABLE, sa.Column('kind', sa.String(length=16), nullable=False, server_default='pipeline'))
 
 
 def downgrade():
     # Schedules of captures and replication have no place in the old shape; their delegations and occurrences go with them.
     op.execute("DELETE FROM %s WHERE kind <> 'pipeline'" % TABLE)
-    op.execute('ALTER TABLE %s DROP COLUMN kind' % TABLE)
-    op.execute('ALTER TABLE %s RENAME COLUMN subject_version TO pipeline_version' % TABLE)
-    op.execute('ALTER TABLE %s RENAME COLUMN subject_id TO pipeline_id' % TABLE)
+    op.drop_column(TABLE, 'kind')
+    rename(('subject_id', 'pipeline_id'), ('subject_version', 'pipeline_version'))

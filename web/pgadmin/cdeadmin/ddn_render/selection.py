@@ -9,7 +9,7 @@
 
 """View selection rules (``selection.rule``, or a view's own ``roles``/``filters``/``from``/``via``).
 
-ScratchRobin's own implementation of the evaluation the DDN reference performs in ``ruleItems`` of ``selection.ts``. A rule picks items by role, by ``eq``/``in``
+ScratchBird Studio's own implementation of the evaluation the DDN reference performs in ``ruleItems`` of ``selection.ts``. A rule picks items by role, by ``eq``/``in``
 conditions on their own properties and by bounded traversal of connectors; it says which items a view shows and is evaluated each time the view is read. Rules
 are data: nothing a record holds is run as code. Only the items matter to the data views (a table of decision rules reads the rule rows a rule selects); the
 reference's verifier diagnostics (``DDN-SELECTION-*``) are returned for callers that want them.

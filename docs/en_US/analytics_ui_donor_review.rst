@@ -21,7 +21,7 @@ Sources (cloned under ``/home/dcalford/Sandbox/donor_release_acquisition/``):
   listed once in section 8.
 * **Apache Superset** release ``6.1.0``.
 * **Microsoft SSIS and SSAS** cannot be reviewed (closed source). Their role is
-  conceptual only: SSIS informs data movement and scheduling (already ScratchRobin
+  conceptual only: SSIS informs data movement and scheduling (already ScratchBird Studio
   ETL and migration surfaces), SSAS informs the semantic/cube model (already the
   cube designer and the BI models store). No SSIS/SSAS screen is claimed here.
 
@@ -40,13 +40,13 @@ Each row is one normalised function or form with a stable identifier. **M** and
 **S** say whether Metabase and Superset have it; "-" means they do not (or
 it is enterprise-only). **Disp.** is the proposed disposition:
 
-``R``  Reuse an existing ScratchRobin component or backend as is.
+``R``  Reuse an existing ScratchBird Studio component or backend as is.
 
 ``A``  Adopt: build it for BI, using the shared primitives.
 
 ``D``  Defer: valuable but outside the first BI release (reason stated).
 
-``X``  Exclude: not appropriate for ScratchRobin (reason stated).
+``X``  Exclude: not appropriate for ScratchBird Studio (reason stated).
 
 Dispositions are proposals for the owner. They apply the recorded owner decisions
 (designs stored as DDN with versions and acceptance, no write-back in the first
@@ -61,13 +61,13 @@ SQL builder).
    (question/chart, dashboard, model/dataset, metric) is an item that lives in
    a library, has an owner, a description, a history, favourites and sharing.
    Metabase organises items in a collection tree; Superset in flat lists with
-   tags, certification and favourites. ScratchRobin should offer the tree
+   tags, certification and favourites. ScratchBird Studio should offer the tree
    (a drawer navigator fits the Data Navigator pattern) plus tags and
    certification.
 #. **Authoring is split into a guided builder and a code editor**, both ending
    in the same visual result. Metabase's guided builder is a vertical chain of
    steps (data, join, custom column, filter, summarise, sort, limit). Superset's
-   is a form of query controls beside a chart. ScratchRobin already has a visual
+   is a form of query controls beside a chart. ScratchBird Studio already has a visual
    SQL builder and a SQL editor, which maps to both.
 #. **Charts are a catalogue with per-type settings.** Superset has more than 60
    chart types; Metabase about 20. Settings fall into the same few groups:
@@ -78,13 +78,13 @@ SQL builder).
    viewing mode (matches the owner's display-only viewer rule).
 #. **Data modelling is a thin semantic layer.** Both let users curate field
    meaning, formats, metrics, reusable filters and (Superset) folders and row-level
-   rules. ScratchRobin has a richer cube designer and BI models store already.
+   rules. ScratchBird Studio has a richer cube designer and BI models store already.
 #. **Administration is large but mostly generic** (users, groups, permissions,
-   authentication, email/Slack, caching, tasks, logs, themes). ScratchRobin already
+   authentication, email/Slack, caching, tasks, logs, themes). ScratchBird Studio already
    owns these at the project level and must not duplicate them inside BI.
 #. **The two products differ most in what they hide.** Metabase hides SQL from
    most users and leads with questions and dashboards; Superset exposes the
-   dataset/control panel directly. A ScratchRobin BI that uses one consistent
+   dataset/control panel directly. A ScratchBird Studio BI that uses one consistent
    TiB per task and shows capability honestly can serve both audiences.
 
 2. Normalised functions
@@ -1287,8 +1287,8 @@ when built; those marked **reuse** already exist.
 * **Drag and drop** (cards, filters, columns, items to collections) with a keyboard
   alternative for each.
 
-5. What the donors do that ScratchRobin deliberately does not
---------------------------------------------------------------
+5. What the donors do that ScratchBird Studio deliberately does not
+-------------------------------------------------------------------
 
 * No second user, authentication or connection manager inside BI (J01, J02, C01).
 * No write-back actions in the first release (G16).
@@ -1330,4 +1330,4 @@ dependency graph and diagnostics, schema viewer, data apps, Python transforms,
 content verification, group managers and application permissions, audit and
 usage analytics, session management, content translation, custom
 visualisations, per-item caching and editable tables. These were not reviewed;
-ScratchRobin decides its own scope for similar needs from its own requirements.
+ScratchBird Studio decides its own scope for similar needs from its own requirements.

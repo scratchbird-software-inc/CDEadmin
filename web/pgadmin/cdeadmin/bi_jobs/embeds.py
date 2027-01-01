@@ -93,11 +93,11 @@ def normalize_embed(raw: Any, job: Mapping, caps: Mapping) -> dict:
 
 def display_widget(job: Mapping, display: Mapping, filters: Mapping, reader, max_rows: int) -> dict:
     """The widget of one display (the card the picture draws) and its table, under the result policy and the filters."""
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     from .display import viewer_ddn
     capped = dict(display, row_limit=min(display.get('row_limit', max_rows), max_rows))
     table = display_table(reader, job, capped, filters)
-    widget = compile_robin_scene(viewer_ddn(capped, table['columns'], table['rows']), view_id=None)['widgets'][0]
+    widget = compile_studio_scene(viewer_ddn(capped, table['columns'], table['rows']), view_id=None)['widgets'][0]
     if widget.get('widget_kind') == 'data_grid':                       # a table display: the header row, then the rows
         widget = {'chart_type': 'table', 'rows': [list(widget.get('headers') or table['columns'])] + [list(r) for r in widget.get('rows') or []],
                   'settings': widget.get('settings')}

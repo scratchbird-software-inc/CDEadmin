@@ -42,7 +42,7 @@ describe('Registered server catalog capture', () => {
     fireEvent.click(screen.getByLabelText('First'));
     fireEvent.click(screen.getByText('Capture selected database catalogs'));
     expect(await screen.findByText(/First: failed/)).toBeVisible();
-    expect(screen.queryByText('Download this database DDN')).toBeNull();
+    expect(screen.queryByText('Download this database SBN')).toBeNull();
   });
   it('discards a pending response when endpoint scope changes', async () => {
     let resolve;

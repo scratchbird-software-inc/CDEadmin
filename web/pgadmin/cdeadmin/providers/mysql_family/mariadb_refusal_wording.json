@@ -871,7 +871,7 @@
   "Private completion release is unconfirmed": {
    "code": "operation_state_unclear"
   },
-  "Rebuild the ScratchRobin MariaDB connector: native unbuffered fetch error handling is required": {
+  "Rebuild the ScratchBird Studio MariaDB connector: native unbuffered fetch error handling is required": {
    "code": "provider_unavailable"
   },
   "Record the authorized external transaction-manager decision": {
@@ -1231,7 +1231,7 @@
   "Conflicting MariaDB temporary table selections",
   "Conflicting MariaDB test/example module filter options",
   "DATA DIRECTORY and INDEX DIRECTORY are create-only in MariaDB; ALTER TABLE cannot change them",
-  "DDN data capture needs 1–256 visible columns",
+  "SBN data capture needs 1–256 visible columns",
   "DISTANCE metric is supported only on VECTOR indexes",
   "Data capture exceeded 30 seconds; no partial download is available",
   "Data capture exceeds 4 MiB; no partial download is available",

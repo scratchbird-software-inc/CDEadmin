@@ -1306,7 +1306,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/MySQLServerCatalog.spec.jsx::captures no database implicitly and displays a readonly native DDN projection",
+    "web/regression/javascript/cdeadmin/MySQLServerCatalog.spec.jsx::captures no database implicitly and displays a readonly native SBN projection",
     "tools/tests/test_mysql_server_plan.py::test_server_receipts_survive_restart_keep_prefix_and_never_redispatch",
     "tools/tests/test_mariadb_server_plan.py::test_exact_account_names_and_missing_selection_never_requests_removal"
    ]
@@ -1375,7 +1375,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/MySQLCatalog.spec.jsx::binds saved baseline and desired DDN to fresh native review without applying",
+    "web/regression/javascript/cdeadmin/MySQLCatalog.spec.jsx::binds saved baseline and desired SBN to fresh native review without applying",
     "tools/tests/test_mysql_schema_apply.py::test_native_lock_precedes_revalidation_dispatch_and_rediscovery"
    ]
   },
@@ -2203,7 +2203,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030588: observes, previews, reviews and applies retained-session DDN schema changes"
+    "web/regression/javascript/cdeadmin/DuckdbAdminAndSurfaces.spec.jsx::SR-F-030588: observes, previews, reviews and applies retained-session SBN schema changes"
    ]
   },
   {

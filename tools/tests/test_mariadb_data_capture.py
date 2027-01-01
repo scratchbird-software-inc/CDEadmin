@@ -1,4 +1,4 @@
-"""Exact relation scope, bounded static DDN and independent read-only cleanup."""
+"""Exact relation scope, bounded static SBN and independent read-only cleanup."""
 import json
 from unittest.mock import Mock
 import pytest

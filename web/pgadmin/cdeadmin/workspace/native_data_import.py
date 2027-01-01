@@ -1,4 +1,4 @@
-"""Reviewed typed DDN imports on independent PostgreSQL/DuckDB/SQLite sessions."""
+"""Reviewed typed SBN imports on independent PostgreSQL/DuckDB/SQLite sessions."""
 import base64
 from contextlib import contextmanager
 import hashlib

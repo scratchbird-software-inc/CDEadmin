@@ -355,7 +355,7 @@ export default function MySQLUtilityWorkspace({
                 label={gettext('Execution host')}
                 size="small"
                 options={[
-                  {value: 'local', label: gettext('Local ScratchRobin host')},
+                  {value: 'local', label: gettext('Local ScratchBird Studio host')},
                   {value: 'container', label: gettext('Docker / OCI container')},
                   {value: 'ssh', label: gettext('Remote SSH host')},
                 ]}

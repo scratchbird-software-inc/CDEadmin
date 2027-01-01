@@ -1,12 +1,12 @@
 .. _cdeadmin_architecture:
 
 *************************************
-ScratchRobin CDE Admin architecture
+ScratchBird Studio architecture
 *************************************
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 29 of 37 labels and names this page puts in emphasis or literal text are present in the application's source. **8 were not found**: "%(name)s", "complete: true", "connect as another user", "encoding: base64", "encoding: decimal", "encoding: integer", "isc_info_att_charset", "{"array_upload": "reference"}". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
-ScratchRobin CDE Admin is a provider-driven administration platform. Shared
+ScratchBird Studio is a provider-driven administration platform. Shared
 code owns presentation, security boundaries, persistence, orchestration and
 audit behavior. A provider owns the exact semantics of an engine. Common code
 must not infer that an engine accepts PostgreSQL SQL, object names, metadata,
@@ -673,7 +673,7 @@ Security and transaction authority
 ==================================
 
 Secrets are stored separately from route metadata and are encrypted through
-the CDEadmin credential boundary. Transient alternate principals are not saved
+the ScratchBird Studio credential boundary. Transient alternate principals are not saved
 as defaults. Common failover may select a route before a session exists, but it
 does not replay mutations. Commit, rollback and transaction/session state are
 reported by the provider that owns the native session.
@@ -821,7 +821,7 @@ MariaDB native query fidelity
 MariaDB query cursors must preserve SQL NULL separately from zero and partial
 calendar dates, negative and extended TIME values, and fractional seconds.
 Connector/Python 1.1.14 converts some valid MariaDB temporal values to Python
-None or raises before converter callbacks run. The pinned ScratchRobin build
+None or raises before converter callbacks run. The pinned ScratchBird Studio build
 therefore applies the opt-in ``cdeadmin_exact_temporals`` cursor extension in
 ``tools/driver_patches/mariadb-1.1.14-exact-temporals.patch``. It returns temporal
 text from both native text and binary result protocols. Catalog cursors retain

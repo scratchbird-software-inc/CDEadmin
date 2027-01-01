@@ -19,9 +19,9 @@ import {usePgAdmin} from '../../../static/js/PgAdminProvider';
 
 const FAMILY_BRANDS = [
   {iconKey: 'brand.scratchbird', name: 'ScratchBird'},
-  {iconKey: 'brand.scratchrobin', name: 'ScratchRobin'},
+  {iconKey: 'brand.scratchrobin', name: 'ScratchBird Studio'},
   {iconKey: 'brand.scratchweaver', name: 'ScratchWeaver'},
-  {iconKey: 'brand.ddn', name: 'DDN'},
+  {iconKey: 'brand.ddn', name: 'SBN'},
   {iconKey: 'brand.opensource', name: 'Open Source'},
 ];
 
@@ -105,10 +105,10 @@ export default function AboutComponent() {
           borderBottom: '1px solid var(--sr-border-default, rgba(128,128,128,0.28))',
         }}
       >
-        <Icon iconKey="brand.scratchrobin" label="ScratchRobin" size="48px" />
+        <Icon iconKey="brand.scratchrobin" label="ScratchBird Studio" size="48px" />
         <div style={{minWidth: 0, flex: 1}}>
           <div style={{fontWeight: 700, fontSize: '1.15rem'}}>
-            {aboutData.product_name || 'ScratchRobin'}
+            {aboutData.product_name || 'ScratchBird Studio'}
           </div>
           {releaseText && (
             <div
@@ -197,7 +197,7 @@ export default function AboutComponent() {
           mono
         />
         <AboutFieldRow
-          label={gettext('ScratchRobin Configuration Database')}
+          label={gettext('ScratchBird Studio Configuration Database')}
           value={aboutData.config_db}
           mono
         />
@@ -211,7 +211,7 @@ export default function AboutComponent() {
       {aboutData.settings && (
         <Box sx={{flex: 1, display: 'flex', flexDirection: 'column', minHeight: 140}}>
           <div style={{fontWeight: 700, fontSize: '0.82rem', marginBottom: 4}}>
-            {gettext('ScratchRobin Server Configuration')}
+            {gettext('ScratchBird Studio Server Configuration')}
           </div>
           <Box sx={{flex: 1, minHeight: 0}}>
             <InputSQL

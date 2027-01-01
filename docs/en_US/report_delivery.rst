@@ -6,14 +6,14 @@ Authenticated report delivery
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the code that day: every setting named exists, with the defaults stated (90 days, 10 minutes, a 30-day grant; the maximum lateness default is 3600 seconds), the two worker commands and their options exist, the profile keys are the ones the service reads, the grant envelope is AES-GCM, and the entry point `pgAdmin4:app` exists. The delivery, retry, cancellation and key-rotation behaviour described was not re-run.*
 
-CDEadmin can deliver an already generated, bounded and redacted result export
+ScratchBird Studio can deliver an already generated, bounded and redacted result export
 through authenticated SMTP or S3-compatible object storage. Delivery profiles
 are server-side configuration. Semantic models and browser requests contain a
 profile identifier and destination only; they never contain transport
 credentials.
 
 Every delivery has a caller-generated idempotency key and a durable occurrence
-record. CDEadmin records ``delivering`` before contacting the transport and
+record. ScratchBird Studio records ``delivering`` before contacting the transport and
 does not automatically retry. If a transport call may have succeeded but its
 response is unavailable, the occurrence is recorded as ``outcome_unknown``.
 An operator must inspect the destination before deciding whether to submit a
@@ -57,7 +57,7 @@ Object-storage profiles
 
 S3-compatible profiles fix the bucket and optional prefix on the server. A
 browser may supply only a single filename, so it cannot select another bucket
-or escape the prefix. CDEadmin sends a SHA-256 checksum, requires server-side
+or escape the prefix. ScratchBird Studio sends a SHA-256 checksum, requires server-side
 encryption, and can use the standard boto3 credential chain, a named AWS
 profile, or an assumed role::
 
@@ -76,7 +76,7 @@ profile, or an assumed role::
     }
 
 For a non-AWS S3-compatible service, set ``endpoint_url`` and provide its
-credentials through the boto3 credential chain visible to the CDEadmin
+credentials through the boto3 credential chain visible to the ScratchBird Studio
 process.
 
 Scheduled execution boundary
@@ -85,7 +85,7 @@ Scheduled execution boundary
 Manual delivery runs under the authenticated endpoint owner. Unattended report
 execution uses a separate, revocable delegation for one published model,
 report, schedule, endpoint generation, route and delivery destination. The
-owner creates or refreshes that delegation while authenticated. CDEadmin
+owner creates or refreshes that delegation while authenticated. ScratchBird Studio
 copies only the required endpoint credentials into AES-256-GCM envelopes whose
 authenticated scope includes the delegation, credential, endpoint and
 generation. Browser responses and occurrence records never contain those
@@ -131,7 +131,7 @@ never retried automatically. Occurrences later than
 than executed unexpectedly.
 
 Cancellation before a claim is final. Cancellation after provider submission
-is forwarded to the provider, but CDEadmin records an unknown outcome rather
+is forwarded to the provider, but ScratchBird Studio records an unknown outcome rather
 than inferring transaction or cancellation finality. Multi-chart SMTP reports
 produce one named attachment message per chart. Multi-chart S3 reports derive
 one object name per chart from the configured object filename while retaining

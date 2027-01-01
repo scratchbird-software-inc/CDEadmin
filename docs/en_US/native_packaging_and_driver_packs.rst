@@ -9,7 +9,7 @@ Native executables and per-engine driver packs
 Status: 13 November 2026
 ========================
 
-Owner direction, 2026-11-13: ScratchRobin distributes as small, optimised,
+Owner direction, 2026-11-13: ScratchBird Studio distributes as small, optimised,
 platform-specific native executables paired with signed, platform-specific
 per-engine driver packs (``.srpack``), rather than shipping a general-purpose
 Python virtual environment, pip/wheel tooling, external vendor CLI distributions
@@ -27,15 +27,15 @@ Locked owner decisions (2026-11-13)
    its own driver pack. Multi-protocol engines (such as YugabyteDB spanning
    YSQL and YCQL) resolve multiple shared packs automatically.
 2. **Do not bundle external vendor CLI utilities.**
-   ScratchRobin does not ship vendor command-line distributions (``pg_dump``,
+   ScratchBird Studio does not ship vendor command-line distributions (``pg_dump``,
    ``pg_restore``, ``psql``, ``mysqlsh``, ``mysqlbinlog``, ``mysql``,
    ``mariadb-dump``, ``mariadb-binlog``, ``mariadb-upgrade``, ``gbak``,
    ``nbackup``, ``gfix``, ``isql``, ``fdbcli``, ``fdbbackup``, ``cqlsh``,
    ``ycqlsh``, ``nodetool``, ``sstableloader``) in Core or in driver packs.
    Administrative, backup/restore, binlog and scripting workflows execute
-   natively inside ScratchRobin over engine wire protocols, C libraries and
+   natively inside ScratchBird Studio over engine wire protocols, C libraries and
    service APIs. Users who want standalone external CLIs use the engine's own
-   installer; ScratchRobin keeps optional host binary path overrides for
+   installer; ScratchBird Studio keeps optional host binary path overrides for
    passthrough use only.
 3. **Two-tier native Python compilation (PyInstaller for iteration, Nuitka for
    releases).**
@@ -48,7 +48,7 @@ Locked owner decisions (2026-11-13)
      imports, packaged templates/catalogs, desktop sidecar startup and dynamic
      ``.srpack`` loading in under a minute.
    * **Release and nightly qualification:** ``Nuitka --standalone --lto=yes``
-     compiles ScratchRobin's Python backend and server-side DDN layout/tiling
+     compiles ScratchBird Studio's Python backend and server-side DDN layout/tiling
      libraries into native C/machine code while exporting standard
      ``libpython3.14`` C-API symbols for ``.srpack`` extension modules.
 
@@ -124,7 +124,7 @@ Native replacements for external vendor CLIs
 
    * - Subsystem
      - Retired bundled CLI
-     - Native ScratchRobin implementation
+     - Native ScratchBird Studio implementation
    * - SQLite AST schema rewriter
      - ``sqlite3`` CLI (``CDEADMIN_SQLITE_BINARY`` in
        ``sqlite_native_rebind.py``)
@@ -162,7 +162,7 @@ Native replacements for external vendor CLIs
    * - TiKV
      - *(None — first-party bridge retained)*
      - ``cdeadmin-tikv-helper`` compiled from
-       ``web/pgadmin/cdeadmin/providers/tikv/go_helper`` is ScratchRobin's own
+       ``web/pgadmin/cdeadmin/providers/tikv/go_helper`` is ScratchBird Studio's own
        first-party Go gRPC/PD adapter and ships inside the ``tikv`` pack.
 
 Driver pack format, OS loader rules and 24-engine matrix

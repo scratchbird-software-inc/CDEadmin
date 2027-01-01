@@ -62,7 +62,7 @@ def review(jobs, request, owner, endpoint, source, configuration, paths, runtime
             'warnings':['The receiver runs on the application host independently of this viewer. Only completed native files are published; partial files stay in the job workspace.',
                         'An existing archive is resumed after its latest completed segment. A failed or interrupted previous writer must be stopped and reconciled before another receiver starts.',
                         'Files are bound to the native cluster and WAL geometry. Native recovery separately establishes record validity, timeline continuity and the selected recovery target.',
-                        'Native reconnect is enabled while no_loop is false. ScratchRobin does not redispatch a stopped job or establish an application restart policy. Cancel retains already published archive files.']}
+                        'Native reconnect is enabled while no_loop is false. ScratchBird Studio does not redispatch a stopped job or establish an application restart policy. Cancel retains already published archive files.']}
     if selected['slot']:record['warnings'].append('The selected existing replication slot can retain WAL on the server while this receiver is stopped. This operation does not create or drop the slot.')
     if not selected['sync']:record['warnings'].append('Native receiver synchronization is disabled; successful streaming does not establish power-loss durability.')
     return jobs.save_review(record)

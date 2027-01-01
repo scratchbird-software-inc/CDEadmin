@@ -9,7 +9,7 @@
 
 """Git history of jobs (docs/ANALYTICS_JOB_MODEL.md, section 8).
 
-A job's DDN file is committed to a repository so that Git, not the file, holds its history.  Settings come from three scopes - the
+A job's SBN file is committed to a repository so that Git, not the file, holds its history.  Settings come from three scopes - the
 application default, a project's setting and a project's override - and the most specific scope wins per key; there is no per-job
 setting.  Everything here is **local**: it runs ``git`` with a short allow-list of local subcommands, never ``push``, ``pull``, ``fetch`` or
 ``clone``, with repository hooks switched off and with no prompt for credentials.  Publishing a repository is a separate, deliberate act
@@ -161,7 +161,7 @@ def commit_file(root: Path, rel: str, data: bytes, *, subject: str, trailers: Ma
         return {'state': 'unchanged', 'commit': head.stdout.strip() or None, 'path': rel}
     message = subject.replace('\n', ' ').replace('\r', ' ')[:200] + '\n\n' + ''.join(
         f'{k}: {str(v).replace(chr(10), " ")}\n' for k, v in trailers.items())
-    name = re.sub(r'[<>\n\r]', '', author)[:80] or 'ScratchRobin'
+    name = re.sub(r'[<>\n\r]', '', author)[:80] or 'ScratchBird Studio'
     _git(root, 'commit', '--no-verify', '-m', message, '--', rel, config={'user.name': name, 'user.email': 'scratchrobin@localhost'})
     return {'state': 'committed', 'commit': _git(root, 'rev-parse', 'HEAD').stdout.strip(), 'path': rel}
 
@@ -266,7 +266,7 @@ def _net(cwd: Path, remote: Mapping, *args: str, credential: Mapping | None = No
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GIT_OPTIONAL_LOCKS='0', LC_ALL='C', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                GIT_ASKPASS='', SSH_ASKPASS='', GIT_PROTOCOL_FROM_USER='1')
     if identity:                                 # who a commit this command may make is by (the structure repositories merge; nothing else here commits)
-        who = re.sub(r'[<>\r\n]', '', identity)[:80] or 'ScratchRobin'
+        who = re.sub(r'[<>\r\n]', '', identity)[:80] or 'ScratchBird Studio'
         env.update(GIT_AUTHOR_NAME=who, GIT_COMMITTER_NAME=who, GIT_AUTHOR_EMAIL='scratchrobin@localhost', GIT_COMMITTER_EMAIL='scratchrobin@localhost')
     for name in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_SSH', 'GIT_SSH_COMMAND', 'GIT_PROXY_COMMAND', 'GIT_EXEC_PATH'):
         env.pop(name, None)
@@ -324,7 +324,7 @@ def pull(root: Path, remote: Mapping, branch: str, *, credential: Mapping | None
         _net(root, remote, 'pull', '--ff-only', '--no-rebase', '--no-edit', '--no-recurse-submodules', '--', remote['url'], branch, credential=credential)
     except BIJobError as exc:
         if re.search(r'fast-forward|diverging', getattr(exc, 'raw', str(exc)), re.I):
-            raise BIJobError('both this repository and the remote have new commits, and ScratchRobin never merges or rewrites history for you; '
+            raise BIJobError('both this repository and the remote have new commits, and ScratchBird Studio never merges or rewrites history for you; '
                              'bring the remote\'s changes in with Git yourself, or push from a fresh clone', path='git') from None
         raise
     after = _git(root, 'rev-parse', 'HEAD', check=False).stdout.strip() or None

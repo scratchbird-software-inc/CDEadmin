@@ -13,7 +13,7 @@
 * No shell, ever. The command line is split into arguments first and macro values are put into the arguments afterwards, so a value can
   never start a second command or add an argument. (``$ARGn$`` standing alone is split, because Nagios configurations pass several options
   in one; those come from whoever wrote the configuration.)
-* Only a program whose real path is inside a configured plugin folder runs, as the Robin user, with a bare environment.
+* Only a program whose real path is inside a configured plugin folder runs, as the Studio user, with a bare environment.
 * A time limit that ends the whole process group, and a limit on how much output is kept.
 """
 

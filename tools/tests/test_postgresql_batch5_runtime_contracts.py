@@ -328,7 +328,7 @@ def test_runtime_capabilities_bundled_extensions_sql_ascii_and_pool_tls_variants
     tls_dir.mkdir(mode=0o700)
     subprocess.run(
         ['openssl', 'req', '-new', '-x509', '-days', '1', '-nodes', '-out', str(tls_dir / 'ca.crt'),
-         '-keyout', str(tls_dir / 'ca.key'), '-subj', '/CN=ScratchRobinTestCA'],
+         '-keyout', str(tls_dir / 'ca.key'), '-subj', '/CN=SBStudioTestCA'],
         check=True, capture_output=True,
     )
     for role_cn, prefix in (('127.0.0.1', 'server'), ('sr_mtls_user', 'client')):

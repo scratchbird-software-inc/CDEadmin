@@ -116,7 +116,7 @@ class AllPermissionTypes:
     # A permission is identified by its value: commands, the role editor
     # (PgAdminPermissions.all_permissions) and permission checks use it.
     # pgAdmin's own permissions have the same name and value; the
-    # ScratchRobin permissions use dotted values ('project.asset.edit').
+    # ScratchBird Studio permissions use dotted values ('project.asset.edit').
     # Until 2026-11-08 list() returned the attribute names, so roles seeded
     # from it hold names for the dotted permissions, the browser received
     # names, and every command requiring a dotted permission was hidden.

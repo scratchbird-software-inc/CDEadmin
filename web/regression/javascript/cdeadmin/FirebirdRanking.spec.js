@@ -19,7 +19,7 @@ describe('native captured ranking', () => {
     expect(rows.map(row => row.label)).toEqual(['larger', 'first', 'tiny']);
     expect(rows.every(row => row.numeric === null)).toBe(true);
   });
-  it('renders the paired DDN chart and exact table with explicit capture truncation', async () => {
+  it('renders the paired SBN chart and exact table with explicit capture truncation', async () => {
     const files = firebirdRankingFiles({
       groups: {
         schema_counts: {

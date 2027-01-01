@@ -93,7 +93,7 @@ def qualify(args):
     from pgadmin.cdeadmin.endpoints.profiles import registration_profile
     from flask import url_for
     from flask_login import login_user
-    app=create_app('ScratchRobin-owned-native-HTTP-authentication');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-owned-native-HTTP-authentication');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client()
     proof={'complete':False,'native_version':duckdb.__version__,'history_testing':'not run','full_product_complete':False,
         'httpfs_binary_sha256':hashlib.sha256(binary).hexdigest(),'httpfs_extension_version':expected_extension_version,'httpfs_source_commit':{'13e18b3':'13e18b3c9f3810334f5972b76a3acc247b28e537'}.get(expected_extension_version,'not recorded for extension version '+expected_extension_version),

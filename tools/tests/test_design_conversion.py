@@ -1,4 +1,4 @@
-"""Exercise source-preserving refresh through the adopted public DDN APIs."""
+"""Exercise source-preserving refresh through the adopted public SBN APIs."""
 from copy import deepcopy
 import subprocess
 import pytest
@@ -37,7 +37,7 @@ def test_validation_checks_preserved_views_against_new_native_blocks():
 @pytest.mark.parametrize('path',['../a.ddn','/a.ddn','a.ddna','a.ddnn','a\\b.ddn'])
 def test_source_boundary_rejects_unsupported_formats_and_paths(path):
     value=snapshot();value['files']={path:value['files']['design.ddn']};value['entry']=path
-    with pytest.raises(ValueError,match='Invalid DDN source file'):merge_design({'baseline':value,'draft':value,'incoming':value})
+    with pytest.raises(ValueError,match='Invalid SBN source file'):merge_design({'baseline':value,'draft':value,'incoming':value})
 
 
 def test_timeout_releases_capacity_and_retains_draft(monkeypatch):

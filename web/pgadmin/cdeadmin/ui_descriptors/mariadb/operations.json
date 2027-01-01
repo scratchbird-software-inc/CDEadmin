@@ -460,7 +460,7 @@
           "label": "SQL dump file",
           "control": "text",
           "required": true,
-          "help": "New file below the registered endpoint tool workspace on the ScratchRobin host. ScratchRobin writes the script and a checksum record beside it (<file>.cdeadmin.json)."
+          "help": "New file below the registered endpoint tool workspace on the ScratchBird Studio host. ScratchBird Studio writes the script and a checksum record beside it (<file>.cdeadmin.json)."
         },
         {
           "field_id": "include_schema",
@@ -666,7 +666,7 @@
       ],
       "execution_host": false,
       "produces_log": true,
-      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs.",
+      "notes": "ScratchBird Studio writes and reads the SQL script itself; no external dump or client program runs.",
       "form_reference": "SR-F-030356"
     },
     {
@@ -686,7 +686,7 @@
           "label": "SQL dump file",
           "control": "text",
           "required": true,
-          "help": "File written by ScratchRobin native backup, below the registered endpoint tool workspace. Its checksum record must be beside it."
+          "help": "File written by ScratchBird Studio native backup, below the registered endpoint tool workspace. Its checksum record must be beside it."
         },
         {
           "field_id": "confirmation",
@@ -727,7 +727,7 @@
       ],
       "execution_host": false,
       "produces_log": true,
-      "notes": "ScratchRobin writes and reads the SQL script itself; no external dump or client program runs.",
+      "notes": "ScratchBird Studio writes and reads the SQL script itself; no external dump or client program runs.",
       "form_reference": "SR-F-030357"
     },
     {
@@ -7245,7 +7245,7 @@
           "default": false
         }
       ],
-      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchBird Studio MariaDB connector and was not run here.",
       "form_reference": "SR-F-031142"
     },
     {
@@ -7297,7 +7297,7 @@
           "required": true
         }
       ],
-      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchBird Studio MariaDB connector and was not run here.",
       "form_reference": "SR-F-031143"
     },
     {
@@ -7555,7 +7555,7 @@
           "help": "The grantee may grant these privileges to others. To take that delegation away, revoke the GRANT OPTION privilege."
         }
       ],
-      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchBird Studio MariaDB connector and was not run here.",
       "form_reference": "SR-F-031144"
     },
     {
@@ -7812,7 +7812,7 @@
           "help": "Type the selected target display name when required."
         }
       ],
-      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchRobin MariaDB connector and was not run here.",
+      "notes": "MariaDB grammar: a principal is a user (name@host) or a role (name), and a role has no host. Compiled and executed against a live MariaDB 12.2.2 by tools/tests/test_mariadb_privilege_operations_live.py; the dialog round trip in test_ui_descriptor_operations_mariadb.py needs the rebuilt ScratchBird Studio MariaDB connector and was not run here.",
       "form_reference": "SR-F-031145"
     }
   ]

@@ -1,4 +1,4 @@
-/* Real Chromium qualification of the standalone public DDN APIs.
+/* Real Chromium qualification of the standalone public SBN APIs.
  * Refresh first. State and evidence live exclusively in TMPDIR. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),cp=require('node:child_process');
@@ -65,5 +65,5 @@ server.listen(0,'127.0.0.1',()=> {
  child=cp.spawn(browser,['--headless','--no-sandbox','--disable-gpu','--no-first-run','--remote-debugging-pipe','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:['ignore','ignore',errors,'pipe','pipe'],detached:process.platform!=='win32',env:{...process.env,TMPDIR:process.platform==='win32'?(process.env.TMPDIR || process.env.TEMP):'/tmp'}});
  child.on('exit',()=>{fs.closeSync(errors);fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});});
  child.on('error',error=>{console.error(error.message);process.exitCode=1;finish();});
- timer=setTimeout(()=>{console.error('DDN public API browser test timed out');process.exitCode=1;finish();},60000);
+ timer=setTimeout(()=>{console.error('SBN public API browser test timed out');process.exitCode=1;finish();},60000);
 });

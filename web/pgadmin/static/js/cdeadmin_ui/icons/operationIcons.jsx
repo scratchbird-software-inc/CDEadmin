@@ -10,7 +10,7 @@
 // Composed operation icons (owner direction 2026-12-26, hybrid method): the base is the icon of the object the operation
 // works on, or, when the operation names a subject (a cache, a key, a log), the glyph of that subject; the badge, at its
 // lower right, is the verb. A few operations (the PostgreSQL host tools) have a glyph drawn for that one operation. The key is ``operation.<verb class>.<resource kind>[.<subject>][.q_<qualifier>]``, made by
-// ``cdeadmin/operation_icons.py`` from ``ui_descriptors/operation_icons.json``. The glyphs are drawn for ScratchRobin.
+// ``cdeadmin/operation_icons.py`` from ``ui_descriptors/operation_icons.json``. The glyphs are drawn for ScratchBird Studio.
 
 const GLYPHS = {
   create: <path d="M12 5v14M5 12h14" />,

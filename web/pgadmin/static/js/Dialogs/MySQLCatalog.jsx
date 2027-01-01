@@ -118,8 +118,8 @@ export default function MySQLCatalog({post, databaseTargetId, focusImport=false}
       <FormControlLabel label="Include system objects" control={<Checkbox checked={includeSystem} disabled={busy}
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !databaseTargetId} onClick={() => run()}>Capture metadata</Button>
-      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download DDN</Button>
-      <Button component="label" disabled={busy}>Read DDN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MySQL catalog DDN file"
+      <Button disabled={busy || !shown?.snapshot} onClick={download}>Download SBN</Button>
+      <Button component="label" disabled={busy}>Read SBN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MySQL catalog SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = ++serial.current;
           event.target.value = '';
@@ -132,7 +132,7 @@ export default function MySQLCatalog({post, databaseTargetId, focusImport=false}
       <Button disabled={busy || !source || !databaseTargetId} onClick={() => run(true)}>Compare with live catalog</Button>
       <Button disabled={busy || !(source || result?.snapshot) || !databaseTargetId} onClick={generate}>Generate native SQL</Button>
       <Button disabled={busy || !metadata?.script_available} onClick={downloadSQL}>Download native SQL</Button>
-      <Button component="label" disabled={busy}>Read baseline DDN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MySQL baseline DDN file"
+      <Button component="label" disabled={busy}>Read baseline SBN<input hidden disabled={busy} type="file" accept=".ddn,.json" aria-label="MySQL baseline SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = ++serial.current; event.target.value = '';
           if(!file) return;
@@ -149,7 +149,7 @@ export default function MySQLCatalog({post, databaseTargetId, focusImport=false}
         <MenuItem value="relations" disabled={!result?.diagram?.snapshot}>Relations</MenuItem>
         <MenuItem value="data" disabled={!dataCapture?.snapshot}>Captured relation data</MenuItem>
       </TextField>
-      {shown?.views && display !== 'relations' && <TextField select size="small" label="DDN view" value={view} disabled={busy} onChange={event => setView(event.target.value)}>
+      {shown?.views && display !== 'relations' && <TextField select size="small" label="SBN view" value={view} disabled={busy} onChange={event => setView(event.target.value)}>
         {shown.views.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
       </TextField>}
     </Box>

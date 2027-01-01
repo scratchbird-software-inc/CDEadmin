@@ -12,7 +12,7 @@
 A type is a name and an ordered list of fields. Each field has a key, a label and one of these kinds:
 
 ``text``, ``number``, ``date``, ``choice``, ``person`` (a name from the local list, PM-D17),
-``link_asset`` (another asset), ``link_connection`` (a connection Robin knows) and ``url``.
+``link_asset`` (another asset), ``link_connection`` (a connection Studio knows) and ``url``.
 
 A ``date`` field may be marked **renewal** or **expiry**; those dates give the asset its status
 (ok, due soon, expired) and its reminders. The ``file`` kind of PM-AST-01 is not offered yet: files
@@ -192,7 +192,7 @@ STARTER_TYPES: tuple[tuple[str, str, list[dict[str, Any]]], ...] = (
         _f('operating_system', 'Operating system', 'text'), _f('location', 'Location', 'text'),
         _f('owner', 'Owner', 'person'), _f('support_ends', 'Support ends', 'date', date_role='expiry'),
     ]),
-    ('Database', 'A database Robin or a person manages', [
+    ('Database', 'A database Studio or a person manages', [
         _f('engine', 'Engine', 'text'), _f('engine_version', 'Version', 'text'), _f('host', 'Host', 'text'),
         _f('connection', 'Connection', 'link_connection'), _f('server', 'Server', 'link_asset'),
         _f('owner', 'Owner', 'person'), _f('last_seen', 'Last seen', 'date'),

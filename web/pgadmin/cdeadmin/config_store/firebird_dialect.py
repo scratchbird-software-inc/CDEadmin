@@ -23,7 +23,7 @@ from sqlalchemy_firebird.firebird import FBDialect_firebird
 DIALECT_NAME = 'firebird.scratchrobin'
 
 
-class ScratchRobinTypeCompiler(FBTypeCompiler):
+class SBStudioTypeCompiler(FBTypeCompiler):
     def visit_JSON(self, type_, **kw):  # noqa: N802 (SQLAlchemy visitor name)
         return self.visit_TEXT(type_, **kw)
 
@@ -31,7 +31,7 @@ class ScratchRobinTypeCompiler(FBTypeCompiler):
 _ZERO_ONE = re.compile(r'^\s*(\w+)\s*>=\s*0\s+AND\s+\1\s*<=\s*1\s*$', re.I)
 
 
-class ScratchRobinDDLCompiler(FBDDLCompiler):
+class SBStudioDDLCompiler(FBDDLCompiler):
     def visit_check_constraint(self, constraint, **kw):
         # ``flag >= 0 AND flag <= 1`` guards a 0/1 column on SQLite; a native
         # Firebird BOOLEAN already holds only true/false and cannot be
@@ -44,7 +44,7 @@ class ScratchRobinDDLCompiler(FBDDLCompiler):
         return super().visit_check_constraint(constraint, **kw)
 
 
-class ScratchRobinExecutionContext(FBDialect_firebird.execution_ctx_cls):
+class SBStudioExecutionContext(FBDialect_firebird.execution_ctx_cls):
     """Read a statement's row count without failing for DDL.
 
     SQLAlchemy 2.1 asks the cursor for ``rowcount`` right after any statement
@@ -64,13 +64,13 @@ class ScratchRobinExecutionContext(FBDialect_firebird.execution_ctx_cls):
                 self._rowcount = -1
 
 
-class ScratchRobinFirebirdDialect(FBDialect_firebird):
-    execution_ctx_cls = ScratchRobinExecutionContext
-    ddl_compiler = ScratchRobinDDLCompiler
+class SBStudioFirebirdDialect(FBDialect_firebird):
+    execution_ctx_cls = SBStudioExecutionContext
+    ddl_compiler = SBStudioDDLCompiler
     name = DIALECT_NAME
     supports_statement_cache = True
-    type_compiler_cls = ScratchRobinTypeCompiler
-    type_compiler = ScratchRobinTypeCompiler  # the base class sets both
+    type_compiler_cls = SBStudioTypeCompiler
+    type_compiler = SBStudioTypeCompiler  # the base class sets both
     # SQLAlchemy's JSON type reads these; None means the standard json module.
     _json_serializer = None
     _json_deserializer = None
@@ -78,7 +78,7 @@ class ScratchRobinFirebirdDialect(FBDialect_firebird):
 
 def register() -> None:
     """Make ``firebird+scratchrobin://`` URLs resolve (safe to call twice)."""
-    registry.register(DIALECT_NAME, __name__, 'ScratchRobinFirebirdDialect')
+    registry.register(DIALECT_NAME, __name__, 'SBStudioFirebirdDialect')
 
 
 register()

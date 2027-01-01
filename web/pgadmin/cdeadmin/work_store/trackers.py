@@ -13,7 +13,7 @@
 maps to the snapshot fields. Adding a tracker adds a declaration; ``TrackerLinks`` does not change. Built in: GitHub Issues, GitLab Issues, Jira (Cloud) and Azure DevOps work items.
 
 **What it does.** A person pastes an issue's web address; the host recognises the tracker, reads the issue once and keeps the key, title, status, assignee, priority, last-updated time, the address
-and "as of". A link may name a Robin object (an incident, an asset, a work item and so on). Refresh is on demand and by a scheduled job. A tracker that is down or slow never blocks: the link keeps its
+and "as of". A link may name a Studio object (an incident, an asset, a work item and so on). Refresh is on demand and by a scheduled job. A tracker that is down or slow never blocks: the link keeps its
 last snapshot and says why the refresh failed; a snapshot older than **twice its refresh interval** (15 minutes by default) is **stale**.
 **It never creates, edits, transitions or comments** (PM-D3): only GET requests are made.
 

@@ -1,4 +1,4 @@
-"""DuckDB DDN previews require explicit identity, grammar and three-way state."""
+"""DuckDB SBN previews require explicit identity, grammar and three-way state."""
 
 from copy import deepcopy
 

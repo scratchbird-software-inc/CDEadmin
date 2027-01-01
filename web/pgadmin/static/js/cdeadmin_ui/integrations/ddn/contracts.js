@@ -34,28 +34,28 @@ function validPath(path) {
 
 export function validateDDNFiles(value) {
   if(!value || Array.isArray(value) || typeof value !== 'object') {
-    throw new TypeError('DDN files must be an object keyed by relative path.');
+    throw new TypeError('SBN files must be an object keyed by relative path.');
   }
   const entries = Object.entries(value);
   if(entries.length === 0 || entries.length > MAX_FILES) {
-    throw new TypeError(`DDN workspaces require 1-${MAX_FILES} source files.`);
+    throw new TypeError(`SBN workspaces require 1-${MAX_FILES} source files.`);
   }
   let total = 0;
   const files = {};
   for(const [path, source] of entries) {
     if(!validPath(path) || !path.toLowerCase().endsWith('.ddn')) {
-      throw new TypeError(`Invalid DDN source path: ${path}`);
+      throw new TypeError(`Invalid SBN source path: ${path}`);
     }
     if(typeof source !== 'string') {
-      throw new TypeError(`DDN source ${path} must be text.`);
+      throw new TypeError(`SBN source ${path} must be text.`);
     }
     const bytes = new TextEncoder().encode(source).byteLength;
     if(source.length > 2000000 || bytes > MAX_FILE_BYTES) {
-      throw new TypeError(`DDN source ${path} exceeds its size limit.`);
+      throw new TypeError(`SBN source ${path} exceeds its size limit.`);
     }
     total += bytes;
     if(total > MAX_WORKSPACE_BYTES) {
-      throw new TypeError('DDN workspace exceeds its size limit.');
+      throw new TypeError('SBN workspace exceeds its size limit.');
     }
     files[path] = source;
   }
@@ -64,14 +64,14 @@ export function validateDDNFiles(value) {
 
 export function validateDDNAssetRef(value) {
   if(!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('DDN AssetRef must be an object.');
+    throw new TypeError('SBN AssetRef must be an object.');
   }
   return Object.freeze({
     schemaVersion: Number(value.schemaVersion ?? 1),
     projectId: stableId(value.projectId, 'Project ID'),
     assetId: stableId(value.assetId, 'Asset ID'),
     assetType: value.assetType === 'ddn-workspace' ? value.assetType :
-      (() => { throw new TypeError('DDN asset type must be ddn-workspace.'); })(),
+      (() => { throw new TypeError('SBN asset type must be ddn-workspace.'); })(),
     assetVersion: Number.isSafeInteger(value.assetVersion) &&
       value.assetVersion >= 0 ? value.assetVersion :
       (() => { throw new TypeError('Asset version must be non-negative.'); })(),
@@ -82,16 +82,16 @@ export function validateDDNAssetRef(value) {
 
 export function validateDDNSnapshot(value) {
   if(!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('DDN snapshot must be an object.');
+    throw new TypeError('SBN snapshot must be an object.');
   }
   if(!DDN_SNAPSHOT_FORMATS.includes(value.format)) {
-    throw new TypeError(`Unsupported DDN snapshot format: ${value.format}. Legacy diagrams require an explicit migration; their source is retained.`);
+    throw new TypeError(`Unsupported SBN snapshot format: ${value.format}. Legacy diagrams require an explicit migration; their source is retained.`);
   }
-  if(value.overrides || value.layoutState) throw new TypeError('Legacy appearance state requires explicit migration into DDN source.');
+  if(value.overrides || value.layoutState) throw new TypeError('Legacy appearance state requires explicit migration into SBN source.');
   const entry = String(value.entry ?? '').trim();
   const view = String(value.view ?? '').trim();
   if(!validPath(entry) || !view) {
-    throw new TypeError('DDN snapshot requires a valid entry and view.');
+    throw new TypeError('SBN snapshot requires a valid entry and view.');
   }
   return Object.freeze({
     format: value.format,
@@ -101,7 +101,7 @@ export function validateDDNSnapshot(value) {
   });
 }
 
-// Native design baselines are host storage attachments, never DDN source.
+// Native design baselines are host storage attachments, never SBN source.
 export function splitDDNAssetContent(content) {
   const sourceKeys=['format','entry','view','files'];
   const attachments={};
@@ -110,7 +110,7 @@ export function splitDDNAssetContent(content) {
     if(!['firebirdDesign','mysqlDesign','mariadbDesign','duckdbDesign','sqliteDesign'].includes(key) ||
         Object.keys(attachments).length || !value || Object.keys(value).join()!=='baseline' ||
         Object.keys(value.baseline || {}).sort().join()!=='entry,files,format,view') {
-      throw new TypeError('Unsupported DDN asset attachment; explicit migration is required.');
+      throw new TypeError('Unsupported SBN asset attachment; explicit migration is required.');
     }
     attachments[key]={baseline:validateDDNSnapshot(value.baseline)};
   }

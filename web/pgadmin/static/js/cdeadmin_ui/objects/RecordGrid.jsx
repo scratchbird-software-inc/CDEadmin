@@ -9,7 +9,7 @@
 
 /*
  * Standardized editable record collection grid for descriptor `grid` (and
- * `privileges`) fields, DDN designer child tables, ContractForm editable grids,
+ * `privileges`) fields, SBN designer child tables, ContractForm editable grids,
  * and VisualAdministration record lists:
  *   - Supports switchable Grid, Hybrid (active row expanded), Mini-Form, and
  *     Full-Form (single-record with First/Prev/Next/Last navigation) modes.

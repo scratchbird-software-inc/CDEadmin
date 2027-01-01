@@ -2868,6 +2868,37 @@
     "oe-tidb-client",
     "oe-vitess-client"
    ]
+  },
+  {
+   "number": 355,
+   "title": "An installation made before 28 December 2026 could not start after the update",
+   "kind": "does not work",
+   "severity": "high",
+   "state": "fixed",
+   "found": "2026-12-31",
+   "where": "platform",
+   "controls": [],
+   "fixed_in": null
+  },
+  {
+   "number": 356,
+   "title": "Opening Schema Comparison from the foot of the Applications menu shows an error",
+   "kind": "does not work",
+   "severity": "medium",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_developer",
+   "controls": []
+  },
+  {
+   "number": 357,
+   "title": "Typing in the SQL editor is slow",
+   "kind": "wrong",
+   "severity": "high",
+   "state": "open",
+   "found": "2026-12-31",
+   "where": "data_engine_manager",
+   "controls": []
   }
  ]
 }

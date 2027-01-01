@@ -38,7 +38,7 @@ describe('retained Firebird trends', () => {
     expect(result[2].reason).toBe('counter-decreased');
     expect(result[3].numeric).toBeNull();
   });
-  it('renders a real DDN point chart and audit table without interpolated lines', async () => {
+  it('renders a real SBN point chart and audit table without interpolated lines', async () => {
     const files = firebirdTrendFiles({
       samples: [sample('10'), sample('20', 10), {
         ...sample('30', 15),

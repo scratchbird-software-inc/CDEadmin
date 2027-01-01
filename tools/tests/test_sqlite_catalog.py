@@ -1,4 +1,4 @@
-"""SQLite native catalog identity, isolation and DDN exchange."""
+"""SQLite native catalog identity, isolation and SBN exchange."""
 
 import json
 from pathlib import Path

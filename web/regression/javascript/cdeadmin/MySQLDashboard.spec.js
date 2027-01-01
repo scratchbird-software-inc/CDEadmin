@@ -46,7 +46,7 @@ const envelope = files => ({
   view: 'dashboard',
   files
 });
-describe('MySQL native DDN dashboards and trends', () => {
+describe('MySQL native SBN dashboards and trends', () => {
   beforeAll(setupDDNDOM);
   it('keeps native bindings stable across source order changes and removes draft telemetry', async () => {
     const draft = await validatePublication(libraries, envelope(mysqlDashboardFiles(snapshot(), 'database')), 'database', 'mysql');

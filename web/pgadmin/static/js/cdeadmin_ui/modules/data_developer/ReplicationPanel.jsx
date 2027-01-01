@@ -37,7 +37,7 @@ export default function ReplicationPanel({client, connections = []}) {
   const d = seen?.discovery;
   return (
     <Box data-testid="replication-panel" role="group" aria-label={gettext('Replication history')} sx={{display: 'flex', flexDirection: 'column', gap: 1, padding: 1}}>
-      <p style={{margin: 0}}>{gettext('Read what a connected server says about its replication, keep it, and see what changed since the last reading. Robin reads when you ask; nothing watches in the background yet, so a gap in the history is a gap in reading, not proof that nothing happened. A failover plan lists checks and steps and is never run by Robin.')}</p>
+      <p style={{margin: 0}}>{gettext('Read what a connected server says about its replication, keep it, and see what changed since the last reading. Studio reads when you ask; nothing watches in the background yet, so a gap in the history is a gap in reading, not proof that nothing happened. A failover plan lists checks and steps and is never run by Studio.')}</p>
       {problem ? <div role="alert">{problem}</div> : null}
       <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
         <Select label={gettext('Server')} value={connection} options={[{value: '', label: connections.length ? gettext('Choose a connected server') : gettext('No database is connected')}, ...connections.map((c) => ({value: String(c.id), label: c.label || c.name || String(c.id)}))]}

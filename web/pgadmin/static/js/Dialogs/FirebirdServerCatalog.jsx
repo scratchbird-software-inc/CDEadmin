@@ -94,7 +94,7 @@ export default function FirebirdServerCatalog({endpoint, targets, post}) {
         {entries.filter(item => item.catalog).map(item => <MenuItem key={item.target_id} value={item.target_id}>{item.label}</MenuItem>)}
       </TextField>
       {entries.map(item => <Box key={item.target_id}>{item.label}: {item.status} — {item.catalog?.provenance?.coverage || 'no catalog observation'}</Box>)}
-      {chosen?.catalog && <Button onClick={() => download(chosen.catalog.snapshot, `firebird-${chosen.target_id}.ddn-workspace.json`)}>Download this database DDN</Button>}
+      {chosen?.catalog && <Button onClick={() => download(chosen.catalog.snapshot, `firebird-${chosen.target_id}.ddn-workspace.json`)}>Download this database SBN</Button>}
       <Box sx={{minHeight: 400}}><DDNViewerSurface key={view} snapshot={chosen?.catalog?.snapshot || bundle.overview} /></Box>
     </>}
   </Box>;

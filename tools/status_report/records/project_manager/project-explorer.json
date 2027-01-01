@@ -407,7 +407,7 @@
    "button": [
     "project_manager:project-explorer",
     "Files & Assets",
-    "Import DDN Snapshot"
+    "Import SBN Snapshot"
    ]
   },
   {
@@ -421,7 +421,7 @@
    "button": [
     "project_manager:project-explorer",
     "Files & Assets",
-    "Export DDN Snapshot"
+    "Export SBN Snapshot"
    ]
   },
   {

@@ -53,7 +53,7 @@ def install(native, selected, acknowledge, dispatching):
                       extract(epoch FROM backend_start)::pg_catalog.text, backend_type
                  FROM pg_catalog.pg_stat_activity WHERE pid=%s::pg_catalog.int4"""
     expected = (selected['source']['database'], selected['source']['authenticated_principal'],
-                'ScratchRobin repl temp ' + selected['exporter_job_id'])
+                'SBStudio repl temp ' + selected['exporter_job_id'])
 
     def observe(cursor):
         dispatching()

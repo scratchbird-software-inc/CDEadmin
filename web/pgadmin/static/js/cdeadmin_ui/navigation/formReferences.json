@@ -44,7 +44,7 @@
     },
     "command-palette": {
       "reference": "SR-F-030061",
-      "title": "ScratchRobin command palette"
+      "title": "ScratchBird Studio command palette"
     },
     "cube-create": {
       "reference": "SR-F-010023",
@@ -96,11 +96,11 @@
     },
     "ddn-designer": {
       "reference": "SR-F-001350",
-      "title": "DDN unified editor"
+      "title": "SBN unified editor"
     },
     "ddn-viewer": {
       "reference": "SR-F-001349",
-      "title": "Read-only DDN viewer"
+      "title": "Read-only SBN viewer"
     },
     "descriptor-form:apache_ignite:server": {
       "reference": "SR-F-030042",
@@ -1544,7 +1544,7 @@
     },
     "descriptor-operation:sqlite:database:editor_schema_capture": {
       "reference": "SR-F-030923",
-      "title": "sqlite database: Capture original-session DDN"
+      "title": "sqlite database: Capture original-session SBN"
     },
     "descriptor-operation:sqlite:database:editor_schema_columns": {
       "reference": "SR-F-030924",
@@ -1552,31 +1552,31 @@
     },
     "descriptor-operation:sqlite:database:editor_schema_preview": {
       "reference": "SR-F-030926",
-      "title": "sqlite database: Preview original-session DDN changes"
+      "title": "sqlite database: Preview original-session SBN changes"
     },
     "descriptor-operation:sqlite:database:editor_schema_receipt_cancel": {
       "reference": "SR-F-030931",
-      "title": "sqlite database: Cancel original-session DDN application"
+      "title": "sqlite database: Cancel original-session SBN application"
     },
     "descriptor-operation:sqlite:database:editor_schema_receipt_list": {
       "reference": "SR-F-030929",
-      "title": "sqlite database: Recent original-session DDN receipts"
+      "title": "sqlite database: Recent original-session SBN receipts"
     },
     "descriptor-operation:sqlite:database:editor_schema_receipt_receipt": {
       "reference": "SR-F-030930",
-      "title": "sqlite database: Inspect original-session DDN receipt"
+      "title": "sqlite database: Inspect original-session SBN receipt"
     },
     "descriptor-operation:sqlite:database:editor_schema_receipt_remove": {
       "reference": "SR-F-030932",
-      "title": "sqlite database: Remove original-session DDN receipt"
+      "title": "sqlite database: Remove original-session SBN receipt"
     },
     "descriptor-operation:sqlite:database:editor_schema_review": {
       "reference": "SR-F-030927",
-      "title": "sqlite database: Review original-session DDN changes"
+      "title": "sqlite database: Review original-session SBN changes"
     },
     "descriptor-operation:sqlite:database:editor_schema_start": {
       "reference": "SR-F-030928",
-      "title": "sqlite database: Apply reviewed original-session DDN"
+      "title": "sqlite database: Apply reviewed original-session SBN"
     },
     "descriptor-operation:sqlite:database:editor_transform_cancel": {
       "reference": "SR-F-030959",
@@ -2580,11 +2580,11 @@
     },
     "duckdb-catalog-ddn": {
       "reference": "SR-F-010000",
-      "title": "DuckDB catalog and DDN diagrams"
+      "title": "DuckDB catalog and SBN diagrams"
     },
     "duckdb-catalog-designer": {
       "reference": "SR-F-010004",
-      "title": "DuckDB DDN catalog designer"
+      "title": "DuckDB SBN catalog designer"
     },
     "duckdb-continuity-storage": {
       "reference": "SR-F-030591",
@@ -2648,11 +2648,11 @@
     },
     "duckdb-relational-diagram": {
       "reference": "SR-F-030053",
-      "title": "DuckDB relational DDN diagram"
+      "title": "DuckDB relational SBN diagram"
     },
     "duckdb-retained-schema": {
       "reference": "SR-F-030588",
-      "title": "DuckDB original-session DDN schema observe, preview, review, apply and receipts workspace"
+      "title": "DuckDB original-session SBN schema observe, preview, review, apply and receipts workspace"
     },
     "duckdb-runtime-settings": {
       "reference": "SR-F-030587",
@@ -2660,7 +2660,7 @@
     },
     "duckdb-server-catalog-ddn": {
       "reference": "SR-F-010008",
-      "title": "DuckDB registered-file DDN catalog"
+      "title": "DuckDB registered-file SBN catalog"
     },
     "duckdb-shell": {
       "reference": "SR-F-030589",
@@ -2732,7 +2732,7 @@
     },
     "firebird-catalog-designer": {
       "reference": "SR-F-001375",
-      "title": "Firebird DDN catalog design and native review handoff"
+      "title": "Firebird SBN catalog design and native review handoff"
     },
     "firebird-code-templates": {
       "reference": "SR-F-001364",
@@ -2828,7 +2828,7 @@
     },
     "firebird-relational-diagram": {
       "reference": "SR-F-001365",
-      "title": "Firebird relational DDN diagram"
+      "title": "Firebird relational SBN diagram"
     },
     "firebird-replication": {
       "reference": "SR-F-030096",
@@ -2844,7 +2844,7 @@
     },
     "firebird-schema-plan": {
       "reference": "SR-F-001371",
-      "title": "Firebird DDN schema review and application"
+      "title": "Firebird SBN schema review and application"
     },
     "firebird-server-catalog": {
       "reference": "SR-F-001376",
@@ -2936,7 +2936,7 @@
     },
     "mariadb-catalog-ddn": {
       "reference": "SR-F-001407",
-      "title": "MariaDB native catalog and DDN views"
+      "title": "MariaDB native catalog and SBN views"
     },
     "mariadb-dashboard": {
       "reference": "SR-F-001404",
@@ -2944,7 +2944,7 @@
     },
     "mariadb-dashboard-editor": {
       "reference": "SR-F-001405",
-      "title": "MariaDB DDN dashboard draft and publication"
+      "title": "MariaDB SBN dashboard draft and publication"
     },
     "mariadb-form-available-plugin": {
       "reference": "SR-F-030652",
@@ -3076,7 +3076,7 @@
     },
     "mariadb-relational-diagram": {
       "reference": "SR-F-001409",
-      "title": "MariaDB relational DDN design"
+      "title": "MariaDB relational SBN design"
     },
     "mariadb-schema-changes": {
       "reference": "SR-F-001411",
@@ -3084,7 +3084,7 @@
     },
     "mariadb-server-catalog": {
       "reference": "SR-F-001408",
-      "title": "MariaDB native server and selected database DDN collection"
+      "title": "MariaDB native server and selected database SBN collection"
     },
     "mariadb-test-data": {
       "reference": "SR-F-001410",
@@ -3128,7 +3128,7 @@
     },
     "mysql-catalog-ddn": {
       "reference": "SR-F-001393",
-      "title": "MySQL native catalog and DDN views"
+      "title": "MySQL native catalog and SBN views"
     },
     "mysql-clone": {
       "reference": "SR-F-030067",
@@ -3148,11 +3148,11 @@
     },
     "mysql-dashboard-editor": {
       "reference": "SR-F-001396",
-      "title": "MySQL DDN dashboard draft and publication"
+      "title": "MySQL SBN dashboard draft and publication"
     },
     "mysql-data-capture": {
       "reference": "SR-F-001399",
-      "title": "MySQL explicit relation data acquisition for DDN"
+      "title": "MySQL explicit relation data acquisition for SBN"
     },
     "mysql-data-drift": {
       "reference": "SR-F-030070",
@@ -3264,7 +3264,7 @@
     },
     "mysql-native-schema-preview": {
       "reference": "SR-F-001402",
-      "title": "MySQL native DDN semantic change preview"
+      "title": "MySQL native SBN semantic change preview"
     },
     "mysql-physical": {
       "reference": "SR-F-030076",
@@ -3300,7 +3300,7 @@
     },
     "mysql-relational-diagram": {
       "reference": "SR-F-001398",
-      "title": "MySQL relational DDN design and saved revisions"
+      "title": "MySQL relational SBN design and saved revisions"
     },
     "mysql-retention-schedule": {
       "reference": "SR-F-030082",
@@ -3320,7 +3320,7 @@
     },
     "mysql-server-catalog": {
       "reference": "SR-F-001400",
-      "title": "MySQL server inventory and explicit database DDN collection"
+      "title": "MySQL server inventory and explicit database SBN collection"
     },
     "mysql-source-logs": {
       "reference": "SR-F-030085",
@@ -9976,7 +9976,7 @@
     },
     "postgresql-catalog-ddn": {
       "reference": "SR-F-001381",
-      "title": "PostgreSQL native catalog DDN capture, design and comparison"
+      "title": "PostgreSQL native catalog SBN capture, design and comparison"
     },
     "postgresql-configuration": {
       "reference": "SR-F-030451",
@@ -9988,11 +9988,11 @@
     },
     "postgresql-dashboard": {
       "reference": "SR-F-001378",
-      "title": "PostgreSQL native DDN dashboard"
+      "title": "PostgreSQL native SBN dashboard"
     },
     "postgresql-dashboard-editor": {
       "reference": "SR-F-001380",
-      "title": "PostgreSQL DDN dashboard draft and publication"
+      "title": "PostgreSQL SBN dashboard draft and publication"
     },
     "postgresql-form-column": {
       "reference": "SR-F-030604",
@@ -10084,7 +10084,7 @@
     },
     "postgresql-relational-diagram": {
       "reference": "SR-F-030055",
-      "title": "PostgreSQL relational DDN diagram"
+      "title": "PostgreSQL relational SBN diagram"
     },
     "postgresql-replication-temporary": {
       "reference": "SR-F-010014",
@@ -10092,7 +10092,7 @@
     },
     "postgresql-server-catalog-ddn": {
       "reference": "SR-F-001384",
-      "title": "PostgreSQL server metadata DDN bundle"
+      "title": "PostgreSQL server metadata SBN bundle"
     },
     "postgresql-snapshot-copy": {
       "reference": "SR-F-030454",
@@ -10120,7 +10120,7 @@
     },
     "scratch-preferences": {
       "reference": "SR-F-030059",
-      "title": "ScratchRobin preferences and settings dialog"
+      "title": "ScratchBird Studio preferences and settings dialog"
     },
     "screen-mesh-create": {
       "reference": "SR-F-010029",
@@ -10156,7 +10156,7 @@
     },
     "security-access": {
       "reference": "SR-F-030060",
-      "title": "ScratchRobin security and access editor"
+      "title": "ScratchBird Studio security and access editor"
     },
     "security-principal-manager": {
       "reference": "SR-F-030653",
@@ -10196,11 +10196,11 @@
     },
     "sqlite-catalog-ddn": {
       "reference": "SR-F-001416",
-      "title": "SQLite native catalog and DDN views"
+      "title": "SQLite native catalog and SBN views"
     },
     "sqlite-catalog-designer": {
       "reference": "SR-F-001420",
-      "title": "SQLite DDN catalog designer"
+      "title": "SQLite SBN catalog designer"
     },
     "sqlite-dashboard": {
       "reference": "SR-F-001417",
@@ -10268,15 +10268,15 @@
     },
     "sqlite-relational-diagram": {
       "reference": "SR-F-030054",
-      "title": "SQLite relational DDN diagram"
+      "title": "SQLite relational SBN diagram"
     },
     "sqlite-retained-schema": {
       "reference": "SR-F-010013",
-      "title": "SQLite original-session DDN review, application and durable receipts"
+      "title": "SQLite original-session SBN review, application and durable receipts"
     },
     "sqlite-server-catalog-ddn": {
       "reference": "SR-F-001421",
-      "title": "SQLite registered-file catalog and selected DDN collection"
+      "title": "SQLite registered-file catalog and selected SBN collection"
     },
     "sqlite-session-tuning": {
       "reference": "SR-F-030566",

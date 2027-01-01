@@ -15,7 +15,7 @@ const uiCatalogs = (rawUiCatalogs && rawUiCatalogs.default) || rawUiCatalogs || 
 
 /**
  * Internationalization (i18n) catalog and translation helpers for the
- * ScratchRobin Main Navigation Menu and Shell controls across all 15
+ * ScratchBird Studio Main Navigation Menu and Shell controls across all 15
  * supported UI languages.
  */
 

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea or new feature for ScratchRobin CDE Admin
+about: Suggest an idea or new feature for ScratchBird Studio
 title: ''
 labels: Feature
 assignees: ''

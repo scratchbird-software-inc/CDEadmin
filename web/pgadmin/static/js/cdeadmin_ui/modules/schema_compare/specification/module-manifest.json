@@ -5,7 +5,7 @@
   "committedFirstParty": true,
   "assetTypes": ["cdeadmin.schema_compare.v1"],
   "surfaces": [
-    {"id": "compare_setup", "title": "Compare Setup", "description": "Choose live/project/DDN/contract endpoints and scope."},
+    {"id": "compare_setup", "title": "Compare Setup", "description": "Choose live/project/SBN/contract endpoints and scope."},
     {"id": "diff_tree", "title": "Diff Tree", "description": "Hierarchical object differences."},
     {"id": "object_diff", "title": "Object Diff", "description": "Properties, native metadata and source side-by-side."},
     {"id": "mapping_review", "title": "Mapping Review", "description": "Rename/equivalence/type mapping decisions."},

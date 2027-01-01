@@ -7,7 +7,7 @@ Two sources feed the same pipeline:
   evidence level available for MySQL in this container (see docs/en_US/ddn_physical_schema_vocabulary.rst).
 * ``LiveEnv`` (tests/test_mariadb_physical_roundtrip.py) captures a real MariaDB server.
 
-Edits go through DDN's public source-patch API (physical_roundtrip.py), exactly like a records-table edit.
+Edits go through SBN's public source-patch API (physical_roundtrip.py), exactly like a records-table edit.
 """
 import json
 import sys

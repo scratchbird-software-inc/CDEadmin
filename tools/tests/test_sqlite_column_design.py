@@ -1,4 +1,4 @@
-"""Structured native column properties produce complete DDN, not direct writes."""
+"""Structured native column properties produce complete SBN, not direct writes."""
 from contextlib import closing
 from copy import deepcopy
 import sqlite3

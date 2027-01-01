@@ -1175,7 +1175,7 @@ export function providerTreeContextActions(itemData, item=null) {
     pushCommon({
       id: 'server-endpoint-remove',
       label: gettext('Remove Server...'),
-      description: gettext('Remove this server registration from ScratchRobin'),
+      description: gettext('Remove this server registration from ScratchBird Studio'),
       iconKey: 'action.delete',
       intent: 'destructive',
       enabled: true,

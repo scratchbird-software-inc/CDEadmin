@@ -1,7 +1,7 @@
 {
   "screen_id": "cdeadmin.ai.diff_review",
   "module": "cdeadmin.ai",
-  "purpose": "SQL, DDN, contract, schema or project-asset changes.",
+  "purpose": "SQL, SBN, contract, schema or project-asset changes.",
   "primary_surface_type": "viewer",
   "entry_commands": [
     "ai.session.new"

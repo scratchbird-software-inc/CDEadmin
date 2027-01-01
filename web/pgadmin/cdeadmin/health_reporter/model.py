@@ -119,7 +119,7 @@ class Contact:
     host_commands: tuple = ()
     service_commands: tuple = ()
     enabled: bool = True
-    user: str = ''                     # the Robin user the contact is tied to (custom variable _ROBIN_USER)
+    user: str = ''                     # the Studio user the contact is tied to (custom variable _ROBIN_USER)
 
 
 @dataclass

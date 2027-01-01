@@ -53,7 +53,7 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def init_flask_app(work_dir: Path, app_name: str = 'ScratchRobin-mysql-batch7'):
+def init_flask_app(work_dir: Path, app_name: str = 'SBStudio-mysql-batch7'):
     app_dir = work_dir / 'app-state'
     app_dir.mkdir(parents=True, exist_ok=True)
     builtins.SERVER_MODE = None
@@ -185,7 +185,7 @@ def run_item2_connection_variants(output_dir: Path, tmp_dir: Path) -> Path:
     log_step('Item 2: Starting MY-AUDIT-QUAL-CONNECTION-VARIANTS...')
     work = tmp_dir / f'item2-{secrets.token_hex(4)}'
     work.mkdir(parents=True, exist_ok=True)
-    app = init_flask_app(work, 'ScratchRobin-mysql-b7-conn')
+    app = init_flask_app(work, 'SBStudio-mysql-b7-conn')
 
     import mysql.connector
     from pgadmin.cdeadmin.providers.mysql_family.provider import MYSQL_PROFILE, _create_client, _route_arguments
@@ -600,7 +600,7 @@ def run_item3_variable_assignments(output_dir: Path, tmp_dir: Path) -> Path:
     log_step('Item 3: Starting MY-AUDIT-QUAL-VARIABLE-ASSIGNMENTS...')
     work = tmp_dir / f'item3-{secrets.token_hex(4)}'
     work.mkdir(parents=True, exist_ok=True)
-    app = init_flask_app(work, 'ScratchRobin-mysql-b7-vars')
+    app = init_flask_app(work, 'SBStudio-mysql-b7-vars')
 
     import mysql.connector
     from mysql_qualification_support import server
@@ -816,7 +816,7 @@ def run_item4_object_fields(output_dir: Path, tmp_dir: Path, yparser: Path) -> P
     work = tmp_dir / f'item4-{secrets.token_hex(4)}'
     work.mkdir(parents=True, exist_ok=True)
     os.environ['CDEADMIN_MYSQL_PARSER_LIBRARY'] = str(yparser.resolve(strict=True))
-    app = init_flask_app(work, 'ScratchRobin-mysql-b7-objects')
+    app = init_flask_app(work, 'SBStudio-mysql-b7-objects')
 
     import mysql.connector
     from mysql_qualification_support import server
@@ -1016,7 +1016,7 @@ def run_item4_object_fields(output_dir: Path, tmp_dir: Path, yparser: Path) -> P
                 assert lim_apply.status_code != 200 or not lim_apply.get_json().get('success')
 
                 # Implicit DDL commit semantics: MySQL native DDL implicitly commits active transaction on the same session,
-                # while ScratchRobin visual_admin DDL uses a dedicated connection so caller's uncommitted transaction stays uncommitted!
+                # while ScratchBird Studio visual_admin DDL uses a dedicated connection so caller's uncommitted transaction stays uncommitted!
                 tx_conn = mysql.connector.connect(
                     host=route['host'], port=route['port'], user='root', password=pw, database=db_name,
                     use_pure=not use_c, autocommit=False,
@@ -1111,7 +1111,7 @@ def run_item5_data_encoding(output_dir: Path, tmp_dir: Path) -> Path:
     log_step('Item 5: Starting MY-AUDIT-QUAL-DATA-ENCODING...')
     work = tmp_dir / f'item5-{secrets.token_hex(4)}'
     work.mkdir(parents=True, exist_ok=True)
-    app = init_flask_app(work, 'ScratchRobin-mysql-b7-data')
+    app = init_flask_app(work, 'SBStudio-mysql-b7-data')
 
     import mysql.connector
     from mysql_qualification_support import server
@@ -1387,7 +1387,7 @@ def run_item6_ddn_transforms(output_dir: Path, tmp_dir: Path) -> Path:
     log_step('Item 6: Starting MY-AUDIT-QUAL-DDN-TRANSFORMS...')
     work = tmp_dir / f'item6-{secrets.token_hex(4)}'
     work.mkdir(parents=True, exist_ok=True)
-    app = init_flask_app(work, 'ScratchRobin-mysql-b7-ddn')
+    app = init_flask_app(work, 'SBStudio-mysql-b7-ddn')
 
     import mysql.connector
     from mysql_qualification_support import server
@@ -1774,7 +1774,7 @@ def run_item9_monitoring(output_dir: Path, tmp_dir: Path) -> Path:
     config.CDEADMIN_MONITORING_LOCK_PATH = str(work / 'comp-monitor.lock')
     config.CDEADMIN_MONITORING_WORKER_KEYS = {'k': base64.b64encode(os.urandom(32)).decode()}
     config.CDEADMIN_MONITORING_WORKER_ACTIVE_KEY_ID = 'k'
-    app = init_flask_app(work / 'comp-mon', 'ScratchRobin-mysql-b7-mon')
+    app = init_flask_app(work / 'comp-mon', 'SBStudio-mysql-b7-mon')
 
     import mysql.connector
     from mysql_qualification_support import server
@@ -1799,7 +1799,7 @@ def run_item9_monitoring(output_dir: Path, tmp_dir: Path) -> Path:
         finally:
             adm.close()
 
-        # Create a second ScratchRobin user to prove cross-user 403 isolation
+        # Create a second ScratchBird Studio user to prove cross-user 403 isolation
         with app.app_context():
             other_user = User(
                 username='other_operator_b7',

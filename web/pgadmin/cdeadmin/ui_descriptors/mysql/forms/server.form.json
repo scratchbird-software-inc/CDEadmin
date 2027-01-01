@@ -263,7 +263,7 @@
       "control": "boolean",
       "required": false,
       "default": false,
-      "help": "Store the credentials for the default user in ScratchRobin. Credentials entered while connecting as another user are never stored as the default credentials.",
+      "help": "Store the credentials for the default user in ScratchBird Studio. Credentials entered while connecting as another user are never stored as the default credentials.",
       "tab": "Authentication",
       "backend_field_id": "save_password"
     },

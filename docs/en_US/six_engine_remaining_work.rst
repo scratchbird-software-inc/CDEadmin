@@ -102,7 +102,7 @@ owned forms/platform evidence, deferred history testing and post-beta scope.
    their separate owners. ScratchBird history testing remains deferred.
 
 A work item closes only when the native capability is discoverable, admitted,
-usable and observable in ScratchRobin, including its applicable failure and
+usable and observable in ScratchBird Studio, including its applicable failure and
 recovery paths. A generic SQL runner, declared task count or successful build
 cannot close a missing management workflow. Evidence qualifies its recorded
 installation and scope; it does not automatically cover another installed

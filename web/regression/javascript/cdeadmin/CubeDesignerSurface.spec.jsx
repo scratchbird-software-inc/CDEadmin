@@ -37,7 +37,7 @@ jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybinding
 
 const SAMPLE_CUBE_DDN = [
   'version ddn-next-1',
-  '// ScratchRobin mapping: scratchrobin.cube.dimensional',
+  '// ScratchBird Studio mapping: scratchrobin.cube.dimensional',
   '// @cube.description: "Order fulfillment dimensional model"',
   '',
   'view "cube_star" as "cube.dimensional@1"',
@@ -163,7 +163,7 @@ describe('Task-specific Cube Designer', () => {
     resetDDNLibraryLoaderForTests();
   });
 
-  it('renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted', async () => {
+  it('renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted', async () => {
     let curStatus = 'draft';
     let curVer = 1;
     let curModel = sampleCubeModel();
@@ -269,11 +269,11 @@ describe('Task-specific Cube Designer', () => {
     expect(
       within(nav).getByRole('tab', {name: 'Governance & Export'})
     ).toBeInTheDocument();
-    expect(screen.queryByLabelText('DDN view')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('SBN view')).not.toBeInTheDocument();
 
     // Switch between Dimensional Star, Usage Matrix, and Aggregation Grid on Views & Try Query tab.
     switchRibbonTab('Views & Try Query');
-    const viewSelect = screen.getByLabelText('Cube DDN view');
+    const viewSelect = screen.getByLabelText('Cube SBN view');
     fireEvent.mouseDown(viewSelect);
     fireEvent.click(
       await screen.findByRole('option', {
@@ -1099,7 +1099,7 @@ describe('Task-specific Cube Designer', () => {
       within(aiDialog).getByText(/Matched existing project cube\(s\): Sales Cube/i)
     ).toBeInTheDocument();
     expect(
-      within(aiDialog).getByRole('region', {name: 'Proposed Cube DDN Draft'})
+      within(aiDialog).getByRole('region', {name: 'Proposed Cube SBN Draft'})
     ).toBeInTheDocument();
     fireEvent.click(within(aiDialog).getByRole('button', {name: 'Close'}));
     await waitFor(() =>

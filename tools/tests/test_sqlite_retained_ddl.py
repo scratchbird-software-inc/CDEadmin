@@ -81,7 +81,7 @@ def test_explicit_retained_drop_and_index_view_replacement_share_atomic_transact
         'CREATE INDEX main.retained_index ON owned(id DESC)',
         'CREATE VIEW main.projection AS SELECT id FROM owned'])
     deleted=_resource_id('table',['main'],'drop_me')
-    with pytest.raises(ValueError,match='absent retained DDN fact'):
+    with pytest.raises(ValueError,match='absent retained SBN fact'):
         reviewed(client,handle,baseline,desired)
     record=reviewed(client,handle,baseline,desired,deletions=[deleted])
     result=retained.apply(client,handle,record,'endpoint','native-session',12)

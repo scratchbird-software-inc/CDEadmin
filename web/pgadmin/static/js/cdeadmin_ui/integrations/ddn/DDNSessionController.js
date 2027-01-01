@@ -4,7 +4,7 @@ import {sourceSet,checkOpen,entriesOf,selectView,captureSVG,envelope} from './ru
 export const DDN_PERSISTENCE_STATES=Object.freeze({CLEAN:'clean',DIRTY:'dirty',SAVING:'saving',
   SAVED_NEWER_EDITS:'saved-newer-edits',SAVE_FAILED:'save-failed',EXTERNAL_CONFLICT:'external-conflict'});
 const fingerprint=snapshot=>JSON.stringify({entry:snapshot.entry,view:snapshot.view,files:Object.entries(snapshot.files).sort(([a],[b])=>a.localeCompare(b))});
-const failure=result=>new Error(result.failure?.diagnostics?.map(item=>item.message).join('\n') || result.failure?.code || 'DDN command failed.');
+const failure=result=>new Error(result.failure?.diagnostics?.map(item=>item.message).join('\n') || result.failure?.code || 'SBN command failed.');
 export class DDNSessionController {
   static async create(options={}) {
     const libraries=await loadDDNLibraries({designer:true});
@@ -44,22 +44,22 @@ export class DDNSessionController {
       }
     });
   }
-  _alive() {if(this.destroyed) throw new Error('DDN session has been destroyed.');}
-  _writable() {this._alive();if(this.readOnly) throw new Error('This DDN workspace is read-only.');}
+  _alive() {if(this.destroyed) throw new Error('SBN session has been destroyed.');}
+  _writable() {this._alive();if(this.readOnly) throw new Error('This SBN workspace is read-only.');}
   _emit(event) {for(const listener of this.listeners) listener(this.state(),event);}
   getFiles() {this._alive();return this.getSnapshot().files;}
   getSnapshot() {this._alive();return envelope(this.runtime,{entry:this.entry,view:this.view});}
   isDirty() {return this.saving || this.pendingInput || fingerprint(this.getSnapshot())!==this.savedFingerprint;}
   state() {return Object.freeze({entry:this.entry,view:this.view,revision:this.runtime.snapshot()?.revision,
     readOnly:this.readOnly,validation:this.validation,persistence:this.persistenceState,lastError:this.lastError});}
-  subscribe(listener) {this._alive();if(typeof listener!=='function') throw new TypeError('DDN session listener must be a function.');this.listeners.add(listener);return ()=>this.listeners.delete(listener);}
+  subscribe(listener) {this._alive();if(typeof listener!=='function') throw new TypeError('SBN session listener must be a function.');this.listeners.add(listener);return ()=>this.listeners.delete(listener);}
   async snapshot() {
     this._alive();
     const inputRevision=this.inputRevision;
     const artifacts=await this.designer.save();
     this._alive();
     // Save flushes inspector/dialog drafts and produces one coherent revision.
-    if(!artifacts.length || artifacts.some(item=>JSON.stringify(item.revision)!==JSON.stringify(artifacts[0].revision))) throw new Error('DDN returned an incoherent save.');
+    if(!artifacts.length || artifacts.some(item=>JSON.stringify(item.revision)!==JSON.stringify(artifacts[0].revision))) throw new Error('SBN returned an incoherent save.');
     const captured={format:'ddn-source-workspace@1',entry:this.entry,view:this.view,
       files:Object.fromEntries(await Promise.all(artifacts.map(async item=>[item.name,new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await item.blob.arrayBuffer())]))) };
     this.captureRevision=artifacts[0].revision;
@@ -76,16 +76,16 @@ export class DDNSessionController {
   async execute(intent) {return this.commit(await this.prepare(intent));}
   async updateSource(file,text) {
     this._writable();const source=this.runtime.sources().files.find(item=>item.id===file);
-    if(!source) throw new Error('The selected DDN source does not exist.');
+    if(!source) throw new Error('The selected SBN source does not exist.');
     return this.execute({kind:'edit-source',patches:[{file,base:source.revision,start:0,end:source.text.length,text}]});
   }
   async undo() {this._writable();const result=await this.designer.commands.undo();if(!result.ok) throw failure(result);return result.receipt;}
   async redo() {this._writable();const result=await this.designer.commands.redo();if(!result.ok) throw failure(result);return result.receipt;}
   setReadOnly(value) {this.readOnly=Boolean(value);}
   async save(saveAsset) {
-    this._writable();if(this.saving) throw new Error('A DDN save is already in progress.');
-    if(!this.assetRef) throw new Error('DDN session is not bound to an AssetRef.');
-    if(typeof saveAsset!=='function') throw new TypeError('DDN asset save authority must be a function.');
+    this._writable();if(this.saving) throw new Error('An SBN save is already in progress.');
+    if(!this.assetRef) throw new Error('SBN session is not bound to an AssetRef.');
+    if(typeof saveAsset!=='function') throw new TypeError('SBN asset save authority must be a function.');
     this.saving=true;this.persistenceState='saving';this.lastError=null;this._emit({type:'saving'});
     try {
       const captured=await this.snapshot(), saved=fingerprint(captured), revision=this.captureRevision;

@@ -68,7 +68,7 @@ def capture(connection, database, resource_id, *, endpoint_id, target_id, mode='
             raise ValueError('Native relation is unavailable or its kind changed')
         layout = native_layout(control, database, name)
         if not 1 <= len(layout) <= 256:
-            raise ValueError('DDN data capture needs 1–256 visible native columns')
+            raise ValueError('SBN data capture needs 1–256 visible native columns')
         control.execute('SELECT @@sql_mode')
         sql_mode = control.fetchone()[0]
         control.execute('SET SESSION time_zone=%s', ('+00:00',))
@@ -77,7 +77,7 @@ def capture(connection, database, resource_id, *, endpoint_id, target_id, mode='
             ' FROM ' + identifier(database) + '.' + identifier(name) + ' LIMIT %s', (row_limit + 1,))
         schema = {'columns': columns(stream)}
         if not schema['columns'] or len(schema['columns']) > 256:
-            raise ValueError('DDN data capture needs 1–256 visible columns')
+            raise ValueError('SBN data capture needs 1–256 visible columns')
         description = stream.description
         records = []
         size = len(json.dumps({'schema': schema, 'native_columns': layout}, ensure_ascii=False).encode('utf8'))

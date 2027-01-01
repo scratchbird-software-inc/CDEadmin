@@ -31,7 +31,7 @@ SURFACES['library'] = dict(
             ('Trash', [C('Move to trash', 'record_delete', 'L', 'B07', 'FM05'),
                        C('Restore', 'record_revert', 'S', 'B07'),
                        C('Delete permanently', 'cat_drop_object', 'S', 'B07', 'typed confirmation')]),
-            ('Exchange', [C('Import...', 'bi_import_bundle', 'L', 'B15', 'FM47: DDN, Superset ZIP, Metabase export'),
+            ('Exchange', [C('Import...', 'bi_import_bundle', 'L', 'B15', 'FM47: SBN, Superset ZIP, Metabase export'),
                           C('Export...', 'ddn_export', 'S', 'B15', 'FM48')]),
         ]),
         ('View', [
@@ -156,9 +156,9 @@ SURFACES['viewer'] = dict(
 # ---------------------------------------------------------------- Dashboard designer
 SURFACES['designer'] = dict(
     title='Dashboard Designer', code='DBD',
-    purpose='Design a dashboard on the shared DDN designer libraries: cards, tabs, filters, mappings, interaction. Opened only from an authorised menu item.',
-    areas='Canvas in the first area; an optional second area shows the selected card\'s query or the DDN text.',
-    content=['Canvas', 'Card query', 'DDN text', 'Checks'],
+    purpose='Design a dashboard on the shared SBN designer libraries: cards, tabs, filters, mappings, interaction. Opened only from an authorised menu item.',
+    areas='Canvas in the first area; an optional second area shows the selected card\'s query or the SBN text.',
+    content=['Canvas', 'Card query', 'SBN text', 'Checks'],
     presentation=['Canvas', 'Outline'],
     tabs=[
         ('Design', [
@@ -194,7 +194,7 @@ SURFACES['designer'] = dict(
             ('Status', [C('Draft', 'gov_in_progress', 'SEG', 'B08'), C('In review', 'gov_in_review', 'SEG', 'B08'),
                         C('Accept', 'gov_accept_version', 'L', 'B08', 'needs permission; applies, outward effects stay off')]),
             ('Versions', [C('History', 'history', 'S', 'B08'), C('New draft from active', 'gov_branch_draft', 'S', 'B08'),
-                          C('Save to Git', 'git_sync', 'S', 'B15'), C('Export DDN', 'ddn_export', 'S', 'B15')]),
+                          C('Save to Git', 'git_sync', 'S', 'B15'), C('Export SBN', 'ddn_export', 'S', 'B15')]),
         ]),
     ],
     status=['Sales overview · Draft v13 · base v12 · active v12', 'Cards 12', 'Checks 0 errors · 2 warnings', 'Filters 4 · 1 unmapped', 'Unsaved changes'],

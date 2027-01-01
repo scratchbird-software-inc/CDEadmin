@@ -10,7 +10,7 @@
     {
       "id": "topology_explorer",
       "title": "Topology Explorer",
-      "description": "Dynamic graph or DDN-backed topology display."
+      "description": "Dynamic graph or SBN-backed topology display."
     },
     {
       "id": "participant_inspector",

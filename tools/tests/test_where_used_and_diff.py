@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression tests for cross-design Where Used and checkpoint DDN diff."""
+"""Regression tests for cross-design Where Used and checkpoint SBN diff."""
 
 from __future__ import annotations
 

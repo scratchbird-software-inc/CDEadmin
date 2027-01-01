@@ -9,7 +9,7 @@
 
 """The data surfaces: ``matrix.*``, ``panels.*``, ``canvas.*``, ``timeline.basic@1`` and ``decision.rules@1``.
 
-ScratchRobin's own implementation of what the DDN reference tools draw for these profiles (``data-surfaces.ts``); DDN has no written rendering chapter for
+ScratchBird Studio's own implementation of what the DDN reference tools draw for these profiles (``data-surfaces.ts``); DDN has no written rendering chapter for
 them, so every measure here is read from the reference drawing code and is reported to DDN as unspecified. A surface draws through
 :class:`datascene.DataScene` like a chart: ``draw`` returns the items and the size of the frame.
 

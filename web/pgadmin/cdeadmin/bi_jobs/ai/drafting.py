@@ -221,7 +221,7 @@ class AiDraftService:
         except AiFamilyError as exc:
             raise BIJobError(str(exc), path='model') from None
         scheme, host, port, prefix = endpoint_of(record)
-        headers = fam.authorize({**record['headers'], **call.headers, 'user-agent': 'ScratchRobin-Analytics/1', 'accept': 'application/json'}, key)
+        headers = fam.authorize({**record['headers'], **call.headers, 'user-agent': 'SBStudio-Analytics/1', 'accept': 'application/json'}, key)
         try:
             status, raw = self.transport.post(scheme=scheme, host=host, port=port, path=prefix + call.path, headers=headers, body=json.dumps(call.body).encode('utf-8'),
                                               timeout=record['timeout'], allow_private=allow_private)

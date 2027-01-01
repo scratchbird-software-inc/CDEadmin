@@ -1,4 +1,4 @@
-"""Controlled DDN ALTER admission on dedicated native connections."""
+"""Controlled SBN ALTER admission on dedicated native connections."""
 import atexit
 from dataclasses import asdict
 from copy import deepcopy
@@ -14,7 +14,7 @@ def action(service,server,operation,request):
     from flask import current_app
     from pgadmin.model import Server,User
     from .mysql_monitoring_host import MySQLMonitoringHost
-    if not isinstance(request,dict):raise ValueError('Select a controlled DDN ALTER request')
+    if not isinstance(request,dict):raise ValueError('Select a controlled SBN ALTER request')
     target=request.get('database_target_id')
     context,endpoint,provider=service._mysql_catalog_context(server,target)
     provider._require('administer','resource');provider._require('execute')

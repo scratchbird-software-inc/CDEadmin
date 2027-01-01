@@ -147,7 +147,7 @@ function ddnQuote(value) {
 
 /**
  * Build a standalone ddn-next-1 workspace for DDNViewerSurface from a
- * buildChart() result so BI chart previews can render through the shared DDN
+ * buildChart() result so BI chart previews can render through the shared SBN
  * viewer (owner decision E1; Chart.js stays only during transition).
  */
 export function buildDdnChartWorkspace(chart, title = 'Chart') {

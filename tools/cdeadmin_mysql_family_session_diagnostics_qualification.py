@@ -120,7 +120,7 @@ def qualify(engine, output, *, mysql_interface='pure'):
     from mysql_qualification_support import server, _root_connection
     if engine == 'mariadb':
         from mariadb_qualification_support import server
-    app = create_app('ScratchRobin original native session diagnostics')
+    app = create_app('SBStudio original native session diagnostics')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client(); session_id = None; released = False
     try:

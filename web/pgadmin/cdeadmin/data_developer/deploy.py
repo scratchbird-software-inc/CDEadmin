@@ -11,8 +11,8 @@
 
 A deploy is the first thing in Data Developer that *changes* a database, so it is slow on purpose:
 
-* It starts from the plan Robin shows (``source_control.plan``): creates from the structure files and, only when asked, drops. A plan with a **review** step (a changed
-  definition Robin cannot write) is refused: a person must settle it first.
+* It starts from the plan Studio shows (``source_control.plan``): creates from the structure files and, only when asked, drops. A plan with a **review** step (a changed
+  definition Studio cannot write) is refused: a person must settle it first.
 * Three safeguards run first, as steps 1 to 3 (DD-D12): the **window check** (not yet connected to the Project Manager calendar, so it is recorded as not checked, with the person's reason),
   the **structure snapshot** of the objects the plan touches, kept in the receipt (a data snapshot is not offered), and the **drift check** (the database is read again;
   if it is not what the plan was made against, nothing runs).
@@ -48,7 +48,7 @@ def _lost(error) -> bool:
 def check_plan(made: dict, include_drops: bool, acknowledged, typed: str, target: str) -> list:
     """The steps that will run, or ``DeployRefused``. ``acknowledged`` are the paths of the destructive steps the person ticked."""
     if made['review']:
-        raise DeployRefused('The plan has %d step(s) that need a decision from you (a changed definition Robin cannot write). Settle them first; a deploy runs only what Robin can write.' % made['review'])
+        raise DeployRefused('The plan has %d step(s) that need a decision from you (a changed definition Studio cannot write). Settle them first; a deploy runs only what Studio can write.' % made['review'])
     steps = [s for s in made['steps'] if s['action'] in ('create', 'rename') or (s['action'] == 'drop' and include_drops)]
     if not steps:
         raise DeployRefused('There is nothing to run%s.' % ('' if include_drops else ' (drops are only run when you ask for them)'))
@@ -59,7 +59,7 @@ def check_plan(made: dict, include_drops: bool, acknowledged, typed: str, target
     if loose:
         raise DeployRefused('Acknowledge each destructive step before running it: %s.' % ', '.join(loose[:5]))
     if any(s['action'] == 'drop' and not s['destructive'] for s in steps):
-        raise DeployRefused('A drop Robin cannot write is in the plan; leave drops out or remove it.')
+        raise DeployRefused('A drop Studio cannot write is in the plan; leave drops out or remove it.')
     return steps
 
 
@@ -126,7 +126,7 @@ def receipt(engine: str, target: str, steps: list, ran: dict, safeguards: list, 
             'snapshot': snapshot,
             'note': {'ok': 'Every step was applied.',
                      'failed': 'A step failed. ' + ('Nothing was changed: the whole deploy was rolled back.' if engine in TRANSACTIONAL else 'The steps before it were applied and stay applied; the rest did not run.'),
-                     'unknown': 'The outcome is unknown. Robin has not retried and will not. Look at the database before doing anything else.'}[ran['outcome']]}
+                     'unknown': 'The outcome is unknown. Studio has not retried and will not. Look at the database before doing anything else.'}[ran['outcome']]}
 
 
 def save_receipt(repo: Path, data: dict) -> str:

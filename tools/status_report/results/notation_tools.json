@@ -1,8 +1,8 @@
 {
- "collected_at": "2026-12-31",
+ "collected_at": "2027-01-01",
  "revision": {
-  "commit": "5f9308cfd",
-  "date": "2026-12-29",
+  "commit": "05d0dfc03",
+  "date": "2026-12-31",
   "uncommitted_code": true
  },
  "tests": {
@@ -18,14 +18,14 @@
   "tools/tests/test_erd_extensions.py::test_four_level_crud_sketch_look_and_whiteboard_promotion": "passed",
   "tools/tests/test_erd_extensions.py::test_import_erd_sql_dbml_and_live_sqlite_catalog": "passed",
   "tools/tests/test_firebird_catalog_import.py::test_malformed_or_inconsistent_documents_are_rejected": "passed",
-  "tools/tests/test_robin_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines": "passed",
-  "tools/tests/test_robin_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine": "passed",
-  "tools/tests/test_robin_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors": "passed",
   "tools/tests/test_shared_ddn_and_erd.py::test_four_level_erd_ddn_conversion_d4_and_system_drift_d1": "passed",
   "tools/tests/test_shared_ddn_and_erd.py::test_live_sqlite_and_duckdb_erd_roundtrip_and_alter_preview": "passed",
   "tools/tests/test_shared_ddn_and_erd.py::test_server_layered_layout_pinned_nodes_and_tiling": "passed",
+  "tools/tests/test_studio_scene_host_drawing.py::test_a_host_drawn_profile_is_one_drawing_not_nodes_and_lines": "passed",
+  "tools/tests/test_studio_scene_host_drawing.py::test_a_profile_the_host_renderer_does_not_take_over_keeps_the_graph_engine": "passed",
+  "tools/tests/test_studio_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors": "passed",
   "web/regression/javascript/cdeadmin/DDNSharedDesignLibrary.spec.js::loads server-computed layout and tiles, pins nodes, saves and accepts": "passed",
-  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent DDN source artifacts": "passed",
+  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent SBN source artifacts": "passed",
   "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::retains view selection across provider refreshes without an editor": "passed"
  }
 }

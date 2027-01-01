@@ -1,4 +1,4 @@
-"""SQLite-owned schema rewriting for reviewed DDN table and column renames."""
+"""SQLite-owned schema rewriting for reviewed SBN table and column renames."""
 from copy import deepcopy
 from collections import Counter
 import os
@@ -302,7 +302,7 @@ def plan(baseline,desired,live,renames,fts_rebindings=(),*,attachment_policy=Non
     if schema(baseline,namespaces=all_namespaces)!=schema(live,namespaces=all_namespaces):
         conflicts.append({'resource_id':'','name':'SQLite rename','reason':'Native schema changed since the captured baseline'})
     if schema(generated,namespaces=all_namespaces)!=schema(desired,namespaces=all_namespaces):
-        blockers.append({'resource_id':'','name':'SQLite rename','reason':'Desired DDN differs from the native rewritten schema; generate the rename design again'})
+        blockers.append({'resource_id':'','name':'SQLite rename','reason':'Desired SBN differs from the native rewritten schema; generate the rename design again'})
     if attachment_report is not None and attachment_report['non_carried_namespaces']:
         non_carried=set(attachment_report['non_carried_namespaces'])
         # Check whether any non-target persistent namespace was silently mutated (TEMP triggers targeting target_ns are allowed)

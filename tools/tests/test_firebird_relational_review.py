@@ -1,4 +1,4 @@
-"""Relational DDN native facts enter the same explicit catalog review path."""
+"""Relational SBN native facts enter the same explicit catalog review path."""
 from copy import deepcopy
 from pgadmin.cdeadmin.workspace.ddn_source import quoted as q
 import json

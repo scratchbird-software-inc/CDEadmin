@@ -127,7 +127,7 @@ class ToolPermissionRequiredTestCase(BaseTestGenerator):
                               node_type='table', comp_status='Different'))),
 
         # --- ERD: retired 2026-11-07 (owner direction; pgAdmin's ERD tool
-        # and its routes were removed in favour of DDN diagrams). ---
+        # and its routes were removed in favour of SBN diagrams). ---
 
         # --- PSQL: panel (audit, new) ---
         ('psql.panel requires tools_psql_tool',

@@ -1,7 +1,7 @@
 """Visual SQL builder: SQLite and DuckDB first (owner direction 2026-11-08).
 
 The builder (owner direction 2026-11-06, option b) writes a query into the
-SQL editor; nothing is run by ScratchRobin. These tests run the statements
+SQL editor; nothing is run by ScratchBird Studio. These tests run the statements
 it writes on real engines and check the rows: Python's sqlite3, DuckDB, and
 the tracked SQLite 3.35.0 runtime for the version gate on RIGHT and FULL
 joins. Every option is declared by each engine that offers the builder, and
@@ -535,7 +535,7 @@ def test_ddn_query_dataflow_admitted_and_stage_preview_executes():
     )
     assert len(ddn_resp['layout']['nodes']) >= 4
 
-    # Admit generated DDN through ScratchRobin's Node workspace_admission.mjs
+    # Admit generated SBN through ScratchBird Studio's Node workspace_admission.mjs
     admission_mjs = (
         Path(__file__).resolve().parents[2]
         / 'web/pgadmin/cdeadmin/workspace/ddn/workspace_admission.mjs'

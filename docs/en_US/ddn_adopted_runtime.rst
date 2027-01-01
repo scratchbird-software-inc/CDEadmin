@@ -44,7 +44,7 @@ portable intake code is not a substitute for their native receipts.
 Consumer contracts
 ==================
 
-A ScratchRobin source workspace has exactly ``format``, ``entry``, ``view`` and
+A ScratchBird Studio source workspace has exactly ``format``, ``entry``, ``view`` and
 ``files``. Its format is ``ddn-source-workspace@1``; ``files`` maps relative DDN
 paths to UTF-8 source text. It is distinct from DDN's native ``ModelSnapshot``
 and ``SourceSet`` APIs. Generated source begins with ``version ddn-next-1``.
@@ -81,7 +81,7 @@ Viewer, editor and monitoring
 
 The shared viewer uses the public runtime, navigation and capture APIs. The
 standalone designer owns its palette, inspector, layout and command history.
-ScratchRobin owns asset permissions and versioned persistence. Source capture
+ScratchBird Studio owns asset permissions and versioned persistence. Source capture
 awaits ``Designer.save()`` to flush pending forms and obtain coherent artifacts
 before native handoff or host persistence. Newer edits during a save remain
 dirty; asset-version conflicts retain the source. Unchanged BOM/CRLF source is
@@ -105,7 +105,7 @@ itself, so those parts of the patch were retired. It adds no commercial code,
 remote geography, routing or geocoding.
 
 .. note:: Added 2026-11-07 (owner direction). DDN is a proof of concept, and
-   ScratchRobin may extend its own DDN capture without pushing changes back to
+   ScratchBird Studio may extend its own DDN capture without pushing changes back to
    the DDN repository. A second reviewed consumer patch,
    ``tools/dependency_patches/ddn-registry-pack-cache.md``, lets DDN runtimes
    share one frozen copy of the profile packs and their descriptors, instead of
@@ -136,7 +136,7 @@ remote geography, routing or geocoding.
    layered layout, incremental placement (honoring pinned nodes) and spatial
    tile partitions with content-addressed tile caching for large diagrams;
    clients render vectors through ``DDNViewerSurface``. Accepting a version
-   requires a ScratchRobin permission (with optional Git review recorded on
+   requires a ScratchBird Studio permission (with optional Git review recorded on
    ``acceptance``), and design dependencies pin a target version by default
    with an opt-in to follow the latest accepted version. ERD designs support
    four modelling levels (``conceptual``, ``logical``, ``physical``,

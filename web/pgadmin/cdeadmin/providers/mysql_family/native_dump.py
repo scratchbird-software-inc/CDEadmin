@@ -446,7 +446,7 @@ def _table_columns(connection, database, table):
 def _header(engine, opts, database, version_text, started):
     lines = []
     if opts['comments']:
-        lines += ['-- ScratchRobin native logical dump (%s %s)' % (engine, version_text),
+        lines += ['-- ScratchBird Studio native logical dump (%s %s)' % (engine, version_text),
                   '-- Database: ' + database.replace('\n', ' '), '']
     lines += [
         '/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;',
@@ -905,7 +905,7 @@ def load_script(connection, source, *, engine, stop_on_error=True, dry_run=False
 
 
 # --------------------------------------------------------------------------------------------
-# artifacts (script plus ScratchRobin metadata)
+# artifacts (script plus ScratchBird Studio metadata)
 # --------------------------------------------------------------------------------------------
 
 def _file_digest(path):
@@ -972,7 +972,7 @@ def _read_metadata(path, database, engine):
     path = Path(path)
     meta = metadata_path(path)
     if not path.is_file() or not meta.is_file():
-        raise LoadError('The restore source lacks its ScratchRobin metadata')
+        raise LoadError('The restore source lacks its ScratchBird Studio metadata')
     try:
         metadata = json.loads(meta.read_text(encoding='utf-8'))
     except (OSError, ValueError):

@@ -57,7 +57,7 @@ def fold(value):return value.translate(str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ
 
 
 def canonical_create(source,kind,schema,name,*,owner=None,owner_schema=None):
-    """Generate a native CREATE header for the DDN target's explicit scope.
+    """Generate a native CREATE header for the SBN target's explicit scope.
 
     Catalog SQL commonly omits its database qualifier. A contradictory explicit
     qualifier is refused. IF NOT EXISTS is a creation policy, not a property of
@@ -86,7 +86,7 @@ def canonical_create(source,kind,schema,name,*,owner=None,owner_schema=None):
     native_kind='table' if kind in {'fts-table','virtual-table'} else kind
     if (not word(item,native_kind.upper()) or virtual!=(kind in {'fts-table','virtual-table'}) or
             unique and kind!='index' or temporary and (kind not in {'table','view','trigger'} or fold(schema)!='temp')):
-        raise ValueError('SQLite declaration kind or TEMP scope differs from its DDN target')
+        raise ValueError('SQLite declaration kind or TEMP scope differs from its SBN target')
     item=take()
     if word(item,'IF'):
         if not word(take(),'NOT') or not word(take(),'EXISTS'):raise ValueError('Invalid SQLite CREATE existence clause')
@@ -96,7 +96,7 @@ def canonical_create(source,kind,schema,name,*,owner=None,owner_schema=None):
         declared_schema=first.value;declared_name=identifier(take());item=take()
         if fold(declared_schema)!=fold(schema):raise ValueError('SQLite CREATE names another database namespace')
     else:declared_name=first
-    if declared_name.value!=name:raise ValueError('SQLite CREATE name differs from its exact DDN identity')
+    if declared_name.value!=name:raise ValueError('SQLite CREATE name differs from its exact SBN identity')
     if kind=='table' and (item.value!='(' or item.quoted):
         raise ValueError('SQLite catalog table generation requires its native column declaration')
     header='CREATE '+('VIRTUAL ' if virtual else 'UNIQUE ' if unique else '')+native_kind.upper()+' '+quote(schema)+'.'+quote(name)

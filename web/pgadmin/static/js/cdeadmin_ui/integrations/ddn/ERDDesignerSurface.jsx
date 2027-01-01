@@ -924,7 +924,7 @@ export function ERDDesignerSurface({
       designId,
       version: sessionState.currentVersion,
     });
-    setSurfaceNotice('Exported DDN document from active workspace.');
+    setSurfaceNotice('Exported SBN document from active workspace.');
   };
 
   const handlePinSelected = () => {
@@ -1077,7 +1077,7 @@ export function ERDDesignerSurface({
         ? convertDraft.lossChoices
         : null;
 
-      // Always compute converted DDN cleanly first (saveVersion: false avoids 409 on active_version mismatch)
+      // Always compute converted SBN cleanly first (saveVersion: false avoids 409 on active_version mismatch)
       const preview = await controller.convertErdEngine({
         sourceEngine: convertDraft.sourceEngine,
         targetEngine: convertDraft.targetEngine,
@@ -1474,7 +1474,7 @@ export function ERDDesignerSurface({
               },
               {
                 id: 'erd.menu.export',
-                label: gettext('Export DDN'),
+                label: gettext('Export SBN'),
                 disabled: !sessionState.loaded,
                 onClick: handleExportDdn,
               },
@@ -2701,11 +2701,11 @@ export function ERDDesignerSurface({
             },
             {
               id: 'ddn',
-              label: gettext('DDN Source'),
+              label: gettext('SBN Source'),
               render: () => (
                 <Box sx={{height: 280}}>
                   <CodeEditor
-                    label={gettext('DDN source')}
+                    label={gettext('SBN source')}
                     value={saveDraft.ddnText}
                     onChange={(val) =>
                       setSaveDraft((cur) => ({
@@ -3039,7 +3039,7 @@ export function ERDDesignerSurface({
             },
             {
               id: 'preview',
-              label: gettext('Promoted Model & DDN Preview'),
+              label: gettext('Promoted Model & SBN Preview'),
               render: () =>
                 !promotePreview ? (
                   <EmptyState
@@ -3074,7 +3074,7 @@ export function ERDDesignerSurface({
                     </Stack>
                     <Box sx={{height: 220}}>
                       <CodeEditor
-                        label={gettext('Promoted DDN preview')}
+                        label={gettext('Promoted SBN preview')}
                         readonly
                         value={promotePreview.ddn_text || ''}
                       />
@@ -3381,12 +3381,12 @@ export function ERDDesignerSurface({
             },
             {
               id: 'preview',
-              label: gettext('DDN Preview & Loss Report'),
+              label: gettext('SBN Preview & Loss Report'),
               render: () =>
                 !convertResult ? (
                   <EmptyState
                     message={gettext(
-                      'Click Preview Conversion to inspect mapped physical types, lossy item warnings and DDN output.'
+                      'Click Preview Conversion to inspect mapped physical types, lossy item warnings and SBN output.'
                     )}
                   />
                 ) : (
@@ -3400,7 +3400,7 @@ export function ERDDesignerSurface({
                     </Banner>
                     <Box sx={{height: 240}}>
                       <CodeEditor
-                        label={gettext('Converted DDN Preview')}
+                        label={gettext('Converted SBN Preview')}
                         readonly
                         value={convertResult.ddn_text || ''}
                       />
@@ -3599,7 +3599,7 @@ export function ERDDesignerSurface({
                 <Stack gap="standard">
                   <Banner status="info">
                     {gettext(
-                      'Schema changes are queued into ScratchRobin\'s OperationBus in awaiting_approval state and are never executed directly by the ERD designer.'
+                      'Schema changes are queued into ScratchBird Studio\'s OperationBus in awaiting_approval state and are never executed directly by the ERD designer.'
                     )}
                   </Banner>
                   <FormGrid columns={3}>
@@ -3786,7 +3786,7 @@ export function ERDDesignerSurface({
                     <Box data-testid="erd-change-proposal">
                       <Banner status="info">
                         {gettext(
-                          'Proposal %s queued for ScratchRobin native-operation review (applied immediately: %s).',
+                          'Proposal %s queued for ScratchBird Studio native-operation review (applied immediately: %s).',
                           changeProposal.proposal_id,
                           String(changeProposal.applied_immediately)
                         )}
@@ -3954,7 +3954,7 @@ export function ERDDesignerSurface({
                   loading={busyAction}
                   onClick={() => runGitAction('save')}
                 >
-                  {gettext('Save DDN to Git')}
+                  {gettext('Save SBN to Git')}
                 </Button>
               </>
             )}
@@ -3981,7 +3981,7 @@ export function ERDDesignerSurface({
               }
             />
             <TextField
-              label={gettext('Relative DDN File Path')}
+              label={gettext('Relative SBN File Path')}
               value={gitDraft.path}
               onChange={(e) =>
                 setGitDraft((cur) => ({...cur, path: e.target.value}))
@@ -4003,7 +4003,7 @@ export function ERDDesignerSurface({
             />
           </FormGrid>
           <Checkbox
-            label={gettext('Create Git commit when saving DDN to repository')}
+            label={gettext('Create Git commit when saving SBN to repository')}
             checked={gitDraft.commit}
             onChange={(checked) =>
               setGitDraft((cur) => ({...cur, commit: checked}))

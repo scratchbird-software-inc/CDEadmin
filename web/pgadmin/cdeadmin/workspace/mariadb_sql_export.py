@@ -15,7 +15,7 @@ CONTEXTUAL = {'view', 'procedure', 'function', 'package', 'package-body', 'trigg
 def build_metadata(document):
     provenance, rows = document['provenance'], document['rows']
     if provenance.get('mapping') != 'scratchrobin.mariadb.catalog@1':
-        raise ValueError('Select a native MariaDB catalog DDN document')
+        raise ValueError('Select a native MariaDB catalog SBN document')
     roots = [row for row in rows.values() if row['kind'] == 'database']
     database_names = {row['native'].get('database') for row in rows.values()}
     if len(database_names) != 1 or len(roots) > 1:

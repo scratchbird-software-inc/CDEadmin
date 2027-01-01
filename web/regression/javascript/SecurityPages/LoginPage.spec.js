@@ -52,8 +52,8 @@ describe('LoginPage', ()=>{
     expect(screen.getByText(/Encrypted UserConfigurationDatabase \(FirebirdSQL Embedded\)/i))
       .toBeInTheDocument();
     expect(screen.getByText(/First-run setup:/i)).toBeInTheDocument();
-    expect(screen.getByText('Welcome to ScratchRobin')).toBeInTheDocument();
-    const brand = screen.getByRole('complementary', {name: 'About ScratchRobin'});
+    expect(screen.getByText('Welcome to ScratchBird Studio')).toBeInTheDocument();
+    const brand = screen.getByRole('complementary', {name: 'About ScratchBird Studio'});
     expect(brand).toHaveAttribute('data-cdeadmin-qa-key',
       'security.login.product-identity');
     expect(brand).toHaveTextContent('Open-source project · Alpha 0.4');

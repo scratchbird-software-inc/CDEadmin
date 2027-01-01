@@ -15,7 +15,7 @@ so this module never touches a connection or a credential) into tables of ``bi_l
 * **replace** refresh loads a new revision table and then swaps the catalog pointer, so readers never see a half-loaded
   copy; the previous revision is kept as a snapshot when the datasource keeps history, otherwise dropped.
 * **keyed** refresh merges rows by key (optionally only those newer than an incremental column).
-* a refresh that fails keeps the last good copy and marks it stale (the DDN rule: stale, never an empty success).
+* a refresh that fails keeps the last good copy and marks it stale (the SBN rule: stale, never an empty success).
 * retention, maximum size, first-pull limit, schema drift and redaction are applied here.
 * a **local** datasource is a table that exists only here and may be written to; a *keyed* cache may be written to as an
   overlay that survives refreshes and is merged on read (the rows are marked locally edited).

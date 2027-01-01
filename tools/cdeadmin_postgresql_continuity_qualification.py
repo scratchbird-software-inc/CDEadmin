@@ -47,7 +47,7 @@ def qualify(output, binary_path, *, browser_binary=None, driver_binary=None, pit
     from pgadmin.model import db,User,ServerGroup,Server
     from flask import url_for
     from pgadmin.cdeadmin.workspace import service_for_app
-    app=create_app('ScratchRobin-native-continuity-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-continuity-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start()
     client=app.test_client();jobs=None
     restored_name='scratchrobin-continuity-restore-'+secrets.token_hex(8)
@@ -461,7 +461,7 @@ def qualify_pitr(native,base,http,submit,app,fixture,output,owner,endpoint,proof
     jobs=service_for_app(app).postgresql_continuity_jobs
     xid=native.execute("INSERT INTO sr_pitr_state VALUES(1,'target state ü') RETURNING xmin::text").fetchone()[0]
     timestamp=native.execute('SELECT to_char(clock_timestamp() AT TIME ZONE \'UTC\',\'YYYY-MM-DD"T"HH24:MI:SS.US"Z"\')').fetchone()[0]
-    point="ScratchRobin ü ' "+secrets.token_hex(6)
+    point="ScratchBird Studio ü ' "+secrets.token_hex(6)
     lsn=native.execute('SELECT pg_create_restore_point(%s)::text',(point,)).fetchone()[0]
     native.execute("INSERT INTO sr_pitr_state VALUES(2,'after target')")
     segment=native.execute('SELECT pg_walfile_name(pg_current_wal_insert_lsn())').fetchone()[0]
@@ -520,7 +520,7 @@ def resume_pitr_browser(previous, output, binary_path, browser_binary, driver_bi
     config.CDEADMIN_POSTGRESQL_WAL_ARCHIVE_ROOT=str(previous/'wal-archives')
     from pgadmin import create_app
     from pgadmin.cdeadmin.workspace import service_for_app
-    app=create_app('ScratchRobin-native-pitr-browser-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-pitr-browser-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start()
     records=[]
     for path in Path(str(config.CDEADMIN_OPERATION_STORE_PATH)+'.postgresql-continuity.jobs').glob('*.json'):

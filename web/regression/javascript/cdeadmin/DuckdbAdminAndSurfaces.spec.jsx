@@ -93,7 +93,7 @@ describe('DuckDB Native Administration Workspaces & SQL/Data Surface Parity (SR-
     await waitFor(() => expect(screen.getByText(/owned/)).toBeInTheDocument());
   });
 
-  it('SR-F-030588: observes, previews, reviews and applies retained-session DDN schema changes', async () => {
+  it('SR-F-030588: observes, previews, reviews and applies retained-session SBN schema changes', async () => {
     const api = {
       post: jest.fn(async (_url, payload) => {
         if (payload.action === 'open_session') {
@@ -156,7 +156,7 @@ describe('DuckDB Native Administration Workspaces & SQL/Data Surface Parity (SR-
     });
 
     fireEvent.click(
-      screen.getByLabelText('Confirm applying reviewed DDN changes on the retained session (caller retains COMMIT/ROLLBACK)')
+      screen.getByLabelText('Confirm applying reviewed SBN changes on the retained session (caller retains COMMIT/ROLLBACK)')
     );
     fireEvent.click(screen.getByText('Apply Reviewed Retained Schema Plan'));
     await waitFor(() => expect(screen.getByText(/"commit_requested": false/)).toBeInTheDocument());

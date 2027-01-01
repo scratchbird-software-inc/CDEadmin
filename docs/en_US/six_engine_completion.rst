@@ -13,7 +13,7 @@ Owner acceptance requirements, 2026-10-16
 =========================================
 
 MySQL, MariaDB, PostgreSQL, DuckDB, SQLite and Firebird must each provide their
-full native administration surface inside ScratchRobin. Firebird includes
+full native administration surface inside ScratchBird Studio. Firebird includes
 network and embedded operation. Each engine must be catalog complete, feature
 complete, provide predictive SQL completion and syntax checking, and support
 management and maintenance without requiring a separate administration tool.
@@ -41,7 +41,7 @@ Owner correction, 2026-10-20: beta covers the open source and source available
 versions of all six engines. Closed source Enterprise functionality is post beta.
 Record each such feature separately with its native dependency, source evidence
 and reason for deferral; it is not a beta completion blocker or an engine feature
-to emulate in ScratchRobin.
+to emulate in ScratchBird Studio.
 
 Source availability means access to the implementation needed to exercise the
 native feature. Grammar, service interfaces, packaging entries and native
@@ -112,7 +112,7 @@ Workflow ownership
 ------------------
 
 The user must be able to inspect, configure, review, run, observe and recover
-each supported management operation in ScratchRobin. Handing the user a command
+each supported management operation in ScratchBird Studio. Handing the user a command
 for another application, launching an external SQL client, or requiring hand-
 written SQL does not close an explicitly required management workflow.
 
@@ -680,7 +680,7 @@ Native recovery requirements extend beyond SQL dumps. See the
 `PostgreSQL 18 backup and restore manual
 <https://www.postgresql.org/docs/18/backup.html>`_. Selected local release-source
 packets provide catalog/grammar/tool inventories; their acquisition status is
-separate from ScratchRobin native product qualification.
+separate from ScratchBird Studio native product qualification.
 
 PostgreSQL physical continuity increment (2026-10-16)
 ==================================================

@@ -190,7 +190,7 @@ export default function OperationDialog({open, operation, targetName, context={}
       </Banner>}
       {operation.description && <Banner status="info">{gettext(operation.description)}</Banner>}
       {operation.tier === 3 && operation.execution_host && <Select label={gettext('Execution host')} fullWidth size="small"
-        options={executionHosts.length ? executionHosts : [{value: 'local', label: gettext('This ScratchRobin server')}]}
+        options={executionHosts.length ? executionHosts : [{value: 'local', label: gettext('This ScratchBird Studio server')}]}
         value={host} onChange={(next) => setHost(next)} helperText={gettext('Where the native utility runs.')} />}
       {groups.map((group) => {
         const groupFields = visible.filter((field) => (field.group || '') === group);

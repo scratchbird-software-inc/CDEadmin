@@ -10,7 +10,7 @@
 """The people directory of the Project Manager (docs/PROJECT_MANAGER.md PM-D17, owner direction 2026-12-28): people, teams and groups, and the management tree.
 
 A person is a resource of a project: a name, contact details, a title, a kind (person, contractor or service), a status (active or inactive), the hours a week they can
-give, and who manages them. A person may be a Robin user (``robin_user_id``) or only a name; shifts, assignees and incident people refer to the directory by name or id.
+give, and who manages them. A person may be a Studio user (``robin_user_id``) or only a name; shifts, assignees and incident people refer to the directory by name or id.
 A team is a named group of people (kind team, group or department) with an optional parent team (so teams nest), a lead and members with a role (member, deputy or lead).
 The management tree is the ``manager_id`` of each person: a person has at most one manager and the tree has no loop; the tree, a chain of command and a person's reports
 (direct or all) are read from it.
@@ -132,7 +132,7 @@ class People:
             if row['manager_id']:
                 self._one(conn, row['manager_id'])
             if row['robin_user_id'] is not None and conn.execute('SELECT 1 FROM person WHERE robin_user_id = ?', (row['robin_user_id'],)).fetchone():
-                raise WorkStoreError('That Robin user is already in the directory.')
+                raise WorkStoreError('That Studio user is already in the directory.')
             conn.execute(f'INSERT INTO person ({", ".join(PERSON_COLUMNS)}) VALUES ({", ".join("?" * len(PERSON_COLUMNS))})', tuple(row[n] for n in PERSON_COLUMNS))
         self.store.run(write, write=True)
         return _person(tuple(row[n] for n in PERSON_COLUMNS))
@@ -170,7 +170,7 @@ class People:
             if robin_user_id is not ...:
                 value = int(robin_user_id) if robin_user_id not in (None, '') else None
                 if value is not None and conn.execute('SELECT 1 FROM person WHERE robin_user_id = ? AND id <> ?', (value, row['id'])).fetchone():
-                    raise WorkStoreError('That Robin user is already in the directory.')
+                    raise WorkStoreError('That Studio user is already in the directory.')
                 sets['robin_user_id'] = value
             sets.update(updated_at=now, version=row['version'] + 1)
             conn.execute('UPDATE person SET %s WHERE id = ?' % ', '.join('%s = ?' % k for k in sets), (*sets.values(), row['id']))

@@ -43,8 +43,8 @@ import SortIcon from '../../../assets/cdeadmin/commands/sort-by-down01.svg?svgr'
 import TransactionIcon from '../../../assets/cdeadmin/commands/transaction.svg?svgr';
 import UnlinkIcon from '../../../assets/cdeadmin/commands/unlink01.svg?svgr';
 import UploadIcon from '../../../assets/cdeadmin/commands/upload01.svg?svgr';
-import ScratchRobinIcon from '../../../assets/cdeadmin/branding/scratchrobin.svg?svgr';
-import ScratchRobinDarkIcon from '../../../assets/cdeadmin/branding/scratchrobin-dark.svg?svgr';
+import SBStudioIcon from '../../../assets/cdeadmin/branding/scratchrobin.svg?svgr';
+import SBStudioDarkIcon from '../../../assets/cdeadmin/branding/scratchrobin-dark.svg?svgr';
 import ScratchBirdBrandIcon from '../../../assets/cdeadmin/branding/scratchbird.svg?svgr';
 import ScratchBirdBrandDarkIcon from '../../../assets/cdeadmin/branding/scratchbird-dark.svg?svgr';
 import ScratchWeaverBrandIcon from '../../../assets/cdeadmin/branding/scratchweaver.svg?svgr';
@@ -277,7 +277,7 @@ function EmbeddedHostIcon(props) {
   );
 }
 
-// Original glyphs drawn for ScratchRobin (PostgreSQL Licence), used by the BI library.
+// Original glyphs drawn for ScratchBird Studio (PostgreSQL Licence), used by the BI library.
 function MoveToIcon(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -2479,7 +2479,7 @@ function componentDefinition(
   });
 }
 
-// Drawn for ScratchRobin, not taken from Hugeicons.
+// Drawn for ScratchBird Studio, not taken from Hugeicons.
 const ORIGINAL_ACTION_ICONS = new Set(['move_to', 'pin', 'tag']);
 const ORIGINAL_OPTIONS = Object.freeze({license: 'PostgreSQL', attribution: 'ScratchBird Software Inc.'});
 
@@ -2706,10 +2706,10 @@ const BUILTIN_DEFINITIONS = [
   componentDefinition(
     'tool.scratchrobin',
     ICON_CATEGORIES.TOOL,
-    ScratchRobinIcon,
-    'ScratchRobin Home',
+    SBStudioIcon,
+    'ScratchBird Studio Home',
     {
-      darkComponent: ScratchRobinDarkIcon,
+      darkComponent: SBStudioDarkIcon,
       license: 'PostgreSQL',
       attribution: 'ScratchBird Software Inc.',
     }
@@ -2717,10 +2717,10 @@ const BUILTIN_DEFINITIONS = [
   componentDefinition(
     'brand.scratchrobin',
     ICON_CATEGORIES.BRAND,
-    ScratchRobinIcon,
-    'ScratchRobin',
+    SBStudioIcon,
+    'ScratchBird Studio',
     {
-      darkComponent: ScratchRobinDarkIcon,
+      darkComponent: SBStudioDarkIcon,
       license: 'PostgreSQL',
       attribution: 'ScratchBird Software Inc.',
     }

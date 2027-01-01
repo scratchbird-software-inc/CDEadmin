@@ -10,7 +10,7 @@
 """The tools a model is offered, and how a tool call is carried out (docs/AI_HOST_AUTHORITY_DESIGN.md step 4e; the host's
 replacement for the page's AIToolCatalog).
 
-**A tool is published only if a host route carries it out.** The page's catalog published every ScratchRobin command that
+**A tool is published only if a host route carries it out.** The page's catalog published every ScratchBird Studio command that
 declared itself AI-eligible and ran it in the browser; the owner rule is that browser-only commands are not AI-eligible, so
 the host publishes only the commands the host catalog has a route for (and that have a tool specification here, so a command
 enforced by a new route is not offered until its schema is written). What is offered to one agent is then narrowed exactly as

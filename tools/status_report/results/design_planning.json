@@ -1,8 +1,8 @@
 {
- "collected_at": "2026-12-31",
+ "collected_at": "2027-01-01",
  "revision": {
-  "commit": "5f9308cfd",
-  "date": "2026-12-29",
+  "commit": "05d0dfc03",
+  "date": "2026-12-31",
   "uncommitted_code": true
  },
  "tests": {
@@ -37,21 +37,21 @@
   "web/regression/javascript/cdeadmin/CubeAdvancedForms.spec.jsx::lists them in the dialog and moves a level with the controls": "passed",
   "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::edits parent-child hierarchies, semi-additive measures, interactive usage matrix, perspectives, translations, locale preview and SML / Ossie export": "passed",
   "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::exercises Combinatorial Rule Reducer (16 → 8 → 5), Check Against Connection, Try a Query, BYOK AI Draft Proposal, Checkpoints & Where Used": "passed",
-  "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted": "passed",
+  "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted": "passed",
   "web/regression/javascript/cdeadmin/DDNSharedDesignLibrary.spec.js::loads server-computed layout and tiles, pins nodes, saves and accepts": "passed",
-  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent DDN source artifacts": "passed",
+  "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent SBN source artifacts": "passed",
   "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::counts only real changes, filters, and passes the host only tables with their columns": "passed",
   "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows a refusal in words and compares and plans against the chosen connected database": "passed",
   "web/regression/javascript/cdeadmin/DataDictionary.spec.jsx::shows the model, saves only what was typed with the version it read, and shows the history of one element": "passed",
   "web/regression/javascript/cdeadmin/DesignShortcutHandoff.spec.jsx::opens the catalog import for a database when the shortcut was posted before the ERD navigator mounted": "passed",
   "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::starts crow's foot by default and lists the other ERD notations as unavailable": "passed",
-  "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that DDN verifies for every available notation": "passed",
+  "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that SBN verifies for every available notation": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::draws the host blocks, marks a broken link broken with its reason, and offers only documents": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::inserts a link at the caret and searches": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::opens a document, saves it with the version it read, then publishes the saved text as a file": "passed",
   "web/regression/javascript/cdeadmin/DocumentsPanel.spec.jsx::wraps the selection, prefixes lines, inserts a table and a link, and builds the asset request": "passed",
   "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::launches New Data Model (ERD), imports SQL/DBML with explicit loss reports, and handles cdeadmin:design-shortcut events": "passed",
-  "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans": "passed",
+  "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate SBN view selector, confirms suspect bindings and previews alter plans": "passed",
   "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::supports Property Inspector CRUD, Whiteboard Sketch & Promotion, Naming Standards auto-fix, conflict-free Engine Conversion, OperationBus review and Environment Matrix": "passed",
   "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::supports drag-drop/sample screenshot upload, interactive rubber-band region & redaction drawing, Trace as Mesh, and Compare Newer Screenshot (SR-F-030021)": "passed",
   "web/regression/javascript/cdeadmin/ScreenMeshDesignerSurface.spec.jsx::toggles Sketch Look (look_handdrawn) and edits ui.grid columns via TypedRowsEditor without CSV/JSON textareas": "passed"

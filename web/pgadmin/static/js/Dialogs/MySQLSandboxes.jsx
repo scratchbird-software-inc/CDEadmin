@@ -68,7 +68,7 @@ export default function MySQLSandboxes({post}) {
   };
   return <Box sx={{p:2}}>
     <FormReference formKey="mysql-sandboxes" />
-    <Alert severity="info">Native MySQL testing sandboxes run on the ScratchRobin application execution host under its operating-system account. This works without connecting to the selected database registration. Review the host and directory before dispatch. Closing this view does not stop a job or a sandbox.</Alert>
+    <Alert severity="info">Native MySQL testing sandboxes run on the ScratchBird Studio application execution host under its operating-system account. This works without connecting to the selected database registration. Review the host and directory before dispatch. Closing this view does not stop a job or a sandbox.</Alert>
     {error && <Alert severity="error">{error}</Alert>}
     <Button disabled={busy} onClick={()=>run('catalog',{},value=>{setCatalog(value);setDirectory(value.sandbox_directories[0] || '');invalidate();})}>Load native sandbox capabilities</Button>
     {catalog && <>

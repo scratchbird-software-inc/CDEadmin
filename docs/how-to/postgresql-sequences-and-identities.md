@@ -1,8 +1,12 @@
 # How to Create, Alter, Restart, Comment, and Drop PostgreSQL Sequences & Identity Columns
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day: 49 of 91 bold labels and code spans are present in the application's source; most of those not found are SQL syntax shown in the guide and its own headings, which a search of the source cannot confirm. 7 screenshots named by this guide were never committed and are shown as placeholders (finding 93). **Unverified:** the steps were not followed in the application (the demonstration estate was locked), so the menus, dialogs and results the guide describes are not confirmed.*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
 
-This guide walks step-by-step through managing PostgreSQL 18.3 **Sequences** (`CREATE SEQUENCE`, `ALTER SEQUENCE`, `RESTART`, `OWNED BY`, `UNLOGGED`, `COMMENT ON SEQUENCE`, `GRANT`, `SECURITY LABEL`, and `DROP SEQUENCE`) using ScratchRobin's **Sequence Editor (`SR-F-020064`)**, as well as SQL-standard **`GENERATED {ALWAYS | BY DEFAULT} AS IDENTITY`** columns.
+The labels in this guide were compared with the source. The steps and the sample SQL were not run in the program, so check the **`SQL`** tab before you apply anything, and use a database you can afford to lose.
+
+This guide shows how to manage PostgreSQL 18.3 **Sequences** (`CREATE SEQUENCE`, `ALTER SEQUENCE`, `RESTART`, `OWNED BY`, `UNLOGGED`, `COMMENT ON SEQUENCE`, `GRANT`, `SECURITY LABEL`, and `DROP SEQUENCE`) using ScratchBird Studio's **Sequence Editor (`SR-F-020064`)**, as well as SQL-standard **`GENERATED {ALWAYS | BY DEFAULT} AS IDENTITY`** columns.
+
+> **PostgreSQL opens an older tree and older forms first.** This guide describes the newer ones. Right-click the server and choose **Browse with the provider tree** before you start.
 
 ---
 
@@ -11,11 +15,11 @@ This guide walks step-by-step through managing PostgreSQL 18.3 **Sequences** (`C
 1. **Typed Integer Sequences (`AS smallint | integer | bigint`)**:
    - Choosing 16-bit (`smallint`), 32-bit (`integer`), or 64-bit (`bigint`, default) sequence arithmetic bounds.
 2. **Custom Increment, Bounds, Pre-Allocation Cache, Cycling & Persistence**:
-   - Positive or negative `INCREMENT BY`, explicit `START WITH` / `MINVALUE` / `MAXVALUE`, per-session `CACHE`, `CYCLE`, and crash-unlogged `UNLOGGED` sequences (`pg_class.relpersistence = 'u'`).
+   - Positive or negative `INCREMENT BY`, explicit `START WITH` / `MINVALUE` / `MAXVALUE`, per-session `CACHE`, `CYCLE`, and `UNLOGGED` sequences (`pg_class.relpersistence = 'u'`).
 3. **Column Dependency Ownership (`OWNED BY schema.table.column`)**:
    - Binding a sequence's lifecycle to a specific table column so dropping the column or table automatically drops the sequence.
 4. **Non-Advancing Live Inspection & Online `ALTER SEQUENCE` (`Edit...`)**:
-   - Reading `Current / last value` from `pg_catalog.pg_sequences` **without** advancing the sequence, restarting to an explicit value (`RESTART WITH <n>`) or back to `START WITH` (`Restart at initial START value?`), changing data type, toggling `LOGGED` / `UNLOGGED`, updating `COMMENT ON SEQUENCE`, and managing `USAGE` / `SELECT` / `UPDATE` privileges and `SECURITY LABEL`s.
+   - Reading **Current value** from `pg_catalog.pg_sequences` **without** advancing the sequence, setting the next value (**Current value**) or going back to the start value (**Restart at start value (RESTART)**), changing data type, toggling `LOGGED` / `UNLOGGED`, updating `COMMENT ON SEQUENCE`, and managing `USAGE` / `SELECT` / `UPDATE` privileges and `SECURITY LABEL`s.
 5. **Safe Destructive Removal (`Drop...`)**:
    - Reviewing `DROP SEQUENCE ... [CASCADE | RESTRICT]` with typed-name confirmation and Planned Statement Impact.
 
@@ -45,21 +49,21 @@ On the **`General`** tab of **Create sequence (`SR-F-020064`)**:
 
 ## Step 3: Configure Increment, Start, Min/Max Bounds, Cache, Cycle & Ownership
 
-Switch to the **`Options`** tab:
+Stay on the **`General`** tab; there is no separate tab for these fields:
 
 1. Set **Increment** = `10` (negative increments such as `-1` create descending sequences).
 2. Set **Start** = `1000`, **Minimum** = `1000`, and **Maximum** = `9999990`.
-3. Set **Cache** = `20` (each backend pre-allocates 20 values in shared memory for high-concurrency throughput).
-4. Leave **Cycle sequence?** unchecked so exhaustion raises an explicit overflow error rather than wrapping around, and leave **Unlogged?** unchecked so WAL recovery preserves sequence progression across crash recovery.
-5. Optionally choose **Owned by table** and **Owned by column** (`OWNED BY`) if the sequence belongs exclusively to one table column.
+3. Set **Cache** = `20` (each session takes 20 values at a time, so some numbers may be skipped).
+4. Leave **Cycled** unchecked, so that PostgreSQL reports an error when the numbers run out and does not start again. On the **`PostgreSQL`** tab, leave **Unlogged?** unchecked, so that the position survives a crash.
+5. On the **`PostgreSQL`** tab you can also choose **Owned by Table** and **Column** (`OWNED BY`) if the sequence belongs exclusively to one table column.
 
 *[Screenshot to be added: Configuring PostgreSQL sequence increment, start, bounds, cache, cycle, and unlogged options]*
 
 ---
 
-## Step 4: Preview Multi-Statement PostgreSQL DDL & Apply
+## Step 4: Read the SQL and Apply
 
-Switch to the **`SQL`** tab to verify the generated PostgreSQL 18 DDL before applying:
+Switch to the **`SQL`** tab to read the statements before you apply them. They should look like this:
 
 ```sql
 CREATE SEQUENCE "seq_showcase"."seq_invoice_number"
@@ -82,10 +86,10 @@ Click **`Apply`** to create the sequence and refresh `Sequences` in **Data Navig
 
 Right-click `seq_invoice_number` under **`Sequences`** and select **`Edit...`**:
 
-1. Switch to **`Options`** — **Current / last value** displays the live `pg_catalog.pg_sequences.last_value` (`NULL` before first `nextval`, or the most recently allocated value) **without** consuming a sequence number.
-2. To jump the counter forward (or backward within `MINVALUE`..`MAXVALUE`), enter **Restart** = `5000` (or toggle **Restart at initial START value?** to emit `ALTER SEQUENCE ... RESTART`).
-3. Change **Increment** = `25` and update **Comment** on the **`General`** tab (or add ACL grants / revocations and `SECURITY LABEL`s on the **`Security`** tab).
-4. Review the incremental diff on the **`SQL`** tab (`ALTER SEQUENCE "seq_showcase"."seq_invoice_number" INCREMENT 25 RESTART WITH 5000;` + `COMMENT ON SEQUENCE ...`) and click **`Apply`**.
+1. On **`General`**, **Current value** shows the last value given out. Reading it does **not** use up a number.
+2. To jump the counter forward (or backward within `MINVALUE`..`MAXVALUE`), set **Current value** = `5000`. That becomes the next value to be given out. To go back to the start value, tick **Restart at start value (RESTART)**.
+3. Change **Increment** = `25` and update **Comment**. Privileges and security labels are on the **`Security`** tab.
+4. Read the statements on the **`SQL`** tab. The increment is changed with `ALTER SEQUENCE`, and the new position is set with `setval(...)`. Then click **`Apply`**.
 
 *[Screenshot to be added: Altering a PostgreSQL sequence to restart at 5000, change increment, and update its comment]*
 
@@ -97,17 +101,17 @@ To remove an obsolete sequence (`seq_temp_ticket`):
 
 1. Right-click `seq_temp_ticket` under **`Sequences`** and choose **`Drop...`**.
 2. In the **`Drop Sequence`** (`OperationDialog`) modal:
-   - Toggle **Drop dependent objects (`CASCADE`)** if column defaults depend on the sequence (or leave unchecked to enforce PostgreSQL `RESTRICT` safety).
-   - Type `seq_temp_ticket` into **Type the object name to confirm** and click **`Preview`** to inspect the Planned Statement Impact and `DROP SEQUENCE "seq_showcase"."seq_temp_ticket" CASCADE` statement.
+   - Toggle **Drop dependent objects** (`CASCADE`) if column defaults depend on the sequence (or leave unchecked to enforce PostgreSQL `RESTRICT` safety).
+   - Type `seq_temp_ticket` into **Type seq_temp_ticket to confirm** and click **`Preview`** to inspect the Planned Statement Impact and `DROP SEQUENCE "seq_showcase"."seq_temp_ticket" CASCADE` statement.
 3. Click **`Run`**.
 
 *[Screenshot to be added: Dropping a PostgreSQL sequence with CASCADE and typed-name confirmation]*
 
 ---
 
-## Step 7: Live Verification — `nextval()`, `currval()`, and `GENERATED AS IDENTITY`
+## Step 7: Try It With SQL — `nextval()`, `currval()`, and `GENERATED AS IDENTITY`
 
-Open a query workspace (`Right-click cdeadmin_demo -> Open database query workspace...`) to verify both standalone sequences and SQL-standard identity columns (`GENERATED ALWAYS AS IDENTITY` vs `GENERATED BY DEFAULT AS IDENTITY`):
+Open the **SQL Editor** and choose the database to try both standalone sequences and SQL-standard identity columns (`GENERATED ALWAYS AS IDENTITY` vs `GENERATED BY DEFAULT AS IDENTITY`):
 
 ```sql
 CREATE TABLE seq_showcase.invoices (
@@ -124,4 +128,4 @@ SELECT internal_id, invoice_no, customer_code, currval('seq_showcase.seq_invoice
 FROM seq_showcase.invoices ORDER BY internal_id;
 ```
 
-*[Screenshot to be added: Executing PostgreSQL nextval, currval, OWNED BY, and GENERATED ALWAYS AS IDENTITY in SQL Studio]*
+*[Screenshot to be added: Executing PostgreSQL nextval, currval, OWNED BY, and GENERATED ALWAYS AS IDENTITY in the SQL Editor]*

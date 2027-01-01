@@ -1,13 +1,13 @@
 ---
 name: Bug report
-about: Report a defect in ScratchRobin CDE Admin
+about: Report a defect in ScratchBird Studio
 title: ''
 labels: Bug
 assignees: ''
 
 ---
 
-**Do not report CDEadmin security issues to the pgAdmin project.** CDEadmin's
+**Do not report ScratchBird Studio security issues to the pgAdmin project.** ScratchBird Studio's
 private security contact is not yet assigned; follow `SECURITY.md` and do not
 publish an undisclosed vulnerability in a public issue.
 
@@ -36,7 +36,7 @@ If applicable, add screenshots to help explain your problem.
 
 **Desktop (please complete the following information):**
  - OS: [e.g. Windows 10, OSX monterey]
- - CDEadmin version/commit: [e.g. Alpha 0.4 (0.325-alpha) / full commit ID]
+ - ScratchBird Studio version/commit: [e.g. Alpha 0.4 (0.325-alpha) / full commit ID]
  - Engine and exact server version: [e.g. Firebird 5.0.4]
  - Provider/driver version:
  - Mode: [e.g Desktop or Server]

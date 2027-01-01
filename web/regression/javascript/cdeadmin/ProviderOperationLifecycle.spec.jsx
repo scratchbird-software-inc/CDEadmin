@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin CDE Administrator — provider task lifecycle
+// ScratchBird Studio — provider task lifecycle
 // Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 /////////////////////////////////////////////////////////////

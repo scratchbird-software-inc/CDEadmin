@@ -1103,7 +1103,7 @@ kbd,
 }
 
 /* =========================================================================
-   Canonical ScratchRobin Object Icon Sprites (Data & Project Navigators)
+   Canonical ScratchBird Studio Object Icon Sprites (Data & Project Navigators)
    ========================================================================= */
 i[class*="icon-"],
 .file-icon[class*="icon-"] {

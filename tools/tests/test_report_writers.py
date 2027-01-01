@@ -36,7 +36,7 @@ def incident_report():
             Table(('Time', 'Event', 'Source'),
                   [('02:00', 'Backup started', 'Job run'),
                    ('02:41', 'Backup failed | disk full', 'Alert')],
-                  caption='What Robin saw', right_align=(0,)),
+                  caption='What Studio saw', right_align=(0,)),
             Heading(1, 'Impact'),
             Prompt('Who or what was affected, and for how long?'),
             Heading(1, 'Root cause'),

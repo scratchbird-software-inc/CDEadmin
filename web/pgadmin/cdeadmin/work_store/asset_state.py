@@ -9,7 +9,7 @@
 
 """Database assets that know and show their state (owner direction 2026-12-28; PM-AST-13).
 
-An asset (usually a *Database* or *Server*) can be linked to one of the person's Robin connections. Its state is then the connection's live state, read from the Data
+An asset (usually a *Database* or *Server*) can be linked to one of the person's Studio connections. Its state is then the connection's live state, read from the Data
 Manager's connection state service (``connection_state.tool_connections.ToolConnections``): ``connected``, ``not_connected``, ``dropped``, ``failed`` or
 ``needs_verification``, or ``unknown`` when the connection is not the person's or has been removed. Nothing is stored about the live state; only the link and the result of
 the last check (when, whether it was up, the state, and why not) are kept, so a screen can say "last checked 10:02, not up: the connection does not save its credentials".
@@ -21,7 +21,7 @@ the last check (when, whether it was up, the state, and why not) are kept, so a 
 * **Stop** is not built: the Data Manager's connection service reports sessions and can open a trial one, but closing a person's session is theirs to do in the Data
   Manager. The state shown follows when they do.
 
-Starting or stopping a database *server process* is not Robin's job and is not offered.
+Starting or stopping a database *server process* is not Studio's job and is not offered.
 """
 
 from __future__ import annotations

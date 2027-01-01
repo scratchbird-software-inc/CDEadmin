@@ -20,7 +20,7 @@ Updated 2026-11-03 (owner direction): DDN now comes only from the public
 purpose and is no longer a source. The geometry patch now edits the
 public contract layout (`standard/codex`).
 
-Updated 2026-11-07 (owner direction): DDN is a proof of concept. ScratchRobin
+Updated 2026-11-07 (owner direction): DDN is a proof of concept. ScratchBird Studio
 may rewrite or extend its own DDN capture without pushing changes back to the
 DDN repository. The projects that use it are open source, so the changes stay
 available there. The intake now also applies `ddn_registry_pack_cache.py`
@@ -31,7 +31,7 @@ so every DDN runtime after the first reuses them. The manifest records it under
 
 Updated 2026-11-10 (owner decision): The intake also applies
 `ddn_cube_dimensional.py` ([ddn-cube-dimensional.md](ddn-cube-dimensional.md))
-to register the `cube.dimensional@1` dimensional cube profile in ScratchRobin's
+to register the `cube.dimensional@1` dimensional cube profile in ScratchBird Studio's
 isolated DDN capture alongside `matrix.relations@1` and `table.records@1`,
 recorded under `consumer_patches.cube_dimensional`; `ddn_bi_analytics.py`
 ([ddn-bi-analytics.md](ddn-bi-analytics.md)) to register the `bi.analytics@1`
@@ -39,7 +39,7 @@ BI question lineage and dashboard wiring profile alongside `panels.composed@1`
 and `chart.*@1`, recorded under `consumer_patches.bi_analytics`; and
 `ddn_registry_pack_cache.py`. The screen mesh patch (`ddn_screen_mesh.py`) was
 retired on 2026-12-09: DDN released `wireframe.ui@2` (twelve controls, regions),
-`wireframe.flow@1` (navigation) and `bind`, so ScratchRobin now uses them
+`wireframe.flow@1` (navigation) and `bind`, so ScratchBird Studio now uses them
 directly; its extra properties (`form_reference`, screenshot asset, `access_mode`,
 column `binding_id`) travel in the companion record envelope until DDN adds them.
 
@@ -53,7 +53,7 @@ hashes and patch runner hash; a separate CMake build directory avoids old probe
 cache values. The read-only reference source remains untouched.
 
 Updated 2026-12-25 (owner direction): the verifier's gzip ceiling is raised for
-ScratchRobin's own DDN implementation code. The intake applies
+ScratchBird Studio's own DDN implementation code. The intake applies
 `ddn_size_budget.py` ([ddn-size-budget.md](ddn-size-budget.md)), which changes one
 number in the capture's build script, 200 KiB to 208 KiB. The DDN checkout and
 DDN's own gate are untouched. The manifest records it under

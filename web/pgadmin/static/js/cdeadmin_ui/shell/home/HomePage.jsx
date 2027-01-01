@@ -9,7 +9,7 @@
 
 // The Home of a module (docs/UI_PATTERNS.md section 3, docs/UI_HOME_DESIGNS.md): real content in the standard bands, in the same order in every module, so a module never
 // opens to an empty area. The bands are At a glance, Needs attention with Continue where you left off, Start something, the module's own panels and Learn. A band with nothing in
-// it says what would appear there and offers one action (section 3.3); a figure Robin cannot know is shown as unknown, never as zero (rule of section 3.1). A new person (nothing to
+// it says what would appear there and offers one action (section 3.3); a figure Studio cannot know is shown as unknown, never as zero (rule of section 3.1). A new person (nothing to
 // continue and no figures above zero) sees Start something and Learn first; a returning person sees the figures and attention first (section 3.2). Loading never blocks: the page
 // shows its bands at once and fills them as the data arrives, and a source that failed says so in the band instead of leaving it blank.
 

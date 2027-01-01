@@ -1,7 +1,7 @@
-.. _robin_master_plan:
+.. _studio_master_plan:
 
-ScratchRobin master plan: three goals
-=====================================
+ScratchBird Studio master plan: three goals
+===========================================
 
 .. note::
 
@@ -15,10 +15,10 @@ Owner goals, 2026-10-28:
 
 1. MySQL, MariaDB, Firebird, PostgreSQL, SQLite and DuckDB are fully supported:
    every open-source / open-code management, query and special function is usable
-   in Robin.
+   in Studio.
 2. All DDN diagramming is two-way for those six engines.
 3. A full superset/Metabase-class editor for BI and dashboards is implemented
-   inside Robin.
+   inside Studio.
 
 Decisions taken: the DDN foundation is the public repository
 ``scratchbird-software-inc/Diagram-Design-Notation`` (``ddn-next-1``); BI starts

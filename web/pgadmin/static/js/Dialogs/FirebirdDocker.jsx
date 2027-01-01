@@ -70,14 +70,14 @@ export default function FirebirdDocker({onRegister, bridge=window.electronUI?.fi
     {error && <Alert severity="error">{error}</Alert>}
     {review && <Box component="pre" sx={{maxHeight: 300, overflow: 'auto'}}>{JSON.stringify(review, null, 2)}</Box>}
     {review?.state === 'prepared' && !attempted && <>
-      <Alert severity="warning">The bootstrap SYSDBA password is retained in Docker container configuration and is visible to Docker administrators. This image reapplies it on restart. Changing the native password later does not change that bootstrap value. ScratchRobin does not save it in its receipts.</Alert>
+      <Alert severity="warning">The bootstrap SYSDBA password is retained in Docker container configuration and is visible to Docker administrators. This image reapplies it on restart. Changing the native password later does not change that bootstrap value. ScratchBird Studio does not save it in its receipts.</Alert>
       <TextField size="small" type="password" label="Bootstrap SYSDBA password" value={password} disabled={busy} autoComplete="new-password" onChange={event => setPassword(event.target.value)} />
       <FormControlLabel label="I approve creating these resources on the reviewed Docker daemon" control={<Checkbox checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />} />
       <Button disabled={busy || !confirmed || !password} onClick={apply}>Create reviewed Firebird container</Button>
     </>}
     {attempted && <Alert severity="info">A consumed review cannot be replayed. Partial or unconfirmed resources are retained for inspection. Container running does not prove Firebird authentication or database readiness.</Alert>}
     {review?.state === 'container_running' && <>
-      <TextField size="small" label="Database host reachable by ScratchRobin" value={host} onChange={event => setHost(event.target.value)} />
+      <TextField size="small" label="Database host reachable by ScratchBird Studio" value={host} onChange={event => setHost(event.target.value)} />
       <Button disabled={!host.trim() || !onRegister} onClick={() => onRegister({profile_id: 'firebird-native', registration_intent: 'register_existing',
         host: host.trim(), port: review.configuration.port, database: '/var/lib/firebird/data/' + review.configuration.database,
         name: review.configuration.container, username: 'SYSDBA'})}>Open native registration form</Button>

@@ -21,7 +21,7 @@ export default function MySQLDataImport({post, databaseTargetId, engine='mysql'}
     const file = event.target.files?.[0]; event.target.value = ''; if(!file) return;
     const token = serial.current;
     try {
-      if(file.size > 8 * 1024 * 1024) throw new Error('Data DDN exceeds 8 MiB');
+      if(file.size > 8 * 1024 * 1024) throw new Error('Data SBN exceeds 8 MiB');
       const value = await file.text();
       if(token === serial.current) {setSource(value); invalidate(); setError('');}
     } catch(failure) {if(token === serial.current) setError(failure.message);}
@@ -47,7 +47,7 @@ export default function MySQLDataImport({post, databaseTargetId, engine='mysql'}
   };
   return <Box component="details" sx={{my: 1}}>
     <FormReference formKey="mysql-data-import" />
-    <summary>Import native {label} data DDN</summary>
+    <summary>Import native {label} data SBN</summary>
     <Alert severity="info">Read a native relation data capture, review its exact destination and explicitly import and commit.
       Constraints and triggers remain active. This inserts rows; it never replaces or clears a table. Unknown outcomes cannot be retried.</Alert>
     {error && <Alert severity="error">{error}</Alert>}
@@ -58,7 +58,7 @@ export default function MySQLDataImport({post, databaseTargetId, engine='mysql'}
       <MenuItem value="">Select saved receipt</MenuItem>
       {receipts.map(item => <MenuItem key={item.review_id} value={item.review_id}>{item.review_id}: {item.state}</MenuItem>)}
     </TextField>}
-    <Button component="label" disabled={busy}>Read native data DDN<input type="file" hidden accept=".json,.ddn" aria-label={`Native ${label} data DDN`} onChange={load} /></Button>
+    <Button component="label" disabled={busy}>Read native data SBN<input type="file" hidden accept=".json,.ddn" aria-label={`Native ${label} data SBN`} onChange={load} /></Button>
     <TextField size="small" label="Destination table (blank uses captured name)" value={table} disabled={busy}
       onChange={event => {setTable(event.target.value); invalidate();}} />
     <FormControlLabel label="Acknowledge nontransactional table effects" control={<Checkbox checked={allow} disabled={busy}

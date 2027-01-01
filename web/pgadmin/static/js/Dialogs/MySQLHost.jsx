@@ -107,7 +107,7 @@ export default function MySQLHost({post}) {
         <Button component="label">Load SSH private key<input hidden type="file" onChange={event => {const file=event.target.files?.[0];if(file)file.text().then(setKey).catch(failure => setError(failure.message));}} /></Button>
         <TextField size="small" type="password" label="SSH private-key password" value={phrase} onChange={event => setPhrase(event.target.value)} />
       </>}
-      <TextField select size="small" label="Native SSH platform" value={platform} onChange={event => {const value=event.target.value;setPlatform(value);setPython(value==='windows' ? 'python.exe' : 'python3');setWorkspace(value==='windows' ? 'C:\\ScratchRobin\\mysql-host' : '/tmp/scratchrobin-native-host');setOperation('validate_config');setReview(null);setConfirmed(false);}}>
+      <TextField select size="small" label="Native SSH platform" value={platform} onChange={event => {const value=event.target.value;setPlatform(value);setPython(value==='windows' ? 'python.exe' : 'python3');setWorkspace(value==='windows' ? 'C:\\SBStudio\\mysql-host' : '/tmp/scratchrobin-native-host');setOperation('validate_config');setReview(null);setConfirmed(false);}}>
         <MenuItem value="posix">POSIX</MenuItem><MenuItem value="windows">Native Windows PowerShell</MenuItem>
       </TextField>
       <TextField size="small" label="Python on database SSH host" value={python} onChange={change(setPython)} />

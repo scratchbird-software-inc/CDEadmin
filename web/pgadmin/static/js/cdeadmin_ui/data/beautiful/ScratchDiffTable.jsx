@@ -71,7 +71,7 @@ const DIFF_LABELS = Object.freeze({
 });
 
 /**
- * Canonical Single Diff Mode Component across ScratchRobin:
+ * Canonical Single Diff Mode Component across ScratchBird Studio:
  * Used for Schema Comparison, Native Operation Impact Previews, ERD Alter Plans,
  * Design Checkpoints, Screen Mesh Visual Diffs, Data Contract Version Diffs,
  * BI Model Revisions, and Catalog Comparison Diffs.

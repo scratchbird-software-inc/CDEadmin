@@ -1,4 +1,4 @@
-"""Static DDN data preserves native typed values and cannot execute metadata."""
+"""Static SBN data preserves native typed values and cannot execute metadata."""
 from copy import deepcopy
 import json
 import pytest

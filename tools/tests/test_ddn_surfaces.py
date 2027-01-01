@@ -113,7 +113,7 @@ class UsageMatrixTests(unittest.TestCase):
         self.assertIn('one / two', texts(s))
 
     def test_cube_store_document_renders(self):
-        """The shape ScratchRobin's cube store writes: the cube as the only row when a model has no dimensions yet."""
+        """The shape ScratchBird Studio's cube store writes: the cube as the only row when a model has no dimensions yet."""
         s = build(element('cube', 'Cube', 'fact'), element('mg', 'Group', 'fact'), relation('own', 'cube', 'mg', 'measure group'),
                   view('matrix.relations@1', '                relation "uses"\n' + refs('rows', ['cube']) + refs('columns', ['mg'])))
         self.assertEqual(errors(s), [])
@@ -498,5 +498,5 @@ class NotDrawnProfileTests(unittest.TestCase):
         modules = {k: v for k, v in scene_module.PROCESS_MODULES.items() if k != 'okr.tree@1'}
         with mock.patch.object(scene_module, 'PROCESS_MODULES', modules), mock.patch.object(scene_module, 'NOT_DRAWN', frozenset({'okr.tree@1'})):
             s = build(view('okr.tree@1', ''))
-        self.assertEqual(errors(s), ['The okr.tree@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.'])
-        self.assertIn('The okr.tree@1 diagram is not drawn by this version; no ScratchRobin tool uses it yet.', texts(s))
+        self.assertEqual(errors(s), ['The okr.tree@1 diagram is not drawn by this version; no ScratchBird Studio tool uses it yet.'])
+        self.assertIn('The okr.tree@1 diagram is not drawn by this version; no ScratchBird Studio tool uses it yet.', texts(s))

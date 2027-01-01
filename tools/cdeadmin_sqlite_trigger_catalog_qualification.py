@@ -44,7 +44,7 @@ def qualify(output):
     with sqlite3.connect(database) as setup:
         setup.executescript('CREATE TABLE same(id INTEGER);CREATE TABLE effects(id INTEGER);')
         proof['sqlite_source_id'] = setup.execute('SELECT sqlite_source_id()').fetchone()[0]
-    app = create_app('ScratchRobin owned TEMP trigger catalog');app.PGADMIN_RUNTIME = False;app.PGADMIN_INT_KEY = ''
+    app = create_app('SBStudio owned TEMP trigger catalog');app.PGADMIN_RUNTIME = False;app.PGADMIN_INT_KEY = ''
     app.run_before_app_start();client = app.test_client();session_id = None
     try:
         with app.test_request_context('/'):

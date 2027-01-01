@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Unified Tabbed-Icon-Bar, Focus/Blur Restoration & Global Settings Regression Suite
+// ScratchBird Studio — Unified Tabbed-Icon-Bar, Focus/Blur Restoration & Global Settings Regression Suite
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

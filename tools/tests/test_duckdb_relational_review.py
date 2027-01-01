@@ -1,4 +1,4 @@
-"""DuckDB reverse DDN: forward ERD -> edited ERD -> desired native model."""
+"""DuckDB reverse SBN: forward ERD -> edited ERD -> desired native model."""
 from copy import deepcopy
 import json
 from types import SimpleNamespace

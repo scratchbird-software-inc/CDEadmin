@@ -175,7 +175,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/LineageService.spec.js::produces a non-authoritative DDN projection with stable source bindings"
+    "web/regression/javascript/cdeadmin/LineageService.spec.js::produces a non-authoritative SBN projection with stable source bindings"
    ]
   },
   {

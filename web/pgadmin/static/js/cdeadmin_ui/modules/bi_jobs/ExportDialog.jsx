@@ -44,7 +44,7 @@ export function ExportDialog({open, onPrepare, onDownload, onClose, busy = false
       )}>
       <Stack gap="standard">
         <Select label={gettext('Export for')} value={target} onChange={(v) => { setTarget(v); setResult(null); }}
-          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP)')}, {value: 'ddn', label: gettext('Job file (DDN, for git)')}]}
+          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP)')}, {value: 'ddn', label: gettext('Job file (SBN, for git)')}]}
           helperText={gettext('The file holds no credentials. Another tool needs its connection set up; a job file is read back through a connection of the job it is added to.')} />
         {summary && (
           <Box>

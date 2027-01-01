@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Cross-design 'Where Used' impact explorer and checkpoint DDN diff."""
+"""Cross-design 'Where Used' impact explorer and checkpoint SBN diff."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _matches_needle(needle: str, *candidates: Any) -> bool:
 
 
 def _extract_ddn_elements(ddn_text: str) -> dict[str, dict[str, str]]:
-    """Extract lightweight element descriptors from DDN text for version diffing."""
+    """Extract lightweight element descriptors from SBN text for version diffing."""
     found: dict[str, dict[str, str]] = {}
     lines = (ddn_text or '').splitlines()
     for idx, line in enumerate(lines):
@@ -89,7 +89,7 @@ def diff_design_versions(
     base_version: int,
     target_version: int,
 ) -> dict[str, Any]:
-    """Compute a structured and unified DDN diff between two design checkpoints."""
+    """Compute a structured and unified SBN diff between two design checkpoints."""
     if int(base_version) < 1 or int(target_version) < 1:
         raise DesignStoreError('Checkpoint versions must be >= 1.')
     base_doc = store.get_design(design_id, version=int(base_version))
@@ -135,7 +135,7 @@ def diff_design_versions(
         'target_version': int(target_version),
         'target_status': target_doc['version']['status'],
         'identical': base_ddn == target_ddn,
-        'unified_diff': '\n'.join(diff_lines) if diff_lines else '-- Identical DDN checkpoint text.',
+        'unified_diff': '\n'.join(diff_lines) if diff_lines else '-- Identical SBN checkpoint text.',
         'added_elements': added,
         'modified_elements': modified,
         'removed_elements': removed,
@@ -151,7 +151,7 @@ def query_cross_design_usage(
     design_id: str | None = None,
     include_suspect: bool = True,
 ) -> dict[str, Any]:
-    """Return cross-design bindings, includes, and DDN references across all 4 designers."""
+    """Return cross-design bindings, includes, and SBN references across all 4 designers."""
     needle = (target_ref or '').strip().lower()
     kind_filter = (target_kind or '').strip().lower()
     usages: list[dict[str, Any]] = []
@@ -284,7 +284,7 @@ def query_cross_design_usage(
                     }
                 )
 
-            # Scan head DDN documents for cross-references (dashboard -> question_design_id,
+            # Scan head SBN documents for cross-references (dashboard -> question_design_id,
             # question -> cube/table, screen -> table/column, erd -> table) not yet in binding rows
             doc_rows = conn.execute(
                 """
@@ -342,7 +342,7 @@ def query_cross_design_usage(
                                 'active_version': row['active_version'],
                                 'element_id': ref_kind,
                                 'element_role': 'ddn_reference',
-                                'element_label': f'DDN {ref_kind} reference',
+                                'element_label': f'SBN {ref_kind} reference',
                                 'target_kind': ref_kind,
                                 'target_ref': resolved_target,
                                 'validity': 'valid',

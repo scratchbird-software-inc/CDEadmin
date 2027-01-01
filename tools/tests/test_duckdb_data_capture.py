@@ -1,4 +1,4 @@
-"""DuckDB DDN data capture sees a bounded committed native relation snapshot."""
+"""DuckDB SBN data capture sees a bounded committed native relation snapshot."""
 
 import json
 from types import SimpleNamespace

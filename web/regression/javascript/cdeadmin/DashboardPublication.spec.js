@@ -7,9 +7,9 @@ const source = scope => ({
   view: 'dashboard',
   files: scope === 'engine' ? firebirdFleetFiles(null) : firebirdDashboardFiles(null, 'Custom layout', scope)
 });
-describe('published DDN host observations', () => {
+describe('published SBN host observations', () => {
   beforeAll(setupDDNDOM);
-  it.each(['engine', 'server', 'database'])('validates and captures %s through public DDN APIs', async scope => {
+  it.each(['engine', 'server', 'database'])('validates and captures %s through public SBN APIs', async scope => {
     const clean = await validatePublication(libraries, source(scope), scope);
     const bound = await bindPublication(libraries, clean, scope, source(scope).files),
       workspace = await createTestWorkspace(bound.files);

@@ -110,7 +110,7 @@ export function screenMeshModuleDefinition() {
           id: 'screen_mesh.designer.new',
           label: 'New Screen Mesh…',
           description:
-            'Create a wireframe Screen Mesh or import a ScratchRobin SR-F UI descriptor form into Draft DDN.',
+            'Create a wireframe Screen Mesh or import a ScratchBird Studio SR-F UI descriptor form into Draft SBN.',
           iconKey: 'tool.screen-mesh',
           surfaces: ['tools', 'project'],
           permission: ['project.asset.edit'],

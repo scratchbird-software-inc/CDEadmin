@@ -6,10 +6,10 @@
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 10 of 16 labels and names this page puts in emphasis or literal text are present in the application's source. **6 were not found**: "Command+Option+C", "Ctrl+Alt+C", "Email Address/Username", "QA mode - show visual element IDs on hover", "limit_req", "ppolicy". They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
-Use the *Login* page to log in to ScratchRobin CDE Administration Console:
+Use the *Login* page to log in to ScratchBird Studio CDE Administration Console:
 
 .. image:: images/login.png
-    :alt: ScratchRobin CDE Administration Console login page
+    :alt: ScratchBird Studio CDE Administration Console login page
     :align: center
 
 Use the fields in the *Login* page to authenticate your connection. There are
@@ -33,16 +33,16 @@ two ways to authenticate your connection:
 Turn on *QA mode - show visual element IDs on hover* when performing visual
 quality assurance. The setting is stored on the current device and remains in
 effect after login. In QA mode, pointing to or focusing a visual element shows
-its short, application-session-unique integer CDEadmin QA identifier. Turn the switch off to
+its short, application-session-unique integer ScratchBird Studio QA identifier. Turn the switch off to
 remove the identifiers
 and hints. With an identifier visible, press *Ctrl+Alt+C* on Windows/Linux or
 *Command+Option+C* on macOS to copy it to the clipboard. QA mode does not change
 permissions, accessible names, database
 objects, or data.
 
-Click the *Login* button to securely log into CDEadmin.
+Click the *Login* button to securely log into ScratchBird Studio.
 
-Please note that if the CDEadmin server is restarted, then you will be logged
+Please note that if the ScratchBird Studio server is restarted, then you will be logged
 out. You need to re-login to continue.
 
 Recovering a Lost Password

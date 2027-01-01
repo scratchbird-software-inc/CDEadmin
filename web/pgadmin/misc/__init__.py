@@ -100,7 +100,7 @@ class MiscModule(PgAdminModule):
 
         profile_options = [
             {'label': gettext('Classic compatibility'), 'value': 'classic'},
-            {'label': gettext('ScratchRobin standard'),
+            {'label': gettext('ScratchBird Studio standard'),
              'value': 'cdeadmin_standard'},
             {'label': gettext('Comfortable'), 'value': 'comfortable'},
             {'label': gettext('System adaptive'),
@@ -336,7 +336,7 @@ class MiscModule(PgAdminModule):
                 'creatable': False,
             },
             help_str=gettext(
-                'Choose the layout that suits you best. ScratchRobin offers '
+                'Choose the layout that suits you best. ScratchBird Studio offers '
                 'two '
                 'options: the Classic layout, a longstanding and familiar '
                 'design, and the Workspace layout, which provides distraction '
@@ -364,7 +364,7 @@ class MiscModule(PgAdminModule):
             'boolean', True,
             category_label=PREF_LABEL_USER_INTERFACE,
             help_str=gettext(
-                'If set to True, ScratchRobin will save the state of opened '
+                'If set to True, ScratchBird Studio will save the state of opened '
                 'tools'
                 ' (such as Query Tool, PSQL and Schema Diff), including'
                 ' any unsaved data. This data will be automatically restored'

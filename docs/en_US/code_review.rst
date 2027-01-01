@@ -61,6 +61,6 @@ review process for any changes submitted for inclusion in pgAdmin.
 
 * Ensure the change is fully functional, and works! If you wish to send a
   work in progress (WIP) change that is not intended for commit, instead of
-  submitting a Pull Request, publish it through the designated CDEadmin review
+  submitting a Pull Request, publish it through the designated ScratchBird Studio review
   channel as a work in progress, clearly stating what does and does not yet
-  work. Do not send CDEadmin work to upstream pgAdmin channels.
+  work. Do not send ScratchBird Studio work to upstream pgAdmin channels.

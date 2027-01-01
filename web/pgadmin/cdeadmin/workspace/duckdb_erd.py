@@ -1,4 +1,4 @@
-"""DuckDB catalog-qualified relations and native keys in the public DDN graph."""
+"""DuckDB catalog-qualified relations and native keys in the public SBN graph."""
 import hashlib
 import json
 from . import ddn_source as ddn
@@ -77,7 +77,7 @@ def build_diagram(resources, provenance):
         views.append({'id': view, 'label': label, 'entry': 'relations.ddn'})
     source = ddn.header(module) + '\n'.join(declarations + blocks)
     if len(source.encode('utf8')) > MAX_BYTES or len(source.encode('utf-16-le')) // 2 > MAX_DDN_UNITS:
-        raise ValueError('DuckDB diagram exceeds the paired DDN document bound')
+        raise ValueError('DuckDB diagram exceeds the paired SBN document bound')
     return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.ddn', 'view': views[0]['id'], 'files': {'relations.ddn': source}},
             'views': views, 'warnings': warnings, 'resource_mapping': mapping,
             'deployment': 'diagram-only', 'foreign_keys': len(edges)}

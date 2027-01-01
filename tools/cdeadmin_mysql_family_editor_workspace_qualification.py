@@ -45,7 +45,7 @@ def qualify(engine, output, browser_binary=None, driver_binary=None):
     from mysql_qualification_support import server, _root_connection
     if engine == 'mariadb':
         from mariadb_qualification_support import server
-    app = create_app('ScratchRobin-native-editor-workspace')
+    app = create_app('SBStudio-native-editor-workspace')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client()
     try:

@@ -39,7 +39,7 @@ class CapabilityAdapter:
         return rows
 
     def describe(self):
-        return {'connectorClass': 'cdeadmin_capability', 'implementation': 'ScratchRobin host command catalog', 'version': '1.0.0'}
+        return {'connectorClass': 'cdeadmin_capability', 'implementation': 'ScratchBird Studio host command catalog', 'version': '1.0.0'}
 
     def validate_configuration(self, profile):
         return {'valid': True, 'errors': []}

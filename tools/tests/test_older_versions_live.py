@@ -1,4 +1,4 @@
-"""Admitted older server versions run through Robin's own identity and listing path (11 December 2026).
+"""Admitted older server versions run through Studio's own identity and listing path (11 December 2026).
 
 Starts a throwaway container per image (random root password, never printed) and removes it afterwards. Skipped when Docker or the image is
 absent: the images are the official ones, pulled with the owner's approval (mysql:8.4, mariadb:10.11/11.4/11.8/12.3, firebirdsql/firebird:3/4).

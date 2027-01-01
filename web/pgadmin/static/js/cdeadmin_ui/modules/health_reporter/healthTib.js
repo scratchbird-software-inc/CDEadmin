@@ -47,10 +47,10 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
 
   const choose = cmd('imp.choose', 'tib.choose_files', gettext('Choose files'), 'health.import.choose', gettext('Type the path of the main Nagios configuration file'), gettext('Open Import and export first'));
   const reread = cmd('imp.reread', 'tib.re_read', gettext('Re-read'), 'health.import.preview', gettext('Read the file again as a preview; nothing is kept'), gettext('Open Import and export first'));
-  const importNow = cmd('imp.apply', 'tib.import', gettext('Import'), 'health.import.apply', gettext('Keep the configuration read; it replaces the one Robin holds'), gettext('Preview a file first'));
+  const importNow = cmd('imp.apply', 'tib.import', gettext('Import'), 'health.import.apply', gettext('Keep the configuration read; it replaces the one Studio holds'), gettext('Preview a file first'));
   const checkConfig = cmd('imp.check', 'tib.check_config', gettext('Check config'), 'health.import.preview', gettext('Read the file and report what is wrong or not taken; nothing is kept'), gettext('Open Import and export first'));
   const mapMacros = wait('imp.macros', 'tib.map_macros', gettext('Map macros'), gettext('Waits for resource macro import as protected values (HR-NAG-IMP-02); their values are not held, so never written'));
-  const exportNow = cmd('exp.export', 'tib.export', gettext('Export'), 'health.export', gettext('Download the configuration Robin holds as Nagios files'), gettext('Open Import and export first'));
+  const exportNow = cmd('exp.export', 'tib.export', gettext('Export'), 'health.export', gettext('Download the configuration Studio holds as Nagios files'), gettext('Open Import and export first'));
   const exportState = wait('exp.state', 'tib.export_state', gettext('Export state'), gettext('Waits for state retention export (HR-NAG-IMP-04)'));
   const importTab = {id: `${pfx}.tab.import`, label: gettext('Import'), groups: [group('import', gettext('Import'), [choose, reread, importNow]), group('check', gettext('Check'), [checkConfig]), group('options', gettext('Options'), [mapMacros])]};
   const exportTab = {id: `${pfx}.tab.export`, label: gettext('Export'), groups: [group('export', gettext('Export'), [exportNow]), group('state', gettext('State'), [exportState])]};
@@ -65,7 +65,7 @@ export function buildHealthTiB({pfx, state: s, available, handlers: h}) {
   const openConfigure = go('configure', 'tib.configuration_viewer', gettext('Configure'), gettext('Hosts, services, groups and the rest of the configuration, with what each ends up with after templates'));
   const configureTab = {id: `${pfx}.tab.configure`, label: gettext('Objects'), groups: [group('add', gettext('Add'), [addHost, addService, addHostGroup, addServiceGroup, addTemplate]), group('edit', gettext('Edit'), [cfgEdit]), group('check', gettext('Check'), [cfgCheck])]};
   const openNotifications = go('notifications', 'tib.notification_log', gettext('Notifications'), gettext('Who the engine decided to tell about a change, and who it kept quiet and why (only the tray is built)'));
-  const openSettings = go('settings', 'tib.engine_settings', gettext('Engine settings'), gettext('The main-configuration options of Nagios Core and what Robin does with each (HR-NAG-CFG-14)'));
+  const openSettings = go('settings', 'tib.engine_settings', gettext('Engine settings'), gettext('The main-configuration options of Nagios Core and what Studio does with each (HR-NAG-CFG-14)'));
   const openControl = go('control', 'tib.control_panel', gettext('Control panel'), gettext('Switch checks, notifications or flap detection off for everything, and see what differs (HR-NAG-CTL-04)'));
   const openEngine = go('engine', 'tib.process_info', gettext('Engine'), gettext('Is the engine running, how much it checks, what is due next, and every comment and downtime (HR-NAG-VIEW-06)'));
   const openReports = go('reports', 'tib.alert_history', gettext('Reports'), gettext('Availability, alert history, alert summary and the event log over a period (HR-NAG-REP)'));

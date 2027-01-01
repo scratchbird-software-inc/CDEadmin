@@ -267,7 +267,7 @@ describe('standard dialogs and surfaces', () => {
       onConfirm={confirm} onClose={close} />);
     expect(screen.getByRole('combobox', {name: 'Font family'})).toHaveTextContent('Fira Code');
     fireEvent.change(screen.getByLabelText('Font size'), {target: {value: '18'}});
-    expect(screen.getByLabelText('Font preview')).toHaveTextContent('ScratchRobin');
+    expect(screen.getByLabelText('Font preview')).toHaveTextContent('ScratchBird Studio');
     fireEvent.click(screen.getByRole('button', {name: 'Apply font'}));
     expect(confirm).toHaveBeenCalledWith({family: 'Fira Code', size: 18});
     fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
@@ -297,7 +297,7 @@ describe('standard dialogs and surfaces', () => {
       diagnostics={{host: 'desktop', password: 'never', nested: {accessToken: 'never'}}}
       credits={{ddn: 'MIT'}} onCopyDiagnostics={copied}
       onCredits={credits} onClose={close} />);
-    expect(screen.getByRole('dialog', {name: 'About ScratchRobin CDE Admin'}))
+    expect(screen.getByRole('dialog', {name: 'About ScratchBird Studio'}))
       .not.toHaveTextContent('never');
     fireEvent.click(screen.getByRole('button', {name: 'Copy Diagnostics'}));
     await waitFor(() => expect(copied).toHaveBeenCalledWith(

@@ -13,7 +13,7 @@
   "Branch Draft": "Starts a new draft. Not in the specification of this area.",
   "Checkpoints & Diff…": "Lists and compares save points. Not in the specification of this area.",
   "Git Sync…": "Writes the mesh to Git or reads it back. Not in the specification of this area.",
-  "Export DDN": "Downloads the notation file. The specification has Export only as a proposal.",
+  "Export SBN": "Downloads the notation file. The specification has Export only as a proposal.",
   "Where Used…": "The specification has Where used only as a proposal.",
   "+ Add Screen…": "The specification has Screen only as a proposal.",
   "+ Add Control…": "Adds whichever control is chosen in the form. The specification has Control only as a proposal.",

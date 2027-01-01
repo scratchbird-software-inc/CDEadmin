@@ -9,7 +9,7 @@
 
 """Refresh of cached datasources on their interval and schedule triggers (docs/ANALYTICS_JOB_MODEL.md section 5.1).
 
-In the alpha a refresh runs only while ScratchRobin is open (owner decision, 2026-12-01): a small in-process runner wakes
+In the alpha a refresh runs only while ScratchBird Studio is open (owner decision, 2026-12-01): a small in-process runner wakes
 up periodically, asks which cached datasources are due, and refreshes each over its owner's open connection.  A connection
 that is not open is skipped quietly (the cache stays as it is and shows its age).  A headless refresh service under a
 service account is a beta item.  Server events, Kafka and manual triggers are not timed: they refresh on their own cause.

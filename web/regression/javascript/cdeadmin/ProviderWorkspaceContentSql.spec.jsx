@@ -28,7 +28,7 @@ describe('ProviderWorkspaceContent (SQL sessions and execution)', () => {
   let api;
   beforeEach(() => { api = workspace.api; });
 
-  it('keeps a DuckDB registered-file DDN request at endpoint scope', async () => {
+  it('keeps a DuckDB registered-file SBN request at endpoint scope', async () => {
     api.get.mockResolvedValue({data: {data: {...bootstrap,
       endpoint: {...bootstrap.endpoint, profile_id: 'duckdb-native'}}}});
     api.post.mockResolvedValue({data: {data: {format: 'scratchrobin.duckdb.registered-files@1',

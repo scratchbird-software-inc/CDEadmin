@@ -1,4 +1,4 @@
-"""Portable, static DDN views of an authorized and redacted result selection."""
+"""Portable, static SBN views of an authorized and redacted result selection."""
 import base64
 import json
 
@@ -13,7 +13,7 @@ def encoded(value):
 def export_workspace(metadata, records):
     columns = metadata.get('schema', {}).get('columns', [])
     if len(columns) > 256:
-        raise ResultLimitError('DDN export supports at most 256 result columns')
+        raise ResultLimitError('SBN export supports at most 256 result columns')
     keys = [column.get('key', column['name']) for column in columns]
     definitions = [{"key": "name", "label": "Buffered row"}] + [
         {"key": 'x_record.c_' + str(i), "label": column['name']}
@@ -36,14 +36,14 @@ def export_workspace(metadata, records):
     # provenance/placeholder elements instead of creating unrenderable pages.
     for start in range(0, max(1, len(records)), 100):
         if len(files) >= 64:
-            raise ResultLimitError('DDN result exceeds 64 workspace files')
+            raise ResultLimitError('SBN result exceeds 64 workspace files')
         page = len(files) + 1
         lines = []
         refs = []
         for ordinal, record in enumerate(records[start:start + 100], start + 1):
             values = [record.get(key) for key in keys] if isinstance(record, dict) else list(record)
             if len(values) != len(columns):
-                raise ResultLimitError('DDN result row does not match its column metadata')
+                raise ResultLimitError('SBN result row does not match its column metadata')
             fields = {'values_json': encoded(values), **{
                 'c_' + str(i): encoded(value) for i, value in enumerate(values)}}
             identity = 'r_' + str(ordinal)
@@ -53,13 +53,13 @@ def export_workspace(metadata, records):
             lines.append(ddn.record_definition('empty', 'No rows in this export', {}, module=module, block='rows'))
             refs.append('rows.empty')
         title = f'{metadata.get("title", "Buffered query data")} — page {page}; {len(records)} exported rows'
-        # DDN requires an authored id to be unique within the work area, so the
+        # SBN requires an authored id to be unique within the work area, so the
         # provenance record is written once, in the entry file, not on every page.
         source = header + (ddn.record_definition('capture', 'Static export coverage',
             {'native_json': encoded(provenance)}, module=module, block='provenance') if page == 1 else '')
         source += '\n'.join(lines) + ddn.table_view('result_' + str(page), title, refs, definitions)
         if len(source.encode('utf-16-le')) // 2 > 2000000:
-            raise ResultLimitError('DDN result file exceeds its document limit')
+            raise ResultLimitError('SBN result file exceeds its document limit')
         files['result-' + str(page) + '.ddn'] = source
     if native_payload is not None:
         # Keep the binary type representation once per workspace instead of
@@ -80,5 +80,5 @@ def export_workspace(metadata, records):
     result = encoded({'format': 'ddn-source-workspace@1', 'entry': 'result-1.ddn',
                       'view': 'result_1', 'files': files}).encode('utf8')
     if len(result) > 8 * 1024 * 1024:
-        raise ResultLimitError('DDN result exceeds 8 MiB')
+        raise ResultLimitError('SBN result exceeds 8 MiB')
     return result

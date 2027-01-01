@@ -342,7 +342,7 @@ def test_flask_web_and_electron_splash_three_field_login_routes(
     )
     reset_default_user_config_db_for_tests(ucfg)
     try:
-        app = create_app('ScratchRobin-Test')
+        app = create_app('SBStudio-Test')
         app.config['USER_CONFIG_LOGIN_REQUIRED'] = True
         app.config['WTF_CSRF_ENABLED'] = True
         app.PGADMIN_INT_KEY = 'desktop-int-key-123'

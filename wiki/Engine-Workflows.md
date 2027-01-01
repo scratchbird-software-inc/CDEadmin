@@ -1,45 +1,52 @@
 # Working with different databases
 
-ScratchRobin can talk to many kinds of database, and each kind keeps its own rules. This page explains what that means when you use it.
+ScratchBird Studio (Studio for short) can talk to several kinds of database, and each kind keeps its own rules. This page explains what that means when you use it.
 
-![The database kinds Robin offers](images/32-connectors.png)
+![The database kinds Studio offers](images/32-connectors.png)
 
-## The idea: Robin follows the database you pick
+## Studio follows the database you pick
 
-When you choose a database, Robin changes to match it:
+When you choose a database, Studio changes to match it:
 
-- the **SQL editor** uses that database's own language, checks your SQL against it and offers its own commands;
-- the **tree** on the left shows the kinds of things that database really has (a PostgreSQL schema, a Firebird trigger, an SQLite file) and nothing it does not have;
-- the **forms and right-click menus** offer what that database and version support.
+- the **SQL editor** uses that database's own language;
+- the **tree** on the left shows the kinds of things that database has: a PostgreSQL schema, a Firebird domain, an SQLite file;
+- the **forms and right-click menus** offer what we have built for that database so far.
 
-Robin does not squeeze every database into one lowest-common-denominator shape. That is why the menus differ from one database to the next.
+That is why the menus differ from one database to the next. It is not finished: some forms offer a change that is then refused, and some things a database can do have no screen yet.
 
 **Always check the connection name before you run or save anything.** It is shown at the bottom of the editor.
 
 ## The databases
 
-**Alpha 0.4 supports six databases.** They are the six we took all the way to the level of support we demand, which is why they are the ones we are releasing first. They are in the table below. This is still an alpha, so "supported" means a database has reached the level we are aiming for. It is not a promise that it will work for you.
+**Alpha 0.4 supports six databases.** They are the six we have worked on the longest and tested the most. They are not finished either. "Supported" means we are working on that database now. It is not a promise that it will work for you.
 
 | Database | What is different about it |
 | :--- | :--- |
-| **Firebird** | Uses its own transaction model, service operations (backup, repair) and triggers at the database level. |
-| **PostgreSQL** | Has schemas, roles and privileges of its own, and forms that change with the PostgreSQL version. |
-| **MySQL** | A "database" and a "schema" are the same thing. MySQL-specific administration applies. |
-| **MariaDB** | Looks like MySQL but is handled separately, so check it separately. |
-| **DuckDB** | A registered **file**, not a server. Files you attach during a session are part of that session only. |
-| **SQLite** | A registered **file** is the database. Anything attached is part of the session only. |
+| **[Firebird](Engine-Firebird)** | Has its own way of handling transactions, its own backup and repair services, and triggers for a whole database. |
+| **[PostgreSQL](Engine-PostgreSQL)** | Has schemas, roles and privileges. Studio still opens an older tree and menus for it. |
+| **[MySQL](Engine-MySQL)** | A "database" and a "schema" are the same thing. |
+| **[MariaDB](Engine-MariaDB)** | Looks like MySQL but has grown apart from it, so Studio treats it separately. |
+| **[DuckDB](Engine-DuckDB)** | A **file**, not a server. Files you attach belong to that session only. |
+| **[SQLite](Engine-SQLite)** | A **file** is the database. Files you attach belong to that session only. |
 
-**The other 18 follow one at a time** (for example ClickHouse, CockroachDB, Redis, MongoDB or Neo4j). We work on a single database until it passes the same tests and meets the same requirements as the first six, release its support, then start the next. Until a database has had its turn it is not part of the supported set. **We are starting with open-source databases** (all six above are), and we plan to add support for commercial databases during the beta period, one at a time and to the same standard. The [status table](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst) says what has been checked for each.
+[The six databases at a glance](Engine-Status-Matrix) shows what works for each.
+
+**The other 18 follow one at a time** (for example ClickHouse, CockroachDB, Redis, MongoDB or Neo4j). Some of them can be switched on now, but they are not supported, and most accept only one exact version of the database. We finish one before we start the next. We begin with open-source databases and plan commercial ones for the beta period.
 
 ## Connecting
 
-1. Open the **Data Navigator**, choose a database kind and press **Register…**.
-2. Fill in the form. Server databases ask for a host, port and account; SQLite and DuckDB ask for a file.
-3. Tick **Connect now?** to connect straight away.
+1. Open the **Data Navigator** and choose **Connectors**. If the kind of database you want is missing, press **Database Engines (On / Off)…** and switch it on.
+2. Press **Register…** beside it.
+3. Fill in the form. Server databases ask for a server, a port and a user; SQLite and DuckDB ask for a file.
+4. Tick **Connect now** to connect straight away, and press **Register**.
 
 ![Registering an SQLite file](images/05-register-connection.png)
 
-Some servers (MariaDB and MySQL) list their databases only after you register each one with **Register existing database…**.
+MariaDB and MySQL list a database only after you register it with the **Register existing … database** entry in the server's right-click menu.
+
+## PostgreSQL: two trees
+
+A PostgreSQL server opens the older tree first, with its own Query Tool, data grid, dashboard and forms. To see it in the same tree as the other databases, right-click the server and choose **Browse with the provider tree**. You can change back the same way. The newer tree does not do everything the older one does yet.
 
 ## Looking at data and changing it
 
@@ -47,24 +54,33 @@ Right-click a table and choose **Browse data** to see its rows.
 
 ![A table's rows](images/09-data-viewer.png)
 
-You can edit a row only when Robin can identify it for certain, normally through a primary key. A view, or a table with no key, can be browsed but not edited, because Robin will not guess which row you mean. Changes wait for you to save them.
+You can edit a row when Studio can tell exactly which row you mean, normally through a primary key. Changes wait for you to save them.
+
+In this build, take care with these:
+
+- **Sorting and filtering act only on the rows already fetched**, even where the screen says the server did it. The normal limit is 1,000 rows.
+- **An export holds only the fetched rows.**
+- **Copy as SQL** can write statements that match the wrong rows when a table has no key. For MySQL and MariaDB the quoting is wrong too. Read the statements before you use them.
+- **Redo** does nothing. To take back a deletion that is waiting, use the list of waiting changes.
 
 ## Backups and structure changes
 
-Backup, restore and changes to a table's structure use reviewed steps that name the exact server and database or file. They are done with the database's own methods; read [Schema diagrams and reviewed changes](Schema-Review) before changing a structure.
+Backup, restore and maintenance are in the right-click menus of servers, databases and files. What you can do, and whether you still need the database maker's own tool, differs for each one; see the page of your database in the table above. **Test a backup by restoring it somewhere else.**
+
+Before you change a structure, read [Schema diagrams and changes](Schema-Review).
 
 ## Drawing a database
 
-You can read a registered database's tables into an entity-relationship diagram: right-click the database, choose **Database workspace**, then **Design from this database…**. The reader exists for all six supported databases, but so far it has been run through the interface only for PostgreSQL and SQLite. The ERD designer is getting surface fixes only for the moment; it will be tested against every supported database when we return to it, so expect rough edges.
+You can read a database's tables into a diagram: right-click the database, choose **Database workspace**, then **Design from this database…**. There is a reader for all six databases, but it has been tried through the screens mainly on PostgreSQL and SQLite.
 
 ![A diagram read from a database](images/31-erd-frappe-books.png)
 
 ## More
 
-- [A tour of ScratchRobin](A-tour-of-ScratchRobin)
+- [A tour of ScratchBird Studio](A-tour-of-ScratchBird-Studio)
 - [Dashboards and monitoring](Dashboards-and-Monitoring)
-- [SQL history and saved work](SQL-History-and-Saved-Work)
+- [The SQL editor, history and saved work](SQL-History-and-Saved-Work)
 - [Troubleshooting](Troubleshooting)
 
 ---
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

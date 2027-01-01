@@ -1,4 +1,4 @@
-"""Three-way native DDN metadata changes preserve concurrent work."""
+"""Three-way native SBN metadata changes preserve concurrent work."""
 from copy import deepcopy
 import pytest
 from pgadmin.cdeadmin.workspace.postgresql_schema_plan import build_plan

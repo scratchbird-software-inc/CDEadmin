@@ -1,6 +1,6 @@
 """Single SQL Stream Database Dump & Reviewed Reload for DuckDB 1.5.2 (DU-AUD-19).
 
-Distinct from directory ``EXPORT DATABASE`` and documentary DDN:
+Distinct from directory ``EXPORT DATABASE`` and documentary SBN:
 - Produces one self-contained, dependency-ordered native DuckDB SQL stream
   covering schemas, sequences (with exact current state without advancing
   generators), ENUM/alias types, foreign-key-ordered tables, lossless typed
@@ -292,7 +292,7 @@ def export_sql_dump(
     try:
         lib_ver, src_id = conn.execute('SELECT library_version, source_id FROM pragma_version()').fetchone()
         cur_db = conn.execute('SELECT current_database()').fetchone()[0]
-        emit(f'-- ScratchRobin Logical SQL Stream Dump ({DUMP_FORMAT})')
+        emit(f'-- ScratchBird Studio Logical SQL Stream Dump ({DUMP_FORMAT})')
         emit(f'-- Engine: DuckDB {lib_ver} ({src_id})')
         emit('-- Scope: Logical schema/data SQL stream (not a physical file backup; secrets are excluded).')
 

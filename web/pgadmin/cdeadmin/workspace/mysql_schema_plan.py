@@ -152,7 +152,7 @@ def plan(baseline,desired,live,execution=None):
         other,observed=root(document)
         if other!=database or observed['server_uuid']!=identity['server_uuid'] or any(
             document['provenance'].get(key)!=live['provenance'].get(key) for key in ('endpoint_id','database_target_id')):
-            raise ValueError('DDN review belongs to another endpoint, database or native server')
+            raise ValueError('SBN review belongs to another endpoint, database or native server')
     operations=[];blockers=[];ignored=[];conflicts=[];converged=[]
     for key,after in sorted(desired['rows'].items()):
         before,current=baseline['rows'].get(key),live['rows'].get(key)

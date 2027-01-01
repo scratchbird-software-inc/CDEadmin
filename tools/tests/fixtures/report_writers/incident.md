@@ -17,7 +17,7 @@ On **2 Dec** the `nightly-backup` service on db-host-3 failed; it was *resolved*
 
 ### Timeline
 
-*What Robin saw*
+*What Studio saw*
 
 | Time | Event | Source |
 | ---: | --- | --- |

@@ -9,7 +9,7 @@
 
 """The DuckDB versions that have their own qualification evidence (owner direction, 11 December 2026).
 
-DuckDB runs in-process, so the only version a user meets is the library Robin ships. ``REFERENCE`` is the version the dialect and metrics
+DuckDB runs in-process, so the only version a user meets is the library Studio ships. ``REFERENCE`` is the version the dialect and metrics
 contracts are built from; ``TESTED`` are older versions whose tests stay mandatory until their project support ends (1.5: 1 March 2027). A
 guard that used to say "exactly 1.5.2" asks :func:`tracked` instead, so a version nobody has qualified still fails closed.
 

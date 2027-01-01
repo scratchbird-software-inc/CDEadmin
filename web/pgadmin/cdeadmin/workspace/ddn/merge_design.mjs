@@ -1,6 +1,6 @@
 import {admitWorkspace, mapping} from './workspace_admission.mjs';
 
-// Three-way source refresh using public DDN UTF-16 source locations. Authored
+// Three-way source refresh using public SBN UTF-16 source locations. Authored
 // view/appearance text is retained; a native removal is never deletion intent.
 export async function mergeDesign(_api, baseline, draft, incoming) {
   const admitted = await Promise.all([baseline, draft, incoming].map(snapshot => admitWorkspace(snapshot)));

@@ -1,5 +1,5 @@
 import {recordSource,viewSource,sourceHeader} from './source.js';
-// Native geometry is inert input to DDN; no tile or network layer.
+// Native geometry is inert input to SBN; no tile or network layer.
 export function mysqlSpatialFiles(report,selected=null) {
   const rows=(report?.rows || []).filter(row=>row.map_geometry && (!selected || selected===row.id));
   if(!rows.length) return null;

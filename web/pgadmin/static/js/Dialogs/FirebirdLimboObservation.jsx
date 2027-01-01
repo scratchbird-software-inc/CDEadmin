@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin - native Firebird prepared transaction observations.
+// ScratchBird Studio - native Firebird prepared transaction observations.
 /////////////////////////////////////////////////////////////
 
 import PropTypes from 'prop-types';

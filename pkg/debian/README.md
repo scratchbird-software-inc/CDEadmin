@@ -1,6 +1,6 @@
-# CDEadmin Debian/Ubuntu Builds
+# ScratchBird Studio Debian/Ubuntu Builds
 
-CDEadmin is an independent hard fork of pgAdmin 4 9.17. See the repository
+ScratchBird Studio (formerly ScratchBird Studio and CDEadmin) is an independent hard fork of pgAdmin 4 9.17. See the repository
 `NOTICE` and `LICENSE` files for upstream attribution and licence terms.
 
 Python 3.14 or newer is now required. The listed distribution targets are
@@ -57,7 +57,7 @@ package.
 
 An APT repo can be created by building DEBs for the required platforms, moving
 them into the required directory structure, and then running a number of
-commands to create the required metadata. The CDEadmin repos use the following
+commands to create the required metadata. The ScratchBird Studio repos use the following
 structure (which doesn't entirely follow the normal structure for APT, but
 does seem to work well unlike other attempts):
 
@@ -148,7 +148,7 @@ indexes.
 
 ## Repository Configuration
 
-CDEadmin repo configurations live in */etc/apt/sources.list.d/cdeadmin.list*. The
+ScratchBird Studio repo configurations live in */etc/apt/sources.list.d/cdeadmin.list*. The
 file can be created with a command such as:
 
     sudo sh -c 'echo "deb https://server.company.com/apt/$(lsb_release -cs) cdeadmin main" > /etc/apt/sources.list.d/cdeadmin.list && apt update'
@@ -156,6 +156,6 @@ file can be created with a command such as:
 Assuming that <root> in the repository structure corresponds to
 https://server.company.com/apt/ from the client's perspective.
 
-If you sign the repository, distribute the independently controlled CDEadmin
-public key through the CDEadmin repository endpoint. No signing key or endpoint
+If you sign the repository, distribute the independently controlled ScratchBird Studio
+public key through the ScratchBird Studio repository endpoint. No signing key or endpoint
 is assigned yet, and the upstream pgAdmin key must never be reused.

@@ -6,10 +6,10 @@ Firebird standard dashboards: metric and presentation proposal
 Scope and evidence
 ==================
 
-Proposal, 2026-10-10. This is the Firebird dashboard family in ScratchRobin:
+Proposal, 2026-10-10. This is the Firebird dashboard family in ScratchBird Studio:
 engine-type root -> registered server endpoint -> database. Server means the
 registered endpoint including port. DDN supplies read-only dashboard display and
-a separate dashboard editor; ScratchRobin supplies scoped authorized data and
+a separate dashboard editor; ScratchBird Studio supplies scoped authorized data and
 native object links. The viewer cannot change layout, bindings or displayed data.
 A ScratchBird endpoint exposing Firebird compatibility may reuse these layouts
 only after its own capability/semantic mapping is qualified; Firebird table
@@ -17,12 +17,12 @@ names alone do not prove equivalent ScratchBird measurements.
 
 Reviewed exact Firebird 5.0.4 build 1812 source, admitted release archive SHA-256
 5041b97b480c9fe241c92ad0adf89e36faad0a8f0e21f1371dfbcc96a6f38e12, and current
-ScratchRobin provider code. Primary local evidence:
+ScratchBird Studio provider code. Primary local evidence:
 
 * /home/dcalford/Sandbox/donor_release_acquisition/firebird/5.0.4/source/doc/README.monitoring_tables
 * Same source tree: src/jrd/relations.h, src/jrd/Monitoring.cpp,
   src/jrd/constants.h, src/jrd/svc.cpp and doc/README.replication.md.
-* ScratchRobin web/pgadmin/cdeadmin/providers/firebird/
+* ScratchBird Studio web/pgadmin/cdeadmin/providers/firebird/
   firebird_metrics_5_0_4.json and provider.py; admitted firebird-driver core.py
   ServerInfoProvider properties and database information properties.
 
@@ -129,7 +129,7 @@ operations/logs. Show enabled versus unavailable collectors.
        Native DB memory is not necessarily whole-server RSS or host memory.
      - Per-DB stacked/ranked rates and scoped memory; coverage stays visible.
    * - S07 Service operation outcomes
-     - ScratchRobin's actual backup/restore/maintenance receipts and service
+     - ScratchBird Studio's actual backup/restore/maintenance receipts and service
        output; authorized Firebird server log retrieval on demand.
      - Recent operations table and bounded read-only log viewer. Task execution
        remains a separate context-menu destination.
@@ -876,7 +876,7 @@ must say when the native name-ordered capture was truncated; they cannot claim
 to identify the busiest table outside that coverage. Sort exact decimal values
 before choosing the top20, preserve exact values in the accompanying table, and
 omit numeric geometry outside the renderer's safe range. The current paired DDN
-chart renderer supplies its standard categorical bar orientation; ScratchRobin
+chart renderer supplies its standard categorical bar orientation; ScratchBird Studio
 uses that public projection rather than implementing a separate chart renderer.
 
 Request SQL/plan inspection also reads at most100 MON$CALL_STACK entries for that

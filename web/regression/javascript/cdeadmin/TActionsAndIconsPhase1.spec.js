@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Phase 1 Unified Action, Icon, i18n & RBAC Tests
+// ScratchBird Studio — Phase 1 Unified Action, Icon, i18n & RBAC Tests
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

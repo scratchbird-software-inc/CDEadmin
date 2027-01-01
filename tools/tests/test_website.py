@@ -1,0 +1,90 @@
+"""The website: pages are up to date, links lead somewhere, every language is whole, every theme can be read, and nothing is loaded from elsewhere."""
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / 'website'
+_spec = importlib.util.spec_from_file_location('website_build', ROOT / 'tools/website/build.py')
+build = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(build)
+PAGES = sorted(SITE.glob('*.html'))
+CSS = (SITE / 'assets/site.css').read_text(encoding='utf-8')
+
+
+def themes():
+    first = re.search(r':root\{color-scheme:dark;([^}]*)\}', CSS)[1]
+    found = {'dark': first, **{m[1]: m[2] for m in re.finditer(r':root\[data-theme=([a-z-]+)\]\{([^}]*)\}', CSS)}}
+    return {name: dict(re.findall(r'--([a-z-]+):(#[0-9a-f]+)', body)) for name, body in found.items()}
+
+
+def contrast(one, two):
+    def light(colour):
+        colour = colour[1:] if len(colour) > 4 else ''.join(c * 2 for c in colour[1:])
+        parts = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        parts = [p / 12.92 if p <= .04045 else ((p + .055) / 1.055) ** 2.4 for p in parts]
+        return .2126 * parts[0] + .7152 * parts[1] + .0722 * parts[2]
+    high, low = sorted((light(one), light(two)), reverse=True)
+    return (high + .05) / (low + .05)
+
+
+def test_the_committed_site_is_what_the_generator_makes():
+    done = subprocess.run([sys.executable, str(ROOT / 'tools/website/build.py'), '--check'], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout[-3000:]
+
+
+def test_every_theme_of_the_list_has_its_colours():
+    assert set(themes()) == set(build.THEMES) - {'system'}
+
+
+@pytest.mark.parametrize('name', sorted(themes()))
+def test_a_theme_can_be_read(name):
+    c = themes()[name]
+    for on in ('bg', 'surface'):
+        for text in ('text', 'muted', 'link', 'amber', 'good'):
+            assert contrast(c[text], c[on]) >= 4.5, (name, text, on)
+        for shape in ('border-strong', 'focus', 'logo-a', 'logo-b'):
+            assert contrast(c[shape], c[on]) >= 3, (name, shape, on)
+    for on in ('brand', 'brand-hover'):
+        assert contrast(c['on-brand'], c[on]) >= 4.5, (name, on)
+    assert contrast(c['text'], c['input']) >= 4.5 and contrast(c['text'], c['selection']) >= 4.5 and contrast(c['muted'], c['input']) >= 4.5
+
+
+@pytest.mark.parametrize('page', PAGES, ids=lambda p: p.name)
+def test_links_and_files_of_a_page_exist(page):
+    text = page.read_text(encoding='utf-8')
+    for target in re.findall(r'(?:href|src)="([^"]+)"', text):
+        if target.startswith(build.BLOB):
+            assert (ROOT / target[len(build.BLOB):]).is_file(), target
+        elif target.startswith(build.WIKI + '/'):
+            assert (ROOT / 'wiki' / (target[len(build.WIKI) + 1:] + '.md')).is_file(), target
+        elif target.startswith('#'):
+            assert 'id="%s"' % target[1:] in text, target
+        elif not target.startswith('https://'):
+            assert (SITE / target).is_file(), target
+
+
+@pytest.mark.parametrize('page', PAGES, ids=lambda p: p.name)
+def test_a_page_loads_nothing_from_elsewhere(page):
+    text = page.read_text(encoding='utf-8')
+    assert not re.findall(r'(?:src|<link[^>]*href)="(?:https?:)?//', text)
+    assert 'http' not in re.sub(r'/\*.*?\*/', '', CSS, flags=re.S)
+
+
+@pytest.mark.parametrize('code', sorted(build.LANGUAGES))
+def test_a_language_is_whole(code):
+    _, texts, _ = build.make()
+    have = json.loads((ROOT / 'tools/website/languages' / ('%s.json' % code)).read_text(encoding='utf-8'))
+    assert set(have) == set(texts.found.values())
+    assert not {e: build.wrong(e, t) for e, t in have.items() if build.wrong(e, t)}
+
+
+def test_the_figures_leave_no_detail_of_security_faults():
+    status = json.loads((ROOT / 'tools/website/status.json').read_text(encoding='utf-8'))
+    assert set(status) == {'figures', 'modules'}
+    assert set(status['figures']) == {'date', 'faults', 'security', 'works', 'total'}

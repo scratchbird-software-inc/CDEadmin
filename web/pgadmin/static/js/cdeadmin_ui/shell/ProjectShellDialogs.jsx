@@ -84,7 +84,7 @@ export function ProjectSessionLogoutDialog({
             <Box sx={{fontWeight: 600}}>
               {username
                 ? gettext('Signed in as %s', username)
-                : gettext('Active ScratchRobin Session')}
+                : gettext('Active ScratchBird Studio Session')}
             </Box>
             <Box sx={{fontSize: '0.8125rem', color: 'text.secondary'}}>
               {gettext(
@@ -131,7 +131,7 @@ export function ProjectLockScreen({
     <Box
       data-cdeadmin-qa-key="project-lock-screen"
       role="region"
-      aria-label={gettext('Locked ScratchRobin Session')}
+      aria-label={gettext('Locked ScratchBird Studio Session')}
       sx={{
         position: 'fixed',
         inset: 0,
@@ -147,7 +147,7 @@ export function ProjectLockScreen({
     >
       <Dialog
         open
-        title={gettext('Unlock ScratchRobin')}
+        title={gettext('Unlock ScratchBird Studio')}
         size="small"
         busy={busy}
         defaultAction={submit}
@@ -242,7 +242,7 @@ const FALLBACK_REFERENCES = Object.freeze({
   glossary: {
     title: 'Glossary of Terms',
     entries: [
-      {term: 'DDN (Diagram-Design-Notation)', definition: 'Textual canonical representation for ERD, Cube, BI, and Screen Mesh designs.'},
+      {term: 'SBN (Diagram-Design-Notation)', definition: 'Textual canonical representation for ERD, Cube, BI, and Screen Mesh designs.'},
       {term: 't_actions', definition: 'Central action registry controlling icon, i18n text/hint, status, owning application, and client/server target.'},
       {term: 'Directed Save Point', definition: 'Immutable design version carrying Draft, In-progress, In-review, or Accepted status.'},
     ],
@@ -298,9 +298,9 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
 
   const title =
     topic === 'about'
-      ? gettext('About ScratchRobin')
+      ? gettext('About ScratchBird Studio')
       : topic === 'docs'
-        ? gettext('ScratchRobin Help')
+        ? gettext('ScratchBird Studio Help')
         : payload?.title || gettext('Reference');
 
   const rows = (payload?.entries || []).map((entry, idx) => ({
@@ -332,10 +332,10 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
       {topic === 'about' ? (
         <Stack gap="standard" data-cdeadmin-qa-key="project-about-dialog-body">
           <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
-            <Icon iconKey="brand.scratchrobin" label="ScratchRobin" size="42px" />
+            <Icon iconKey="brand.scratchrobin" label="ScratchBird Studio" size="42px" />
             <Box sx={{minWidth: 0, flex: 1}}>
               <Box sx={{fontWeight: 700, fontSize: '1.05rem'}}>
-                {aboutInfo?.product_name || 'ScratchRobin'} CDE Administrator
+                {aboutInfo?.product_name || 'ScratchBird Studio'}
               </Box>
               <Box
                 data-cdeadmin-qa-key="project-about-release-summary"
@@ -352,7 +352,7 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
           <Box sx={{fontSize: '0.84rem', color: 'text.secondary'}}>
             {aboutInfo?.fork_summary ||
               gettext(
-                'Multi-engine database administration, DDN data modelling, dimensional cubes, BI questions/dashboards, and screen mesh design under the PostgreSQL Licence.'
+                'Multi-engine database administration, SBN data modelling, dimensional cubes, BI questions/dashboards, and screen mesh design under the PostgreSQL Licence.'
               )}
           </Box>
 
@@ -407,9 +407,9 @@ export function ProjectHelpReferenceDialog({open, topic = '', onClose, fetchImpl
           >
             {[
               {iconKey: 'brand.scratchbird', name: 'ScratchBird'},
-              {iconKey: 'brand.scratchrobin', name: 'ScratchRobin'},
+              {iconKey: 'brand.scratchrobin', name: 'ScratchBird Studio'},
               {iconKey: 'brand.scratchweaver', name: 'ScratchWeaver'},
-              {iconKey: 'brand.ddn', name: 'DDN'},
+              {iconKey: 'brand.ddn', name: 'SBN'},
               {iconKey: 'brand.opensource', name: 'Open Source'},
             ].map((item) => (
               <span

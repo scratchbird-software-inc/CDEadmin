@@ -369,7 +369,7 @@ class XTDBClient:
         route.setdefault('tls_mode', 'disable')
         route.setdefault('connect_timeout', 10)
         route.setdefault('statement_timeout', 30)
-        route.setdefault('application_name', 'ScratchRobin')
+        route.setdefault('application_name', 'SBStudio')
         route.setdefault('read_only', False)
         route.setdefault('transaction_mode', (
             'read-only' if route['read_only'] else 'inferred'
@@ -1219,7 +1219,7 @@ class XTDBClient:
                 'transactions': declaration(
                     'transaction', status='read_only', reason=(
                         'XTDB transaction state is displayed as an opaque '
-                        'server/driver observation; ScratchRobin does not '
+                        'server/driver observation; ScratchBird Studio does not '
                         'infer '
                         'cross-engine finality.'
                     )

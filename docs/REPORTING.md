@@ -92,13 +92,13 @@ Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analyt
 
 ## 2. Principles
 
-1. **Generated and edited stay separate.** The text Robin generates and the text a person adds are kept apart, so regenerating never loses an edit and the report shows what was generated and what was written.
+1. **Generated and edited stay separate.** The text Studio generates and the text a person adds are kept apart, so regenerating never loses an edit and the report shows what was generated and what was written.
 2. **Every filled line has a source.** A field filled from data shows where it came from; a gap is shown as a gap, never filled with a guess.
 3. **Nothing leaves by itself.** Generating is not sending. Sending is a reviewed act with its own permission, and outward delivery stays switched off until an administrator enables it (existing rule).
 4. **Outcome unknown is a state.** If a send may have gone but cannot be confirmed, it is recorded as *outcome unknown* and never retried automatically (existing delivery rule).
 5. **Credentials and secrets never appear in a template, a report or a log.**
 6. **One export service.** Tables and charts reuse the existing result-export service so the numbers equal what Analytics and the grids show.
-7. **A report text is single-language,** as job text is (`docs/ANALYTICS_JOB_MODEL.md`); numbers, dates and currency follow the user's locale (AD-12). The designer interface is localised like the rest of Robin.
+7. **A report text is single-language,** as job text is (`docs/ANALYTICS_JOB_MODEL.md`); numbers, dates and currency follow the user's locale (AD-12). The designer interface is localised like the rest of Studio.
 8. **Descriptor-driven, design-system-only, plain language** (existing UI rules). No raw template text as a control; the designer is graphical.
 
 ## 3. What exists today, and what is missing
@@ -159,8 +159,8 @@ Boundary already agreed with Analytics (`docs/ANALYTICS_MODULE.md` AD-9): Analyt
 | Format | Use | State |
 | --- | --- | --- |
 | PDF | Sending and filing | Data tables exist (`export_pdf`); the document layout is new |
-| Word (DOCX) | Editable outside Robin | New |
-| OpenDocument text (ODT) | Editable outside Robin | New |
+| Word (DOCX) | Editable outside Studio | New |
+| OpenDocument text (ODT) | Editable outside Studio | New |
 | Markdown | Git, tickets, wiki, e-mail body | **Writer built** (`report_engine/markdown.py`); the template and editor that feed it are new |
 | HTML | E-mail body, web | **Writer built** (`report_engine/html.py`); same note |
 | XLSX, ODS, CSV | The numbers of the report's tables | Exist |
@@ -250,7 +250,7 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as
 * **RP-D23 Conditions and repeats** (GAP-RP-08). Conditions are typed: rows exist in a source, a value compares to a constant (equals, not equals, less, greater, contains) and a parameter equals a value, with no free expressions; a repeat groups by one column of a source, one level deep.
 * **RP-D24 Prompted fields** (GAP-RP-09). "Needed to send" is a per-field setting, off by default; guidance text of the standard templates is localised with the interface locales, and a user template's guidance is in the template's own language.
 * **RP-D25 Recipients** (GAP-RP-10). To, Cc and Bcc; subject and body are template text with fields; PDF, DOCX and ODT are attached by default and Markdown and HTML go in the body; a template can hold default recipients; a named group holds addresses and may link Project Manager contacts by reference.
-* **RP-D26 Folder delivery** (GAP-RP-11). The folder is on the machine that runs Robin; files are named "<template>-<date>-v<n>.<ext>" and never overwritten (a number is added); writing needs the send permission and operating-system write access; the delivery is an outward switch that is off by default (F13).
+* **RP-D26 Folder delivery** (GAP-RP-11). The folder is on the machine that runs Studio; files are named "<template>-<date>-v<n>.<ext>" and never overwritten (a number is added); writing needs the send permission and operating-system write access; the delivery is an outward switch that is off by default (F13).
 * **RP-D27 Standard template updates** (GAP-RP-12). A copy shows "newer standard version available" (the notify option of RP-D13) and opens a block-by-block difference where the person picks keep mine, take new or show both, as for regenerate (RP-D10); nothing merges automatically.
 * **RP-D28 Event triggers** (GAP-RP-13). Filters are severity, project, and connection or asset; the "right person" is the incident owner, else the project owner, else the user who set up the trigger; a missed schedule runs once at start-up marked "late"; unreviewed drafts are kept 90 days then listed for the person to delete, never removed automatically.
 * **RP-D29 Preview** (GAP-RP-14). A real-data preview is not logged (only sends are); each template carries a small sample data set marked "sample".

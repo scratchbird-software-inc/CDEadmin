@@ -268,7 +268,7 @@ def build_metadata(model):
         'contains_data': False,
         'staged_routine_signatures': sorted(routine_bodies),
     }
-    text = None if blockers else ('-- ScratchRobin native metadata export\n' +
+    text = None if blockers else ('-- ScratchBird Studio native metadata export\n' +
         '-- Review prerequisites and creating users before execution.\n' +
         '-- ' + json.dumps(header, ensure_ascii=True, sort_keys=True, default=str) +
         '\n' + script(statements))

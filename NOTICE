@@ -1,55 +1,56 @@
-ScratchRobin CDE Admin hard-fork notice and upstream attribution
-================================================================
+ScratchBird Studio hard-fork notice and upstream attribution
+============================================================
 
-ScratchRobin CDE Admin is the formal product name.
-CDEadmin is an independent hard fork of pgAdmin 4, based on pgAdmin 4 9.17.
-CDEadmin is a separate multi-engine, multi-model database administration product and is not pgAdmin 4. It is not affiliated with or endorsed by the pgAdmin Development Team.
+ScratchBird Studio (SBStudio) is the product name. Until 31 December 2026 it was
+ScratchRobin, and before that CDEadmin, which is still the name of the repository.
+ScratchBird Studio is an independent hard fork of pgAdmin 4, based on pgAdmin 4 9.17.
+It is a separate product for administering many kinds of database and is not pgAdmin 4.
+It is not affiliated with or endorsed by the pgAdmin Development Team.
 
-The upstream pgAdmin 4 code is Copyright (C) 2013 - 2026, The pgAdmin Development Team and is distributed under the PostgreSQL Licence. CDEadmin
-continues to be distributed under the PostgreSQL Licence. The repository
-LICENSE file, upstream copyright headers, source history, and applicable
-third-party notices are retained and must be included in derived
-distributions.
+The upstream pgAdmin 4 code is Copyright (C) 2013 - 2026, The pgAdmin Development Team
+and is distributed under the PostgreSQL Licence. ScratchBird Studio's own code
+continues to be distributed under the PostgreSQL Licence. The repository LICENSE file, upstream copyright headers,
+source history, and applicable third-party notices are retained and must be
+included in derived distributions.
 
-CDEadmin modifications are copyright their respective contributors.
+Modifications are copyright their respective contributors.
 
-Major divergences from the upstream project include a provider-driven engine
-architecture, native ScratchBird support, management of independent reference
-engines, relational and non-relational administration, multi-model query
-workspaces, analytic semantic models and cubes, and distributed-system
-control-plane administration. ScratchBird emulation endpoints are deliberately
-treated like the corresponding native engine rather than as a special product
-mode.
+The main differences from the upstream project are a provider for each database
+engine, administration of relational and non-relational engines, query workspaces
+for several data models, analytic models and cubes, and modules for projects,
+design, reporting, data development and monitoring. Support for the ScratchBird
+engine is not included yet.
 
-The active product name and visual identity are CDEadmin. Legacy identifiers
-such as the Python package `pgadmin`, JavaScript object `pgAdmin`, environment
-prefix `PGADMIN_`, and launcher `pgAdmin4.py` are retained only where changing
-them would break upstream API, configuration, migration, extension, or build
-compatibility. They do not identify the product shown to users. New
-CDEadmin-owned code must use CDEadmin names.
+Older identifiers are kept where changing them would break configuration,
+migrations, extensions or builds: the Python package `pgadmin`, the JavaScript
+object `pgAdmin`, the environment prefix `PGADMIN_`, the launchers `pgAdmin4.py`
+and `CDEadmin.py`, and names that begin with `cdeadmin` or `scratchrobin`. They do
+not name the product.
 
-The pgAdmin name and artwork are not CDEadmin product assets. PostgreSQL and
-the names of supported database engines are used only to identify supported
+The pgAdmin name and artwork are not assets of this project. PostgreSQL and the
+names of supported database engines are used only to identify supported
 technologies and their engine-specific administration surfaces. Their owners
 retain all rights in their names and marks.
 
-CDEadmin signing identities and update channels are independent and remain
-unassigned. A CDEadmin release is not yet approved until product, legal,
-security, and release-engineering controls are completed.
+No signing identity or update channel has been assigned. A release is not yet approved:
+product, legal, security and release controls must be completed first.
 
 The project does not track an upstream Git remote or represent its diverged
 source as merge-compatible with pgAdmin. Retained history and references exist
 solely for attribution, licence compliance, provenance, and deliberately
 maintained compatibility interfaces.
 
-DDN library notice
-==================
+ScratchBird Notation (formerly DDN) component
+=============================================
 
-CDEadmin includes the independently reusable DDN runtime/viewer and unified
-designer distributions under `web/pgadmin/static/vendor/ddn`. The consumed
-revision and hashes are recorded with those resources. The distributions identify themselves as
-MIT licensed. Their SPDX notices, public declarations, exact-file manifest,
-and a copy of the MIT licence are retained with the vendored resources.
+The directory `web/pgadmin/static/vendor/ddn` holds a copy of the runtime, viewer
+and designer of ScratchBird Notation, formerly Diagram Design Notation (DDN), a
+separate project. Copyright (c) 2026 ScratchBird Software Inc. and DDN contributors.
+That code is licensed GPL-2.0-or-later, not under the PostgreSQL Licence. Its
+licence text, notices, source revision and file hashes are kept with it. The fonts
+beside it are under the SIL Open Font License 1.1. A distribution that includes this
+directory must meet the terms of the GPL for it. How a release will include or
+replace this component has not been decided.
 
 PostgreSQL grammar dependency
 ============================
@@ -79,9 +80,9 @@ Simonov, distributed under the MIT licence. Only `yaml.safe_load` is used. The M
 licence text accompanies the installed package and must be included in derived
 distributions.
 
-Server-side DDN rendering measures text with fontTools 4.x (https://github.com/fonttools/fonttools, Copyright (c) 2017 Just van Rossum, MIT licence) and
+Server-side diagram rendering measures text with fontTools 4.x (https://github.com/fonttools/fonttools, Copyright (c) 2017 Just van Rossum, MIT licence) and
 uharfbuzz 0.x (https://github.com/harfbuzz/uharfbuzz, MIT licence, wrapping HarfBuzz, Copyright (c) Google, Adobe, Mozilla, Behdad Esfahbod, MIT licence), reading the
-Inter, Source Serif 4, JetBrains Mono and Caveat font files that DDN supplies under the SIL Open Font License 1.1 (licences kept in
+Inter, Source Serif 4, JetBrains Mono and Caveat font files that the notation project supplies under the SIL Open Font License 1.1 (licences kept in
 web/pgadmin/static/vendor/ddn/current/fonts). The MIT licence texts accompany the installed packages and must be included in derived distributions.
 
 Ported PostgreSQL utilities

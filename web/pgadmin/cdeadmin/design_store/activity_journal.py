@@ -9,7 +9,7 @@
 
 """The activity journal (foundation F4; docs/PROJECT_MANAGER.md PM-D12, 8.2).
 
-A per-user record of what the user did in Robin: queries run, reviewed changes
+A per-user record of what the user did in Studio: queries run, reviewed changes
 applied, connections used or dropped, jobs run, attachments changed. It exists
 so an incident timeline, an access review and a report can say what happened
 without each module keeping its own account of it.

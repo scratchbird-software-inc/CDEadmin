@@ -53,14 +53,14 @@ describe('Official ScratchBird CDE Family Brand Logos & About Box', () => {
     }
   });
 
-  it('switches ScratchRobin and family icons between light and dark variants when theme changes', async () => {
+  it('switches ScratchBird Studio and family icons between light and dark variants when theme changes', async () => {
     document.documentElement.setAttribute('data-cde-theme', 'light');
     const {container} = render(
       <div>
-        <Icon iconKey="tool.scratchrobin" label="ScratchRobin Tool" />
+        <Icon iconKey="tool.scratchrobin" label="ScratchBird Studio Tool" />
         <Icon iconKey="brand.scratchbird" label="ScratchBird" />
         <Icon iconKey="brand.scratchweaver" label="ScratchWeaver" />
-        <Icon iconKey="brand.ddn" label="DDN" />
+        <Icon iconKey="brand.ddn" label="SBN" />
         <Icon iconKey="brand.opensource" label="Open Source" />
       </div>
     );
@@ -84,7 +84,7 @@ describe('Official ScratchBird CDE Family Brand Logos & About Box', () => {
       ok: true,
       json: async () => ({
         data: {
-          product_name: 'ScratchRobin',
+          product_name: 'ScratchBird Studio',
           release: '0.4-alpha',
           version: '0.4-alpha',
           build_datetime: '2026-11-23 22:55:00 EST (2026-11-24T03:55:00Z)',

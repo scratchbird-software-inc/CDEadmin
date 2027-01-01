@@ -197,13 +197,13 @@ def test_a_source_that_stops_answering_shows_its_last_value_marked_stale_for_tha
 def test_the_tray_carries_the_worst_severity_and_follows_the_locked_view_only_while_locked():
     items = [item(id='a', severity='warning'), item(id='b', key='k2', severity='critical')]
     view = view_of(attention=attention(items))
-    assert view['tray'] == {'worst': 'critical', 'unread': 2, 'tooltip': 'Robin: 2 need attention'}
-    assert view_of('locked', attention=attention(items))['tray']['tooltip'] == 'Robin: something needs attention'
+    assert view['tray'] == {'worst': 'critical', 'unread': 2, 'tooltip': 'Studio: 2 need attention'}
+    assert view_of('locked', attention=attention(items))['tray']['tooltip'] == 'Studio: something needs attention'
     hidden = layout.validate_layout({'locked': {'attention': 'hidden'}})
-    assert view_of('locked', hidden, attention=attention(items))['tray'] == {'worst': None, 'unread': 0, 'tooltip': 'Robin'}
+    assert view_of('locked', hidden, attention=attention(items))['tray'] == {'worst': None, 'unread': 0, 'tooltip': 'Studio'}
     assert view_of('minimised', hidden, attention=attention(items))['tray']['worst'] == 'critical'   # only locked reads it
     assert view_of(attention=unavailable('down'))['tray'] is None and view_of(attention=unavailable('down'))['notifications'] == []
-    assert view_of(attention=attention([]))['tray'] == {'worst': None, 'unread': 0, 'tooltip': 'Robin'}
+    assert view_of(attention=attention([]))['tray'] == {'worst': None, 'unread': 0, 'tooltip': 'Studio'}
 
 
 # -- tray and notifications ---------------------------------------------------------------------------------------------------
@@ -215,7 +215,7 @@ def plan(items=None, announced=(), mode='minimised', view='status', alerts_=None
 def test_a_notification_is_raised_only_while_minimised_or_locked_once_per_item_for_warning_and_critical():
     assert plan(mode='open')[0] == [] and plan(mode='resting')[0] == []
     first, done = plan(view='full')
-    assert first == [{'severity': 'warning', 'title': 'Robin', 'body': 'Orders dropped its connection'}] and done == {'i1'}
+    assert first == [{'severity': 'warning', 'title': 'Studio', 'body': 'Orders dropped its connection'}] and done == {'i1'}
     assert plan(announced=done)[0] == []
     assert plan([item(severity='info')])[0] == [] and plan([item(cleared_at=AS_OF)])[0] == []
     assert plan([item(acknowledged=True)])[0] == []
@@ -253,10 +253,10 @@ def test_quiet_hours_wrap_past_midnight_and_equal_times_mean_none():
 def test_a_burst_of_new_items_becomes_one_notification():
     many = [item(id=x, key='k' + x) for x in 'abcd']
     out, done = plan(many)
-    assert out == [{'severity': 'warning', 'title': 'Robin', 'body': '4 things need attention'}] and len(done) == 4
+    assert out == [{'severity': 'warning', 'title': 'Studio', 'body': '4 things need attention'}] and len(done) == 4
     assert len(plan(many[:3], view='full')[0]) == 3
     status = plan(many[:2], view='status', mode='locked')[0]
-    assert status == [{'severity': 'warning', 'title': 'Robin', 'body': '2 things need attention'}]
+    assert status == [{'severity': 'warning', 'title': 'Studio', 'body': '2 things need attention'}]
 
 
 def test_what_was_already_in_the_feed_when_the_host_started_is_not_news_and_each_user_is_separate():

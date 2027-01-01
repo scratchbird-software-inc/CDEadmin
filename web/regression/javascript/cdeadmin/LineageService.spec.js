@@ -238,7 +238,7 @@ describe('LineageService', () => {
     expect(JSON.parse(h.service.exportOpenLineage(session.id))).toEqual([event]);
   });
 
-  it('produces a non-authoritative DDN projection with stable source bindings', async () => {
+  it('produces a non-authoritative SBN projection with stable source bindings', async () => {
     const h = harness(); const session = await refreshed(h);
     expect(h.service.openDDN(session.id)).toMatchObject({authoritative: false,
       source: {moduleId: 'cdeadmin.lineage', graphRevision: session.graph.revision}});

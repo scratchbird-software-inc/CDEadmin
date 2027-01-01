@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Security Configuration Area (Application Availability, Users & Groups)
+// ScratchBird Studio — Security Configuration Area (Application Availability, Users & Groups)
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -37,8 +37,8 @@ const DEFAULT_PERMISSION_CATALOG = Object.freeze([
   {id: 'tools_psql_tool', category: 'Query & Execution', label: 'Open Native Command Line'},
   {id: 'tools_schema_diff', category: 'Schema & Migration', label: 'Run Schema Comparison'},
   {id: 'schema_compare.apply', category: 'Schema & Migration', label: 'Approve & Apply Migration Plans'},
-  {id: 'project.asset.edit', category: 'Designers & DDN', label: 'Edit Project & DDN Designs'},
-  {id: 'design.version.accept', category: 'Designers & DDN', label: 'Accept DDN Design Versions (Gate)'},
+  {id: 'project.asset.edit', category: 'Designers & SBN', label: 'Edit Project & SBN Designs'},
+  {id: 'design.version.accept', category: 'Designers & SBN', label: 'Accept SBN Design Versions (Gate)'},
   {id: 'bi.outward.publish', category: 'BI & Dashboards', label: 'Enable BI Alerts, Embeds & Remote Server'},
   {id: 'ai.propose', category: 'AI Assistant', label: 'Draft Queries & BI Questions with AI'},
 ]);
@@ -140,7 +140,7 @@ export function SecurityAccessEditor({
     'cat:Catalog & Servers',
     'cat:Query & Execution',
     'cat:Schema & Migration',
-    'cat:Designers & DDN',
+    'cat:Designers & SBN',
     'cat:BI & Dashboards',
     'cat:AI Assistant',
   ]);
@@ -295,7 +295,7 @@ export function SecurityAccessEditor({
           </div>
           <div style={{fontSize: '0.78rem', color: 'var(--sr-text-secondary)'}}>
             {gettext(
-              'Turn ScratchRobin applications ON or OFF across the installation. Disabled applications are hidden from the Side Dock (Area 2) and Applications Menu (Area 1).'
+              'Turn ScratchBird Studio applications ON or OFF across the installation. Disabled applications are hidden from the Side Dock (Area 2) and Applications Menu (Area 1).'
             )}
           </div>
         </div>
@@ -713,7 +713,7 @@ export function SecurityAccessEditor({
         </div>
         <div style={{fontSize: '0.78rem', color: 'var(--sr-text-secondary)'}}>
           {gettext(
-            'Define reusable security groups to grant or revoke ScratchRobin applications and capability permissions.'
+            'Define reusable security groups to grant or revoke ScratchBird Studio applications and capability permissions.'
           )}
         </div>
       </div>

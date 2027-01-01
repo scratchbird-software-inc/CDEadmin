@@ -45,7 +45,7 @@ Tables ``cde_bi_collection``, ``cde_bi_saved_question`` and
 Every create, update, archive or move bumps ``revision`` (optimistic check via
 ``expected_revision``) and appends an immutable revision row, as
 ``cde_semantic_model_revision`` does. The ORM refuses updates to revision rows.
-Like the other recent CDEadmin migrations, this one does not bump
+Like the other recent ScratchBird Studio migrations, this one does not bump
 ``SCHEMA_VERSION``.
 
 Compilation

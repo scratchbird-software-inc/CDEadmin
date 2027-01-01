@@ -22,7 +22,7 @@ Safety the schedule adds, because nobody is watching:
 * A schedule is for **one saved version** of a pipeline. If the pipeline is saved again, the schedule pauses (``definition_changed``) and a person authorises the new version.
 * An expired or revoked delegation of any server pauses the schedule. A run with an **unknown outcome** pauses it at once and, as for a manual run, the next run is refused until
   a person has looked at the target and settled it. Three failures in a row pause it (``repeated_failures``).
-* A schedule runs at most once every five minutes. Instants missed while Robin was not running are not caught up: the report scheduler marks the late ones failed.
+* A schedule runs at most once every five minutes. Instants missed while Studio was not running are not caught up: the report scheduler marks the late ones failed.
 * A server reached through a chosen database target cannot be scheduled yet (the delegation keeps the server's own route).
 """
 

@@ -54,7 +54,7 @@ def qualify(output, *, browser_binary=None, driver_binary=None):
              'web/pgadmin/static/js/Dialogs/PostgresqlContinuity.jsx']
     proof = {'complete': False, 'full_product_complete': False, 'history_testing': 'not run',
              'checks': [], 'source_sha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in paths}}
-    app = create_app('ScratchRobin native retained replication snapshots')
+    app = create_app('SBStudio native retained replication snapshots')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client(); service = service_for_app(app); resources = []; flow_finished = False
     try:
@@ -362,7 +362,7 @@ def qualify(output, *, browser_binary=None, driver_binary=None):
                     exported = run(exporter_id, 'logical_create', {'slot': 'sr_import_cancel', 'plugin': 'test_decoding', 'snapshot': 'export'})
                     reviewed_consumer = http('review', options={'max_lifetime_seconds': 300, 'import_from_resource_id': exporter_id})
                     opening_id = reviewed_consumer['job_id']
-                    blocked_imports.add('ScratchRobin repl temp ' + opening_id)
+                    blocked_imports.add('SBStudio repl temp ' + opening_id)
                     http('start', job_id=opening_id, review_digest=reviewed_consumer['review_digest'], confirmed=True)
                     deadline = time.monotonic() + 10
                     while True:

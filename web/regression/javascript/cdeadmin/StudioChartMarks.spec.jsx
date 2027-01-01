@@ -7,10 +7,10 @@
 //
 //////////////////////////////////////////////////////////////
 
-// The marks of a BI chart card in the shared DDN viewer: clickable only when a host asks for it, dimmed when another mark is selected.
+// The marks of a BI chart card in the shared SBN viewer: clickable only when a host asks for it, dimmed when another mark is selected.
 
 import {render, fireEvent} from '@testing-library/react';
-import {RobinTiledCanvas} from 'sources/cdeadmin_ui/integrations/ddn/RobinTiledCanvas';
+import {StudioTiledCanvas} from 'sources/cdeadmin_ui/integrations/ddn/StudioTiledCanvas';
 
 function sceneWith(chartType, rows) {
   const bounds = {min_x: 0, min_y: 0, max_x: 600, max_y: 400, width: 600, height: 400};
@@ -24,7 +24,7 @@ const ROWS = [['open', 3], ['closed', 5], ['scheduled', 2]];
 
 function show(chartType, props = {}) {
   const scene = sceneWith(chartType, ROWS);
-  return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
+  return render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
 }
 
 describe('BI chart card marks', () => {
@@ -67,7 +67,7 @@ describe('BI chart card settings', () => {
   function withSettings(settings, rows = [['open', 1500], ['closed', 5]], chart = 'bar') {
     const scene = sceneWith(chart, rows);
     scene.loaded_tiles['0:0'].widgets[0].settings = settings;
-    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
+    return render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
   }
   const texts = (container) => [...container.querySelectorAll('text')].map((t) => t.textContent);
 
@@ -112,7 +112,7 @@ describe('BI table grid', () => {
   }
   function showGrid(rows, settings, props = {}) {
     const scene = gridScene(rows, settings);
-    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
+    return render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
   }
   const ROWS2 = [['Ada', 7], ['Grace', 12], ['Katherine', 1234.5]];
   const texts = (container) => [...container.querySelectorAll('text')].map((t) => t.textContent);
@@ -160,7 +160,7 @@ describe('BI chart axis titles', () => {
     const scene = sceneWith(chartType, [['a', 1], ['b', 2]]);
     const w = scene.loaded_tiles['0:0'].widgets.find((x) => x.chart_type) || scene.loaded_tiles['0:0'].widgets[0];
     w.settings = settings;
-    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
+    return render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
   };
   it('writes the titles under and beside a bar chart', () => {
     const {container} = show('bar', {x_title: 'Technician', y_title: 'Orders'});
@@ -178,7 +178,7 @@ describe('BI chart scale and goal', () => {
     const scene = sceneWith('bar', [['a', 10], ['b', 20]]);
     const w = scene.loaded_tiles['0:0'].widgets.find((x) => x.chart_type) || scene.loaded_tiles['0:0'].widgets[0];
     w.settings = settings;
-    const {container} = render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} onSelectMark={() => {}} />);
+    const {container} = render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} onSelectMark={() => {}} />);
     return {container, h: [...container.querySelectorAll('[data-mark-label] rect')].map((r) => Number(r.getAttribute('height')))};
   };
   it('scales bars to the chosen highest value and draws a goal line', () => {
@@ -200,7 +200,7 @@ describe('BI chart series', () => {
     const scene = sceneWith(chartType, [['Ada', 4], ['Grace', 4]]);
     const w = scene.loaded_tiles['0:0'].widgets.find((x) => x.chart_type) || scene.loaded_tiles['0:0'].widgets[0];
     w.settings = {series: SERIES, ...settings};
-    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} onSelectMark={() => {}} {...extra} />);
+    return render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} onSelectMark={() => {}} {...extra} />);
   };
   const rects = (c, label) => [...c.querySelectorAll(`[data-mark-label="${label}"] rect`)].map((r) => Number(r.getAttribute('height')));
   it('stacks the series of a category into one bar with a legend', () => {
@@ -262,10 +262,10 @@ describe('BI card viewer minimum height', () => {
   beforeAll(() => { global.ResizeObserver = global.ResizeObserver || class { observe() {} unobserve() {} disconnect() {} }; });
   const render2 = (props) => {
     const scene = sceneWith('bar', ROWS);
-    return render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
+    return render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} {...props} />);
   };
   it('keeps 300px by default and lets a host with a box of its own take it away', () => {
-    expect(render2({}).container.querySelector('[aria-label="DDN diagram"]').style.minHeight).toBe('300px');
-    expect(render2({minHeight: 0}).container.querySelector('[aria-label="DDN diagram"]').style.minHeight).toMatch(/^0(px)?$/);
+    expect(render2({}).container.querySelector('[aria-label="SBN diagram"]').style.minHeight).toBe('300px');
+    expect(render2({minHeight: 0}).container.querySelector('[aria-label="SBN diagram"]').style.minHeight).toMatch(/^0(px)?$/);
   });
 });

@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Enterprise Principal, Role, Group & Authorization Manager
+// ScratchBird Studio — Enterprise Principal, Role, Group & Authorization Manager
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

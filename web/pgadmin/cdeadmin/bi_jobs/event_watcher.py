@@ -9,7 +9,7 @@
 
 """Refresh of cached datasources when the remote server publishes an event (docs/ANALYTICS_JOB_MODEL.md section 5.1).
 
-Firebird events (``POST_EVENT`` from server-side code) are the only kind today.  While ScratchRobin is open, one native
+Firebird events (``POST_EVENT`` from server-side code) are the only kind today.  While ScratchBird Studio is open, one native
 subscription per cached datasource listens for the event names of its ``event`` triggers, over the owner's own open connection;
 a rise in an event's count refreshes the cache.  Counts are not durable history: a subscription that is lost (the connection
 dropped, the lease ran out) may have missed events, so the watcher starts a new one and refreshes once to catch up.  A burst of

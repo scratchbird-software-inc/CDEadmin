@@ -310,7 +310,7 @@ def _live_world(engine):
     """Two databases of the live server of ``engine`` behind a provider-shaped object, so ``open_side`` runs its own acquisition code.
 
     MySQL and Firebird go through the real provider client (``client._connect``). MariaDB's provider client needs the rebuilt
-    ScratchRobin MariaDB connector, which this environment does not have, so a stand-in client hands out plain connector connections: the
+    ScratchBird Studio MariaDB connector, which this environment does not have, so a stand-in client hands out plain connector connections: the
     adapter (autocommit, snapshot, quoting, catalog, InnoDB check, commit and rollback) is exercised, the provider's own connect is not."""
     import os
     import uuid

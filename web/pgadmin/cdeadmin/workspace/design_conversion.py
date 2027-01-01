@@ -1,4 +1,4 @@
-"""Bounded engine-independent DDN source conversion; never executes native SQL."""
+"""Bounded engine-independent SBN source conversion; never executes native SQL."""
 from . import ddn_source as ddn
 import json
 from pathlib import Path
@@ -11,13 +11,13 @@ _RUNNER = Path(__file__).parent / 'ddn/merge_design_runner.mjs'
 
 def merge_design(request):
     if not isinstance(request, dict) or set(request) != {'baseline', 'draft', 'incoming'}:
-        raise ValueError('Original, authored and incoming DDN workspaces are required')
+        raise ValueError('Original, authored and incoming SBN workspaces are required')
     try:
         for value in request.values():
             ddn.validate_workspace(value)
         encoded = json.dumps(request, ensure_ascii=False)
     except (UnicodeError, TypeError, RecursionError) as error:
-        raise ValueError('Invalid DDN source encoding') from error
+        raise ValueError('Invalid SBN source encoding') from error
     if not _SLOTS.acquire(timeout=1):
         raise ValueError('Design conversion is busy; retry shortly')
     try:

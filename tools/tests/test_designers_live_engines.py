@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Live engine & production create_app() qualification for DDN designers.
+"""Live engine & production create_app() qualification for SBN designers.
 
 Covers owner decisions A2, A5-A7, C3, E1-E2, and F1 across:
 - Production ``pgadmin.create_app()`` mounting ``designs.fdb`` in ``DATA_DIR``

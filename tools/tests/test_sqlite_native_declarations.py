@@ -1,4 +1,4 @@
-"""Native catalog spelling must bind exact DDN declarations and preserve bodies."""
+"""Native catalog spelling must bind exact SBN declarations and preserve bodies."""
 from copy import deepcopy
 import sqlite3
 from types import SimpleNamespace

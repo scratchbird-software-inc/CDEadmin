@@ -75,7 +75,7 @@ export default function LoginPage({
         />
       )}
       <BasePage
-        title={gettext('Welcome to ScratchRobin')}
+        title={gettext('Welcome to ScratchBird Studio')}
         subtitle={
           vaultInitialized === false
             ? gettext(

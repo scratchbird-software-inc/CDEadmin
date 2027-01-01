@@ -14,7 +14,7 @@ Both use the schedule service of ``etl_schedule`` with their own kind, so author
 * A capture flow is scheduled only when it is ready (it has a baseline, it has not stopped on a change of columns and no delivery is unknown). The schedule is for one saved version of the flow. A pass reads the source and, with a sink, delivers the new
   events to it: the main server is the sink's (it writes), the source's is read-only. The delivery rules of a manual pass hold: an unknown delivery pauses the schedule until a person has looked at the sink and settled it, and a flow that stops on a change
   to the table's columns pauses it (``flow_stopped``) because someone has to choose Add or Ignore.
-* A replication observation reads one server and writes only Robin's own history, so nothing needs acknowledging and no database name is typed. The server's authority is read-only.
+* A replication observation reads one server and writes only Studio's own history, so nothing needs acknowledging and no database name is typed. The server's authority is read-only.
 """
 
 from __future__ import annotations

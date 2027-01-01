@@ -65,7 +65,7 @@ export default function ReportingHome({client, canEdit, onChanged}) {
   };
   const std = (key, label, hint) => ({id: key, label, hint, onClick: canEdit ? copy(key) : () => reportSelection.set({tab: 'templates'}), disabled: false});
   const start = [
-    std('incident', gettext('Incident report'), gettext('timeline filled from what Robin saw')),
+    std('incident', gettext('Incident report'), gettext('timeline filled from what Studio saw')),
     std('access_review', gettext('Access review and evidence pack'), gettext('who has what, ready to sign')),
     std('asset_register', gettext('Asset register and expiries'), gettext('with renewals')),
     std('estate_summary', gettext('Estate summary for management'), gettext('one page')),
@@ -74,7 +74,7 @@ export default function ReportingHome({client, canEdit, onChanged}) {
   ];
   return <HomePage actionsInBar attentionFirst moduleId="reporting" title={gettext('Reporting')} load={load} start={start}
     empty={{panelsTitle: gettext('Templates, schedules and delivery'), recent: gettext('No recent reports or templates. Copy a standard template to begin.'), attention: gettext('Nothing awaits your sign-off.')}}
-    learn={[{id: 'gen', label: gettext('Generated, edited, written'), hint: gettext('Every part of a report says whether Robin generated it, you edited it or you wrote it.')},
+    learn={[{id: 'gen', label: gettext('Generated, edited, written'), hint: gettext('Every part of a report says whether Studio generated it, you edited it or you wrote it.')},
       {id: 'send', label: gettext('Nothing sends by itself'), hint: gettext('Sending is reviewed and needs the send permission; outward delivery is off until an administrator enables it.')}]} />;
 }
 

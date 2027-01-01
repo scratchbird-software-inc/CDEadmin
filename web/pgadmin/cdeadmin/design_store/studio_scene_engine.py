@@ -7,13 +7,13 @@
 #
 ##########################################################################
 
-"""ScratchRobin Native Host Scene, Layout, Routing & Spatial Tile Engine.
+"""ScratchBird Studio Native Host Scene, Layout, Routing & Spatial Tile Engine.
 
-Replaces the proof-of-concept client-side DDN runtime with ScratchRobin's own
+Replaces the proof-of-concept client-side SBN runtime with ScratchBird Studio's own
 host-calculated diagram, wireframe, cube, matrix, and BI chart/dashboard engine
 designed for large, complex enterprise models:
 
-1. Fast O(N) single-pass DDN block/view/annotation scanner + profile adapters.
+1. Fast O(N) single-pass SBN block/view/annotation scanner + profile adapters.
 2. Strict per-view selection filtering and 4-level ERD architectural swimlanes.
 3. Exact card measurement (width, height, per-column port_y anchors) shared by
    both the host layout/router and the tiled vector renderer.
@@ -94,7 +94,7 @@ LEVEL_PALETTE: dict[str, dict[str, str]] = {
 }
 
 
-class RobinSceneCache:
+class StudioSceneCache:
     """Thread-safe LRU cache of compiled host scenes keyed by (sha, view, tile_size)."""
 
     def __init__(self, max_entries: int = 192) -> None:
@@ -126,7 +126,7 @@ class RobinSceneCache:
             self._entries.clear()
 
 
-GLOBAL_ROBIN_SCENE_CACHE = RobinSceneCache()
+GLOBAL_ROBIN_SCENE_CACHE = StudioSceneCache()
 
 
 _TOP_DECL_RE = re.compile(
@@ -142,7 +142,7 @@ def _unq(val: str) -> str:
 
 
 def fast_scan_ddn(ddn_text: str) -> dict[str, Any]:
-    """Single-pass O(N) scanner for DDN declarations, views, members & x_records."""
+    """Single-pass O(N) scanner for SBN declarations, views, members & x_records."""
     elements: dict[str, dict[str, Any]] = {}
     relations: dict[str, dict[str, Any]] = {}
     views: list[dict[str, Any]] = []
@@ -160,7 +160,7 @@ def fast_scan_ddn(ddn_text: str) -> dict[str, Any]:
             i += 1
             continue
         if stripped.startswith('//'):
-            if 'ScratchRobin module:' in stripped or 'ScratchRobin mapping:' in stripped:
+            if any(f'{name} {kind}:' in stripped for name in ('ScratchBird Studio', 'ScratchRobin') for kind in ('module', 'mapping')):   # files saved before the rename carry the old name
                 module_hint = stripped.split(':', 1)[1].strip()
             i += 1
             continue
@@ -1551,7 +1551,7 @@ def _compile_host_drawing(
     return scene
 
 
-def compile_robin_scene(
+def compile_studio_scene(
     ddn_text: str,
     *,
     view_id: str | None = None,
@@ -1560,7 +1560,7 @@ def compile_robin_scene(
     use_cache: bool = True,
     review: bool = False,
 ) -> dict[str, Any]:
-    """Compile a DDN document into a complete host-laid-out, tiled Robin Scene.
+    """Compile an SBN document into a complete host-laid-out, tiled Studio Scene.
 
     ``review`` is True when the design version is in review: the host renderer then reports what is only missing (``incomplete``) as errors instead of warnings."""
     if tile_size < 128:
@@ -1638,7 +1638,7 @@ def compile_robin_scene(
         if cached is not None:
             return cached
 
-    # Views of a profile the host renderer (ddn_render) draws as the DDN reference does: one drawing, not nodes and lines
+    # Views of a profile the host renderer (ddn_render) draws as the SBN reference does: one drawing, not nodes and lines
     if _host_drawn(sel_profile):
         drawing = _compile_host_drawing(ddn_text, ddn_sha, sel_vid, sel_profile, views, tile_size, review)
         if drawing is not None:
@@ -2008,7 +2008,7 @@ def slice_scene_response(
 
 
 def render_scene_to_svg(scene: dict[str, Any]) -> str:
-    """Render any compiled Robin Scene into a crisp standalone vector SVG document."""
+    """Render any compiled Studio Scene into a crisp standalone vector SVG document."""
     cb = scene['canvas_bounds']
     vx, vy, vw, vh = cb['min_x'], cb['min_y'], cb['width'], cb['height']
     parts: list[str] = [

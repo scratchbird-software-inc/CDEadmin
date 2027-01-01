@@ -1,4 +1,4 @@
-# New-machine development setup: ScratchRobin CDE Administrator
+# New-machine development setup: ScratchBird Studio CDE Administrator
 
 For native Windows, Intel macOS and Apple Silicon macOS development, use
 [Native development setup and GitHub qualification](NATIVE.md). The guide below
@@ -61,7 +61,7 @@ Allow your developer account to use Docker according to local security policy;
 Docker access is highly privileged. Do not run the application with sudo.
 
 Install the native build prerequisites in Ubuntu. Ubuntu 24.04's system Python
-is older than ScratchRobin's Python 3.14 minimum; use a separate CPython 3.14
+is older than ScratchBird Studio's Python 3.14 minimum; use a separate CPython 3.14
 installation for the application. Keep the system Python for Ubuntu tools.
 
 ```bash
@@ -453,7 +453,7 @@ Substitute any ID returned by `list`. This includes all 26 logical profiles for
 the 25 reference entries (YugabyteDB has YSQL and YCQL). OpenSearch SQL/PPL shares
 the OpenSearch deployment; YugabyteDB YSQL/YCQL share another. Stopping either
 shared interface stops that deployment. SQLite and DuckDB are embedded files,
-not Docker servers. Closing CDEadmin does not stop Docker demos.
+not Docker servers. Closing ScratchBird Studio does not stop Docker demos.
 
 Existing individual launchers also remain available, e.g.
 `bash tools/reference_engine_demos/lifecycle/postgresql.sh start` after activating

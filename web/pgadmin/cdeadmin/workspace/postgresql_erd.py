@@ -1,4 +1,4 @@
-"""Project PostgreSQL catalog facts through the paired DDN graph renderer."""
+"""Project PostgreSQL catalog facts through the paired SBN graph renderer."""
 import hashlib
 import json
 from . import ddn_source as ddn
@@ -106,7 +106,7 @@ def build_diagram(resources, provenance):
         views.append({'id': view, 'label': label, 'entry': 'relations.ddn'})
     source = ddn.header(module) + '\n'.join(declarations + blocks)
     if len(source.encode('utf-16-le')) // 2 > MAX_DDN_UNITS or len(source.encode('utf8')) > MAX_BYTES:
-        raise ValueError('Relational diagram exceeds the paired DDN document bound')
+        raise ValueError('Relational diagram exceeds the paired SBN document bound')
     return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.ddn', 'view': views[0]['id'], 'files': {'relations.ddn': source}},
             'views': views, 'resource_mapping': mapping, 'warnings': warnings,
             'filename': 'postgresql-relations.ddn', 'deployment': 'diagram-only', 'foreign_keys': len(edges)}

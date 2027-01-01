@@ -7,10 +7,10 @@
 //
 //////////////////////////////////////////////////////////////
 
-// A drawing from the host renderer (a `drawing` widget) is shown and exported as given, in the shared DDN viewer.
+// A drawing from the host renderer (a `drawing` widget) is shown and exported as given, in the shared SBN viewer.
 
 import {render} from '@testing-library/react';
-import {RobinTiledCanvas, serializeRobinSceneToSvg} from 'sources/cdeadmin_ui/integrations/ddn/RobinTiledCanvas';
+import {StudioTiledCanvas, serializeStudioSceneToSvg} from 'sources/cdeadmin_ui/integrations/ddn/StudioTiledCanvas';
 
 const MARKUP = '<rect x="0" y="0" width="300" height="200" fill="#ffffff"/><text x="10" y="20">Outcome</text>';
 
@@ -29,7 +29,7 @@ describe('host drawing widget', () => {
 
   it('is drawn in the viewer', () => {
     const scene = sceneWithDrawing();
-    const {container} = render(<RobinTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
+    const {container} = render(<StudioTiledCanvas scene={scene} loadedTiles={scene.loaded_tiles} onRequestTiles={() => {}} />);
     const drawing = container.querySelector('[data-cdeadmin-host-drawing]');
     expect(drawing).not.toBeNull();
     expect(drawing.textContent).toContain('Outcome');
@@ -37,7 +37,7 @@ describe('host drawing widget', () => {
 
   it('is exported as the host wrote it, not as a titled placeholder box', () => {
     const scene = sceneWithDrawing();
-    const svg = serializeRobinSceneToSvg(scene, scene.loaded_tiles);
+    const svg = serializeStudioSceneToSvg(scene, scene.loaded_tiles);
     expect(svg).toContain(MARKUP);
     expect(svg).not.toContain('font-size="12.5"');
   });

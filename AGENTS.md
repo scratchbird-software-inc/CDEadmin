@@ -664,6 +664,46 @@ recorded; they do not hold up that implementation handoff or establish full
 cross-platform product acceptance. Further comparison research must not
 automatically expand the agreed MySQL feature queue.
 
+## Studio has its own notation tools (owner direction, 2026-12-31)
+
+SBN/DDN is a separate project: a file format and data exchange format. The tools it
+provides are standalone proofs of concept, for verifying diagrams and graphs that
+other projects generate in that format.
+- Studio creates its own viewer, designer, verifier and converter. Most of the work is
+  done on the host. The client receives tiled areas to work on, so a diagram can be far
+  more complex than the proof-of-concept tools allow while the client uses less memory
+  and CPU.
+- Where an earlier section says the DDN project owns rendering or visual editing, or
+  tells Studio to use its tools for display and editing, this section takes precedence.
+- The proof-of-concept tools remain the check on what Studio draws (2026-12-02).
+- Diagram size is limited by a memory setting that the user controls, not by a fixed count. Studio never pins an item
+  unless the user does so or sets that preference.
+- The goals, decisions and proposed plan are in `docs/NOTATION_TOOLS.md`.
+
+## Status report, names and ScratchBird scope (owner direction, 2026-12-31)
+
+The owning document is `docs/STATUS_REPORT.md`; read it before changing the status
+report or describing progress in the README, website or wiki.
+- Stages are Complete (a person accepted it), Staged (Claude reviewed it in a
+  browser), Tested, Partial with a counted percentage, Blocked, Planned and
+  Proposed. Automation may lower a stage and never raises one to Staged or Complete.
+- Public text is honest, straightforward, humble and forward looking. It is not
+  marketing and does not claim to be better than other tools.
+- Names: ScratchBird Studio (SBStudio) replaces ScratchRobin/Robin; ScratchBird
+  Notation (SBN; `.sbn`, `.sbna`, `.sbnn`) replaces DDN; logos stay. The rename is a
+  separate piece of work with its own plan: do not rename files, identifiers or
+  documents piecemeal. Files stay `.ddn` until the notation's tools accept SBN.
+  Update, 2026-12-31: at the owner's request the documents and the website now use the
+  new names (`tools/name_check.py` checks them). Later the same day the owner asked
+  for the name in the code to change too: program text, translations and class names now use
+  the new names. Kept until the plan: the repository name, `cdeadmin` paths, `scratchrobin.*@1`
+  format names, `SCRATCHROBIN_*` variables, `.robin/` folders and other stored identifiers.
+- ScratchBird support is no longer in the Alpha 0.4 scope or release gate. It is
+  blocked until ScratchBird is ready. The standalone requirement is unchanged.
+- The baseline (a recorded comparison of the reference engines' behaviour) is a
+  planned goal and needs its own specification.
+- Unfixed security faults are published as a number only.
+
 ## One UI standard and the end of the inherited PostgreSQL interface (owner direction, 2026-12-15)
 
 The provider tree is the single interface for every engine, PostgreSQL

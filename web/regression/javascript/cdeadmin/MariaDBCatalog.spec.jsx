@@ -3,7 +3,7 @@ import MariaDBCatalog from 'sources/Dialogs/MariaDBCatalog';
 import {withTheme} from '../fake_theme';
 let mockViewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => {mockViewer = props; return <div>Native DDN viewer</div>;},
+  DDNViewerSurface: props => {mockViewer = props; return <div>Native SBN viewer</div>;},
 }));
 jest.mock('sources/cdeadmin_ui/data/PagedDataGrid', () => function MockGrid(props) {return <div aria-label={props['aria-label']}>{props.rows.length} changes</div>;});
 const Component = withTheme(MariaDBCatalog);
@@ -14,11 +14,11 @@ const capture = {snapshot: {format: 'ddn-source-workspace@1', entry: 'catalog.dd
   provenance: {coverage: 'partial', objects: 2, warnings: ['Visibility is partial']}};
 
 describe('MariaDB native catalog form', () => {
-  it('binds capture to its database and presents DDN without engine-specific substitution', async () => {
+  it('binds capture to its database and presents SBN without engine-specific substitution', async () => {
     const post = jest.fn().mockResolvedValue(capture);
     render(<Component post={post} databaseTargetId="mariadb-owned-target" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(post).toHaveBeenCalledWith({action: 'mariadb_catalog_export', request: {
       database_target_id: 'mariadb-owned-target', include_system: false}});
     expect(mockViewer.snapshot.files).toEqual(capture.snapshot.files);
@@ -35,7 +35,7 @@ describe('MariaDB native catalog form', () => {
     mounted.rerender(<Component post={post} databaseTargetId="new-target" />);
     await act(async () => {finish(capture);});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Capture metadata'})).toBeEnabled());
-    expect(screen.queryByText('Native DDN viewer')).not.toBeInTheDocument();
+    expect(screen.queryByText('Native SBN viewer')).not.toBeInTheDocument();
   });
 
 
@@ -48,7 +48,7 @@ describe('MariaDB native catalog form', () => {
     const post = jest.fn().mockResolvedValueOnce(catalog).mockResolvedValueOnce(data);
     render(<Component post={post} databaseTargetId="mariadb-owned-target" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(post).toHaveBeenCalledTimes(1);
     fireEvent.change(screen.getByRole('spinbutton', {name: 'Data row budget'}), {target: {value: '3'}});
     fireEvent.click(screen.getByRole('button', {name: 'Capture selected data'}));
@@ -58,14 +58,14 @@ describe('MariaDB native catalog form', () => {
     expect(mockViewer.snapshot.files).toEqual(data.snapshot.files);
     expect(mockViewer.presentation).toBe(true);
   });
-  it('generates SQL from captured native DDN without issuing execution or apply requests', async () => {
+  it('generates SQL from captured native SBN without issuing execution or apply requests', async () => {
     const metadata = {statements: [{kind: 'sequence'}], script: 'CREATE SEQUENCE seq START WITH 20;',
       script_available: true, blockers: [], prerequisites: [], warnings: ['Native export only']};
     const post = jest.fn().mockResolvedValueOnce(capture).mockResolvedValueOnce(metadata);
     render(<Component post={post} databaseTargetId="mariadb-owned-target" />);
     expect(screen.getByRole('button', {name: 'Generate native SQL'})).toBeDisabled();
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button', {name: 'Generate native SQL'}));
     await screen.findByText('Native export only');
     expect(post).toHaveBeenLastCalledWith({action: 'mariadb_native_metadata', request: {

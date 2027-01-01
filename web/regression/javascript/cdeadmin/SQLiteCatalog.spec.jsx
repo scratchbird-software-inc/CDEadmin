@@ -14,7 +14,7 @@ jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
 
 
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: () => <div>SQLite DDN viewer</div>,
+  DDNViewerSurface: () => <div>SQLite SBN viewer</div>,
 }));
 jest.mock('sources/Dialogs/FirebirdCatalogDesigner', () => () => null);
 jest.mock('sources/Dialogs/FirebirdERD', () => function MockDiagramReview({onReview}) {
@@ -39,7 +39,7 @@ it('generates an untyped and computed column design from properties before nativ
     .mockResolvedValueOnce({snapshot:generated})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByText('Native column additions'));
   fireEvent.change(screen.getByRole('textbox',{name:'Column 1 name'}),{target:{value:'untyped:雪'}});
   fireEvent.click(screen.getByRole('button',{name:'Add another native column'}));
@@ -64,7 +64,7 @@ it('discards a late generated column design after changing database scope', asyn
     objects:[{resource_id:'owned-id',kind:'table',name:'owned',path:['main','owned']}],provenance:{objects:1,coverage:'partial'}})
     .mockReturnValueOnce(pending);
   const view=render(<Component post={post} databaseTargetId="first-file" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByText('Native column additions'));
   fireEvent.change(screen.getByRole('textbox',{name:'Column 1 name'}),{target:{value:'private'}});
   fireEvent.click(screen.getByRole('button',{name:'Generate column design'}));
@@ -87,10 +87,10 @@ it('shows exact appended-column stages and the native atomic refusal receipt', a
     .mockResolvedValueOnce({review_id:'columns',state:'rolled_back',outcome:{rediscovery_verified:false,
       native_error:'cannot add a STORED column',native_error_name:'SQLITE_ERROR'}});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   const file=new File([JSON.stringify(snapshot)],'desired.json',{type:'application/json'});
   file.text=jest.fn().mockResolvedValue(JSON.stringify(snapshot));
-  fireEvent.change(screen.getByLabelText('SQLite catalog DDN file'),{target:{files:[file]}});
+  fireEvent.change(screen.getByLabelText('SQLite catalog SBN file'),{target:{files:[file]}});
   await waitFor(()=>expect(screen.getByRole('button',{name:'Preview native changes'})).toBeEnabled());
   fireEvent.click(screen.getByRole('button',{name:'Preview native changes'}));
   fireEvent.click(await screen.findByText('Exact native migration statements'));
@@ -114,7 +114,7 @@ it('generates an FTS settings design for native preview and existing review cont
     .mockResolvedValueOnce({snapshot: {...snapshot, files: {'catalog.ddn': 'native desired settings'}}})
     .mockResolvedValueOnce({operations: [{operation: 'fts-configure', resource_id: 'fts', name: 'search', source: 'native setters'}], blockers: [], conflicts: [], application_supported: true});
   render(<Component post={post} databaseTargetId="file" />);
-  fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'})); await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'})); await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByText('Native FTS configuration'));
   fireEvent.change(screen.getByRole('textbox', {name: 'Native FTS settings'}), {target: {value: '{"automerge":"8","rank":"bm25(2.0)"}'}});
   fireEvent.click(screen.getByRole('button', {name: 'Generate FTS settings design'}));
@@ -135,7 +135,7 @@ it('requires the selected external-content index identity in rename generation a
     .mockResolvedValueOnce({operations:[{operation:'rename-batch',resource_id:'rename',name:'Rename',source:'native reviewed statements'}],blockers:[],conflicts:[],application_supported:true,execution_sha256:'reviewed'})
     .mockResolvedValueOnce({review_id:'native',state:'reviewed'});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByText('Native table and column renames'));
   fireEvent.change(screen.getByRole('combobox',{name:'Native rename table'}).parentElement.querySelector('input'),{target:{value:'owner'}});
   fireEvent.change(screen.getByRole('textbox',{name:'New native name'}),{target:{value:'renamed'}});
@@ -153,7 +153,7 @@ it('offers an observed FTS table for native table rename generation', async () =
     objects:[{resource_id:'fts',kind:'fts-table',name:'search:雪',path:['main','search:雪']}],provenance:{objects:1,coverage:'partial'}})
     .mockResolvedValueOnce({snapshot,renames});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByText('Native table and column renames'));
   fireEvent.change(screen.getByRole('combobox',{name:'Native rename table'}).parentElement.querySelector('input'),{target:{value:'search:雪'}});
   fireEvent.change(screen.getByRole('textbox',{name:'New native name'}),{target:{value:'renamed:雪'}});
@@ -171,7 +171,7 @@ it('generates a native rename design and carries exact intent into its preview',
     .mockResolvedValueOnce({snapshot:generated,renames})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByText('Native table and column renames'));
   fireEvent.change(screen.getByRole('combobox',{name:'Native rename kind'}).parentElement.querySelector('input'),{target:{value:'column'}});
   fireEvent.change(screen.getByRole('combobox',{name:'Native rename table'}).parentElement.querySelector('input'),{target:{value:'owned'}});
@@ -193,8 +193,8 @@ it('previews a SQLite native design from its captured baseline', async () => {
       application_supported: false});
   render(<Component post={post} databaseTargetId="file-1" />);
   fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-  await screen.findByText('SQLite DDN viewer');
-  const input = screen.getByLabelText('SQLite catalog DDN file');
+  await screen.findByText('SQLite SBN viewer');
+  const input = screen.getByLabelText('SQLite catalog SBN file');
   const file = new File([JSON.stringify(snapshot)], 'desired.json', {type: 'application/json'});
   file.text = jest.fn().mockResolvedValue(JSON.stringify(snapshot));
   fireEvent.change(input, {target: {files: [file]}});
@@ -213,7 +213,7 @@ it('exports only a selected SQLite user table as reviewable SQL', async () => {
     .mockResolvedValueOnce({source: 'INSERT INTO "main"."owned" VALUES (1);', rows: 1});
   render(<Component post={post} databaseTargetId="file-1" />);
   fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-  await screen.findByText('SQLite DDN viewer');
+  await screen.findByText('SQLite SBN viewer');
   fireEvent.click(screen.getByRole('button', {name: 'Export table as native SQL'}));
   await screen.findByText(/1 SQLite rows exported as SQL/);
   expect(post).toHaveBeenLastCalledWith({action: 'sqlite_data_script', request: {
@@ -221,7 +221,7 @@ it('exports only a selected SQLite user table as reviewable SQL', async () => {
   expect(screen.getByRole('textbox', {name: 'SQLite native data SQL'}).value).toContain('INSERT INTO');
 });
 
-it('sends an explicit deletion identity with the SQLite DDN preview', async () => {
+it('sends an explicit deletion identity with the SQLite SBN preview', async () => {
   const post = jest.fn().mockResolvedValueOnce({snapshot,
     views: [{id: 'inventory_1', label: 'Inventory', entry: 'catalog.ddn'}],
     objects: [{resource_id: 'table-1', kind: 'table', name: 'owned', path: ['main', 'owned']}],
@@ -229,10 +229,10 @@ it('sends an explicit deletion identity with the SQLite DDN preview', async () =
     .mockResolvedValueOnce({operations: [], blockers: [], conflicts: [], application_supported: false});
   render(<Component post={post} databaseTargetId="file-1" />);
   fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-  await screen.findByText('SQLite DDN viewer');
+  await screen.findByText('SQLite SBN viewer');
   const file = new File([JSON.stringify(snapshot)], 'desired.json', {type: 'application/json'});
   file.text = jest.fn().mockResolvedValue(JSON.stringify(snapshot));
-  fireEvent.change(screen.getByLabelText('SQLite catalog DDN file'), {target: {files: [file]}});
+  fireEvent.change(screen.getByLabelText('SQLite catalog SBN file'), {target: {files: [file]}});
   await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
   fireEvent.click(screen.getByText('Explicit native deletions (0)'));
   fireEvent.click(screen.getByRole('checkbox', {name: 'Delete SQLite table owned'}));
@@ -252,10 +252,10 @@ it('sends a reviewed column rename mapping with its selected table rebuild', asy
     .mockResolvedValueOnce({operations: [], blockers: [], conflicts: [], application_supported: false});
   render(<Component post={post} databaseTargetId="file-1" />);
   fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-  await screen.findByText('SQLite DDN viewer');
+  await screen.findByText('SQLite SBN viewer');
   const file = new File([JSON.stringify(snapshot)], 'desired.json', {type: 'application/json'});
   file.text = jest.fn().mockResolvedValue(JSON.stringify(snapshot));
-  fireEvent.change(screen.getByLabelText('SQLite catalog DDN file'), {target: {files: [file]}});
+  fireEvent.change(screen.getByLabelText('SQLite catalog SBN file'), {target: {files: [file]}});
   await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeEnabled());
   fireEvent.click(screen.getByText('Table rebuilds (0)'));
   fireEvent.click(screen.getByRole('checkbox', {name: 'Rebuild SQLite table owned'}));
@@ -280,10 +280,10 @@ it('selects related tables for one coordinated native rebuild review', async () 
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
   render(<Component post={post} databaseTargetId="file-1" />);
   fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));
-  await screen.findByText('SQLite DDN viewer');
+  await screen.findByText('SQLite SBN viewer');
   const file=new File([JSON.stringify(snapshot)],'desired.json',{type:'application/json'});
   file.text=jest.fn().mockResolvedValue(JSON.stringify(snapshot));
-  fireEvent.change(screen.getByLabelText('SQLite catalog DDN file'),{target:{files:[file]}});
+  fireEvent.change(screen.getByLabelText('SQLite catalog SBN file'),{target:{files:[file]}});
   await waitFor(()=>expect(screen.getByRole('button',{name:'Preview native changes'})).toBeEnabled());
   fireEvent.click(screen.getByText('Table rebuilds (0)'));
   fireEvent.click(screen.getByRole('checkbox',{name:'Rebuild SQLite table parent'}));
@@ -304,7 +304,7 @@ it('turns diagram rename arguments into a native rename design before preview', 
     .mockResolvedValueOnce({snapshot:generated,renames,fts_rebindings:[]})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.mouseDown(screen.getByRole('combobox',{name:'Display'}));
   fireEvent.click(await screen.findByRole('option',{name:'Relations'}));
   console.error.mockClear();  // jsdom has no layout: MUI popover size warning
@@ -325,7 +325,7 @@ it('carries the diagram review rebuild identities into the native preview', asyn
     objects:[],provenance:{objects:1,coverage:'partial'}})
     .mockResolvedValueOnce({operations:[],blockers:[],conflicts:[],application_supported:false});
   render(<Component post={post} databaseTargetId="file-1" />);
-  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite DDN viewer');
+  fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('SQLite SBN viewer');
   fireEvent.mouseDown(screen.getByRole('combobox',{name:'Display'}));
   fireEvent.click(await screen.findByRole('option',{name:'Relations'}));
   console.error.mockClear();

@@ -1,6 +1,6 @@
 import {loadDDNLibraries,resetDDNLibraryLoaderForTests} from 'sources/cdeadmin_ui/integrations/ddn';
 import integration from '../../../pgadmin/static/vendor/ddn/current/integration.json';
-describe('same-origin release-bound DDN module loading',()=> {
+describe('same-origin release-bound SBN module loading',()=> {
   beforeEach(()=>{resetDDNLibraryLoaderForTests();delete window.DDN_LOADER;window.resourceBasePath='/mounted/static/js/generated/';});
   afterEach(()=>{document.head.querySelectorAll('[data-cdeadmin-ddn-library]').forEach(node=>node.remove());delete window.DDN_LOADER;delete window.resourceBasePath;resetDDNLibraryLoaderForTests();});
   const started=async()=>{await Promise.resolve();await Promise.resolve();return document.querySelector('[data-cdeadmin-ddn-library]');};

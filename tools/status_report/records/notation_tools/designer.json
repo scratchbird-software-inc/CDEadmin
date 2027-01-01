@@ -127,7 +127,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent DDN source artifacts"
+    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent SBN source artifacts"
    ]
   },
   {

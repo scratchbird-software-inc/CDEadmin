@@ -23,7 +23,7 @@ from sqlalchemy.ext.compiler import compiles
 from .firebird_dialect import DIALECT_NAME
 
 
-class ScratchRobinFirebirdImpl(DefaultImpl):
+class SBStudioFirebirdImpl(DefaultImpl):
     __dialect__ = DIALECT_NAME
     transactional_ddl = False
 

@@ -79,7 +79,7 @@ export default function FirebirdExport({post, generation, selectedResource, reso
       const text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
       if(requestToken === token.current) {setSource(text); setFilename(file.name);}
     } catch(err) {
-      if(requestToken === token.current) setError(err.message || gettext('Unable to read UTF-8 DDN document.'));
+      if(requestToken === token.current) setError(err.message || gettext('Unable to read UTF-8 SBN document.'));
     } finally {if(requestToken === token.current) setBusy(false);}
   };
   const download = (result) => {
@@ -91,7 +91,7 @@ export default function FirebirdExport({post, generation, selectedResource, reso
   };
   return <Box data-cde-compact-form sx={{p: 2, display: 'flex', flexDirection: 'column', gap: 1, height: '100%', overflow: 'auto', ...compactFormSx}}>
     <FormReference formKey="firebird-export" />
-    <Alert severity="info">{gettext('Choose documentary DDN metadata, native metadata SQL, or a lossless data archive. Data capture uses a separate read-only snapshot and is limited to 100,000 rows and 8 MiB; exceeding a limit produces no partial download. DDN inventory pages show up to 100 objects.')}</Alert>
+    <Alert severity="info">{gettext('Choose documentary SBN metadata, native metadata SQL, or a lossless data archive. Data capture uses a separate read-only snapshot and is limited to 100,000 rows and 8 MiB; exceeding a limit produces no partial download. SBN inventory pages show up to 100 objects.')}</Alert>
     <TextField select size="small" label={gettext('Metadata scope')} value={scope} disabled={busy}
       onChange={(event) => {setScope(event.target.value); setResult(null); setSqlResult(null); setDataResult(null);}}>
       <MenuItem value="database">{gettext('Database catalog')}</MenuItem>
@@ -119,10 +119,10 @@ export default function FirebirdExport({post, generation, selectedResource, reso
       onClick={() => capture(false, true)}>{gettext('Capture native SQL')}</Button>
     <Button disabled={busy || includeSystem || !generation || (scope === 'branch' && !resourceId)} onClick={() => capture(false, false, 'data')}>{gettext('Capture data archive')}</Button>
     <Button disabled={busy || includeSystem || !generation || (scope === 'branch' && !resourceId)} onClick={() => capture(false, false, 'both')}>{gettext('Capture metadata and data')}</Button>
-    {result && <Button disabled={busy} onClick={() => download(result)}>{gettext('Download DDN')}</Button>}</Box>
+    {result && <Button disabled={busy} onClick={() => download(result)}>{gettext('Download SBN')}</Button>}</Box>
     <Box>
-      <Button component="label" disabled={busy}>{gettext('Read catalog DDN')}
-        <input hidden type="file" accept=".ddn,.json,text/plain,application/json" aria-label={gettext('Catalog DDN file')} disabled={busy} onChange={loadDocument} />
+      <Button component="label" disabled={busy}>{gettext('Read catalog SBN')}
+        <input hidden type="file" accept=".ddn,.json,text/plain,application/json" aria-label={gettext('Catalog SBN file')} disabled={busy} onChange={loadDocument} />
       </Button>
       {filename && <span>{filename}</span>}
       <Button disabled={busy || !source || !generation || (scope === 'branch' && !resourceId)}
@@ -139,7 +139,7 @@ export default function FirebirdExport({post, generation, selectedResource, reso
       <Box>{dataResult.table_count} {gettext('tables')}; {dataResult.row_count} {gettext('rows')}. {gettext('Contents')}: {dataResult.contents}</Box>
       <Button onClick={() => download(dataResult)}>{gettext('Download data archive')}</Button>
       {dataResult.ddn?.snapshot && <>
-        <Button onClick={() => download(dataResult.ddn)}>{gettext('Download static data DDN')}</Button>
+        <Button onClick={() => download(dataResult.ddn)}>{gettext('Download static data SBN')}</Button>
         <Alert severity="info">{gettext('Static captured data. Exact JSON values preserve native types; row ordinals are export positions, not native keys. Import requires separate destination review.')}</Alert>
         <TextField select label={gettext('Static data page')} value={dataPage} onChange={(event) => setDataPage(Number(event.target.value))}>
           {dataResult.ddn.views.map((item, index) => <MenuItem key={item.id} value={index}>{item.label}</MenuItem>)}

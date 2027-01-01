@@ -7,8 +7,8 @@
 #
 ##########################################################################
 
-"""Regression tests for the DDN Cube Designer, Store <-> DDN roundtrip,
-filtered measure SQL execution, 3-way active drift merge, Git DDN sync,
+"""Regression tests for the SBN Cube Designer, Store <-> SBN roundtrip,
+filtered measure SQL execution, 3-way active drift merge, Git SBN sync,
 and native-review materialization plans.
 """
 
@@ -523,7 +523,7 @@ class CubeDesignerTests(unittest.TestCase):
             ]
             self.assertIn('currency', param_ids)
 
-            # Git save and load keep DDN text (not runtime store rows).
+            # Git save and load keep SBN text (not runtime store rows).
             git_dir = f'{tmp}/git-repo'
             subprocess.run(
                 ['git', 'init', git_dir], check=True, capture_output=True
@@ -968,7 +968,7 @@ class CubeDesignerTests(unittest.TestCase):
         with self.assertRaises(SemanticModelError):
             validate_model(bad_trans)
 
-        # Lossless DDN round-trip & 3-way merge of perspectives + translations
+        # Lossless SBN round-trip & 3-way merge of perspectives + translations
         base_ddn, eids = semantic_model_to_ddn(cube)
         parsed = ddn_to_semantic_model(base_ddn)['model']
         self.assertEqual(parsed['perspectives'], cube['perspectives'])

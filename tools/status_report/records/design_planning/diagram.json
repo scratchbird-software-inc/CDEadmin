@@ -99,7 +99,7 @@
    ],
    "tests": [
     "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::starts crow's foot by default and lists the other ERD notations as unavailable",
-    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that DDN verifies for every available notation"
+    "web/regression/javascript/cdeadmin/Diagrams.spec.jsx::writes a new, empty view that SBN verifies for every available notation"
    ]
   },
   {
@@ -451,7 +451,7 @@
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "if pin and pin.get('pinned'):",
      "hash": "1439fabbc39dcb42"
     }
@@ -651,7 +651,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent DDN source artifacts"
+    "web/regression/javascript/cdeadmin/DDNSurfaces.spec.jsx::flushes structured drafts and persists coherent SBN source artifacts"
    ]
   },
   {

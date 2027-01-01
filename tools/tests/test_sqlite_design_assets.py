@@ -1,4 +1,4 @@
-"""SQLite DDN designs retain revisions within the selected registered file."""
+"""SQLite SBN designs retain revisions within the selected registered file."""
 
 from copy import deepcopy
 from types import SimpleNamespace

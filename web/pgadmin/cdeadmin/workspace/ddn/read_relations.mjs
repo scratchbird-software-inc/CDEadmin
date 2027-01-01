@@ -117,5 +117,5 @@ try {
   process.stdout.write(JSON.stringify({rows, fields, field_records: fieldRecords, physical_drafts: physicalDrafts,
     ...(['mysql','mariadb'].includes(engine) ? {relationships} : {})}));
 } catch {
-  process.stderr.write('Invalid or unsupported native relational DDN document.');process.exitCode = 1;
+  process.stderr.write('Invalid or unsupported native relational SBN document.');process.exitCode = 1;
 }

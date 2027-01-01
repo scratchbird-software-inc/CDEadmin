@@ -88,7 +88,7 @@ Raw and numbered system/undo file reader
 Raw system tablespaces and multiple system-file workflows require the separately qualified native reader built by
 ``tools/build_mysql_raw_backend.py``. The stock pinned utility rejects raw files
 in read-only mode; removing the raw marker alone can return success while copying
-zero pages. ScratchRobin refuses that utility for raw storage.
+zero pages. ScratchBird Studio refuses that utility for raw storage.
 
 The GPL patch in ``tools/native/mysql_physical/raw-reader.patch`` changes the
 backup build's read-only raw-file admission and its Linux block-device cursor
@@ -866,7 +866,7 @@ same explicit admission and encrypted worker delegation.
 
 Qualification uses ``tools/cdeadmin_mysql_physical_keyring_qualification.py``.
 The native engine and utility own encryption, preparation and key rotation;
-ScratchRobin does not parse or regenerate native key records. Original utility
+ScratchBird Studio does not parse or regenerate native key records. Original utility
 failures remain visible and are never automatically retried. External paths,
 unexported/system-state acceptance, interrupted legacy/guardian resolution and
 production cutover remain separate ``CMP-MY-01`` requirements.
@@ -1034,7 +1034,7 @@ Native MERGE member names
 MySQL 9.7 opens MERGE children through its native dictionary and table cache.
 For a path-bearing member, the final database/table components identify the
 child. Absolute and escaping prefixes in legacy metadata do not select an
-external filesystem payload. ScratchRobin preserves original ``.MRG`` bytes
+external filesystem payload. ScratchBird Studio preserves original ``.MRG`` bytes
 and verifies that each child has its MyISAM data/index pair in the complete
 backup. It does not rewrite those metadata files or copy an unrelated file
 named by their prefix. Native recovery checks reads and inserts through both

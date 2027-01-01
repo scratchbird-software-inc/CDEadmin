@@ -28,7 +28,7 @@ How deep the reviews on the report date went, from what each document's own revi
 
 | Document | Last changed | Days since change | Last reviewed |
 | :--- | :--- | ---: | :--- |
-| `wiki/A-tour-of-ScratchRobin.md` | 2026-12-03 | 10 | 3 Dec 2026 |
+| `wiki/A-tour-of-ScratchBird-Studio.md` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `wiki/Analytics.md` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `wiki/Dashboards-and-Monitoring.md` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `wiki/Development-and-Qualification.md` | 2026-12-03 | 10 | 3 Dec 2026 |
@@ -263,7 +263,7 @@ Pages not yet reviewed, by kind: 1 generated; refresh it with its generator; 119
 | `docs/en_US/implementation_status_history.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `docs/en_US/index.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `docs/en_US/project_governance.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
-| `docs/en_US/robin_master_plan.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
+| `docs/en_US/studio_master_plan.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `docs/en_US/six_engine_completion.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `docs/en_US/six_engine_remaining_work.rst` | 2026-12-03 | 10 | 3 Dec 2026 |
 | `docs/en_US/workspace_handoff_status.rst` | 2026-12-03 | 10 | 3 Dec 2026 |

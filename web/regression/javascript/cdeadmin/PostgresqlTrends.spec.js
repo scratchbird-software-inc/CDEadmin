@@ -91,7 +91,7 @@ describe('PostgreSQL retained monitoring views', () => {
     expect(rows[1].numeric).toBeNull();
     expect(rows[0].epoch).not.toBe(rows[1].epoch);
   });
-  it('renders the full native DDN chart/table with no interpolation or administration', async () => {
+  it('renders the full native SBN chart/table with no interpolation or administration', async () => {
     const files = postgresqlTrendFiles({
       samples: [sample(), sample({
         status: 'unavailable'

@@ -7,11 +7,11 @@
 #
 ##########################################################################
 
-"""Displays of a job (docs/ANALYTICS_JOB_MODEL.md section 5 and 10 of the DDN change request).
+"""Displays of a job (docs/ANALYTICS_JOB_MODEL.md section 5 and 10 of the SBN change request).
 
-A display is a configured DDN surface over one or more datasources of the job.  This first slice binds one datasource to a
-chart, table or KPI view with a column mapping; the server turns the datasource's rows into a DDN document (a ``data`` block
-and a view in the profile of the chosen chart) that the shared DDN viewer draws.  The full Metabase and Superset option set is
+A display is a configured SBN surface over one or more datasources of the job.  This first slice binds one datasource to a
+chart, table or KPI view with a column mapping; the server turns the datasource's rows into an SBN document (a ``data`` block
+and a view in the profile of the chosen chart) that the shared SBN viewer draws.  The full Metabase and Superset option set is
 added as typed properties on these views, family by family.  A display never holds a credential or a connection detail.
 """
 
@@ -509,7 +509,7 @@ def _cell(value: Any, kind: str) -> Any:
 
 
 def display_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
-    """The DDN document of a display: a ``data`` block of the rows and a view in the chart's profile."""
+    """The SBN document of a display: a ``data`` block of the rows and a view in the chart's profile."""
     shown = [c for c in columns if not str(c).startswith('_')]
     keep = [i for i, c in enumerate(columns) if c in shown]
     data_rows = [[r[i] for i in keep] for r in rows[:display.get('row_limit', MAX_ROWS)]]
@@ -522,7 +522,7 @@ def display_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequenc
         if mapping.get(key) and mapping[key] not in shown:
             raise BIJobError(f'column {mapping[key]} is not in the datasource', path=f'display.mapping.{key}')
     profile, options = _chart_projection_options(display['chart_type'], data_columns, mapping)
-    lines = [f'version {DEFAULT_DIALECT}', f'// ScratchRobin BI job display: {display["name"]}', '']
+    lines = [f'version {DEFAULT_DIALECT}', f'// ScratchBird Studio BI job display: {display["name"]}', '']
     lines.extend(_emit_data_block('display_data', data_columns, body))
     lines.extend(_emit_chart_view('display_view', display.get('title') or display['name'], profile, 'display_data', options))
     return '\n'.join(lines).rstrip() + '\n'
@@ -633,7 +633,7 @@ def category_of(display: Mapping, columns: Sequence[str], rows: Sequence[Sequenc
 
 
 def viewer_ddn(display: Mapping, columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
-    """The document the shared DDN viewer draws for a display.
+    """The document the shared SBN viewer draws for a display.
 
     The viewer's scene engine turns a BI question document into a chart card, so the display is written in that shape: text columns
     become the question's dimensions and numeric columns its measures, and the rows are the preview.  The plain chart view of

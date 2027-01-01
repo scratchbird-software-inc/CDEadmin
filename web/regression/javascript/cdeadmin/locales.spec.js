@@ -15,7 +15,7 @@ describe('interface language codes', () => {
     expect(normalizeLocale('', 'en')).toBe('en');
   });
 
-  it('passes the interface language to the DDN tools', () => {
+  it('passes the interface language to the SBN tools', () => {
     const saved = {};
     const storage = {setItem: (k, v) => { saved[k] = v; }};
     expect(applyDdnLanguage('pt_BR', storage)).toBe('pt-BR');

@@ -1,95 +1,44 @@
-# CDEadmin Security Policy
+# ScratchBird Studio Security Policy
 
-CDEadmin is an independent hard fork of pgAdmin 4 9.17. It is not affiliated
-with or endorsed by the pgAdmin Development Team. Do not send CDEadmin security
-reports to pgAdmin security or support channels.
+ScratchBird Studio is an independent hard fork of pgAdmin 4 9.17. It is not affiliated
+with or endorsed by the pgAdmin Development Team. Do not send security reports about
+this project to pgAdmin.
 
-## Supported Versions
+## Is it safe to use?
 
-No CDEadmin version is currently approved as a stable production release.
-Supported-version and security-maintenance commitments will be published before
-the first approved release.
+Not yet. No version has been approved as a stable release. An audit on 31 December 2026
+counted 41 security faults that are not fixed. We publish the number and not the details.
+Run the program only on a computer and a network you control, and only with databases you
+can afford to lose. Do not make it reachable from the internet.
 
+## Reporting a security problem
 
-## Reporting a Vulnerability
+**There is no private address for security reports yet.** We must have one before the
+first release.
 
-The CDEadmin project-owned private security contact is not yet assigned. Until
-it is, record findings only in the authorized private development workspace or
-private review channel; do not place undisclosed vulnerabilities in a public
-issue tracker. This missing channel is a release blocker.
+Until then, please do not put the details in a public issue. Open an
+[issue](https://github.com/scratchbird-software-inc/CDEadmin/issues) that says only that
+you have a security report, without saying what or where, and a maintainer will arrange
+how to receive it.
 
-### **What to Include in Your Report**
-To help us quickly understand and address the issue, please include the following sections in your report:
+When you are asked for the report, these help us most:
 
-#### 1. **Summary**
-   - A brief description of the vulnerability.
+- a short summary of the problem;
+- the version or full commit ID you used;
+- the steps to repeat it, and what you expected instead;
+- the file or screen it is in, if you know;
+- what someone could do with it;
+- a fix, if you have one.
 
-#### 2. **Affected Versions**
-   - The version(s) of the project affected by the vulnerability.
-   - Example: "Affects versions 3.4.0 to 3.6.23."
+## What to expect
 
-#### 3. **Details**
-   - A detailed explanation of the vulnerability, including:
-     - How to reproduce the issue (step-by-step instructions).
-     - The code or component where the vulnerability exists.
-     - The expected vs. actual behavior.
-
-#### 4. **Proof of Concept (PoC)**
-   - Provide a proof of concept to demonstrate the vulnerability. This could be:
-     - Code snippets.
-     - Screenshots or videos.
-     - A minimal reproducible example.
-
-#### 5. **Patches (if applicable)**
-   - If you have a suggested fix or patch, include it in your report.
-   - Example: "Sanitize user input using `DOMPurify`."
-
-#### 6. **Impact**
-   - Describe the potential impact of the vulnerability, such as:
-     - Remote Code Execution.
-     - CSRF.
-     - Data exposure.
-     - Denial of service.
-
-
-
-### **What to Expect**
-
-Response-time, update and CVE-coordination commitments are not yet published.
-They must be established with the project-owned security channel before a
-production release is approved.
-
-
-### **Out of Scope**
-The following issues are considered out of scope for security reports:
-- Vulnerabilities in outdated or unsupported versions.
-- Issues related to non-security-impacting bugs or feature requests.
-- Vulnerabilities requiring physical access to the device or social engineering.
-
-
-
-## Security Updates
-
-We are committed to providing timely security updates for supported versions. Here’s our process:
-1. **Assessment**:
-   - All reported vulnerabilities are assessed for severity and impact.
-2. **Patch Development**:
-   - Patches are developed and tested in a private repository to prevent premature disclosure.
-3. **Release**:
-   - Security patches are released as soon as possible, along with a detailed advisory.
-
-
-
-## Acknowledgments
-
-We deeply appreciate the efforts of security researchers and users who help us improve the security of our project.
-
-
+This is a small open-source project. We cannot promise a response time or a date for a
+fix. When a fault is fixed, we will say so in the release notes.
 
 ## Contact
 
-The CDEadmin security contact is unassigned. The upstream
-`security@pgadmin.org` address is not a CDEadmin contact.
+The security contact is unassigned. The upstream `security@pgadmin.org` address
+is not a ScratchBird Studio contact.
 
 ---
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked for release-status wording only; no version is approved as a stable release.*
+*Documentation last reviewed: 31 December 2026, for Alpha 0.4 (in preparation, not yet released).*

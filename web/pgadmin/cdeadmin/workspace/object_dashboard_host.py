@@ -38,8 +38,8 @@ from typing import Any, Mapping
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user
 
-from pgadmin.cdeadmin.design_store.robin_scene_engine import (
-    compile_robin_scene,
+from pgadmin.cdeadmin.design_store.studio_scene_engine import (
+    compile_studio_scene,
     slice_scene_response,
 )
 from pgadmin.cdeadmin.navigator import resource_native
@@ -798,7 +798,7 @@ class ObjectDashboardHost:
         except Exception:
             pass
 
-        # Build host-compiled DDN scene for DDNViewerSurface
+        # Build host-compiled SBN scene for DDNViewerSurface
         title_name = (
             scope['object_name']
             or scope['database_name']
@@ -2463,7 +2463,7 @@ class ObjectDashboardHost:
         }
 
     # ------------------------------------------------------------------
-    # Host-Compiled DDN Scene Builder
+    # Host-Compiled SBN Scene Builder
     # ------------------------------------------------------------------
 
     @staticmethod
@@ -2570,7 +2570,7 @@ class ObjectDashboardHost:
 
         ddn_text = '\n'.join(lines)
         try:
-            compiled = compile_robin_scene(ddn_text, view_id='main', use_cache=True)
+            compiled = compile_studio_scene(ddn_text, view_id='main', use_cache=True)
             scene = slice_scene_response(compiled)
         except Exception:
             scene = None

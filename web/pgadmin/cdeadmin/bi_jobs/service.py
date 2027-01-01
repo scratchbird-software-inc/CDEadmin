@@ -610,7 +610,7 @@ class BIJobService:
         return settings, path, managed, git_store.job_path(settings, row.id)
 
     def commit_to_git(self, user_id, job_id, *, trigger: str = 'manual', message: str = '') -> dict:
-        """Commit the job's DDN file to its repository (local only; never pushed).  ``state`` is ``committed`` or ``unchanged``."""
+        """Commit the job's SBN file to its repository (local only; never pushed).  ``state`` is ``committed`` or ``unchanged``."""
         import hashlib
         from . import git_store, job_ddn
         row = self._row(user_id, job_id, 'edit')
@@ -750,7 +750,7 @@ class BIJobService:
         if not settings['enabled']:
             raise BIJobError('Git history is not turned on for this job (see the application or project Git settings)', path='git')
         if not settings['repository']:
-            raise BIJobError('a remote needs a repository folder of your own; the repositories ScratchRobin keeps itself stay on this machine', path='git.repository')
+            raise BIJobError('a remote needs a repository folder of your own; the repositories ScratchBird Studio keeps itself stay on this machine', path='git.repository')
         if not settings['remote']:
             raise BIJobError('no remote is set in the Git settings', path='git.remote')
         remote = git_store.validate_remote(settings['remote'])

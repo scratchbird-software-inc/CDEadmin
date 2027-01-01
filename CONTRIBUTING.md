@@ -1,11 +1,11 @@
-# Contributing to ScratchRobin CDE Admin
+# Contributing to ScratchBird Studio
 
-Thank you for your interest in contributing to CDEadmin.
+Thank you for your interest in contributing to ScratchBird Studio.
 
-ScratchRobin is developed in the open, and it is early: it is an alpha, it changes
+ScratchBird Studio is developed in the open, and it is early: it is an alpha, it changes
 every day, and it promises nothing yet.
 
-**How it is made.** ScratchRobin is built with heavy AI assistance under human
+**How it is made.** ScratchBird Studio is built with heavy AI assistance under human
 direction and review. We are moving to a process in which several AI models write
 changes and independently review each other's work, and a person reviews and merges
 every change. We say so plainly because you should know how software you are
@@ -18,8 +18,8 @@ where any part of it came from, including any AI assistance and anything derived
 another project. We do not accept code or text copied from projects whose licences are
 not compatible, or from private or confidential specifications.
 
-Defects and security reports must be sent to CDEadmin's own project channels, not to
-the pgAdmin Development Team (security reports: see SECURITY.md).
+Send defects to this project's own issue list, not to the pgAdmin Development Team.
+For a security problem, read SECURITY.md first.
 
 Current work must follow these rules:
 
@@ -43,13 +43,12 @@ Current work must follow these rules:
 - Native transaction completion belongs to the provider session; common code
   must not replay mutations or infer commit success.
 - Existing upstream copyright headers and the PostgreSQL Licence must remain.
-- New project-owned names use ScratchRobin/CDEadmin naming unless an inherited
-  compatibility interface requires otherwise.
+- New names use ScratchBird Studio or SBStudio. Existing identifiers that begin with
+  `pgadmin`, `cdeadmin` or `scratchrobin` stay until they are renamed by plan.
 
-Development reports, workplans and QA evidence belong under the external
-``~/Sandbox/pgadmin4_work_area/`` workspace. Product code and documentation
-belong in this repository. ScratchBird source/specifications and donor-engine
+Development reports, workplans and test evidence stay outside this repository.
+Product code and documentation belong in it. ScratchBird source/specifications and donor-engine
 source trees are read-only research inputs.
 
 ---
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). The contribution and AI-disclosure policy was set by the owner that day; the rules list below was checked for release-status wording only.*
+*Documentation last reviewed: 31 December 2026, for Alpha 0.4 (in preparation, not yet released). The contribution and AI-disclosure policy was set by the owner that day; the rules list below was checked for release-status wording only.*

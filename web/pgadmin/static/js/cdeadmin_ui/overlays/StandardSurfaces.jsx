@@ -333,7 +333,7 @@ export function FontPicker({
             fontSize: draft.size,
           }}
         >
-          ScratchRobin CDE Admin — Aa 0123
+          ScratchBird Studio — Aa 0123
         </div>
       </div>
     </Dialog>
@@ -481,7 +481,7 @@ function redactDiagnostics(value) {
 
 export function AboutDialog({
   open,
-  product = 'ScratchRobin CDE Admin',
+  product = 'ScratchBird Studio',
   version,
   build,
   logo,

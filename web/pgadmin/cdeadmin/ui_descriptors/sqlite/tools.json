@@ -74,7 +74,7 @@
     {
       "command_id": "endpoint.sqlite.catalog_ddn",
       "scope": "endpoint",
-      "label": "Registered files and DDN...",
+      "label": "Registered files and SBN...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.export",
@@ -160,7 +160,7 @@
     {
       "command_id": "database.sqlite.catalog_ddn",
       "scope": "database",
-      "label": "Metadata and DDN diagrams...",
+      "label": "Metadata and SBN diagrams...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.export",

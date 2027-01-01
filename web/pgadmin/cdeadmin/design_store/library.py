@@ -15,7 +15,7 @@ by a typed permanent delete; the hierarchy lives in the design store, beside
 the design and version tables (``designs.fdb``).
 
 A design is an item of at most one collection (none means the root).  The
-library never changes a design's DDN or versions: placing, tagging or trashing
+library never changes a design's SBN or versions: placing, tagging or trashing
 an item is library state, not a design save.  Permanent deletion hands the
 design to ``DesignStore.delete_design``, which already removes its versions,
 bindings and unreferenced blobs.

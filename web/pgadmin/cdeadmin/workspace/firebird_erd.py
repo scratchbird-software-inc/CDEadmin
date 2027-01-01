@@ -1,4 +1,4 @@
-"""Native relational facts projected through the paired DDN graph renderer."""
+"""Native relational facts projected through the paired SBN graph renderer."""
 import hashlib
 import json
 from . import ddn_source as ddn
@@ -120,7 +120,7 @@ def build_diagram(resources, provenance):
         views.append({'id': view_id, 'label': label, 'entry': 'relations.ddn'})
     source = ddn.header(module) + '\n'.join(declarations + blocks)
     if len(source.encode('utf-16-le')) // 2 > MAX_DDN_UNITS or len(source.encode()) > MAX_BYTES:
-        raise ValueError('Relational diagram exceeds the paired DDN document limit; select a smaller branch')
+        raise ValueError('Relational diagram exceeds the paired SBN document limit; select a smaller branch')
     return {'snapshot': {'format': 'ddn-source-workspace@1', 'entry': 'relations.ddn', 'view': views[0]['id'], 'files': {'relations.ddn': source}},
             'views': views, 'resource_mapping': mapping, 'warnings': warnings,
             'filename': 'firebird-relations.ddn', 'deployment': 'diagram-only', 'foreign_keys': len(edges)}

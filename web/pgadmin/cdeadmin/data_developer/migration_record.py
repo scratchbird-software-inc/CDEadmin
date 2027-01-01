@@ -9,11 +9,11 @@
 
 """The applied-migration record and running numbered migration scripts (docs/DATA_DEVELOPER.md DD-GIT-04, DD-GIT-05, decision 13.1; DD-D23).
 
-A small table, ``robin_migrations``, in the **target database** says which numbered scripts have run, with each script's checksum and who ran it. Robin keeps a **mirror** of
+A small table, ``robin_migrations``, in the **target database** says which numbered scripts have run, with each script's checksum and who ran it. Studio keeps a **mirror** of
 that record in the repository's ``.git`` folder (local, never committed), so a difference between the two can be shown. The first run adds the table to the target, and the screen
 says so before it does.
 
-* **Status** compares three things: the scripts in the repository's ``migrations`` folder, the target's record and Robin's mirror. A script is *pending*, *applied*, *changed
+* **Status** compares three things: the scripts in the repository's ``migrations`` folder, the target's record and Studio's mirror. A script is *pending*, *applied*, *changed
   since it was applied* (its checksum no longer matches the one recorded), *recorded but missing* (the target says it ran; the folder has no such script) or *out of order*
   (a pending script with a number lower than one already applied). The record and the mirror are *in step* or the differences are listed.
 * **Running** takes one script at a time, the lowest pending one or a chosen one, after the same four things as a deploy: typed name, each destructive step acknowledged and the
@@ -48,7 +48,7 @@ def checksum(text: str) -> str:
 
 
 def parse_script(text: str) -> list[dict[str, Any]]:
-    """The steps of a numbered script Robin wrote: ``[{n, action, kind, name, destructive, statement}]``. A step with no statement of its own is a review step."""
+    """The steps of a numbered script Studio wrote: ``[{n, action, kind, name, destructive, statement}]``. A step with no statement of its own is a review step."""
     steps: list[dict[str, Any]] = []
     for line in text.replace('\r\n', '\n').split('\n'):
         found = _STEP.match(line)
@@ -116,11 +116,11 @@ def status(files: Sequence[Mapping[str, Any]], record: Sequence[Mapping[str, Any
         for number in sorted(set(done) | set(mirrored)):
             a, b = done.get(number), mirrored.get(number)
             if a and not b:
-                drift.append({'number': number, 'what': 'The target records this script as applied; Robin has no matching record of it.'})
+                drift.append({'number': number, 'what': 'The target records this script as applied; Studio has no matching record of it.'})
             elif b and not a:
-                drift.append({'number': number, 'what': 'Robin recorded this script as applied; the target no longer lists it.'})
+                drift.append({'number': number, 'what': 'Studio recorded this script as applied; the target no longer lists it.'})
             elif a['checksum'] != b['checksum']:
-                drift.append({'number': number, 'what': 'The target and Robin record different checksums for this script.'})
+                drift.append({'number': number, 'what': 'The target and Studio record different checksums for this script.'})
     pending = [i['number'] for i in items if i['state'] in ('pending', 'out_of_order')]
     if any(i['state'] == 'unknown' for i in items):
         pending = []                                                # nothing is offered until a person settles the unknown run
@@ -154,14 +154,14 @@ def prepare(script: Mapping[str, Any], state: Mapping[str, Any], acknowledged: S
     if item is None or item['file'] is None:
         raise MigrationRefused('There is no script to run with that number.')
     if item['state'] == 'unknown':
-        raise MigrationRefused('The outcome of an earlier run of script %04d is unknown. Look at the database, then use "Make Robin\'s record match the target" before running anything.' % number)
+        raise MigrationRefused('The outcome of an earlier run of script %04d is unknown. Look at the database, then use "Make Studio\'s record match the target" before running anything.' % number)
     if item['state'] in ('applied', 'changed'):
         raise MigrationRefused('Script %04d is already recorded as applied%s. A recorded script is never run again.' % (number, '; it was changed after it was applied' if item['state'] == 'changed' else ''))
     if not label or str(typed or '') != label:
         raise MigrationRefused('Type the name of the target database exactly to confirm: %s.' % label)
     steps = parse_script(script['text'])
     if not steps:
-        raise MigrationRefused('The script has no steps Robin can read. Only scripts Robin wrote can be run here.')
+        raise MigrationRefused('The script has no steps Studio can read. Only scripts Studio wrote can be run here.')
     held = [s for s in steps if s['action'] == 'review']
     if held:
         raise MigrationRefused('Step %d of the script still needs a decision from you (a comment where a statement is needed). Edit the script, commit it and try again.' % held[0]['n'])

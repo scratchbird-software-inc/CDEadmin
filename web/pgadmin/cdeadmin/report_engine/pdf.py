@@ -189,7 +189,7 @@ def write_pdf(document, include_sensitive=False, style=None, template=None) -> b
             self.restoreState()
 
     output = io.BytesIO()
-    pdf = SimpleDocTemplate(output, pagesize=A4, title=meta.title, author=meta.author or 'ScratchRobin', subject=meta.template_name or 'Report',
+    pdf = SimpleDocTemplate(output, pagesize=A4, title=meta.title, author=meta.author or 'ScratchBird Studio', subject=meta.template_name or 'Report',
                             leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm, pageCompression=1, invariant=1)
     pdf.build(story, canvasmaker=NumberedCanvas)
     return output.getvalue()

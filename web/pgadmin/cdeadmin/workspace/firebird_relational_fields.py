@@ -1,4 +1,4 @@
-"""Translate explicit DDN field edits into exact Firebird catalog facts.
+"""Translate explicit SBN field edits into exact Firebird catalog facts.
 
 Native JSON remains authoritative for defaults, arrays, identities, computed
 expressions and lifecycle intent. The ordinary native planner owns admission,

@@ -1,4 +1,4 @@
-"""The distribution marks (dotplot, beeswarm, boxplot, violin) of the chart profiles: ScratchRobin's own implementation of the reference
+"""The distribution marks (dotplot, beeswarm, boxplot, violin) of the chart profiles: ScratchBird Studio's own implementation of the reference
 tools' ``drawDistributions`` (DDN has not written a chapter for these marks yet)."""
 from __future__ import annotations
 

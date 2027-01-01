@@ -9,8 +9,8 @@
 
 """One-shot chart of a SQL Editor result set (data_navigator_surfaces.rst GRV-01 to GRV-04).
 
-The rows of the active result's view are written as a DDN document by the report chart writer
-(``report_templates.display_ddn.report_ddn``), the same writer reports use, so the editor owns no chart component and the shared DDN
+The rows of the active result's view are written as an SBN document by the report chart writer
+(``report_templates.display_ddn.report_ddn``), the same writer reports use, so the editor owns no chart component and the shared SBN
 viewer draws the picture. Nothing here touches the result, the session or the history.
 """
 
@@ -23,7 +23,7 @@ from ..report_templates.display_ddn import MAX_POINTS, report_ddn
 from ..report_templates.preview import SourceUnavailable
 
 #: The Query Tool's five graph types and the Analytics chart type each one is drawn as.
-#: ``(chart type, stacked)``. A stacked line is a stacked area: DDN draws a stacked line filled.
+#: ``(chart type, stacked)``. A stacked line is a stacked area: SBN draws a stacked line filled.
 CHART_TYPES: dict[str, tuple[str, bool]] = {
     'line': ('line', False),
     'stacked_line': ('area', True),
@@ -57,7 +57,7 @@ def _viewer_document(chart_type: str, kind: str, stacked: bool, category: str, y
                      mapping: Mapping[str, Any], options: Mapping[str, Any]) -> str | None:
     """The same chart in the shape the host's viewer scene engine draws (the Analytics display writer), or ``None`` if it cannot be.
 
-    ``ENTRY`` is the plain DDN chart, the export form; the viewer's scene engine draws only question-shaped documents, so the
+    ``ENTRY`` is the plain SBN chart, the export form; the viewer's scene engine draws only question-shaped documents, so the
     panel is given this one.
     """
     from ..bi_jobs.display import BIJobError, viewer_ddn
@@ -70,7 +70,7 @@ def _viewer_document(chart_type: str, kind: str, stacked: bool, category: str, y
 
 
 def build_result_chart(columns: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str, Any]], request: Mapping[str, Any]) -> dict[str, Any]:
-    """The DDN workspace of a chart over ``rows`` (the ``values`` mappings of the result's view), or ``ValueError`` saying why not."""
+    """The SBN workspace of a chart over ``rows`` (the ``values`` mappings of the result's view), or ``ValueError`` saying why not."""
     chart_type = str(request.get('chart_type') or '')
     if chart_type not in CHART_TYPES:
         raise ValueError('Unknown chart type: %s.' % (chart_type or 'none'))

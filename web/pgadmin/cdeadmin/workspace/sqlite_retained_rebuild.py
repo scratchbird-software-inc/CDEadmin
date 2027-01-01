@@ -81,7 +81,7 @@ def plan_retained_rebuilds(client, handle, baseline, desired, live, endpoint, se
             before = baseline['rows'].get(rid)
             after = desired['rows'].get(rid)
             if before is None or after is None or before['kind'] != 'table' or after['kind'] != 'table':
-                raise ValueError('Retained rebuild requires an ordinary table present in both baseline and desired DDN')
+                raise ValueError('Retained rebuild requires an ordinary table present in both baseline and desired SBN')
             retained._valid(before, namespaces, live_handle=handle)
             retained._valid(after, namespaces, live_handle=handle)
             namespace, table_name = before['path'][0], before['name']
@@ -221,7 +221,7 @@ def plan_retained_rebuilds(client, handle, baseline, desired, live, endpoint, se
 
         proposed = retained.model(_resources(probe, {}), endpoint, session)
         if retained.schema(proposed, storage) != retained.schema(desired, storage):
-            raise ValueError('Desired retained DDN facts differ from the complete native rebuilt schema')
+            raise ValueError('Desired retained SBN facts differ from the complete native rebuilt schema')
         if retained._storage_shape(proposed, storage) != actual_storage:
             raise ValueError('Native virtual-module storage schema cannot be preserved across this rebuild')
 

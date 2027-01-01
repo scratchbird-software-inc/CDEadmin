@@ -477,7 +477,7 @@ function partialCompound(compound) {
 }
 
 /* Tolerant projection of an in-progress draft into a sql_builder flow model
- * for server-side DDN dataflow rendering. */
+ * for server-side SBN dataflow rendering. */
 export function toPartialFlowModel(draft) {
   try {
     return toModel(draft);

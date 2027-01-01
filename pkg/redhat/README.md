@@ -1,8 +1,8 @@
-# CDEadmin Redhat Builds
+# ScratchBird Studio Redhat Builds
 
-CDEadmin is an independent hard fork of pgAdmin 4 9.17. See the repository
+ScratchBird Studio (formerly ScratchBird Studio and CDEadmin) is an independent hard fork of pgAdmin 4 9.17. See the repository
 `NOTICE` and `LICENSE` files for upstream attribution and licence terms.
-Repository publication uses CDEadmin-owned variables, paths and signing keys;
+Repository publication uses ScratchBird Studio-owned variables, paths and signing keys;
 the upstream pgAdmin repository and package key must never be reused.
 
 Python 3.14 or newer is now required. The listed distribution targets are
@@ -61,7 +61,7 @@ package.
 
 It is good practice to sign RPMs to prove their provenance. The build scripts
 included in this directory do NOT do that; doing so is done using a Jenkins
-task in the CDEadmin buildfarm.
+task in the ScratchBird Studio buildfarm.
 
 If you want to sign your own RPMs, you'll first need to ensure that the
 *gnupg2* and *rpmsign* tools are available on your system.
@@ -103,7 +103,7 @@ Once everything is setup, RPMs can be signed easily; for example:
 
 A Yum repo can be created by building RPMs for the required platforms, moving
 them into the required directory structure, and then running the *createrepo* 
-tool over that directory. The CDEadmin repos use the following structure:
+tool over that directory. The ScratchBird Studio repos use the following structure:
 
     <root>
       redhat/
@@ -135,7 +135,7 @@ architecture. The metadata can be created for each as follows:
 
 A script is provided for the creation of repo RPMs. It will create RPMs that
 install the required Yum configuration file and the public signing key for
-CDEadmin (you may want to replace the contents of *CDEADMIN_PKG_KEY* with your own
+ScratchBird Studio (you may want to replace the contents of *CDEADMIN_PKG_KEY* with your own
 public key):
 
     ./repo-rpm.sh

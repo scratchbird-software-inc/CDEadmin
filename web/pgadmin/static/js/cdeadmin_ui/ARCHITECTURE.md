@@ -297,7 +297,7 @@ customization.
 Live provider resources and authored project assets are intentionally separate.
 `ProjectAssetService` provides authenticated membership, optimistic project and
 asset versions, immutable asset revisions, safe relative paths, nested secret
-rejection, and exact DDN snapshot validation. Project assets may bind to
+rejection, and exact SBN snapshot validation. Project assets may bind to
 ResourceRefs but do not become live database objects.
 
 New public widgets require:
@@ -310,32 +310,32 @@ New public widgets require:
 - Focused regression tests and component-workbench coverage.
 - Equivalent desktop and browser behavior or a declared host capability.
 
-## DDN libraries
+## SBN libraries
 
 The versioned distributions under `static/vendor/ddn` are independently
-reusable DDN libraries. Product code consumes them only through
+reusable SBN libraries. Product code consumes them only through
 `cdeadmin_ui/integrations/ddn`. The adapter validates the exact viewer and
-Designer versions, validates source workspaces and snapshots, preserves DDN
+Designer versions, validates source workspaces and snapshots, preserves SBN
 session/change-plan authority, and binds persistence to an explicit AssetRef
 save authority.
 
 The browser loader fetches the byte-identical global distributions as ordered,
 same-origin static assets using the application's generated-resource base. It
 therefore works below a mounted application path without asking webpack to
-interpret DDN's optional Node/source-module branches; concurrent requests are
+interpret SBN's optional Node/source-module branches; concurrent requests are
 deduplicated and failed loads are removed so a subsequent request can retry.
 
-DDN source/workspace state is authoritative. Rendered SVG, scene geometry,
+SBN source/workspace state is authoritative. Rendered SVG, scene geometry,
 selection decoration, and source maps are projections and navigation evidence;
-they are never a second editable model. CDEadmin does not reach into DDN
+they are never a second editable model. CDEadmin does not reach into SBN
 internal helpers or Designer shadow DOM. Database application remains an
-explicit metadata comparison/change-plan workflow outside the DDN library.
+explicit metadata comparison/change-plan workflow outside the SBN library.
 
-The DDN module registers viewer and Designer surfaces plus all toolbar actions
+The SBN module registers viewer and Designer surfaces plus all toolbar actions
 as non-macro workbench commands. Its shared toolbox is populated from the exact
 public Designer catalogue and definition creation executes through the public
 session controller. Save state is merged into active workbench context and is
-enforced by the close policy. No DDN action inspects or modifies library shadow
+enforced by the close policy. No SBN action inspects or modifies library shadow
 DOM or treats SVG output as editable source.
 
 ## Schema Comparison module
@@ -394,7 +394,7 @@ protocol, or PostgreSQL fallback is inferred.
 
 OpenLineage RunEvents are imported through a cancellable task and retain their
 producer, schema URL, original event, and unknown facets for lossless export.
-DDN output is a non-authoritative visual projection bound to stable Lineage
+SBN output is a non-authoritative visual projection bound to stable Lineage
 identities. Canonical project serialization excludes transient graph scans,
 selection, counters, and credentials, while the backend independently checks
 the full evidence, field transformation, reference, interval, and secret-free

@@ -4,7 +4,7 @@
 
 *Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released). New document, written that day from the specifications named in each row.*
 
-**What this is.** One list of every permission the specifications name or imply, so the "one permission review" in the work order (F11) has something to review. A permission here guards one action. The *default holder* column is a proposal for the standard roles; Robin 0.4 is single-user (PM-D6), so the one user holds every permission and the defaults matter when shared use arrives, and in the master.
+**What this is.** One list of every permission the specifications name or imply, so the "one permission review" in the work order (F11) has something to review. A permission here guards one action. The *default holder* column is a proposal for the standard roles; Studio 0.4 is single-user (PM-D6), so the one user holds every permission and the defaults matter when shared use arrives, and in the master.
 
 **Naming rule (proposed).** Keep every existing key unchanged (`bi.*`, `report.*`, `administer`, `secret_read`). New keys follow `<module>.<object>.<action>`, lower case, for example `hr.command.define`. Never rename an existing key to fit the rule.
 
@@ -62,7 +62,7 @@
 | `dd.etl.run` | **Enforced (27 December 2026) for running a pipeline and settling an unknown run; the key is a proposal the owner has not approved** | Run a saved pipeline against a target database (saving and previewing need only the sign-in) |
 | `dd.etl.schedule` | **Enforced (27 December 2026) for authorising, pausing, resuming, revoking and removing a pipeline's schedule; key approved by the owner (28 December 2026)** | Let a saved pipeline run unattended on delegated credentials (running one occurrence now needs `dd.etl.run`) |
 | `dd.cdc.schedule` | **Enforced (28 December 2026) for authorising, pausing, resuming, revoking and removing a capture flow's schedule; key approved by the owner (28 December 2026)** | Let a capture flow run its passes unattended on delegated credentials (running one pass now needs `dd.cdc.run`) |
-| `dd.repl.schedule` | **Enforced (28 December 2026) for scheduling a server's replication observation and running one now; key approved by the owner (28 December 2026)** | Let Robin read a server's replication state unattended on read-only delegated credentials and keep the history |
+| `dd.repl.schedule` | **Enforced (28 December 2026) for scheduling a server's replication observation and running one now; key approved by the owner (28 December 2026)** | Let Studio read a server's replication state unattended on read-only delegated credentials and keep the history |
 | `dd.move.transfer` | **Enforced (27 December 2026) for running a transfer between two databases; the key is a proposal the owner has not approved** | Create tables in, and write rows to, a target database from a source (planning needs only the sign-in) |
 | `dd.move.export` | **Enforced (27 December 2026) for exporting table rows to a file; the key is a proposal the owner has not approved** | Read table data out into CSV, TSV, JSON, XLSX, ODS or SQL |
 | `dd.move.write` | **Enforced (27 December 2026) for running a file import; the key is a proposal the owner has not approved** | Write the rows of an imported file into a table (previewing needs only the sign-in) |
@@ -75,7 +75,7 @@
 | `attachment.sensitive.view` | **Enforced (27 December 2026); still a proposal** | See sensitive attachments | Owner; Administrator | AT-10 |
 | `ud.tile.<tile>` | Not defined as keys; the mechanism is built | See a dashboard tile (a tile the user may not see is absent) | Each tile names its own | UD tile contract |
 | `tools_schema_diff` (tile `change_in_flight`) | Existing (code) | See the Change in flight tile (it reads Schema Comparison) | Administrator | `user_dashboard/tiles.py` |
-| `ud.master.register` | Proposed | Register this Robin with a master | Administrator | UD section 7 |
+| `ud.master.register` | Proposed | Register this Studio with a master | Administrator | UD section 7 |
 | `outward.enable.<id>` | Proposed | Switch on an outward effect from the register | Administrator | `docs/OUTWARD_EFFECT_REGISTER.md` |
 
 ## Gaps found while compiling

@@ -1,4 +1,4 @@
-"""Expanded PostgreSQL DDN native transformation planners (PG-AUDIT-DDN-01 & PG-AUDIT-EXTACL-01).
+"""Expanded PostgreSQL SBN native transformation planners (PG-AUDIT-SBN-01 & PG-AUDIT-EXTACL-01).
 
 Extends `postgresql_schema_plan.build_plan` beyond comment/rename/nullability/default allowlists
 to generate grammar-validated native DDL for:

@@ -20,10 +20,10 @@ import FormReference from '../../navigation/FormReference';
 import {validateDDNFiles, validateDDNSnapshot} from './contracts';
 import {DesignStoreClient} from './sharedDesignLibrary';
 import {
-  RobinTiledCanvas,
+  StudioTiledCanvas,
   buildLocalFallbackScene,
-  serializeRobinSceneToSvg,
-} from './RobinTiledCanvas';
+  serializeStudioSceneToSvg,
+} from './StudioTiledCanvas';
 
 function discoverFileEntries(sourceFiles, primaryEntry, compiledScene) {
   const names = Object.keys(sourceFiles || {});
@@ -65,9 +65,9 @@ function chooseEntryAndView(entries, requestedEntry, requestedView) {
 }
 
 /**
- * ScratchRobin Native Shared Diagram, Dashboard, Cube & Wireframe Viewer.
+ * ScratchBird Studio Native Shared Diagram, Dashboard, Cube & Wireframe Viewer.
  * Delegates layout, orthogonal routing and spatial `(tx, ty)` tiling to the
- * ScratchRobin Python host (`robin_scene_engine.py`) with zero `@ddn/standalone`
+ * ScratchBird Studio Python host (`studio_scene_engine.py`) with zero `@ddn/standalone`
  * runtime usage.
  */
 export function DDNViewerSurface(props) {
@@ -176,7 +176,7 @@ export function DDNViewerSurface(props) {
           initialScene.view_id
         );
         const svgText = presentation
-          ? serializeRobinSceneToSvg(initialScene, initialScene.loaded_tiles)
+          ? serializeStudioSceneToSvg(initialScene, initialScene.loaded_tiles)
           : '';
         return {
           scene: initialScene,
@@ -227,7 +227,7 @@ export function DDNViewerSurface(props) {
                 svgText = svgRes?.svg || '';
               }
               if (!svgText) {
-                svgText = serializeRobinSceneToSvg(
+                svgText = serializeStudioSceneToSvg(
                   hostScene,
                   hostScene.loaded_tiles
                 );
@@ -246,7 +246,7 @@ export function DDNViewerSurface(props) {
         }
       }
 
-      // Fast Path 3: Standalone/unsaved DDN workspace compiled on host
+      // Fast Path 3: Standalone/unsaved SBN workspace compiled on host
       const ddnText = sourceFiles ? sourceFiles[activeEntry] || '' : '';
       if (
         sourceFiles &&
@@ -273,7 +273,7 @@ export function DDNViewerSurface(props) {
             );
             const svgText = presentation
               ? hostScene.svg ||
-                serializeRobinSceneToSvg(hostScene, hostScene.loaded_tiles)
+                serializeStudioSceneToSvg(hostScene, hostScene.loaded_tiles)
               : '';
             return {
               scene: hostScene,
@@ -298,7 +298,7 @@ export function DDNViewerSurface(props) {
       const chosenText = sourceFiles ? sourceFiles[chosen.entry] || ddnText : ddnText;
       const fallbackScene = buildLocalFallbackScene(chosenText, chosen.view);
       const svgText = presentation
-        ? serializeRobinSceneToSvg(fallbackScene, fallbackScene.loaded_tiles)
+        ? serializeStudioSceneToSvg(fallbackScene, fallbackScene.loaded_tiles)
         : '';
       return {
         scene: fallbackScene,
@@ -363,7 +363,7 @@ export function DDNViewerSurface(props) {
           view: res.chosen.view,
           svg:
             res.svgText ||
-            serializeRobinSceneToSvg(res.scene, res.tiles),
+            serializeStudioSceneToSvg(res.scene, res.tiles),
           diagnostics: res.scene.diagnostics || [],
           scene: res.scene,
         });
@@ -468,7 +468,7 @@ export function DDNViewerSurface(props) {
       callbacks.current.onReady?.({
         entry: res.chosen.entry,
         view: res.chosen.view,
-        svg: res.svgText || serializeRobinSceneToSvg(res.scene, res.tiles),
+        svg: res.svgText || serializeStudioSceneToSvg(res.scene, res.tiles),
         diagnostics: res.scene.diagnostics || [],
         scene: res.scene,
       });
@@ -523,7 +523,7 @@ export function DDNViewerSurface(props) {
     if (!svgOut) {
       svgOut =
         canvasApiRef.current?.exportSvg?.() ||
-        serializeRobinSceneToSvg(scene, loadedTiles);
+        serializeStudioSceneToSvg(scene, loadedTiles);
     }
     callbacks.current.onExport?.(svgOut, selection);
   };
@@ -556,7 +556,7 @@ export function DDNViewerSurface(props) {
         >
           {(presentation || showViewSelector) && (
             <Select
-              label={presentation ? 'Dashboard view' : 'DDN view'}
+              label={presentation ? 'Dashboard view' : 'SBN view'}
               size="small"
               value={
                 selection.entry ? `${selection.entry}\0${selection.view}` : ''
@@ -618,7 +618,7 @@ export function DDNViewerSurface(props) {
       >
         {error && <EmptyState role="alert" message={error.message} />}
         {!error && !presentation && (
-          <RobinTiledCanvas
+          <StudioTiledCanvas
             scene={scene}
             loadedTiles={loadedTiles}
             onRequestTiles={handleRequestTiles}
@@ -629,13 +629,13 @@ export function DDNViewerSurface(props) {
             editable={editable}
             onPinNode={onPinNode}
             canvasApiRef={canvasApiRef}
-            ariaLabel="DDN diagram"
+            ariaLabel="SBN diagram"
             {...(canvasMinHeight !== undefined ? {minHeight: canvasMinHeight} : {})}
           />
         )}
         {presentation && (
           <img
-            alt="DDN diagram"
+            alt="SBN diagram"
             src={svgDataUri || undefined}
             style={{
               maxWidth: '100%',
@@ -643,7 +643,7 @@ export function DDNViewerSurface(props) {
             }}
           />
         )}
-        <ProgressOverlay message={loading ? 'Rendering DDN view' : ''} />
+        <ProgressOverlay message={loading ? 'Rendering SBN view' : ''} />
       </Box>
     </Box>
   );

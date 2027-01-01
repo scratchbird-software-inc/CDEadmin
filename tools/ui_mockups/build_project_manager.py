@@ -440,7 +440,7 @@ def report_screen():
              '<h1 style="font-size:17px">Incident report INC-14: nightly-backup failed on db-host-3</h1>'
              '<div style="font:11.5px Inter,Arial,sans-serif;color:#475569">DRAFT · Thu 3 Dec 2026 · layout: Standard incident report (organisation template)</div>'
              '<h2>Summary</h2>' + gen('The nightly backup on db-host-3 failed at 02:04 and the Billing connection dropped at 02:31. The backup re-run succeeded at 05:08. Resolved at 06:05 after 4 h 1 m.', 'alert, job runs, connection events') +
-             '<h2>Impact</h2>' + ask('Who or what was affected, and for how long? Robin knows only that Billing was disconnected 02:31 to 02:48.') +
+             '<h2>Impact</h2>' + ask('Who or what was affected, and for how long? Studio knows only that Billing was disconnected 02:31 to 02:48.') +
              '<h2>Durations</h2>' + gen('To acknowledge 5 min · to mitigate 3 h 16 m · to resolve 4 h 1 m', 'calculated from the timeline') +
              '<h2>Detection and response</h2>' + gen('Alert "nightly-backup failed" fired at 02:04 and was acknowledged by Priya at 02:09. The runbook "Restore from backup" was opened at 02:12.', 'alert, incident') +
              usr('Priya found /data on db-host-3 at 98% full of old backups. D. Calford cleared 40 GB by hand and the job was re-run.') +
@@ -449,7 +449,7 @@ def report_screen():
              ask('Root cause, in your words.') +
              '<h2>Follow-ups</h2>' + ask('Actions, each with an owner and a due date. They become tracked work items linked to this incident.') +
              '</div>')
-    leg = ('<div class="legend" style="padding:6px 14px 0"><span><span class="src">Generated</span> by Robin, names its source</span>'
+    leg = ('<div class="legend" style="padding:6px 14px 0"><span><span class="src">Generated</span> by Studio, names its source</span>'
            '<span><span class="src person">Written by you</span> kept on regenerate</span><span><span class="src">Needs your answer</span></span></div>')
     work = itabs(['Timeline', 'Report draft', 'Notes and links'], 1) + leg + '<div style="flex:1;overflow:auto">' + sheet + '</div>'
     right = (sec('Sections') + datagrid(['Section', 'State'], [['Summary', sc('ok', 'Generated')], ['Impact', sc('unk', 'Your answer')], ['Durations', sc('ok', 'Generated')], ['Detection and response', sc('inf', 'Edited by you')],
@@ -522,7 +522,7 @@ def backup_screen():
     ]
     # first spark is the nights; Billing: failed last night but re-run succeeded
     grid = '<div class="dense">' + datagrid(['Database', 'Last backup', 'Last restore test', 'By', 'Last 7 nights'], rows, sel=1) + '</div>'
-    note = ('<div class="note-box"><b>No recorded backup is shown as unknown, never as fine.</b> Robin knows only what was recorded here: backups it ran or was told about, '
+    note = ('<div class="note-box"><b>No recorded backup is shown as unknown, never as fine.</b> Studio knows only what was recorded here: backups it ran or was told about, '
             'and restore tests someone recorded. Backups made by other tools do not appear unless they are recorded.</div>')
     kp = '<div class="strip2" style="padding:10px 12px 0">' + kpi('4 of 7', 'Backed up last night', 'warn') + kpi('1', 'Failed run last night', 'bad') + kpi('3', 'Unknown', '') + kpi('3', 'Restore tests on record') + '</div>'
     rt = '<div class="dense">' + datagrid(['Date', 'Database', 'Tested by', 'Result', 'Took'], [['12 Nov', 'Orders · PostgreSQL 18.3', 'D. Calford', sc('ok', 'Passed'), '41 min'], ['2 Oct', 'Billing · MySQL 9.7', 'Marcus', sc('ok', 'Passed'), '52 min'], ['14 Sep', 'Orders · PostgreSQL 18.3', 'Marcus', sc('ok', 'Passed'), '44 min']]) + '</div>'
@@ -574,7 +574,7 @@ def access_screen():
 # 19  Handover log
 # ===================================================================================================================
 def handover_screen():
-    banner = ('<div class="banner">' + svg('user') + '<span><b>Priya hands over to Marcus</b> · Fri 4 Dec 09:00 (from the rotation) · Marcus sees this page first when he opens Robin on call</span></div>')
+    banner = ('<div class="banner">' + svg('user') + '<span><b>Priya hands over to Marcus</b> · Fri 4 Dec 09:00 (from the rotation) · Marcus sees this page first when he opens Studio on call</span></div>')
     openi = '<div class="dense">' + datagrid(['Incident', 'Title', 'State', 'Next step'], [
         ['INC-15', 'Reports: slow queries', sc('inf', 'Investigating'), 'Check long-running jobs'],
         ['INC-14', 'nightly-backup on db-host-3', sc('ok', 'Resolved'), 'Report not written']], sel=0) + '</div>'
@@ -631,7 +631,7 @@ M.notes = """
 * **Incident**: number format (INC-n), severity source, the states being fixed at four, and whether a second person can join in single-user use.
 * **Report**: the cause choice list, how a regenerate matches edited text to generated text, and how provenance is stored per line are not specified; the screens show a source label per generated block.
 * **Runbook**: whether a runbook step can run a query or open an editor is not stated; the screen shows reference code only and never runs anything. "Opens beside the alert" needs the alert screen of Health Reporter or Analytics, which is not specified here.
-* **Backup and restore proof**: how a restore test is recorded (form, fields) and what counts as a backup made outside Robin; the dependency DM-OPS-01 result recording is "to be added".
+* **Backup and restore proof**: how a restore test is recorded (form, fields) and what counts as a backup made outside Studio; the dependency DM-OPS-01 result recording is "to be added".
 * **Access review**: review period, scope selection, what a sign-off record contains, and how removal is requested.
 * **Handover log**: entry structure, shift boundaries, how acknowledging works in single-user use.
 * **Version currency** and **Capacity** (PM-SYS-01, PM-SYS-04) are named in the tab strip of the systems screens but not drawn here: version currency is a column of the asset grid, capacity waits on persistent history.
@@ -646,17 +646,17 @@ U = Module('user_dashboard', 'User Dashboard', menus=['Dashboard', 'Edit', 'View
 
 UT = [('Dashboard', False), ('Customise', True), ('View', False)]
 TILES = [
-    ('Session', 'user, sign-in times, lock', 'This Robin', 'Hidden', 'Open 1 min', True, False),
-    ('Connections', 'defined, connected, failed', 'This Robin', 'Status only', 'Open 30 s', True, False),
-    ('Needs attention', 'alerts, drops, failed runs', 'This Robin', 'Status only', 'Open 30 s', True, True),
-    ('Running now', 'refreshes, ETL, CDC, quality', 'This Robin', 'Status only', 'Open 30 s', True, False),
-    ('Database health', 'status per connection', 'This Robin', 'Status only', 'Open 1 min', True, False),
-    ('Machines and processes', 'hosts and failed processes', 'This Robin', 'Status only', 'Open 1 min', True, False),
-    ('My work', 'recent SQL, jobs, items', 'This Robin', 'Hidden', 'Open 5 min', True, False),
-    ('Change in flight', 'plans awaiting review', 'This Robin', 'Hidden', 'Open 5 min', False, False),
-    ('Quick starts', 'new query, job, connect', 'This Robin', 'Hidden', 'Open 5 min', True, False),
+    ('Session', 'user, sign-in times, lock', 'This Studio', 'Hidden', 'Open 1 min', True, False),
+    ('Connections', 'defined, connected, failed', 'This Studio', 'Status only', 'Open 30 s', True, False),
+    ('Needs attention', 'alerts, drops, failed runs', 'This Studio', 'Status only', 'Open 30 s', True, True),
+    ('Running now', 'refreshes, ETL, CDC, quality', 'This Studio', 'Status only', 'Open 30 s', True, False),
+    ('Database health', 'status per connection', 'This Studio', 'Status only', 'Open 1 min', True, False),
+    ('Machines and processes', 'hosts and failed processes', 'This Studio', 'Status only', 'Open 1 min', True, False),
+    ('My work', 'recent SQL, jobs, items', 'This Studio', 'Hidden', 'Open 5 min', True, False),
+    ('Change in flight', 'plans awaiting review', 'This Studio', 'Hidden', 'Open 5 min', False, False),
+    ('Quick starts', 'new query, job, connect', 'This Studio', 'Hidden', 'Open 5 min', True, False),
     ('Organisation', 'fleet status from the master', 'Master', 'Status only', 'Open 1 min', True, False),
-    ('Executive KPIs', 'Analytics, added by you', 'This Robin', 'Full', 'Open 5 min', True, False),
+    ('Executive KPIs', 'Analytics, added by you', 'This Studio', 'Full', 'Open 5 min', True, False),
 ]
 
 
@@ -676,9 +676,9 @@ def customise_screen():
     mini_ = '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:6px 12px 8px">' + ''.join(
         f'<div style="grid-column:span {n};border:1px {"solid var(--accent)" if t == "Needs attention" else "dashed var(--island-border)"};border-radius:6px;padding:12px 8px;font-size:11.5px;background:var(--drawer)">{e(t)}</div>' for t, n in boxes) + '</div>'
     gr = '<div class="dense" style="flex:none">' + tiles_rows(2) + '</div>' + panelh('Arrangement when open', 'drag a tile to move it; Change in flight is not shown') + mini_
-    note = '<div class="help" style="border-top:1px solid var(--line)">11 tiles · 10 shown · Organisation shows "No master registered" until an administrator registers this Robin.</div>'
+    note = '<div class="help" style="border-top:1px solid var(--line)">11 tiles · 10 shown · Organisation shows "No master registered" until an administrator registers this Studio.</div>'
     right = (f'<div class="pad" style="gap:4px;padding-bottom:0"><b style="font-size:14px">Needs attention</b><div class="subtle">Standard tile · can raise attention items</div></div>' +
-             sec('Scope') + '<div style="padding:2px 12px">' + '<div class="rad"><i class="on"></i><span>This Robin</span></div><div class="rad"><i></i><span>Master<small>Offered when a master is registered</small></span></div></div>' +
+             sec('Scope') + '<div style="padding:2px 12px">' + '<div class="rad"><i class="on"></i><span>This Studio</span></div><div class="rad"><i></i><span>Master<small>Offered when a master is registered</small></span></div></div>' +
              sec('While locked') + '<div style="padding:2px 12px"><div class="rad"><i></i><span>Full<small>names and values</small></span></div>'
              '<div class="rad"><i class="on"></i><span>Status only<small>colour and count, no names or values</small></span></div>'
              '<div class="rad"><i></i><span>Hidden<small>nothing shows</small></span></div></div>' +
@@ -705,7 +705,7 @@ def addtile_screen():
            '<div class="gc"><b>Open incidents</b><span>Incidents not yet resolved, with state</span><span class="m">Source: Project Manager · locked: Status only</span></div>'
            '</div>')
     dlg_body = ('<div class="two" style="grid-template-columns:150px 1fr;gap:12px"><div><div class="chip a" style="display:flex;margin-bottom:5px">All tiles 6</div><div class="chip" style="display:flex;margin-bottom:5px">Standard 1</div><div class="chip" style="display:flex;margin-bottom:5px">Analytics 3</div><div class="chip" style="display:flex">Project Manager 2</div></div>' +
-                '<div>' + gal + '<div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' + field('While locked', 'Full', 'select') + field('Scope', 'This Robin', 'select') + field('Refresh while open', '5 min', 'select') + '</div>'
+                '<div>' + gal + '<div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' + field('While locked', 'Full', 'select') + field('Scope', 'This Studio', 'select') + field('Refresh while open', '5 min', 'select') + '</div>'
                 '<div class="help" style="padding:6px 0 0">A tile never runs a query on a database by itself. It reads the store named as its source, and shows "as of" and its last value, marked stale, when the source is unreachable.</div></div></div>')
     base = ('<div class="banner">' + svg('gear') + '<span><b>You are editing your dashboard.</b></span></div><div class="tbar">' + seg('Tiles', 'Order and size', 'Locked preview') + '</div>'
             '<div class="dense" style="flex:1;overflow:auto">' + tiles_rows(10) + '</div>')

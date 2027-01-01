@@ -1,4 +1,4 @@
-"""DuckDB DDN exchange stays on its registered embedded database target."""
+"""DuckDB SBN exchange stays on its registered embedded database target."""
 
 import json
 from types import SimpleNamespace

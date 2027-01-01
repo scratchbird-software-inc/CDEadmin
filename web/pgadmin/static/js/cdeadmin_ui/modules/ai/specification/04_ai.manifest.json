@@ -25,7 +25,7 @@
     {
       "id": "diff_review",
       "title": "Diff Review",
-      "description": "SQL, DDN, contract, schema or project-asset changes."
+      "description": "SQL, SBN, contract, schema or project-asset changes."
     },
     {
       "id": "ai_settings",

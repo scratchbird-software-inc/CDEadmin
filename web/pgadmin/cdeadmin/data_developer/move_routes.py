@@ -247,7 +247,7 @@ def init_app(app) -> None:
         activity_hooks.import_finished(user, result['outcome'], duration_ms=int((time.monotonic() - started) * 1000))
         return jsonify(success=1, data={**result, 'table': table, 'rejected_count': done['rejected_count'], 'rejected': done['rejected'], 'skipped': done['rejected_count'],
             'note': {'ok': 'The rows were written in one transaction.', 'failed': 'The database refused the rows. Nothing was written.',
-                     'unknown': 'The outcome is unknown. Robin has not retried and will not. Count the rows in the table before doing anything else.'}[result['outcome']]})
+                     'unknown': 'The outcome is unknown. Studio has not retried and will not. Count the rows in the table before doing anything else.'}[result['outcome']]})
 
     @api.route(base + '/tables', methods=['POST'])
     @pga_login_required
@@ -348,7 +348,7 @@ def init_app(app) -> None:
         activity_hooks.transfer_finished(user, ran['outcome'], duration_ms=int((time.monotonic() - started) * 1000))
         note = {'ok': 'The tables were written in %s.' % ('one transaction' if view['atomic'] else 'steps'),
                 'failed': 'The transfer failed. ' + ('Nothing was kept.' if not ran['not_dropped'] else 'These tables were created and could not be removed: %s.' % ', '.join(ran['not_dropped'])),
-                'unknown': 'The outcome is unknown. Robin has not retried and will not, and has dropped nothing. Look at the target database before doing anything else.'}[ran['outcome']]
+                'unknown': 'The outcome is unknown. Studio has not retried and will not, and has dropped nothing. Look at the target database before doing anything else.'}[ran['outcome']]
         return jsonify(success=1, data={**ran, 'note': note, 'lossy': view['lossy'], 'not_carried': view['not_carried']})
 
     from . import resume_routes

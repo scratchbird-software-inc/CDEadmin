@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin shared SQL workspace.
+// ScratchBird Studio shared SQL workspace.
 // Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence.
 /////////////////////////////////////////////////////////////

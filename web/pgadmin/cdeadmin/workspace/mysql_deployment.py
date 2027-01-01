@@ -1,4 +1,4 @@
-"""Versioned, explicitly bound artifacts over the existing native DDN workflow."""
+"""Versioned, explicitly bound artifacts over the existing native SBN workflow."""
 from copy import deepcopy
 import hashlib
 import json
@@ -65,7 +65,7 @@ def documents(item):
         model=read_catalog(item[key],engine='mysql');database,identity=root(model)
         if (database!=target['database'] or identity['server_uuid']!=target['server_uuid'] or
                 any(model['provenance'][k]!=target[k] for k in ('endpoint_id','database_target_id'))):
-            raise DeploymentError('DDN belongs to another bound endpoint, database or native server')
+            raise DeploymentError('SBN belongs to another bound endpoint, database or native server')
     policy(item['execution'])
 
 
@@ -76,7 +76,7 @@ def artifact(version,environments):
     for name,item in environments.items():
         label(name)
         if not isinstance(item,dict) or set(item)!={'binding','baseline','desired','execution'}:
-            raise DeploymentError('Environment requires exact binding, baseline, desired DDN and execution policy')
+            raise DeploymentError('Environment requires exact binding, baseline, desired SBN and execution policy')
         documents(item)
     value=sealed({'format':FORMAT,'version':version,'environments':deepcopy(environments)})
     if len(encode(value).encode())>MAX_BYTES:raise DeploymentError('Deployment artifact exceeds 32 MiB')

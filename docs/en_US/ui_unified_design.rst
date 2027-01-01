@@ -1,5 +1,5 @@
-CDEadmin Unified UI Architecture and Canonical Form Specifications
-==================================================================
+ScratchBird Studio Unified UI Architecture and Canonical Form Specifications
+============================================================================
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 665 of 769 labels and names this page puts in emphasis or literal text are present in the application's source; not found: ""principals": []", ".ui.js", ".ui.spec.js", "A support reference", "ColumnGrid", "ConstraintTabs" and 98 more. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
@@ -8,7 +8,7 @@ Owner direction 2026-10-25. Status: adopted. Authoritative source: this file; a 
 Purpose
 -------
 
-This document is the single design authority for every form, dialog, menu and tree in CDEadmin, across all engines and all contributors (human or AI). It replaces per-engine form reviews, the "human form-validation team" deferral, and ad-hoc panel additions with one object-centric model that PostgreSQL already uses and every other engine must converge on.
+This document is the single design authority for every form, dialog, menu and tree in ScratchBird Studio, across all engines and all contributors (human or AI). It replaces per-engine form reviews, the "human form-validation team" deferral, and ad-hoc panel additions with one object-centric model that PostgreSQL already uses and every other engine must converge on.
 
 It does three things:
 
@@ -23,7 +23,7 @@ How to use it: an agent picking up any UI task reads Sections 3, 5, 8 and 10 fir
 Current state
 -------------
 
-CDEadmin has two UI stacks that share no form code, and the one used by every non-PostgreSQL engine is operation-centric (pick object kind, pick operation, fill a flat field list) rather than object-centric (open the object, edit it in tabs). The backend is well ahead of the UI because successive agents were told form validation belonged elsewhere, so each feature landed on the cheapest surface available. Figures are from ``master`` at ``b8bbb6f`` (2026-10-25).
+ScratchBird Studio has two UI stacks that share no form code, and the one used by every non-PostgreSQL engine is operation-centric (pick object kind, pick operation, fill a flat field list) rather than object-centric (open the object, edit it in tabs). The backend is well ahead of the UI because successive agents were told form validation belonged elsewhere, so each feature landed on the cheapest surface available. Figures are from ``master`` at ``b8bbb6f`` (2026-10-25).
 
 ==================================== ============================================================================== ===============================================================================================================================================================================================
 Concern                              PostgreSQL                                                                     MySQL / MariaDB / Firebird / DuckDB / SQLite (+20 others)

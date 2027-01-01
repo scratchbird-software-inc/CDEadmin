@@ -68,5 +68,5 @@
       "record_key": "catalog_metadata.referenced_table"
     }
   ],
-  "notes": "DuckDB 1.5.2 constraint inspection form; constraint creation and retargeting run through the table form or reviewed DDN table rebuild."
+  "notes": "DuckDB 1.5.2 constraint inspection form; constraint creation and retargeting run through the table form or reviewed SBN table rebuild."
 }

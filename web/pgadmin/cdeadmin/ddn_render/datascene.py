@@ -1,4 +1,4 @@
-"""The scene of a data view (``chart.*`` and the other profiles that draw numbers): ScratchRobin's own implementation of DDN's
+"""The scene of a data view (``chart.*`` and the other profiles that draw numbers): ScratchBird Studio's own implementation of DDN's
 ``rendering-chart-common.md``. It collects the records, keeps the diagnostics and builds the items a mark adds (axes, legend,
 caption, marks), so that every chart kind draws through one set of rules."""
 from __future__ import annotations

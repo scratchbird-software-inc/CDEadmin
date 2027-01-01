@@ -101,7 +101,7 @@ def capture(provider, route, server, selected, database_id):
             if found is None: raise ContinuityError('Selected native slot database is unavailable or CONNECT is not admitted')
         finally: provider.close_session(opened)
         identity, transport = private_sql.capture(provider, {**route, 'database_id': database_id}, server,
-            resolved_database=private_sql.native_text(found[0]), application_name='ScratchRobin native SQL slot admission')
+            resolved_database=private_sql.native_text(found[0]), application_name='SBStudio native SQL slot admission')
         if (identity['database_oid'] != str(database_id) or
                 {key: value for key, value in identity.items() if key not in {'database', 'database_oid'}} !=
                 {key: value for key, value in peer.items() if key not in {'database', 'database_oid'}}):
@@ -188,7 +188,7 @@ def run(jobs, record, transport, signal):
         if client_identity() != record['client_identity']:
             raise ContinuityError('Native SQL client changed after review')
         with transport.parameters() as parameters:
-            connection = private_sql.attach({**parameters, 'application_name': 'ScratchRobin native SQL slot ' + record['job_id']}, record['source']['sql_identity'])
+            connection = private_sql.attach({**parameters, 'application_name': 'SBStudio native SQL slot ' + record['job_id']}, record['source']['sql_identity'])
             def watch():
                 while not stopped.wait(.2):
                     try:

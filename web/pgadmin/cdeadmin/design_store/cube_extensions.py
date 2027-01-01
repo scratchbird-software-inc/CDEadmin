@@ -1011,7 +1011,7 @@ def propose_cube_ai_draft(
     Honors AGENTS.md:
     - Searches existing cubes in ``store.list_designs(project_id=..., kind='cube')``
       first so authors reuse existing semantic models before creating new ones.
-    - Never persists API keys/secrets or writes grants/secrets into DDN.
+    - Never persists API keys/secrets or writes grants/secrets into SBN.
     - Produces ONLY a Draft proposal / diff (``requires_human_review=True``);
       never accepts, merges, or publishes.
     """

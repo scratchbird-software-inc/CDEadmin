@@ -205,7 +205,7 @@
       "backend_field_id": "save_password",
       "required": false,
       "default": false,
-      "help": "Store the credentials for the default user in ScratchRobin. Credentials entered while connecting as another user are never stored as the default credentials."
+      "help": "Store the credentials for the default user in ScratchBird Studio. Credentials entered while connecting as another user are never stored as the default credentials."
     },
     {
       "field_id": "tls_mode",
@@ -463,7 +463,7 @@
       "backend_field_id": "cde_route_user_agent",
       "group": "Neo4j advanced",
       "required": false,
-      "default": "ScratchRobin"
+      "default": "SBStudio"
     },
     {
       "field_id": "tool_workspace",

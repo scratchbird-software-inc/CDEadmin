@@ -26,7 +26,7 @@ export default function SQLiteColumnDesign({tables,objects,disabled,onGenerate,s
   const change=(index,key,value)=>setColumns(current=>current.map((row,i)=>i===index ? {...row,[key]:value}:row));
   return <Box component="details" sx={{mt:1}}>
     <summary>Native column additions</summary>
-    <Alert severity="info">Generate a DDN design from column properties, then preview and review it. Blank declared types create native untyped columns. SQLite checks existing rows during apply.</Alert>
+    <Alert severity="info">Generate an SBN design from column properties, then preview and review it. Blank declared types create native untyped columns. SQLite checks existing rows during apply.</Alert>
     <TextField disabled={disabled} select size="small" label="Column addition table" value={table} sx={{minWidth:220}}
       onChange={event=>setTable(event.target.value)}>{tables.map(item=><MenuItem key={item.resource_id} value={item.resource_id}>{sessionScope ? item.path.join(' / '):item.name}</MenuItem>)}</TextField>
     {columns.map((row,index)=><Box component="fieldset" key={index} disabled={disabled} sx={{mt:1}}>

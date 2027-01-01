@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PostgreSQL
-"""Seed a hierarchical, acyclic multi-project Frappe Suite in ScratchRobin.
+"""Seed a hierarchical, acyclic multi-project Frappe Suite in ScratchBird Studio.
 
 Creates parent and child projects across every Frappe application, sub-suite,
 and accounting/domain sub-section (enforcing strict DAG acyclicity), links
@@ -596,7 +596,7 @@ def upgrade_and_prepare_config_db(
         if not row or row[0] != "cde_bi_jobs_v3":
             raise RuntimeError(
                 "The configuration store is not at revision cde_bi_jobs_v3 "
-                f"(found {row[0] if row else None}); start ScratchRobin to upgrade it first"
+                f"(found {row[0] if row else None}); start ScratchBird Studio to upgrade it first"
             )
         user_row = conn.execute(FIRST_USER_SQL).fetchone()
         if not user_row:

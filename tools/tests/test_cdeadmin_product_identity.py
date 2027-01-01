@@ -86,11 +86,11 @@ class ProductIdentityContractTests(unittest.TestCase):
         self.assertFalse(self.identity['product']['release_ready'])
 
     def test_product_names_follow_owner_direction(self):
-        # Owner direction 2026-11-07: the product is ScratchRobin, short name
-        # Robin; the cdeadmin path and namespace token is kept.
+        # Owner direction 2026-11-07: the product is ScratchBird Studio, short name
+        # Studio; the cdeadmin path and namespace token is kept.
         product = self.identity['product']
-        self.assertEqual('ScratchRobin', product['display_name'])
-        self.assertEqual('Robin', product['display_short_name'])
+        self.assertEqual('ScratchBird Studio', product['display_name'])
+        self.assertEqual('SBStudio', product['display_short_name'])
         self.assertEqual('cdeadmin', product['short_name'])
         for field, value in (('display_name', 'CDEadmin'),
                              ('display_short_name', 'Scratch'),
@@ -101,7 +101,7 @@ class ProductIdentityContractTests(unittest.TestCase):
                 RUNTIME.validate_identity(altered)
 
     def test_sign_in_artwork_is_self_contained(self):
-        # Owner direction 2026-11-06: the sign-in pages show the ScratchRobin
+        # Owner direction 2026-11-06: the sign-in pages show the ScratchBird Studio
         # mark for navy backgrounds; the former login illustration (which
         # embedded a PNG) was deleted. The same rules apply: no script, and
         # only local or data references; any embedded image must be a PNG.

@@ -125,7 +125,7 @@ class DatabaseAdapter:
 
     # -- the adapter contract -----------------------------------------------------------------------------------------------------
     def describe(self):
-        return {'connectorClass': self._profile['connectorClass'], 'implementation': 'ScratchRobin Data Manager connection',
+        return {'connectorClass': self._profile['connectorClass'], 'implementation': 'ScratchBird Studio Data Manager connection',
                 'version': '1.0.0'}
 
     def validate_configuration(self, profile):

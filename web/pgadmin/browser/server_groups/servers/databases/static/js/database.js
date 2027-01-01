@@ -30,7 +30,7 @@ define('pgadmin.node.database', [
     while (serverItem && tree.itemData(serverItem)?._type !== 'server') serverItem = tree.parent(serverItem);
     if (!serverItem) return;
     const server = tree.itemData(serverItem);
-    showProviderWorkspace(tab === 'export' ? 'PostgreSQL catalog DDN' : tab === 'postgresql-test-data' ? 'PostgreSQL test data' : tab === 'postgresql-large-object-files' ? 'PostgreSQL large-object files' : tab === 'administration' ? 'PostgreSQL advanced objects' : 'SQL', pgBrowser.Nodes.server, server, serverItem,
+    showProviderWorkspace(tab === 'export' ? 'PostgreSQL catalog SBN' : tab === 'postgresql-test-data' ? 'PostgreSQL test data' : tab === 'postgresql-large-object-files' ? 'PostgreSQL large-object files' : tab === 'administration' ? 'PostgreSQL advanced objects' : 'SQL', pgBrowser.Nodes.server, server, serverItem,
       tab, {database_target_id: `postgresql-database:${database._id}`,
         display_name: database.label || database._label,
         ...(tab === 'administration' ? {resource_kind: 'access-method'} : {})}, undefined, registerOnly);
@@ -111,7 +111,7 @@ define('pgadmin.node.database', [
         },{
           name: 'postgresql_catalog_ddn', node: 'database', module: this,
           applies: ['object', 'context'], callback: 'open_catalog_ddn', priority: 10,
-          label: gettext('PostgreSQL catalog DDN...'), enable: 'is_connected',
+          label: gettext('PostgreSQL catalog SBN...'), enable: 'is_connected',
         },{
           name: 'postgresql_test_data', node: 'database', module: this,
           applies: ['object', 'context'], callback: 'open_test_data', priority: 11,

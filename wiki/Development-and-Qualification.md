@@ -1,35 +1,50 @@
 # Development and qualification
 
-Start with the [development and demo guide](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/tools/development/README.md)
+This page is for people who work on ScratchBird Studio (Studio for short). Start
+with the [development and demo guide](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/tools/development/README.md)
 and the [contribution guide](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/CONTRIBUTING.md).
-The current tree uses a Flask/Python application, React client and Electron
-desktop runtime. Provider code owns exact native dialect and capability
-behavior; shared controls must not flatten engine differences.
+Studio is a Python/Flask application with a React client and an Electron desktop
+runtime. The code of each database adapter owns that database's exact dialect
+and capabilities; shared controls must not flatten the differences.
 
-The [implementation status](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst)
-distinguishes source presence, local tests, CI and release approval. A provider
-manifest's activation gate is bounded evidence. It is not a substitute for
-live browser, driver, failure and platform qualification. Record exact source,
-DDN and native-runtime revisions with test logs outside the implementation
+## What counts as proof
+
+[How the status is counted](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/STATUS_REPORT.md)
+defines the stages used in the README and these pages. The [implementation status](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/en_US/implementation_status.rst)
+separates source that is present, local tests and release approval. A passing
+unit test, or an activation gate in an adapter's manifest, proves only what it
+covers. It does not replace trying the feature in a browser, with a real driver,
+with failures, and on each platform. Record the exact revisions of the source,
+the notation and the native runtime with the test logs, outside this
 repository.
 
-Before any commit-validation build or test, follow the repository's `AGENTS.md`
-DDN freshness instructions: inspect the sister project's revision and public
-API, refresh the consumed runtime/editor/tool snapshot, then test the same
-captured dependency. On Linux this is automated on the dev path: run
-`bash tools/development/dev.sh ddn` (the `frontend` stage runs it first); the
-native Windows/macOS path refreshes DDN inside `native.py` stages. Direct
-webpack, pytest or Jest invocations still require an explicit
-`bash tools/development/dev.sh ddn` (or `tools/refresh_ddn.py`) first.
-Do not edit the sister project's active checkout. Keep
-generated builds, raw logs and fixtures out of source control.
+Faults go in [the list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md),
+except security faults: read [SECURITY.md](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/SECURITY.md) for those.
 
-The open-source site is built from versioned files in `website/`; detailed
-documentation remains in `docs/`, and wiki pages are versioned in `wiki/`.
-The GitHub wiki has a separate publication repository. The reviewed
-`website/` subtree is published at the root of the `gh-pages` branch using
-`tools/publish_website.sh`; GitHub Pages serves that branch at `/`.
-Documentation must not promote uncommitted features to shipped status.
+## The notation snapshot
+
+Diagrams use **ScratchBird Notation (SBN, formerly DDN)**, a separate project.
+Its files still end in `.ddn`, and the commands keep the old name. Before a build
+or test that is meant to validate a commit, follow `AGENTS.md`: look at the
+notation project's revision and public API, refresh the copy that Studio uses,
+then test that same copy.
+
+- On Linux, run `bash tools/development/dev.sh ddn`. The `frontend` stage runs it
+  first.
+- On Windows and macOS, the stages of `native.py` refresh it.
+- If you call webpack, pytest or Jest directly, run
+  `bash tools/development/dev.sh ddn` (or `tools/refresh_ddn.py`) first.
+
+Do not edit the notation project's own checkout. Keep generated builds, raw logs
+and test fixtures out of source control.
+
+## Documentation, website and wiki
+
+The website is built from the files in `website/`, detailed documents are in
+`docs/`, and the wiki pages are in `wiki/`. The GitHub wiki has a separate
+repository. `tools/publish_website.sh` publishes `website/` to the root of the
+`gh-pages` branch, which GitHub Pages serves. Documentation must not describe
+unfinished or uncommitted features as working.
 
 ---
-*Documentation last reviewed: 3 December 2026, for Alpha 0.4 (in preparation, not yet released).*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

@@ -1,7 +1,7 @@
 {
   "screen_id": "cdeadmin.replication.topology_explorer",
   "module": "cdeadmin.replication",
-  "purpose": "Dynamic graph or DDN-backed topology display.",
+  "purpose": "Dynamic graph or SBN-backed topology display.",
   "primary_surface_type": "resource_explorer",
   "entry_commands": [
     "replication.topology.refresh"

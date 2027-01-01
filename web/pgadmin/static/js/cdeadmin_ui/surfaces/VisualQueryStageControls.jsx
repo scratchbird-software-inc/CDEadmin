@@ -1,7 +1,7 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Staged CTE (WITH / WITH RECURSIVE) & Window (OVER)
-// Controls for the SQL Studio Visual Query Builder (DDN)
+// ScratchBird Studio — Staged CTE (WITH / WITH RECURSIVE) & Window (OVER)
+// Controls for the SQL Studio Visual Query Builder (SBN)
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

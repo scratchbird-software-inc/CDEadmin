@@ -156,7 +156,7 @@ def run(jobs,record,tools,directory,transport,progress,signal):
         def tick(event):
             try:progress({**event,'captured_bytes':str(path.stat().st_size)})
             except BaseException:signal.set();raise
-        native_parameters={**parameters,'application_name':'ScratchRobin logical '+record['job_id'],
+        native_parameters={**parameters,'application_name':'SBStudio logical '+record['job_id'],
                            'client_encoding':'UTF8'}
         jobs.update(record,state='active',phase='native_logical_replication_stream',native_receiver_dispatch_admitted=True)
         result=tools.execute('pg_recvlogical',directory,arguments(selected,path,quoting=option_quoting(record['tool_identities']['pg_recvlogical'])),parameters=native_parameters,

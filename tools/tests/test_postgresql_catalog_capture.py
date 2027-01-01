@@ -1,4 +1,4 @@
-"""Native PostgreSQL DDN envelopes preserve engine identity and exact facts."""
+"""Native PostgreSQL SBN envelopes preserve engine identity and exact facts."""
 import json
 from unittest.mock import Mock
 

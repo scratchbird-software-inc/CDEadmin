@@ -128,7 +128,7 @@ def flask_env(tmp_path_factory):
     from pgadmin import create_app
     from pgadmin.model import ServerGroup, User
 
-    app = create_app('ScratchRobin-pg-batch4-http')
+    app = create_app('SBStudio-pg-batch4-http')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     # The tests authenticate through the session, not the encrypted user-configuration login.

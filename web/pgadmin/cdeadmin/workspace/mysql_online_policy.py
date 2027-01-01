@@ -1,4 +1,4 @@
-"""Explicit MySQL DDN execution policy; the server decides ALTER support."""
+"""Explicit MySQL SBN execution policy; the server decides ALTER support."""
 from copy import deepcopy
 import hashlib
 import re

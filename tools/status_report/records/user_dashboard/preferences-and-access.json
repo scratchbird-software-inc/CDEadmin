@@ -194,7 +194,7 @@
       {
        "side": "screen",
        "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ScratchPreferencesDialog.jsx",
-       "text": "title: gettext('Designers & DDN')",
+       "text": "title: gettext('Designers & SBN')",
        "hash": "d56a7eda94837ae0"
       }
      ],

@@ -36,7 +36,7 @@ const view = (snapshot) => libraries.model.listRecords(decoded(snapshot).normali
   .find((item) => item.kind === 'view' && item.ref.id === 'diagram').record;
 
 describe('To Diagram', () => {
-  it('adds one table, then its database, in nested regions that DDN verifies', async () => {
+  it('adds one table, then its database, in nested regions that SBN verifies', async () => {
     const one = mergeIntoDiagram(libraries, start(), contribution,
       {resourceIds: [relation('purchase').resource_id]});
     expect([one.added, one.dropped, one.selected]).toEqual([1, 0, 1]);

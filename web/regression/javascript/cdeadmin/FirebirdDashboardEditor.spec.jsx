@@ -245,7 +245,7 @@ describe('separate Firebird dashboard draft editor', () => {
     });
     unmount();
   });
-  it('preserves conflict codes for DDN session conflict handling', async () => {
+  it('preserves conflict codes for SBN session conflict handling', async () => {
     const {
       unmount
     } = render(<Component panelId="editor" />);

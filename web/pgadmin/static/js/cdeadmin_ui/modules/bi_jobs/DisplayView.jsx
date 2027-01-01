@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 /*
- * Draws a display with the shared DDN viewer. The server builds the DDN document from the datasource's current rows; the viewer
+ * Draws a display with the shared SBN viewer. The server builds the SBN document from the datasource's current rows; the viewer
  * compiles and draws it, so a job's displays use the same underlying viewer as every other module.
  */
 

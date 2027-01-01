@@ -11,8 +11,8 @@
 
 What it does, stated plainly:
 
-* Robin creates **one publication and one replication slot** for the flow, on the person's say (the source database's name typed), and removes both on request. A slot holds WAL on the
-  server until it is read, so a flow that is not read fills the server's disk; the pass reports how far behind the slot is and warns past a limit. Robin never changes ``wal_level`` and never
+* Studio creates **one publication and one replication slot** for the flow, on the person's say (the source database's name typed), and removes both on request. A slot holds WAL on the
+  server until it is read, so a flow that is not read fills the server's disk; the pass reports how far behind the slot is and warns past a limit. Studio never changes ``wal_level`` and never
   changes the table (no ``REPLICA IDENTITY``): a table without a usable identity is refused with what to do.
 * A pass **peeks** the slot, saves the complete transactions it found with the position of the last (one transaction in the store), and only then **advances** the slot. A pass that dies between
   the two finds the same transactions again and skips those at or before the saved position, so no change is lost and none is kept twice.
@@ -70,7 +70,7 @@ class _Reader:
 
     def take(self, n: int) -> bytes:
         if self.at + n > len(self.data):
-            raise LogStop('The change log holds a message Robin could not read.')
+            raise LogStop('The change log holds a message Studio could not read.')
         out = self.data[self.at:self.at + n]
         self.at += n
         return out
@@ -110,7 +110,7 @@ class _Reader:
                     raise LogStop('A column arrived as binary, which a capture flow does not keep.')
                 out.append(('t', raw.decode('utf-8', 'replace')))
             else:
-                raise LogStop('The change log holds a value Robin could not read.')
+                raise LogStop('The change log holds a value Studio could not read.')
         return out
 
 
@@ -272,7 +272,7 @@ def check_ready(endpoint, schema: str, table: str, key: Sequence[str]) -> dict[s
     got = _all(endpoint, "SELECT current_setting('wal_level'), (SELECT rolreplication OR rolsuper FROM pg_roles WHERE rolname = current_user), "
                          "current_setting('max_replication_slots')::int - (SELECT count(*) FROM pg_replication_slots), pg_is_in_recovery()")[0]
     if got[0] != 'logical':
-        raise CaptureRefused('The server\'s wal_level is "%s". Log capture needs "logical", which a server administrator sets and which takes a restart. Robin does not change it.' % got[0])
+        raise CaptureRefused('The server\'s wal_level is "%s". Log capture needs "logical", which a server administrator sets and which takes a restart. Studio does not change it.' % got[0])
     if got[3]:
         raise CaptureRefused('This server is a standby, which cannot hold the slot. Use the primary.')
     if not got[1]:
@@ -286,7 +286,7 @@ def check_ready(endpoint, schema: str, table: str, key: Sequence[str]) -> dict[s
     if relkind not in ('r', 'p'):
         raise CaptureRefused('Log capture follows a table, not a view or other relation.')
     if identity == 'n':
-        raise CaptureRefused('The table\'s replica identity is NOTHING, so updates and deletes cannot be followed. A table owner can change it; Robin does not.')
+        raise CaptureRefused('The table\'s replica identity is NOTHING, so updates and deletes cannot be followed. A table owner can change it; Studio does not.')
     if identity == 'f':
         identity_columns = None
     else:
@@ -295,7 +295,7 @@ def check_ready(endpoint, schema: str, table: str, key: Sequence[str]) -> dict[s
         identity_columns = [r[0] for r in _all(endpoint, sql, (oid,))]
         if not identity_columns:
             raise CaptureRefused('The table has no primary key and no replica identity, so once it is published an update or delete of it would be refused by the server. Give it a primary key or set its '
-                                 'replica identity first; Robin does not change the table.')
+                                 'replica identity first; Studio does not change the table.')
         if any(k not in identity_columns for k in key):
             raise CaptureRefused('The flow\'s key must be among the columns the server sends with a delete (%s). Choose that as the key, or set the table\'s replica identity to FULL.' % ', '.join(identity_columns))
     oids = {r[0]: int(r[1]) for r in _all(endpoint, 'SELECT attname, atttypid FROM pg_attribute WHERE attrelid = %s AND attnum > 0 AND NOT attisdropped', (oid,))}

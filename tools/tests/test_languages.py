@@ -1,4 +1,4 @@
-"""The interface languages: one list (BCP 47 codes), every consumer agrees with it, and it agrees with the DDN language pack."""
+"""The interface languages: one list (BCP 47 codes), every consumer agrees with it, and it agrees with the SBN language pack."""
 
 import json
 import os
@@ -64,7 +64,7 @@ class LanguageList(unittest.TestCase):
 
     def test_the_list_matches_the_ddn_language_pack(self):
         if not os.path.isfile(DDN_INDEX):
-            self.skipTest('the vendored DDN language pack is not present')
+            self.skipTest('the vendored SBN language pack is not present')
         text = open(DDN_INDEX, encoding='utf-8').read()
         index = json.loads(text[text.index('{'):text.rindex('}') + 1]) if not text.lstrip().startswith('{') else json.loads(text)
         ddn = {row['locale'] for row in index['languages']}

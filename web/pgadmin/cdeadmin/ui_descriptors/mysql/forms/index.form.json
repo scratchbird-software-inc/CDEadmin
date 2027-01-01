@@ -20,7 +20,7 @@
     },
     {
       "concept": "Definition changes",
-      "reason": "MySQL has native rename and visibility operations, but no ALTER INDEX key-part definition. Existing table controlled-change/DDN workflows own native DROP/ADD definition changes; this form does not silently recreate an index."
+      "reason": "MySQL has native rename and visibility operations, but no ALTER INDEX key-part definition. Existing table controlled-change/SBN workflows own native DROP/ADD definition changes; this form does not silently recreate an index."
     },
     {
       "concept": "Primary engine attributes outside beta profile",

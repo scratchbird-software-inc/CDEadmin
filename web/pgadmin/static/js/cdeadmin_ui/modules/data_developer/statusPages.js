@@ -17,7 +17,7 @@ export const STATUS_PAGES = Object.freeze([
     waits: ['Nothing external for local commits; the push and pull credentials use the encrypted store'],
     rows: [
       ['DD-GIT-01', 'Export the live structure to files, one per object, in the engine\'s own SQL', 'partly', 'Built (above): one SQL file per object with a manifest of what could not be written. It uses the Schema Comparison capture for the six engines; a kind with no definition in the catalog is listed, not written. Not yet run against live databases of every engine.'],
-      ['DD-GIT-06', 'Commit, branch, switch, diff, history and tag inside Robin', 'partly', 'Built (above): commit, branches, switch, tag, history, the differences and a file at a commit, local only, in Robin\'s own repositories (one folder per person). Not yet in the project\'s repository: that waits on the Project Manager.'],
+      ['DD-GIT-06', 'Commit, branch, switch, diff, history and tag inside Studio', 'partly', 'Built (above): commit, branches, switch, tag, history, the differences and a file at a commit, local only, in Studio\'s own repositories (one folder per person). Not yet in the project\'s repository: that waits on the Project Manager.'],
       ['DD-GIT-07', 'Push and pull to a remote with credentials in the encrypted store; conflicts shown plainly (DD-D27)', 'partly', 'Built (27 December 2026): remote, pull, push and the conflict screen (Keep mine, Take theirs, Edit). Clone and an https remote are not exercised.'],
       ['DD-GIT-08', 'Associate branches with environments', 'not_built', 'Optional; waits on environments.'],
     ],
@@ -48,10 +48,10 @@ export const STATUS_PAGES = Object.freeze([
   },
   {
     id: 'migrations', label: 'Migrations', summary: 'Numbered scripts generated from the difference between files and a target, run in order, with a record of what ran and drift flagged.',
-    waits: ['Structure as files', 'The applied-migration record (a table in the target, mirrored in Robin\'s store)'],
+    waits: ['Structure as files', 'The applied-migration record (a table in the target, mirrored in Studio\'s store)'],
     rows: [
       ['DD-GIT-03', 'Generate an ordered migration from files against a target, destructive steps flagged', 'partly', 'Built (27 December 2026): numbered scripts in dependency order by kind; a changed definition is a comment, never an ALTER.'],
-      ['DD-GIT-04', 'Write and run numbered scripts and record which ran', 'partly', 'Built (27 December 2026): scripts run, the record kept in the target and mirrored in Robin. One target at a time.'],
+      ['DD-GIT-04', 'Write and run numbered scripts and record which ran', 'partly', 'Built (27 December 2026): scripts run, the record kept in the target and mirrored in Studio. One target at a time.'],
       ['DD-GIT-05', 'Drift detection against files and against the recorded migrations (DD-D15: kept, not dropped)', 'partly', 'Built (27 December 2026): drift from the files and from the recorded migrations.'],
     ],
   },
@@ -67,12 +67,12 @@ export const STATUS_PAGES = Object.freeze([
     ],
   },
   {
-    id: 'pipelines', label: 'Pipelines', summary: 'Read, transform and write nodes on a canvas, run inside Robin on a schedule, with lineage and an unknown outcome kept as unknown.', member: 'etl',
+    id: 'pipelines', label: 'Pipelines', summary: 'Read, transform and write nodes on a canvas, run inside Studio on a schedule, with lineage and an unknown outcome kept as unknown.', member: 'etl',
     waits: ['A pipeline runner with delegated credentials (the report scheduler pattern)', 'Files as endpoints'],
     rows: [
       ['DD-ETL', 'A pipeline designer with filter, project, map, join, lookup, aggregate, sort and union', 'partly', 'The Pipelines page (27 December 2026) builds a pipeline from typed controls over a table of a connected database (all eight steps), saves it, previews it (read only, up to 1,000 rows of each table) and runs it into a table, in one transaction, on the six engines. Files are not yet endpoints, a step takes one condition or output at a time (a map or filter chain does the rest), and the canvas of the framework screens is not used.'],
       ['DD-D25', 'Run states queued, running, done, failed and unknown; unknown never retried', 'partly', 'Runs are recorded as running, done, failed or unknown. A commit that is not confirmed, or a run whose process went away, is unknown; the same pipeline will not run again until a person has looked at the target and settled it. A run is started by a person and one runs at a time; nothing is queued. The maximum rows per run (100,000 from each table) is a starting figure, not a measured one.'],
-      ['DD-ETL', 'Run while Robin is locked or minimised, with lineage and alerts', 'partly', 'Each run records its sources and target (lineage) and is journalled by outcome. Running on a schedule with delegated credentials (the report scheduler is the pattern), and alerts for a failed or stalled pipeline, are not built: a run uses the credentials of the person who starts it.'],
+      ['DD-ETL', 'Run while Studio is locked or minimised, with lineage and alerts', 'partly', 'Each run records its sources and target (lineage) and is journalled by outcome. Running on a schedule with delegated credentials (the report scheduler is the pattern), and alerts for a failed or stalled pipeline, are not built: a run uses the credentials of the person who starts it.'],
     ],
   },
   {
@@ -86,13 +86,13 @@ export const STATUS_PAGES = Object.freeze([
     ],
   },
   {
-    id: 'replication', label: 'Replication', summary: 'Topology, lag, conflicts the engine reports, and a failover plan (a plan only, never executed by Robin).', member: 'replication', connected: true,
+    id: 'replication', label: 'Replication', summary: 'Topology, lag, conflicts the engine reports, and a failover plan (a plan only, never executed by Studio).', member: 'replication', connected: true,
     waits: ['Background reading, so the history has no gaps', 'Reading several servers as one topology'],
     rows: [
-      ['DD-REP', 'Topology, participants, links, lag history, events', 'partly', 'Replication Topology reads each connected PostgreSQL, MySQL, MariaDB and Firebird server: role, position, named peers and reported lag. The Replication history page (27 December 2026) keeps each reading, shows lag and link state over time and records events (role change, link down or up, lag over a limit you set, idle slot, new conflicts). Robin reads when asked; nothing watches in the background, and only one server at a time is read (the others it names are not connected to). Tried live on standalone PostgreSQL only.'],
+      ['DD-REP', 'Topology, participants, links, lag history, events', 'partly', 'Replication Topology reads each connected PostgreSQL, MySQL, MariaDB and Firebird server: role, position, named peers and reported lag. The Replication history page (27 December 2026) keeps each reading, shows lag and link state over time and records events (role change, link down or up, lag over a limit you set, idle slot, new conflicts). Studio reads when asked; nothing watches in the background, and only one server at a time is read (the others it names are not connected to). Tried live on standalone PostgreSQL only.'],
       ['DD-REP', 'SQLite and DuckDB: not viable, with the reason', 'built', 'Stated in the limits table (an embedded file with no replication service).'],
-      ['DD-D20', 'Conflicts the engine reports, read-only', 'partly', 'PostgreSQL standby query cancellations and subscription apply errors, and MySQL applier errors, are listed as the engine reports them. MariaDB shows its link errors only; Firebird reports none. Nothing is resolved by Robin. Tried live on standalone PostgreSQL (queries run, nothing to report); not on a replica.'],
-      ['DD-REP', 'Failover as a plan only', 'partly', 'For a PostgreSQL, MySQL or MariaDB replica, a plan of checks (link, lag), risks (loss window, split brain) and steps with the statements and where each runs. It is never run and never run by Robin. Firebird is not planned. It knows only the one server it reads, not the rest of the topology.'],
+      ['DD-D20', 'Conflicts the engine reports, read-only', 'partly', 'PostgreSQL standby query cancellations and subscription apply errors, and MySQL applier errors, are listed as the engine reports them. MariaDB shows its link errors only; Firebird reports none. Nothing is resolved by Studio. Tried live on standalone PostgreSQL (queries run, nothing to report); not on a replica.'],
+      ['DD-REP', 'Failover as a plan only', 'partly', 'For a PostgreSQL, MySQL or MariaDB replica, a plan of checks (link, lag), risks (loss window, split brain) and steps with the statements and where each runs. It is never run and never run by Studio. Firebird is not planned. It knows only the one server it reads, not the rest of the topology.'],
     ],
   },
   {

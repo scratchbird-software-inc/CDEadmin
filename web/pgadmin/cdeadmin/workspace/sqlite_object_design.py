@@ -1,4 +1,4 @@
-"""Typed object edits into the existing reviewed native SQLite DDN pipeline.
+"""Typed object edits into the existing reviewed native SQLite SBN pipeline.
 
 Generation reproduces schema only in an empty prototype. It never copies live
 rows or applies the result. The existing three-way preview/review/apply owns

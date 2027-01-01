@@ -139,7 +139,7 @@
     "mariadb_restore_logical": {
       "title": "Restore MariaDB database (native logical restore)",
       "fields": [
-        {"field_id": "path", "label": "ScratchRobin SQL dump file below the endpoint tool workspace", "control": "text", "required": true, "max_length": 4096},
+        {"field_id": "path", "label": "ScratchBird Studio SQL dump file below the endpoint tool workspace", "control": "text", "required": true, "max_length": 4096},
         {"field_id": "confirmation", "label": "Type the exact target database name to confirm restore", "control": "text", "required": true, "max_length": 64},
         {"field_id": "abort_on_error", "label": "Abort at the first SQL error", "control": "boolean", "required": false, "default": true},
         {"field_id": "show_warnings", "label": "Return server warnings in the redacted observation", "control": "boolean", "required": false, "default": true},

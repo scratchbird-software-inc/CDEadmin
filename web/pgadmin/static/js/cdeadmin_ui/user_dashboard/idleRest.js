@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 // Resting on the dashboard after the user has been idle
-// (docs/USER_DASHBOARD.md section 3, and the owner's answer that Robin rests after
+// (docs/USER_DASHBOARD.md section 3, and the owner's answer that Studio rests after
 // 10 minutes by default). Idle means no pointer press, key, wheel or touch in the
 // window. The check runs on a coarse interval and fires once per idle spell.
 

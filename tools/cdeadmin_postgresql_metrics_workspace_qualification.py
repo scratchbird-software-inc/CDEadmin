@@ -38,7 +38,7 @@ def qualify(output,binary_path):
     from pgadmin import create_app
     from pgadmin.model import db,User,ServerGroup,Server
     from flask import url_for
-    app=create_app('ScratchRobin-native-statistics');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-statistics');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client()
     host=app.extensions['cdeadmin_postgresql_monitoring_host']
     try:

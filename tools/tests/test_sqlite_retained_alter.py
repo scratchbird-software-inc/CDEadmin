@@ -237,7 +237,7 @@ def test_native_alter_plan_requires_generated_desired_and_exact_original_scope(o
     desired=alter.generate(client,handle,baseline,'endpoint','native-session',changes)[0]
     changed=deepcopy(desired);changed['provenance']['database_target_id']='retained-session:other'
     with pytest.raises(ValueError,match='exact original'):alter.plan(client,handle,baseline,changed,baseline,'endpoint','native-session',changes)
-    with pytest.raises(ValueError,match='Desired DDN differs'):alter.plan(client,handle,baseline,baseline,baseline,'endpoint','native-session',changes)
+    with pytest.raises(ValueError,match='Desired SBN differs'):alter.plan(client,handle,baseline,baseline,baseline,'endpoint','native-session',changes)
     with pytest.raises(ValueError,match='separately from object removal'):
         retained.plan(client,handle,baseline,desired,baseline,'endpoint','native-session',alterations=changes,deletions=['anything'])
 

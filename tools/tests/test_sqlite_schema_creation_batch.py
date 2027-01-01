@@ -1,4 +1,4 @@
-"""Native production DDN creation of relations and their separately declared children."""
+"""Native production SBN creation of relations and their separately declared children."""
 from contextlib import closing
 from copy import deepcopy
 from dataclasses import dataclass

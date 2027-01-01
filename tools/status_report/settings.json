@@ -4,7 +4,7 @@
     "name": "ScratchBird Studio",
     "short": "SBStudio",
     "formerly": "ScratchRobin (Robin)",
-    "naming_note": "The rename is decided and not yet carried out: the program, its files and most of its documents still say ScratchRobin or Robin."
+    "naming_note": "The program, its documents and its website use the new name. The repository, some file names, and the names inside saved files and settings keep the old ones, so that existing set-ups and saved work still open."
   },
   "names": [
     ["SBStudio", "ScratchBird Studio, this project. Formerly ScratchRobin, or Robin."],

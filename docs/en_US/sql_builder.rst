@@ -71,7 +71,7 @@ version of the connected server or library:
 * **DuckDB** has every option. It was checked on DuckDB 1.5.2 only.
 * **MySQL** has no ``MATERIALIZED`` common table expressions, ``DISTINCT
   ON``, full joins, ``CUBE``, ``GROUPING SETS`` or ``GROUP BY ALL``. It was
-  checked on MySQL 9.7.0, the version ScratchRobin supports.
+  checked on MySQL 9.7.0, the version ScratchBird Studio supports.
 * **MariaDB** lacks the same options. ``ROLLUP`` is written ``GROUP BY ...
   WITH ROLLUP``, and MariaDB cannot sort such a result: a query that uses
   both ``ROLLUP`` and ``ORDER BY`` is refused with that reason. It was

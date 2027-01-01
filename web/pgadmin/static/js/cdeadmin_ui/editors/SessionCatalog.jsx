@@ -73,7 +73,7 @@ export default function SessionCatalog({post, ensureSession, databaseTargetId, d
         onChange={value => setPage(value - 1)} />
       {inspected && <Box component="pre" aria-label={(engine==='postgresql' ? 'PostgreSQL' : engine==='duckdb' ? 'DuckDB' : 'SQLite')+' session object properties'}
         sx={{overflow: 'auto', maxHeight: 320, whiteSpace: 'pre-wrap'}}>{JSON.stringify(inspected.native, null, 2)}</Box>}
-      <Button disabled={disabled || busy || !catalog.document} onClick={download}>Download session DDN</Button>
+      <Button disabled={disabled || busy || !catalog.document} onClick={download}>Download session SBN</Button>
       {catalog.document && <>
         <Select label="Session catalog view" value={view} onChange={value => setView(value)}
           options={[{value: '', label: 'Native inventory'}, ...catalog.document.views.map(item => ({value: item.id, label: item.label}))]} />

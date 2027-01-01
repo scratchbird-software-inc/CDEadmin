@@ -1,4 +1,4 @@
-"""Database assets that know and show their state (docs/PROJECT_MANAGER.md PM-AST-13): the link to a Robin connection, the live state read from the Data Manager's
+"""Database assets that know and show their state (docs/PROJECT_MANAGER.md PM-AST-13): the link to a Studio connection, the live state read from the Data Manager's
 connection service, the kept result of a real check, and starting several at once. Real embedded Firebird stores; the Data Manager's connections are a fake that answers
 the way ToolConnections does."""
 

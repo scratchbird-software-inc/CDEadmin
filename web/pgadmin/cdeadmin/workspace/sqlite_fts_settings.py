@@ -1,4 +1,4 @@
-"""Native normalized FTS settings and configuration-only DDN transitions."""
+"""Native normalized FTS settings and configuration-only SBN transitions."""
 from copy import deepcopy
 import sqlite3
 

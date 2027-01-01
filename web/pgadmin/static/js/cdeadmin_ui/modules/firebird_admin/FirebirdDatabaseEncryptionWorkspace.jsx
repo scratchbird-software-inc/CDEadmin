@@ -197,7 +197,7 @@ export default function FirebirdDatabaseEncryptionWorkspace({
           )}
 
           <Banner status="info">
-            {gettext('Database-at-rest encryption is distinct from WireCrypt transport encryption and gbak backup encryption. ScratchRobin never stores or handles raw database encryption keys.')}
+            {gettext('Database-at-rest encryption is distinct from WireCrypt transport encryption and gbak backup encryption. ScratchBird Studio never stores or handles raw database encryption keys.')}
           </Banner>
 
           {status && (

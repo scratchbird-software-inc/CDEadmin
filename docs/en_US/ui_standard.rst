@@ -1,8 +1,8 @@
 .. _ui_standard:
 
-*****************************************
-ScratchRobin UI naming, interface and coding standard
-*****************************************
+***********************************************************
+ScratchBird Studio UI naming, interface and coding standard
+***********************************************************
 
 *Owner direction, 2026-12-15. Status: first issue. It consolidates what
 ``ui_unified_design.rst`` and ``compact_forms.rst`` already decide, adds the
@@ -95,7 +95,7 @@ G-2  Every inherited menu action and tool entry point has a provider
      Settings >
      Keyboard Shortcuts now puts a key on any registered command (a filter narrows the 1,263 commands) and removes a
      table key without a replacement (checked 2026-12-26: a removed key does nothing with a real press, the default
-     returns with Reset, and a user key opened About ScratchRobin; the filter boxes were checked with synthetic input
+     returns with Reset, and a user key opened About ScratchBird Studio; the filter boxes were checked with synthetic input
      events because typed text was not delivered); Ctrl+A, Shift+Space, Ctrl+Space, Ctrl+Shift+C, Esc and F2 (Edit Row) are fixed grid keys
      outside the table.
 G-3  Every Query Tool capability is present in the Data Navigator SQL Editor or

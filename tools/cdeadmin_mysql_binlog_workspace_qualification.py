@@ -44,7 +44,7 @@ def qualify(output,executable,*,browser_binary=None,driver_binary=None,use_c=Fal
     from mysql_qualification_support import server,_root_connection
     if engine=='mariadb':
         from mariadb_qualification_support import server
-    app=create_app('ScratchRobin-native-mysql-binlogs');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-mysql-binlogs');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None
     try:
         with server(output/'fixture',**({'gtid_mode':gtid_mode,'keyring':raw} if engine=='mysql' else {})) as (route,_name,owned):

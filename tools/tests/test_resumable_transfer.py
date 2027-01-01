@@ -160,7 +160,7 @@ def test_an_unconfirmed_commit_is_unknown_and_is_settled_only_as_the_count_allow
         return real(self, action)
     monkeypatch.setattr(Auto, 'end', end)
     stopped = post('step', id=job, budget=20).get_json()['data']
-    assert stopped['status'] == 'unknown' and stopped['tables'][0]['pending'] == 100 and 'Robin has not retried' in stopped['note']
+    assert stopped['status'] == 'unknown' and stopped['tables'][0]['pending'] == 100 and 'Studio has not retried' in stopped['note']
     monkeypatch.setattr(Auto, 'end', real)
     assert 'Nothing was run' in post('step', id=job).get_json()['data']['note']                            # nothing after it is written
     assert t.execute('SELECT COUNT(*) FROM people').fetchone()[0] == (200 if really else 100)

@@ -7,7 +7,7 @@ Status: 14 October 2026
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released): the owner direction of that day was added; the qualification results below are dated records and were not re-run.*
 
-ScratchRobin requires Python **3.14 or newer**. The standard CPython 3.14
+ScratchBird Studio requires Python **3.14 or newer**. The standard CPython 3.14
 build is the first installation baseline for this policy. Python 3.15.0 was
 released on 9 October 2026 and is the next version to qualify; a version
 number accepted by the entry point does not by itself establish dependency,
@@ -126,7 +126,7 @@ not replace each provider's live or platform qualification. Existing Python
 The root requirement set did **not** install under Linux CPython 3.14.6t.
 ``pymilvus==2.6.5`` depends on ``orjson``; the selected ``orjson==3.13.0``
 source build rejects free-threaded Python explicitly. ``psycopg[c]`` is also
-under upstream free-threading qualification. Therefore ScratchRobin does not
+under upstream free-threading qualification. Therefore ScratchBird Studio does not
 yet claim a GIL-free full-product runtime, even though the CPython 3.14t
 interpreter itself starts with the GIL disabled.
 

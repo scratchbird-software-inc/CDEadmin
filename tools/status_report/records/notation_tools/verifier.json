@@ -50,7 +50,7 @@
     }
    ],
    "tests": [
-    "tools/tests/test_robin_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors"
+    "tools/tests/test_studio_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors"
    ]
   },
   {
@@ -68,7 +68,7 @@
     }
    ],
    "tests": [
-    "tools/tests/test_robin_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors"
+    "tools/tests/test_studio_scene_host_drawing.py::test_the_scene_carries_the_host_diagnostics_and_a_review_makes_the_missing_ones_errors"
    ]
   },
   {

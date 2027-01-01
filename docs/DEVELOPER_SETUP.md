@@ -1,4 +1,4 @@
-# ScratchRobin (CDEadmin) Developer Onboarding, Docker Estate & Test Database Guide
+# ScratchBird Studio Developer Onboarding, Docker Estate & Test Database Guide
 
 This document provides complete, step-by-step instructions for a new developer cloning the repository for the first time:
 
@@ -17,13 +17,13 @@ This document provides complete, step-by-step instructions for a new developer c
 
 ## 1. Repository Layout & Cloning
 
-ScratchRobin's frontend and schema/diagram tools consume the standalone open **Diagram-Design-Notation (`ddn-next-1`)** library before every build and commit-validating test run. Clone **both** repositories side by side in a local Linux filesystem directory (on WSL2, always use `/home/<user>/...`, never `/mnt/c/...`):
+ScratchBird Studio's frontend and schema/diagram tools consume the standalone open **Diagram-Design-Notation (`ddn-next-1`)** library before every build and commit-validating test run. Clone **both** repositories side by side in a local Linux filesystem directory (on WSL2, always use `/home/<user>/...`, never `/mnt/c/...`):
 
 ```bash
 mkdir -p ~/src
 cd ~/src
 
-# 1. Clone ScratchRobin (CDEadmin) on the shared development branch (master)
+# 1. Clone ScratchBird Studio on the shared development branch (master)
 git clone https://github.com/scratchbird-software-inc/CDEadmin.git
 
 # 2. Clone the mandatory public Diagram-Design-Notation sister repository next to it
@@ -125,7 +125,7 @@ bash tools/development/dev.sh clients
 # 1. Create web/config_local.py (never overwrites an existing config)
 bash tools/development/dev.sh configure
 
-# 2. Initialize the local CDEadmin config database (prompts for your local dev login email & password)
+# 2. Initialize the local ScratchBird Studio config database (prompts for your local dev login email & password)
 bash tools/development/dev.sh init
 
 # 3. Start the web server on http://127.0.0.1:5051
@@ -134,7 +134,7 @@ bash tools/development/dev.sh run
 
 ### 3.2 Building & Launching the Electron Desktop Application (`runtime/`)
 
-ScratchRobin's desktop shell lives in `runtime/` and automatically spawns `.venv/bin/python3 web/CDEadmin.py` internally:
+ScratchBird Studio's desktop shell lives in `runtime/` and automatically spawns `.venv/bin/python3 web/CDEadmin.py` internally:
 
 ```bash
 cd runtime
@@ -145,7 +145,7 @@ corepack yarn install
 sudo chown root:root node_modules/electron/dist/chrome-sandbox
 sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
 
-# Launch the ScratchRobin desktop app with native database client libraries on PATH/LD_LIBRARY_PATH:
+# Launch the ScratchBird Studio desktop app with native database client libraries on PATH/LD_LIBRARY_PATH:
 source ../tools/reference_engine_demos/environment.sh
 corepack yarn start
 ```
@@ -226,7 +226,7 @@ bash tools/development/dev.sh pull all --include-opt-in
 
 ## 5. Processes for Creating, Seeding & Registering Test Databases
 
-ScratchRobin supports three distinct test-database workflows depending on what you are developing or testing.
+ScratchBird Studio supports three distinct test-database workflows depending on what you are developing or testing.
 
 ### Process A: Provision, Seed & Register the Canonical `cdeadmin_demo` Estate
 
@@ -247,7 +247,7 @@ bash tools/development/dev.sh verify firebird
 bash tools/development/dev.sh prepare all
 
 # 2a. Server Mode (`web/config_local.py`): preview & register all 26 demo profiles
-#     (Stop CDEadmin first if it is running; creates an automatic backup of cdeadmin.db)
+#     (Stop ScratchBird Studio first if it is running; creates an automatic backup of cdeadmin.db)
 bash tools/development/dev.sh register --user developer@example.com --dry-run
 bash tools/development/dev.sh register --user developer@example.com
 
@@ -261,7 +261,7 @@ PGADMIN_SERVER_MODE=OFF .venv/bin/python tools/reference_engine_demos/register_d
 
 ### Process B: Create New Isolated Test Databases (`dev.sh create-db`)
 
-When developing schema comparison, DDN roundtrip migrations, destructive DDL operations, or custom fixtures, **do not overwrite `cdeadmin_demo`**. Use `bash tools/development/dev.sh create-db` (`tools/reference_engine_demos/create_test_database.py`) to create an isolated test database, optionally seed it with the field-service schema, apply custom SQL/DDL, and register it directly under your ScratchRobin account:
+When developing schema comparison, DDN roundtrip migrations, destructive DDL operations, or custom fixtures, **do not overwrite `cdeadmin_demo`**. Use `bash tools/development/dev.sh create-db` (`tools/reference_engine_demos/create_test_database.py`) to create an isolated test database, optionally seed it with the field-service schema, apply custom SQL/DDL, and register it directly under your ScratchBird Studio account:
 
 ```bash
 # 1. Preview what will be created (--dry-run makes zero changes):
@@ -272,7 +272,7 @@ bash tools/development/dev.sh create-db \
   --register-user developer@example.com \
   --dry-run
 
-# 2. Create a seeded PostgreSQL test database and register it in ScratchRobin:
+# 2. Create a seeded PostgreSQL test database and register it in ScratchBird Studio:
 bash tools/development/dev.sh create-db \
   --engine postgresql \
   --name dev_erd_roundtrip \
@@ -306,7 +306,7 @@ Supported `--engine` targets for `create-db`:
 
 ### Process C: Adding a Brand-New Reference Engine or Canonical Test Fixture to the Repository
 
-When onboarding a new database engine (or adding a new protocol profile) into ScratchRobin's test estate, complete every item in this checklist so portability and CI gates stay green:
+When onboarding a new database engine (or adding a new protocol profile) into ScratchBird Studio's test estate, complete every item in this checklist so portability and CI gates stay green:
 
 1. **Pin Exact Version Metadata** in [engine_versions.json](../tools/reference_engine_demos/engine_versions.json):
    - Add `{"engine": "<id>", "product": "<Name>", "version": "<exact-semver>", "deployment": "docker"}` (never `:latest`).

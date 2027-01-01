@@ -5,7 +5,7 @@ Moving the configuration store (cdeadmin.db) to Firebird
 
 Status (4 December 2026): **the move is done in code**: the application's default configuration store is a Firebird file (see "Default store and startup budget" below). The page keeps the order in which it was done, so its early sections describe the first step as it was on 2026-11-29. Owner direction: ``cdeadmin.db`` becomes a
 Firebird database as soon as logically possible (``AGENTS.md``, 2026-11-29
-amendment). This is the last SQLite store of ScratchRobin's own; the smaller
+amendment). This is the last SQLite store of ScratchBird Studio's own; the smaller
 stores (surface layouts, SQL snippets, quick queries) are already imported into
 ``user_configuration.fdb``.
 

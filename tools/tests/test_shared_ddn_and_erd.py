@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Tests for the shared server-side DDN library, StoreDDNProcess, Flask routes
+"""Tests for the shared server-side SBN library, StoreDDNProcess, Flask routes
 and ERD 4-level modelling, conversion and drift overlays.
 """
 
@@ -258,9 +258,9 @@ def test_acceptance_policy_a9_and_design_inclusion_pinning_a10(tmp_path):
         ddn_text=_sample_erd_ddn(),
         actor_id=1,
     )
-    # A9: without ScratchRobin permission, accept is forbidden
+    # A9: without ScratchBird Studio permission, accept is forbidden
     with pytest.raises(
-        DesignStoreForbidden, match='ScratchRobin acceptance permission'
+        DesignStoreForbidden, match='ScratchBird Studio acceptance permission'
     ):
         proc.accept_with_policy(
             shared_dim['id'],

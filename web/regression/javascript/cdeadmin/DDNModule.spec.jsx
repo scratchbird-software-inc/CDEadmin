@@ -46,7 +46,7 @@ const asset = {
     files: {'diagram.ddn': 'diagram main {}'}},
 };
 
-describe('DDN first-party module hosting', () => {
+describe('SBN first-party module hosting', () => {
   it('registers both surfaces and all shell contributions', async () => {
     const client = {asset: jest.fn().mockResolvedValue(asset),
       saveDDNAsset: jest.fn()};
@@ -122,7 +122,7 @@ describe('DDN first-party module hosting', () => {
     });
     await expect(architecture.surfaces.toolRegistry.canClose(descriptor, {dirty: true}))
       .resolves.toEqual({allowed: false,
-        reason: 'Save or discard the DDN changes first.'});
+        reason: 'Save or discard the SBN changes first.'});
   });
 
   it('routes every surface toolbar action through non-macro command authority', async () => {
@@ -141,7 +141,7 @@ describe('DDN first-party module hosting', () => {
     expect(invoke).toHaveBeenCalledTimes(7);
   });
 
-  it('fails closed when the asset is not a DDN workspace', async () => {
+  it('fails closed when the asset is not an SBN workspace', async () => {
     const architecture = host({asset: jest.fn().mockResolvedValue({
       asset_type: 'query', content: {},
     })});
@@ -153,12 +153,12 @@ describe('DDN first-party module hosting', () => {
     });
     await expect(architecture.surfaces.restore(descriptor, {
       services: {[PROJECT_ASSET_SERVICE_ID]: service},
-    })).rejects.toThrow('not a DDN workspace');
+    })).rejects.toThrow('not an SBN workspace');
   });
 });
 
 
-it('preserves native baseline attachments through generic project editing without sending them to DDN', async () => {
+it('preserves native baseline attachments through generic project editing without sending them to SBN', async () => {
   const baseline=asset.content;
   const metadata={scope:{endpoint_id:'owned',database_target_id:'native-target',kind:'relations'}};
   const nativeAsset={...asset,metadata,content:{...asset.content,mysqlDesign:{baseline}}};

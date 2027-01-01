@@ -1,8 +1,8 @@
 .. _project_shell_behaviour:
 
-***************************************************************
-ScratchRobin Project Framework and Application Shell Behaviour
-***************************************************************
+********************************************************************
+ScratchBird Studio Project Framework and Application Shell Behaviour
+********************************************************************
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 87 of 174 labels and names this page puts in emphasis or literal text are present in the application's source. **87 were not found**: "0–24px", "1 docked item", "100% of Area 3", "2+ docked items", "Application List", "Area 1 — Top Menu", "Area 2 — Side Menu", "Area 3" and 79 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
@@ -13,7 +13,7 @@ behavioural contract without altering the rules below.
 Overview
 ========
 
-ScratchRobin (the overall **project** frame) provides a single unified
+ScratchBird Studio (the overall **project** frame) provides a single unified
 multi-application workbench composed of:
 
 1. **Unified ``t_actions`` Registry** — the single central control table for
@@ -162,7 +162,7 @@ Area 1 — Top Menu (Base UI ``NavigationMenu`` & Internationalization)
     ``ProjectNavigationMenuStyles.js``:
 
     * High-contrast light and dark bar surfaces (``data-tone="light" | "dark"``)
-      where the ScratchRobin System Icon, top-level pill triggers, rotating
+      where the ScratchBird Studio System Icon, top-level pill triggers, rotating
       chevron icons, Language selector, and Light/Dark switcher remain clearly
       legible in every theme.
     * Smooth CSS-variable-driven popup sizing and positioning
@@ -194,7 +194,7 @@ Area 1 — Top Menu (Base UI ``NavigationMenu`` & Internationalization)
 
 * **Baseline Project Top Menu Indices**:
 
-  * ``0`` — **System Icon** (ScratchRobin icon -> Lock Screen / Logout /
+  * ``0`` — **System Icon** (ScratchBird Studio icon -> Lock Screen / Logout /
     Cancel dialog)
   * ``1..59`` — Open indices before ``Applications``
   * ``60`` — **Applications**:

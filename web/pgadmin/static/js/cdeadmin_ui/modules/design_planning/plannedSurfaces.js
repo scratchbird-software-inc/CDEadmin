@@ -16,7 +16,7 @@ export const STATE = Object.freeze({built: 'Built', partly: 'Partly', not_built:
 export const PLANNED_SURFACES = Object.freeze([
   {
     id: 'landscapes', label: 'Landscapes', summary: 'System diagrams of servers, databases, hosts and the links between them, with live status.',
-    waits: ['Health Reporter (the status overlay; the Health Reporter status views exist, no link to a drawn element yet)', 'DDN profiles network.basic@1 and network.rack@1 (confirm they work in the shared libraries)'],
+    waits: ['Health Reporter (the status overlay; the Health Reporter status views exist, no link to a drawn element yet)', 'SBN profiles network.basic@1 and network.rack@1 (confirm they work in the shared libraries)'],
     rows: [
       ['DP-LAND-01', 'Generate a landscape from the registered servers, database targets, replication links and hosts', 'not_built', 'The estate data exists (connections, assets); no generator or surface.'],
       ['DP-LAND-02', 'Hand-drawn landscapes with elements bound to a connection, host or asset', 'not_built', ''],
@@ -28,20 +28,20 @@ export const PLANNED_SURFACES = Object.freeze([
   },
   {
     id: 'whiteboards', label: 'Whiteboards', summary: 'Free-form drafting with name-only boxes and links, before the details are known. Nothing touches a database.',
-    waits: ['DDN: confirm the profile offers a freehand pen and sticky notes (DP-WB-P1), otherwise they are removed'],
+    waits: ['SBN: confirm the profile offers a freehand pen and sticky notes (DP-WB-P1), otherwise they are removed'],
     rows: [
       ['DP-WB', 'A stand-alone whiteboard for any subject (decision 2)', 'not_built', 'The conceptual level of a data model is a whiteboard and can be promoted to a typed design (DP-ERD-03, built).'],
-      ['DP-WB-P1', 'Freehand pen and sticky notes', 'not_built', 'Proposal; needs DDN confirmation.'],
+      ['DP-WB-P1', 'Freehand pen and sticky notes', 'not_built', 'Proposal; needs SBN confirmation.'],
     ],
   },
   {
     id: 'mindmaps', label: 'Mind maps', summary: 'Branches that link to work items, tickets, assets and database objects, exported as an outline or an image.',
-    waits: ['DDN: mindmap.basic@1 and its layout (named in the workspace allow-list only)', 'Project Manager work items (built; no link from a branch yet) for branch status'],
+    waits: ['SBN: mindmap.basic@1 and its layout (named in the workspace allow-list only)', 'Project Manager work items (built; no link from a branch yet) for branch status'],
     rows: [
       ['DP-MM-01', 'Create, edit, collapse and expand branches; reorder by drag', 'not_built', ''],
       ['DP-MM-02', 'A branch links to a work item or ticket and shows its status with "as of"', 'not_built', 'Waits on Project Manager work items.'],
       ['DP-MM-03', 'A branch links to an asset, connection, table or diagram element', 'not_built', 'Assets exist in the Project Manager.'],
-      ['DP-MM-04', 'Notes on a branch (DDNN)', 'not_built', 'Waits on DDNN support in the DDN tools.'],
+      ['DP-MM-04', 'Notes on a branch (DDNN)', 'not_built', 'Waits on DDNN support in the SBN tools.'],
       ['DP-MM-05', 'Export as a Markdown outline, SVG, PNG and PDF', 'not_built', ''],
       ['DP-MM-06', 'Create local work items from selected branches', 'not_built', ''],
     ],
@@ -69,12 +69,12 @@ export const PLANNED_SURFACES = Object.freeze([
   },
   {
     id: 'notations', label: 'More notations', summary: 'Chen ERD, UML class diagrams and general diagrams (flowchart, architecture), offered only when each works.',
-    waits: ['DDN profiles (chen.*, uml.structure.*, flow.*, c4.*, bpmn.process@1, state.*, dfd.yourdon@1, archimate.basic@1) and a catalogue mapping in Robin for the database-linked ones'],
+    waits: ['SBN profiles (chen.*, uml.structure.*, flow.*, c4.*, bpmn.process@1, state.*, dfd.yourdon@1, archimate.basic@1) and a catalogue mapping in Studio for the database-linked ones'],
     rows: [
-      ['DP-NOT', 'Crow\'s foot ERD and the DDN relations graph', 'built', 'Available.'],
+      ['DP-NOT', 'Crow\'s foot ERD and the SBN relations graph', 'built', 'Available.'],
       ['DP-NOT', 'Chen ERD', 'not_built', 'Listed as planned, not offered (DP-D11).'],
       ['DP-NOT', 'UML class diagram', 'not_built', 'Listed as planned, not offered (DP-D11).'],
-      ['DP-NOT', 'General diagrams (flowchart, architecture)', 'not_built', 'Not offered until confirmed to render like the DDN reference.'],
+      ['DP-NOT', 'General diagrams (flowchart, architecture)', 'not_built', 'Not offered until confirmed to render like the SBN reference.'],
     ],
   },
   {

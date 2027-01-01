@@ -27,5 +27,5 @@ try {
   if(header===null) throw new Error();
   process.stdout.write(JSON.stringify({header,rows}));
 } catch {
-  process.stderr.write('Invalid static native data DDN workspace.');process.exitCode=1;
+  process.stderr.write('Invalid static native data SBN workspace.');process.exitCode=1;
 }

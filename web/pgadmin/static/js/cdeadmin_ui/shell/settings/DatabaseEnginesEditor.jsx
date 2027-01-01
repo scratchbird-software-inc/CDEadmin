@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Database Engines On/Off Registry Editor
+// ScratchBird Studio — Database Engines On/Off Registry Editor
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

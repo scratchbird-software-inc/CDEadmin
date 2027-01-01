@@ -1,5 +1,5 @@
 /*
- * NativeDataImport: read a native data DDN, preview the typed import for a captured table, prepare a review and apply it once. The host decides every rule;
+ * NativeDataImport: read a native data SBN, preview the typed import for a captured table, prepare a review and apply it once. The host decides every rule;
  * these tests check what the person sees and which actions the component posts.
  */
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
@@ -23,7 +23,7 @@ function file(text) {
 
 async function previewed(post) {
   render(<Import post={post} databaseTargetId="t1" engine="postgresql" objects={OBJECTS} />);
-  fireEvent.change(screen.getByLabelText('postgresql native data DDN'), {target: {files: [file('ddn text')]}});
+  fireEvent.change(screen.getByLabelText('postgresql native data SBN'), {target: {files: [file('ddn text')]}});
   await waitFor(() => expect(screen.getByRole('combobox', {name: 'Native destination table'})).not.toHaveAttribute('aria-disabled', 'true'));
   fireEvent.mouseDown(screen.getByRole('combobox', {name: 'Native destination table'}));
   fireEvent.click(await screen.findByRole('option', {name: 'public.orders'}));

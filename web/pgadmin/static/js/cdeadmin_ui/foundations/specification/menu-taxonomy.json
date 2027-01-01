@@ -109,7 +109,7 @@
       "Publish/Deploy"
     ],
     "Tools": [
-      "DDN",
+      "SBN",
       "ETL",
       "CDC",
       "Lineage",

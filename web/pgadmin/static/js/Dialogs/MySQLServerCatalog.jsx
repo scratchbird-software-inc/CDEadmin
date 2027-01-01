@@ -85,7 +85,7 @@ export default function MySQLServerCatalog({post, engine='mysql'}) {
           {item.display_name || item.database} ({item.database})</MenuItem>)}
       </TextField>
       <Button disabled={busy || !targets.length || targets.length > 32} onClick={() => capture(true)}>Capture selected databases</Button>
-      <Button disabled={busy || !result} onClick={download}>Download DDN collection</Button>
+      <Button disabled={busy || !result} onClick={download}>Download SBN collection</Button>
       <TextField select size="small" label="Captured scope" value={scope} disabled={busy || !result}
         onChange={event => {
           const selected = event.target.value; setScope(selected);
@@ -95,7 +95,7 @@ export default function MySQLServerCatalog({post, engine='mysql'}) {
         {(result?.databases || []).map(item => <MenuItem value={item.target_id} key={item.target_id}>
           {result.registered_targets.find(target => target.target_id === item.target_id)?.display_name || item.target_id}</MenuItem>)}
       </TextField>
-      {shown?.views && <TextField select size="small" label="Server collection DDN view" value={view} disabled={busy}
+      {shown?.views && <TextField select size="small" label="Server collection SBN view" value={view} disabled={busy}
         onChange={event => setView(event.target.value)}>
         {shown.views.map(item => <MenuItem value={item.id} key={item.id}>{item.label}</MenuItem>)}
       </TextField>}
@@ -109,16 +109,16 @@ export default function MySQLServerCatalog({post, engine='mysql'}) {
         <MenuItem value="">Select saved receipt</MenuItem>
         {receipts.map(item => <MenuItem key={item.review_id} value={item.review_id}>{item.review_id}: {item.state}</MenuItem>)}
       </TextField>}
-      <Alert severity="info">Author explicit {engine}_change instructions in the server DDN. Missing selections never remove objects.
+      <Alert severity="info">Author explicit {engine}_change instructions in the server SBN. Missing selections never remove objects.
         Server operations have independent native effects. Use an exclusive administration window; automatic retry is disabled.</Alert>
-      <Button component="label" disabled={busy}>Read desired server DDN<input hidden type="file" accept=".json,.ddn" onChange={async event => {
+      <Button component="label" disabled={busy}>Read desired server SBN<input hidden type="file" accept=".json,.ddn" onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; if(!file) return;
         const token = serial.current;
-        try {if(file.size > 8 * 1024 * 1024) throw new Error('Server DDN exceeds 8 MiB');
+        try {if(file.size > 8 * 1024 * 1024) throw new Error('Server SBN exceeds 8 MiB');
           const text = await file.text(); if(token === serial.current) {setSource(text); setPlan(null); setReview(null); setConfirmed(false);}}
         catch(failure) {if(token === serial.current) setError(failure.message);}
       }} /></Button>
-      <TextField multiline minRows={4} maxRows={12} fullWidth label="Desired server DDN workspace" value={source} disabled={busy}
+      <TextField multiline minRows={4} maxRows={12} fullWidth label="Desired server SBN workspace" value={source} disabled={busy}
         onChange={event => {setSource(event.target.value); setPlan(null); setReview(null); setConfirmed(false);}} />
       <Button disabled={busy || !baseline} onClick={() => native('plan')}>Preview native server changes</Button>
       <Button disabled={busy || !plan?.ready_for_review || Boolean(review)} onClick={() => native('review')}>Prepare server review</Button>

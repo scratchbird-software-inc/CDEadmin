@@ -344,7 +344,7 @@ def create_flask_app(app_dir: Path):
             p.parent.mkdir(parents=True, exist_ok=True)
         setattr(config, attr, str(p))
     from pgadmin import create_app
-    app = create_app('ScratchRobin-batch23-qualification')
+    app = create_app('SBStudio-batch23-qualification')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     app.run_before_app_start()

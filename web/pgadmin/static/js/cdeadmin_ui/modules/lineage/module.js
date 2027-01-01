@@ -166,8 +166,8 @@ function moduleCommands() {
       execute: (args, context) => {
         const {service, id} = sessionFrom(args, context); return service.exportOpenLineage(id);
       }}),
-    command({id: 'lineage.view.open_ddn', label: 'Open Lineage in DDN',
-      description: 'Open a non-authoritative DDN projection bound to stable lineage references.',
+    command({id: 'lineage.view.open_ddn', label: 'Open Lineage in SBN',
+      description: 'Open a non-authoritative SBN projection bound to stable lineage references.',
       permission: ['lineage.view'], validateArguments: (args) => sessionArguments(args),
       execute: (args, context) => {
         const {service, id} = sessionFrom(args, context); const projection = service.openDDN(id);

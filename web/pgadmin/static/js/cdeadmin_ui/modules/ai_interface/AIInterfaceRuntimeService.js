@@ -516,7 +516,7 @@ export class AIInterfaceRuntimeService {
 
   toolProposal(input, context={}) {
     actor(context, 'ai.delegate_draft');
-    exact(input, ['commandId', 'arguments'], 'AI ScratchRobin command proposal');
+    exact(input, ['commandId', 'arguments'], 'AI ScratchBird Studio command proposal');
     if(!this.toolCatalog) throw new Error('AI Tool Catalog is unavailable.');
     noRawSecrets(input.arguments ?? {}, 'AI proposed command arguments');
     return this.toolCatalog.propose({commandId: required(input.commandId,
@@ -526,7 +526,7 @@ export class AIInterfaceRuntimeService {
   executeTool(input, context={}) {
     actor(context, 'ai.delegate_write');
     exact(input, ['commandId', 'arguments', 'decision'],
-      'AI ScratchRobin command execution');
+      'AI ScratchBird Studio command execution');
     if(!this.toolCatalog) throw new Error('AI Tool Catalog is unavailable.');
     return this.toolCatalog.invokeCommand(input.commandId, input.arguments,
       input.decision, context);

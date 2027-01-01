@@ -86,7 +86,7 @@ function parseSimpleWktOrGeoJson(rawText) {
 
 /**
  * MYSQL-UI-07 (SR-F-030202): Dedicated MySQL Spatial WKT / EWKT / GeoJSON / SRID
- * Cell Viewer & Editor with DDN `geo.outline@1` Preview.
+ * Cell Viewer & Editor with SBN `geo.outline@1` Preview.
  */
 export function DataMySQLSpatialDialog({
   open,
@@ -200,7 +200,7 @@ export function DataMySQLSpatialDialog({
           <Panel variant="outlined" style={{padding: 8}}>
             <Stack gap="compact">
               <Stack direction="row" gap="standard" style={{alignItems: 'center', justifyContent: 'space-between'}}>
-                <strong>{gettext('DDN Geometry Outline Preview')}</strong>
+                <strong>{gettext('SBN Geometry Outline Preview')}</strong>
                 <Badge label={srid === 4326 ? 'WGS 84 (SRID 4326)' : `Cartesian (SRID ${srid})`} status="info" />
               </Stack>
               <Box style={{height: 220, overflow: 'auto'}}>

@@ -285,7 +285,7 @@ def init_app(app) -> None:
 
     @route('/<job_id>/displays/<name>/ddn', methods=['GET'])
     def display_ddn_route(job_id, name):
-        """The DDN document of a display, built from its datasource's current rows."""
+        """The SBN document of a display, built from its datasource's current rows."""
         def go():
             from .display import MAX_ROWS, aggregate_rows, apply_date_grain, apply_filters, apply_result_policy, category_of, viewer_ddn
             j = fetch(job_id)
@@ -304,10 +304,10 @@ def init_app(app) -> None:
                 columns, rows = table['columns'], table['rows']
                 data = {'stale': table['stale'], 'state': table['state']}
                 ddn_text = viewer_ddn(display, columns, rows)
-                # ScratchRobin draws the document itself, on the host: the scene is laid out and cut into tiles here (robin_scene_engine), so the
-                # browser only paints the tiles it is sent; it never runs the DDN project's example runtime.
-                from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene, slice_scene_response
-                scene = slice_scene_response(compile_robin_scene(ddn_text, view_id=None, tile_size=1024))
+                # ScratchBird Studio draws the document itself, on the host: the scene is laid out and cut into tiles here (studio_scene_engine), so the
+                # browser only paints the tiles it is sent; it never runs the SBN project's example runtime.
+                from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene, slice_scene_response
+                scene = slice_scene_response(compile_studio_scene(ddn_text, view_id=None, tile_size=1024))
                 return {'ddn_text': ddn_text, 'scene': scene, 'display': display, 'category': category_of(display, columns, rows),
                         'row_count': len(rows), 'stale': bool(data.get('stale')), 'state': data.get('state')}
             result, reused = RESULTS.run(make_key(j['job_id'], uid(), display, chosen, j.get('version')), ttl, compute, bypass=request.args.get('fresh') == '1')
@@ -361,7 +361,7 @@ def init_app(app) -> None:
 
     @route('/import/monitoring', methods=['POST'])
     def import_monitoring():
-        """A monitoring dashboard (its DDN, ``ddn_text``) as a new job of static metric cards.  Nothing live, no binding, no credential."""
+        """A monitoring dashboard (its SBN, ``ddn_text``) as a new job of static metric cards.  Nothing live, no binding, no credential."""
         b = body()
         return respond(lambda: service().import_monitoring(uid(), str(b.get('ddn_text') or ''), str(b.get('title') or '')))
 
@@ -468,7 +468,7 @@ def init_app(app) -> None:
 
     @route('/<job_id>/git/commit', methods=['POST'])
     def git_commit(job_id):
-        """Commit the job's DDN file to its repository (local only; nothing is pushed)."""
+        """Commit the job's SBN file to its repository (local only; nothing is pushed)."""
         return respond(lambda: service().commit_to_git(uid(), job_id, trigger='manual', message=str(body().get('message') or '')[:200]))
 
     @route('/<job_id>/git/restore', methods=['POST'])

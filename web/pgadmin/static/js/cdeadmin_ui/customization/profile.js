@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin interface-customization persistence contracts.
+// ScratchBird Studio interface-customization persistence contracts.
 /////////////////////////////////////////////////////////////
 
 import {
@@ -165,7 +165,7 @@ export function exportCustomizationProfile(draft, appearance={}) {
 export function importCustomizationProfile(input) {
   const candidate = objectValue(input);
   if(candidate.schema !== 'cdeadmin.interface-profile.v1') {
-    throw new TypeError('The file is not a ScratchRobin interface profile.');
+    throw new TypeError('The file is not a ScratchBird Studio interface profile.');
   }
   return Object.freeze({
     appearance: normalizeAppearanceCustomizations(candidate.presentation),

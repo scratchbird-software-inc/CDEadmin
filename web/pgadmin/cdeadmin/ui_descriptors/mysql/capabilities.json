@@ -857,7 +857,7 @@
           "tier": 1,
           "mutation_class": "read",
           "support_state": "implemented",
-          "notes": "Server DDN retains runtime facts; usage counts are observations, not DDL intent."
+          "notes": "Server SBN retains runtime facts; usage counts are observations, not DDL intent."
         },
         {
           "operation_id": "create",
@@ -1089,7 +1089,7 @@
           "tier": 1,
           "mutation_class": "read",
           "support_state": "implemented",
-          "notes": "All 11 native PLUGINS fields are retained in explorer and server DDN."
+          "notes": "All 11 native PLUGINS fields are retained in explorer and server SBN."
         },
         {
           "operation_id": "create",

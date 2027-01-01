@@ -6,5 +6,5 @@ read-only CDEadmin First-Party Module Specifications package, version 1.0.
 
 The runtime never reads the external specification package. Provider support
 is unknown until a provider registers and evidences the complete Lineage
-adapter contract. OpenLineage content is version-preserved and DDN remains a
+adapter contract. OpenLineage content is version-preserved and SBN remains a
 non-authoritative projection.

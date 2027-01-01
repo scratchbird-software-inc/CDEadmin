@@ -1405,7 +1405,7 @@ export class DesignStoreClient {
 /**
  * Shared task-designer session controller used by the ERD, cube, BI and
  * screen-mesh designers. Delegates calculation, layered layout and tiling
- * to the server while exposing validated DDN snapshots for the single
+ * to the server while exposing validated SBN snapshots for the single
  * shared DDNViewerSurface.
  */
 export class SharedDDNTaskController {

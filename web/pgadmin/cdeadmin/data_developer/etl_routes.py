@@ -10,7 +10,7 @@
 """Routes of the Pipelines page (docs/DATA_DEVELOPER.md DD-ETL): ``/cdeadmin/data_developer/etl/...``.
 
 Saving and previewing need only the sign-in (a definition is the person's own and a preview reads and writes nothing); running needs ``dd.etl.run`` (a proposed key), the target's
-name typed and, for a pipeline that replaces the target's rows, an explicit confirmation. A run is recorded when it starts and when it ends. Running *on a schedule, while Robin
+name typed and, for a pipeline that replaces the target's rows, an explicit confirmation. A run is recorded when it starts and when it ends. Running *on a schedule, while Studio
 is locked, with delegated credentials* (the report scheduler's pattern) is **not built**: a run here is started by a person and uses that person's access.
 """
 
@@ -164,7 +164,7 @@ def run_definition(app, owner: int, store, pipeline_id: str, version: int, defin
     activity_hooks.pipeline_finished(owner, {'done': 'ok', 'failed': 'failed', 'unknown': 'unknown'}[state], duration_ms=int((time.monotonic() - started) * 1000))
     note = {'done': 'The rows were written in one transaction.' if written else 'There was nothing to write.',
             'failed': 'The run failed. Nothing was written.',
-            'unknown': 'The outcome is unknown. Robin has not retried and will not, and will not start this pipeline again until you have looked at the target and settled the run.'}[state]
+            'unknown': 'The outcome is unknown. Studio has not retried and will not, and will not start this pipeline again until you have looked at the target and settled the run.'}[state]
     return {'run': run_id, 'state': state, 'rows_read': got['read'], 'rows_written': written, 'rows_rejected': rejected, 'idempotent': etl.idempotent(definition),
             'lineage': lineage, 'detail': detail, 'note': note + ('' if etl.idempotent(definition) else ' This pipeline appends, so running it again adds the rows again.')}
 

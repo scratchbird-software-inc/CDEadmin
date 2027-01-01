@@ -1,4 +1,4 @@
-"""Document authorized native catalog observations in public DDN data records."""
+"""Document authorized native catalog observations in public SBN data records."""
 
 from datetime import datetime, timezone
 import hashlib
@@ -112,7 +112,7 @@ def build_export(resources, *, endpoint_id, target_id, generation,
         provenance['consistency'] = 'retained native session; includes pending catalog changes'
     if native_model:
         # A host capture is already structured metadata, not imported notation.
-        # Decode its JSON exactly like imported metadata, without a DDN detour.
+        # Decode its JSON exactly like imported metadata, without an SBN detour.
         from decimal import Decimal
         rows = {}
         for item in items:
@@ -154,7 +154,7 @@ def build_export(resources, *, endpoint_id, target_id, generation,
         size = _units(ddn.record_definition(record['identity'], record['title'], record['fields'],
             module=f'scratchrobin.{engine}.catalog', block='catalog_999', uid=record['uid'])) + len(identity) + 100
         if size > MAX_DDN_UNITS - 20000:
-            raise ValueError('Record exceeds the paired DDN per-file limit')
+            raise ValueError('Record exceeds the paired SBN per-file limit')
         if current and (len(current) == VIEW_LIMIT or units + size > MAX_DDN_UNITS - 20000):
             pages.append(current)
             current, units = [], 0
@@ -179,7 +179,7 @@ def build_export(resources, *, endpoint_id, target_id, generation,
     header = ddn.header(f'scratchrobin.{engine}.catalog')
     files, parts = {}, [blocks[-1]]
     if _units(header + parts[0]) > MAX_DDN_UNITS:
-        raise ValueError('Provenance exceeds the paired DDN per-file limit')
+        raise ValueError('Provenance exceeds the paired SBN per-file limit')
     def flush():
         name = 'catalog.ddn' if not files else f'catalog-{len(files) + 1}.ddn'
         files[name] = header + '\n'.join(parts)
@@ -205,7 +205,7 @@ def build_export(resources, *, endpoint_id, target_id, generation,
     multi = len(files) > 1
     download = _json(snapshot) if multi else files['catalog.ddn']
     if len(download.encode('utf-8')) > MAX_BYTES:
-        raise ValueError('Catalog exceeds the 8 MiB DDN export limit')
+        raise ValueError('Catalog exceeds the 8 MiB SBN export limit')
     result = {'snapshot': snapshot, 'provenance': provenance, 'views': view_metadata,
               'filename': f'{engine}-catalog.ddn-workspace.json' if multi else f'{engine}-catalog.ddn',
               'sha256': hashlib.sha256(download.encode('utf-8')).hexdigest()}

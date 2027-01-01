@@ -102,12 +102,12 @@ def validate_identity(identity):
     product = identity.get('product')
     if not isinstance(product, dict):
         raise ProductIdentityError('product must be an object')
-    # Owner direction 2026-11-07: the product is ScratchRobin (short name
-    # Robin); short_name stays the cdeadmin path and namespace token.
-    if _require_string(product, 'display_name', 'product') != 'ScratchRobin':
-        raise ProductIdentityError('product.display_name must be ScratchRobin')
-    if _require_string(product, 'display_short_name', 'product') != 'Robin':
-        raise ProductIdentityError('product.display_short_name must be Robin')
+    # Owner direction 2026-11-07: the product is ScratchBird Studio (short name
+    # SBStudio); short_name stays the cdeadmin path and namespace token.
+    if _require_string(product, 'display_name', 'product') != 'ScratchBird Studio':
+        raise ProductIdentityError('product.display_name must be ScratchBird Studio')
+    if _require_string(product, 'display_short_name', 'product') != 'SBStudio':
+        raise ProductIdentityError('product.display_short_name must be SBStudio')
     if _require_string(product, 'short_name', 'product') != 'cdeadmin':
         raise ProductIdentityError('product.short_name must be cdeadmin')
     if product.get('identity_status') != 'hard-fork':
@@ -129,7 +129,7 @@ def validate_identity(identity):
         )
     if product.get('release_ready') is not False:
         raise ProductIdentityError(
-            'ScratchRobin cannot be release-ready before release approvals'
+            'ScratchBird Studio cannot be release-ready before release approvals'
         )
 
     namespaces = identity.get('namespaces')
@@ -179,7 +179,7 @@ def validate_identity(identity):
         raise ProductIdentityError('update_channel must be an object')
     if update.get('enabled') is not False:
         raise ProductIdentityError(
-            'ScratchRobin update channel must be disabled until release '
+            'ScratchBird Studio update channel must be disabled until release '
             'approval'
         )
     if _require_string(update, 'channel_id', 'update_channel').casefold() \

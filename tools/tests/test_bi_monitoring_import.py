@@ -11,7 +11,7 @@ def row(*cells):
 
 
 def document(rows):
-    head = ('version ddn-next-1\n// ScratchRobin mapping: scratchrobin.firebird.monitoring\n\n'
+    head = ('version ddn-next-1\n// ScratchBird Studio mapping: scratchrobin.firebird.monitoring\n\n'
             'source "metric_feed" as "host"\n    with\n        id "metric_feed"\n\n'
             'data "observations"\n    with\n        id "observations"\n        columns\n'
             + ''.join(f'            item\n                id "{c}"\n                type "text"\n' for c in ('id', 'panel', 'measure', 'value', 'unit', 'rate'))

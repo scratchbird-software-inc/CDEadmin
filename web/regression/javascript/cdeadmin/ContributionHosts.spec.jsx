@@ -73,7 +73,7 @@ describe('InspectorHost', () => {
       validation: [{id: 'one', message: 'A warning'}]});
     const inspector = new ContributionRegistry('inspector');
     inspector.register({id: 'inspector.ddn', moduleId: 'module.ddn',
-      label: 'DDN validation',
+      label: 'SBN validation',
       when: (value) => value.surfaceId.startsWith('diagram.ddn.'),
       render: (value) => value.validation});
     const toolbox = new ContributionRegistry('toolbox');
@@ -84,11 +84,11 @@ describe('InspectorHost', () => {
     expect(screen.getByRole('tabpanel', {name: 'Properties'})).toHaveTextContent(
       'Core properties'
     );
-    fireEvent.click(screen.getByRole('tab', {name: 'DDN validation'}));
-    expect(screen.getByRole('tabpanel', {name: 'DDN validation'}))
+    fireEvent.click(screen.getByRole('tab', {name: 'SBN validation'}));
+    expect(screen.getByRole('tabpanel', {name: 'SBN validation'}))
       .toHaveTextContent('A warning');
     act(() => context.update({surfaceId: 'query.sql'}));
-    expect(screen.queryByRole('tab', {name: 'DDN validation'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', {name: 'SBN validation'})).not.toBeInTheDocument();
   });
 
   it('enables toolbox keyboard insertion only when the surface supplies authority', () => {

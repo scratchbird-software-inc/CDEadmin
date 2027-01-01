@@ -1,7 +1,7 @@
 import { validatePublication, bindPublication } from 'sources/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
 import viewer, { setupDDNDOM, libraries } from './ddnTestRuntime';
 import { postgresqlDashboardFiles, postgresqlFleetFiles } from 'sources/cdeadmin_ui/integrations/ddn/postgresqlDashboard';
-describe('PostgreSQL native DDN dashboard', () => {
+describe('PostgreSQL native SBN dashboard', () => {
   beforeAll(setupDDNDOM);
   const group = (rows, extra = {}) => ({
     status: 'available',
@@ -97,7 +97,7 @@ describe('PostgreSQL native DDN dashboard', () => {
     await expect(bindPublication(libraries, clean, scope, files, 'postgresql')).resolves.toBeDefined();
     await expect(validatePublication(libraries, draft, scope, 'firebird')).rejects.toThrow();
   });
-  // Builds a 30-endpoint DDN workspace and renders all three pages: about
+  // Builds a 30-endpoint SBN workspace and renders all three pages: about
   // 8 s on an idle host (2026-11-03) and 15-18 s under load, against the
   // 18 s suite default. The limit covers that, not slower behaviour.
   it('retains every server observation across bounded dashboard pages', async () => {
@@ -204,7 +204,7 @@ describe('PostgreSQL native DDN dashboard', () => {
       workspace.destroy();
     }
   });
-  it.each(['server', 'database'])('renders native %s data using the actual DDN runtime', async scope => {
+  it.each(['server', 'database'])('renders native %s data using the actual SBN runtime', async scope => {
     const files = postgresqlDashboardFiles(snapshot({
       ...sample,
       scope

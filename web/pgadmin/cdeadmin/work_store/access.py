@@ -11,14 +11,14 @@
 
 Two layers, both kept in the local store (``work.fdb``):
 
-* **Capabilities** are Robin permissions a role holds (``pm.people.edit``, ``pm.assets.types``, ``pm.oncall.edit``, ``pm.share``). They gate the store-wide things: editing
+* **Capabilities** are Studio permissions a role holds (``pm.people.edit``, ``pm.assets.types``, ``pm.oncall.edit``, ``pm.share``). They gate the store-wide things: editing
   the people directory, defining asset types, keeping the on-call rota, and sharing with everyone. An Administrator holds them all. A user object that cannot say what it
   holds holds nothing.
 * **Grants** share one owner's record, or all of an owner's records of one kind, with a principal at a level. Every record has an owner (the person who made it); the owner
   always has the level *manage*. A grant names the kind (incident, work_item, runbook, rota, handover), the record (``*`` for all of the owner's records of that
-  kind), the principal (a Robin *user*, a *team* of the people directory, or *everyone*) and the level: **view** (read), **edit** (read and change) or **manage** (also share).
+  kind), the principal (a Studio *user*, a *team* of the people directory, or *everyone*) and the level: **view** (read), **edit** (read and change) or **manage** (also share).
 
-A person is in a team when the directory has them (by Robin user) as a member of it or of a team inside it, so a grant to a department reaches the teams below it. The
+A person is in a team when the directory has them (by Studio user) as a member of it or of a team inside it, so a grant to a department reaches the teams below it. The
 highest level any grant gives wins. Nothing here removes a record or a permission another module holds. Assets and their types are shared by the whole installation (they have no owner
 to share from); who may define a type is the ``pm.assets.types`` capability. Per-asset or per-type restriction is not built.
 """
@@ -56,7 +56,7 @@ def _now() -> str:
 
 
 def holds(user, permission: str) -> bool:
-    """Whether a Robin user holds a capability. A user that cannot say holds nothing; an Administrator holds all."""
+    """Whether a Studio user holds a capability. A user that cannot say holds nothing; an Administrator holds all."""
     for name, args in (('has_permission', (permission,)), ):
         check = getattr(user, name, None)
         if callable(check):
@@ -87,7 +87,7 @@ class Access:
 
     # -- who someone is ---------------------------------------------------------------------------------------------
     def team_ids(self, user_id) -> set[str]:
-        """The teams a Robin user is in, and the teams those sit inside."""
+        """The teams a Studio user is in, and the teams those sit inside."""
         person = self.people.find_by_user(user_id)
         if person is None:
             return set()
@@ -184,7 +184,7 @@ class Access:
             if principal_kind == 'team':
                 self.people.get_team(principal_id)
             elif principal_kind == 'user' and not principal_id.isdigit():
-                raise WorkStoreError('A user is the number of a Robin user.')
+                raise WorkStoreError('A user is the number of a Studio user.')
         if principal_kind == 'user' and int(principal_id) == int(owner_id):
             raise WorkStoreError('A record is always its owner\'s; there is nothing to share with the owner.')
         row = {'id': str(uuid7()), 'owner_id': int(owner_id), 'kind': kind, 'resource_id': resource_id, 'principal_kind': principal_kind, 'principal_id': principal_id,

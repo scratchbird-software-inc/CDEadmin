@@ -53,7 +53,7 @@ def workspace(args):
     from pgadmin.cdeadmin.workspace.mysql_deployment import Deployment,DeploymentError
     if not config.CONFIG_DATABASE_URI and not Path(config.SQLITE_PATH).is_file():
         raise DeploymentError('Initialize the application configuration database before using deployment automation')
-    app=create_app('ScratchRobin-mysql-deployment-cli');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-mysql-deployment-cli');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     # Native endpoint credential and logout hooks use the application's session
     # identity even in a headless local request. setup.py's cookie-only CLI
     # session is insufficient for those hooks.

@@ -50,7 +50,7 @@ def test_repair_keeps_attachment_free_shared_form_and_native_warnings():
     assert task['workspace_scope'] == 'server_service'
     assert {f['field_id'] for f in task['form']['fields']} == {
         'repair_action', 'repair_modifiers', 'parallel_workers', 'no_linger', 'role'}
-    assert 'ScratchRobin host' in task['form']['notes']
+    assert 'ScratchBird Studio host' in task['form']['notes']
     assert 'discard damaged records' in ' '.join(repair.warnings({'repair_action': 'MEND_DB'}))
 
 

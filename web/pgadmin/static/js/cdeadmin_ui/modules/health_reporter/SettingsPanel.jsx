@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 
-// Engine settings (docs/HEALTH_REPORTER.md 5.1 HR-NAG-CFG-14, table 5.11): every main-configuration option of Nagios Core with what Robin does with it. Only the options
+// Engine settings (docs/HEALTH_REPORTER.md 5.1 HR-NAG-CFG-14, table 5.11): every main-configuration option of Nagios Core with what Studio does with it. Only the options
 // the engine reads today can be changed here; the rest are shown with their value and why they are not changeable. A change takes effect when the engine next starts.
 // The defaults in the table were written from memory and are marked unverified in the specification.
 
@@ -20,7 +20,7 @@ import {Box} from '../../primitives/Layout';
 import {TextField} from '../../primitives/Field';
 import {healthError} from './healthClient';
 
-const FATE = () => ({Mapped: gettext('Has a field'), Kept: gettext('Kept as written'), Skipped: gettext('Not used by Robin'), Obsolete: gettext('Obsolete in Nagios 4'), Unknown: gettext('Not in the table')});
+const FATE = () => ({Mapped: gettext('Has a field'), Kept: gettext('Kept as written'), Skipped: gettext('Not used by Studio'), Obsolete: gettext('Obsolete in Nagios 4'), Unknown: gettext('Not in the table')});
 
 function Row({client, item, onSaved, setMessage}) {
   const [value, setValue] = useState(item.value ?? '');
@@ -67,7 +67,7 @@ export default function SettingsPanel({client}) {
       <TextField label={gettext('Find an option')} value={filter} onChange={(e) => setFilter(e.target.value)} />
       {message ? <div role="alert">{message}</div> : null}
       <table aria-label={gettext('Main configuration options')} style={{borderCollapse: 'collapse', width: '100%'}}>
-        <thead><tr>{[gettext('Option'), gettext('Robin'), gettext('Value'), gettext('Nagios default'), gettext('Where or why'), ''].map((h, i) => <th key={i} scope="col" style={{textAlign: 'left'}}>{h}</th>)}</tr></thead>
+        <thead><tr>{[gettext('Option'), gettext('Studio'), gettext('Value'), gettext('Nagios default'), gettext('Where or why'), ''].map((h, i) => <th key={i} scope="col" style={{textAlign: 'left'}}>{h}</th>)}</tr></thead>
         <tbody>{shown.map((item) => <Row key={item.name} client={client} item={data.can_edit ? item : {...item, editable: false}} onSaved={reload} setMessage={setMessage} />)}</tbody>
       </table>
     </Box>

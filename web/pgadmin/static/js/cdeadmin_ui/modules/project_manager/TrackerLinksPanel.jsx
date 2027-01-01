@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 // Tracker links (docs/PROJECT_MANAGER.md PM-LINK, PM-D3, PM-D30): an issue in GitHub, GitLab, Jira or Azure DevOps linked by its web address, with its snapshot as of the last read.
-// Read only: Robin never changes the issue. A link that cannot be read keeps its address and says why; a snapshot older than twice the refresh interval is marked stale.
+// Read only: Studio never changes the issue. A link that cannot be read keeps its address and says why; a snapshot older than twice the refresh interval is marked stale.
 
 import {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';

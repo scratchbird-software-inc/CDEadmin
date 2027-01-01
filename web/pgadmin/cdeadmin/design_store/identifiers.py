@@ -7,10 +7,10 @@
 #
 ##########################################################################
 
-"""RFC 9562 UUIDv7 identifiers for the ScratchRobin design store.
+"""RFC 9562 UUIDv7 identifiers for the ScratchBird Studio design store.
 
 Owner decision, 2026-11-10 (A1): design, element, binding and
-resource-identity rows use time-ordered UUIDv7 identifiers written into DDN
+resource-identity rows use time-ordered UUIDv7 identifiers written into SBN
 text as ``id``; legacy configuration tables retain uuid4.
 """
 

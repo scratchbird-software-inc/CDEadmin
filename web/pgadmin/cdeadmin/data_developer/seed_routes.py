@@ -199,6 +199,6 @@ def add(api, base, serve, app, uid, holds, fail, username) -> None:
             from pgadmin.cdeadmin.workspace import activity_hooks
             activity_hooks.import_finished(uid(), done['outcome'], duration_ms=int((time.time() - started) * 1000))
             note = {'ok': 'The changes were written in one transaction.', 'failed': 'The run failed. Nothing was written.',
-                    'unknown': 'The outcome is unknown. Robin has not retried and will not. Look at the tables before applying again.'}[done['outcome']]
+                    'unknown': 'The outcome is unknown. Studio has not retried and will not. Look at the tables before applying again.'}[done['outcome']]
             return {**done, 'note': note}
         return serve(work)

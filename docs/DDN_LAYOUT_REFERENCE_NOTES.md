@@ -1,8 +1,8 @@
 # DDN reference viewer: placement, routing and measurement (review notes)
 
-Reviewed 2026-12-03 from `/home/dcalford/Sandbox/Diagram-Design-Notation/project/ddn/packages` (read only; nothing was copied or changed there). By owner direction (AGENTS.md, 2026-12-02) the DDN client-side tools are the **reference display**: where ScratchRobin's server-side layout (`robin_scene_engine.py`, tiling) draws something different for the same DDN, ScratchRobin's code is corrected, never DDN's.
+Reviewed 2026-12-03 from `/home/dcalford/Sandbox/Diagram-Design-Notation/project/ddn/packages` (read only; nothing was copied or changed there). By owner direction (AGENTS.md, 2026-12-02) the DDN client-side tools are the **reference display**: where ScratchBird Studio's server-side layout (`studio_scene_engine.py`, tiling) draws something different for the same DDN, ScratchBird Studio's code is corrected, never DDN's.
 
-**Status of these notes:** a first-pass survey by a reviewing agent, with the exact files and line numbers below. It has **not** yet been compared with ScratchRobin's code, and some points are marked unverified by the reviewer. The DDN project is writing formal specifications of this math; these notes are not a substitute for them. Paths are relative to the packages root unless they begin with `standard/` or `docs/`.
+**Status of these notes:** a first-pass survey by a reviewing agent, with the exact files and line numbers below. It has **not** yet been compared with ScratchBird Studio's code, and some points are marked unverified by the reviewer. The DDN project is writing formal specifications of this math; these notes are not a substitute for them. Paths are relative to the packages root unless they begin with `standard/` or `docs/`.
 
 ## Pipeline, in the order it runs
 
@@ -49,8 +49,8 @@ Reviewed 2026-12-03 from `/home/dcalford/Sandbox/Diagram-Design-Notation/project
 - `edge_clearance`, `grid_step`, `layout.optimize`, `endpoint_ordering` and `auto_place` appear as property defaults but no reader was found.
 - Not read: `metricId` itself, `mindmap.ts`/`mindmapEdges`, `decorateEdge` lines ~372-402 beyond the pieces above, and the tests in `project/tests/ddn` for golden coordinates.
 
-## What this means for ScratchRobin (to do, not yet done)
+## What this means for ScratchBird Studio (to do, not yet done)
 
-- Compare `robin_scene_engine.py` and the shared ERD surface with the above (sizing constants, `layered` ranking and sweeps, port selection, route candidate sort, label placement) on the same DDN input, and correct our code where they differ.
+- Compare `studio_scene_engine.py` and the shared ERD surface with the above (sizing constants, `layered` ranking and sweeps, port selection, route candidate sort, label placement) on the same DDN input, and correct our code where they differ.
 - Our ERD canvas stacks the four modelling levels vertically in one tall diagram and draws text too small to read (see `ALPHA400_FINDINGS.md` 44); the reference lays a view out as one graph with `layered` placement, regions for grouping and a fit that respects both dimensions.
 - Ask the DDN project for the golden measurements and the specification of the measurement table so server-side output can be checked byte for byte.

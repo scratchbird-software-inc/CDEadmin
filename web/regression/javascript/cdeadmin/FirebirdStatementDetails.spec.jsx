@@ -29,7 +29,7 @@ describe('Firebird statement inspection', () => {
     expect(await screen.findByText(/Native statement inspection/)).toHaveTextContent('native plan');
     expect(screen.queryByRole('button', {name: /execute|cancel statement/i})).toBeNull();
   });
-  it('keeps native text as quoted DDN data, including multiline delimiters', () => {
+  it('keeps native text as quoted SBN data, including multiline delimiters', () => {
     const text = 'quote " }\nview injected { /*';
     const files = statementFiles({sql_text: {value: text, truncated: true}, explained_plan: {value: null}});
     const parsed=libraries.language.decodeSources({entry:'statement.ddn',files:[{id:'statement.ddn',text:files['statement.ddn'],revision:'test',encoding:'utf-8',writable:true}]});

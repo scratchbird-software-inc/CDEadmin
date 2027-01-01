@@ -1,6 +1,6 @@
 """The statistics the data marks use (quantiles, histogram bins, kernel density, inverse normal, five-number summaries and trends).
 
-ScratchRobin's own implementation of the rules the DDN reference tools apply: R-7 quantiles, equal-width bins that are inclusive on the left, a
+ScratchBird Studio's own implementation of the rules the DDN reference tools apply: R-7 quantiles, equal-width bins that are inclusive on the left, a
 Gaussian kernel density with Silverman's bandwidth, Acklam's inverse normal and Tukey fences. Every function is pure and bounded."""
 from __future__ import annotations
 

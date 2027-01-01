@@ -23,7 +23,7 @@ it('binds MariaDB graphical edits and temporal acceptance to its own target', as
     original:snapshot, snapshot, allow_column_renames:true, allow_temporal_history:true}});
 });
 
-describe('Native relational DDN handoff', () => {
+describe('Native relational SBN handoff', () => {
   const Component = withTheme(FirebirdERD);
   const diagram = {snapshot: {format: 'ddn-source-workspace@1', entry: 'relations.ddn', view: 'relations_1', files: {'relations.ddn': 'native design'}},
     views: [{id: 'relations_1', label: 'Native relations'}], warnings: ['Missing referenced object']};
@@ -31,7 +31,7 @@ describe('Native relational DDN handoff', () => {
     render(<Component diagram={diagram} />);
     expect(screen.getByTestId('viewer')).toHaveTextContent('native design');
     expect(screen.getByText('Missing referenced object')).toBeVisible();
-    fireEvent.click(screen.getByText('Edit relational diagram in DDN'));
+    fireEvent.click(screen.getByText('Edit relational diagram in SBN'));
     fireEvent.click(screen.getByText('Change design'));
     expect(screen.getByTestId('designer')).toHaveAttribute('data-seed', 'native design');
     fireEvent.click(screen.getByText('Return to diagram viewer'));
@@ -40,7 +40,7 @@ describe('Native relational DDN handoff', () => {
   });
   it('awaits editor capture before a delayed change notification', async () => {
     render(<Component diagram={diagram} />);
-    fireEvent.click(screen.getByText('Edit relational diagram in DDN'));
+    fireEvent.click(screen.getByText('Edit relational diagram in SBN'));
     fireEvent.click(screen.getByText('Edit before notification'));
     fireEvent.click(screen.getByText('Return to diagram viewer'));
     expect(await screen.findByTestId('viewer')).toHaveTextContent('instant edit');
@@ -54,7 +54,7 @@ describe('Native relational DDN handoff', () => {
     const value = {baseline: 'native baseline', desired: 'native desired', executed: false};
     const post = jest.fn().mockResolvedValue(value), onReview = jest.fn();
     render(<Component diagram={diagram} post={post} databaseTargetId="db" generation="g" onReview={onReview} />);
-    fireEvent.click(screen.getByText('Edit relational diagram in DDN'));
+    fireEvent.click(screen.getByText('Edit relational diagram in SBN'));
     fireEvent.click(screen.getByText('Edit before notification'));
     fireEvent.click(screen.getByText('Return to diagram viewer'));
     await screen.findByTestId('viewer');
@@ -70,7 +70,7 @@ describe('Native relational DDN handoff', () => {
     const post = jest.fn();
     render(<Component diagram={diagram} engine="mysql" databaseTargetId="mysql-db" post={post} />);
     expect(screen.getByText('SR-F-001398')).toBeVisible();
-    fireEvent.click(screen.getByText('Edit relational diagram in DDN'));
+    fireEvent.click(screen.getByText('Edit relational diagram in SBN'));
     fireEvent.click(screen.getByText('Change design'));
     fireEvent.click(screen.getByText('Return to diagram viewer'));
     expect(await screen.findByTestId('viewer')).toHaveTextContent('edited design');
@@ -139,7 +139,7 @@ it('awaits source capture before downloading an edited relational design', async
   const click=jest.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
   try {
     render(<Component diagram={{snapshot,views:[]}} />);
-    fireEvent.click(screen.getByText('Edit relational diagram in DDN'));
+    fireEvent.click(screen.getByText('Edit relational diagram in SBN'));
     fireEvent.click(screen.getByText('Edit before notification'));
     fireEvent.click(screen.getByText('Download edited design'));
     await waitFor(()=>expect(create).toHaveBeenCalledTimes(1));

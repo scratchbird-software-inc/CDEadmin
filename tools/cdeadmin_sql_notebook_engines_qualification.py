@@ -244,7 +244,7 @@ def qualify(output, engine):
     try:
       with make_fixture(engine, output, id_type, literal) as fixture:
         proof['engine_version'] = fixture.version
-        app = create_app('ScratchRobin SQL notebook ' + engine); app.PGADMIN_RUNTIME = False
+        app = create_app('SBStudio SQL notebook ' + engine); app.PGADMIN_RUNTIME = False
         app.config['USER_CONFIG_LOGIN_REQUIRED'] = False; app.PGADMIN_INT_KEY = ''
         app.run_before_app_start(); client = app.test_client()
         with app.test_request_context('/'):

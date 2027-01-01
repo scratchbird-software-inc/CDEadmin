@@ -48,9 +48,9 @@ describe('MySQL persistent native workflows', () => {
       return {review_id: 'review', review_digest: 'digest', state: 'unknown_outcome', outcome: {state: 'unknown_outcome', automatic_retry: false}};
     });
     render(<Import post={post} databaseTargetId="db" />);
-    fireEvent.click(screen.getByText('Import native MySQL data DDN'));
+    fireEvent.click(screen.getByText('Import native MySQL data SBN'));
     const file = {size: 10, text: async () => 'native data'};
-    fireEvent.change(screen.getByLabelText('Native MySQL data DDN'), {target: {files: [file]}});
+    fireEvent.change(screen.getByLabelText('Native MySQL data SBN'), {target: {files: [file]}});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Preview native data import'})).toBeEnabled());
     fireEvent.click(screen.getByRole('button', {name: 'Preview native data import'}));
     fireEvent.click(await screen.findByRole('button', {name: 'Prepare data review'}));

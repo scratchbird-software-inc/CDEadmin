@@ -111,7 +111,7 @@ export function biDesignerModuleDefinition() {
           id: 'bi.designer.new',
           label: 'New BI Question or Dashboard…',
           description:
-            'Create a BI question or dashboard design, or import Superset / Metabase content into Draft DDN.',
+            'Create a BI question or dashboard design, or import Superset / Metabase content into Draft SBN.',
           iconKey: 'tool.bi',
           surfaces: ['tools', 'project'],
           permission: ['project.asset.edit'],

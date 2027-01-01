@@ -15,7 +15,7 @@ from pgadmin.cdeadmin.providers.mysql_family.mariadb_server_catalog import captu
 from pgadmin.cdeadmin.sdk.relational import RelationalClientError
 
 
-# ScratchRobin-owned test code. These functions perform no file/network access.
+# ScratchBird Studio-owned test code. These functions perform no file/network access.
 FIXTURE_SOURCE = r'''
 #include <mysql.h>
 #include <stdlib.h>

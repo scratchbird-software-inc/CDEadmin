@@ -28,7 +28,7 @@ export default function FirebirdSchemaPlan({baseline, post, generation, onCatalo
   useEffect(() => {
     if (!designRequest) return;
     token.current++; setDesired(designRequest.desired); setDesignBaseline(designRequest.baseline);
-    setFilename('Relational DDN design'); setPlan(null); setReview(null); setError(''); setBusy(false);
+    setFilename('Relational SBN design'); setPlan(null); setReview(null); setError(''); setBusy(false);
     setConfirmed(false); setAttempted(false); setReceiptId('');
   }, [designRequest]);
   const load = async (event) => {
@@ -88,7 +88,7 @@ export default function FirebirdSchemaPlan({baseline, post, generation, onCatalo
     ...plan.operations.map((item) => ({...item, state: item.operation, detail: item.statements.join(';\n') + (item.deferred_statements?.length ? '\n-- Final definition phase (after primary definitions):\n' + item.deferred_statements.join(';\n') : '')}))] : [];
   return <Box data-cde-compact-form sx={{display: 'flex', flexDirection: 'column', gap: 1, ...compactFormSx}}>
     <FormReference formKey="firebird-schema-plan" />
-    <Alert severity="info">{gettext('Load an edited DDN document to compare with the captured baseline and current database. Review generated statements before preparing an application.')}</Alert>
+    <Alert severity="info">{gettext('Load an edited SBN document to compare with the captured baseline and current database. Review generated statements before preparing an application.')}</Alert>
     <Box component="details">
       <Box component="summary" sx={{cursor: 'pointer'}}>{gettext('Supported Firebird changes')}</Box>
       <Box sx={{py: 1}}>{gettext('Firebird 5, dialect 3: explicitly confirmed column/domain renames with native identity checks; explicit confirmed removal in dependency order; relation/database/DDL trigger definitions and activation; standalone procedure/function signatures, bodies, security and comments; package headers and bodies; column defaults, nullability, identity modes, computed expressions, scalar types, explicit domain rebinding, additions and final positioning; table properties and creation with named constraints and indexes; existing-table CHECK/key creation and replacement with backing index definitions; views; scalar/array domain creation, explicit scalar domain type conversion and domain defaults/checks/nullability; BLOB filter declarations; legacy external-function declarations, library bindings and comments; user collation creation and comments; roles and system privileges; explicit native grant/revoke reviews with grantor, option and cascade acknowledgement; sequences; exceptions; standalone indexes and index state/comments. Declared creation dependencies and final foreign-key phases support related new tables. Unadmitted changes are listed as blockers. Edit native_json properties; documentary DDL and diagram labels are not executed.')}</Box>
@@ -96,11 +96,11 @@ export default function FirebirdSchemaPlan({baseline, post, generation, onCatalo
     <Box>
       <FirebirdCatalogDesigner baseline={baseline} post={post} databaseTargetId={databaseTargetId} disabled={disabled || busy} onReview={(source, original) => {
         setDesignBaseline(original);
-        token.current++; setDesired(source); setFilename('DDN catalog design'); setPlan(null); setError('');
+        token.current++; setDesired(source); setFilename('SBN catalog design'); setPlan(null); setError('');
         setReview(null); setConfirmed(false); setAttempted(false); setReceiptId('');
       }} />
-      <Button component="label" disabled={disabled || busy || !baseline}>{gettext('Read desired DDN')}
-        <input hidden type="file" accept=".ddn,.json,text/plain,application/json" aria-label={gettext('Desired DDN file')}
+      <Button component="label" disabled={disabled || busy || !baseline}>{gettext('Read desired SBN')}
+        <input hidden type="file" accept=".ddn,.json,text/plain,application/json" aria-label={gettext('Desired SBN file')}
           disabled={disabled || busy || !baseline} onChange={load} />
       </Button>
       {filename && <span>{filename}</span>}

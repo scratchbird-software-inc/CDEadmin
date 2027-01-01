@@ -1,4 +1,4 @@
-"""DDN/native SQL exchange preserves context, names and complete bodies."""
+"""SBN/native SQL exchange preserves context, names and complete bodies."""
 from copy import deepcopy
 import json
 import pytest

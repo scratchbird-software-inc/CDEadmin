@@ -51,7 +51,7 @@
     {
       "command_id": "endpoint.duckdb.catalog_ddn",
       "scope": "endpoint",
-      "label": "Registered files and DDN...",
+      "label": "Registered files and SBN...",
       "handler": "open_workspace",
       "slot": "after_verify",
       "icon": "action.export",
@@ -87,7 +87,7 @@
     {
       "command_id": "database.duckdb.catalog_ddn",
       "scope": "database",
-      "label": "Metadata and DDN diagrams...",
+      "label": "Metadata and SBN diagrams...",
       "handler": "open_workspace",
       "slot": "pre_lifecycle",
       "icon": "action.export",
@@ -214,7 +214,7 @@
     {
       "command_id": "database.duckdb.retained_schema",
       "scope": "database",
-      "label": "Original-session DDN schema...",
+      "label": "Original-session SBN schema...",
       "handler": "open_workspace",
       "slot": "post_tasks",
       "icon": "tool.erd",

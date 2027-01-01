@@ -31,7 +31,7 @@ def test_equal_names_in_different_schemas_have_distinct_identity_and_edge():
     assert 'integer[]' in source and '""shape"": ""array""' in source and 'nullable false' in source
     assert 'fk (id) -> (id)' in source
     assert len(set(result['resource_mapping'].values())) == 7
-    # Validate every actual view through the consumed public DDN runtime.
+    # Validate every actual view through the consumed public SBN runtime.
     checker=Path(__file__).with_name('check_firebird_catalog_ddn.mjs')
     process=subprocess.run(['node',str(checker)],input=json.dumps(result),text=True,capture_output=True,timeout=30)
     assert process.returncode==0,process.stderr

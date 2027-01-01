@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PostgreSQL
-"""Open ScratchRobin's local configuration store (Firebird) for the demo scripts.
+"""Open ScratchBird Studio's local configuration store (Firebird) for the demo scripts.
 
 The store is ``cdeadmin.fdb``.  An old ``cdeadmin.db`` path is mapped to it so
 existing command lines keep working.  The file is never created here: start the
@@ -31,7 +31,7 @@ def open_config(path):
     target = config_path(path)
     if not target.is_file():
         raise SystemExit(
-            f"No configuration store at {target}. Start ScratchRobin once so it "
+            f"No configuration store at {target}. Start ScratchBird Studio once so it "
             "creates (or imports) the Firebird store, then run this again."
         )
     connection, _created = open_database(target)

@@ -1,14 +1,14 @@
-# CDEadmin Docker Container Builds
+# ScratchBird Studio Docker Container Builds
 
-CDEadmin is an independent hard fork of pgAdmin 4 9.17. See the repository
+ScratchBird Studio (formerly ScratchBird Studio and CDEadmin) is an independent hard fork of pgAdmin 4 9.17. See the repository
 `NOTICE` and `LICENSE` files for upstream attribution and licence terms.
 
 This directory contains the files required to create a docker container running
-CDEadmin.
+ScratchBird Studio.
 
 ## Building
 
-From the top level directory of the CDEadmin source tree, simply run:
+From the top level directory of the ScratchBird Studio source tree, simply run:
 
     docker build .
 

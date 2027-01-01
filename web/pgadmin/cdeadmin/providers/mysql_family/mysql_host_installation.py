@@ -71,7 +71,7 @@ def inspect(request,observed,host):
     context=configuration['context'] if configuration else {'working_directory':str(Path(observed['host']['datadir']).parent),'home_directory':str(Path(observed['host']['datadir']).parent)}
     try:working=working_directory(context['working_directory'])
     except ValueError as error:raise refused(str(error)) from None
-    unit='[Unit]\nDescription=MySQL managed through ScratchRobin\nAfter=network.target\n[Service]\nType=simple\nWorkingDirectory='+working+'\nEnvironment='+argument('HOME='+context['home_directory'])+'\nExecStart=:'+ ' '.join(argument(value) for value in args)+'\nTimeoutStopSec=90\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n'
+    unit='[Unit]\nDescription=MySQL managed through ScratchBird Studio\nAfter=network.target\n[Service]\nType=simple\nWorkingDirectory='+working+'\nEnvironment='+argument('HOME='+context['home_directory'])+'\nExecStart=:'+ ' '.join(argument(value) for value in args)+'\nTimeoutStopSec=90\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n'
     return {'selected_service':dict(selected),'path':str(path),'parent_identity':[info.st_dev,info.st_ino],
         'unit_text':unit,'unit_sha256':hashlib.sha256(unit.encode('utf8')).hexdigest(),
         'native_arguments':args,'native_user':{'name':installation['user'],'uid':user.pw_uid,'gid':user.pw_gid},

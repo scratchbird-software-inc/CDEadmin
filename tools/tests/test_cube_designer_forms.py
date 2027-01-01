@@ -1,4 +1,4 @@
-"""What the cube designer's new forms store (docs/CUBES.md CB-MOD-08, 09, 11; DP-D13): KPIs and many-to-many bridges survive the DDN round trip, the bridge is validated, a query by a
+"""What the cube designer's new forms store (docs/CUBES.md CB-MOD-08, 09, 11; DP-D13): KPIs and many-to-many bridges survive the SBN round trip, the bridge is validated, a query by a
 many-to-many dimension says what it cannot promise, and an accept is blocked until the database changes were reviewed."""
 import copy
 import sys

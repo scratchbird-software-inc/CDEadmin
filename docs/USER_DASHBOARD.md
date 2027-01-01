@@ -47,13 +47,13 @@ Read from `web/pgadmin/static/js/cdeadmin_ui/user_dashboard/CustomiseDashboard.j
 
 ## 1. What it is
 
-The user dashboard is the page Robin opens on and the page it rests on. It has three jobs, and one tile set serves all of them.
+The user dashboard is the page Studio opens on and the page it rests on. It has three jobs, and one tile set serves all of them.
 
 | Use (owner, 2026-12-03) | What the dashboard is | What it must be good at |
 | --- | --- | --- |
 | **(a) Periodic tool**, started and stopped when needed | A launchpad | What needs my attention since I was last here; recent work; quick starts |
 | **(b) Resident application**, minimised or locked, running for weeks | A locked wallboard that grows to cover the whole application area and hides everything else; a password unlocks it | Calm, readable at a distance, cheap to run, tells me when something breaks |
-| **(c) Linked to a master**, one of many Robin instances across a company | The same dashboard with a wider scope: this instance, and what the master serves | Showing the organisation's databases and machines without making a local Robin depend on the master |
+| **(c) Linked to a master**, one of many Studio instances across a company | The same dashboard with a wider scope: this instance, and what the master serves | Showing the organisation's databases and machines without making a local Studio depend on the master |
 
 Rules that already exist and apply here (from `AGENTS.md`): dashboards are **display-only**; layout and binding edits happen only in the separate dashboard designer,
 opened from an authorised menu item; collectors run on their own connections, **independent of viewers and user sessions**; collector access is not viewer
@@ -63,7 +63,7 @@ authorisation; a measure that cannot be taken says so and is **never shown as ze
 
 1. **What a locked dashboard shows by default:** a **default standard dashboard** that the user can configure and customise. There is no separate "locked view": the locked dashboard is the user's dashboard, with a per-tile setting for what stays visible while locked (section 5).
 2. **Monitoring continues while locked.** Collectors keep running and alerts keep firing when the application is locked or minimised.
-3. **The master is a separate product:** effectively a headless, or limited-interface, Robin with an expanded API. Robin is a client of it, never the other way round, and a local Robin works fully without one.
+3. **The master is a separate product:** effectively a headless, or limited-interface, Studio with an expanded API. Studio is a client of it, never the other way round, and a local Studio works fully without one.
 4. **Tray and notification alerts are in scope for Alpha 0.4.** Examples given: the Data & Engine Manager reporting that a connection has dropped; the monitoring module reporting that a process has failed on a machine being monitored.
 
 ## 3. Modes
@@ -75,7 +75,7 @@ authorisation; a measure that cannot be taken says so and is **never shown as ze
 | **Locked** | The user locks the session, or the lock timeout expires | **Only the work area, filling the whole window** (owner, 2026-12-03): no menu, icon bar, module launcher, drawers or status line. Tiles show only what their locked setting allows, drawn larger to fill the space. **Any click or key press opens the unlock dialog** (user name and password). Collectors and alert delivery continue |
 | **Minimised** | The window is minimised | The tray or taskbar item shows the worst current status colour and an unread count; refresh slows to the minimised rate; alerts still raise notifications |
 
-Leaving Resting or Locked returns to the tabs the user had open. After a crash or a restart Robin comes back **Locked** on the dashboard, not to an empty window.
+Leaving Resting or Locked returns to the tabs the user had open. After a crash or a restart Studio comes back **Locked** on the dashboard, not to an empty window.
 
 ## 4. The tile contract
 
@@ -83,7 +83,7 @@ Every tile declares the following, so a tile can serve all modes and both scopes
 
 | Field | Meaning |
 | --- | --- |
-| `scope` | `local` (this Robin) or `master` (served by the master). A tile may offer both and let the user choose |
+| `scope` | `local` (this Studio) or `master` (served by the master). A tile may offer both and let the user choose |
 | `source` | The existing store or service the tile reads. A tile never runs a query against a user database on its own initiative; live checks of databases happen only through collectors the user has enabled |
 | `locked` | What shows while locked: `full`, `status` (a status colour and a count, no names or values) or `hidden`. The standard dashboard sets a default per tile; the user can change it per tile |
 | `freshness` | Every tile shows "as of <time>". If its source is unreachable it says so and keeps showing the last value marked stale; it does not show zero |
@@ -127,19 +127,19 @@ Examples the owner gave, as the first two producers:
 Delivery:
 
 * The **tray or taskbar item** shows the worst unacknowledged severity as a colour and the unread count, in every mode.
-* A **desktop notification** is raised for `warning` and `critical` items while minimised or locked, with a quiet-hours setting and a per-source mute. While locked, the notification text follows the tile's `locked` setting (`status` shows "Robin: a connection dropped", not its name).
+* A **desktop notification** is raised for `warning` and `critical` items while minimised or locked, with a quiet-hours setting and a per-source mute. While locked, the notification text follows the tile's `locked` setting (`status` shows "Studio: a connection dropped", not its name).
 * Items are **not removed** by being seen; acknowledging is a separate act and is recorded.
 * The mechanism differs on Linux, Windows and macOS. Linux is built and checked here; the platform teams must supply and qualify the others.
 
 ## 7. The master
 
-Per owner decision 3 the master is a **separate product**, not a mode of Robin. This specification covers only what Robin needs from it.
+Per owner decision 3 the master is a **separate product**, not a mode of Studio. This specification covers only what Studio needs from it.
 
-* **Robin is the client.** It registers with a master by an explicit user or administrator action, with a named identity for the instance. Nothing about a local Robin requires a master, and a master that is unreachable only makes the `master` tiles stale.
-* **Policy comes down, data goes up.** The master may set which connections and machines a Robin monitors, thresholds, who may unlock, and the locked defaults. Robin sends status and alert data the user's permissions and the master's policy allow, never credentials, queries or result data.
+* **Studio is the client.** It registers with a master by an explicit user or administrator action, with a named identity for the instance. Nothing about a local Studio requires a master, and a master that is unreachable only makes the `master` tiles stale.
+* **Policy comes down, data goes up.** The master may set which connections and machines a Studio monitors, thresholds, who may unlock, and the locked defaults. Studio sends status and alert data the user's permissions and the master's policy allow, never credentials, queries or result data.
 * **One alert, not two.** An alert raised locally and centrally is one item with a shared identity, and acknowledgements are synchronised.
 * **Identity** is the organisation's, not a second password store: single sign-on where the master offers it, and the instance identity is revocable by the master.
-* The **expanded API** the master offers is the master product's to specify. Robin should list what it needs from it here, and the master team then answers: registration, policy fetch, status and alert push, acknowledgement, and the organisation views (fleet, machines, shared alerts). Dashboard clients across the organisation are served by the master, using the display-only viewer rules in `docs/ANALYTICS_JOB_MODEL.md`.
+* The **expanded API** the master offers is the master product's to specify. Studio should list what it needs from it here, and the master team then answers: registration, policy fetch, status and alert push, acknowledgement, and the organisation views (fleet, machines, shared alerts). Dashboard clients across the organisation are served by the master, using the display-only viewer rules in `docs/ANALYTICS_JOB_MODEL.md`.
 * **Machines.** Monitoring machines and processes belongs to the Health Reporter module (`docs/MODULE_MAP.md`), which has no specification yet. The Organisation scope depends on it.
 
 ## 8. Security
@@ -164,8 +164,8 @@ Per owner decision 3 the master is a **separate product**, not a mode of Robin. 
 2. **Timeouts:** rest after 10 minutes, lock after 30 minutes by default; an administrator or the master can set a maximum.
 3. **Monitoring while locked:** only the connections the user has marked for it (opt-in per connection).
 4. **Quiet hours** are off by default; a *critical* item always notifies.
-5. **Master registration:** an administrator registers a Robin explicitly; until then the Organisation tile shows "No master registered" and how to register.
-6. **Tiles in Alpha 0.4:** every tile of section 5, including Database health, Machines and processes, persistent trends and Organisation. Risks to carry: Machines and processes depends on the Health Reporter engine being built; persistent trends depend on the shared history store (`docs/DATA_ENGINE_MANAGER.md` DM-MON-04); the Organisation tile depends on the master application's API, which does not exist yet, so in 0.4 Robin can only show its registration and empty states unless the master team defines the API in time.
+5. **Master registration:** an administrator registers a Studio explicitly; until then the Organisation tile shows "No master registered" and how to register.
+6. **Tiles in Alpha 0.4:** every tile of section 5, including Database health, Machines and processes, persistent trends and Organisation. Risks to carry: Machines and processes depends on the Health Reporter engine being built; persistent trends depend on the shared history store (`docs/DATA_ENGINE_MANAGER.md` DM-MON-04); the Organisation tile depends on the master application's API, which does not exist yet, so in 0.4 Studio can only show its registration and empty states unless the master team defines the API in time.
 7. **Two tiles from Project Manager** (owner, 2026-12-03): *On call and due soon* and *Open incidents*, added to the standard dashboard (hidden when locked).
 8. **Customise is a designer tab** with an explicit "you are editing" banner and a Save; the dashboard itself stays display-only (owner, 2026-12-03).
 
@@ -216,7 +216,7 @@ The frontend was built with the vendored DDN copy, because the DDN refresh fails
 * **The attention feed** (`attention.py`; `GET /cdeadmin/user_dashboard/attention`, `POST .../attention/seen`, `POST .../attention/<id>/acknowledge`). One feed per user. An item has its source module, severity (info, warning, critical), one plain line, what it is about, when, seen, acknowledged and where to go. **Seeing an item removes nothing**; acknowledging is a separate recorded act (who and when). A condition that ends is **cleared**, and the clear stays in the feed with its own line ("Orders is connected again"). One open item per condition, so a repeat updates it, and a new episode is a new item. The feed keeps the newest 200 items, dropping cleared, then acknowledged, items first. **First producer:** the connection state service, through a listener; a dropped or failed connection raises an item and its recovery clears it. A feed that cannot be read is shown as "not available", never as "nothing needs attention".
 * **The tiles.** **Needs attention** shows the feed (an item opens the Data Navigator; Acknowledge only in the open mode). **Organisation** shows "No master registered" and how to register (decision 5), which is not an error. **Running now, Machines and processes, On call and due soon, Open incidents and Change in flight** have no source yet; each says what it waits on and is never drawn as zero. The server's reason for each is in `summary.py` (`WAITING`).
 * **Minimised.** A hidden window (the page visibility of the Electron window or browser tab) puts the dashboard in the minimised mode, which refreshes at the slowest rate and shows only what each tile's locked setting allows (decision 9). A locked dashboard stays locked.
-* **Tray and desktop notifications** (Electron, `runtime/src/js/attentionTray.js`, which only shows what the host returns; the host decides in `user_dashboard/alerts.py`). The tray item shows the worst open unacknowledged severity as a colour (grey when nothing is open) and the unread count, in every mode. A notification is raised for a **warning or critical** item, **only while minimised or locked**, once per item, never for a muted source, and not in quiet hours except a **critical** item (a mute is a mute: it silences critical too). Items already present when Robin starts are not announced. While locked the wording follows the Needs attention tile's locked view: *full* names the item, *status* says "Something needs attention", and *hidden* says nothing at all (no notification, a neutral tray and tooltip), because a locked dashboard never shows a value its tile marks hidden. More than three new items in one go become one notification. The shell accepts only a plain status and a plain notification (known severity, bounded one-line text) and carries on without a tray where the desktop has none. **A browser has no tray:** the dashboard does nothing extra there.
+* **Tray and desktop notifications** (Electron, `runtime/src/js/attentionTray.js`, which only shows what the host returns; the host decides in `user_dashboard/alerts.py`). The tray item shows the worst open unacknowledged severity as a colour (grey when nothing is open) and the unread count, in every mode. A notification is raised for a **warning or critical** item, **only while minimised or locked**, once per item, never for a muted source, and not in quiet hours except a **critical** item (a mute is a mute: it silences critical too). Items already present when Studio starts are not announced. While locked the wording follows the Needs attention tile's locked view: *full* names the item, *status* says "Something needs attention", and *hidden* says nothing at all (no notification, a neutral tray and tooltip), because a locked dashboard never shows a value its tile marks hidden. More than three new items in one go become one notification. The shell accepts only a plain status and a plain notification (known severity, bounded one-line text) and carries on without a tray where the desktop has none. **A browser has no tray:** the dashboard does nothing extra there.
 * **Tests:** `tools/tests/test_user_dashboard_layout_attention.py` (28), `tools/tests/test_user_dashboard_view.py` (33; see below), `web/regression/javascript/cdeadmin/UserDashboardLayout.spec.jsx` and `UserDashboard.spec.jsx` (49 together), and `runtime/src/js/attentionTray.test.js` (7, run with `node --test`).
 
 **Checked in a browser (4 December 2026, the demo estate, Chrome):**

@@ -1,4 +1,4 @@
-"""Documentary DDN capture for the files registered on one DuckDB endpoint."""
+"""Documentary SBN capture for the files registered on one DuckDB endpoint."""
 
 import json
 import uuid
@@ -99,7 +99,7 @@ def serve(service, server, request):
             continue
         size += len(json.dumps(document, ensure_ascii=False).encode('utf8'))
         if size > MAX_BUNDLE_BYTES:
-            raise ValueError('DuckDB endpoint DDN bundle exceeds 32 MiB; select fewer files')
+            raise ValueError('DuckDB endpoint SBN bundle exceeds 32 MiB; select fewer files')
         documents.append({'database_target_id': identity,
             'display_name': selected['display_name'], 'available': True,
             'document': document})
@@ -110,5 +110,5 @@ def serve(service, server, request):
         'consistency': 'independent-file-observations; not an atomic snapshot',
         'complete': False}
     if len(json.dumps(bundle, ensure_ascii=False).encode('utf8')) > MAX_BUNDLE_BYTES:
-        raise ValueError('DuckDB endpoint DDN bundle exceeds 32 MiB; select fewer files')
+        raise ValueError('DuckDB endpoint SBN bundle exceeds 32 MiB; select fewer files')
     return bundle

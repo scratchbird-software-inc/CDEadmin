@@ -265,7 +265,7 @@ def plan(client,handle,baseline,desired,live,endpoint,session,changes,*,fts_rebi
     generated,stages,storage,storage_schema,after_storage,after_storage_schema,rebind_details=generate(
         client,handle,baseline,endpoint,session,changes,fts_rebindings=fts_rebindings)
     if retained.schema(generated,after_storage)!=retained.schema(desired,after_storage):
-        raise ValueError('Desired DDN differs from the ordered native table alterations; generate the design again')
+        raise ValueError('Desired SBN differs from the ordered native table alterations; generate the design again')
     if retained.schema(baseline,storage)!=retained.schema(live,storage):
         raise ValueError('The original retained schema changed')
     first=next((s for s in stages if s['operation']=='native-alter'),None)

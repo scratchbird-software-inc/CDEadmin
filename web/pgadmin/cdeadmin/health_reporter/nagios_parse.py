@@ -156,12 +156,12 @@ def parse_objects(text, file=None):
             elif kind in OBSOLETE_TYPES:
                 result.findings.append(Finding(
                     WARNING, 'obsolete-object',
-                    'The object type "%s" is obsolete: Robin keeps it but '
+                    'The object type "%s" is obsolete: Studio keeps it but '
                     'does not use it.' % kind, file, number))
             else:
                 result.findings.append(Finding(
                     ERROR, 'unknown-object-type',
-                    'Robin does not know the object type "%s".' % kind,
+                    'Studio does not know the object type "%s".' % kind,
                     file, number))
             result.definitions.append(definition)
             if match.group(2):

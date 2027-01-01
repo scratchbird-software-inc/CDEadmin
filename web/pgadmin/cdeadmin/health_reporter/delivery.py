@@ -10,8 +10,8 @@
 """Delivering a decided notice to the tray (HR-NAG-NOT-01; HR-D33; docs/USER_DASHBOARD.md section 6).
 
 Only the in-application channel exists: a notice becomes an item in the contact's attention feed, which the user dashboard and the tray read. A contact
-is tied to a Robin user by the custom variable ``_ROBIN_USER`` (the user's id); without it the notice is logged as not delivered and says why. E-mail and
-notification commands are not built (commands also need HR-D9), so nothing leaves Robin from here.
+is tied to a Studio user by the custom variable ``_ROBIN_USER`` (the user's id); without it the notice is logged as not delivered and says why. E-mail and
+notification commands are not built (commands also need HR-D9), so nothing leaves Studio from here.
 
 A problem raises one open item per object (raising it again updates it); a recovery clears it and the clearing stays in the feed. A reminder updates the item.
 """
@@ -19,7 +19,7 @@ A problem raises one open item per object (raising it again updates it); a recov
 from __future__ import annotations
 
 SEVERITY = {'CRITICAL': 'critical', 'DOWN': 'critical', 'WARNING': 'warning', 'UNKNOWN': 'warning', 'UNREACHABLE': 'warning', 'OK': 'info', 'UP': 'info'}
-NO_USER = 'not delivered: the contact is not tied to a Robin user (custom variable _ROBIN_USER)'
+NO_USER = 'not delivered: the contact is not tied to a Studio user (custom variable _ROBIN_USER)'
 NO_CHANNEL = 'not delivered: delivery is not built'
 
 
@@ -32,7 +32,7 @@ def label(check):
 
 
 class TrayDelivery:
-    """``feed`` is the attention feed; ``users`` maps a contact name to the Robin user id, or is built from the configuration."""
+    """``feed`` is the attention feed; ``users`` maps a contact name to the Studio user id, or is built from the configuration."""
 
     def __init__(self, feed, config):
         self.feed, self.config = feed, config

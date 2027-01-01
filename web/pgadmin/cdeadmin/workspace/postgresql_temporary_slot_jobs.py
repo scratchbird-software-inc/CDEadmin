@@ -258,7 +258,7 @@ class TemporarySlotTransport:
         try:
             with self.transport.parameters() as parameters:
                 if cancel.is_set():raise TemporarySlotError('Temporary-slot resource opening was cancelled before attachment')
-                connection=private_sql.attach({**parameters,'application_name':'ScratchRobin temp '+record['job_id']},record['source']['sql_identity'])
+                connection=private_sql.attach({**parameters,'application_name':'SBStudio temp '+record['job_id']},record['source']['sql_identity'])
                 with private_sql.cursor(connection) as query:query.execute('SET statement_timeout = 5000')
                 native=TemporarySlots(connection)
                 if (native.adapter_sha256!=record['program'].get('adapter_sha256') or

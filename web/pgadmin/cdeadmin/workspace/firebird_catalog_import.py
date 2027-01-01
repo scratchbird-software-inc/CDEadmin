@@ -16,7 +16,7 @@ _SLOTS = threading.BoundedSemaphore(2)
 
 
 def _reader_timeout() -> float:
-    """Seconds the node DDN reader may take: 60 by default (a loaded host needs more than the old fixed 15), ``CDEADMIN_DDN_READER_TIMEOUT`` overrides it."""
+    """Seconds the node SBN reader may take: 60 by default (a loaded host needs more than the old fixed 15), ``CDEADMIN_DDN_READER_TIMEOUT`` overrides it."""
     try:
         return max(5.0, float(os.environ.get('CDEADMIN_DDN_READER_TIMEOUT', '60')))
     except ValueError:
@@ -42,14 +42,14 @@ def _decode(value):
 
 
 def read_catalog(source, node='node', *, engine='firebird'):
-    """Read a supplied catalog document, verifying it with DDN's verifier."""
+    """Read a supplied catalog document, verifying it with SBN's verifier."""
     return _read_catalog(source, node, engine=engine, verify=True)
 
 
 def read_own_export(snapshot, node='node', *, engine):
-    """Read back a catalog export this process has just built, without DDN verification.
+    """Read back a catalog export this process has just built, without SBN verification.
 
-    DDN's verifier checks DDN that users edit (owner direction 2026-11-03).
+    SBN's verifier checks SBN that users edit (owner direction 2026-11-03).
     Pass only the in-memory ``snapshot`` from ``build_export`` in the same
     request, never a request field or stored document: those can be edited and
     go through read_catalog. Decoding and every reader check still apply.
@@ -70,7 +70,7 @@ def _read_catalog(source, node, *, engine, verify):
     if isinstance(snapshot, dict) and isinstance(snapshot.get('files'), dict):
         for content in snapshot['files'].values():
             if isinstance(content, str) and len(content.encode('utf-16-le')) // 2 > MAX_DDN_UNITS:
-                raise ValueError('Catalog document exceeds the paired DDN per-file limit of 2,000,000 UTF-16 units')
+                raise ValueError('Catalog document exceeds the paired SBN per-file limit of 2,000,000 UTF-16 units')
     ddn.validate_workspace(snapshot, 'catalog')
     if not _SLOTS.acquire(timeout=1):
         raise ValueError('Catalog reader is busy; retry shortly')
@@ -81,10 +81,10 @@ def _read_catalog(source, node, *, engine, verify):
                                 input=json.dumps(snapshot, ensure_ascii=False), text=True, encoding='utf-8',
                                 capture_output=True, timeout=_reader_timeout(), env=env, check=False)
         if result.returncode:
-            message = 'Invalid or unsupported native catalog DDN document'
+            message = 'Invalid or unsupported native catalog SBN document'
             if not result.stdout.strip():
                 # No diagnostics at all: the reader was killed or failed to run, which is not a verdict on the document.
-                message += ' (the DDN reader exited with code %s and reported nothing)' % result.returncode
+                message += ' (the SBN reader exited with code %s and reported nothing)' % result.returncode
             # Admit codes and source offsets only; never parser messages/source.
             try:
                 diagnostics = json.loads(result.stdout)['diagnostics']

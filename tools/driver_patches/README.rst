@@ -77,7 +77,7 @@ binding structure. Never replace a header in a stock binary. The native marker
 qualification. The Python package version remains 26.7.0. The patch preserves
 native C execution and implements signed/unsigned64, double precision, exact
 Decimal, NULL, datetime/time and normalized signed timedelta bindings. It honors
-name encoders supplied by text subclasses so ScratchRobin can preserve the
+name encoders supplied by text subclasses so ScratchBird Studio can preserve the
 current native source charset. Plain text names retain upstream UTF-8 behavior.
 It also fixes Decimal's indexed binding write and cleans up bindings and owned
 values on non-result acknowledgements and native errors as well as result rows.

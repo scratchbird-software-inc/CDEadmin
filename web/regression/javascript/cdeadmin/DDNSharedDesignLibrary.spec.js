@@ -90,7 +90,7 @@ function makeFakeApi() {
   };
 }
 
-describe('Shared client-side DDN DesignStoreClient and SharedDDNTaskController', () => {
+describe('Shared client-side SBN DesignStoreClient and SharedDDNTaskController', () => {
   it('exposes canonical save points, design kinds and ERD levels', () => {
     expect(DESIGN_SAVE_POINTS).toEqual(['draft', 'in_progress', 'in_review', 'accepted']);
     expect(DESIGN_KINDS).toContain('erd');

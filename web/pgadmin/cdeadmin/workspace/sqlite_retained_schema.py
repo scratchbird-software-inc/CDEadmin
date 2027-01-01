@@ -75,7 +75,7 @@ def _scope(document,endpoint,session,*,observed=False):
             provenance.get('endpoint_id')!=endpoint or
             provenance.get('database_target_id')!='retained-session:'+session or
             provenance.get('include_system') is not False):
-        raise ValueError('Retained DDN must belong to this exact original SQLite session and endpoint')
+        raise ValueError('Retained SBN must belong to this exact original SQLite session and endpoint')
     if observed and any(row['native'].get('observation_scope')!='retained-session' for row in document['rows'].values()):
         raise ValueError('Retained DDL requires original-session baseline observations')
 
@@ -230,7 +230,7 @@ def plan(client,handle,baseline,desired,live,endpoint,session,*,deletions=(),alt
         if row is None or row['kind'] not in CREATABLE or identity in after:
             raise ValueError('Explicit retained deletion requires an observed native object absent from the desired design')
         _valid(row,namespaces,live_handle=handle);children=_children(row,before)
-        if children & set(after):raise ValueError('Desired retained DDN still contains a deleted object child')
+        if children & set(after):raise ValueError('Desired retained SBN still contains a deleted object child')
         stages.append({'operation':'drop','resource_id':identity,'kind':row['kind'],
             'name':row['name'],'row':row,'source':ddl_prepare.drop(row)})
         removed.update({identity,*children})
@@ -238,7 +238,7 @@ def plan(client,handle,baseline,desired,live,endpoint,session,*,deletions=(),alt
         if row['kind'] in KINDS and identity not in after and identity not in removed:
             if _storage_target(row) in storage:continue
             if row['kind']=='column' and tuple(row['path'][:2]) in replaced_views:continue
-            raise ValueError('An absent retained DDN fact is not an explicit deletion instruction')
+            raise ValueError('An absent retained SBN fact is not an explicit deletion instruction')
     appended=set()
     for identity,row in after.items():
         if row['kind'] not in CREATABLE:continue
@@ -294,7 +294,7 @@ def plan(client,handle,baseline,desired,live,endpoint,session,*,deletions=(),alt
             after_storage=set(after_probe._cdeadmin_module_storage)
         finally:
             after_probe.close()
-        if schema(proposed,after_storage)!=schema(desired,after_storage):raise ValueError('Desired retained DDN facts differ from the complete native resulting schema')
+        if schema(proposed,after_storage)!=schema(desired,after_storage):raise ValueError('Desired retained SBN facts differ from the complete native resulting schema')
         expected_after_storage=_storage_shape(proposed,after_storage)
         for identity,val in expected_storage.items():
             if expected_after_storage.get(identity)!=val:
@@ -326,7 +326,7 @@ def plan(client,handle,baseline,desired,live,endpoint,session,*,deletions=(),alt
 
 
 def generate_columns(client,handle,baseline,endpoint,session,identity,columns):
-    """Generate desired DDN from properties on this session's empty schema."""
+    """Generate desired SBN from properties on this session's empty schema."""
     from .sqlite_column_design import declaration
     _scope(baseline,endpoint,session,observed=True)
     live=observe(client,handle,endpoint,session)
@@ -391,7 +391,7 @@ def apply(client,handle,record,endpoint,session,revision,*,cancel=None,acknowled
         actual=observe(client,handle,endpoint,session)
         if (schema(actual,after_storage)!=schema(record['desired'],after_storage) or
                 _storage_shape(actual,after_storage)!=record['plan'].get('module_storage_after_schema',{})):
-            raise ValueError('Retained native schema postconditions differ from the desired DDN')
+            raise ValueError('Retained native schema postconditions differ from the desired SBN')
         handle.execute('RELEASE SAVEPOINT '+guard);created=False;native_ack=True
         outcome={'state':'applied_pending_caller_transaction','native_ddl_acknowledged':True,
             'rediscovery_verified':True,'caller_transaction_active':handle.in_transaction,

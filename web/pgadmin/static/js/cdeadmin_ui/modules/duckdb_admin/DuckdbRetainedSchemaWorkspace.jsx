@@ -26,7 +26,7 @@ import {DuckdbSectionCard, createDuckdbWorkspaceCaller} from './duckdbAdminHelpe
 const textVal = (e) => (e?.target ? e.target.value : String(e ?? ''));
 
 /**
- * DU-AUD-17 (SR-F-030588): DuckDB Original-Session Retained DDN Schema Workflow & Receipts.
+ * DU-AUD-17 (SR-F-030588): DuckDB Original-Session Retained SBN Schema Workflow & Receipts.
  */
 export default function DuckdbRetainedSchemaWorkspace({
   endpointUrl,
@@ -237,7 +237,7 @@ export default function DuckdbRetainedSchemaWorkspace({
       <Stack gap="md">
         <Stack direction="row" gap="sm" style={{justifyContent: 'space-between', alignItems: 'center'}}>
           <Stack direction="row" gap="sm" style={{alignItems: 'center'}}>
-            <strong>{gettext('DuckDB Original-Session Retained DDN Schema Workflow')}</strong>
+            <strong>{gettext('DuckDB Original-Session Retained SBN Schema Workflow')}</strong>
             {activeSessionId && <Badge status="success" label={`Session ${activeSessionId.slice(0, 8)}`} />}
           </Stack>
           <FormReference reference="SR-F-030588" />
@@ -245,14 +245,14 @@ export default function DuckdbRetainedSchemaWorkspace({
 
         <Banner status="info">
           {gettext(
-            'Observes TEMP, attached and uncommitted objects on the exact retained DuckDB connection, plans/reviews DDN schema diffs, and applies reviewed changes in-session without issuing COMMIT or ROLLBACK.'
+            'Observes TEMP, attached and uncommitted objects on the exact retained DuckDB connection, plans/reviews SBN schema diffs, and applies reviewed changes in-session without issuing COMMIT or ROLLBACK.'
           )}
         </Banner>
 
         {error && <ValidationMessage status="error">{error}</ValidationMessage>}
 
         <DuckdbSectionCard
-          title={gettext('1. Observe, Edit & Preview Retained-Session DDN Model')}
+          title={gettext('1. Observe, Edit & Preview Retained-Session SBN Model')}
           actions={
             <Stack direction="row" gap="sm">
               <Button variant="primary" disabled={busy} onClick={handleObserve}>
@@ -380,7 +380,7 @@ export default function DuckdbRetainedSchemaWorkspace({
             <Stack gap="sm">
               <Badge status="info" label={`Application: ${reviewedId}`} />
               <Checkbox
-                label={gettext('Confirm applying reviewed DDN changes on the retained session (caller retains COMMIT/ROLLBACK)')}
+                label={gettext('Confirm applying reviewed SBN changes on the retained session (caller retains COMMIT/ROLLBACK)')}
                 checked={confirmApply}
                 onChange={setConfirmApply}
               />

@@ -73,7 +73,7 @@ export function buildLibraryTiB({pfx, state: s, handlers: h}) {
   const limits = reg('trash_limits', 'tib.trash_limits', gettext('Trash limits...'), () => h.trashLimits(),
     {enabled: s.canDelete, hint: gettext('See who is using the trash, empty it, and set allowances')});
   const importId = reg('import', 'tib.bi_import_bundle', gettext('Import...'), () => h.importBundle(),
-    {enabled: s.canEdit, hint: gettext('Import DDN, a Superset ZIP or a Metabase export')});
+    {enabled: s.canEdit, hint: gettext('Import SBN, a Superset ZIP or a Metabase export')});
   const exportId = reg('export', 'tib.ddn_export', gettext('Export...'), () => h.exportChosen(),
     {enabled: some && live});
 

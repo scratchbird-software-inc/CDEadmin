@@ -899,7 +899,7 @@
    "requirement": "DD-REP",
    "state": "working",
    "complexity": "moderate",
-   "note": "The button is called Show the history. It lists the last 20 readings, with no graph. Robin reads only when asked or on a schedule.",
+   "note": "The button is called Show the history. It lists the last 20 readings, with no graph. Studio reads only when asked or on a schedule.",
    "evidence": [
     {
      "side": "screen",

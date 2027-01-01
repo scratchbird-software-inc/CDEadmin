@@ -46,7 +46,7 @@ def compile_operation(operation, draft, target):
     if not isinstance(identifier, str) or not identifier.isdigit():
         raise RelationalClientError('The attachment identity is unavailable')
     if native.get('current_attachment'):
-        raise RelationalClientError('This is the attachment ScratchRobin is using; it cannot end or cancel itself')
+        raise RelationalClientError('This is the attachment ScratchBird Studio is using; it cannot end or cancel itself')
     if native.get('system_object'):
         raise RelationalClientError('System attachments cannot be ended or cancelled')
     if draft.get('confirmation') != identifier:

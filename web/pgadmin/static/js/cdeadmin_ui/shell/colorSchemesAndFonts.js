@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Colour Schemes & Typography Runtime Authority
+// ScratchBird Studio — Colour Schemes & Typography Runtime Authority
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -16,7 +16,7 @@ export const COLOR_SCHEME_CHANGED_EVENT = 'scratchrobin:scheme-changed';
 export const BUILTIN_COLOR_SCHEMES = Object.freeze([
   Object.freeze({
     id: 'light',
-    label: 'ScratchRobin Light',
+    label: 'ScratchBird Studio Light',
     description: 'Crisp ice-blue backdrop with clean white islands and cobalt accents.',
     builtin: true,
     baseTone: 'light',
@@ -38,7 +38,7 @@ export const BUILTIN_COLOR_SCHEMES = Object.freeze([
   }),
   Object.freeze({
     id: 'dark',
-    label: 'ScratchRobin Dark',
+    label: 'ScratchBird Studio Dark',
     description: 'Deep navy-slate backdrop with elevated midnight islands and sky accents.',
     builtin: true,
     baseTone: 'dark',

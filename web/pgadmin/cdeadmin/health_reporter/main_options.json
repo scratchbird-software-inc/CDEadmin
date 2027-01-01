@@ -3,14 +3,14 @@
   "name": "log_file",
   "default": "none (sample: a path under the Nagios var folder)",
   "disposition": "Skipped",
-  "field": "Robin keeps its event log in its own store (Remembering, Event log, days kept).",
+  "field": "Studio keeps its event log in its own store (Remembering, Event log, days kept).",
   "note": "Written back unchanged on export."
  },
  {
   "name": "cfg_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Robin holds objects in its design store, not in a list of files.",
+  "field": "Studio holds objects in its design store, not in a list of files.",
   "note": "Import reads each named file; export writes new files."
  },
  {
@@ -24,14 +24,14 @@
   "name": "object_cache_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Nagios writes a flattened copy of its objects; Robin's effective-configuration view (screen 27) takes its place.",
+  "field": "Nagios writes a flattened copy of its objects; Studio's effective-configuration view (screen 27) takes its place.",
   "note": "Never read as a source of truth."
  },
  {
   "name": "precached_object_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Speeds up Nagios start-up; Robin loads from its store.",
+  "field": "Speeds up Nagios start-up; Studio loads from its store.",
   "note": "Written back if present."
  },
  {
@@ -46,7 +46,7 @@
   "default": "none",
   "disposition": "Skipped",
   "field": "Scratch file of the Nagios daemon.",
-  "note": "Robin uses its own work area."
+  "note": "Studio uses its own work area."
  },
  {
   "name": "temp_path",
@@ -59,7 +59,7 @@
   "name": "status_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "The Nagios web interface reads this file; Robin's status screens read the live state.",
+  "field": "The Nagios web interface reads this file; Studio's status screens read the live state.",
   "note": ""
  },
  {
@@ -73,7 +73,7 @@
   "name": "nagios_user",
   "default": "none",
   "disposition": "Skipped",
-  "field": "No daemon user: checks run as the Robin user (HR-D9).",
+  "field": "No daemon user: checks run as the Studio user (HR-D9).",
   "note": ""
  },
  {
@@ -87,7 +87,7 @@
   "name": "lock_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Robin is not a daemon and needs no lock file (listed on screen 25).",
+  "field": "Studio is not a daemon and needs no lock file (listed on screen 25).",
   "note": ""
  },
  {
@@ -101,28 +101,28 @@
   "name": "sleep_time",
   "default": "0.25 seconds",
   "disposition": "Skipped",
-  "field": "Internal pause of the Nagios main loop; Robin's scheduler has its own timing.",
+  "field": "Internal pause of the Nagios main loop; Studio's scheduler has its own timing.",
   "note": ""
  },
  {
   "name": "use_large_installation_tweaks",
   "default": "0",
   "disposition": "Skipped",
-  "field": "Nagios speed trade-offs; Robin's scheduler is sized for the 5,000-service target (HR-D15) without them.",
+  "field": "Nagios speed trade-offs; Studio's scheduler is sized for the 5,000-service target (HR-D15) without them.",
   "note": "Listed on screen 25."
  },
  {
   "name": "p1_file",
   "default": "none (sample: a path to p1.pl)",
   "disposition": "Skipped",
-  "field": "Helper script for Nagios embedded Perl. Robin starts each plugin directly as a separate program.",
+  "field": "Helper script for Nagios embedded Perl. Studio starts each plugin directly as a separate program.",
   "note": "Listed on screen 25."
  },
  {
   "name": "event_broker_options",
   "default": "0",
   "disposition": "Skipped",
-  "field": "Robin has no broker (event module) interface; outside tools use the action interface instead.",
+  "field": "Studio has no broker (event module) interface; outside tools use the action interface instead.",
   "note": "The import report names any broker module found."
  },
  {
@@ -136,14 +136,14 @@
   "name": "query_socket",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Nagios query-handler socket for add-on tools; Robin offers its action interface instead.",
+  "field": "Nagios query-handler socket for add-on tools; Studio offers its action interface instead.",
   "note": "Not in the older option lists; seen in 4.x sample files."
  },
  {
   "name": "debug_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Robin has its own diagnostics.",
+  "field": "Studio has its own diagnostics.",
   "note": ""
  },
  {
@@ -171,7 +171,7 @@
   "name": "log_rotation_method",
   "default": "n (none)",
   "disposition": "Skipped",
-  "field": "Robin trims its event log by age, not by switching files (Remembering, Event log).",
+  "field": "Studio trims its event log by age, not by switching files (Remembering, Event log).",
   "note": ""
  },
  {
@@ -185,7 +185,7 @@
   "name": "use_syslog",
   "default": "1",
   "disposition": "Skipped",
-  "field": "Robin's event log is its own store; the specification names no system-log output.",
+  "field": "Studio's event log is its own store; the specification names no system-log output.",
   "note": ""
  },
  {
@@ -214,7 +214,7 @@
   "default": "1",
   "disposition": "Mapped",
   "field": "Commands and outward effects: Log every command run (always on).",
-  "note": "Robin always logs; an imported 0 is shown but not honoured (HR-D9)."
+  "note": "Studio always logs; an imported 0 is shown but not honoured (HR-D9)."
  },
  {
   "name": "log_initial_states",
@@ -339,7 +339,7 @@
   "name": "state_retention_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Robin keeps state in its own store; reading an old Nagios retention file is the optional HR-NAG-IMP-04.",
+  "field": "Studio keeps state in its own store; reading an old Nagios retention file is the optional HR-NAG-IMP-04.",
   "note": "The path is not used."
  },
  {
@@ -423,7 +423,7 @@
   "name": "service_inter_check_delay_method",
   "default": "s (smart)",
   "disposition": "Skipped",
-  "field": "Robin decides how to spread checks (Checking, Checks at the same time: Robin decides).",
+  "field": "Studio decides how to spread checks (Checking, Checks at the same time: Studio decides).",
   "note": ""
  },
  {
@@ -438,7 +438,7 @@
   "default": "30 minutes",
   "disposition": "Mapped",
   "field": "Checking: Spread first checks over.",
-  "note": "Robin has one spread field; a differing host value is carried and noted."
+  "note": "Studio has one spread field; a differing host value is carried and noted."
  },
  {
   "name": "max_host_check_spread",
@@ -451,7 +451,7 @@
   "name": "service_interleave_factor",
   "default": "s (smart)",
   "disposition": "Skipped",
-  "field": "Robin's scheduler orders checks itself.",
+  "field": "Studio's scheduler orders checks itself.",
   "note": ""
  },
  {
@@ -459,7 +459,7 @@
   "default": "0 (no limit)",
   "disposition": "Mapped",
   "field": "Checking: Checks at the same time.",
-  "note": "0 maps to Robin decides."
+  "note": "0 maps to Studio decides."
  },
  {
   "name": "check_result_reaper_frequency",
@@ -479,7 +479,7 @@
   "name": "check_result_path",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Nagios passes results between processes as files; Robin keeps results in its own store (listed on screen 25).",
+  "field": "Nagios passes results between processes as files; Studio keeps results in its own store (listed on screen 25).",
   "note": ""
  },
  {
@@ -535,7 +535,7 @@
   "name": "auto_reschedule_checks",
   "default": "0",
   "disposition": "Skipped",
-  "field": "Nagios marks this experimental; Robin's scheduler balances load itself.",
+  "field": "Nagios marks this experimental; Studio's scheduler balances load itself.",
   "note": ""
  },
  {
@@ -585,7 +585,7 @@
   "default": "1",
   "disposition": "Kept",
   "field": "Whether macro values are also given to plugins as environment variables.",
-  "note": "Robin's macro escaping under HR-D9 still applies."
+  "note": "Studio's macro escaping under HR-D9 still applies."
  },
  {
   "name": "allow_empty_hostgroup_assignment",
@@ -690,14 +690,14 @@
   "default": "0",
   "disposition": "Mapped",
   "field": "Remembering: Performance data.",
-  "note": "Robin parses and stores it for graphs (HR-NAG-CHK-07)."
+  "note": "Studio parses and stores it for graphs (HR-NAG-CHK-07)."
  },
  {
   "name": "host_perfdata_command",
   "default": "none",
   "disposition": "Kept",
   "field": "A command that receives each host's performance data.",
-  "note": "Robin stores the data itself; no hand-off command in 0.4."
+  "note": "Studio stores the data itself; no hand-off command in 0.4."
  },
  {
   "name": "service_perfdata_command",
@@ -710,7 +710,7 @@
   "name": "host_perfdata_file",
   "default": "none",
   "disposition": "Skipped",
-  "field": "Robin does not write performance-data files for outside graphers.",
+  "field": "Studio does not write performance-data files for outside graphers.",
   "note": ""
  },
  {
@@ -844,13 +844,13 @@
   "default": "30.0 percent",
   "disposition": "Mapped",
   "field": "Stale results and flapping: Hosts start / stop at (start value).",
-  "note": "Robin's Looks back over 21 checks has no Nagios option; Nagios fixes it at 21."
+  "note": "Studio's Looks back over 21 checks has no Nagios option; Nagios fixes it at 21."
  },
  {
   "name": "date_format",
   "default": "us",
   "disposition": "Skipped",
-  "field": "Robin shows dates in the person's own language and format (15 locales).",
+  "field": "Studio shows dates in the person's own language and format (15 locales).",
   "note": ""
  },
  {
@@ -872,7 +872,7 @@
   "default": "(sample list of symbols)",
   "disposition": "Kept",
   "field": "Characters removed from macro values before a command runs.",
-  "note": "Robin's own escaping (HR-D9) applies as well."
+  "note": "Studio's own escaping (HR-D9) applies as well."
  },
  {
   "name": "use_regexp_matching",
@@ -906,7 +906,7 @@
   "name": "check_for_updates",
   "default": "1",
   "disposition": "Obsolete",
-  "field": "Removed in later 4.x releases; Robin never contacts Nagios sites.",
+  "field": "Removed in later 4.x releases; Studio never contacts Nagios sites.",
   "note": ""
  },
  {

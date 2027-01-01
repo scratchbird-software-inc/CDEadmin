@@ -66,7 +66,7 @@ class ProfileRun:
         try:
             with transaction(self.connection, write=True) as cursor:
                 cursor.execute("SELECT RDB$PROFILER.START_SESSION(?, NULL, NULL, 'Default_Profiler') FROM RDB$DATABASE",
-                               ('ScratchRobin explicit statement profile',))
+                               ('ScratchBird Studio explicit statement profile',))
                 row = cursor.fetchone()
                 if not row or type(row[0]) is not int:
                     raise RelationalClientError('Native profiler did not return a profile identity')

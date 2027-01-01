@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin CDE Administrator — safe browser gate targeting
+// ScratchBird Studio — safe browser gate targeting
 // Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 /////////////////////////////////////////////////////////////

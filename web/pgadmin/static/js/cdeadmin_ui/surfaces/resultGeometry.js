@@ -11,7 +11,7 @@
  * Geometry cells of a result set (data_navigator_surfaces.rst GEO-01 to GEO-04).
  * Pure decoding of what a provider returns for a geometry value (WKB/EWKB hex,
  * WKT/EWKT, GeoJSON text or object, or a base64 binary value) into GeoJSON, and
- * the DDN `geo.outline@1` workspace the shared viewer draws. No map library, no
+ * the SBN `geo.outline@1` workspace the shared viewer draws. No map library, no
  * tiles, no network.
  */
 
@@ -316,7 +316,7 @@ export function collectGeometries(rows, columnName, {limit = MAX_GEOMETRIES} = {
   return {features, problems, srid, skippedNull, beyondLimit, limit};
 }
 
-/** The DDN workspace (`geo.outline@1`) the shared viewer draws. Null when nothing can be drawn. */
+/** The SBN workspace (`geo.outline@1`) the shared viewer draws. Null when nothing can be drawn. */
 export function geometryWorkspace(features, srid) {
   if(!features.length) return null;
   const files = mysqlSpatialFiles({

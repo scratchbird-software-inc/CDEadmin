@@ -1,4 +1,4 @@
-"""Native transaction ownership and exact postimages for reviewed DDN imports."""
+"""Native transaction ownership and exact postimages for reviewed SBN imports."""
 from decimal import Decimal
 import json
 import time

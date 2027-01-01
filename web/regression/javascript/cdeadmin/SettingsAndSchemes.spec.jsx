@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Comprehensive Settings, Schemes, Fonts, Menus, Security & Engines Spec
+// ScratchBird Studio — Comprehensive Settings, Schemes, Fonts, Menus, Security & Engines Spec
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -36,7 +36,7 @@ function renderShell(fetchImpl = null) {
   return render(<Themed />);
 }
 
-describe('ScratchRobin Settings Expansion — Schemes, Fonts, Action/Menu Editor, Security & Engines', () => {
+describe('ScratchBird Studio Settings Expansion — Schemes, Fonts, Action/Menu Editor, Security & Engines', () => {
   beforeEach(() => {
     window.localStorage?.clear?.();
     usePreferences.setState({
@@ -273,7 +273,7 @@ describe('ScratchRobin Settings Expansion — Schemes, Fonts, Action/Menu Editor
     expect(topSettingsBtn).toBeTruthy();
     fireEvent.click(topSettingsBtn);
 
-    expect(await screen.findByText('Configure — ScratchRobin')).toBeTruthy();
+    expect(await screen.findByText('Configure — ScratchBird Studio')).toBeTruthy();
     // Apply starts disabled until a setting is modified
     const applyBtn = document.querySelector('[data-cdeadmin-qa-key="settings-apply"]');
     expect(applyBtn).toBeTruthy();
@@ -288,7 +288,7 @@ describe('ScratchRobin Settings Expansion — Schemes, Fonts, Action/Menu Editor
     await act(async () => {
       fireEvent.click(applyBtn);
     });
-    expect(screen.getByText('Configure — ScratchRobin')).toBeTruthy();
+    expect(screen.getByText('Configure — ScratchBird Studio')).toBeTruthy();
     expect(applyBtn.disabled).toBe(true);
 
     // Navigate via left branch-menu to Users, Groups & Access and switch across right-pane top tabs
@@ -333,7 +333,7 @@ describe('ScratchRobin Settings Expansion — Schemes, Fonts, Action/Menu Editor
     // Open Global Configuration and verify left ScratchBranchedTree renders all 4 branches & leaves
     fireEvent.click(container.querySelector('[data-cdeadmin-qa-key="top-menu-settings"]'));
     await screen.findByText('Workbench');
-    expect(screen.getByText('Databases & DDN')).toBeTruthy();
+    expect(screen.getByText('Databases & SBN')).toBeTruthy();
     expect(screen.getByText('Security')).toBeTruthy();
     expect(screen.getAllByText('Applications').length).toBeGreaterThan(0);
     expect(screen.queryByText('No items available')).toBeNull();

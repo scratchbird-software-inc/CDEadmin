@@ -7,14 +7,14 @@
 #
 ##########################################################################
 
-"""Firebird design store service (designs.fdb) for DDN-based tools.
+"""Firebird design store service (designs.fdb) for SBN-based tools.
 
 Implements DESIGN-STORE-PROPOSAL.md with the 2026-11-10 owner decisions:
 - A1: UUIDv7 identifiers for design, element, binding and resource_identity.
 - A2: Separate ``designs.fdb`` in ``DATA_DIR``.
 - A3: Visual layout inside ``ddn_text``.
 - A4: ``asset_blob`` table in ``designs.fdb``, SHA-256 keyed, 16 MiB cap.
-- A5: ``binding`` table authoritative for validity state; DDN carries target.
+- A5: ``binding`` table authoritative for validity state; SBN carries target.
 - A6: Mark bindings ``suspect`` on target rename/drop until user confirms.
 - A7: Retain every version (no automatic pruning).
 - A8: BI alerts and embeds remain runtime tables outside the design store.
@@ -145,7 +145,7 @@ def _refuse_sqlite_file(path: str) -> None:
 
 
 class DesignStore:
-    """Manage versioned DDN designs, elements, bindings and Git links."""
+    """Manage versioned SBN designs, elements, bindings and Git links."""
 
     def __init__(self, db_path: str | Path | None = None):
         self.db_path = str(db_path) if db_path is not None else (
@@ -768,7 +768,7 @@ class DesignStore:
                     raise DesignStoreConflict(
                         f'Version {version} is based on version '
                         f'{vrow["base_version"]}, but the active version is '
-                        f'{active_ver}; reconcile via DDN diff before '
+                        f'{active_ver}; reconcile via SBN diff before '
                         f'accepting'
                     )
                 suspect = conn.execute(
@@ -1748,7 +1748,7 @@ class DesignStore:
                 conn.close()
 
     # ------------------------------------------------------------------
-    # DDN Export / Import and Physical ERD Bridge
+    # SBN Export / Import and Physical ERD Bridge
     # ------------------------------------------------------------------
 
     def export_ddn(
@@ -1758,7 +1758,7 @@ class DesignStore:
         version: int | None = None,
         entry: str = 'design.ddn',
     ) -> dict[str, Any]:
-        """Export a design version as canonical DDN text and workspace."""
+        """Export a design version as canonical SBN text and workspace."""
         record = self.get_design(design_id, version=version)
         ver_info = record['version']
         ddn_text = ver_info['ddn_text']
@@ -1792,7 +1792,7 @@ class DesignStore:
         observe_resources: bool = False,
         note: str = '',
     ) -> dict[str, Any]:
-        """Import a DDN document or workspace into a new or existing design.
+        """Import an SBN document or workspace into a new or existing design.
 
         Matches elements by UUIDv7 id first, then falls back to
         ``name_mapping`` or existing resource bindings, and never deletes
@@ -1884,7 +1884,7 @@ class DesignStore:
         path: str,
         branch: str = 'main',
     ) -> dict[str, Any]:
-        """Configure where a design's DDN text lives in Git."""
+        """Configure where a design's SBN text lives in Git."""
         if not isinstance(repository, str) or not repository.strip():
             raise DesignStoreError('Git repository is required')
         if (
@@ -1933,10 +1933,10 @@ class DesignStore:
         *,
         version: int | None = None,
         commit: bool = False,
-        author_name: str = 'ScratchRobin',
+        author_name: str = 'ScratchBird Studio',
         author_email: str = 'scratchrobin@localhost',
     ) -> dict[str, Any]:
-        """Write a design's DDN text to its linked Git worktree path."""
+        """Write a design's SBN text to its linked Git worktree path."""
         record = self.get_design(design_id, version=version)
         git_info = record.get('git_link')
         if not git_info:
@@ -1975,7 +1975,7 @@ class DesignStore:
                     f'[{ver["status"]}]\n\n'
                     f'Design-Id: {design_id}\n'
                     f'Design-Version: {ver["version"]}\n'
-                    f'DDN-SHA256: {ver["ddn_sha256"]}\n'
+                    f'SBN-SHA256: {ver["ddn_sha256"]}\n'
                 )
                 subprocess.run(
                     [
@@ -2031,7 +2031,7 @@ class DesignStore:
         actor_id: int,
         note: str = '',
     ) -> dict[str, Any]:
-        """Load DDN text from a linked Git worktree into a new draft."""
+        """Load SBN text from a linked Git worktree into a new draft."""
         record = self.get_design(design_id)
         git_info = record.get('git_link')
         if not git_info:
@@ -2042,7 +2042,7 @@ class DesignStore:
         target = (root / git_info['path']).resolve()
         if root not in target.parents or not target.is_file():
             raise DesignStoreNotFound(
-                f'Git DDN file {git_info["path"]!r} was not found'
+                f'Git SBN file {git_info["path"]!r} was not found'
             )
         file_text = target.read_text(encoding='utf-8')
         file_sha = sha256_text(file_text)
@@ -2104,7 +2104,7 @@ class DesignStore:
         repo_root: str | Path | None = None,
         remote_ddn_text: str | None = None,
     ) -> dict[str, Any]:
-        """Compare store head DDN hash with Git file hash to detect drift."""
+        """Compare store head SBN hash with Git file hash to detect drift."""
         record = self.get_design(design_id)
         git_info = record.get('git_link')
         if not git_info:
@@ -2120,7 +2120,7 @@ class DesignStore:
             target = (root / git_info['path']).resolve()
             if root not in target.parents or not target.is_file():
                 raise DesignStoreNotFound(
-                    f'Git DDN file {git_info["path"]!r} was not found'
+                    f'Git SBN file {git_info["path"]!r} was not found'
                 )
             remote_ddn_text = target.read_text(encoding='utf-8')
 
@@ -2174,11 +2174,11 @@ class DesignStore:
         project_id: str | None = None,
         kind: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Search designs by title, key, element names, notes and DDN text.
+        """Search designs by title, key, element names, notes and SBN text.
 
         Firebird has no built-in full-text index, so this is a case-insensitive
         ``CONTAINING`` match of every word: against the title, key and element
-        names of the design, and the note and DDN text of its head version.
+        names of the design, and the note and SBN text of its head version.
         Older versions are not searched.
         """
         if not isinstance(query, str) or not query.strip():

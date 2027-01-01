@@ -1,6 +1,8 @@
-# MySQL in ScratchRobin Alpha 0.4
+# MySQL in ScratchBird Studio Alpha 0.4
 
-MySQL is one of the most widely used databases in the world. ScratchRobin lets you browse a MySQL server, look at and edit its tables, design and change objects, run SQL, watch the server, and manage users. It does this in the same screens it uses for the other databases.
+MySQL is one of the most widely used databases in the world. ScratchBird Studio lets you browse a MySQL server, look at and edit its tables, design and change objects, run SQL, watch the server, and manage users. It does this in the same screens it uses for the other databases.
+
+**Before you start:** No Studio package brings the MySQL client library yet, because the list of parts that the installers use does not name it (finding 354). Today only the developer set-up installs it. A person who installs a package cannot open a MySQL connection.
 
 **Versions supported:** MySQL 8.4 LTS and 9.7 LTS. Version 9.7 is the reference version the screens and SQL help are built for. MySQL 8.0 and 9.0 to 9.6 are refused, because the MySQL project no longer supports them.
 
@@ -16,11 +18,13 @@ MySQL is one of the most widely used databases in the world. ScratchRobin lets y
 
 Two cautions on these numbers. First, the 123 operations include two column-masking operations that are not usable (see "In progress"), so treat 123 as slightly high. Second, these are counts of what is built, not of what has been proven against a live server.
 
-**Status legend:** Implemented = built, in the app, tests exist. In progress = built or partly built but depends on an outside tool or is not yet proven live. Planned = not yet built, intended. Not planned = deliberately out, with reason.
+**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
+
+"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
 
 ## What you can do today (Implemented)
 
-"Implemented" means the feature is built and has tests. It does not mean every test passed on every run. See "Known issues" for the test results from 19 December.
+See "Known issues" for the test results from 19 December.
 
 ### Connect and browse
 
@@ -28,7 +32,7 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 - Use saved or prompted passwords, including accounts with no password.
 - Browse a tree of 37 kinds of object, including databases, tables with their columns, indexes, constraints and partitions, views, routines, triggers, events, users, roles, replication and storage.
 - Look at character sets, collations and storage engines as read-only lists.
-- Search for objects by name, kind, comment or definition.
+- Search for objects by name, kind, comment or definition. The kind has to be typed exactly.
 
 ![The server dashboard for a MySQL server with the object tree on the left](images/55-mysql-server-dashboard.png)
 
@@ -40,10 +44,10 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 ### Browse and edit data
 
-- Open a table's rows in the data viewer, page through them, edit them and export them.
-- See exact values, large text and binary values, and geometry (map-style data) as stored.
-- Import data and export it as SQL.
-- Inspect map and location data, with a bounded map view.
+- Open a table's rows in the data viewer, page through the fetched rows, edit them and export them as CSV, JSON, Excel, ODS or PDF.
+- See values as they are stored. There is no separate editor for large text or binary values.
+- Import data from a data archive in this area, or from CSV, JSON and spreadsheet files in the Data Developer module.
+- View and edit a location value as text, with an outline drawing. There is no map behind it and no zoom.
 - Search for a value across the tables of a database.
 - Compare the full contents of a table on two servers to find differences.
 
@@ -54,7 +58,7 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 ### Design and change objects
 
 - Create, change and drop databases, tables, indexes, views, triggers, routines and scheduled events.
-- Use one editing form per kind of object, with a "Preview SQL" button that shows the exact change before you apply it.
+- Use one editing form per kind of object, with a "Preview SQL" button that shows the change before you apply it.
 - Change table options, constraints and partitions with typed controls rather than free text.
 - Run partition operations such as add, coalesce, reorganise, exchange and truncate.
 - Manage MySQL document collections (a feature that stores JSON-like documents).
@@ -66,13 +70,15 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 ### SQL editor
 
-- Get completion suggestions and a syntax check written for MySQL 9.7, with warnings.
+- Get suggestions for keywords. The names of your own tables and columns are not suggested, and there is no syntax check for MySQL.
+- Format SQL. The result is checked before it replaces your text.
 - Use the visual SQL builder. It offers only what MySQL supports (for example common table expressions, window functions and ROLLUP) and says why something is missing.
-- Keep a saved history of queries and use notebooks with SQL cells.
+- Keep a history of queries. It is off until you turn it on.
+- Measure a query and see its plan. This runs the query.
 
 ### Maintenance
 
-- Analyse, check, optimise, repair and checksum tables, flush, purge or reset logs, and run online schema changes.
+- Analyse, check, optimise, repair and checksum tables, flush, purge or reset logs, and run the server's own online table change.
 - Run these from the Maintenance sub-menu on a table or database, with a review step.
 - Use server-level operations such as page tracking, rewrite rules, key rotation and certificate reload.
 
@@ -96,7 +102,7 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 - Open a display-only dashboard for a server or database.
 - Choose what to collect in the background, independent of any open window.
-- Set alert rules (11 built-in rules) with silences and email delivery.
+- Set alert rules (11 built-in rules) with silences and email delivery. A rule can only test for more than a set value.
 - Analyse the slowest and busiest queries, and see which session is blocking another.
 - See the server status, list sessions, and cancel a query or end a connection after review.
 
@@ -104,8 +110,8 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 - Set, persist and reset server variables, and shut down or restart the server.
 - Manage replication channels, filters and failover sources.
-- Manage Group Replication (a way to run several servers as one group) and view or manage cluster layouts.
-- Install, set up and upgrade a MySQL service on a Linux machine, and manage local test sandboxes.
+- Manage Group Replication (a way to run several servers as one group) and see its members. Managing clusters and replica sets needs an outside tool (see "In progress").
+- Set up, start and stop a MySQL service on a Linux machine over an SSH login. The check before an upgrade needs MySQL Shell.
 
 ### Design tools
 
@@ -114,9 +120,30 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 
 ## In progress
 
-- **Instance (whole server) backup and restore.** It works through MySQL Shell, an outside vendor tool. It stays in progress until ScratchRobin replaces it with its own code. A native replacement is only proposed, not scheduled.
+### Limits that apply to all six databases
+
+These were found on 31 December 2026 by reading the code. None is repaired yet.
+
+- **Data viewer:** sorting and filtering work only on the rows already fetched, not on the whole table, even where the screen says the server did it (finding 156). Exports also hold only fetched rows. Redo does nothing (finding 159). An UPDATE statement copied or exported from a table without a known key can match the wrong rows, so read it before you run it (finding 157).
+- **SQL editor:** a query that takes more than one minute is reported as failed, although the database may still be running it (finding 172).
+- **Notebooks:** you can write and save a notebook of notes and SQL, but you cannot run its SQL yet. The screen with the Run button is not shown in the program (finding 176).
+- **Monitoring:** collection has to be switched on again each time Studio restarts. Collected values are kept on disk only if you switch history on in the monitoring policy.
+- **Command Line:** its console cannot run a statement on this database (finding 292). Use the SQL editor.
+
+### Limits for this database
+
+- **Explain Plan.** The button can be clicked, but Studio always refuses the request for MySQL (finding 174). Measuring a query works.
+- **SQL written from data rows.** The "copy as SQL" and "export SQL" commands of the data viewer put names in double quotes, which MySQL normally refuses (finding 158).
+- **Automatic commit.** If the commit after a statement fails, the screen still shows success (finding 173).
+- **Dependencies.** Studio does not show what a MySQL object depends on, or what depends on it.
+- **Locks.** Studio names the session that blocks another, but does not list the locks.
+- **Statistics for a whole server or database** say "completed" although nothing was computed (finding 155). A measured scan of one table works.
+- **Test data.** Studio writes a script, which you save and run yourself.
+- **Clusters, replica sets and local test servers.** These need the outside MySQL Shell program.
+- **Host utilities.** They run programs that come with MySQL, which must be installed where they run.
+- **Instance (whole server) backup and restore.** It works through MySQL Shell, an outside vendor tool, and with MySQL 9.7.0 only. It stays in progress until Studio replaces it with its own code. A native replacement is only proposed, not scheduled.
 - **Binary-log replay through MySQL Shell.** Also depends on that outside tool.
-- **Physical backups.** They use Percona XtraBackup, an outside tool that must be installed on the machine doing the backup. The built-in CLONE feature is the native route.
+- **Physical backups.** They use Percona XtraBackup, an outside tool that must be installed on the database machine, and an SSH login to that machine. The built-in CLONE feature is the native route.
 - **Online table copy.** It uses the outside Percona Toolkit, so it is in progress.
 - **Column masking (hiding column values).** Two operations exist, but MySQL's masking component is in the closed-source Enterprise edition, so nothing usable exists yet. Work continues here; see "Not planned" for the Enterprise part.
 - **Library objects (JavaScript).** You can create, comment and drop the declaration. Running the JavaScript is not available.
@@ -124,13 +151,13 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 - **Binary-log reader limits.** Tagged GTIDs, some statement-format loads, incidents, XA and compressed events are refused.
 - **Backup against a live server.** The provider flow is tested with a simulated connection. Several live cases have not been run, such as password-protected accounts and unusual character sets.
 - **Test restore (practice restore).** Built for other databases, not yet for MySQL.
-- **SQL formatter and grammar checking.** The completion and syntax check are built. We are unsure whether the formatter and some grammar gaps are fully fixed.
 - **Monitoring proof.** Dashboards are tested for wiring, not run live. Saving history to ScratchBird is deferred.
 - **Remaining checks.** The final list of MySQL workflows has not all been reconciled and closed. Windows and macOS testing, and sign-off of the screen layouts, belong to other teams and are not recorded.
 - **Server-lifecycle, topology, and Router features** were qualified on Linux only, from the project's documents. We did not re-run them.
 
 ## Planned
 
+- Driver packs that bring the MySQL client library.
 - Native whole-server dumps (all schemas and accounts) to replace MySQL Shell.
 - Native decoding of row values in binary logs, for a row viewer.
 - Tagged-GTID support in the binary-log reader, once MySQL publishes the layout.
@@ -160,4 +187,6 @@ Two cautions on these numbers. First, the 123 operations include two column-mask
 - **Defaults are written differently** from other databases in diagrams: MySQL shows the bare value, MariaDB shows it quoted (finding 60).
 - **The counts in the main design document differ** from our recount (for example forms and tools). We use our recount.
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.
+Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
+
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

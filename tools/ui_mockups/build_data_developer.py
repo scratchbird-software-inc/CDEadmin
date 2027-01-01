@@ -187,9 +187,9 @@ mig = [['0039', 'Add customer region', s('ok', 'Applied'), s('ok', 'Applied'), s
        ['0041', 'Index payment by invoice', s('ok', 'Applied'), s('ok', 'Applied'), s('ok', 'Applied'), s('warn', 'Differs: index renamed')],
        ['0042', 'Invoice status and due date', s('ok', 'Applied'), s('warn', 'Pending'), s('warn', 'Pending'), s('skip', 'Pending')]]
 work = (itabs(['Migrations', 'Drift · 1', 'Seed data (after 0.4)'], 0) + pad(
-    banner('info', 'ⓘ', 'Migrations are numbered scripts, kept in Git', 'The applied record is a table in each target (billing.schema_migrations), mirrored in Robin so a difference between the two shows as drift.'),
+    banner('info', 'ⓘ', 'Migrations are numbered scripts, kept in Git', 'The applied record is a table in each target (billing.schema_migrations), mirrored in Studio so a difference between the two shows as drift.'),
     f'<div class="ft">{gb("New migration", "new")}{gb("Generate from difference", "compare")}{gb("Run pending on Test", "play")}<span class="spacer"></span><span class="mut">Order follows the promotion path</span></div>',
-    card('Billing · applied by environment', datagrid(['No.', 'Migration', 'Development', 'Test', 'Staging', 'Production'], mig, sel=3), 'record in database and in Robin'),
+    card('Billing · applied by environment', datagrid(['No.', 'Migration', 'Development', 'Test', 'Staging', 'Production'], mig, sel=3), 'record in database and in Studio'),
     f'<div class="cols2">{card("0042_invoice_status.sql · up", "<div class=p8>" + code("CREATE TYPE billing.invoice_status AS ENUM\n  ('open','paid','void');\nALTER TABLE billing.invoice\n  ADD COLUMN due_on date;\nALTER TABLE billing.invoice\n  RENAME total TO total_amount;", {1: 'add', 2: 'add', 3: 'add', 4: 'add', 5: 'add', 6: 'add'}) + "</div>", "generated from files")}'
     f'{card("Steps flagged", "<div class=\"small p8c\">" + s("ok", "Create type: safe") + s("ok", "Add column: safe") + s("warn", "Rename column: breaks code that still reads total") + s("bad", "Drop legacy_ref: destructive, in 0043 draft") + "</div>", "order is by dependency")}</div>', gap=10))
 right = (sec('Production, selected') + props([('Record', 's-0186 mirrored'), ('Applied', '0039 to 0041'), ('Differs', 'index name from 0041'), ('Seen', 'today 08:41')]) +
@@ -250,7 +250,7 @@ runs = datagrid(['Run', 'Started', 'Time', 'Read', 'Written', 'Errors', 'Outcome
 work = (toolbar('<span class="chip a">Design</span>', '<span class="chip">Mapping</span>', '<span class="chip">Preview</span>', '<span class="chip">Schedule: daily 06:00</span>', f'<span class="spacer"></span>{gb("Run now", "play")}') + pad(
     f'<div class="ft"><span class="mut">Add:</span>{pal}</div>', canvas(inner, 690, 245, 235),
     card('Run history · orders to mart', runs, 'a failed or unknown run raises an attention item'),
-    banner('warn', '▲', 'Run #316: outcome unknown at the write step', 'The target did not confirm the last chunk. Robin does not retry it; check the target, then mark the run or re-run in the safe mode (upsert by key).'), gap=10))
+    banner('warn', '▲', 'Run #316: outcome unknown at the write step', 'The target did not confirm the last chunk. Studio does not retry it; check the target, then mark the run or re-run in the safe mode (upsert by key).'), gap=10))
 right = (sec('Selected node: Aggregate') + props([('Group by', 'order_date, region'), ('Measures', 'sum(total_amount), count(*)'), ('Output', '3 columns'), ('Preview', 'bounded, read-only')]) +
          sec('Run safety') + props([('Re-run mode', 'Upsert by key (order_date, region)'), ('Rows limit', '5 000 000 per run'), ('Lineage', 'orders, customers → mart.orders')]) +
          limits([('Target write', 'Supported · upsert by key'), ('Transformations', 'filter, project, map, join, lookup, aggregate, sort, union'), ('External systems', 'Not in 0.4: databases and files only')], 'PostgreSQL target'))
@@ -288,7 +288,7 @@ work = (itabs(['Topology', 'Lag history', 'Failover plan', 'Events'], 0) + pad(
     canvas(topo, 700, 225, 225),
     f'<div class="cols2">{card("Lag history · Orders replica", "<div class=p8>" + sparkline([0.4, 0.6, 0.5, 0.9, 1.4, 1.1, 1.3, 1.2, 1.2], 320, 70, "var(--accent)", 5) + "<div class=mut>Last 24 hours · peak 1.4 s · alert level 5 s</div></div>")}'
     f'{card("Conflict handling · standby", "<div class=p8><table class=lim><tr><td>Queries cancelled (24 h)</td><td>3</td></tr><tr><td>Wait before cancelling</td><td>30 s</td></tr><tr><td>Standby feedback</td><td>off</td></tr><tr><td>Rule</td><td>The primary wins; the standby read is cancelled</td></tr></table></div>")}</div>',
-    card('Failover plan · plan only', '<div class="small" style="padding:8px">1 Stop writes on Orders · 2 Wait until Orders replica has replayed to the last position · 3 Promote Orders replica · 4 Point Reports replica at it.<br><span class="mut">Robin never fails over by itself. Running this is a reviewed native operation.</span></div>' +
+    card('Failover plan · plan only', '<div class="small" style="padding:8px">1 Stop writes on Orders · 2 Wait until Orders replica has replayed to the last position · 3 Promote Orders replica · 4 Point Reports replica at it.<br><span class="mut">Studio never fails over by itself. Running this is a reviewed native operation.</span></div>' +
          f'<div class="ft" style="padding:0 8px 8px">{gb("Make failover plan", "list")}{gb("Run as native operation", "play", True)}</div>'),
     '<div class="mut">SQLite and DuckDB: not viable. They are single files with no replication service, so no topology can be made for them.</div>', gap=10))
 right = (sec('Orders → Orders replica') + props([('State', s('ok', 'Streaming')), ('Lag', '1.2 s (time) · 380 KB (log)'), ('Sent / replayed', '0/3A1F2C8 / 0/3A1E9A0'), ('Slot', 'orders_repl_1 · keeps 8 MB'), ('Sync mode', 'Asynchronous')]) +

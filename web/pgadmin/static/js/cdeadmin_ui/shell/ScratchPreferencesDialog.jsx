@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Unified Configuration Dialog (Branch-Menu + Tabbed Forms)
+// ScratchBird Studio — Unified Configuration Dialog (Branch-Menu + Tabbed Forms)
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -216,7 +216,7 @@ const PAGE_HELP_SUMMARY = Object.freeze({
   themes:
     'Select a built-in or custom colour palette and choose which schemes appear in the top-bar quick switcher.',
   fonts:
-    'Set UI, monospace SQL/code, and DDN diagram font stacks, sizes, line height, and ligatures.',
+    'Set UI, monospace SQL/code, and SBN diagram font stacks, sizes, line height, and ligatures.',
   menus:
     'Customize top-level menus, application menus, tabbed iconbars, quick-access strips, and semantic icons.',
   shortcuts:
@@ -226,7 +226,7 @@ const PAGE_HELP_SUMMARY = Object.freeze({
   queries:
     'Control cursor step-fetch limits, default auto-commit behaviour, result delimiters, and destructive DDL prompts.',
   ddn:
-    'Configure DDN exchange profile defaults, Git review gates on version acceptance, and optional BYOK AI drafting.',
+    'Configure SBN exchange profile defaults, Git review gates on version acceptance, and optional BYOK AI drafting.',
   security:
     'Manage enabled workspace applications, user accounts, security groups, permissions, and idle session lock.',
   chrome:
@@ -340,7 +340,7 @@ export function ScratchPreferencesDialog({
   const [autoCommit, setAutoCommit] = useState(true);
   const [csvDelimiter, setCsvDelimiter] = useState(',');
 
-  // Designers, DDN & AI
+  // Designers, SBN & AI
   const [ddnDialect, setDdnDialect] = useState('ddn-next-1');
   const [gitReviewGate, setGitReviewGate] = useState(false);
   const [aiDraftingEnabled, setAiDraftingEnabled] = useState(false);
@@ -487,7 +487,7 @@ export function ScratchPreferencesDialog({
       },
       {
         id: 'branch:databases',
-        label: isUserMode ? gettext('Queries & DDN') : gettext('Databases & DDN'),
+        label: isUserMode ? gettext('Queries & SBN') : gettext('Databases & SBN'),
         iconKey: 'object.database',
         defaultPageId: isUserMode ? 'queries' : 'engines',
         keywords: 'databases engines connectors queries ddn designers ai',
@@ -510,7 +510,7 @@ export function ScratchPreferencesDialog({
           },
           {
             id: 'ddn',
-            label: gettext('Designers & DDN'),
+            label: gettext('Designers & SBN'),
             iconKey: 'tool.erd',
             keywords: 'designers ddn dialect git review gate ai byok drafting',
           },
@@ -624,10 +624,10 @@ export function ScratchPreferencesDialog({
       };
     case 'ddn':
       return {
-        title: gettext('Designers & DDN'),
+        title: gettext('Designers & SBN'),
         helpKey: 'ddn',
         tabs: [
-          {id: 'dialect', label: gettext('DDN & Version Gates'), qaKey: 'ddn-tab-dialect'},
+          {id: 'dialect', label: gettext('SBN & Version Gates'), qaKey: 'ddn-tab-dialect'},
           {id: 'ai', label: gettext('AI Assistant'), qaKey: 'ddn-tab-ai'},
         ],
       };
@@ -874,10 +874,10 @@ export function ScratchPreferencesDialog({
       formKey="scratch-preferences"
       title={
         mode === 'user'
-          ? gettext('Preferences — ScratchRobin')
+          ? gettext('Preferences — ScratchBird Studio')
           : isAppPage
             ? gettext('Configure — %s', activeChromeAppLabel)
-            : gettext('Configure — ScratchRobin')
+            : gettext('Configure — ScratchBird Studio')
       }
       actions={
         <div style={{display: 'flex', gap: 8, justifyContent: 'space-between', width: '100%', alignItems: 'center'}}>
@@ -1244,7 +1244,7 @@ export function ScratchPreferencesDialog({
                 <SettingsGroup title={gettext('Optional Local Client Utility Paths')}>
                   <div style={{fontSize: '0.78rem', color: 'var(--sr-text-secondary)'}}>
                     {gettext(
-                      'ScratchRobin executes backup, restore, and DDL maintenance natively. Set local utility directories only if you also invoke external vendor CLI tools.'
+                      'ScratchBird Studio executes backup, restore, and DDL maintenance natively. Set local utility directories only if you also invoke external vendor CLI tools.'
                     )}
                   </div>
                   <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12}}>
@@ -1347,18 +1347,18 @@ export function ScratchPreferencesDialog({
                 </>
               )}
 
-              {/* Designers & DDN -> DDN & Version Gates */}
+              {/* Designers & SBN -> SBN & Version Gates */}
               {selectedPageId === 'ddn' && activeTabId === 'dialect' && (
-                <SettingsGroup title={gettext('Diagram-Design-Notation (DDN) & Acceptance Gate')}>
+                <SettingsGroup title={gettext('Diagram-Design-Notation (SBN) & Acceptance Gate')}>
                   <Select
-                    label={gettext('Canonical DDN Dialect Profile')}
+                    label={gettext('Canonical SBN Dialect Profile')}
                     value={ddnDialect}
                     onChange={(val) => {
                       setDirtyExtras(true);
                       setDdnDialect(val);
                     }}
                     options={[
-                      {value: 'ddn-next-1', label: 'ddn-next-1 (Standalone Open DDN 1.0)'},
+                      {value: 'ddn-next-1', label: 'ddn-next-1 (Standalone Open SBN 1.0)'},
                     ]}
                   />
                   <Checkbox
@@ -1372,7 +1372,7 @@ export function ScratchPreferencesDialog({
                 </SettingsGroup>
               )}
 
-              {/* Designers & DDN -> AI Assistant */}
+              {/* Designers & SBN -> AI Assistant */}
               {selectedPageId === 'ddn' && activeTabId === 'ai' && (
                 <SettingsGroup title={gettext('Bring-Your-Own-Key AI Drafting')}>
                   <Checkbox

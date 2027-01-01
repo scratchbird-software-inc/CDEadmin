@@ -21,12 +21,12 @@ Checked against the code; no row changed state.
 | --- | --- |
 | AT-D1 | **One attachment capability for all modules**, with one set of rules, one viewer and one place to manage attachments. A module declares which of its items accept attachments; it does not build its own. |
 | AT-D2 | **Three kinds:** an **image** (photo, screenshot, diagram), a **document** (PDF, Word, spreadsheet, text, Markdown and similar) and a **link** (a web address with a title and a note, for example a vendor drivers page). |
-| AT-D3 | **Attachments are never executed and never leave Robin automatically.** Opening one is the person's action; sending one anywhere (e-mail, notification, export, report) is a separate, chosen step. Outward effects stay off by default. |
+| AT-D3 | **Attachments are never executed and never leave Studio automatically.** Opening one is the person's action; sending one anywhere (e-mail, notification, export, report) is a separate, chosen step. Outward effects stay off by default. |
 | AT-D5 | **Limit: 50 MB per attachment** (owner, 2026-12-03). Built as **50 MiB** (52,428,800 bytes), the same unit as the 16 MiB screenshot cap. |
 | AT-D6 | **Stored in the existing content-addressed blob table** of the design store (`asset_blob` in `designs.fdb`, SHA-256), not in a separate attachment store (owner, 2026-12-03). |
 | AT-D8 | **Attachments are different from screenshots** (owner, 2026-12-03): the 16 MiB blob cap in `AGENTS.md` (2026-11-10) stays for screen-mesh screenshots; attachments carry their own **50 MB** limit in the same table. The two limits do not affect each other. |
 | AT-D7 | **Attachments are not kept in Git** (owner, 2026-12-03). There is no per-project option to include them. |
-| AT-D4 | **Attachments belong to the item**, follow the item's permissions, and are included when the item is exported, so leaving Robin is never a risk (as for PM-AST-05). |
+| AT-D4 | **Attachments belong to the item**, follow the item's permissions, and are included when the item is exported, so leaving Studio is never a risk (as for PM-AST-05). |
 
 ## 2. Requirements
 
@@ -36,7 +36,7 @@ Checked against the code; no row changed state.
 | AT-02 | **Attach** by choosing a file, pasting, or dragging in; a link by pasting an address | Each attachment has a title, a note, who added it and when |
 | AT-03 | **Images** show as thumbnails and open full size with their caption; the date taken is shown if the file holds it | **Proposed:** offer to remove location data from a photo when it is attached |
 | AT-04 | **Documents** show their name, type and size and open in a built-in viewer where one exists (PDF, images, text, Markdown), otherwise save or open in the system's own application by the person's choice | Which types have a built-in viewer is open (section 5) |
-| AT-05 | **Links** show their title and address; Robin does **not** fetch a link by itself. A "Check link" action on request reports reachable, moved or not found; until then the state is *not checked* | A link is data, not a command |
+| AT-05 | **Links** show their title and address; Studio does **not** fetch a link by itself. A "Check link" action on request reports reachable, moved or not found; until then the state is *not checked* | A link is data, not a command |
 | AT-06 | **Other file types** are accepted, except a default deny list of programs and scripts that an administrator can change | Reason: an attachment must never be a way to run code |
 | AT-07 | **Replace** an attachment with a newer file keeping the earlier version, and **remove** it (owner or administrator); both are recorded in the activity journal | |
 | AT-08 | **Size limit: 50 MB per attachment** (AT-D5), shown to the user before attaching; an administrator may set a lower limit and a total per item | A higher limit is not offered |

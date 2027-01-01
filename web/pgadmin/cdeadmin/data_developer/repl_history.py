@@ -10,10 +10,10 @@
 """Replication history, events and the failover plan (docs/DATA_DEVELOPER.md DD-REP, DD-D20, section 9.1).
 
 An *observation* is one reading of one server (``replication.discover``) reduced to what is worth keeping over time: its role and position, each link's state, the lag measured and the
-conflicts the engine reports. Comparing an observation with the one before it gives *events*. Robin observes when a person asks; nothing watches in the background yet, so a gap in the
+conflicts the engine reports. Comparing an observation with the one before it gives *events*. Studio observes when a person asks; nothing watches in the background yet, so a gap in the
 history is a gap in observing, not proof that nothing happened.
 
-The **failover plan** is a plan only: it lists checks and steps, with the statements and where each runs, and Robin runs none of them. It does not know the other servers of the topology
+The **failover plan** is a plan only: it lists checks and steps, with the statements and where each runs, and Studio runs none of them. It does not know the other servers of the topology
 beyond what this server reports, and it says so.
 """
 
@@ -122,4 +122,4 @@ def plan_failover(found: Mapping[str, Any], lag_seconds: float = DEFAULT_LAG_SEC
             {'n': 5, 'where': 'the other replicas', 'what': 'Point each at this server (fill in the host and user), then start it again.', 'sql': change + '\n' + ('START REPLICA;' if engine == 'mysql' else 'START SLAVE;')},
             {'n': 6, 'where': 'the old primary', 'what': 'Do not bring it back as a primary. Rebuild it as a replica of this server; it may hold changes this server never received.', 'sql': None}]
     return {'engine': engine, 'candidate': {'role': this.get('nativeRole'), 'position': pos}, 'checks': checks, 'risks': risks, 'steps': steps, 'executed': False,
-            'note': 'This is a plan. Robin runs none of it and never fails over by itself. It knows only what this server reports, not the other servers of the topology.'}
+            'note': 'This is a plan. Studio runs none of it and never fails over by itself. It knows only what this server reports, not the other servers of the topology.'}

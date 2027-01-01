@@ -103,7 +103,7 @@ def test_run_record_refuse_and_drift_against_a_real_database(tmp_path, monkeypat
     held.add('dd.deploy.production')
     second = post('migrations/apply', **ask, acknowledged=[2]).get_json()['data']
     assert second['outcome'] == 'ok' and not second['created_record_table'] and conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('pets', 'old')").fetchone()[0] == 1
-    # drift: someone deletes a row from the target's record behind Robin's back
+    # drift: someone deletes a row from the target's record behind Studio's back
     conn.execute('DELETE FROM robin_migrations WHERE number = 1')
     drift = post('migrations/status', repository='shop', side=side).get_json()['data']
     assert [d['number'] for d in drift['drift']] == [1] and 'no longer lists it' in drift['drift'][0]['what'] and drift['items'][0]['state'] == 'out_of_order'

@@ -39,7 +39,7 @@ export function buildReportingTiB({pfx, state: s, available, handlers: h}) {
   const reports = reg('go.reports', 'tib.generate_report', gettext('Reports'), () => h.reports(), gettext('Go to the reports, and make one from a template'));
   const schedules = reg('go.schedules', 'tib.new_schedule', gettext('Schedules'), () => h.schedules(), gettext('Go to the schedules and event triggers'));
   const mkStd = (key, icon, text, hint) => reg(`create.${key}`, icon, text, () => h.standard(key), hint);
-  const mkIncident = mkStd('incident', 'tib.generate_report', gettext('Incident report'), gettext('Copy the standard incident report template: a timeline filled from what Robin saw'));
+  const mkIncident = mkStd('incident', 'tib.generate_report', gettext('Incident report'), gettext('Copy the standard incident report template: a timeline filled from what Studio saw'));
   const mkAccess = mkStd('access_review', 'tib.generate_report', gettext('Access review'), gettext('Copy the standard access review and evidence pack template'));
   const mkAssets = mkStd('asset_register', 'tib.generate_report', gettext('Asset register'), gettext('Copy the standard asset register and expiries template'));
   const mkEstate = mkStd('estate_summary', 'tib.generate_report', gettext('Estate summary'), gettext('Copy the standard one-page estate summary for management'));

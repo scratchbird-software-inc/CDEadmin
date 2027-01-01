@@ -1,17 +1,17 @@
-# CDEadmin Kubernetes Helm chart
+# ScratchBird Studio Kubernetes Helm chart
 
-This chart deploys CDEadmin in Kubernetes environments, including restricted
+This chart deploys ScratchBird Studio in Kubernetes environments, including restricted
 security contexts. It supports local configuration, predefined endpoint
 definitions, preferences, persistent state and standard Kubernetes ingress or
 Gateway API routing.
 
-CDEadmin is an independent hard fork of pgAdmin 4 9.17. The upstream pgAdmin
+ScratchBird Studio (formerly ScratchBird Studio and CDEadmin) is an independent hard fork of pgAdmin 4 9.17. The upstream pgAdmin
 copyright and PostgreSQL Licence are retained; see the repository `NOTICE` and
-`LICENSE`. This chart uses separate CDEadmin resource names and storage paths.
+`LICENSE`. This chart uses separate ScratchBird Studio resource names and storage paths.
 
 ### Package
 
-The chart is not approved for publication until CDEadmin's registry, signing
+The chart is not approved for publication until ScratchBird Studio's registry, signing
 and release-engineering gates are complete.
 
 `helm package .`
@@ -22,7 +22,7 @@ and release-engineering gates are complete.
 ### Important Values
 | Value | Description | Default |
 | --------- | ----------- | ------- |
-| `containerPort` | Internal CDEadmin Port | `5051` |
+| `containerPort` | Internal ScratchBird Studio Port | `5051` |
 | `image.registry` | Image registry | `"docker.io"` |
 | `image.repository` | Image Repository | `"cdeadmin/cdeadmin"` |
 | `image.tag` | Image tag (If empty, will use .Chart.AppVersion) | `""` |

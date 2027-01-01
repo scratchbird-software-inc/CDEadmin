@@ -143,7 +143,7 @@ def action(service,server,operation,request):
         context,payload,_root=service.endpoint_service.workspace(server,database_target_id=target)
         provider=service.endpoint_service.provider_registry.resolve(context).instance
         if not isinstance(provider,PostgreSQLProvider):raise TemporarySlotError('Select a native PostgreSQL provider')
-        identity,transport=private_sql.capture(provider,payload['route'],server,application_name='ScratchRobin temporary-slot admission')
+        identity,transport=private_sql.capture(provider,payload['route'],server,application_name='SBStudio temporary-slot admission')
         if identity['database_oid']!=str(database_oid(target)):raise TemporarySlotError('The retained resource admission reached another database')
         source={'sql_identity':identity};native_program=program()
         configuration=digest({'registration':PostgreSQLMonitoringHost._configuration(server),'database_target_id':target,'root':str(jobs.root),'lifetime_limit':limit})
@@ -189,7 +189,7 @@ def reconcile(service,server,target,jobs,record):
         context,payload,_root=service.endpoint_service.workspace(server,database_target_id=target)
         provider=service.endpoint_service.provider_registry.resolve(context).instance
         if not isinstance(provider,PostgreSQLProvider):raise TemporarySlotError('Select a native PostgreSQL provider')
-        source,transport=private_sql.capture(provider,payload['route'],server,application_name='ScratchRobin temporary-slot cleanup observation')
+        source,transport=private_sql.capture(provider,payload['route'],server,application_name='SBStudio temporary-slot cleanup observation')
         original=record['source']['sql_identity']
         if any(source[key]!=value for key,value in original.items() if key not in {'authenticated_principal','effective_principal'}):
             raise TemporarySlotError('The cleanup observer reached another native server or database identity')

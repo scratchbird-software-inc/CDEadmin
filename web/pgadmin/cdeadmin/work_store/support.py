@@ -13,7 +13,7 @@
   Several can be linked to one target, one of them the default. When an incident starts, the runbooks for its alert type, connection and asset are listed with the
   default first, so the screen can open them beside it. The link holds the project and asset identifiers and a title; the text stays in the project.
 * **On call (PM-SCH-02).** Shifts say who is on call from when to when. The people are names: the store is local (PM-D6), nothing pages anyone, and a person who is
-  not a Robin user can be on the rota. Shifts of one rota may not overlap, so "who is on call now" has one answer.
+  not a Studio user can be on the rota. Shifts of one rota may not overlap, so "who is on call now" has one answer.
 * **Handover log (PM-SUP-02).** What happened, what is still open and what the next person must know, written by the outgoing person. The incoming person sees the
   latest entries with the open incidents and their state.
 

@@ -194,7 +194,7 @@ are deleted; legacy browser gates refuse the empty fallback. Three dynamic row
 workflows still need shared Data-editor integration and descriptors (Decision14).
 
 Installed catalog facts retain all eleven plugin fields and five runtime
-function fields. Server DDN carries these observations; usage counters are
+function fields. Server SBN carries these observations; usage counters are
 volatile. Shared family acceptance and the independent inventory remain open.
 
 Operation drafts require shared projection/render acceptance (Decision12).
@@ -214,7 +214,7 @@ largest requested guarded integer. No retry-sequence outcome is inferred.
 IDs, native arguments, category/priority, owner/verification gates and offline
 job access are retained; only user-facing labels are normalized. The retired
 appenders are deleted from `context_menu.py`. Viewers, collection configuration
-and the separate DDN editor remain independent.
+and the separate SBN editor remain independent.
 
 Decision15 records why channel create/alter cannot yet have a valid descriptor:
 `engine_object` has no shared family skeleton and operation dialogs admit only
@@ -232,7 +232,7 @@ Decision15. The84 operation entries are parsed-identical after compaction.
 Applier configuration/status metadata is attached to the existing channel.
 Independent native grants do not erase known receiver fields. Applier-only or
 status-only inspection retains the channel identity without inventing receiver
-configuration. DDN stores policy/delay in configuration and transient state
+configuration. SBN stores policy/delay in configuration and transient state
 outside configuration comparisons. The privilege-check account remains native
 text. No form status changes; Decision15 remains open. JSON compaction is
 parsed-identical, with no control, version, default or capability changes.
@@ -262,7 +262,7 @@ JSON or operation picker is introduced. Managed addition validates a group UUID;
 removal preserves its native name/case. Namespace input is omitted because the
 9.7 implementation ignores it. Its Latin1 conversion errors remain native.
 
-Native source/managed configuration is preserved in discovery and DDN, with
+Native source/managed configuration is preserved in discovery and SBN, with
 independent grants and explicit empty versus unobserved collections. Only known
 configuration participates in comparison guards; explicit change instructions
 and verified native postconditions remain necessary. API/native evidence is

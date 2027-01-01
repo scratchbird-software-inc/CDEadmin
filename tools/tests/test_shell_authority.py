@@ -470,7 +470,7 @@ def test_a_users_own_keys_are_kept_per_user_and_cleaned(tmp_path):
     keys = {
         'overrides': {'grid.filter': 'Alt+Shift+G', 'shell.focus_tree': ''},   # '' = the user took the key away
         'userBindings': [{'id': 'user.a', 'commandId': 'legacy.application.mnu_about', 'scope': 'global',
-                          'key': 'Alt+Shift+J', 'label': 'About ScratchRobin'}],
+                          'key': 'Alt+Shift+J', 'label': 'About ScratchBird Studio'}],
     }
     put = client.put('/cdeadmin/api/shell/preferences', json={'preferences': {'keybindings': keys}})
     assert put.status_code == 200

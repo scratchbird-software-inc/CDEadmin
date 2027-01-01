@@ -368,7 +368,7 @@ export function formatSavePointStatusLabel(status) {
 }
 
 /**
- * Shared Area 3d Status Bar strip for DDN task designers inside ProjectShell.
+ * Shared Area 3d Status Bar strip for SBN task designers inside ProjectShell.
  */
 export function DesignerShellStatusBar({
   title = '',
@@ -544,7 +544,7 @@ DesignerElementNavigator.propTypes = {
 };
 
 /**
- * Cooperative 6-Region Shell Anatomy bridge (`A2`) for DDN task designers.
+ * Cooperative 6-Region Shell Anatomy bridge (`A2`) for SBN task designers.
  * Publishes Area 3a (Model/Element Navigator), Area 3c (Properties Inspector),
  * Area 3d (Status Bar), and Area 3b1 (`quickActions`) onto the active
  * `ProjectShell` instance without render loops, restoring defaults on unmount.
@@ -792,7 +792,7 @@ export function useDesignerWorkbenchEvents({
 }
 
 /**
- * Grouped tabbed-menu ribbon for ScratchRobin's four DDN task designers.
+ * Grouped tabbed-menu ribbon for ScratchBird Studio's four SBN task designers.
  * When mounted inside `ProjectShell` (`inShell === true`), promotes all
  * categories, groups, and button items onto Area `3b` (`shell.actionsRegistry`
  * + `ribbonTabs` + `renderToolbarExtras`) and renders `null` inside Area `3e`.
@@ -1386,7 +1386,7 @@ DesignerTabbedMenu.propTypes = {
 };
 
 /**
- * Canonical ScratchRobin tabbed form body for designer dialogs
+ * Canonical ScratchBird Studio tabbed form body for designer dialogs
  * (matching ObjectEditor.jsx and docs/en_US/ui_unified_design.rst).
  */
 export function DesignerModalTabs({
@@ -1723,7 +1723,7 @@ export function DesignCheckpointHistoryDrawer({
         setDiffResult({
           base_version: Number(baseVer),
           target_version: Number(targetVer),
-          unified_diff: unified || '-- Identical DDN text.',
+          unified_diff: unified || '-- Identical SBN text.',
           added_elements: [],
           removed_elements: [],
           modified_elements: [],
@@ -1885,7 +1885,7 @@ export function DesignCheckpointHistoryDrawer({
           },
           {
             id: 'diff',
-            label: gettext('Compare Checkpoints (DDN Diff)'),
+            label: gettext('Compare Checkpoints (SBN Diff)'),
             render: () => (
               <Stack gap="standard">
                 <FormGrid columns={3}>
@@ -1961,8 +1961,8 @@ export function DesignCheckpointHistoryDrawer({
                     )}
                     <Box sx={{minHeight: 220}}>
                       <CodeEditor
-                        label={gettext('Checkpoint DDN Diff')}
-                        value={diffResult.unified_diff || '-- No DDN differences.'}
+                        label={gettext('Checkpoint SBN Diff')}
+                        value={diffResult.unified_diff || '-- No SBN differences.'}
                         readonly
                         language="sql"
                       />

@@ -11,7 +11,7 @@ Connecting to an engine
    technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
 
 
-CDEadmin connections are provider-owned. There is no global PostgreSQL-style
+ScratchBird Studio connections are provider-owned. There is no global PostgreSQL-style
 server form and no assumption that a server has a default database.
 
 Explorer hierarchy
@@ -44,7 +44,7 @@ Credentials
 ===========
 
 The password field has an explicit reveal control so the user can verify typed
-input. Saved secrets use CDEadmin's protected credential store and are not
+input. Saved secrets use ScratchBird Studio's protected credential store and are not
 written into route metadata. *Connect as a different user* creates a transient
 principal for the current provider session and does not overwrite or save the
 endpoint's default credential.
@@ -61,9 +61,9 @@ file-based operations instead of server-side creation.
 Connection lifecycle
 ====================
 
-CDEadmin verifies the selected route and provider identity before opening a
+ScratchBird Studio verifies the selected route and provider identity before opening a
 database branch. Multi-route failover is bounded to the pre-session connection
-phase. Once a provider session exists, CDEadmin does not replay mutations or
+phase. Once a provider session exists, ScratchBird Studio does not replay mutations or
 infer native transaction completion.
 
 Availability and qualification

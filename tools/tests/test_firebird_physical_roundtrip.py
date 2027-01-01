@@ -3,7 +3,7 @@
 Needs a Firebird 5 server: set ``CDEADMIN_ROUNDTRIP_FIREBIRD`` to the JSON object described in
 test_ui_descriptor_roundtrip_firebird.py and ``CDEADMIN_FIREBIRD_CLIENT_LIBRARY`` to a Firebird 5
 ``libfbclient``. Each test creates its own database, draws the ERD, edits the x_record vocabulary
-through DDN's public source API, hands the edit to the reviewed-plan machinery, applies the review
+through SBN's public source API, hands the edit to the reviewed-plan machinery, applies the review
 through the real owned-transaction applier (one native transaction, commit, rediscovery) and proves
 the result converges: re-planning the same reviewed documents against the new live catalog yields
 nothing to do, and the next diagram carries the intended vocabulary.

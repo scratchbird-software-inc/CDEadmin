@@ -56,7 +56,7 @@ master_doc = 'index'
 rst_prolog = r'''
 .. note::
 
-   This page is published as part of **ScratchRobin CDE Admin**. References to
+   This page is published as part of **ScratchBird Studio**. References to
    pgAdmin describe retained upstream history, compatibility interfaces, or the
    PostgreSQL provider; they do not define CDEadmin's global product identity.
 '''
@@ -219,8 +219,8 @@ htmlhelp_basename = 'cdeadmin'
 # (source start file, target name, title, author, documentclass
 # [howto/manual]).
 latex_documents = [
-    ('index', 'cdeadmin.tex', 'ScratchRobin CDE Admin Documentation',
-     'ScratchRobin contributors; based on pgAdmin 4', 'manual'),
+    ('index', 'cdeadmin.tex', 'ScratchBird Studio Documentation',
+     'ScratchBird Studio contributors; based on pgAdmin 4', 'manual'),
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
@@ -266,6 +266,6 @@ latex_elements = {
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    ('index', 'cdeadmin', 'ScratchRobin CDE Admin Documentation',
-     ['ScratchRobin contributors; based on pgAdmin 4'], 1)
+    ('index', 'cdeadmin', 'ScratchBird Studio Documentation',
+     ['ScratchBird Studio contributors; based on pgAdmin 4'], 1)
 ]

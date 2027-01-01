@@ -1252,7 +1252,7 @@
       {
        "side": "screen",
        "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
-       "text": "{aboutInfo?.product_name || 'ScratchRobin'} CDE Administrator",
+       "text": "{aboutInfo?.product_name || 'ScratchBird Studio'}",
        "hash": "0c53a6fc19f64a75"
       },
       {

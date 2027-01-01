@@ -4,7 +4,7 @@ import {withTheme} from '../fake_theme';
 
 let viewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => {viewer = props; return <div>DuckDB DDN viewer</div>;},
+  DDNViewerSurface: props => {viewer = props; return <div>DuckDB SBN viewer</div>;},
 }));
 const Component = withTheme(DuckDBServerCatalog);
 const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn',
@@ -27,7 +27,7 @@ describe('DuckDB registered-file catalog', () => {
     expect(post).toHaveBeenCalledWith({action: 'duckdb_catalog_export', request: {}});
     fireEvent.click(screen.getByRole('button', {name: 'Select all registered files'}));
     fireEvent.click(screen.getByRole('button', {name: 'Capture selected files (2/32)'}));
-    await screen.findByText('DuckDB DDN viewer');
+    await screen.findByText('DuckDB SBN viewer');
     expect(post).toHaveBeenLastCalledWith({action: 'duckdb_catalog_export', request: {
       database_target_ids: ['first', 'missing'], include_system: false}});
     expect(screen.getByText(/Some selected files could not be captured/)).toBeVisible();

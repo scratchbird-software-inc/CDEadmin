@@ -1,4 +1,4 @@
-"""DDN runners start the real Node binary in a minimal environment.
+"""SBN runners start the real Node binary in a minimal environment.
 
 Live, 2026-10-31: with Node behind an asdf shim, every runner failed with
 "$HOME is not defined" (the runner environment carries no HOME), and the

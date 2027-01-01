@@ -811,7 +811,7 @@ class PostgreSQLProvider:
             planned['command_preview']['native_target_identity'] = copy.deepcopy(prepared_binding)
             planned['warnings'].append(
                 'Prepared 2PC resolution runs outside a SQL transaction block and cannot be undone. '
-                'ScratchRobin never guesses external distributed-transaction coordinator decisions; '
+                'ScratchBird Studio never guesses external distributed-transaction coordinator decisions; '
                 'GID, database, owner and XID are re-verified immediately before dispatch with no automatic replay.'
             )
         if retained_binding is not None:

@@ -4,7 +4,7 @@ The SQLite monitoring host (2026-10-14) serves dashboard definitions through
 the shared DashboardDefinitions adapter, but the adapter's engine list stopped
 at DuckDB, so every SQLite draft, save and published-layout read was refused
 with "Unknown dashboard engine" (shown as "Invalid dashboard draft"). Found in
-the 2026-11-08 live check of the DDN screens.
+the 2026-11-08 live check of the SBN screens.
 """
 import pytest
 

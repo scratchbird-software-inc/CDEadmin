@@ -1,6 +1,6 @@
 """Shared harness for forward -> edit -> reverse -> plan tests of physical-schema edits.
 
-Edits use DDN's public source-patch API (tools/ddn_edit.mjs) on the x_record vocabulary
+Edits use SBN's public source-patch API (tools/ddn_edit.mjs) on the x_record vocabulary
 of the annotation record that belongs to a diagram element, exactly as a designer
 records-table edit would.
 """

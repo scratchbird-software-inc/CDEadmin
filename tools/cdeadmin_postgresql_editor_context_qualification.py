@@ -44,7 +44,7 @@ def qualify(output):
     from pgadmin import create_app
     from pgadmin.model import User
     from flask_login import login_user
-    app = create_app('ScratchRobin-native-editor-qualification')
+    app = create_app('SBStudio-native-editor-qualification')
     proof = {'complete': False, 'history_tests_executed': False, 'interfaces': [],
         'source_sha256': {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in (Path(__file__), ROOT/'web/pgadmin/cdeadmin/providers/postgresql/editor_context.py',

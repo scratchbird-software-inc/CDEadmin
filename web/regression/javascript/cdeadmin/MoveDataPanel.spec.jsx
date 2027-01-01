@@ -51,7 +51,7 @@ describe('MoveDataPanel', () => {
   });
   it('sends a changed mapping with the next preview and shows an unknown outcome as unknown', async () => {
     const c = fake({preview: jest.fn().mockResolvedValue(shown({rejected_count: 0, rejected: []})),
-      run: jest.fn().mockResolvedValue({outcome: 'unknown', written: null, skipped: 0, note: 'The outcome is unknown. Robin has not retried and will not.'})});
+      run: jest.fn().mockResolvedValue({outcome: 'unknown', written: null, skipped: 0, note: 'The outcome is unknown. Studio has not retried and will not.'})});
     await start(c);
     fireEvent.click(screen.getByRole('button', {name: 'Read and preview'}));
     await screen.findByText('Column mapping');

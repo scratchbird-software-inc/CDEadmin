@@ -37,7 +37,7 @@ jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybinding
 
 const SAMPLE_MESH_DDN = [
   'version ddn-next-1',
-  '// ScratchRobin module: scratchrobin.screen.mesh@1',
+  '// ScratchBird Studio module: scratchrobin.screen.mesh@1',
   '',
   'element "019a0000-0000-7000-8000-000000000101" as "ui.frame"',
   '    with',
@@ -457,7 +457,7 @@ describe('ScreenMeshDesignerSurface and ScreenMeshesNavigator', () => {
     resetDDNLibraryLoaderForTests();
   });
 
-  it('renders 5-tab DesignerTabbedMenu with zero duplicate DDN view selector, confirms suspect bindings, checkpoints, where-used, git sync, and accepts', async () => {
+  it('renders 5-tab DesignerTabbedMenu with zero duplicate SBN view selector, confirms suspect bindings, checkpoints, where-used, git sync, and accepts', async () => {
     const mockClient = makeMockClient();
 
     const {container} = render(
@@ -472,7 +472,7 @@ describe('ScreenMeshDesignerSurface and ScreenMeshesNavigator', () => {
       expect(screen.getByText(/Orders Workbench/)).toBeInTheDocument()
     );
     expect(
-      screen.getByText(/Executable working forms are outside ScratchRobin scope/)
+      screen.getByText(/Executable working forms are outside ScratchBird Studio scope/)
     ).toBeInTheDocument();
 
     // Verify all 5 ribbon category tabs are rendered and NO duplicate DDNViewerSurface view selector exists
@@ -490,7 +490,7 @@ describe('ScreenMeshDesignerSurface and ScreenMeshesNavigator', () => {
         within(menuNav).getByRole('tab', {name: new RegExp(tabLabel)})
       ).toBeInTheDocument();
     }
-    expect(screen.queryByLabelText('DDN view')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('SBN view')).not.toBeInTheDocument();
     expect(container.querySelectorAll('textarea').length).toBe(0);
 
     // Confirm suspect binding

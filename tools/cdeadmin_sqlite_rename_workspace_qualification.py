@@ -85,7 +85,7 @@ def qualify(output,*,binary=None,driver_binary=None,virtual_module=None,external
                     connection.execute('CREATE TRIGGER insert_fts_view INSTEAD OF INSERT ON fts_writable BEGIN INSERT INTO parent(id,note) VALUES(new.rowid,new.note);END')
         connection.commit()
     finally:connection.close()
-    app=create_app('ScratchRobin-native-sqlite-rename');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start()
+    app=create_app('SBStudio-native-sqlite-rename');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start()
     client=app.test_client()
     try:
         with app.test_request_context('/'):

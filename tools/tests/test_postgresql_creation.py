@@ -1,4 +1,4 @@
-"""Explicit DDN creations preserve native identities and ordering."""
+"""Explicit SBN creations preserve native identities and ordering."""
 from copy import deepcopy
 import uuid
 import pytest

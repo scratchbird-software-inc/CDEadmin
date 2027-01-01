@@ -83,7 +83,7 @@ describe('CDEadmin Zero-Grey executable contracts', () => {
     }
   });
 
-  it('binds every DDN screen command to an executable module contribution', () => {
+  it('binds every SBN screen command to an executable module contribution', () => {
     const commandIds = new Set(ddnModuleDefinition().contributions.commands
       .map((command) => command.id));
     for(const specification of [ddnViewerScreen, ddnDesignerScreen]) {

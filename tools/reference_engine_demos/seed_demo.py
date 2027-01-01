@@ -568,7 +568,7 @@ def seed_redis():
                          decode_responses=True)
     retry(client.ping)
     pipe = client.pipeline(transaction=True)
-    pipe.set("cdeadmin:demo:welcome", "ScratchRobin field-service demo")
+    pipe.set("cdeadmin:demo:welcome", "ScratchBird Studio field-service demo")
     pipe.hset("cdeadmin:demo:customer:1", mapping={"name": CUSTOMERS[0][1],
               "city": CUSTOMERS[0][2], "region": CUSTOMERS[0][3]})
     pipe.hset("cdeadmin:demo:asset:101", mapping={"tag": "PUMP-101",

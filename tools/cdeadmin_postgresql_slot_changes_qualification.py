@@ -43,7 +43,7 @@ def qualify(output, *, browser_binary=None, driver_binary=None):
     from pgadmin.cdeadmin.workspace import service_for_app
     from pgadmin.cdeadmin.workspace import postgresql_slot_changes as changes
     from flask import url_for
-    app=create_app('ScratchRobin-native-logical-changes'); app.PGADMIN_RUNTIME=False; app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-logical-changes'); app.PGADMIN_RUNTIME=False; app.PGADMIN_INT_KEY=''
     app.run_before_app_start(); client=app.test_client(); jobs=None
     try:
         with owned_server(output/'fixture', server_options=('-c', 'wal_level=logical')) as (route, password, fixture):

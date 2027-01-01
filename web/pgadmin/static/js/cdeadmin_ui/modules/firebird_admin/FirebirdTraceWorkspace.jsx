@@ -54,7 +54,7 @@ export default function FirebirdTraceWorkspace({
   const [traceScope, setTraceScope] = useState(
     initialTraceScope === 'services' ? 'services' : 'database'
   );
-  const [traceName, setTraceName] = useState('ScratchRobin native trace');
+  const [traceName, setTraceName] = useState('ScratchBird Studio native trace');
   const [descriptor, setDescriptor] = useState(null);
   const [dbOptions, setDbOptions] = useState({});
   const [svcOptions, setSvcOptions] = useState({});

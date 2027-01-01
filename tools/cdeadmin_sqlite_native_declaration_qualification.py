@@ -58,7 +58,7 @@ def qualify(output):
     with sqlite3.connect(path) as connection:
         connection.executescript('CREATE TABLE owned(id INTEGER);CREATE TABLE effects(id INTEGER,note TEXT);')
         proof['sqlite_source_id']=connection.execute('SELECT sqlite_source_id()').fetchone()[0]
-    app=create_app('ScratchRobin owned native SQLite declaration import');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio owned native SQLite declaration import');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();session=None
     try:
         with app.test_request_context('/'):

@@ -48,7 +48,7 @@ const envelope = files => ({
   view: 'dashboard',
   files
 });
-describe('MariaDB DDN native bindings', () => {
+describe('MariaDB SBN native bindings', () => {
   beforeAll(setupDDNDOM);
   it('preserves MariaDB native labels and exact values across publication without retaining telemetry', async () => {
     const files = mysqlDashboardFiles(snapshot(), 'database', 'mariadb');

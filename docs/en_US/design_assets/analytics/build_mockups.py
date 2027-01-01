@@ -268,7 +268,7 @@ def m06b():
               '<div class="card"><div class="h"><span>Checks</span><span class="chip">0 errors · 2 warnings</span></div><div class="b">'
               '<div style="display:flex;gap:8px;align-items:center;padding:4px 0">' + ic('warn', 16) + ' Filter “Product” is not mapped on 3 cards (Regions tab).</div>'
               '<div style="display:flex;gap:8px;align-items:center;padding:4px 0">' + ic('warn', 16) + ' Card “Top products” uses model Sales v3 (active v4).</div></div></div>'
-              '<div class="card"><div class="h"><span>Draft v13 against active v12</span><span class="chip">DDN diff</span></div><div class="b" style="font-family:var(--font-mono,monospace);font-size:12px;line-height:1.6">'
+              '<div class="card"><div class="h"><span>Draft v13 against active v12</span><span class="chip">SBN diff</span></div><div class="b" style="font-family:var(--font-mono,monospace);font-size:12px;line-height:1.6">'
               '<div style="background:rgba(21,128,61,.14)">+ card orders-kpi  at 4,0  w=3 h=2  source=question:orders-count</div>'
               '<div style="background:rgba(21,128,61,.14)">+ filter product  type=category  default=all</div>'
               '<div style="background:rgba(220,38,38,.12)">- card legacy-note  (text)</div>'
@@ -420,7 +420,7 @@ def index():
         ('05-dashboard-viewer.html', 'Dashboard Viewer', 'Display-only dashboard: filter bar, cross-filter chips, tabs, cards.'),
         ('05b-dashboard-viewer-dark.html', 'Dashboard Viewer (dark)', 'The same screen in the dark tone, to check scheme-driven chart colours.'),
         ('06-dashboard-designer.html', 'Dashboard Designer', 'Canvas, tabs, card panel with click behaviour and filter mapping. Opened from the viewer\'s authorised Edit.'),
-        ('07-review-accept.html', 'Designer: Review & Accept', 'Checks, DDN diff against the active version, and Accept (applies; outward effects stay off).'),
+        ('07-review-accept.html', 'Designer: Review & Accept', 'Checks, SBN diff against the active version, and Accept (applies; outward effects stay off).'),
         ('08-filter-configuration.html', 'Filter configuration', 'Dialog FM29 and FM30: filters list, settings, scoping, mapping to cards.'),
         ('09-model.html', 'Model', 'Model surface: fields grid with meaning, visibility and filter input; column panel.'),
         ('10-delivery-subscription.html', 'Delivery and subscription', 'Delivery list and the subscription dialog FM44, with the SQL / plan tab.'),

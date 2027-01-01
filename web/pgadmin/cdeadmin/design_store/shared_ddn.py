@@ -7,17 +7,17 @@
 #
 ##########################################################################
 
-"""Shared server-side DDN calculation, layout, tiling and Store-DDN process.
+"""Shared server-side SBN calculation, layout, tiling and Store-SBN process.
 
 Owner direction, 2026-11-09 & 2026-11-10:
 - Server-side code performs the calculations, deterministic layered layout,
   incremental placement (preserving pinned nodes) and spatial tiling for
   larger diagrams, while the client renders vectors through the single
-  shared DDN viewer.
+  shared SBN viewer.
 - Dialect expansion order (B1): bindings and element IDs first, then ERD
   modelling levels, BI content, cube dimensional elements, and screen mesh
   wireframe controls, image regions and screen navigation.
-- Acceptance (A9) always requires a ScratchRobin permission, with an
+- Acceptance (A9) always requires a ScratchBird Studio permission, with an
   optional per-project Git review gate recorded on the acceptance row.
 - Design inclusion (A10) pins the target version by default with an
   explicit opt-in to follow the latest accepted version.
@@ -385,7 +385,7 @@ def compute_server_layout(
 ) -> dict[str, Any]:
     """Compute deterministic host layout, obstacle-free routing and spatial tiles.
 
-    Delegates to ``robin_scene_engine.compile_robin_scene`` so that all server
+    Delegates to ``studio_scene_engine.compile_studio_scene`` so that all server
     sessions, layout endpoints and spatial viewport tiles share exact card
     geometry, strict per-view filtering, 4-level architectural swimlanes and
     field-port orthogonal routing.
@@ -393,11 +393,11 @@ def compute_server_layout(
     if tile_size < 128:
         raise ValueError('tile_size must be at least 128 pixels')
     if not isinstance(ddn_text, str) or not ddn_text.strip():
-        raise ValueError('DDN text must be a non-empty string')
+        raise ValueError('SBN text must be a non-empty string')
     _ = (gap_x, gap_y)
-    from .robin_scene_engine import compile_robin_scene
+    from .studio_scene_engine import compile_studio_scene
 
-    scene = compile_robin_scene(
+    scene = compile_studio_scene(
         ddn_text,
         view_id=view_id,
         pinned_positions=pinned_positions,
@@ -521,7 +521,7 @@ def convert_erd_design_engine(
     loss_choices: dict[str, str] | None = None,
     strict: bool = True,
 ) -> dict[str, Any]:
-    """Convert an ERD DDN document from ``source_engine`` to ``target_engine``.
+    """Convert an ERD SBN document from ``source_engine`` to ``target_engine``.
 
     Implements owner decision D4:
     - Routes every field's data type through the neutral logical level.
@@ -547,7 +547,7 @@ def convert_erd_design_engine(
     updated = ddn_text
     # Rewrite module comment header if present
     updated = re.sub(
-        r'^(//\s*ScratchRobin mapping:\s*scratchrobin\.)'
+        r'^(//\s*(?:ScratchBird Studio|ScratchRobin) mapping:\s*scratchrobin\.)'
         r'[a-z0-9_]+(\.relations)',
         rf'\g<1>{target_key}\g<2>',
         updated,
@@ -672,7 +672,7 @@ def build_four_level_erd_ddn(
     level_links: list[dict[str, str]] | None = None,
     extensions: dict[str, Any] | None = None,
 ) -> str:
-    """Build a multi-level ERD DDN document (conceptual, logical, physical,
+    """Build a multi-level ERD SBN document (conceptual, logical, physical,
     deployment) with opaque extension metadata (D3) and no ORM fields.
     """
     if extensions and any(
@@ -680,7 +680,7 @@ def build_four_level_erd_ddn(
         for k in ('orm_class', 'hibernate_mapping', 'sqlalchemy_mapper')
     ):
         raise DesignStoreError(
-            'ORM/application mapping fields are outside ScratchRobin scope; '
+            'ORM/application mapping fields are outside ScratchBird Studio scope; '
             'use opaque extension keys instead'
         )
     parts: list[str] = [ddn.header('scratchrobin.erd.model')]
@@ -995,7 +995,7 @@ def preview_erd_alter_plan(
     reviewable alter plan (owner direction 2026-11-08 & 2026-11-10).
 
     Never executes statements directly; changes reach a database only through
-    ScratchRobin's native-operation review.
+    ScratchBird Studio's native-operation review.
     """
     eng = (target_engine or 'sqlite').lower()
     if eng not in DEFAULT_LOGICAL_TYPE_MAPS:
@@ -1378,7 +1378,7 @@ def propose_system_diagram_change(
 
 
 class StoreDDNProcess:
-    """Shared server-side Store <-> DDN coordinator for all designers."""
+    """Shared server-side Store <-> SBN coordinator for all designers."""
 
     def __init__(
         self,
@@ -1398,7 +1398,7 @@ class StoreDDNProcess:
         view_id: str | None = None,
         tile_size: int = 1024,
     ) -> dict[str, Any]:
-        """Open a design from the store with its DDN workspace, layout, tiles
+        """Open a design from the store with its SBN workspace, layout, tiles
         and resolved included dependencies.
         """
         design = self.store.get_design(
@@ -1411,9 +1411,9 @@ class StoreDDNProcess:
             entry=f'{design["key"]}.ddn',
             view=view_id,
         )
-        from .robin_scene_engine import compile_robin_scene, slice_scene_response
+        from .studio_scene_engine import compile_studio_scene, slice_scene_response
 
-        scene = compile_robin_scene(
+        scene = compile_studio_scene(
             ddn_text,
             view_id=workspace['view'],
             tile_size=tile_size,
@@ -1574,13 +1574,13 @@ class StoreDDNProcess:
     ) -> dict[str, Any]:
         """Accept a design version enforcing owner decision A9.
 
-        A ScratchRobin permission is always required; when the project
+        A ScratchBird Studio permission is always required; when the project
         enables ``require_git_review``, a Git review reference is also
         required and recorded on the acceptance row.
         """
         if not has_scratchrobin_permission:
             raise DesignStoreForbidden(
-                'ScratchRobin acceptance permission is required to accept '
+                'ScratchBird Studio acceptance permission is required to accept '
                 'a design version'
             )
         if require_git_review and (

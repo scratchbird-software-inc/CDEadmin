@@ -7,8 +7,8 @@
 #
 ##########################################################################
 
-"""DDN text element/binding extraction, UUIDv7 identity assignment and
-workspace bridging for the ScratchRobin design store.
+"""SBN text element/binding extraction, UUIDv7 identity assignment and
+workspace bridging for the ScratchBird Studio design store.
 """
 
 from __future__ import annotations
@@ -42,9 +42,9 @@ def _quote_inner(value: str) -> str:
 
 
 def sha256_text(text: str) -> str:
-    """Return hex SHA-256 of canonical UTF-8 DDN text."""
+    """Return hex SHA-256 of canonical UTF-8 SBN text."""
     if not isinstance(text, str):
-        raise ValueError('DDN text must be a string')
+        raise ValueError('SBN text must be a string')
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
@@ -65,7 +65,7 @@ def parse_uid_scope(
 
 
 def _parse_blocks(ddn_text: str) -> list[dict[str, Any]]:
-    """Parse top-level element, relation and view declarations from DDN."""
+    """Parse top-level element, relation and view declarations from SBN."""
     matches = list(_HEADER_DECL_RE.finditer(ddn_text))
     blocks: list[dict[str, Any]] = []
     for idx, match in enumerate(matches):
@@ -153,9 +153,9 @@ def _extract_x_record(block: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def inspect_ddn_text(ddn_text: str) -> dict[str, Any]:
-    """Inspect a DDN document and return dialect, views, elements, bindings."""
+    """Inspect an SBN document and return dialect, views, elements, bindings."""
     if not isinstance(ddn_text, str) or not ddn_text.strip():
-        raise ValueError('DDN text must be a non-empty string')
+        raise ValueError('SBN text must be a non-empty string')
     ver_match = _VERSION_RE.search(ddn_text)
     dialect_version = ver_match.group(1) if ver_match else DEFAULT_DIALECT
     blocks = _parse_blocks(ddn_text)
@@ -293,7 +293,7 @@ def assign_uuid7_element_ids(
     3. If ``existing_by_resource`` maps the element's ``resource_id`` or
        ``uid`` to an existing element UUIDv7 in this design, use it.
     4. Otherwise allocate a fresh UUIDv7 and rewrite references in the
-       DDN text so exported DDN always carries the portable UUIDv7 ``id``.
+       SBN text so exported SBN always carries the portable UUIDv7 ``id``.
     """
     existing_by_id = existing_by_id or {}
     existing_by_resource = existing_by_resource or {}
@@ -345,7 +345,7 @@ def assign_uuid7_element_ids(
 
 
 def _rewrite_ddn_ids(ddn_text: str, id_map: dict[str, str]) -> str:
-    """Rewrite non-UUIDv7 declaration IDs and internal references in DDN."""
+    """Rewrite non-UUIDv7 declaration IDs and internal references in SBN."""
     result = ddn_text
     for old_id, new_id in sorted(
         id_map.items(), key=lambda item: len(item[0]), reverse=True
@@ -398,7 +398,7 @@ def ddn_text_to_workspace(
     entry: str = 'design.ddn',
     view: str | None = None,
 ) -> dict[str, Any]:
-    """Wrap a single-file DDN text document in ``ddn-source-workspace@1``."""
+    """Wrap a single-file SBN text document in ``ddn-source-workspace@1``."""
     info = inspect_ddn_text(ddn_text)
     selected_view = view
     if not selected_view:
@@ -449,4 +449,4 @@ def workspace_to_ddn_text(
             )
         combined = '\n'.join(parts)
         return combined, entry, view_id
-    raise ValueError('Expected DDN source string or ddn-source-workspace@1')
+    raise ValueError('Expected SBN source string or ddn-source-workspace@1')

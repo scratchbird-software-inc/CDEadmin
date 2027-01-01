@@ -39,7 +39,7 @@ _TIMEOUT = 30
 
 
 class SourceControlRefused(ValueError):
-    """A request Robin will not carry out; the message is written to be shown."""
+    """A request Studio will not carry out; the message is written to be shown."""
 
 
 # ---- the files ---------------------------------------------------------------------------------------------------------------
@@ -166,14 +166,14 @@ def status(repo: Path) -> dict:
 def commit(repo: Path, message: str, author: str, folder: str = FOLDER) -> dict:
     """Commit what is in the ``structure`` folder (added, changed and removed files alike), or in ``migrations``."""
     if folder not in (FOLDER, MIGRATIONS, 'seed'):
-        raise SourceControlRefused('That folder is not one Robin commits.')
+        raise SourceControlRefused('That folder is not one Studio commits.')
     git(repo, 'add', '-A', '--', folder)
     if not git(repo, 'status', '--porcelain', '--', folder).stdout.strip():
         return {'state': 'unchanged', 'commit': git(repo, 'rev-parse', '--verify', '-q', 'HEAD', check=False).stdout.strip() or None}
     subject = re.sub(r'[\r\n]+', ' ', str(message or '')).strip()[:200]
     if not subject:
         raise SourceControlRefused('Give the change a message.')
-    name = re.sub(r'[<>\r\n]', '', str(author or ''))[:80] or 'ScratchRobin'
+    name = re.sub(r'[<>\r\n]', '', str(author or ''))[:80] or 'ScratchBird Studio'
     git(repo, 'commit', '--no-verify', '-m', subject, '--', folder, config={'user.name': name, 'user.email': 'scratchrobin@localhost'})
     return {'state': 'committed', 'commit': git(repo, 'rev-parse', 'HEAD').stdout.strip()}
 
@@ -293,7 +293,7 @@ def compare(files: dict, built: dict, limit: int = 500) -> dict:
 
     ``changed`` objects have a file and a live definition that differ; ``formatting_only`` is the subset that differs only in white space, comments or the closing
     semicolon. ``only_in_files`` are files the database no longer has (dropped or renamed there); ``only_in_database`` are objects with no file. An object the capture
-    could not write (``not_written``) is not a difference: it is listed, because Robin cannot say.
+    could not write (``not_written``) is not a difference: it is listed, because Studio cannot say.
     """
     files = {p: t for p, t in files.items() if p.endswith('.sql')}
     live = {f['path']: f for f in built['files']}
@@ -411,7 +411,7 @@ def expected_structure(repo: Path, applied: list) -> dict:
         if not any(p.endswith('.sql') and p != MANIFEST for p in files):
             raise SourceControlRefused('The structure files at the commit of script %s are empty, so it left no structure to compare.' % item['file'])
         return {'basis': {'number': int(item['number']), 'file': item['file'], 'commit': commit}, 'files': files}
-    raise SourceControlRefused('The scripts recorded as applied are not committed. Commit them, so Robin knows which structure each one was written for.')
+    raise SourceControlRefused('The scripts recorded as applied are not committed. Commit them, so Studio knows which structure each one was written for.')
 
 
 def state_object_diff(repo: Path, left, right, path: str) -> str:
@@ -523,7 +523,7 @@ def _rebuild_manifest(repo: Path) -> None:
 def _finish(repo: Path, message: str, author: str) -> dict:
     if merge_in_progress(repo):
         _rebuild_manifest(repo)
-    name = re.sub(r'[<>\r\n]', '', str(author or ''))[:80] or 'ScratchRobin'
+    name = re.sub(r'[<>\r\n]', '', str(author or ''))[:80] or 'ScratchBird Studio'
     git(repo, 'commit', '--no-verify', '-m', re.sub(r'[\r\n]+', ' ', message)[:200], config={'user.name': name, 'user.email': 'scratchrobin@localhost'})
     return {'commit': git(repo, 'rev-parse', 'HEAD').stdout.strip()}
 
@@ -686,7 +686,7 @@ def _parts_of(item: dict, fallback: str) -> list:
 
 
 def rename_statements(engine: str, kind: str, old: list, new: list) -> list:
-    """The statements that turn the object at ``old`` into the one at ``new``, or ``[]`` if Robin does not write this rename for this engine and kind."""
+    """The statements that turn the object at ``old`` into the one at ``new``, or ``[]`` if Studio does not write this rename for this engine and kind."""
     found = _RENAMES.get((engine, kind))
     if not found or not old or not new:
         return []
@@ -719,7 +719,7 @@ def rename_statements(engine: str, kind: str, old: list, new: list) -> list:
 _COLUMN_RENAME = {'postgresql': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}', 'sqlite': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}',
                   'duckdb': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}', 'mysql': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}',
                   'mariadb': 'ALTER TABLE {table} RENAME COLUMN {old} TO {new}', 'firebird': 'ALTER TABLE {table} ALTER COLUMN {old} TO {new}'}
-_COLUMN_NOTE = {'mysql': 'Needs MySQL 8.0 or later.', 'mariadb': 'Needs MariaDB 10.5.2 or later.', 'sqlite': 'Needs SQLite 3.25 or later (Robin supports 3.35 and later).'}
+_COLUMN_NOTE = {'mysql': 'Needs MySQL 8.0 or later.', 'mariadb': 'Needs MariaDB 10.5.2 or later.', 'sqlite': 'Needs SQLite 3.25 or later (Studio supports 3.35 and later).'}
 _NOT_COLUMN = {'constraint', 'primary', 'unique', 'foreign', 'check', 'key', 'index', 'exclude', 'like', 'fulltext', 'spatial', 'period'}
 _TYPE_END = re.compile(r'\b(not|null|default|primary|references|check|collate|unique|generated|auto_increment|autoincrement|comment|constraint|identity|as|on)\b', re.I)
 
@@ -826,7 +826,7 @@ def column_proposals(engine: str, files: dict, live: dict, known: dict) -> list:
                         'to_name': b['name'], 'similarity': score, 'identical': score == 1.0 and not ties,
                         'basis': ('The column is defined the same apart from its name.' if score == 1.0 else 'The column has the same type; its other settings differ.') + (' Several columns fit; check each pair.' if ties else ''),
                         'can_rename': bool(statement), 'statements': [column_statement(engine, live[path], a['name'], b['name'])] if statement else [],
-                        'note': (_COLUMN_NOTE.get(engine, '') if statement else 'Robin does not write a column rename for %s.' % engine)})
+                        'note': (_COLUMN_NOTE.get(engine, '') if statement else 'Studio does not write a column rename for %s.' % engine)})
     return out
 
 
@@ -869,7 +869,7 @@ def rename_proposals(engine: str, files: dict, live: dict, known: dict) -> list:
         out.append({'from': dpath, 'to': cpath, 'kind': kind, 'from_name': d['name'], 'to_name': name, 'similarity': score, 'identical': score == 1.0,
                     'basis': 'The definitions are the same apart from the name.' if score == 1.0 else 'The definitions are %d%% alike once the name is set aside.' % int(score * 100),
                     'can_rename': bool(statements), 'statements': statements,
-                    'note': '' if statements else 'Robin does not write a rename of a %s for %s, so this stays a drop and a create.' % (kind, engine)})
+                    'note': '' if statements else 'Studio does not write a rename of a %s for %s, so this stays a drop and a create.' % (kind, engine)})
     return out + column_proposals(engine, files, live, known)
 
 
@@ -877,7 +877,7 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
     """Statements that would bring the database to the files: ``{'steps': [...], 'destructive': n, 'review': n, 'creates': n, 'drops': n}``.
 
     A step is ``{action, kind, name, statement, destructive, note}``. ``create``: an object in the files the database lacks (the file is its statement). ``drop``: an
-    object the database has that the files do not (written by Schema Comparison's own renderer). ``review``: a definition that differs; Robin does not write ALTER statements
+    object the database has that the files do not (written by Schema Comparison's own renderer). ``review``: a definition that differs; Studio does not write ALTER statements
     for a changed definition, so the step is a comment with the two definitions' difference, never a guess.
     """
     from .schema_compare import SchemaCompareRefused, render
@@ -892,7 +892,7 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
             a, b = str(pair.get('from')).rsplit('#', 1), str(pair.get('to')).rsplit('#', 1)
             ok = next((p for p in proposals if p['from'] == pair['from'] and p['to'] == pair['to'] and p['kind'] == 'column'), None)
             if len(a) != 2 or len(b) != 2 or a[0] != b[0] or ok is None or not ok['can_rename']:
-                raise SourceControlRefused('A confirmed column rename is not one Robin proposes for this plan. Preview the plan again.')
+                raise SourceControlRefused('A confirmed column rename is not one Studio proposes for this plan. Preview the plan again.')
             columns.setdefault(a[0], []).append((a[1], b[1], ok))
             continue
         if not isinstance(pair, dict) or pair.get('from') not in live or pair.get('from') in sql or pair.get('to') not in sql or pair.get('to') in live:
@@ -909,13 +909,13 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
         old, new = _parts_of(d, d['name']), _parts_of({}, name)
         statements = rename_statements(engine, kind, old, new)
         if not statements:
-            raise SourceControlRefused('Robin does not write a rename of a %s for %s. Leave it as a drop and a create.' % (kind, engine))
+            raise SourceControlRefused('Studio does not write a rename of a %s for %s. Leave it as a drop and a create.' % (kind, engine))
         steps.append({'action': 'rename', 'kind': kind, 'name': '%s to %s' % (d['name'], name), 'path': cpath, 'from_path': dpath, 'statement': ';\n'.join(statements) + ';', 'destructive': False,
                       'note': 'The object keeps its data; objects that refer to it follow it where the engine does that.'})
         like = _similar(_blank_name(d['content'], old), _blank_name(sql[cpath], new))
         if like < 1.0:
             difference = object_diff(d['content'], sql[cpath], cpath)
-            note = 'After the rename the definition still differs from the file. Robin does not write ALTER statements for that; the difference between the database (-) and the files (+):'
+            note = 'After the rename the definition still differs from the file. Studio does not write ALTER statements for that; the difference between the database (-) and the files (+):'
             steps.append({'action': 'review', 'kind': kind, 'name': name, 'path': cpath + '#after-rename', 'note': note, 'destructive': False,
                           'statement': '\n'.join('-- ' + line for line in [note, *difference.splitlines()[:200]])})
         done_from.add(dpath)
@@ -937,10 +937,10 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
             moved = substitute_columns(item['content'], [(o, n) for o, n, _f in columns[path]])
             if _loose(moved) == _loose(sql[path]):
                 continue                                           # the renames are the whole difference
-        note = 'Robin does not write ALTER statements for a changed definition. Decide how to change %s %s; the difference between the database (-) and the files (+):' % (item['kind'], item['name'])
+        note = 'Studio does not write ALTER statements for a changed definition. Decide how to change %s %s; the difference between the database (-) and the files (+):' % (item['kind'], item['name'])
         difference = object_diff(live[path]['content'], sql[path], path)
         if path in columns:
-            note = 'After the column renames the definition still differs from the file. Robin does not write ALTER statements for that; the difference between the database with the renames (-) and the files (+):'
+            note = 'After the column renames the definition still differs from the file. Studio does not write ALTER statements for that; the difference between the database with the renames (-) and the files (+):'
             difference = object_diff(substitute_columns(item['content'], [(o, n) for o, n, _f in columns[path]]), sql[path], path)
         steps.append({'action': 'review', 'kind': item['kind'], 'name': item['name'], 'path': path, 'destructive': False, 'note': note,
                       'statement': '\n'.join('-- ' + line for line in [note, *difference.splitlines()[:200]])})
@@ -950,7 +950,7 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
             written = render(engine, {'action': 'drop', 'kind': item['kind'], 'qualifiedName': item['name']}, {'native': {'path': item.get('parts') or item['name'].split('.')}})
             statement, executable = written['nativeStatement'], written['executable']
         except SchemaCompareRefused as error:
-            statement, executable = '-- Robin cannot write a drop for %s %s: %s' % (item['kind'], item['name'], error), False
+            statement, executable = '-- Studio cannot write a drop for %s %s: %s' % (item['kind'], item['name'], error), False
         steps.append({'action': 'drop', 'kind': item['kind'], 'name': item['name'], 'path': path, 'statement': statement, 'destructive': executable,
                       'note': 'Removes the object and the data it holds; it cannot be recreated from the schema.' if executable else ''})
     order = {'rename': 0, 'create': 1, 'review': 2, 'drop': 3}
@@ -963,7 +963,7 @@ def plan(engine: str, files: dict, built: dict, renames=None) -> dict:
 def script(engine: str, name: str, made: dict) -> str:
     """The text of the numbered script: a header that says what it is, then the steps in order, each marked."""
     lines = ['-- Migration: %s' % re.sub(r'[\r\n]+', ' ', name)[:200], '-- Engine: %s' % engine,
-             '-- Made by ScratchRobin from the difference between the structure files and a database. Read it before you run it: Robin does not run it.',
+             '-- Made by ScratchBird Studio from the difference between the structure files and a database. Read it before you run it: Studio does not run it.',
              '-- %d to rename, %d to create, %d to review, %d to drop (%d destructive). %d objects could not be compared and are not in this script.' % (
                  made.get('renames', 0), made['creates'], made['review'], made['drops'], made['destructive'], made['not_written']), '']
     for number, step in enumerate(made['steps'], 1):

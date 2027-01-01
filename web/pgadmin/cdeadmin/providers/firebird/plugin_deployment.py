@@ -379,7 +379,7 @@ def apply_plugin_operation(record):
                         (backup_dir / 'plugins.conf.bak').write_bytes(pconf.read_bytes())
                     mod = payload['module_name']
                     block_lines = [
-                        f'\n# ScratchRobin managed plugin {alias}',
+                        f'\n# ScratchBird Studio managed plugin {alias}',
                         f'Plugin = {alias} {{',
                         f'  RegisterName = {mod}',
                         f'  Module = $(dir_plugins)/{mod}',

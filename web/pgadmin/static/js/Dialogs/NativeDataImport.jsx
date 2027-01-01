@@ -18,7 +18,7 @@ export default function NativeDataImport({post, databaseTargetId, engine, object
     const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
     invalidate(); const token = generation.current; setBusy(true); setError('');
     try {
-      if (file.size > 8 * 1024 * 1024) throw new Error('Native data DDN exceeds 8 MiB');
+      if (file.size > 8 * 1024 * 1024) throw new Error('Native data SBN exceeds 8 MiB');
       const text = await file.text();
       if (token === generation.current) setSource(text);
     } catch (failure) {if (token === generation.current) setError(failure.message);}
@@ -47,12 +47,12 @@ export default function NativeDataImport({post, databaseTargetId, engine, object
   try {snapshot = source.trim().startsWith('{') ? JSON.parse(source) :
     {format: 'ddn-source-workspace@1', entry: 'result-1.ddn', view: 'result_1', files: {'result-1.ddn': source}};} catch {snapshot = null;}
   return <Box component="details" sx={{my: 1}}>
-    <summary>Import native data DDN</summary>
+    <summary>Import native data SBN</summary>
     <Alert severity="info">Select a native table, read the data capture and review its exact typed values before importing.
       The import inserts and commits once. Native constraints and triggers remain active.</Alert>
     {error && <Alert severity="error">{error}</Alert>}
-    <Button disabled={busy} component="label">Read native data DDN<input hidden type="file" accept=".ddn,.json"
-      aria-label={`${engine} native data DDN`} onChange={read} /></Button>
+    <Button disabled={busy} component="label">Read native data SBN<input hidden type="file" accept=".ddn,.json"
+      aria-label={`${engine} native data SBN`} onChange={read} /></Button>
     <TextField select size="small" label="Native destination table" value={destination} disabled={busy}
       onChange={event => {setDestination(event.target.value); invalidate();}}>
       <MenuItem value="">Select a captured table</MenuItem>

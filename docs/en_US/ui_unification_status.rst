@@ -398,7 +398,7 @@ ASCII bytes the bytes are unchanged. Dolt, TiDB and Vitess offer connection attr
 their round trips passed with one set, and the MySQL 9.7.0 demo stored a 300-byte non-ASCII
 attribute intact. The server still bounds attributes by
 ``performance_schema_session_connect_attrs_size`` (512 bytes on the demo), shared with the
-connector's and CDEadmin's own; the field's help says so, because truncation makes the native
+connector's and ScratchBird Studio's own; the field's help says so, because truncation makes the native
 session observer refuse the session. MySQL's own Server form is unchanged (MySQL stream).
 
 Parity engine Server forms complete; empty typed values; registration route fixes (2026-11-04, later)

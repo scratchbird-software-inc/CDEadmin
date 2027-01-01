@@ -1,4 +1,4 @@
-"""Native explicit dependency retirement, rebuild and replacement as one DDN job."""
+"""Native explicit dependency retirement, rebuild and replacement as one SBN job."""
 from contextlib import closing
 from copy import deepcopy
 from dataclasses import dataclass
@@ -75,7 +75,7 @@ def test_explicit_dependent_view_retirement_and_column_rename_share_native_trans
         if extra_id:desired['rows'].pop(extra_id)
         selections={'rebuilds':[rebuild],'column_renames':[{'table':rebuild,'from':'old_value','to':'new_value'}],
             'deletions':[] if failure=='unselected' else [deleted,*([extra_id] if extra_id else [])]}
-        # Use the public service and DDN roundtrip, rather than a synthetic plan.
+        # Use the public service and SBN roundtrip, rather than a synthetic plan.
         def document(model):
             resources=[{'resource_id':row['resource_id'],'resource_kind':row['kind'],'display_path':row['path'],
                 'display_name':row['name'],'native':row['native']} for row in model['rows'].values()]

@@ -1,4 +1,4 @@
-"""Versioned DDN designs over the shared project asset repository."""
+"""Versioned SBN designs over the shared project asset repository."""
 import hashlib
 import json
 import threading

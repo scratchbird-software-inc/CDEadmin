@@ -12,10 +12,10 @@ import gettext from 'sources/gettext';
 
 export default function CDEadminLogo() {
   return (
-    <div className="welcome-logo" aria-label="ScratchRobin CDE Administrator">
-      <Icon iconKey="brand.scratchrobin" label="ScratchRobin" size="3rem" />
+    <div className="welcome-logo" aria-label="ScratchBird Studio">
+      <Icon iconKey="brand.scratchrobin" label="ScratchBird Studio" size="3rem" />
       <div className="welcome-wordmark">
-        <h1>ScratchRobin CDE Administrator</h1>
+        <h1>ScratchBird Studio</h1>
         <p className="WelcomeDashboard-description">
           {gettext('A data management and business intelligence tool. A part of the ScratchBird CDE family of products.')}
         </p>

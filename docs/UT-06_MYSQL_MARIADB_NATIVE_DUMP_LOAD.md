@@ -14,7 +14,7 @@ Replace the external `mariadb-dump` and `mariadb` client restore (and, for the s
 
 ## 2. Scope and format
 
-The product writes and reads a **SQL script** (UTF-8), one database per artifact, with the existing ScratchRobin metadata file (`cdeadmin.mariadb-logical-backup.v1` for MariaDB; the same shape under `cdeadmin.mysql-logical-backup.v1`). The script is plain SQL that any MySQL-compatible client can also run.
+The product writes and reads a **SQL script** (UTF-8), one database per artifact, with the existing ScratchBird Studio metadata file (`cdeadmin.mariadb-logical-backup.v1` for MariaDB; the same shape under `cdeadmin.mysql-logical-backup.v1`). The script is plain SQL that any MySQL-compatible client can also run.
 
 Module: `web/pgadmin/cdeadmin/providers/mysql_family/native_dump.py`, driver-independent (takes a DB-API connection and an `engine` of `mysql` or `mariadb`).
 

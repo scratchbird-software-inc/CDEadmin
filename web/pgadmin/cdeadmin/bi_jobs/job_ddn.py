@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""A job as a DDN file (docs/ANALYTICS_JOB_MODEL.md, section 10): its data and the file format for git and import/export.
+"""A job as an SBN file (docs/ANALYTICS_JOB_MODEL.md, section 10): its data and the file format for git and import/export.
 
 The file holds the datasources (a ``data`` declaration of each one's columns, without rows) and one companion record carrying the whole
 job definition: datasources, displays, dashboards, parameters and the job's current status.  It holds **no credentials, cache contents,
@@ -46,7 +46,7 @@ def _slug(text: str) -> str:
 
 
 def export_job(job: Mapping) -> tuple[bytes, dict]:
-    """Return ``(DDN text as bytes, {report, counts, filename, media_type})`` for a job as the service returns it."""
+    """Return ``(SBN text as bytes, {report, counts, filename, media_type})`` for a job as the service returns it."""
     report = Report()
     keys: dict[str, str] = {}
     connections = []
@@ -85,7 +85,7 @@ def export_job(job: Mapping) -> tuple[bytes, dict]:
         'connections': connections, 'datasources': datasources, 'displays': job.get('displays', []), 'dashboards': job.get('dashboards', []),
         'parameters': job.get('parameters', [])}}
 
-    lines = [f'version {DEFAULT_DIALECT}', f'// ScratchRobin module: {MODULE}', f'// Job: {job["name"].replace(chr(10), " ")}', '']
+    lines = [f'version {DEFAULT_DIALECT}', f'// ScratchBird Studio module: {MODULE}', f'// Job: {job["name"].replace(chr(10), " ")}', '']
     for ds in job.get('datasources', []):
         cols = [{'id': c['name'], 'type': 'number' if re.match(r'(?i)(int|num|dec|float|double|real|bigint|small)', c.get('type') or '') else 'text'}
                 for c in ds.get('columns', [])]
@@ -117,7 +117,7 @@ def read_bundle(data: bytes) -> dict:
             except ValueError:
                 raise BIJobError('the job definition in the file is not readable', path='bundle')
     if not isinstance(envelope, Mapping) or envelope.get('bi_kind') != 'job':
-        raise BIJobError('this is not a ScratchRobin job file', path='bundle')
+        raise BIJobError('this is not a ScratchBird Studio job file', path='bundle')
     if envelope.get('format') != FORMAT:
         raise BIJobError(f'job file format {envelope.get("format")} is not supported', path='bundle')
     job = envelope.get('job')

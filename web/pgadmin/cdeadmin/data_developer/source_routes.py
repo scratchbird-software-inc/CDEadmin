@@ -9,7 +9,7 @@
 
 """Routes of the Source control surface (docs/DATA_DEVELOPER.md DD-GIT-01, 06): ``/cdeadmin/data_developer/source/...``.
 
-Repositories are kept by Robin in a folder of its own, one folder per signed-in user, so a person's structure files (which describe their databases) are not
+Repositories are kept by Studio in a folder of its own, one folder per signed-in user, so a person's structure files (which describe their databases) are not
 another person's. Reading needs only the sign-in; export, commit, branch, switch and tag need ``dd.source.write`` (a proposed key). Exporting reads the database's
 catalog behind the same checks as Schema Comparison. Nothing here pushes or pulls (DD-GIT-07).
 """
@@ -340,7 +340,7 @@ def init_app(app) -> None:
     @api.route(base + '/migrations/status', methods=['POST'])
     @pga_login_required
     def migration_status():
-        """The scripts, the target's record and Robin's mirror, compared (DD-GIT-04, 05). ``sync`` makes the mirror match the target (needs the write permission)."""
+        """The scripts, the target's record and Studio's mirror, compared (DD-GIT-04, 05). ``sync`` makes the mirror match the target (needs the write permission)."""
         from . import migration_record as mr
 
         def work(repo, data):
@@ -378,7 +378,7 @@ def init_app(app) -> None:
                 if record is None:
                     raise sc.SourceControlRefused('The target has no migration record, so no migration is recorded as applied to it.')
                 built = sc.layout(*capture_snapshot(app, uid(), data.get('side') or {})[:2])
-                built = {**built, 'files': [f for f in built['files'] if str(f['name']).lower().split('.')[-1] != mr.TABLE]}      # Robin's own record is not drift
+                built = {**built, 'files': [f for f in built['files'] if str(f['name']).lower().split('.')[-1] != mr.TABLE]}      # Studio's own record is not drift
             made = mr.status(mr.scripts(repo), record, [])
             applied = [{'number': i['number'], 'file': i['file']} for i in made['items'] if i['state'] == 'applied' and i['file']]
             there = sc.expected_structure(repo, applied)
@@ -427,7 +427,7 @@ def init_app(app) -> None:
             activity_hooks.deploy_finished(uid(), ran['outcome'], duration_ms=int((time.time() - started) * 1000))
             note = {'ok': 'The script ran and is recorded.' if ran['recorded'] else 'The steps ran but the record row was not written. The script is not recorded.',
                     'failed': 'A step failed. ' + ('Nothing was changed: the whole run was rolled back.' if engine in dp.TRANSACTIONAL else 'The steps before it were applied and stay applied; the script is not recorded.'),
-                    'unknown': 'The outcome is unknown. Robin has not retried and will not. Look at the database before doing anything else.'}[ran['outcome']]
+                    'unknown': 'The outcome is unknown. Studio has not retried and will not. Look at the database before doing anything else.'}[ran['outcome']]
             return {'outcome': ran['outcome'], 'recorded': ran['recorded'], 'steps': ran['steps'], 'number': script['number'], 'created_record_table': create_table, 'note': note}
 
         def guarded(repo, data):

@@ -390,7 +390,7 @@ def test_a_job_file_goes_out_and_comes_back_through_the_service(env):
     assert dry['job'] is None and dry['counts'] == {'datasources': 1, 'displays': 1, 'dashboards': 0}
     done = service.import_bundle(user, other, 'ddn', data, '8:main')
     assert done['job']['status'] == 'WIP' and done['job']['datasources'][0]['connection_ref'] == '8:main' and done['job']['displays'][0]['name'] == 'Orders'
-    with pytest.raises(BIJobError, match='not a ScratchRobin job file'):
+    with pytest.raises(BIJobError, match='not a ScratchBird Studio job file'):
         service.import_bundle(user, other, 'ddn', b'nothing', '8:main')
 
 

@@ -19,7 +19,7 @@ def routine_grants(accounts, read):
 
     SHOW GRANTS can include authentication clauses on global lines. Only
     bounded routine-grant facts are retained; unrelated lines never leave this
-    function or enter a DDN document, preview or receipt.
+    function or enter an SBN document, preview or receipt.
     """
     quoted = r'`((?:``|[^`])*)`'
     pattern = re.compile(r'^GRANT (USAGE|EXECUTE(?:, ALTER ROUTINE)?|ALTER ROUTINE(?:, EXECUTE)?) ON '

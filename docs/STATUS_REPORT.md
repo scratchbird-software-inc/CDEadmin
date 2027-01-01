@@ -28,7 +28,7 @@ There is a lot left to do. We would like you to be able to see how the work is g
 
 ## 3. Names
 
-The owner has decided the names below. The logos stay the same. **The rename has not been carried out:** it touches several thousand files and needs a plan of its own.
+The owner has decided the names below. The logos stay the same. **The rename is partly done.** On 31 December 2026 the documents people read (README, notices, wiki, manual, guides) and the website took the new names, and `tools/name_check.py` finds any use of the old one. The program's screens, translations, program text and pictures followed on the same day. Still to do, by a plan of its own: the repository name, `cdeadmin` paths, and the old identifiers kept so that existing set-ups and saved work still open (saved-file format names, environment variables, project folders and stored settings). Records of the past keep the name they were written with.
 
 | Name | What it is |
 | --- | --- |
@@ -151,13 +151,13 @@ A module that has never been read starts with `python tools/status_report/draft.
 
 ### Using the program automatically
 
-`tools/status_report/browser/MODULE.mjs` holds the review of a module as a script: it uses the screens as a person does and then checks the outcome in the database. `update` runs it when `SR_APP_URL` names a running copy of the program made for this, with `SR_FIXTURES` naming the folder of its sample databases (each with a `.baseline` it is put back to). A flow that stops working takes "seen working" away and asks for a new reading; it does not say that the program is broken, because the script may be out of date. It never turns a recorded failure into a success, and it never makes a work area Staged.
+`tools/status_report/browser/<module>.mjs` holds the review of a module as a script: it uses the screens as a person does and then checks the outcome in the database. `update` runs it when `SR_APP_URL` names a running copy of the program made for this, with `SR_FIXTURES` naming the folder of its sample databases (each with a `.baseline` it is put back to). A flow that stops working takes "seen working" away and asks for a new reading; it does not say that the program is broken, because the script may be out of date. It never turns a recorded failure into a success, and it never makes a work area Staged.
 
 ### What the report covers
 
 The first audit took its list of work areas only from the visual specification. The owner then found that settings, AI and the editor for actions, icon bars and colours were missing from it. It also left out the engines beyond the first six. Three things were added to make such a gap visible:
 
-* **A second source for the lists.** `tools/status_report/areas/MODULE.md` lists the controls of screens that the program has and the visual specification does not. Each says where its list was taken from, and the page of the work area repeats it.
+* **A second source for the lists.** `tools/status_report/areas/<module>.md` lists the controls of screens that the program has and the visual specification does not. Each says where its list was taken from, and the page of the work area repeats it.
 * **A check of the whole program.** `tools/status_report/coverage.json` sorts every page the program can open and every file of its code: to the work areas that judge it, to shared code, to older code that will be replaced, or to "not audited". `check` and `update` stop when they meet a page or a file that it does not mention. The result is the Coverage page, and what is not audited is also on the first page.
 
 * **A count of what no control names.** The check stops for a new page or for code in a new place. It does not stop for a new screen in a folder that is already sorted. The Coverage page therefore counts the files that no control names as evidence, and lists the screens among them. Such a file can be a part of a screen that was read, or something that was missed. Going through that list is work still to do.

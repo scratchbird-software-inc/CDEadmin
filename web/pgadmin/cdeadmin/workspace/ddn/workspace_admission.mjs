@@ -37,7 +37,7 @@ function failure(message, diagnostics=[]) {
   return error;
 }
 // verify=false is only for a workspace this process has just exported itself:
-// DDN's verifier checks what users edit (owner direction 2026-11-03). Every
+// SBN's verifier checks what users edit (owner direction 2026-11-03). Every
 // supplied or user-edited workspace is verified.
 export async function admitWorkspace(snapshot, modulePrefix=null, {verify=true}={}) {
   if(snapshot?.format !== WORKSPACE_FORMAT || !snapshot.files || Array.isArray(snapshot.files) ||
@@ -59,7 +59,7 @@ export async function admitWorkspace(snapshot, modulePrefix=null, {verify=true}=
     const source = {...input, entry: filename};
     const decoded = decodeSources(source);
     if(!decoded.syntaxValid || decoded.diagnostics.some(d => d.severity === 'error')) {
-      throw failure('Invalid DDN source', decoded.diagnostics);
+      throw failure('Invalid SBN source', decoded.diagnostics);
     }
     const native = new Set(['ddn@1','mindmap.basic@1','concept.map@1','table.records@1']);
     const options = listRecords(decoded.normalized).every(row => row.kind !== 'view' || native.has(row.record.profile)) ?
@@ -70,7 +70,7 @@ export async function admitWorkspace(snapshot, modulePrefix=null, {verify=true}=
         // Reuses this decode instead of decoding the same sources again.
         const report = await verifyDecodedSources(verifier, source, decoded,
           {scope: {kind: 'workarea'}, purpose: 'view', level: 'semantic'});
-        if(report.outcome !== 'valid' || !report.coverage.complete) throw failure('Incomplete DDN model', report.diagnostics);
+        if(report.outcome !== 'valid' || !report.coverage.complete) throw failure('Incomplete SBN model', report.diagnostics);
       }
       for(const file of normalizedFiles(decoded.normalized)) {
         if(documents.has(file.location)) continue;

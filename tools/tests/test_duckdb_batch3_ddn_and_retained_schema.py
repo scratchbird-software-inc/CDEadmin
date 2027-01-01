@@ -1,4 +1,4 @@
-"""Live DuckDB 1.5.2 tests for Batch 3: DDN preservation & retained-session DDN (DU-AUD-09..17)."""
+"""Live DuckDB 1.5.2 tests for Batch 3: SBN preservation & retained-session SBN (DU-AUD-09..17)."""
 
 from __future__ import annotations
 
@@ -607,7 +607,7 @@ def test_du_aud_16_macro_preserve_defaults_and_refusals(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# DU-AUD-17: Retained-session native DDN transformations & non-transferability
+# DU-AUD-17: Retained-session native SBN transformations & non-transferability
 # ---------------------------------------------------------------------------
 
 def test_du_aud_17_retained_session_ddn_temp_attached_uncommitted_and_non_transfer(tmp_path):
@@ -638,10 +638,10 @@ def test_du_aud_17_retained_session_ddn_temp_attached_uncommitted_and_non_transf
 
         # 2. Verify independent-file model is REJECTED by retained-session `plan()`
         _, file_model, _ = _capture_file_model(provider, db_file, tmp_path)
-        with pytest.raises(ValueError, match='Independent-file DuckDB DDN models cannot authorize a retained-session migration'):
+        with pytest.raises(ValueError, match='Independent-file DuckDB SBN models cannot authorize a retained-session migration'):
             retained_ddn.plan(provider.client, handle, file_model, file_model, baseline, 'ep-1', sid)
 
-        # 3. Build desired retained DDN:
+        # 3. Build desired retained SBN:
         #    - Rebuild TEMP table `temp_events` (converting raw_val VARCHAR -> val INTEGER while preserving uncommitted rows!),
         #    - Add column `unit VARCHAR DEFAULT 'ms'` to `aux_db.main.metrics`,
         #    - Create TEMP view `v_temp_events`!
@@ -706,7 +706,7 @@ def test_du_aud_17_retained_session_ddn_temp_attached_uncommitted_and_non_transf
         # Absent fact without explicit deletion must be refused!
         bad_absent = deepcopy(desired)
         bad_absent['rows'].pop(metrics_tid)
-        with pytest.raises(ValueError, match='absent retained DDN fact is not an explicit deletion'):
+        with pytest.raises(ValueError, match='absent retained SBN fact is not an explicit deletion'):
             retained_ddn.plan(provider.client, handle, baseline, bad_absent, baseline, 'ep-1', sid)
 
         ret_plan = retained_ddn.plan(

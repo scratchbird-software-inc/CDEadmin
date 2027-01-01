@@ -1,7 +1,7 @@
 import runtime, { setupDDNDOM } from './ddnTestRuntime';
 import { refreshDesign } from 'sources/cdeadmin_ui/integrations/ddn/designMerge';
 import { catalogBundle } from 'sources/Dialogs/FirebirdServerCatalog';
-describe('Native DDN refresh with authored source retention', () => {
+describe('Native SBN refresh with authored source retention', () => {
   beforeAll(setupDDNDOM);
   it('sends source workspaces to shared server conversion and retains editor metadata', async () => {
     const snapshot = {

@@ -32,7 +32,7 @@ jest.mock(
   }
 );
 
-describe('Wave 4 Unified ScratchRobin Dialogs & Standardized Grids', () => {
+describe('Wave 4 Unified ScratchBird Studio Dialogs & Standardized Grids', () => {
   it('ChangeOwnershipContent confirms deletion when no user is selected and saves selected owner', async () => {
     const onSave = jest.fn().mockResolvedValue({});
     const onClose = jest.fn();

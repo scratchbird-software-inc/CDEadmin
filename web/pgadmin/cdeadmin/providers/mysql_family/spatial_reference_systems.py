@@ -181,7 +181,7 @@ def apply(client, request, connection=None):
         observed_identity = identity(cursor)
         instance_uuid = observed_identity['server_uuid']
         expected = native(intent['target']).get('server_uuid') if intent['target'] else None
-        # Server DDN targets retain the UUID outside catalog_row.
+        # Server SBN targets retain the UUID outside catalog_row.
         if intent['target'] and not expected:
             expected = (intent['target'].get('native') or {}).get('server_uuid')
         if observed_identity != expected_identity or expected is not None and expected != instance_uuid:

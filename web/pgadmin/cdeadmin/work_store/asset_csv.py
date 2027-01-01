@@ -10,7 +10,7 @@
 """CSV import and export of assets (docs/PROJECT_MANAGER.md PM-AST-04, PM-AST-05, PM-D23).
 
 Export gives the person their data back as a file a spreadsheet opens: one header row of the type's
-labels, with the asset's id first, so leaving Robin is never a risk and a re-import matches.
+labels, with the asset's id first, so leaving Studio is never a risk and a re-import matches.
 
 Import follows PM-D23:
 

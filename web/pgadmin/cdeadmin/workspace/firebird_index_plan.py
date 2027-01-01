@@ -1,4 +1,4 @@
-"""Native standalone index models and dependency checks for DDN previews."""
+"""Native standalone index models and dependency checks for SBN previews."""
 import re
 
 from ..providers.firebird_expressions import index_expression

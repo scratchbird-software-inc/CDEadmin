@@ -1,9 +1,9 @@
 DDN physical-schema vocabulary (``x_record``)
 *********************************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 160 of 241 labels and names this page puts in emphasis or literal text are present in the application's source. **81 were not found**: "" as "record"", ""view"", "_erd.py", "_json", "// ScratchRobin mapping: scratchrobin.<engine", "<owning table uid", "<table uid", "A rename and a replacement are different plan shapes" and 73 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 160 of 241 labels and names this page puts in emphasis or literal text are present in the application's source. **81 were not found**: "" as "record"", ""view"", "_erd.py", "_json", "// ScratchBird Studio mapping: scratchrobin.<engine", "<owning table uid", "<table uid", "A rename and a replacement are different plan shapes" and 73 more. They may be renamed, ordinary emphasis, or features that have changed or gone, so treat this page as **unverified** until someone compares it with the interface.*
 
-Status: ``scratchrobin.physical-schema@1``, a ScratchRobin consumer convention
+Status: ``scratchrobin.physical-schema@1``, a ScratchBird Studio consumer convention
 proposed to the DDN foundation under DDN-DB-004 (:doc:`ddn_database_roundtrip`).
 DDN's public ``index`` and ``constraint`` element roles exist, but their property
 schemas carry no key columns, uniqueness, predicate or referential actions, so the
@@ -12,7 +12,7 @@ native identities and column facts the ERD emitters already publish. Nothing her
 a DDN language change, and nothing relies on invented syntax.
 
 Stream B items B1 (contract) and B3 (diagram-delta to plan adapters) of
-:doc:`robin_master_plan` use this vocabulary. The code is
+:doc:`studio_master_plan` use this vocabulary. The code is
 ``workspace/physical_schema.py`` (shared rules), ``postgresql_physical.py`` and
 ``embedded_physical.py`` (SQLite, DuckDB), ``mysql_physical.py`` (MySQL, MariaDB), the reverse reader
 ``workspace/ddn/read_relations.mjs`` and the hand-off in
@@ -597,7 +597,7 @@ open items for Stream B (B1 vocabulary, B3 adapters); none is claimed by this do
    desired DDN to the existing native preview. For SQLite a review that carries ``renames``
    first calls ``sqlite_schema_rename_design`` and previews with those exact renames. The
    review needs a user-object-only capture ("Include system objects" off). Browser
-   verification against a live Robin session is still outstanding.
+   verification against a live Studio session is still outstanding.
 #. **Index detail.** Per-key ordering, operator class, collation, INCLUDE columns,
    ``NULLS NOT DISTINCT``, storage parameters and tablespace are not in the
    vocabulary; such indexes are read-only for replacement.
@@ -618,7 +618,7 @@ open items for Stream B (B1 vocabulary, B3 adapters); none is claimed by this do
    flags them.
 #. **Foreign-key retarget across schemas for non-PostgreSQL engines**, and
    cross-database references.
-#. **Upstream.** The vocabulary is a ScratchRobin convention; it still has to be
+#. **Upstream.** The vocabulary is a ScratchBird Studio convention; it still has to be
    proposed to and agreed with the DDN repository before DDN tooling (designer
    inspector, table-records view columns) can present it.
 

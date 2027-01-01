@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Firebird schema for the ScratchRobin design store (designs.fdb).
+"""Firebird schema for the ScratchBird Studio design store (designs.fdb).
 
 Owner decisions, 2026-11-10:
 - A1: UUIDv7 identifiers for design, element, binding and resource_identity.
@@ -17,7 +17,7 @@ Owner decisions, 2026-11-10:
 - A4: ``asset_blob`` table in ``designs.fdb``, content-addressed by SHA-256,
   16 MiB cap, linked via ``design_asset``.
 - A5: ``binding`` table is authoritative for state (valid/suspect/unknown);
-  DDN carries the target reference.
+  SBN carries the target reference.
 - A6: Mark bindings ``suspect`` on target rename/drop until confirmed.
 - A7: Keep every saved version (no automatic draft pruning).
 - A8: BI alerts and embeds remain runtime tables outside the design store.

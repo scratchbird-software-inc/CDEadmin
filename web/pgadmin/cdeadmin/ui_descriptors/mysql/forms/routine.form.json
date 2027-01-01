@@ -14,7 +14,7 @@
   "gaps": [
     {
       "concept": "Body and signature edits",
-      "reason": "Native ALTER PROCEDURE/FUNCTION changes characteristics, not the signature, body, definer or determinism. Existing explicit DROP/CREATE and DDN workflows remain separate; the family never silently replaces a routine."
+      "reason": "Native ALTER PROCEDURE/FUNCTION changes characteristics, not the signature, body, definer or determinism. Existing explicit DROP/CREATE and SBN workflows remain separate; the family never silently replaces a routine."
     },
     {
       "concept": "Privilege changes",

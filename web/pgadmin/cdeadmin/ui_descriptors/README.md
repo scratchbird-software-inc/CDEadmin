@@ -50,7 +50,7 @@ optional per-condition `disabled_reasons`. Labels and ids may use `{display}`
 and `{engine_id}`.
 
 Read-only dashboard openers may declare `arguments.dashboard_viewer`:
-`firebird_monitoring` or `relational_monitoring` selects an existing DDN
+`firebird_monitoring` or `relational_monitoring` selects an existing SBN
 viewer. The shared dashboard pane reads this option from the resolved bundle's
 `tools` list, using `endpoint` or `database` scope. It passes the engine and
 registered target identity, never collector policy or editing arguments.

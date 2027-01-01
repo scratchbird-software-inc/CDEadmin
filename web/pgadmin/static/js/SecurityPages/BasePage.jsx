@@ -7,7 +7,7 @@ import { FinalNotifyContent } from '../helpers/Notifier';
 import PropTypes from 'prop-types';
 import CustomPropTypes from '../custom_prop_types';
 import gettext from 'sources/gettext';
-import ScratchRobinMarkUrl from '../../assets/cdeadmin/branding/scratchrobin-dark.svg?url';
+import SBStudioMarkUrl from '../../assets/cdeadmin/branding/scratchrobin-dark.svg?url';
 
 // Owner direction 2026-11-06: the sign-in pages follow the ScratchBird
 // Software sign-in standard (owner reference): a navy brand panel beside a
@@ -250,11 +250,11 @@ function BrandPanel({productVersion, buildTime, qaKey}) {
   const release = releaseLabel(productVersion);
   return (
     <Box component="aside" className='BasePage-brand'
-      aria-label={gettext('About ScratchRobin')} data-cdeadmin-qa-key={qaKey}>
+      aria-label={gettext('About ScratchBird Studio')} data-cdeadmin-qa-key={qaKey}>
       <div className='BasePage-mark'>
-        <img src={ScratchRobinMarkUrl} alt="" />
+        <img src={SBStudioMarkUrl} alt="" />
         <div>
-          <div className='BasePage-wordmark'>Scratch<strong>Robin</strong></div>
+          <div className='BasePage-wordmark'>ScratchBird <strong>Studio</strong></div>
           <div className='BasePage-console'>{gettext('CDE administration console')}</div>
         </div>
       </div>
@@ -270,7 +270,7 @@ function BrandPanel({productVersion, buildTime, qaKey}) {
           {gettext('Many data engines. One administration console.')}
         </h1>
         <p className='BasePage-lead'>
-          {gettext('ScratchRobin is an open-source project in alpha release. Only a few of its supported platforms, and part of its functionality, are ready for review. It is not approved for production use.')}
+          {gettext('ScratchBird Studio is an open-source project in alpha release. Only a few of its supported platforms, and part of its functionality, are ready for review. It is not approved for production use.')}
         </p>
         <ul className='BasePage-facts'>
           <li>{gettext('Open source')}</li>

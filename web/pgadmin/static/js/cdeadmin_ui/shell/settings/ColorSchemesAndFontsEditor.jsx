@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Colour Schemes & Typography Settings Editor
+// ScratchBird Studio — Colour Schemes & Typography Settings Editor
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -235,7 +235,7 @@ export function ColorSchemesAndFontsEditor({
             </div>
             <div style={{fontSize: '0.78rem', color: 'var(--sr-text-secondary)'}}>
               {gettext(
-                'Configure UI, SQL/Code monospace, and DDN diagram font families, sizes, line height, and ligatures.'
+                'Configure UI, SQL/Code monospace, and SBN diagram font families, sizes, line height, and ligatures.'
               )}
             </div>
           </div>
@@ -318,7 +318,7 @@ export function ColorSchemesAndFontsEditor({
 
           <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10}}>
             <Select
-              label={gettext('Diagram & DDN Canvas Font Preset')}
+              label={gettext('Diagram & SBN Canvas Font Preset')}
               value={diagramPresetMatch}
               options={[
                 ...DIAGRAM_FONT_PRESETS,

@@ -643,7 +643,7 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert, onApply
             </Button>)}
           </Box>
           <Button size="small" disabled={busy} onClick={renderDdnFlow}>
-            {ddnFlow ? 'Refresh DDN dataflow' : 'Render DDN dataflow'}
+            {ddnFlow ? 'Refresh SBN dataflow' : 'Render SBN dataflow'}
           </Button>
           {ddnFlow && <Button size="small" disabled={busy} onClick={() => setDdnFlow(null)}>
             Hide diagram
@@ -653,7 +653,7 @@ export default function SqlBuilderDialog({open, onClose, post, onInsert, onApply
           status={warning.severity === 'warning' ? 'warning' : 'info'}>
           {warning.stage ? `${warning.stage}: ${warning.detail}` : warning.detail}
         </Banner>)}
-        {ddnFlow?.files && <Box aria-label="Query DDN dataflow"
+        {ddnFlow?.files && <Box aria-label="Query SBN dataflow"
           sx={{height: 260, border: '1px solid', borderColor: 'divider'}}>
           <DDNViewerSurface snapshot={ddnFlow} entry={ddnFlow.entry} view={ddnFlow.view}
             showViewSelector={false} />

@@ -1,4 +1,4 @@
-"""Exact native MariaDB sequence options shared by administration and DDN."""
+"""Exact native MariaDB sequence options shared by administration and SBN."""
 import re
 from ...sdk import RelationalClientError
 TYPES=('TINYINT','SMALLINT','MEDIUMINT','INT','BIGINT')

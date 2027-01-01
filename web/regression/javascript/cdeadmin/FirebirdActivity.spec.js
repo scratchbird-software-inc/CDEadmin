@@ -1,6 +1,6 @@
 import runtime, { setupDDNDOM } from './ddnTestRuntime';
 import { FIREBIRD_ACTIVITY, firebirdActivityFiles } from 'sources/cdeadmin_ui/integrations/ddn/firebirdActivity';
-describe('native activity DDN adapter', () => {
+describe('native activity SBN adapter', () => {
   beforeAll(setupDDNDOM);
   it('renders each native category and preserves exact identities and escaped names', async () => {
     for (const selection of FIREBIRD_ACTIVITY) {

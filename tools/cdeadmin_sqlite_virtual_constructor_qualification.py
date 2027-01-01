@@ -46,7 +46,7 @@ def qualify(output, binary=None, driver_binary=None, *, fts_maintenance=False):
     with closing(sqlite3.connect(database)) as seed:
         seed.executescript("CREATE VIRTUAL TABLE base4 USING fts4(body); INSERT INTO base4 VALUES('native token'); "
                            "CREATE VIRTUAL TABLE base5 USING fts5(body); INSERT INTO base5 VALUES('native token');")
-    app = create_app('ScratchRobin-native-sqlite-constructors')
+    app = create_app('SBStudio-native-sqlite-constructors')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client()
     try:

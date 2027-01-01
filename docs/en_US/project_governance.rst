@@ -11,7 +11,7 @@ Repository and fork governance
    technical detail was not re-verified. See ``docs/DOCUMENTATION_STATUS.md``.
 
 
-CDEadmin is independently developed from the pgAdmin 4 9.17 source baseline.
+ScratchBird Studio is independently developed from the pgAdmin 4 9.17 source baseline.
 It does not track an upstream remote, accept automatic upstream merges, submit
 changes to pgAdmin, or promise source compatibility. The retained commit
 history, licence and copyright notices provide provenance and attribution.
@@ -19,7 +19,7 @@ history, licence and copyright notices provide provenance and attribution.
 Git and GitHub relationships
 ============================
 
-A local clone is independent when its only remote targets the CDEadmin
+A local clone is independent when its only remote targets the ScratchBird Studio
 repository. GitHub's *fork network* flag is separate hosting metadata. Renaming
 a fork or changing a Git remote does not remove that flag. The repository owner
 can use *Settings -> General -> Danger Zone -> Leave fork network* when the
@@ -33,7 +33,7 @@ repository is the fallback procedure, not the preferred one.
 
 Detachment must not remove attribution, rewrite inherited copyright history or
 replace the PostgreSQL Licence. After detachment, ``git remote -v`` must still
-show only the independently controlled CDEadmin origin.
+show only the independently controlled ScratchBird Studio origin.
 
 Compatibility identifiers
 =========================
@@ -42,13 +42,13 @@ The inherited Python package ``pgadmin``, selected JavaScript and route names,
 database migrations and compatibility environment variables remain where an
 immediate rename would break data or extension compatibility. They are internal
 compatibility boundaries rather than evidence of an upstream integration.
-New project-owned interfaces use CDEadmin naming.
+New project-owned interfaces use ScratchBird Studio naming.
 
 Historical documentation
 ========================
 
 The repository retains upstream release notes and PostgreSQL-provider chapters
 where they remain legally or technically useful. These documents are labelled
-as inherited material. Current product behavior is defined by the CDEadmin
+as inherited material. Current product behavior is defined by the ScratchBird Studio
 overview, architecture, connector, interface and implementation-status pages
 and by the exact provider contracts.

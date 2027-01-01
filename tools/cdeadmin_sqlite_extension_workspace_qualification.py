@@ -57,7 +57,7 @@ def qualify(output, headers, binary=None, driver_binary=None, table_functions=Fa
             assert fixture.execute("SELECT sql FROM sqlite_schema WHERE name='unavailable'").fetchone()==('CREATE VIRTUAL TABLE unavailable USING cde_catalog_probe',)
             fixture.execute("INSERT INTO healthy VALUES(1,'native healthy metadata')");fixture.commit()
     else:sqlite3.connect(database).close()
-    app = create_app('ScratchRobin-native-sqlite-extension')
+    app = create_app('SBStudio-native-sqlite-extension')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client()
     try:

@@ -1,8 +1,8 @@
 {
- "collected_at": "2026-12-31",
+ "collected_at": "2027-01-01",
  "revision": {
-  "commit": "5f9308cfd",
-  "date": "2026-12-29",
+  "commit": "05d0dfc03",
+  "date": "2026-12-31",
   "uncommitted_code": true
  },
  "tests": {
@@ -117,7 +117,7 @@
   "web/regression/javascript/cdeadmin/LineageService.spec.js::curates without deleting evidence and only suppresses inference-only edges": "passed",
   "web/regression/javascript/cdeadmin/LineageService.spec.js::imports and losslessly exports OpenLineage through a task": "passed",
   "web/regression/javascript/cdeadmin/LineageService.spec.js::performs bounded trace and background impact with stable result references": "passed",
-  "web/regression/javascript/cdeadmin/LineageService.spec.js::produces a non-authoritative DDN projection with stable source bindings": "passed",
+  "web/regression/javascript/cdeadmin/LineageService.spec.js::produces a non-authoritative SBN projection with stable source bindings": "passed",
   "web/regression/javascript/cdeadmin/LineageService.spec.js::runs discovery, parsing and reconciliation as dependent shared tasks": "passed",
   "web/regression/javascript/cdeadmin/LineageService.spec.js::saves with optimistic asset version and indexes permission-filtered search": "passed",
   "web/regression/javascript/cdeadmin/LineageWorkspace.spec.jsx::preserves evidence while exposing curation and inference suppression": "passed",

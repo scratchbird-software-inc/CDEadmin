@@ -132,7 +132,7 @@ class SyntaxTests(unittest.TestCase):
             found = [(f.code, f.line) for f in parse_objects(text, 'a.cfg').findings]
             self.assertIn((code, line), found, text)
         finding = parse_objects('define bogus {\n}\n', 'a.cfg').findings[0]
-        self.assertEqual('a.cfg:1: Robin does not know the object type "bogus".',
+        self.assertEqual('a.cfg:1: Studio does not know the object type "bogus".',
                          str(finding))
 
     def test_command_calls_split_on_bangs(self):

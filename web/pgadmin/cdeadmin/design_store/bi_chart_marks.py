@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Host-side marks of the BI chart types (docs/ANALYTICS_MODULE.md 14.1, owner direction 2026-12-02: ScratchRobin renders DDN on the host).
+"""Host-side marks of the BI chart types (docs/ANALYTICS_MODULE.md 14.1, owner direction 2026-12-02: ScratchBird Studio renders SBN on the host).
 
 The scene engine hands the browser a chart card as a list of drawing primitives (rect, path, circle, line, text) in the card body's own
 coordinates, so the browser only paints what it is given: scaling, binning, quartiles, layout and arcs are all computed here.  A mark that a

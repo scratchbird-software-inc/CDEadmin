@@ -18,7 +18,7 @@ export default function SQLiteAlterDesign({tables,objects,disabled,onGenerate}) 
   const needsConflict=['set-not-null','add-check'].includes(action);
   useEffect(()=>{if(!columns.some(row=>row.name===column))setColumn(columns[0]?.name || '');},[columns,column]);
   return <Box component="details" sx={{mt:1}}><summary>Native table alterations</summary>
-    <Alert severity="info">Generate the desired DDN with SQLite, then inspect and confirm the native statements. Column removal discards its data inside your transaction. Existing rows are checked during apply.</Alert>
+    <Alert severity="info">Generate the desired SBN with SQLite, then inspect and confirm the native statements. Column removal discards its data inside your transaction. Existing rows are checked during apply.</Alert>
     <Box sx={{display:'flex',gap:1,flexWrap:'wrap'}}>
       <TextField select size="small" label="Native alteration table" value={table} disabled={disabled} sx={{minWidth:220}}
         onChange={event=>setTable(event.target.value)}>{tables.map(row=><MenuItem key={row.resource_id} value={row.resource_id}>{row.path.join(' / ')}</MenuItem>)}</TextField>

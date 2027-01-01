@@ -1,4 +1,4 @@
-"""Three-way SQLite DDN preview with a deliberately bounded native DDL set."""
+"""Three-way SQLite SBN preview with a deliberately bounded native DDL set."""
 
 import re
 import sqlite3
@@ -23,7 +23,7 @@ def _scope(model):
         raise ValueError('Retained-session observations cannot authorize an independent SQLite migration')
     provenance = model['provenance']
     if provenance.get('mapping') != 'scratchrobin.sqlite.catalog@1':
-        raise ValueError('Native SQLite DDN catalog is required')
+        raise ValueError('Native SQLite SBN catalog is required')
     roots = [row for row in model['rows'].values()
              if row['kind'] == 'database' and row['path'] == ['main'] and row['system'] == 'false']
     if len(roots) != 1:
@@ -328,7 +328,7 @@ def plan(baseline, desired, live, connection, *, deletions=(), rebuilds=(),
             present = {row_id for row_id, row in after.items()
                 if row['kind'] == 'column' and row['path'][:2] == old['path']}
             if present != expected_ids:
-                raise ValueError('Desired DDN must contain every rebuilt SQLite column record')
+                raise ValueError('Desired SBN must contain every rebuilt SQLite column record')
             for item in operation['target_columns']:
                 column = after[_resource_id('column', old['path'], item['name'])]
                 facts = column['native'].get('catalog_metadata', {})
@@ -445,7 +445,7 @@ def plan(baseline, desired, live, connection, *, deletions=(), rebuilds=(),
             continue
         if identity in after:
             blockers.append({'resource_id': identity, 'name': row['name'],
-                'reason': 'Explicit deletion requires the target to be absent from the desired DDN'})
+                'reason': 'Explicit deletion requires the target to be absent from the desired SBN'})
             continue
         descendant_ids = {child_id for child_id, child in before.items()
             if child_id != identity and child['path'][:len(row['path'])] == row['path']}
@@ -453,7 +453,7 @@ def plan(baseline, desired, live, connection, *, deletions=(), rebuilds=(),
             if child_id != identity and child['path'][:len(row['path'])] == row['path']}
         if any(child_id in after for child_id in descendant_ids):
             blockers.append({'resource_id': identity, 'name': row['name'],
-                'reason': 'Desired DDN still includes a child of the deleted object'})
+                'reason': 'Desired SBN still includes a child of the deleted object'})
             continue
         if current_descendant_ids != descendant_ids or any(child_id not in current or not _equal(_definition(before[child_id]),
                                                       _definition(current[child_id]))
@@ -500,7 +500,7 @@ def plan(baseline, desired, live, connection, *, deletions=(), rebuilds=(),
                 continue
             if identity not in covered_deletions:
                 blockers.append({'resource_id': identity, 'name': row['name'],
-                    'reason': 'Absent DDN row is not an explicit SQLite deletion instruction'})
+                    'reason': 'Absent SBN row is not an explicit SQLite deletion instruction'})
     if len(operations) > 32:
         raise ValueError('SQLite preview exceeds 32 native statements')
     if sum(len(item['stages']) for item in operations if item['operation']=='append-columns')>32:
@@ -519,5 +519,5 @@ def plan(baseline, desired, live, connection, *, deletions=(), rebuilds=(),
         'operations': operations, 'blockers': blockers, 'conflicts': conflicts,
         'execution_sha256': digest(operations), 'native_grammar_validated': True,
         'ready_for_review': executable, 'application_supported': executable,
-        'warnings': ['Deletions require exact explicit identities; missing DDN rows alone never delete. Table and virtual-table deletions require a separate review. Explicit view, index and trigger removals can share a reviewed batch with admitted creations, replacements and rebuilds. Table rebuilds require explicit selection and their native preservation checks.',
+        'warnings': ['Deletions require exact explicit identities; missing SBN rows alone never delete. Table and virtual-table deletions require a separate review. Explicit view, index and trigger removals can share a reviewed batch with admitted creations, replacements and rebuilds. Table rebuilds require explicit selection and their native preservation checks.',
             'Native ADD COLUMN definitions are validated on an empty prototype. SQLite validates existing data during atomic apply; stored generated columns, nonconstant defaults and constraints may be refused for populated tables.']}

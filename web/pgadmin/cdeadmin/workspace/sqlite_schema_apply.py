@@ -1,4 +1,4 @@
-"""Durable once-only review and SQLite-owned DDN CREATE application."""
+"""Durable once-only review and SQLite-owned SBN CREATE application."""
 
 from copy import deepcopy
 import json

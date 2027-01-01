@@ -9,7 +9,7 @@ from .firebird_catalog_import import compare_catalogs, read_catalog
 def catalog(service, server, request, *, compare=False):
     if isinstance(request, dict) and (not request or 'database_target_ids' in request):
         if compare:
-            raise ValueError('SQLite endpoint DDN bundle comparison is file-scoped')
+            raise ValueError('SQLite endpoint SBN bundle comparison is file-scoped')
         from .sqlite_server_catalog import serve
         return serve(service, server, request)
     if not isinstance(request, dict) or set(request) - {
@@ -158,7 +158,7 @@ def schema_plan(service, server, request, *, generate_renames=False):
             set(request) - {'database_target_id', 'baseline', 'desired', 'deletions', 'rebuilds',
                             'column_renames', 'renames', 'fts_rebindings', 'attachment_policy'} or
             generate_renames and set(request)-required-{'fts_rebindings', 'attachment_policy'}):
-        raise ValueError('SQLite schema preview requires exact baseline and desired DDN')
+        raise ValueError('SQLite schema preview requires exact baseline and desired SBN')
     target = request['database_target_id']
     if not isinstance(target, str) or not target:
         raise ValueError('Select a registered SQLite file')
@@ -175,7 +175,7 @@ def schema_plan(service, server, request, *, generate_renames=False):
         raise ValueError('Design belongs to another endpoint or registered SQLite file')
     if any(model['provenance'].get('include_system') is not False
            for model in (baseline, desired)):
-        raise ValueError('Native SQLite migration requires user-object-only DDN capture')
+        raise ValueError('Native SQLite migration requires user-object-only SBN capture')
     from ..providers.embedded_route import contained_database
     from .sqlite_schema_plan import _scope
     import os

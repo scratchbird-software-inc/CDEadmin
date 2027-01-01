@@ -40,7 +40,7 @@ def qualify(output,executable,decoder,client_binary,*,browser_binary=None,driver
     from pgadmin.cdeadmin.providers.mysql_family import mysql_raw_binlog_replay as native
     from flask import url_for
     from mysql_qualification_support import server,_root_connection
-    app=create_app('ScratchRobin-native-mysql-raw-replay');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start()
+    app=create_app('SBStudio-native-mysql-raw-replay');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start()
     client=app.test_client();service=service_for_app(app);jobs=None
     password='native LF\nquote"slash\\雪-'+secrets.token_urlsafe(24)
     ddl=['CREATE DATABASE sr_replay CHARACTER SET utf8mb4','CREATE TABLE sr_replay.t(id BIGINT PRIMARY KEY,body TEXT,payload LONGBLOB)']

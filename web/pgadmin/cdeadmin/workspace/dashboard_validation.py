@@ -1,4 +1,4 @@
-"""Bounded host validation using the paired DDN runtime, never browser code."""
+"""Bounded host validation using the paired SBN runtime, never browser code."""
 from functools import lru_cache
 import json
 from pathlib import Path

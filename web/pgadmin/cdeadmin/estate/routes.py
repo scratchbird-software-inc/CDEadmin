@@ -103,7 +103,7 @@ def init_app(app) -> None:
             if not isinstance(body, dict) or set(body) - {'sid', 'database', 'kind', 'result', 'happened_at', 'detail'} \
                     or not isinstance(body.get('sid'), int) or own(body['sid']) is None:
                 return jsonify(success=0, errormsg='Choose one of your connections.'), 400
-            # A person's entry is always marked as made outside Robin.
+            # A person's entry is always marked as made outside Studio.
             return jsonify(success=1, data=records().add(
                 current_user.id, body['sid'], body.get('kind'), body.get('result'), database=body.get('database'),
                 source='outside', detail=body.get('detail'), happened_at=body.get('happened_at')))

@@ -7,16 +7,16 @@
 #
 ##########################################################################
 
-"""The DDN document of an Analytics display for a report picture (docs/REPORTING.md RP-TPL-07).
+"""The SBN document of an Analytics display for a report picture (docs/REPORTING.md RP-TPL-07).
 
-A report draws a display through the server-side DDN renderer, so the picture is the DDN view of the display. ``bi_jobs.display.display_ddn`` writes the export form of
+A report draws a display through the server-side SBN renderer, so the picture is the SBN view of the display. ``bi_jobs.display.display_ddn`` writes the export form of
 a display (it knows only the x and y mapping); a picture needs the view each mark requires - a series binding for a heatmap, a target for a graph, one row per
 category - so this module shapes the rows for the chart type and writes the same document form (a ``data`` block and a view in the profile
-``design_store.bi_ddn.CHART_PROFILE_MAP`` names) with the shared emitters. Every chart type of the map is covered. A display the DDN view cannot hold is refused with
+``design_store.bi_ddn.CHART_PROFILE_MAP`` names) with the shared emitters. Every chart type of the map is covered. A display the SBN view cannot hold is refused with
 the reason (``SourceUnavailable``), never drawn as something else.
 
-Options of the display that DDN's chart views do not carry (a single colour, axis range, value labels, number format, the x axis title) are not applied: the view
-uses DDN's own palette and axes; ``y_title`` becomes the view's unit label. ``sort`` and ``top_n`` are applied to the rows before they are written.
+Options of the display that SBN's chart views do not carry (a single colour, axis range, value labels, number format, the x axis title) are not applied: the view
+uses SBN's own palette and axes; ``y_title`` becomes the view's unit label. ``sort`` and ``top_n`` are applied to the rows before they are written.
 """
 
 from __future__ import annotations
@@ -90,7 +90,7 @@ def _arrange(table: _Table, category: str, value: str | None, options: Mapping) 
 
 
 def _summed(table: _Table, keys: Sequence[str], value: str) -> _Table:
-    """One row per distinct key tuple with the sum of ``value`` (DDN needs a single record at each category and series)."""
+    """One row per distinct key tuple with the sum of ``value`` (SBN needs a single record at each category and series)."""
     ki, vi = [table.columns.index(k) for k in keys], table.columns.index(value)
     cells: dict[tuple, list[float]] = {}
     for row in table.rows:
@@ -114,11 +114,11 @@ def _wide_to_long(table: _Table, category: str, measures: Sequence[str]) -> _Tab
 
 
 def _document(title: str, profile: str, table: _Table, options: Mapping[str, Any], raw: Sequence[str] = ()) -> str:
-    """The DDN text: the ``data`` block of the table and the chart view with its projection options."""
+    """The SBN text: the ``data`` block of the table and the chart view with its projection options."""
     shown = table.columns
     data_columns = [{'id': 'row_id', 'type': 'text'}] + [{'id': n, 'type': k if k in ('number', 'text') else 'text'} for n, k in zip(shown, table.kinds)]
     body = [[f'r_{n + 1}'] + [_cell(v, table.kinds[i]) for i, v in enumerate(row)] for n, row in enumerate(table.rows)]
-    lines = [f'version {DEFAULT_DIALECT}', '// ScratchRobin report chart', '']
+    lines = [f'version {DEFAULT_DIALECT}', '// ScratchBird Studio report chart', '']
     lines.extend(_emit_data_block('display_data', data_columns, body))
     lines.extend(_emit_chart_view('display_view', title or 'Chart', profile, 'display_data', options))
     return '\n'.join(lines).rstrip() + '\n'
@@ -130,9 +130,9 @@ def _unit(options: Mapping) -> dict[str, Any]:
 
 def report_ddn(chart_type: str, columns: Sequence[str], rows: Sequence[Sequence[Any]], *, mapping: Mapping | None = None, options: Mapping | None = None,
                title: str = '') -> str:
-    """The DDN document for a display's rows, or ``SourceUnavailable`` saying why the display has no DDN view."""
+    """The SBN document for a display's rows, or ``SourceUnavailable`` saying why the display has no SBN view."""
     if chart_type not in CHART_PROFILE_MAP:
-        raise SourceUnavailable('a %s chart has no DDN view' % chart_type)
+        raise SourceUnavailable('a %s chart has no SBN view' % chart_type)
     mapping, options = dict(mapping or {}), dict(options or {})
     keep = [i for i, c in enumerate(columns) if not str(c).startswith('_')]
     shown = [columns[i] for i in keep]
@@ -246,7 +246,7 @@ def report_ddn(chart_type: str, columns: Sequence[str], rows: Sequence[Sequence[
         opts['x_type'] = 'date'
     if chart_type in ('waterfall', 'pareto'):
         opts['transform'] = chart_type
-    if chart_type == 'waterfall':                                            # every row is a change (delta) to the running total; DDN reads the kind from a step column
+    if chart_type == 'waterfall':                                            # every row is a change (delta) to the running total; SBN reads the kind from a step column
         table = _Table(table.columns + ['step'], [r + ['delta'] for r in table.rows])
         opts['step'] = 'step'
     if layers:

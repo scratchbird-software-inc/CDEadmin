@@ -384,7 +384,7 @@ def consumer_start(service, owner: int, endpoint: str, request: dict) -> dict:
                     **conn_params,
                     'autocommit': True,
                     'connect_timeout': 10,
-                    'application_name': f'ScratchRobin sql-snap-consumer {consumer_id[:8]}',
+                    'application_name': f'SBStudio sql-snap-consumer {consumer_id[:8]}',
                 }
             )
             c_pid = conn.info.backend_pid

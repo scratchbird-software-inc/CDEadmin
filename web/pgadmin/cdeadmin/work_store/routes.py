@@ -945,7 +945,7 @@ def init_app(app) -> None:
         from .system_checks import SystemChecks
         return guarded(lambda: SystemChecks(_registry(app)).post_reminders(_feed(app), user_id()))
 
-    # -- planning: tasks, milestones, releases and windows, the calendar and the DDN views (planning.py, plan_ddn.py) -----
+    # -- planning: tasks, milestones, releases and windows, the calendar and the SBN views (planning.py, plan_ddn.py) -----
     @api.route(base + '/plan', methods=['GET'])
     @pga_login_required
     def list_plan():

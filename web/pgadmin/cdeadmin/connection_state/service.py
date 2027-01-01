@@ -12,7 +12,7 @@
 A *connection* is one engine instance as the engine defines it (DM-CONN-06): one
 per Firebird database, one per MySQL or MariaDB host and port, one per SQLite or
 DuckDB file. This service keeps the live state of every defined connection, turns
-the events other parts of Robin report into state changes, and answers the three
+the events other parts of Studio report into state changes, and answers the three
 questions the rest of the product asks:
 
 * **Summary:** how many are defined, connected, dropped, failed or need
@@ -29,9 +29,9 @@ States (words as in ``docs/UI_PATTERNS.md`` section 8a, "A connection"):
 ``not_connected``      verified or defined, no session open
 ``connected``          a session is open
 ``dropped``            an open session was lost; ``reconnecting`` says whether
-                       Robin is trying to get it back
+                       Studio is trying to get it back
 ``failed``             an attempt to connect failed
-``needs_verification`` Robin cannot say what this connection reaches until it is
+``needs_verification`` Studio cannot say what this connection reaches until it is
                        verified again (credentials missing, runtime changed)
 
 The state is live: it is not stored, and a restart starts every connection at

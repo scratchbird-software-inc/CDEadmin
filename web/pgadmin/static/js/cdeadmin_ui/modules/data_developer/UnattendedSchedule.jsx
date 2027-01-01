@@ -23,7 +23,7 @@ const why = (error) => error?.response?.data?.errormsg || error?.message || gett
 const PAUSED = {
   paused_by_owner: gettext('Paused by you.'), repeated_failures: gettext('Paused after three failed runs in a row.'), outcome_unknown: gettext('Paused: a run has an unknown outcome. Check the target and settle the run first.'),
   definition_changed: gettext('Paused: it was saved again. Authorise the new version.'), flow_stopped: gettext('Paused: the flow stopped on a change to the table\'s columns. Choose Add or Ignore, then resume.'), delegation_expired: gettext('Paused: the authority to run unattended expired. Authorise again.'),
-  revoked: gettext('Revoked: Robin no longer holds the authority to run this unattended.'), subject_missing: gettext('Paused: what it ran no longer exists.'),
+  revoked: gettext('Revoked: Studio no longer holds the authority to run this unattended.'), subject_missing: gettext('Paused: what it ran no longer exists.'),
 };
 
 export default function UnattendedSchedule({client, id, name, noun = 'pipeline', ack = null, typedLabel = null}) {
@@ -46,7 +46,7 @@ export default function UnattendedSchedule({client, id, name, noun = 'pipeline',
   return (
     <Box data-testid="unattended-schedule" role="group" aria-label={gettext('Schedule')} sx={{display: 'flex', flexDirection: 'column', gap: 1, borderTop: '1px solid', paddingTop: 1}}>
       <h4 style={{margin: '4px 0'}}>{gettext('Run on a schedule')}</h4>
-      <p style={{margin: 0}}>{`${gettext('Robin runs this unattended, even while locked, using authority you give for a number of days, one authority for each server it uses. It runs at most every five minutes. If you save the')} ${noun} ${gettext('again, or any authority expires, the schedule pauses. A run with an unknown outcome pauses it until you have settled it.')}`}</p>
+      <p style={{margin: 0}}>{`${gettext('Studio runs this unattended, even while locked, using authority you give for a number of days, one authority for each server it uses. It runs at most every five minutes. If you save the')} ${noun} ${gettext('again, or any authority expires, the schedule pauses. A run with an unknown outcome pauses it until you have settled it.')}`}</p>
       {problem ? <div role="alert">{problem}</div> : null}
       {s ? (
         <section aria-label={gettext('Schedule state')} role="status">

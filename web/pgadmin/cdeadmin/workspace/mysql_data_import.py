@@ -1,4 +1,4 @@
-"""Typed static DDN data admission and durable, explicitly committed imports."""
+"""Typed static SBN data admission and durable, explicitly committed imports."""
 from . import ddn_source as ddn
 from copy import deepcopy
 import hashlib
@@ -39,7 +39,7 @@ def read(source, node='node', *, engine='mysql'):
     if engine not in versions:
         raise ValueError('Unsupported native data engine')
     if not isinstance(source, str) or not source or len(source.encode('utf8')) > MAX_BYTES:
-        raise ValueError('Data DDN must be nonempty text within 8 MiB')
+        raise ValueError('Data SBN must be nonempty text within 8 MiB')
     snapshot = decode(source) if source.lstrip().startswith('{') else {
         'format': 'ddn-source-workspace@1', 'entry': 'result-1.ddn', 'view': 'result_1', 'files': {'result-1.ddn': source}}
     if (not isinstance(snapshot, dict) or set(snapshot) != {'format', 'entry', 'view', 'files'} or
@@ -47,13 +47,13 @@ def read(source, node='node', *, engine='mysql'):
             not 1 <= len(snapshot['files']) <= 64 or snapshot.get('entry') not in snapshot['files']):
         raise ValueError('Invalid static data workspace')
     if not SLOTS.acquire(timeout=1):
-        raise ValueError('Data DDN reader is busy')
+        raise ValueError('Data SBN reader is busy')
     try:
         result = subprocess.run([ddn.node_executable(node), ddn.NODE_HEAP_OPTION, str(Path(__file__).parent / 'ddn/read_mysql_data.mjs')],
             input=json.dumps(snapshot), text=True, encoding='utf8', capture_output=True, timeout=15,
             env=ddn.runner_environment())
         if result.returncode:
-            raise ValueError('Invalid native static data DDN')
+            raise ValueError('Invalid native static data SBN')
         parsed = decode(result.stdout)
         metadata = decode(parsed['header'])
         acquisition = metadata.get('acquisition', {})
@@ -80,7 +80,7 @@ def read(source, node='node', *, engine='mysql'):
             metadata['native_payload'] = parsed['native_payload']
         return metadata, rows
     except (OSError, subprocess.TimeoutExpired, KeyError, TypeError, RecursionError):
-        raise ValueError('Data DDN could not be admitted') from None
+        raise ValueError('Data SBN could not be admitted') from None
     finally:
         SLOTS.release()
 

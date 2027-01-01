@@ -1,10 +1,10 @@
-# ScratchRobin (CDEadmin) — AI-Executable Full Test Environment Provisioning Guide
+# ScratchBird Studio — AI-Executable Full Test Environment Provisioning Guide
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the tooling that day: the 29 pinned images and 26 demo profiles match `dev.sh images` and the profile template, and the `dev.sh` actions named in section 2 exist. The platform-specific install steps for Windows and macOS, the credential table and the generated scripts were not run.*
 
 > **Target Audience**: Autonomous AI coding agents (and the developers directing them).
 > **How to Use**: A developer on a new machine can instruct their AI agent:
-> *"Read `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` and set up my ScratchRobin development and test database environment for this machine, including the platform launcher scripts."*
+> *"Read `docs/AI_AGENT_TEST_ENVIRONMENT_SETUP.md` and set up my ScratchBird Studio development and test database environment for this machine, including the platform launcher scripts."*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Before running any command, the AI agent **MUST** enforce these project rules (`AGENTS.md`):
 
-1. **Never run builds, Python, Node, or ScratchRobin as `root` / `Administrator`.** Use `sudo` / elevated prompts *only* for OS package installation, `sysctl vm.max_map_count`, or setting `04755` on Electron's `chrome-sandbox` on Linux (ask the user if interactive elevation is required).
+1. **Never run builds, Python, Node, or ScratchBird Studio as `root` / `Administrator`.** Use `sudo` / elevated prompts *only* for OS package installation, `sysctl vm.max_map_count`, or setting `04755` on Electron's `chrome-sandbox` on Linux (ask the user if interactive elevation is required).
 2. **Never pass `--no-sandbox` to Electron** and **never globally weaken PowerShell `ExecutionPolicy`** (use per-invocation `powershell -ExecutionPolicy Bypass -File ...` if needed).
 3. **Clone and refresh the mandatory sister repository (`Diagram-Design-Notation`)** before every frontend build and before direct `pytest`, `jest`, or `webpack` runs (`tools/refresh_ddn.py`). Clean temporary DDN intake directories after builds.
 4. **Never start all 26 database engines simultaneously.** Distributed fixtures (`vitess`, `tidb`, `tikv`, `cassandra`, `yugabytedb`, `milvus`, `apache_ignite`, `opensearch`) consume substantial RAM. Start, seed, verify, and stop engines sequentially (`prepare all`) or start only the engine(s) requested by the developer.
@@ -276,12 +276,12 @@ bash tools/development/dev.sh pull all --include-opt-in   # All 29 images (adds 
 
 ### 4.1 Three Distinct Credential Layers (Do Not Conflate)
 
-1. **ScratchRobin Desktop / Single-User Web Mode (`PGADMIN_SERVER_MODE=OFF`)**:
+1. **ScratchBird Studio Desktop / Single-User Web Mode (`PGADMIN_SERVER_MODE=OFF`)**:
    - **No login prompt**. Internally uses built-in account `cdeadmin@localhost` stored in `~/.cdeadmin/cdeadmin.db` (Linux), `~/Library/Application Support/cdeadmin/cdeadmin.db` (macOS), or `%APPDATA%\CDEadmin\cdeadmin.db` (Windows).
-2. **ScratchRobin Multi-User Server Mode (`SERVER_MODE = True` via `web/config_local.py`)**:
+2. **ScratchBird Studio Multi-User Server Mode (`SERVER_MODE = True` via `web/config_local.py`)**:
    - Created interactively during `bash tools/development/dev.sh init` (e.g., `developer@example.com` + personal password), stored in `.devstate/application/cdeadmin.db`.
 3. **Database Engine Test Credentials** (below):
-   - Used when ScratchRobin connects to each database engine. When saving a database password inside ScratchRobin, the user may be prompted once to set a **ScratchRobin Master Password** that encrypts stored connection secrets.
+   - Used when ScratchBird Studio connects to each database engine. When saving a database password inside ScratchBird Studio, the user may be prompted once to set a **ScratchBird Studio Master Password** that encrypts stored connection secrets.
 
 ### 4.2 Master Reference Table — Users, Roles & Passwords per Engine
 
@@ -337,12 +337,12 @@ done
 bash tools/development/dev.sh prepare all
 ```
 
-### 5.2 Registering All 26 Demo Profiles into ScratchRobin
+### 5.2 Registering All 26 Demo Profiles into ScratchBird Studio
 
-Stop ScratchRobin before running profile registration (the script creates a timestamped online SQLite backup of `cdeadmin.db` first).
+Stop ScratchBird Studio before running profile registration (the script creates a timestamped online SQLite backup of `cdeadmin.db` first).
 
 - **Option A — Electron Desktop & Single-User Web Mode (`~/.cdeadmin/cdeadmin.db`, user `cdeadmin@localhost`)**:
-  *(Ensure ScratchRobin has been launched at least once so `~/.cdeadmin/cdeadmin.db` is initialized, then stop it and run:)*
+  *(Ensure ScratchBird Studio has been launched at least once so `~/.cdeadmin/cdeadmin.db` is initialized, then stop it and run:)*
   ```bash
   source tools/reference_engine_demos/environment.sh
   PGADMIN_SERVER_MODE=OFF .venv/bin/python tools/reference_engine_demos/register_demo_profiles.py \
@@ -409,7 +409,7 @@ Set `WORKSPACE_DIR` and `CDEADMIN_ROOT` (and `DDN_SOURCE`) to the developer's ac
 
 ```bash
 #!/usr/bin/env bash
-# Launch & manage ScratchRobin in Electron Desktop mode or Normal Web Browser mode.
+# Launch & manage ScratchBird Studio in Electron Desktop mode or Normal Web Browser mode.
 # Usage:
 #   ./start_robin.sh                         Start Electron desktop on latest build
 #   ./start_robin.sh electron {start|stop|status|restart|build}
@@ -509,7 +509,7 @@ stop_pids() {
 start_electron() {
     ensure_bundle
     load_env
-    echo "Starting ScratchRobin (Electron Desktop) — bundle: $(file_mtime "$BUNDLE_FILE")"
+    echo "Starting ScratchBird Studio (Electron Desktop) — bundle: $(file_mtime "$BUNDLE_FILE")"
     (
         cd "$CDEADMIN_ROOT/runtime"
         nohup corepack yarn start >"$ELECTRON_LOG" 2>&1 </dev/null &
@@ -526,7 +526,7 @@ start_web() {
     if [[ -n "$existing" ]]; then
         local url
         url=$(active_web_url)
-        echo "ScratchRobin Web is already running at $url"
+        echo "ScratchBird Studio Web is already running at $url"
         [[ "$auto_open" == "true" ]] && open_url "$url"
         return 0
     fi
@@ -541,7 +541,7 @@ start_web() {
     )
     for _ in {1..40}; do
         if curl -fsS -o /dev/null "$url/browser/" 2>/dev/null; then
-            echo "ScratchRobin Web is ready at: $url"
+            echo "ScratchBird Studio Web is ready at: $url"
             [[ "$auto_open" == "true" ]] && open_url "$url"
             return 0
         fi
@@ -623,7 +623,7 @@ exec "$script_dir/_engine_ctl.sh" "<engine>" "$@"
 #### A. `start_robin.ps1` (plus `start_robin_electron.ps1` & `start_robin_web.ps1`)
 
 ```powershell
-# Launch & manage ScratchRobin on Windows (Electron Desktop & Web Browser modes).
+# Launch & manage ScratchBird Studio on Windows (Electron Desktop & Web Browser modes).
 # Compatible with Windows PowerShell 5.1 and PowerShell 7+.
 # Usage:
 #   .\start_robin.ps1                              # Start Electron desktop
@@ -749,12 +749,12 @@ switch ($Action) {
                 } catch {}
                 Start-Sleep -Milliseconds 500
             }
-            if (-not $Ready) { throw "ScratchRobin Web server did not respond on port $Port" }
-            Write-Host "ScratchRobin Web ready at http://127.0.0.1:$Port"
+            if (-not $Ready) { throw "ScratchBird Studio Web server did not respond on port $Port" }
+            Write-Host "ScratchBird Studio Web ready at http://127.0.0.1:$Port"
             if (-not $NoOpen) { Start-Process "http://127.0.0.1:$Port" }
         } else {
             Start-Process -FilePath $ElectronExe -ArgumentList @('.') -WorkingDirectory $RuntimeDir
-            Write-Host 'ScratchRobin Electron desktop launched.'
+            Write-Host 'ScratchBird Studio Electron desktop launched.'
         }
     }
     'open'       { Start-Process $WebUrl }
@@ -770,7 +770,7 @@ Companion wrappers in the same folder:
 #### B. `_engine_ctl.ps1` and `<engine>.ps1` (`start | stop | status` on Windows WSL2 Estate)
 
 ```powershell
-# Shared Windows PowerShell controller for WSL2-hosted ScratchRobin test engines.
+# Shared Windows PowerShell controller for WSL2-hosted ScratchBird Studio test engines.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)][string]$Engine,
@@ -807,5 +807,5 @@ Before reporting setup completion to the developer, the AI agent **MUST** verify
 1. `doctor` check passed (`bash tools/development/dev.sh doctor` on Linux/WSL2, or `native.py doctor` on Native Windows/macOS) — including verified `Diagram-Design-Notation` sibling checkout.
 2. Production frontend bundle (`web/pgadmin/static/js/generated/app.bundle.js`) exists and temporary DDN intake work directories have been cleaned.
 3. Requested Docker images are present (`dev.sh images`) and native client tools are bootstrapped (`tools/reference_engine_demos/runtime/connection_profiles.json` rendered on Linux/WSL2, or `.native/` populated on Native Windows/macOS).
-4. Requested test/example databases are seeded, verified (`evidence/<engine>.json` records `"status": "passed"`), and registered under the developer's active ScratchRobin user (`cdeadmin@localhost` for Desktop/Single-User Web, or `<email>` for Server Mode).
+4. Requested test/example databases are seeded, verified (`evidence/<engine>.json` records `"status": "passed"`), and registered under the developer's active ScratchBird Studio user (`cdeadmin@localhost` for Desktop/Single-User Web, or `<email>` for Server Mode).
 5. Platform-matched launcher scripts (`start_robin` for **both** Electron and Web Browser + `<engine>` `start|stop|status` scripts + `ENGINE_CREDENTIALS.md`) exist in the developer's workspace directory and `status` succeeds with exit code `0`.

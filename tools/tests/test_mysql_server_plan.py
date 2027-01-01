@@ -145,7 +145,7 @@ def spatial(srid=4294967000):
     return {'resource_id':key,'kind':'spatial-reference-system','name':str(srid),'system':'false',
         'native':{'section':'spatial-reference-systems','server_uuid':'uuid','system_object':False,
             'catalog_row':{'srs_id':srid},'mysql_change':{'action':'create',
-                'draft':{'srs_id':str(srid),'name':"DDN ' é",'definition':'native WKT'}}}}
+                'draft':{'srs_id':str(srid),'name':"SBN ' é",'definition':'native WKT'}}}}
 
 
 def test_spatial_ddn_binds_native_fields_and_requires_observed_srid_scope():
@@ -155,7 +155,7 @@ def test_spatial_ddn_binds_native_fields_and_requires_observed_srid_scope():
     baseline['rows']['server']['native']['catalog_observations'].append({'section':'spatial-reference-systems','available':True,'selected_ids':[4294967000]})
     result=plan(baseline,desired,baseline);assert result['ready_for_review']
     assert result['operations'][0]['source']=='CREATE SPATIAL REFERENCE SYSTEM 4294967000 NAME %s DEFINITION %s'
-    assert result['operations'][0]['parameters']==["DDN ' é",'native WKT']
+    assert result['operations'][0]['parameters']==["SBN ' é",'native WKT']
     baseline['rows']['server']['native']['catalog_observations'][-1]['selected_ids']=[4326]
     assert not plan(baseline,desired,baseline)['ready_for_review']
 

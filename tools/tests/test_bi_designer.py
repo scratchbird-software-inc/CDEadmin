@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression tests for the DDN BI Questions & Dashboards Designer (E1-E10)."""
+"""Regression tests for the SBN BI Questions & Dashboards Designer (E1-E10)."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ from pgadmin.cdeadmin.design_store import (
 
 
 def _verify_ddn_texts_with_node(documents: dict[str, str]) -> dict[str, dict]:
-    """Run ScratchRobin's bundled ddn-verifier.js against generated DDN."""
+    """Run ScratchBird Studio's bundled ddn-verifier.js against generated SBN."""
     repo_root = Path(__file__).resolve().parents[2]
     verifier = (
         repo_root
@@ -168,7 +168,7 @@ class BIDesignerBackendTests(unittest.TestCase):
         for key, res in results.items():
             self.assertTrue(
                 res['ok'],
-                msg=f'DDN verifier failed on {key}: {res["errors"]}',
+                msg=f'SBN verifier failed on {key}: {res["errors"]}',
             )
 
     def test_unified_sbsql_sql_builder_fanout_and_live_sqlite_duckdb(self):
@@ -566,7 +566,7 @@ class BIDesignerBackendTests(unittest.TestCase):
                 saved_q['question']['verification_tier'], 'draft'
             )
 
-            # Git save and load preserve DDN text without secrets
+            # Git save and load preserve SBN text without secrets
             git_dir = f'{tmp}/git-bi'
             subprocess.run(
                 ['git', 'init', git_dir], check=True, capture_output=True
@@ -1013,7 +1013,7 @@ class BIDesignerBackendTests(unittest.TestCase):
                 len(imp_resp.get_json()['data']['questions']), 1
             )
 
-            # Legacy ScratchRobin BI JSON cutover bridge -> Draft DDN
+            # Legacy ScratchBird Studio BI JSON cutover bridge -> Draft SBN
             legacy_resp = client.post(
                 '/cdeadmin/api/projects/p1/designs',
                 json={
@@ -1324,7 +1324,7 @@ class BIDesignerBackendTests(unittest.TestCase):
             d_id = d_created['design']['id']
             ddn_text = d_created['design']['version']['ddn_text']
 
-            # DDN round-trip & bundled ddn-verifier.js check
+            # SBN round-trip & bundled ddn-verifier.js check
             parsed = ddn_to_dashboard(ddn_text)['dashboard']
             self.assertEqual(
                 parsed['action_buttons'], dash_model['action_buttons']

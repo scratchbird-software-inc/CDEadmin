@@ -3,7 +3,7 @@ MariaDB 12.2.2 and does what the dialog says (docs/DATA_ENGINE_MANAGER.md).
 
 The dialog draft is built the way the OperationDialog builds it (field defaults plus the person's values); it is compiled by the
 provider's administration (``validate`` then the statement compiler) and the statement is executed on the server with a plain
-driver, then the effect is read back from the server's own grant tables. This does not need the rebuilt ScratchRobin MariaDB
+driver, then the effect is read back from the server's own grant tables. This does not need the rebuilt ScratchBird Studio MariaDB
 connector that the provider round trip (``test_ui_descriptor_operations_mariadb.py``) needs. Set ``CDEADMIN_ROUNDTRIP_MARIADB`` to
 ``{"host", "port", "user", "password"}`` for an account that may create databases, accounts and roles (``source
 .devstate/live/env.sh`` after ``tools/development/live_engines.sh up``). Skipped otherwise; everything it creates is dropped.

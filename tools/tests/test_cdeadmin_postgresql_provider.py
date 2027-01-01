@@ -369,7 +369,7 @@ class PostgreSQLProviderContractTests(unittest.TestCase):
 
     def test_endpoint_discovery_rejects_unsupported_runtime_or_driver(self):
         # PostgreSQL 13's final release was 2025-11-13; the project no
-        # longer supports it, so ScratchRobin refuses it with the reason.
+        # longer supports it, so ScratchBird Studio refuses it with the reason.
         self.driver.manager.version = 130022
         with self.assertRaisesRegex(
             PostgreSQLProviderError, 'no longer supported'

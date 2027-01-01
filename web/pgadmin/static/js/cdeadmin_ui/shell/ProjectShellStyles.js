@@ -16,7 +16,7 @@ export const DEFAULT_PANEL_GAP_PX = 6;
 
 /**
  * Clean-room PostgreSQL-licensed Island Layout & Tabbed-Notebook-Bar (`3a`-`3e`)
- * stylesheet for ScratchRobin:
+ * stylesheet for ScratchBird Studio:
  *   - Shared rounded corners (`--sr-island-radius: 12px`) across User Dashboard,
  *     Area 2, and all Area 3 sub-islands (`3a`, `3b`, `3c`, `3d`, `3e`).
  *   - Recessed Backdrop Colour `a` (`--sr-backdrop-a`) behind Area 2 & Area 3.
@@ -363,7 +363,7 @@ html[data-theme="dark"] {
 /* ==========================================================================
    Unified Area 3b — Standardized Tabbed-Icon-Bar Section Cards (82px Default)
    Driven globally by CSS variables (--tib-*) so a single Settings update
-   applies identically across all 13 ScratchRobin worksurfaces.
+   applies identically across all 13 ScratchBird Studio worksurfaces.
    ========================================================================== */
 .sr-island-3b .snb-subheader {
   background-color: var(--sr-island-bg);

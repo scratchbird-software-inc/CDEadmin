@@ -757,9 +757,9 @@ class ProviderWorkspaceService:
                     raise ValueError('Database capture reported another native server UID')
                 result['databases'].append({'target_id': target, 'capture': database})
                 if len(json.dumps(result, ensure_ascii=False).encode('utf8')) > MAX_BYTES:
-                    raise ValueError('Server/database DDN collection exceeds 8 MiB; select a smaller batch')
+                    raise ValueError('Server/database SBN collection exceeds 8 MiB; select a smaller batch')
             if len(json.dumps(result, ensure_ascii=False).encode('utf8')) > MAX_BYTES:
-                raise ValueError('Server DDN collection exceeds 8 MiB')
+                raise ValueError('Server SBN collection exceeds 8 MiB')
             return result
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from None
@@ -896,9 +896,9 @@ class ProviderWorkspaceService:
                     raise ValueError('Database capture reported another native server UUID')
                 result['databases'].append({'target_id': target, 'capture': database})
                 if len(json.dumps(result, ensure_ascii=False).encode('utf8')) > MAX_BYTES:
-                    raise ValueError('Server/database DDN collection exceeds 8 MiB; select a smaller batch')
+                    raise ValueError('Server/database SBN collection exceeds 8 MiB; select a smaller batch')
             if len(json.dumps(result, ensure_ascii=False).encode('utf8')) > MAX_BYTES:
-                raise ValueError('Server DDN collection exceeds 8 MiB')
+                raise ValueError('Server SBN collection exceeds 8 MiB')
             return result
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from None
@@ -919,12 +919,12 @@ class ProviderWorkspaceService:
         from .firebird_catalog_export import build_export
         from .mariadb_server_plan import plan
         if not isinstance(request, dict) or set(request) != {'baseline', 'source'}:
-            raise ProviderWorkspaceError('Server preview requires baseline and desired DDN')
+            raise ProviderWorkspaceError('Server preview requires baseline and desired SBN')
         context, endpoint, provider = self._mariadb_server_context(server)
         try:
             baseline, desired = [read_catalog(request[key], engine='mariadb') for key in ('baseline', 'source')]
             if any(document['provenance']['endpoint_id'] != str(context.endpoint_id) for document in (baseline, desired)):
-                raise ValueError('Server DDN belongs to another registered endpoint')
+                raise ValueError('Server SBN belongs to another registered endpoint')
             acquired = provider.capture_server_catalog(endpoint['route'])
             live = build_export(acquired['resources'], endpoint_id=str(context.endpoint_id),
                 target_id='server:' + acquired['server_uid'], generation=acquired['generation'],
@@ -998,12 +998,12 @@ class ProviderWorkspaceService:
         from .firebird_catalog_export import build_export
         from .mysql_server_plan import plan, spatial_selection
         if not isinstance(request, dict) or set(request) != {'baseline', 'source'}:
-            raise ProviderWorkspaceError('Server preview requires baseline and desired DDN')
+            raise ProviderWorkspaceError('Server preview requires baseline and desired SBN')
         context, endpoint, provider = self._mysql_server_context(server)
         try:
             baseline, desired = [read_catalog(request[key], engine='mysql') for key in ('baseline', 'source')]
             if any(document['provenance']['endpoint_id'] != str(context.endpoint_id) for document in (baseline, desired)):
-                raise ValueError('Server DDN belongs to another registered endpoint')
+                raise ValueError('Server SBN belongs to another registered endpoint')
             selection = spatial_selection(baseline, desired)
             acquired = provider.capture_server_catalog(endpoint['route'], spatial_reference_ids=selection) if selection else provider.capture_server_catalog(endpoint['route'])
             live = build_export(acquired['resources'], endpoint_id=str(context.endpoint_id),
@@ -1067,7 +1067,7 @@ class ProviderWorkspaceService:
         from .firebird_catalog_import import read_catalog
         from .mysql_schema_plan import plan
         if not isinstance(request, dict) or set(request)-{'database_target_id', 'baseline', 'source','execution'} or not {'database_target_id','baseline','source'}<=set(request):
-            raise ProviderWorkspaceError('Native MySQL preview requires baseline and desired DDN')
+            raise ProviderWorkspaceError('Native MySQL preview requires baseline and desired SBN')
         target = request.get('database_target_id')
         context, endpoint, provider = self._mysql_catalog_context(server, target)
         try:
@@ -1149,7 +1149,7 @@ class ProviderWorkspaceService:
                 raise ValueError('Unknown MySQL schema application action')
             reviewed=applications.get(request.get('review_id'),owner,binding)
             if any(op.get('execution') for op in reviewed['plan']['operations']):
-                raise ValueError('Dispatch controlled table ALTER through its asynchronous DDN job')
+                raise ValueError('Dispatch controlled table ALTER through its asynchronous SBN job')
             def execute(record):
                 result = provider.apply_schema_review(endpoint['route'], record)
                 if result['state'] != 'not_dispatched':
@@ -1178,7 +1178,7 @@ class ProviderWorkspaceService:
         from .firebird_catalog_import import read_catalog
         from .mariadb_schema_plan import plan
         if not isinstance(request, dict) or set(request) != {'database_target_id', 'baseline', 'source'}:
-            raise ProviderWorkspaceError('Native MariaDB preview requires baseline and desired DDN')
+            raise ProviderWorkspaceError('Native MariaDB preview requires baseline and desired SBN')
         target = request.get('database_target_id')
         context, endpoint, provider = self._mariadb_catalog_context(server, target)
         try:
@@ -2545,7 +2545,7 @@ class ProviderWorkspaceService:
                 raise ValueError('Each preservation_overrides entry requires a resource_id and dict spec')
             row = desired['rows'].get(rid)
             if row is None:
-                raise ValueError(f'Preservation override target {rid!r} is absent from desired DDN')
+                raise ValueError(f'Preservation override target {rid!r} is absent from desired SBN')
             row['native'] = {**row.get('native', {}), 'duckdb_change': copy.deepcopy(spec)}
         return desired
 
@@ -2557,7 +2557,7 @@ class ProviderWorkspaceService:
         if (not isinstance(request, dict) or
                 not {'database_target_id', 'baseline', 'desired'} <= set(request) or
                 set(request) - {'database_target_id', 'baseline', 'desired', 'preservation_overrides'}):
-            raise ProviderWorkspaceError('DuckDB schema preview requires exact baseline and desired DDN')
+            raise ProviderWorkspaceError('DuckDB schema preview requires exact baseline and desired SBN')
         target = request['database_target_id']
         if not isinstance(target, str) or not target:
             raise ProviderWorkspaceError('Select a registered DuckDB database file')
@@ -2652,7 +2652,7 @@ class ProviderWorkspaceService:
             raise ProviderWorkspaceError(str(error)) from None
 
     def export_firebird_catalog(self, server, request, *, _native_model=False):
-        """Capture one admitted catalog generation into documentary DDN."""
+        """Capture one admitted catalog generation into documentary SBN."""
         from .firebird_catalog_export import build_export, MAX_RESOURCES
         if (not isinstance(request, dict) or set(request) - {
                 'generation', 'database_target_id', 'resource_id',
@@ -2930,7 +2930,7 @@ class ProviderWorkspaceService:
         the engine's ui_descriptors capabilities.json, and the cached
         catalog's relations with their columns. ``source``: the statement
         for a query model, written with the provider's own quoting; an
-        option the engine lacks is refused. ``ddn``: server-computed DDN
+        option the engine lacks is refused. ``ddn``: server-computed SBN
         query & CTE dataflow workspace, layout, stages and fan-out warnings.
         ``preview_stage``: bounded read-only stage preview execution through
         DataStudioService for a CTE stage or final query.
@@ -4659,7 +4659,7 @@ class ProviderWorkspaceService:
                     raise ValueError('Select a native trace operation')
                 if operation == 'start' and not set(body) - {'operation', 'options', 'name'}:
                     options = normalize(body.get('options', {}))
-                    name = text(body.get('name', 'ScratchRobin native trace'), 128)
+                    name = text(body.get('name', 'ScratchBird Studio native trace'), 128)
                     scope = observe_scope(provider.client, endpoint['route'])
                     return journal.review(owner, binding, operation, {
                         'scope': scope,
@@ -4673,7 +4673,7 @@ class ProviderWorkspaceService:
                         normalize(body['database_options'])
                         if body.get('database_options') is not None else None
                     )
-                    name = text(body.get('name', 'ScratchRobin native service trace'), 128)
+                    name = text(body.get('name', 'ScratchBird Studio native service trace'), 128)
                     scope = observe_scope(provider.client, endpoint['route'])
                     rendered = render_services(
                         svc_opts,
@@ -5885,7 +5885,7 @@ class ProviderWorkspaceService:
             cdeadmin = extensions.setdefault('cdeadmin', {})
             if not isinstance(cdeadmin, dict):
                 raise ProviderWorkspaceError(
-                    'target ScratchRobin extensions are invalid'
+                    'target ScratchBird Studio extensions are invalid'
                 )
             retained_target_id = cdeadmin.get('database_target_id')
             if retained_target_id not in {None, database_target_id}:
@@ -6023,5 +6023,5 @@ def service_for_app(app):
         return app.extensions[APP_EXTENSION_KEY]
     except (AttributeError, KeyError) as exc:
         raise ProviderWorkspaceError(
-            'ScratchRobin provider workspace is not initialized'
+            'ScratchBird Studio provider workspace is not initialized'
         ) from exc

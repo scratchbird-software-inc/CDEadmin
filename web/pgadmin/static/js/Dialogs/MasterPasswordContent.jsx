@@ -66,7 +66,7 @@ export default function MasterPasswordContent({
               </div>
               <Banner tone="info">
                 {gettext(
-                  `Saved passwords are encrypted using an encryption key stored in ${keyringName}. Enter the master password for your existing ScratchRobin saved passwords; they will be re-encrypted when you click OK.`
+                  `Saved passwords are encrypted using an encryption key stored in ${keyringName}. Enter the master password for your existing ScratchBird Studio saved passwords; they will be re-encrypted when you click OK.`
                 )}
               </Banner>
             </>
@@ -75,7 +75,7 @@ export default function MasterPasswordContent({
               <div style={{fontWeight: 600}}>
                 {isPWDPresent
                   ? gettext('Please enter your master password.')
-                  : gettext('Please set a master password for ScratchRobin.')}
+                  : gettext('Please set a master password for ScratchBird Studio.')}
               </div>
               <div style={{fontSize: '0.8125rem', color: 'var(--sr-text-muted)'}}>
                 {isPWDPresent

@@ -1,6 +1,6 @@
 import viewer, { setupDDNDOM } from './ddnTestRuntime';
 import { currentPostgresqlNativeMetrics, postgresqlNativeMetricFiles } from 'sources/cdeadmin_ui/integrations/ddn/postgresqlNativeMetrics';
-describe('native PostgreSQL statistics DDN adapter', () => {
+describe('native PostgreSQL statistics SBN adapter', () => {
   const frame = {
     status: 'partial',
     scope: 'server',

@@ -6,14 +6,18 @@
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 1 of 1 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
-CDEadmin is distributed under the
+ScratchBird Studio is distributed under the
 `PostgreSQL Licence <https://www.postgresql.org/about/licence>`_, which is a
 liberal Open Source licence similar to BSD or MIT, and approved by the Open
-Source Initiative. CDEadmin is an independent hard fork of pgAdmin 4 9.17.
+Source Initiative. ScratchBird Studio is an independent hard fork of pgAdmin 4 9.17.
 The inherited source and documentation retain the copyright of the
 `pgAdmin Development Team <https://www.pgadmin.org/development/team/>`_.
-CDEadmin modifications are copyright their respective contributors. See the
+ScratchBird Studio modifications are copyright their respective contributors. See the
 repository ``NOTICE`` for the complete fork and attribution statement.
+
+The source code also includes a copy of the ScratchBird Notation (formerly DDN)
+tools, in ``web/pgadmin/static/vendor/ddn``. They are under the GNU General Public
+License, version 2 or later, and its terms apply to that part.
 
 .. topic:: pgAdmin 4
 

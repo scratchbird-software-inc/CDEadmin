@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Server-side authority for the ScratchRobin Project Shell.
+"""Server-side authority for the ScratchBird Studio Project Shell.
 
 Provides authenticated endpoints for:
 1. Post-login user authorization (permitted applications and per-action
@@ -488,7 +488,7 @@ REFERENCE_TOPICS: dict[str, dict[str, Any]] = {
     },
     'glossary': {
         'topic': 'glossary',
-        'title': 'ScratchRobin Glossary of Terms',
+        'title': 'ScratchBird Studio Glossary of Terms',
         'entries': [
             {
                 'id': 'cde',
@@ -502,7 +502,7 @@ REFERENCE_TOPICS: dict[str, dict[str, Any]] = {
             },
             {
                 'id': 'ddn',
-                'title': 'DDN (Diagram Design Notation)',
+                'title': 'SBN (Diagram Design Notation)',
                 'definition': 'Text-first versioned design notation stored in designs.fdb (Firebird) and Git powering ERD, Cube, BI, and Screen Mesh designers.',
             },
             {
@@ -513,7 +513,7 @@ REFERENCE_TOPICS: dict[str, dict[str, Any]] = {
             {
                 'id': 'data-navigator',
                 'title': 'Data Navigator',
-                'definition': 'Standard ScratchRobin application presenting the multi-engine server/database/schema/object hierarchy in its Left Side Drawer and object inspection in its work area.',
+                'definition': 'Standard ScratchBird Studio application presenting the multi-engine server/database/schema/object hierarchy in its Left Side Drawer and object inspection in its work area.',
             },
         ],
     },
@@ -732,7 +732,7 @@ class ShellAuthorityStore:
                     'sql': 'SELECT * FROM {{table}} FETCH FIRST 100 ROWS ONLY;',
                 },
             ],
-            'default_sql_reference_script': '-- ScratchRobin standard session header\n',
+            'default_sql_reference_script': '-- ScratchBird Studio standard session header\n',
             'disabled_applications': [],
             'action_overrides': {},
             'tib_config': {},
@@ -1073,9 +1073,9 @@ class ShellAuthorityStore:
             {'id': 'tools_psql_tool', 'category': 'Query & Execution', 'label': 'Open Native Command Line'},
             {'id': 'tools_schema_diff', 'category': 'Schema & Migration', 'label': 'Run Schema Comparison'},
             {'id': 'schema_compare.apply', 'category': 'Schema & Migration', 'label': 'Approve & Apply Migration Plans'},
-            {'id': 'project.asset.edit', 'category': 'Designers & DDN', 'label': 'Edit Project & DDN Designs'},
-            {'id': 'design.version.accept', 'category': 'Designers & DDN', 'label': 'Accept DDN Design Versions (Gate)'},
-            {'id': 'design.cube.accept', 'category': 'Designers & DDN', 'label': 'Accept Cubes'},
+            {'id': 'project.asset.edit', 'category': 'Designers & SBN', 'label': 'Edit Project & SBN Designs'},
+            {'id': 'design.version.accept', 'category': 'Designers & SBN', 'label': 'Accept SBN Design Versions (Gate)'},
+            {'id': 'design.cube.accept', 'category': 'Designers & SBN', 'label': 'Accept Cubes'},
             {'id': 'report.template.edit', 'category': 'Reporting', 'label': 'Design Report Templates'},
             {'id': 'report.template.approve', 'category': 'Reporting', 'label': 'Approve Report Templates'},
             {'id': 'report.send', 'category': 'Reporting', 'label': 'Send Reports, Manage Groups & Schedules'},
@@ -2087,7 +2087,7 @@ SCRATCHROBIN_UI_TRANSLATIONS: dict[str, dict[str, str]] = {
         'Tags': 'Étiquettes',
         'Apply Changes': 'Appliquer les modifications',
         'Save Settings': 'Enregistrer les paramètres',
-        'ScratchRobin Preferences & Workspace Settings': 'Préférences et paramètres ScratchRobin',
+        'ScratchBird Studio Preferences & Workspace Settings': 'Préférences et paramètres ScratchBird Studio',
         'Search preferences': 'Rechercher dans les préférences',
         'Selected Object': 'Objet sélectionné',
         'Catalog': 'Catalogue',
@@ -2151,7 +2151,7 @@ SCRATCHROBIN_UI_TRANSLATIONS: dict[str, dict[str, str]] = {
         'Tags': 'Schlagwörter',
         'Apply Changes': 'Änderungen anwenden',
         'Save Settings': 'Einstellungen speichern',
-        'ScratchRobin Preferences & Workspace Settings': 'ScratchRobin-Einstellungen & Arbeitsbereich',
+        'ScratchBird Studio Preferences & Workspace Settings': 'ScratchBird Studio-Einstellungen & Arbeitsbereich',
         'Search preferences': 'Einstellungen durchsuchen',
         'Selected Object': 'Ausgewähltes Objekt',
         'Catalog': 'Katalog',
@@ -2215,7 +2215,7 @@ SCRATCHROBIN_UI_TRANSLATIONS: dict[str, dict[str, str]] = {
         'Tags': 'Etiquetas',
         'Apply Changes': 'Aplicar cambios',
         'Save Settings': 'Guardar configuración',
-        'ScratchRobin Preferences & Workspace Settings': 'Preferencias y configuración de ScratchRobin',
+        'ScratchBird Studio Preferences & Workspace Settings': 'Preferencias y configuración de ScratchBird Studio',
         'Search preferences': 'Buscar preferencias',
         'Selected Object': 'Objeto seleccionado',
         'Catalog': 'Catálogo',

@@ -1,6 +1,6 @@
 /*
- * The plan's four views, as written by work_store/plan_ddn.py (tools/tests/test_work_planning.py keeps these files equal to its output), drawn by the vendored DDN viewer: the
- * check that DDN really shows what Planning needs. What the viewer cannot draw is a gap to report to the owner, not something to work round here.
+ * The plan's four views, as written by work_store/plan_ddn.py (tools/tests/test_work_planning.py keeps these files equal to its output), drawn by the vendored SBN viewer: the
+ * check that SBN really shows what Planning needs. What the viewer cannot draw is a gap to report to the owner, not something to work round here.
  */
 import fs from 'fs';
 import path from 'path';
@@ -9,7 +9,7 @@ import {setupDDNDOM, createTestWorkspace} from './ddnTestRuntime';
 const dir = path.join(__dirname, 'fixtures', 'plan_views');
 const VIEWS = {gantt: 'plan', roadmap: 'roadmap', calendar: 'calendar', resources: 'load', roadmap_lanes: 'roadmap_lanes'};
 
-describe('the plan views in the DDN viewer', () => {
+describe('the plan views in the SBN viewer', () => {
   beforeAll(setupDDNDOM);
   it.each(Object.keys(VIEWS))('draws %s without an error and with what the plan holds', async (name) => {
     const text = fs.readFileSync(path.join(dir, `${name}.ddn`), 'utf8');

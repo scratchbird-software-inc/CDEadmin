@@ -45,7 +45,7 @@ class OrmMigrationTarget:
             return
         if Path(database).resolve() == Path(source_path).resolve():
             raise MigrationError(
-                'source pgAdmin profile and ScratchRobin target must be '
+                'source pgAdmin profile and ScratchBird Studio target must be '
                 'distinct'
             )
 

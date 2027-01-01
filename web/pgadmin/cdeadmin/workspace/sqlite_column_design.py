@@ -1,4 +1,4 @@
-"""Structured column definitions to native catalog DDN, without file mutation."""
+"""Structured column definitions to native catalog SBN, without file mutation."""
 from copy import deepcopy
 import sqlite3
 

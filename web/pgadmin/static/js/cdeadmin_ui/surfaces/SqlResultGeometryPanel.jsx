@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-/* Geometry view of the active result (data_navigator_surfaces.rst GEO-01 to GEO-04): decoded here, drawn by the shared DDN viewer. */
+/* Geometry view of the active result (data_navigator_surfaces.rst GEO-01 to GEO-04): decoded here, drawn by the shared SBN viewer. */
 
 import PropTypes from 'prop-types';
 import {useMemo} from 'react';

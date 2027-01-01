@@ -62,7 +62,7 @@ export const TOOLS_SUPPORTING_RESTORE = [
 ];
 
 // Panels of retired tools. Owner direction 2026-11-07: pgAdmin's ERD tool
-// is retired in favour of DDN diagrams; a saved layout that still holds one
+// is retired in favour of SBN diagrams; a saved layout that still holds one
 // of its tabs restores without it.
 export const RETIRED_TOOL_PANELS = ['id-erd-tool'];
 

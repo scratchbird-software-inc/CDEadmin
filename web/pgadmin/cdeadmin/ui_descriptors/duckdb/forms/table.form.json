@@ -224,5 +224,5 @@
       ]
     }
   ],
-  "notes": "DuckDB 1.5.2 table form with collation, generated columns and column comments on create/add_columns; complex table rebuilds (type conversions, constraint/PK retargeting, column drops/reordering with dependents) run through the reviewed DuckDB DDN schema workflow."
+  "notes": "DuckDB 1.5.2 table form with collation, generated columns and column comments on create/add_columns; complex table rebuilds (type conversions, constraint/PK retargeting, column drops/reordering with dependents) run through the reviewed DuckDB SBN schema workflow."
 }

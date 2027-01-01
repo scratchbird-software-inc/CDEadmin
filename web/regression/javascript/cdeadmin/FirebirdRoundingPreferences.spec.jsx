@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin CDE Administrator — Firebird profile preferences
+// ScratchBird Studio — Firebird profile preferences
 // Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 /////////////////////////////////////////////////////////////

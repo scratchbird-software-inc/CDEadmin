@@ -151,16 +151,16 @@ FRAGMENTS = {
     'to make a copy that goes through WIP, DRAFT, PENDING and APPROVED again. When the revision is approved, the project marks the old job':
         'pour en faire une copie qui repasse par EN COURS, BROUILLON, EN ATTENTE et APPROUVÉ. Quand la révision est approuvée, le projet marque l’ancienne tâche',
     'and records either its replacement or Archive.': 'et enregistre soit son remplacement, soit l’archivage.',
-    'The project stores this status and the pointer. The job’s DDN keeps only its current display status; git holds its history, which was frozen when it was approved.':
-        'Le projet conserve ce statut et le renvoi. Le DDN de la tâche ne garde que son statut d’affichage courant ; git conserve son historique, figé à l’approbation.',
+    'The project stores this status and the pointer. The job’s SBN keeps only its current display status; git holds its history, which was frozen when it was approved.':
+        'Le projet conserve ce statut et le renvoi. Le SBN de la tâche ne garde que son statut d’affichage courant ; git conserve son historique, figé à l’approbation.',
     'Only connections currently open in a Data Navigator are listed. Choosing one saves its settings in the configuration store (the account, database and engine); passwords stay in the vault.':
         'Seules les connexions actuellement ouvertes dans un navigateur de données sont listées. En choisir une enregistre ses réglages dans le magasin de configuration (compte, base de données et moteur) ; les mots de passe restent dans le coffre.',
     'A job opened later with a connection that is not open shows it as': 'Une tâche ouverte plus tard avec une connexion non ouverte l’affiche comme',
     'and offers to open it; it never runs on another connection.': 'et propose de l’ouvrir ; elle ne s’exécute jamais sur une autre connexion.',
-    'A cached datasource refreshes when any of these happens. Refresh runs while ScratchRobin is open in the alpha.':
-        'Une source en cache s’actualise quand l’un de ces événements survient. Dans l’alpha, l’actualisation s’exécute tant que ScratchRobin est ouvert.',
-    'Event names come from the engine: Firebird events now, SBsql events in the beta. A server-published event is raised by code on the server; ScratchRobin only listens.':
-        'Les noms d’événements viennent du moteur : événements Firebird aujourd’hui, événements SBsql dans la bêta. Un événement publié par le serveur est levé par du code serveur ; ScratchRobin ne fait qu’écouter.',
+    'A cached datasource refreshes when any of these happens. Refresh runs while ScratchBird Studio is open in the alpha.':
+        'Une source en cache s’actualise quand l’un de ces événements survient. Dans l’alpha, l’actualisation s’exécute tant que ScratchBird Studio est ouvert.',
+    'Event names come from the engine: Firebird events now, SBsql events in the beta. A server-published event is raised by code on the server; ScratchBird Studio only listens.':
+        'Les noms d’événements viennent du moteur : événements Firebird aujourd’hui, événements SBsql dans la bêta. Un événement publié par le serveur est levé par du code serveur ; ScratchBird Studio ne fait qu’écouter.',
     'Available only on an APPROVED job attached to an approved project. Service accounts are registered by an administrator and hold their own credentials.':
         'Disponible uniquement pour une tâche APPROUVÉE rattachée à un projet approuvé. Les comptes de service sont enregistrés par un administrateur et possèdent leurs propres identifiants.',
     'Rules are policy, held outside the job file and referenced by name. On a cached datasource the rule is applied locally when a viewer reads the cache; engines with their own row and column security apply it on the remote query.':

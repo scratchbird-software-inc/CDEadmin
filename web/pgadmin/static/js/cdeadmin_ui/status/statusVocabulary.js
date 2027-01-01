@@ -81,7 +81,7 @@ export function isState(id) {
   return Object.prototype.hasOwnProperty.call(STATE_TABLE, id);
 }
 
-// An id Robin does not know is shown as unknown, never as good.
+// An id Studio does not know is shown as unknown, never as good.
 export function normaliseState(id) {
   return isState(id) ? id : 'unknown';
 }

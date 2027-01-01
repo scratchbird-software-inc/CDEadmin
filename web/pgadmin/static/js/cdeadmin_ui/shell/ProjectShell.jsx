@@ -654,7 +654,7 @@ function FloatingSubFormPortal({
         fontSize: '0.875rem',
       }}
     >
-      {gettext('Session locked — unlock on the main ScratchRobin window.')}
+      {gettext('Session locked — unlock on the main ScratchBird Studio window.')}
     </Box>
   ) : (
     <Box
@@ -747,7 +747,7 @@ FloatingSubFormPortal.propTypes = {
 };
 
 /**
- * Central provider and state machine for the standardized ScratchRobin
+ * Central provider and state machine for the standardized ScratchBird Studio
  * Project Framework & Application Shell (`docs/en_US/project_shell_behaviour.rst`).
  */
 export function ProjectShellProvider({
@@ -1732,7 +1732,7 @@ export function ProjectShellProvider({
       changed = true;
       if (item.popupWindow && !item.popupWindow.closed) {
         try {
-          item.popupWindow.document.title = `${cleaned} — ScratchRobin`;
+          item.popupWindow.document.title = `${cleaned} — ScratchBird Studio`;
         } catch {
           // Ignore cross-window restrictions
         }
@@ -1780,7 +1780,7 @@ export function ProjectShellProvider({
       );
       if (!popup || !popup.document) return false;
 
-      popup.document.title = `${target.title} — ScratchRobin`;
+      popup.document.title = `${target.title} — ScratchBird Studio`;
       copyStylesToPopup(document, popup.document);
       let rootEl = popup.document.getElementById('scratchrobin-floating-root');
       if (!rootEl) {
@@ -2760,7 +2760,7 @@ export function ProjectShellProvider({
       icon: 'action.global_settings',
       application: 'project',
       defaultText: gettext('Global Settings'),
-      defaultHint: gettext('Configure global ScratchRobin settings and authorization'),
+      defaultHint: gettext('Configure global ScratchBird Studio settings and authorization'),
       status: T_ACTION_STATUS.ENABLED,
       target: {
         kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -3196,7 +3196,7 @@ export function ProjectShellProvider({
       {
         name: 'system',
         id: 'mnu_system',
-        label: 'ScratchRobin',
+        label: 'ScratchBird Studio',
         index: PROJECT_TOP_MENU_INDICES.SYSTEM,
         iconKey: 'tool.scratchrobin',
         isSystemIcon: true,
@@ -4377,7 +4377,7 @@ class ShellSurfaceErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('[ScratchRobin Surface Error]', this.props.surfaceName, error, info);
+    console.error('[ScratchBird Studio Surface Error]', this.props.surfaceName, error, info);
   }
 
   render() {
@@ -4875,7 +4875,7 @@ export function ProjectWorkbenchFrame({fallbackArea3 = null}) {
                   label={
                     activeDockedItem && !activeDockedItem.isDashboard
                       ? `${activeDockedItem.title} status`
-                      : gettext('ScratchRobin status')
+                      : gettext('ScratchBird Studio status')
                   }
                   meta={
                     (shell.instanceNotifications || []).some((n) => n.unread) ? (

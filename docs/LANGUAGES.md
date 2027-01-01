@@ -1,6 +1,6 @@
 # Interface languages
 
-Owner direction, 2026-12-17: one standard for languages across ScratchRobin and DDN.
+Owner direction, 2026-12-17: one standard for languages across ScratchBird Studio and DDN.
 
 - **One list.** `web/pgadmin/static/js/cdeadmin_ui/i18n/languages.json` holds every interface language. Python reads it through `pgadmin/utils/locales.py`
   (`config.LANGUAGES` is built from it) and JavaScript through `cdeadmin_ui/i18n/locales.js`. Add or remove a language there and nowhere else.

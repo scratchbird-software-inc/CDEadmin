@@ -7,18 +7,18 @@
 #
 ##########################################################################
 
-"""Charts for a report (docs/REPORTING.md RP-TPL-07, RP-D30): a chart block that embeds an Analytics display is drawn as a picture by the server-side DDN renderer.
+"""Charts for a report (docs/REPORTING.md RP-TPL-07, RP-D30): a chart block that embeds an Analytics display is drawn as a picture by the server-side SBN renderer.
 
-A report is made on the host and has to carry a picture, so the display is written as a DDN document (``display_ddn.report_ddn``: a ``data`` block of the rows the
+A report is made on the host and has to carry a picture, so the display is written as an SBN document (``display_ddn.report_ddn``: a ``data`` block of the rows the
 display's own result policy lets the person see, ``bi_jobs.runner.display_table``, and a view in the profile of its chart type), the scene engine lays it out
-(``ddn_render.scene.build_scene``, the engine that draws Analytics' charts) and ``ddn_render.raster`` paints that scene as a PNG with PIL. The picture is the DDN view
+(``ddn_render.scene.build_scene``, the engine that draws Analytics' charts) and ``ddn_render.raster`` paints that scene as a PNG with PIL. The picture is the SBN view
 of the display, frame and title included; it is as wide as the block (960 pixels at 100 percent, never under 360) and as tall as the view's own aspect ratio.
 
 Every chart type of ``design_store.bi_ddn.CHART_PROFILE_MAP`` is drawn (bar and row, line and trend, area, pie and donut, scatter and bubble, combo, waterfall, pareto,
-funnel, treemap, heatmap, boxplot, histogram, graph, vector-neighbors, timeline, table and pivot; a single number is shown as a one-row table, a gauge as DDN's dial).
+funnel, treemap, heatmap, boxplot, histogram, graph, vector-neighbors, timeline, table and pivot; a single number is shown as a one-row table, a gauge as SBN's dial).
 A display the renderer cannot draw - it reports an error, or it draws only its own message in place of the chart - is not drawn: ``SourceUnavailable`` carries the
-renderer's reason and the report shows the framed "Chart unavailable" note with it and the alternative text. DDN's chart views carry no colour, axis range, value
-labels or number format of a display; the picture uses DDN's own palette and axes (see ``display_ddn``).
+renderer's reason and the report shows the framed "Chart unavailable" note with it and the alternative text. SBN's chart views carry no colour, axis range, value
+labels or number format of a display; the picture uses SBN's own palette and axes (see ``display_ddn``).
 """
 
 from __future__ import annotations
@@ -58,10 +58,10 @@ def draw_chart(chart_type: str, columns: Sequence[str], rows: Sequence[Sequence[
     try:
         scene = scene_module.build_scene(text)
     except Exception as error:  # noqa: BLE001 - the reason is the class and message of the renderer's refusal, never a row value
-        raise SourceUnavailable('the DDN renderer could not draw the display (%s)' % type(error).__name__) from None
+        raise SourceUnavailable('the SBN renderer could not draw the display (%s)' % type(error).__name__) from None
     reasons = _unavailable_reasons(scene)
     if reasons:
-        raise SourceUnavailable('the DDN renderer could not draw the display: %s' % reasons[0])
+        raise SourceUnavailable('the SBN renderer could not draw the display: %s' % reasons[0])
     width = max(MIN_WIDTH, int(BASE_WIDTH * min(max(width_pct, 20), 100) / 100))
     return raster.render_png(scene, width_px=width, paper=True)
 

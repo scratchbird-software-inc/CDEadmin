@@ -47,7 +47,7 @@ A band with nothing in it still says something useful: what would appear here, a
 * Home loads without waiting on a slow source; a tile shows "as of <time>" and its last value, marked stale, if its source is slow or down.
 * Tiles use the tile contract: scope, source, locked setting, freshness, permission, cost, attention, action.
 * **Customise:** the user can hide a band, reorder bands and tiles, add a tile, and reset to the default. Edits happen through Home's own Customise group and the dashboard designer, not inline in a viewer.
-* **Resident modes:** when Robin is Resting or Locked, a module Home follows the tiles' *locked* settings (`docs/USER_DASHBOARD.md` section 3).
+* **Resident modes:** when Studio is Resting or Locked, a module Home follows the tiles' *locked* settings (`docs/USER_DASHBOARD.md` section 3).
 * Closing every other tab returns to Home. Home cannot be closed.
 
 ## 4. Drawers (UI-D3)
@@ -99,7 +99,7 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 | Good | OK, UP | ✓ | ok | Checked recently and fine | Every module |
 | Warning | WARNING | ▲ (**confirmed by the owner, 3 December 2026**) | warn | Needs attention, not yet failing | Every module |
 | Failed | CRITICAL (a check), DOWN (a host) | ✕ | bad | Failing now | Every module |
-| Unknown | UNKNOWN | ? | unknown (grey) | Robin does not know; **never shown as good** | Every module |
+| Unknown | UNKNOWN | ? | unknown (grey) | Studio does not know; **never shown as good** | Every module |
 | Not checked | NOT CHECKED | … | unknown | New or never run | Health Reporter, Data & Engine Manager |
 | Stale | STALE (with "not heard since <time>") | ? (dashed outline) | unknown | A result that should have arrived did not; counts as unknown time (HR-D20) | Health Reporter |
 | Checks off | CHECKS OFF | ? | unknown | Checking is switched off for this object; counts as unknown time (HR-D21) | Health Reporter |
@@ -113,7 +113,7 @@ Quality rule 5 says colour is never the only signal. This section is the one lis
 
 ### Rules that go with the table
 
-1. **Unknown is never green.** Anything Robin cannot confirm (no backup recorded, a restore never tested, a stale check, a link not checked, an outcome not known) is UNKNOWN or NOT CHECKED, and in a report it is **unknown time**, not good time and not bad time.
+1. **Unknown is never green.** Anything Studio cannot confirm (no backup recorded, a restore never tested, a stale check, a link not checked, an outcome not known) is UNKNOWN or NOT CHECKED, and in a report it is **unknown time**, not good time and not bad time.
 2. **A roll-up shows the worst state below it** with counts ("1 critical of 240"). Unknown is worse than good and better than failed unless a setting says otherwise.
 3. **A glyph never stands alone:** a list row or tile carries the word too. In a narrow space the word may move to the hover text, but never the glyph's meaning.
 4. **Diagrams** use shape plus word in place of the glyph where text is small (DP-D14): circle with tick, triangle, octagon with cross, hollow question mark, dashed clock.

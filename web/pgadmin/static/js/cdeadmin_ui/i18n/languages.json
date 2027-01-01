@@ -1,6 +1,6 @@
 {
   "format": "scratchrobin-languages-1",
-  "note": "The one list of interface languages. Codes are BCP 47 (language, then script or region where it distinguishes). 'gettext' is the folder name under web/pgadmin/translations (Babel needs an underscore form); it is not an external code. 'review' records whether a person has reviewed the translation: nothing in this repository records a person's review of any of them, so every one is 'unreviewed' until a reviewer and date are recorded here. 'ddn' is the same language in the DDN language pack (web/pgadmin/static/vendor/ddn/current/modular/ddn-languages-index.json); tools/tests/test_languages.py checks the two lists agree.",
+  "note": "The one list of interface languages. Codes are BCP 47 (language, then script or region where it distinguishes). 'gettext' is the folder name under web/pgadmin/translations (Babel needs an underscore form); it is not an external code. 'review' records whether a person has reviewed the translation: nothing in this repository records a person's review of any of them, so every one is 'unreviewed' until a reviewer and date are recorded here. 'ddn' is the same language in the SBN language pack (web/pgadmin/static/vendor/ddn/current/modular/ddn-languages-index.json); tools/tests/test_languages.py checks the two lists agree.",
   "default": "en",
   "languages": [
     {"code": "en", "name": "English", "native": "English", "gettext": "en", "dir": "ltr", "review": "source", "ddn": "en"},

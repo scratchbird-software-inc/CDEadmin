@@ -43,7 +43,7 @@ def qualify(output,binary_path,*,browser_binary=None,driver_binary=None,slots=Fa
     from pgadmin.model import db,User,ServerGroup,Server
     from flask import url_for
     from pgadmin.cdeadmin.workspace import service_for_app
-    app=create_app('ScratchRobin-native-wal-capture-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-wal-capture-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None
     try:
         with owned_server(output/'fixture',server_options=('-c','wal_keep_size=64MB',* (('-c','wal_level=logical') if slots else ())),
@@ -127,7 +127,7 @@ def qualify(output,binary_path,*,browser_binary=None,driver_binary=None,slots=Fa
                     # Use another database so maintenance-database fallback cannot
                     # accidentally qualify logical slot routing.
                     from psycopg import sql
-                    database_name='ScratchRobin slot target "ü"'
+                    database_name='ScratchBird Studio slot target "ü"'
                     native.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(database_name)))
                     sql_target='postgresql-database:'+str(native.execute('SELECT oid FROM pg_database WHERE datname=%s',(database_name,)).fetchone()[0])
                     sql_names=[]
@@ -210,7 +210,7 @@ def qualify(output,binary_path,*,browser_binary=None,driver_binary=None,slots=Fa
                     while int(native.execute('SELECT count(*) FROM pg_stat_replication').fetchone()[0])<1:
                         if time.monotonic()>deadline:raise TimeoutError('Owned native receiver connection deadline')
                         time.sleep(.1)
-                receipts=[];target='ScratchRobin managed WAL target ü'
+                receipts=[];target='ScratchBird Studio managed WAL target ü'
                 for index,compression in enumerate(('none','gzip:level=3','lz4:level=3')):
                     name='managed-'+str(index)
                     reviewed,_current=start('wal_capture',{'archive':name,'compression':compression,'timeout_seconds':None,

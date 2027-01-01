@@ -210,7 +210,7 @@
       {
        "side": "screen",
        "file": "web/pgadmin/static/js/cdeadmin_ui/shell/settings/ColorSchemesAndFontsEditor.jsx",
-       "text": "label={gettext('Diagram & DDN Canvas Font Preset')}",
+       "text": "label={gettext('Diagram & SBN Canvas Font Preset')}",
        "hash": "038622d5969e7b02"
       },
       {

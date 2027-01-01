@@ -59,7 +59,7 @@ def qualify(output,*,browser_binary=None,driver_binary=None,remote=False,browser
     from pgadmin.cdeadmin.endpoints.profiles import registration_profile
     from pgadmin.cdeadmin.workspace import service_for_app
     from flask import url_for
-    app=create_app('ScratchRobin-native-mysql-clone-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-mysql-clone-qualification');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None
     restored_name='sr-mysql-clone-restore-'+secrets.token_hex(8);restored_started=False
     restored=output/'restored-clone'

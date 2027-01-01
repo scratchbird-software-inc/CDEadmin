@@ -2,7 +2,7 @@
 
 Status: **deferred by the owner, 6 December 2026. Not to be built now; kept as a possible add-on.**
 
-Owner decision: Robin is a client whose AI uses only the internally registered AI APIs. Database features, including
+Owner decision: Studio is a client whose AI uses only the internally registered AI APIs. Database features, including
 ScratchBird's vector index and vector types and other engines' NoSQL and vector plugins, are reached through the engines'
 drivers and the connector the AI is given (ScratchBird's SBsql carries both SQL and NoSQL features), so an MCP client would
 duplicate that path with weaker governance. It could be justified later only for an engine that has no driver yet, or for a
@@ -18,7 +18,7 @@ connection to an endpoint a person configures (the model call connects only to a
 * The specification package (`02_AI_CONNECTOR_AUTHORIZATION_EXECUTION_MECHANICS.md` sections 18 and 19, the master
   specification sections 4.5, 4.6 and 29) defines the connector classes `scratchbird_mcp` and `mcp_generic`: a profile with
   `mcpEndpointRef` and `mcpProtocolProfile`, a negotiated protocol version, a cached tool catalogue wrapped in local policy
-  metadata, tool schemas treated as untrusted, remote tasks mapped to CDEadmin tasks, and tool identity and version kept.
+  metadata, tool schemas treated as untrusted, remote tasks mapped to ScratchBird Studio tasks, and tool identity and version kept.
 * The host has the connector service and its ten-method adapter contract (`connectors.py`), the vault (`vault.py`: a lease per
   use, nothing outlives a lock), the hardened transport the model call uses (`bi_jobs/ai/transport.py`: address pinned and
   public unless the administrator listed the host, no redirects, size limit) and the host list (`CDEADMIN_AI_ENABLED`,

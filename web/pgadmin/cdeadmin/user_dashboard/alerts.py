@@ -67,12 +67,12 @@ def tray_status(summary: Mapping[str, Any] | None, view: str = 'full') -> dict[s
     """The tray: ``{worst, unread, tooltip}``. ``view`` is the attention tile's locked view when the dashboard is locked,
     otherwise ``full``; ``hidden`` is a neutral tray that says nothing."""
     if view == 'hidden':
-        return {'worst': None, 'unread': 0, 'tooltip': _t('Robin')}
+        return {'worst': None, 'unread': 0, 'tooltip': _t('Studio')}
     summary = summary or {}
     opened = summary.get('open') or 0
-    tooltip = _t('Robin')
+    tooltip = _t('Studio')
     if opened > 0:
-        tooltip = _t('Robin: something needs attention') if view == 'status' else _t('Robin: %s need attention', opened)
+        tooltip = _t('Studio: something needs attention') if view == 'status' else _t('Studio: %s need attention', opened)
     return {'worst': summary.get('worst'), 'unread': summary.get('unread') or 0, 'tooltip': tooltip}
 
 
@@ -95,16 +95,16 @@ def notification_plan(items: Iterable[Mapping[str, Any]], announced: set, *, mod
     worst = max((item['severity'] for item in due), key=_RANK.get)
     if effective == 'status':
         body = _t('Something needs attention') if len(due) == 1 else _t('%s things need attention', len(due))
-        return [{'severity': worst, 'title': _t('Robin'), 'body': body}], done
+        return [{'severity': worst, 'title': _t('Studio'), 'body': body}], done
     if len(due) > BURST:
-        return [{'severity': worst, 'title': _t('Robin'), 'body': _t('%s things need attention', len(due))}], done
-    return [{'severity': item['severity'], 'title': _t('Robin'), 'body': item['message']} for item in due], done
+        return [{'severity': worst, 'title': _t('Studio'), 'body': _t('%s things need attention', len(due))}], done
+    return [{'severity': item['severity'], 'title': _t('Studio'), 'body': item['message']} for item in due], done
 
 
 class AnnouncedItems:
     """Which attention items each user's desktop has already been told about, in this process.
 
-    The first look at a user's feed only records what is already there (what was open when Robin started is not news).
+    The first look at a user's feed only records what is already there (what was open when Studio started is not news).
     Real locks, because the host runs on a free-threaded interpreter (EC-4)."""
 
     def __init__(self):

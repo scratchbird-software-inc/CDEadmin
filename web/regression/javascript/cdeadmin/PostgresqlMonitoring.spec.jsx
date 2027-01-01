@@ -107,7 +107,7 @@ describe('PostgreSQL monitoring controls', () => {
     expect(api.post.mock.calls[0][1].native_metric_sources).toEqual(['pg_stat_wal']);
     unmount();
   });
-  it('opens collected native statistics in the read-only DDN viewer without fetching policy choices', async () => {
+  it('opens collected native statistics in the read-only SBN viewer without fetching policy choices', async () => {
     const {unmount}=render(<Component serverId={7} />);
     await waitFor(() => expect(api.get).toHaveBeenCalled());
     fireEvent.mouseDown(screen.getByRole('combobox',{name:'Display'}));

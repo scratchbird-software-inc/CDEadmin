@@ -1,4 +1,4 @@
-"""Durable, owner-bound review of a bounded DuckDB native DDN batch."""
+"""Durable, owner-bound review of a bounded DuckDB native SBN batch."""
 
 from copy import deepcopy
 import json

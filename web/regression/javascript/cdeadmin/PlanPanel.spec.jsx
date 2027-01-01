@@ -1,5 +1,5 @@
 /*
- * The Project Manager's plan screen: items, dependencies and the four views the host writes as DDN text (work_store/planning.py and plan_ddn.py decide; the viewer is mocked here,
+ * The Project Manager's plan screen: items, dependencies and the four views the host writes as SBN text (work_store/planning.py and plan_ddn.py decide; the viewer is mocked here,
  * PlanViews.spec.js draws the real text).
  */
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';

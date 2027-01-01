@@ -202,7 +202,7 @@ def apply_review(provider, route, record):
 
 
 def apply_retained_session_review(provider, session_id: str, database_oid: int, record: dict) -> dict:
-    """Apply an admitted retained-session DDN migration on the original session backend (PG-AUDIT-RETAINEDADMIN-01)."""
+    """Apply an admitted retained-session SBN migration on the original session backend (PG-AUDIT-RETAINEDADMIN-01)."""
     import uuid
     from psycopg import Cursor
     from psycopg.pq import TransactionStatus

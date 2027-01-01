@@ -762,7 +762,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/ToDiagram.spec.jsx::adds one table, then its database, in nested regions that DDN verifies"
+    "web/regression/javascript/cdeadmin/ToDiagram.spec.jsx::adds one table, then its database, in nested regions that SBN verifies"
    ]
   },
   {

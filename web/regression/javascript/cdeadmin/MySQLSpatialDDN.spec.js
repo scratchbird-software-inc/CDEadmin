@@ -17,7 +17,7 @@ const geometry = {
   }]
 };
 beforeAll(setupDDNDOM);
-it('captures Cartesian lines, collections, points and holes through paired DDN', async () => {
+it('captures Cartesian lines, collections, points and holes through paired SBN', async () => {
   const workspace = await createTestWorkspace(mysqlSpatialFiles({
     map_mode: 'native',
     rows: [{

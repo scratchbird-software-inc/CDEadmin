@@ -41,7 +41,7 @@ def manifest(path, *, progress=None, cancel_signal=None):
 
 def backup_options(value):
     defaults = {'format':'plain', 'wal_method':'stream', 'checkpoint':'fast',
-                'manifest_checksums':'SHA256', 'label':'ScratchRobin physical backup',
+                'manifest_checksums':'SHA256', 'label':'SBStudio physical backup',
                 'progress':True, 'estimate_size':True, 'verify_page_checksums':True,
                 'sync':True, 'sync_method':'fsync', 'write_recovery_conf':False,
                 'compression':'', 'max_rate_kib':None, 'slot':'', 'create_slot':False,

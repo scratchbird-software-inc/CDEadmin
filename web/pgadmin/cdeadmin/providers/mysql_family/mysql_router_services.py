@@ -69,7 +69,7 @@ def plan(request,observed,router):
     directory=observed['deployment']['directory']
     args=[observed['program']['path'],'--config='+observed['deployment']['configuration_path'],
         '--pid-file='+observed['native_pid_file'],'--user='+options['user']]
-    unit='[Unit]\nDescription=MySQL Router managed through ScratchRobin\nAfter=network.target\n[Service]\nType=simple\nWorkingDirectory='+installation.working_directory(directory)+'\nEnvironment='+installation.argument('HOME='+directory)+'\nExecStart=:'+ ' '.join(installation.argument(value) for value in args)+'\nTimeoutStopSec=90\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n'
+    unit='[Unit]\nDescription=MySQL Router managed through ScratchBird Studio\nAfter=network.target\n[Service]\nType=simple\nWorkingDirectory='+installation.working_directory(directory)+'\nEnvironment='+installation.argument('HOME='+directory)+'\nExecStart=:'+ ' '.join(installation.argument(value) for value in args)+'\nTimeoutStopSec=90\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n'
     return {'selected_service':selected,'path':str(path),'parent_identity':[info.st_dev,info.st_ino],
         'unit_text':unit,'unit_sha256':hashlib.sha256(unit.encode()).hexdigest(),'native_arguments':args,
         'native_user':{'name':options['user'],'uid':user.pw_uid,'gid':user.pw_gid},'manager':programs['systemctl'],

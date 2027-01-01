@@ -160,7 +160,7 @@ def form(operation: str, field) -> dict:
                 'coordinator_reference',
                 'External coordinator / incident decision reference',
                 required=True,
-                help='ScratchRobin never guesses distributed recovery decisions; record the authoritative reference.',
+                help='ScratchBird Studio never guesses distributed recovery decisions; record the authoritative reference.',
             ),
             field('confirmation', 'Type the exact GID to confirm', required=True),
         ],

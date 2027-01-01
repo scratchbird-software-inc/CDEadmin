@@ -204,7 +204,7 @@ class Cursor:
                 getattr(self.native, 'cdeadmin_checked_fetch_errors', False) is not True):
             self.native.close()
             raise ExactTemporalConnectorRequired(
-                'MariaDB requires the ScratchRobin '
+                'MariaDB requires the ScratchBird Studio '
                 'connector build with exact temporals and native fetch errors')
         self.native.cdeadmin_exact_temporals = True
 

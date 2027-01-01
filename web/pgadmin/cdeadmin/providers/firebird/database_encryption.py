@@ -27,7 +27,7 @@ WARNINGS = {
         'an external native Firebird DbCrypt plugin and KeyHolder provider. It is '
         'distinct from WireCrypt network encryption and gbak backup encryption. '
         'Losing the encryption key or KeyHolder configuration permanently prevents '
-        'opening the database. ScratchRobin never stores raw cryptographic keys or '
+        'opening the database. ScratchBird Studio never stores raw cryptographic keys or '
         'emulates missing crypt plugins.'
     ),
     'decrypt_database': (

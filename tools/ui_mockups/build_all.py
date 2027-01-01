@@ -119,7 +119,7 @@ def user_dashboard(locked=False):
     modes = ('<div class="modes"><span>Open</span><span>Resting</span><span class="on">Locked</span><span>Minimised</span></div>'
              if locked else '<div class="modes"><span class="on">Open</span><span>Resting</span><span>Locked</span><span>Minimised</span></div>')
     note = ('<div class="locked-note">' + svg('lock', 'width:20px;height:20px') +
-            '<div><b>Locked.</b> Monitoring continues for the connections you marked. Names and values are hidden; the password unlocks Robin.</div></div>'
+            '<div><b>Locked.</b> Monitoring continues for the connections you marked. Names and values are hidden; the password unlocks Studio.</div></div>'
             if locked else '')
     session = '' if locked else band('You', strip([('D. Calford', 'Signed in', ''), ('3 h 12 m', 'This session'), ('Yesterday 17:48', 'Last sign-in')]))
     glance = band('At a glance', strip([(12, 'Connections', ''), (9, 'Connected', 'ok'), (1, 'Dropped', 'bad'), (3, 'Alerts', 'warn'),
@@ -139,7 +139,7 @@ def user_dashboard(locked=False):
                         ('Frappe Books · SQLite', 'ok', '14 MB'), ('Sales mart · DuckDB', 'ok', '1.2 GB')]) + '</div>')
     machines = band('Machines and processes', f'<div class="tile"><div class="t">{hide("db-host-3 · nightly-backup failed")}</div>'
                     f'<div class="s">{mini(212, 3, 1, 2)}</div><div class="s">218 monitored · 1 critical</div></div>')
-    org = band('Organisation', '<div class="tile"><div class="t">No master registered</div><div class="s">Robin works on its own. An administrator can register it with an organisation master to see fleet status here.</div></div>')
+    org = band('Organisation', '<div class="tile"><div class="t">No master registered</div><div class="s">Studio works on its own. An administrator can register it with an organisation master to see fleet status here.</div></div>')
     pm_tiles = '' if locked else two(band('On call and due soon', lst([('ok', 'On call now: Priya', 'until Friday', ''), ('warn', 'Follow-up: add alert for backup duration', 'due Friday', ''), ('warn', 'Certificate renewal', 'in 12 days', '')])),
                                      band('Open incidents', lst([('bad', 'INC-14 nightly-backup on db-host-3', 'resolved, report not written', 'today'), ('warn', 'INC-15 slow reports', 'investigating', '2 days')])))
     mywork = '' if locked else band('My work', lst([('ok', 'Follow-up: add alert for backup duration', 'due Friday', ''), ('unk', 'Draft: incident report INC-14', 'awaiting your edits', '')]))
@@ -150,7 +150,7 @@ def user_dashboard(locked=False):
     work = (f'<div class="home"><div class="rowgap">{modes}<span class="edit-home" style="margin-left:auto">Customise</span></div>{note}{session}{glance}'
             f'{two(attn, running)}{pm_tiles}{health}{two(machines, org)}{mywork}{quick}</div>')
     tabs = tib('User Dashboard', [('Dashboard', True), ('View', False)], [
-        group('Mode', [('Rest on dashboard', 'pulse')], [('Lock Robin', 'lock'), ('Minimise to tray', 'grid')]),
+        group('Mode', [('Rest on dashboard', 'pulse')], [('Lock Studio', 'lock'), ('Minimise to tray', 'grid')]),
         group('Customise', [('Edit tiles', 'gear')], [('Add tile', 'new'), ('Reset', 'refresh')]),
         group('Show', [('Locked settings', 'lock')], [('Tile sources', 'db')])])
     return page('User Dashboard', ['Dashboard', 'Edit', 'View', 'Applications', 'Window', 'Help'], 'Dashboard', 0, tabs,
@@ -257,7 +257,7 @@ def reporting_home():
     cont = band('Continue where you left off', lst([('ok', 'Incident report INC-14', 'draft', '1 h ago'), ('ok', 'Access review: Q4', 'draft', 'yesterday'), ('ok', 'Template: Estate summary', 'edited', '3 days ago')]))
     attn = band('Needs attention', lst([('warn', 'Access review: Q4 awaits your sign-off', 'named approver', 'today'), ('bad', 'INC-14 report draft is ready', 'incident resolved', 'today'),
                                         ('warn', 'Template Access review awaits approval', 'PENDING', 'today'), ('warn', 'Monthly summary did not send', 'recipient not approved', '1 day ago')]))
-    start = band('Start from a standard template', tiles([('Incident report', 'timeline filled from what Robin saw', 'warn'), ('Access review and evidence pack', 'who has what, ready to sign', 'shield'),
+    start = band('Start from a standard template', tiles([('Incident report', 'timeline filled from what Studio saw', 'warn'), ('Access review and evidence pack', 'who has what, ready to sign', 'shield'),
                                                          ('Asset register and expiries', 'with renewals', 'box'), ('Estate summary for management', 'one page', 'chart'),
                                                          ('Availability and health', 'by host, service or group', 'pulse'), ('New template', 'from blocks', 'new')]))
     status = band('Template design status', two(

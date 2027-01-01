@@ -37,7 +37,7 @@ jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybinding
 
 const SAMPLE_DDN = [
   'version ddn-next-1',
-  '// ScratchRobin mapping: scratchrobin.erd.model',
+  '// ScratchBird Studio mapping: scratchrobin.erd.model',
   '',
   'view "erd_all_levels" as "ddn@1"',
   '    with',
@@ -105,7 +105,7 @@ describe('Task-specific ERD and data modelling designer', () => {
     resetDDNLibraryLoaderForTests();
   });
 
-  it('renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans', async () => {
+  it('renders 5-tab DesignerTabbedMenu, hides duplicate SBN view selector, confirms suspect bindings and previews alter plans', async () => {
     let suspect = true;
     const mockClient = {
       openSession: jest.fn(async () => makeSession({suspect})),
@@ -177,8 +177,8 @@ describe('Task-specific ERD and data modelling designer', () => {
       ).not.toBeNull()
     );
 
-    // No duplicate DDN view selector header inside DDNViewerSurface
-    expect(screen.queryByLabelText('DDN view')).toBeNull();
+    // No duplicate SBN view selector header inside DDNViewerSurface
+    expect(screen.queryByLabelText('SBN view')).toBeNull();
 
     // Verify all 5 ribbon category tabs exist
     const menuCategories = screen.getByRole('tablist', {

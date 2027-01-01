@@ -15,8 +15,8 @@ export already builds the relations diagram: table and view declarations
 with their fields, and one relation per foreign key with crow's-foot marks.
 This module picks that export by the endpoint's engine and says where each
 relation sits (host, instance, database and the containers of its native
-path); the browser groups them in nested DDN regions and merges them into
-the diagram with DDN's own source functions. Nothing here edits a diagram,
+path); the browser groups them in nested SBN regions and merges them into
+the diagram with SBN's own source functions. Nothing here edits a diagram,
 and no native SQL is run beyond the export's own catalog capture.
 """
 import hashlib
@@ -139,7 +139,7 @@ def catalog_model(service, server, request):
 
     The same authorised capture as ``catalog_diagram`` (so every registered
     relational engine is read through its own provider); the result is the
-    neutral model of ``catalog_model.build_model``, not DDN.
+    neutral model of ``catalog_model.build_model``, not SBN.
     """
     from . import catalog_model as neutral
     if (not isinstance(request, dict) or

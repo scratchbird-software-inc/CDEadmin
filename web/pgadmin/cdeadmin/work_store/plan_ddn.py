@@ -7,9 +7,9 @@
 #
 ##########################################################################
 
-"""The plan as DDN text, for the shared viewer (owner direction 2026-12-28; docs/PROJECT_MANAGER.md, Planning).
+"""The plan as SBN text, for the shared viewer (owner direction 2026-12-28; docs/PROJECT_MANAGER.md, Planning).
 
-Four views, each a profile the vendored DDN already has (checked with its verifier by ``tools/tests/test_work_planning.py``):
+Four views, each a profile the vendored SBN already has (checked with its verifier by ``tools/tests/test_work_planning.py``):
 
 ``gantt``       ``timeline.gantt@1``: tasks with parents (groups), progress and dependencies; releases, windows and milestones as rows with their days
 ``roadmap``     ``timeline.basic@1``: milestones, releases and windows only, one row each; a milestone or release (a single day) is a diamond
@@ -17,8 +17,8 @@ Four views, each a profile the vendored DDN already has (checked with its verifi
 ``resources``   ``resource.load@1``: the people with an assignee and hours a week, against their capacity in the directory
 
 This only writes text. It does no layout, drawing or tiling: the viewer draws what it is given (and when the viewer shows something different for the same text, the fault is
-this module's or Robin's, never DDN's). Element identifiers are stable (``pm::<id>``) so a saved view keeps its meaning when an item moves. Text is quoted by doubling the
-quote mark, as DDN does, and a line break becomes a space.
+this module's or Studio's, never SBN's). Element identifiers are stable (``pm::<id>``) so a saved view keeps its meaning when an item moves. Text is quoted by doubling the
+quote mark, as SBN does, and a line break becomes a space.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def gantt(items: list[Mapping], dependencies: list[Mapping], *, title='Plan') ->
     lines += ['view "plan" as "timeline.gantt@1"', '    with', '        id "plan"', '        title %s' % _q(title), '        selection', '            include']
     lines += _item_list(ids, '                ')
     lines += ['        projection', '            options', '                records'] + _item_list(ids, '                    ')
-    # DDN's critical_path option (2026-12-28, pull request 244): outlines the chain of tasks that decides the end date, from the dependencies in the file. It only shows.
+    # SBN's critical_path option (2026-12-28, pull request 244): outlines the chain of tasks that decides the end date, from the dependencies in the file. It only shows.
     lines += ['                progress "progress"'] + (['                critical_path true'] if deps else []) + ['                grid', '                    columns', '                        item', '                            field "label"',
               '                            title "Plan"', '                            kind "hierarchy"', '                            max_width 260',
               '                        item', '                            field "progress"', '                            title "Progress"', '                            kind "progress_ring"',
@@ -96,7 +96,7 @@ def gantt(items: list[Mapping], dependencies: list[Mapping], *, title='Plan') ->
 
 
 def roadmap(items: list[Mapping], *, title='Roadmap') -> str:
-    """Milestones, releases and windows only (a single-day milestone or release has no end, which DDN draws as a diamond)."""
+    """Milestones, releases and windows only (a single-day milestone or release has no end, which SBN draws as a diamond)."""
     chosen = [i for i in items if i['kind'] in ('milestone', 'release', 'window')]
     _check(chosen)
     lines = ['version ddn-next-1', '']
@@ -112,9 +112,9 @@ LANES = (('release', 'Releases'), ('milestone', 'Milestones'), ('window', 'Windo
 
 
 def roadmap_lanes(items: list[Mapping], *, title='Roadmap') -> str:
-    """The roadmap written as ``timeline.gantt@1`` with one parent record per lane (DDN's reply of 2026-12-28, item 2.2): a lane is a group, its releases,
+    """The roadmap written as ``timeline.gantt@1`` with one parent record per lane (SBN's reply of 2026-12-28, item 2.2): a lane is a group, its releases,
     milestones and windows are its children, and a group draws as a summary bar over the dates of its children. A single-day milestone or release has no end,
-    which DDN draws as a diamond. This is a test of whether the Gantt serves as a laned roadmap; the shipped roadmap is still ``roadmap``."""
+    which SBN draws as a diamond. This is a test of whether the Gantt serves as a laned roadmap; the shipped roadmap is still ``roadmap``."""
     chosen = [i for i in items if i['kind'] in ('milestone', 'release', 'window')]
     _check(chosen)
     lines = ['version ddn-next-1', '']
@@ -125,7 +125,7 @@ def roadmap_lanes(items: list[Mapping], *, title='Roadmap') -> str:
             continue
         lane_id = 'pm::lane::%s' % kind
         ids.append(lane_id)
-        # DDN (2026-12-29) says a group takes its children's earliest start and latest end and that dates written on it are not read, but the verifier at 2f86a8739
+        # SBN (2026-12-29) says a group takes its children's earliest start and latest end and that dates written on it are not read, but the verifier at 2f86a8739
         # still reports DDN-TIMELINE-DATE for a record with no dates, so they are written (and ignored) until that is settled.
         lines += ['element %s as "record"' % _q(lane_id), '    with', '        id %s' % _q(lane_id), '        title %s' % _q(label), '        metadata', '            x_record',
                   '                id %s' % _q(lane_id), '                label %s' % _q(label), '                start %s' % _q(min(r['starts_on'] for r in rows)),

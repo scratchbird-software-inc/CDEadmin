@@ -36,6 +36,6 @@ try {
   if(payload.some((part, index) => part.ordinal !== index + 1)) throw new Error();
   process.stdout.write(JSON.stringify({header, rows, native_payload: payload}));
 } catch {
-  process.stderr.write('Invalid native MySQL data DDN workspace.');
+  process.stderr.write('Invalid native MySQL data SBN workspace.');
   process.exitCode = 1;
 }

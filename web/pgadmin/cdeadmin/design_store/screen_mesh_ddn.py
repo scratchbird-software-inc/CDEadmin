@@ -7,10 +7,10 @@
 #
 ##########################################################################
 
-"""Screen Mesh Designer Store <-> DDN bridge, redaction & SR-F importer.
+"""Screen Mesh Designer Store <-> SBN bridge, redaction & SR-F importer.
 
 Implements the 2026-11-08, 2026-11-09 and 2026-11-10 owner decisions (F1-F4):
-- Scope boundary: ScratchRobin designs screen meshes (low-fidelity wireframes
+- Scope boundary: ScratchBird Studio designs screen meshes (low-fidelity wireframes
   and annotated screenshots) linked to catalog tables/columns, BI questions,
   dashboards and cubes. Working form builders and executable UI event scripts
   are strictly outside scope and rejected.
@@ -21,7 +21,7 @@ Implements the 2026-11-08, 2026-11-09 and 2026-11-10 owner decisions (F1-F4):
   (``control`` or ``ui.region`` -> ``ui.frame`` screen with bounded
   non-executable ``trigger`` / ``action`` metadata) in ``wireframe.flow@1`` and
   emits both per-screen wireframe views and the derived ``screen_flow`` view.
-- F3: Discovers and imports ScratchRobin's ``SR-F`` ``ui_descriptors`` forms
+- F3: Discovers and imports ScratchBird Studio's ``SR-F`` ``ui_descriptors`` forms
   (and optional QA screenshot manifests) as ``Draft`` screen meshes.
 - F4: Destructively replaces stored ``asset_blob`` screenshot bytes on region
   redaction so unredacted screenshot bytes are never retained in
@@ -56,9 +56,9 @@ from .service import (
 from .shared_ddn import StoreDDNProcess
 
 SCREEN_MESH_MODULE = 'scratchrobin.screen.mesh@1'
-# DDN profiles (retired our consumer patch 2026-12-09): screens and controls are drawn in wireframe.ui@2 (twelve controls, image regions), the screen flow in
+# SBN profiles (retired our consumer patch 2026-12-09): screens and controls are drawn in wireframe.ui@2 (twelve controls, image regions), the screen flow in
 # wireframe.flow@1 (navigation), and the catalog bindings (context elements and binds relations) in a view of the general ddn@1 profile, because a wireframe view
-# holds drawn content only. What DDN has no property for (form_reference, the screenshot asset, access_mode, a column's binding_id) is carried losslessly in the
+# holds drawn content only. What SBN has no property for (form_reference, the screenshot asset, access_mode, a column's binding_id) is carried losslessly in the
 # companion envelope record, not in a drawn property.
 WIREFRAME_PROFILE = 'wireframe.ui@2'
 FLOW_PROFILE = 'wireframe.flow@1'
@@ -95,7 +95,7 @@ LOGICAL_BINDING_KINDS = frozenset({
 })
 
 # Maps logical screen-mesh binding kinds onto designs.fdb binding.target_kind
-# and DDN context element roles.
+# and SBN context element roles.
 _BINDING_TARGET_MAP: dict[str, tuple[str, str, str]] = {
     'table': ('resource', 'table', 'binds'),
     'column': ('resource', 'field', 'bindfield'),
@@ -122,7 +122,7 @@ FORBIDDEN_WORKING_FORM_KEYS = frozenset({
     'executable_code',
 })
 
-# Sensitive principals and secrets must never enter DDN text or Git.
+# Sensitive principals and secrets must never enter SBN text or Git.
 FORBIDDEN_SECRET_KEYS = frozenset({
     'users',
     'grants',
@@ -177,12 +177,12 @@ def _scan_forbidden_keys(payload: Any, path: str = 'mesh') -> None:
             if lower in FORBIDDEN_WORKING_FORM_KEYS:
                 raise DesignStoreError(
                     f'Working form builders and executable UI handlers are '
-                    f'outside ScratchRobin Screen Mesh scope ({path}.{key})'
+                    f'outside ScratchBird Studio Screen Mesh scope ({path}.{key})'
                 )
             if lower in FORBIDDEN_SECRET_KEYS:
                 raise DesignStoreError(
                     f'Principals, grants and secrets cannot be stored in '
-                    f'Screen Mesh DDN ({path}.{key})'
+                    f'Screen Mesh SBN ({path}.{key})'
                 )
             _scan_forbidden_keys(val, f'{path}.{key}')
     elif isinstance(payload, list):
@@ -552,7 +552,7 @@ def read_png_pixel_rgb(png_bytes: bytes, x: int, y: int) -> tuple[int, ...]:
 
 
 # ---------------------------------------------------------------------------
-# Screen Mesh canonical model validation & DDN round-trip (F1, F2)
+# Screen Mesh canonical model validation & SBN round-trip (F1, F2)
 # ---------------------------------------------------------------------------
 
 
@@ -998,7 +998,7 @@ def screen_mesh_to_ddn(
 
     lines: list[str] = [
         f'version {DEFAULT_DIALECT}',
-        f'// ScratchRobin module: {SCREEN_MESH_MODULE}',
+        f'// ScratchBird Studio module: {SCREEN_MESH_MODULE}',
         '',
     ]
 
@@ -1021,7 +1021,7 @@ def screen_mesh_to_ddn(
             f'        id {_q(sid)}',
             f'        title {_q(scr["name"])}',
         ])
-        # form_reference and the screenshot's logical asset path have no DDN property: they are in the companion envelope (F4: never an unredacted hash).
+        # form_reference and the screenshot's logical asset path have no SBN property: they are in the companion envelope (F4: never an unredacted hash).
         if scr['notes']:
             lines.append(f'        description {_q(scr["notes"])}')
         lines.append('')
@@ -1194,7 +1194,7 @@ def screen_mesh_to_ddn(
 
     # 6. Companion envelope record (outside wireframe views so round-trip is
     #    100% lossless while views stay pure drawn content)
-    #    Note: screenshot_sha256 is stripped from the immutable DDN text
+    #    Note: screenshot_sha256 is stripped from the immutable SBN text
     #    envelope and resolved live from design_asset so F4 redaction never
     #    leaves unredacted blob hashes in design_version.ddn_text.
     sanitized_mesh = copy.deepcopy(mesh)
@@ -1262,7 +1262,7 @@ def screen_mesh_to_ddn(
 
 
 def _bounds_to_fractions(bounds: Mapping[str, float], width: float, height: float) -> dict[str, float]:
-    """A control's pixel box as DDN's ``x_ui.bounds``: fractions of its screen (0 to 1), clamped, so DDN draws it in the same place at any size."""
+    """A control's pixel box as SBN's ``x_ui.bounds``: fractions of its screen (0 to 1), clamped, so SBN draws it in the same place at any size."""
     w, h = float(width) or 1.0, float(height) or 1.0
     x = min(max(float(bounds['x']) / w, 0.0), 1.0)
     y = min(max(float(bounds['y']) / h, 0.0), 1.0)
@@ -1298,7 +1298,7 @@ def _detect_ddn_handdrawn(blocks: list[dict[str, Any]]) -> bool:
 
 
 def ddn_to_screen_mesh(ddn_text: str) -> dict[str, Any]:
-    """Parse a Screen Mesh DDN document back into its canonical model."""
+    """Parse a Screen Mesh SBN document back into its canonical model."""
     blocks = _parse_blocks(ddn_text)
     ddn_has_handdrawn = _detect_ddn_handdrawn(blocks)
     for blk in blocks:
@@ -1332,7 +1332,7 @@ def ddn_to_screen_mesh(ddn_text: str) -> dict[str, Any]:
                     ),
                 }
 
-    # Fallback parser for hand-written wireframe.ui@2 DDN documents
+    # Fallback parser for hand-written wireframe.ui@2 SBN documents
     screens: list[dict[str, Any]] = []
     controls: list[dict[str, Any]] = []
     regions: list[dict[str, Any]] = []
@@ -1374,7 +1374,7 @@ def ddn_to_screen_mesh(ddn_text: str) -> dict[str, Any]:
             controls.append(ctrl_item)
     if not screens:
         raise DesignStoreError(
-            'DDN document does not contain a valid Screen Mesh'
+            'SBN document does not contain a valid Screen Mesh'
         )
     valid_sids = {s['id'] for s in screens}
     if controls or regions:
@@ -1385,7 +1385,7 @@ def ddn_to_screen_mesh(ddn_text: str) -> dict[str, Any]:
         for r in regions:
             if r.get('screen_id') not in valid_sids:
                 r['screen_id'] = first_sid
-    # DDN's x_ui.bounds are fractions of the screen; the mesh keeps pixels. A hand-written file does not say how big a screen is, so a screen with no size has the
+    # SBN's x_ui.bounds are fractions of the screen; the mesh keeps pixels. A hand-written file does not say how big a screen is, so a screen with no size has the
     # model's default (960 by 640) and the proportions are what is preserved.
     sizes = {sc['id']: (float(sc.get('width') or 960), float(sc.get('height') or 640)) for sc in screens}
     for item in (*controls, *regions):
@@ -1569,7 +1569,7 @@ def descriptor_form_to_screen_mesh(
     form_reference: str | None = None,
     descriptors_root: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Convert a ScratchRobin ``SR-F`` descriptor form into a Draft mesh (F3).
+    """Convert a ScratchBird Studio ``SR-F`` descriptor form into a Draft mesh (F3).
 
     Returns ``(mesh_model, loss_report)`` documenting non-visual descriptor
     rules (``visible_when``, ``enabled_when``, provider gaps) omitted from the
@@ -1712,7 +1712,7 @@ def descriptor_form_to_screen_mesh(
 
 
 class ScreenMeshSync:
-    """Coordinates ``screen`` designs in ``designs.fdb`` with DDN & blobs."""
+    """Coordinates ``screen`` designs in ``designs.fdb`` with SBN & blobs."""
 
     def __init__(
         self,
@@ -2084,7 +2084,7 @@ class ScreenMeshSync:
         descriptors_root: Path | None = None,
         note: str = '',
     ) -> dict[str, Any]:
-        """Import a ScratchRobin ``SR-F`` descriptor form as Draft (F3)."""
+        """Import a ScratchBird Studio ``SR-F`` descriptor form as Draft (F3)."""
         mesh, loss_report = descriptor_form_to_screen_mesh(
             engine=engine,
             form_key=form_key,

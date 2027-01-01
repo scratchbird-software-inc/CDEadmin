@@ -142,7 +142,7 @@ class ReplicationTemporaryTransport:
                     raise TemporarySlotError('The temporary replication owner changed before attachment')
                 connection = psycopg.connect(**{**parameters, 'replication': 'database', 'autocommit': True,
                     'connect_timeout': 5, 'client_encoding': 'UTF8',
-                    'application_name': 'ScratchRobin repl temp ' + record['job_id']})
+                    'application_name': 'SBStudio repl temp ' + record['job_id']})
                 native = ReplicationTemporarySlots(connection, record['source'])
                 jobs.update(record, native_resource_open_returned=True, native_resource_id=native.resource_id,
                     backend_pid=native.backend_pid, backend_started_epoch=None, source_role_identity=native.source,

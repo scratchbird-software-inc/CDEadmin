@@ -1,4 +1,4 @@
-"""Documentary DDN export scope, exact metadata and generation admission."""
+"""Documentary SBN export scope, exact metadata and generation admission."""
 import json
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -148,7 +148,7 @@ def test_host_native_capture_does_not_require_a_large_visual_document():
     from decimal import Decimal
     from pgadmin.cdeadmin.workspace.firebird_catalog_import import read_catalog, compare_catalogs
     rows = [resource('large', exact=2**100, decimal=0.125, definition='x' * 2100000)]
-    with pytest.raises(ValueError, match='paired DDN per-file limit'):
+    with pytest.raises(ValueError, match='paired SBN per-file limit'):
         export(rows)
     captured = export(rows, native_model=True)
     assert captured['rows']['large']['native']['exact'] == 2**100

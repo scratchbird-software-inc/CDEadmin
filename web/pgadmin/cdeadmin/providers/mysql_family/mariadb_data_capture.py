@@ -79,7 +79,7 @@ def capture(connection, database, resource_id, *, endpoint_id, target_id, expect
                        ' FROM ' + identifier(database) + '.' + identifier(name) + ' LIMIT ?', (row_limit + 1,))
         schema = {'columns': columns(stream)}
         if not schema['columns'] or len(schema['columns']) > 256:
-            raise ValueError('DDN data capture needs 1–256 visible columns')
+            raise ValueError('SBN data capture needs 1–256 visible columns')
         description = stream.description
         records = []
         size = len(json.dumps({'schema': schema, 'native_columns': layout}, ensure_ascii=False).encode('utf8'))

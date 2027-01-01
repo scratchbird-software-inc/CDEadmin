@@ -79,7 +79,7 @@ Show earlier saved states, compare them and restore one.
 
 Attach a file, photo or link to the item.
 
-**Behaviour.** Attachments are stored in the local store, marked sensitive on request and never leave Robin automatically.
+**Behaviour.** Attachments are stored in the local store, marked sensitive on request and never leave Studio automatically.
 
 **Variants.** Kind: File, Photo, Link.
 

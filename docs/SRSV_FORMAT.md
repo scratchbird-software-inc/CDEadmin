@@ -1,4 +1,4 @@
-# SRSV: the ScratchRobin save file (specification, draft 1)
+# SRSV: the ScratchBird Studio save file (specification, draft 1)
 
 Owner direction, 28 December 2026. Status: **specification only; nothing is built.** It is written now so each module's store is designed to fit it. Open decisions are in section 10.
 

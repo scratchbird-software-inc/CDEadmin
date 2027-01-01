@@ -9,8 +9,8 @@
 
 """Job status workflow (docs/ANALYTICS_JOB_MODEL.md section 8, approved 2026-12-01).
 
-The job statuses are WIP, DRAFT, PENDING and APPROVED.  They are stored in the DDN as the four canonical DDN statuses
-(WIP = Draft, DRAFT = In-progress, PENDING = In-review, APPROVED = Accepted), so DDN's own meaning is unchanged and only
+The job statuses are WIP, DRAFT, PENDING and APPROVED.  They are stored in the SBN as the four canonical SBN statuses
+(WIP = Draft, DRAFT = In-progress, PENDING = In-review, APPROVED = Accepted), so SBN's own meaning is unchanged and only
 the label differs.  DEPRECATED is not a job status: it is recorded in the project, with a pointer to the replacement or
 to the archive (``Deprecation``).
 
@@ -30,7 +30,7 @@ PENDING = 'PENDING'
 APPROVED = 'APPROVED'
 JOB_STATUSES = (WIP, DRAFT, PENDING, APPROVED)
 
-#: Stored form: the DDN's own status names.
+#: Stored form: the SBN's own status names.
 DDN_STATUS = {WIP: 'draft', DRAFT: 'in_progress', PENDING: 'in_review', APPROVED: 'accepted'}
 _FROM_DDN = {value: key for key, value in DDN_STATUS.items()}
 
@@ -59,7 +59,7 @@ def from_ddn(ddn_status: str) -> str:
     try:
         return _FROM_DDN[ddn_status]
     except KeyError:
-        raise StatusError(f'Unknown DDN status {ddn_status!r}') from None
+        raise StatusError(f'Unknown SBN status {ddn_status!r}') from None
 
 
 class Policy:
@@ -127,7 +127,7 @@ def new_revision(job: Mapping, *, user=None, policy: Policy | None = None) -> di
 
 @dataclass(frozen=True)
 class Deprecation:
-    """The project's record that an approved job is retired (never stored in the job's DDN)."""
+    """The project's record that an approved job is retired (never stored in the job's SBN)."""
     job_id: str
     revision: int
     target_kind: str                 # 'replacement' or 'archive'

@@ -68,8 +68,8 @@ from pgadmin.cdeadmin.design_store import (  # noqa: E402
     uuid7,
 )
 from config_store import DEFAULT_CONFIG_DB, FIRST_USER_SQL, open_config  # noqa: E402
-from pgadmin.cdeadmin.design_store.robin_scene_engine import (  # noqa: E402
-    compile_robin_scene,
+from pgadmin.cdeadmin.design_store.studio_scene_engine import (  # noqa: E402
+    compile_studio_scene,
 )
 
 
@@ -1140,7 +1140,7 @@ def upgrade_all_models(
 
         for did, pid, key, kind, _title, ddn_text, el_cnt in all_designs:
             t_c0 = time.perf_counter()
-            scene = compile_robin_scene(ddn_text, use_cache=True)
+            scene = compile_studio_scene(ddn_text, use_cache=True)
             dt_ms = (time.perf_counter() - t_c0) * 1000.0
             items = scene["summary"]["node_count"] + scene["summary"]["widget_count"]
             if items == 0:
@@ -1149,11 +1149,11 @@ def upgrade_all_models(
                 if el_cnt == 0:
                     incomplete_erd_levels.append((pid, key, "element_table", 0))
                 for lvl_view in ("erd_conceptual", "erd_logical", "erd_physical", "erd_deployment"):
-                    lvl_scene = compile_robin_scene(ddn_text, view_id=lvl_view, use_cache=True)
+                    lvl_scene = compile_studio_scene(ddn_text, view_id=lvl_view, use_cache=True)
                     if lvl_scene["summary"]["node_count"] == 0:
                         incomplete_erd_levels.append((pid, key, lvl_view, 0))
                 if key == "frappe-enterprise-master-150-erd":
-                    phys_150 = compile_robin_scene(ddn_text, view_id="erd_physical", use_cache=False)
+                    phys_150 = compile_studio_scene(ddn_text, view_id="erd_physical", use_cache=False)
                     master_bench_ms = round(dt_ms, 2)
                     master_tiles = phys_150["summary"]["tile_count"]
                     master_edges = phys_150["summary"]["edge_count"]

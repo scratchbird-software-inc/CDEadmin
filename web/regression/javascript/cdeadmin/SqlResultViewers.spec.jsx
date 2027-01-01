@@ -98,7 +98,7 @@ describe('geometry cells (GEO-03)', () => {
     expect(found).toMatchObject({skippedNull: 1, beyondLimit: 1, srid: 4326});
   });
 
-  test('builds a geo.outline DDN workspace; none when nothing can be drawn', () => {
+  test('builds a geo.outline SBN workspace; none when nothing can be drawn', () => {
     const found = collectGeometries([{row_number: 1, values: {g: cases.polygon_ewkb_4326.hex}}], 'g');
     const workspace = geometryWorkspace(found.features, found.srid);
     expect(workspace).toMatchObject({entry: 'spatial.ddn', view: 'spatial'});
@@ -153,7 +153,7 @@ describe('graph panel hands the result to the host and the shared viewer (GRV-01
     fireEvent.click(screen.getByRole('button', {name: 'Generate'}));
     await waitFor(() => expect(callHost).toHaveBeenCalledWith('result_chart', {chart_type: 'line', x: 'region', y: ['sales']}));
     expect(await screen.findByText('Drawing 2 rows.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText('Rendering DDN view')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Rendering SBN view')).toBeNull());
     fireEvent.click(screen.getByRole('button', {name: 'Generate'}));
     expect(await screen.findByText('Column cost is an array.')).toBeInTheDocument();
   });
@@ -165,7 +165,7 @@ describe('graph panel hands the result to the host and the shared viewer (GRV-01
     fireEvent.click(await screen.findByRole('option', {name: ROW_NUMBER}));
     fireEvent.click(screen.getByRole('button', {name: 'Generate'}));
     expect(await screen.findByText(/Drawing 500 of 900 rows/)).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText('Rendering DDN view')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Rendering SBN view')).toBeNull());
   });
 });
 
@@ -175,7 +175,7 @@ describe('geometry panel', () => {
     {row_number: 2, values: {g: 'bad'}},
     {row_number: 3, values: {g: null}},
   ];
-  const settled = () => waitFor(() => expect(screen.queryByText('Rendering DDN view')).toBeNull());
+  const settled = () => waitFor(() => expect(screen.queryByText('Rendering SBN view')).toBeNull());
   test('draws decodable values and lists the ones it could not', async () => {
     render(<Geometry rows={geoRows} geometryColumns={['g']} column="g" />);
     await settled();

@@ -420,7 +420,7 @@ def test_du_aud_21_storage_header_inspection_upgrade_downgrade_and_encryption(tm
         assert h_latest['database_header']['serialization_compatibility'] == 69
         assert h_latest['compatible_with_runtime'] is True
         assert h_latest['compatible_with_runtime_1_5_2'] is False
-        # A file Robin creates (migration default) stays openable by DuckDB 1.5.x.
+        # A file Studio creates (migration default) stays openable by DuckDB 1.5.x.
         made = storage_lifecycle.migrate_storage_profile(
             {'database': str(latest_file), 'filesystem_root': str(tmp_path)}, {'target_path': 'default_target.duckdb'}
         )

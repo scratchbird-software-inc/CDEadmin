@@ -43,14 +43,14 @@ function normalizeLocale(value, fallback) {
 const languages = () => table.languages.map((row) => ({...row}));
 const directionOf = (code) => (table.languages.find((row) => row.code === normalizeLocale(code)) || {}).dir || 'ltr';
 
-// The DDN language pack uses the same codes, so the interface language is also the DDN tools' language: DDN reads the reader's saved choice from this key.
+// The SBN language pack uses the same codes, so the interface language is also the SBN tools' language: SBN reads the reader's saved choice from this key.
 const DDN_LANGUAGE_KEY = 'ddn.language.v1';
 const ddnLanguage = (code) => (table.languages.find((row) => row.code === normalizeLocale(code)) || {}).ddn || DEFAULT_LOCALE;
 
 function applyDdnLanguage(code, storage) {
   const target = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
   if (!target) return ddnLanguage(code);
-  try { target.setItem(DDN_LANGUAGE_KEY, ddnLanguage(code)); } catch (error) { /* storage unavailable: DDN keeps its own choice */ }
+  try { target.setItem(DDN_LANGUAGE_KEY, ddnLanguage(code)); } catch (error) { /* storage unavailable: SBN keeps its own choice */ }
   return ddnLanguage(code);
 }
 

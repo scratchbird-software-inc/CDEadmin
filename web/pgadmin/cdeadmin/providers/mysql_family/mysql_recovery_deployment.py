@@ -195,7 +195,7 @@ def execute(directory):
             return
         unit_path=Path(observed['unit_path']);unit_root=unit_path.parent.resolve(strict=True);info=unit_root.stat()
         command=[observed['python']['path'],'-u',str(launcher),str(target)]
-        unit='[Unit]\nDescription=Recovered MySQL staged through ScratchRobin\nAfter=network.target\n[Service]\nType=simple\nExecStart=:'+ ' '.join(installation.argument(arg) for arg in command)+'\nTimeoutStopSec=90\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n'
+        unit='[Unit]\nDescription=Recovered MySQL staged through ScratchBird Studio\nAfter=network.target\n[Service]\nType=simple\nExecStart=:'+ ' '.join(installation.argument(arg) for arg in command)+'\nTimeoutStopSec=90\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n'
         plan={'selected_service':{'manager':'systemd','name':observed['selected']['service']},'path':str(unit_path),
             'parent_identity':[info.st_dev,info.st_ino],'unit_text':unit,'unit_sha256':hashlib.sha256(unit.encode()).hexdigest(),
             'manager':observed['programs']['systemctl'],'validator':observed['programs']['systemd-analyze']}

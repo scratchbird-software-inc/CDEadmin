@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-// Planning (docs/PROJECT_MANAGER.md, Planning): tasks, milestones, releases and maintenance windows with their dependencies, and four views of them drawn by the shared DDN
+// Planning (docs/PROJECT_MANAGER.md, Planning): tasks, milestones, releases and maintenance windows with their dependencies, and four views of them drawn by the shared SBN
 // viewer from text the host writes (work_store/plan_ddn.py): Gantt, roadmap, calendar and workload. This screen asks and shows; the host decides every rule.
 
 import {useCallback, useEffect, useState} from 'react';

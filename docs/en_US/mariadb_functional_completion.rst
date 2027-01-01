@@ -341,7 +341,7 @@ authentication clauses are discarded before reaching exported metadata. Reviews
 expire after five minutes, persist uncertainty before dispatch, preserve an
 acknowledged prefix and never replay after refusal, lost replies or restart.
 Native server DDL is not atomic. Use an exclusive administration window; advisory
-locks coordinate ScratchRobin only. Recent scoped receipts can be reopened.
+locks coordinate ScratchBird Studio only. Recent scoped receipts can be reopened.
 
 Typed relation-data DDN imports use the paired DDN reader and exact native column
 layouts. They preserve zero AUTO_INCREMENT values, invisible columns, unsigned

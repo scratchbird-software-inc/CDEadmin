@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////
 
 // The Diagrams tool (owner direction 2026-11-06): named diagrams with default
-// settings, crow's foot by default, stored as DDN workspace project assets.
+// settings, crow's foot by default, stored as SBN workspace project assets.
 import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {withTheme} from '../fake_theme';
 import {libraries, setupDDNDOM} from './ddnTestRuntime';
@@ -66,7 +66,7 @@ describe('Diagrams tool', () => {
     }
   });
 
-  it('writes a new, empty view that DDN verifies for every available notation', async () => {
+  it('writes a new, empty view that SBN verifies for every available notation', async () => {
     for(const item of DIAGRAM_NOTATIONS.filter((value) => value.available)) {
       const payload = newDiagramAsset({projectId: 'models', name: 'Order "core" model',
         notation: item.id, random: () => 'abc'});
@@ -97,7 +97,7 @@ describe('Diagrams tool', () => {
     expect(isDiagramAsset(dashboardDraft)).toBe(false);
   });
 
-  it('refuses to store a diagram that DDN does not admit', async () => {
+  it('refuses to store a diagram that SBN does not admit', async () => {
     const client = {saveAsset: jest.fn()};
     const refusing = {viewer: {...libraries.viewer,
       verifySourcesWithModel: async () => ({report: {outcome: 'invalid',

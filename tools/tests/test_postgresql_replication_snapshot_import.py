@@ -47,7 +47,7 @@ def consumer(selected):
 
 def cursor_for(native, selected, *, after=None, execute=None):
     row = (selected['source']['database'], selected['source']['authenticated_principal'],
-           'ScratchRobin repl temp ' + selected['exporter_job_id'], '1792555457.624842', 'walsender')
+           'SBStudio repl temp ' + selected['exporter_job_id'], '1792555457.624842', 'walsender')
     cursor = Mock()
     cursor.fetchone.side_effect = [row, row if after is None else after]
     def default(command, parameters=None):

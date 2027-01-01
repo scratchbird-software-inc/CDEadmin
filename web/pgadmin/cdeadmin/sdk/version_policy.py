@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Which server versions ScratchRobin admits: the ones the engine's own project still supports.
+"""Which server versions ScratchBird Studio admits: the ones the engine's own project still supports.
 
 Owner direction, 11 December 2026 (extends the 8 November 2026 PostgreSQL decision to MySQL, MariaDB, Firebird and DuckDB): a
 version the originating project still supports is supported here; a version it has stopped supporting is not. PostgreSQL keeps its
@@ -136,9 +136,9 @@ def admission_error(engine: str, name: str, version, today: date | None = None) 
     if found == 'ended':
         _series, entry = entry_of(engine, version)
         return (f'{name} {version} is no longer supported by the {name} project (support ended {entry.end.isoformat()}); '
-                'ScratchRobin supports the versions the project supports')
+                'ScratchBird Studio supports the versions the project supports')
     if found == 'unlisted':
-        return (f'{name} {version} is outside the support table ScratchRobin carries (read {READ_ON.isoformat()}); '
+        return (f'{name} {version} is outside the support table ScratchBird Studio carries (read {READ_ON.isoformat()}); '
                 'update version_policy.py from the project\'s support page')
     return f'{name} runtime version {version!r} could not be read'
 

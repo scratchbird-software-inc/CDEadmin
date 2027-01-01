@@ -41,7 +41,7 @@ def main():
     from pgadmin import create_app
     from pgadmin.model import User
     from reference_engine_demos.register_demo_profiles import register
-    app = create_app('ScratchRobin-navigator-QA')
+    app = create_app('SBStudio-navigator-QA')
     app.PGADMIN_INT_KEY = ''  # Same loopback desktop mode as the entry point.
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_EXTERNAL_AUTH_SOURCE = 'internal'

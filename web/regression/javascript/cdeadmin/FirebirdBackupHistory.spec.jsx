@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// ScratchRobin CDE Administrator — native backup history form
+// ScratchBird Studio — native backup history form
 // Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 /////////////////////////////////////////////////////////////

@@ -783,7 +783,7 @@ export function BIDesignerSurface({
             sessionState.workspace?.files?.[sessionState.workspace?.entry] || '',
         });
       }
-      setBannerMessage('Exported BI DDN text.');
+      setBannerMessage('Exported BI SBN text.');
     } catch (err) {
       setSurfaceError(err?.message || String(err));
     } finally {
@@ -1895,7 +1895,7 @@ export function BIDesignerSurface({
               },
               {
                 id: 'bi-export-ddn',
-                label: gettext('Export DDN'),
+                label: gettext('Export SBN'),
                 onClick: handleExportDdn,
               },
               {
@@ -2523,7 +2523,7 @@ export function BIDesignerSurface({
           const idx = vals.indexOf(cur);
           const nextView = vals[(idx + 1) % vals.length];
           setActiveView(nextView);
-          setBannerMessage(gettext('Switched BI DDN view to %s.', nextView));
+          setBannerMessage(gettext('Switched BI SBN view to %s.', nextView));
         }
         return;
       }
@@ -2640,7 +2640,7 @@ export function BIDesignerSurface({
   const ddnViewSelectNode = (
     <Box sx={{minWidth: 180}}>
       <Select
-        label={gettext('DDN view')}
+        label={gettext('SBN view')}
         size="small"
         value={
           activeView ||
@@ -2865,7 +2865,7 @@ export function BIDesignerSurface({
         </Panel>
       )}
 
-      {/* Main DDN Viewer Surface + Optional Accessible Data Table */}
+      {/* Main SBN Viewer Surface + Optional Accessible Data Table */}
       <Box
         sx={{
           flex: 1,
@@ -3280,7 +3280,7 @@ export function BIDesignerSurface({
             },
             {
               id: 'dataflow',
-              label: 'Query Dataflow (DDN)',
+              label: 'Query Dataflow (SBN)',
               render: () => (
                 <Stack gap="standard">
                   <Stack direction="row" gap="compact" alignItems="center">
@@ -3291,8 +3291,8 @@ export function BIDesignerSurface({
                       onClick={renderQueryDataflow}
                     >
                       {queryDdnFlow
-                        ? 'Refresh DDN Query Dataflow'
-                        : 'Render DDN Query Dataflow'}
+                        ? 'Refresh SBN Query Dataflow'
+                        : 'Render SBN Query Dataflow'}
                     </Button>
                     {(queryDdnFlow?.stages || []).map((st) => (
                       <Badge
@@ -3312,7 +3312,7 @@ export function BIDesignerSurface({
                   ))}
                   {queryDdnFlow?.files ? (
                     <Box
-                      aria-label="BI Query DDN Dataflow"
+                      aria-label="BI Query SBN Dataflow"
                       sx={{
                         height: 280,
                         border: '1px solid',
@@ -3328,7 +3328,7 @@ export function BIDesignerSurface({
                     </Box>
                   ) : (
                     <Banner status="info">
-                      Render the server-computed DDN query dataflow to inspect
+                      Render the server-computed SBN query dataflow to inspect
                       base tables, join edges, fan-out risk, and output
                       projections on the shared DDNViewerSurface.
                     </Banner>
@@ -3590,7 +3590,7 @@ export function BIDesignerSurface({
         <Stack gap="standard">
           <FormReference formKey="bi-designer-query" />
           <Banner status="info">
-            Searches existing BI questions first and proposes only a Draft DDN
+            Searches existing BI questions first and proposes only a Draft SBN
             checkpoint. AI agents never accept, merge or publish.
           </Banner>
           <TextField
@@ -3601,7 +3601,7 @@ export function BIDesignerSurface({
             }
           />
           <SecretField
-            label="Bring-Your-Own-Key (never persisted in DDN or store)"
+            label="Bring-Your-Own-Key (never persisted in SBN or store)"
             allowReveal
             value={aiDraft.byokApiKey}
             onChange={(e) =>
@@ -4508,7 +4508,7 @@ export function BIDesignerSurface({
       {/* 11. Git Sync Dialog */}
       <Dialog
         open={gitOpen}
-        title="BI DDN Git Synchronization (Secrets Excluded)"
+        title="BI SBN Git Synchronization (Secrets Excluded)"
         size="medium"
         busy={busy}
         onClose={() => setGitOpen(false)}
@@ -4518,7 +4518,7 @@ export function BIDesignerSurface({
             <Button onClick={() => handleGitAction('drift')}>Check Drift</Button>
             <Button onClick={() => handleGitAction('load')}>Load from Git</Button>
             <Button intent="primary" onClick={() => handleGitAction('save')}>
-              Save DDN to Git
+              Save SBN to Git
             </Button>
           </>
         }
@@ -4534,7 +4534,7 @@ export function BIDesignerSurface({
               }
             />
             <TextField
-              label="DDN Relative Path"
+              label="SBN Relative Path"
               value={gitDraft.path}
               onChange={(e) =>
                 setGitDraft((c) => ({...c, path: e.target.value}))

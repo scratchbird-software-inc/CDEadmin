@@ -230,7 +230,7 @@ function QueryCorrelation({session, invoke}) {
   const [error, setError] = useState('');
   return <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
     {error && <Banner status="error">{error}</Banner>}
-    {!rows.length ? <EmptyState message="The selected trace has no evidenced ScratchRobin correlations." /> :
+    {!rows.length ? <EmptyState message="The selected trace has no evidenced ScratchBird Studio correlations." /> :
       <DataGrid gridId="tracing/query-correlation" aria-label="Trace query correlations" rows={rows}
         readOnly enableRowSelect rowKeyGetter={(row) => row.id}
         onItemEnter={(row) => {
@@ -247,7 +247,7 @@ QueryCorrelation.propTypes = {session: PropTypes.object, invoke: PropTypes.func}
 
 function IngestionSampling({session, invoke, currentUser}) {
   const [sourceText, setSourceText] = useState(JSON.stringify(session.content.sourceConfigs[0] ?? {
-    id: 'internal', name: 'ScratchRobin internal tracing', sourceType: 'cdeadmin_internal',
+    id: 'internal', name: 'ScratchBird Studio internal tracing', sourceType: 'cdeadmin_internal',
     enabled: true, endpoint: null, providerId: null, resourceRef: null, credentialRef: null,
     transport: {}, sensitivityPolicyId: null, nativeDetails: {}}, null, 2));
   const [policyText, setPolicyText] = useState(JSON.stringify(session.content.samplingPolicies[0] ?? {
@@ -334,7 +334,7 @@ function TracingInspector({session}) {
     <Box component="h3">Attributes</Box><StructuredPayloadCard compact value={span?.attributes ?? {}} />
     <Box component="h3">Events</Box><Box>{span?.events.length ?? 0}</Box>
     <Box component="h3">Links</Box><Box>{span?.links.length ?? 0}</Box>
-    <Box component="h3">ScratchRobin correlation</Box><Box>{span?.correlationRefs.length ?? 0}</Box>
+    <Box component="h3">ScratchBird Studio correlation</Box><Box>{span?.correlationRefs.length ?? 0}</Box>
     {trace && <Badge label={trace.status} />}</Box>;
 }
 TracingInspector.propTypes = {session: PropTypes.object};

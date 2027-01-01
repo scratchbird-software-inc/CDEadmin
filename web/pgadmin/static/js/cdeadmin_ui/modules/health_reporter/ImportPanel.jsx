@@ -50,7 +50,7 @@ export default function ImportPanel({client}) {
     <Box data-testid="health-import" sx={{padding: 2}}>
       <CommandBinder commands={commands} />
       <Stack sx={{gap: 1.5}}>
-        <p style={{margin: 0}}>{gettext('Read a Nagios configuration from this machine, see what Robin could not take, then import it. A preview keeps nothing. An import replaces the configuration Robin holds. It never turns on running commands; that stays off until an administrator enables it.')}</p>
+        <p style={{margin: 0}}>{gettext('Read a Nagios configuration from this machine, see what Studio could not take, then import it. A preview keeps nothing. An import replaces the configuration Studio holds. It never turns on running commands; that stays off until an administrator enables it.')}</p>
         <Box ref={field} sx={{display: 'flex', gap: 2, alignItems: 'flex-end', flexWrap: 'wrap'}}>
           <TextField label={gettext('Main configuration file (nagios.cfg)')} value={path} onChange={(event) => setPath(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') run(false); }} />

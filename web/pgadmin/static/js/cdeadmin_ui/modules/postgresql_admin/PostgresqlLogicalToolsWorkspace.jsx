@@ -264,7 +264,7 @@ export default function PostgresqlLogicalToolsWorkspace({
         <Stack gap="sm">
           <Banner status="info">
             {gettext(
-              'Provides logical backup and restore in the pg_dump custom and plain formats, run by ScratchRobin itself, streaming COPY CSV import/export, fast catalog search, and reviewed bulk privilege grants.'
+              'Provides logical backup and restore in the pg_dump custom and plain formats, run by ScratchBird Studio itself, streaming COPY CSV import/export, fast catalog search, and reviewed bulk privilege grants.'
             )}
           </Banner>
           {error && <ValidationMessage status="error">{error}</ValidationMessage>}

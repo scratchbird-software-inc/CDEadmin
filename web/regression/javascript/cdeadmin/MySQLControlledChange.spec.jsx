@@ -8,7 +8,7 @@ afterAll(() => {window.innerHeight=viewport;});
 const execution={method:'native',algorithm:'INPLACE',lock:'NONE',lock_wait_seconds:5,timeout_seconds:30};
 const receipt={review_id:'review',review_digest:'exact-review',state:'reviewed',plan:{operations:[{execution}]}};
 
-describe('controlled MySQL DDN execution',() => {
+describe('controlled MySQL SBN execution',() => {
   it('binds explicit execution to the exact reviewed token and registered database',async () => {
     const post=jest.fn().mockResolvedValue({...receipt,state:'unknown_outcome',controlled_job:{state:'running'}}),onReceipt=jest.fn();
     const mounted=render(<Component post={post} databaseTargetId="target" review={receipt} confirmed={false} onReceipt={onReceipt} />);

@@ -151,7 +151,7 @@ class Connector:
         if (getattr(module, '__name__', '') == 'mariadb' and
                 not hasattr(module._mariadb.cursor, 'cdeadmin_checked_fetch_errors')):
             raise RelationalClientError(
-                'Rebuild the ScratchRobin MariaDB connector: native unbuffered '
+                'Rebuild the ScratchBird Studio MariaDB connector: native unbuffered '
                 'fetch error handling is required')
         self.module = module
         self._key = secrets.token_bytes(32)

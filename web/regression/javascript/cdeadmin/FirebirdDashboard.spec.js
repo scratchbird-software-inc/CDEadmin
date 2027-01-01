@@ -1,7 +1,7 @@
 import viewer, { setupDDNDOM, metricRows, libraries } from './ddnTestRuntime';
 import { firebirdDashboardFiles, firebirdFleetFiles } from 'sources/cdeadmin_ui/integrations/ddn/firebirdDashboard';
 import { validatePublication, bindPublication } from 'sources/cdeadmin_ui/integrations/ddn/dashboardPublication.mjs';
-describe('Firebird native dashboard DDN bindings', () => {
+describe('Firebird native dashboard SBN bindings', () => {
   beforeAll(setupDDNDOM);
   const sample = {
     status: 'available',
@@ -26,7 +26,7 @@ describe('Firebird native dashboard DDN bindings', () => {
       allocated_bytes: '9007199254740993000'
     }
   };
-  it.each(['database', 'server'])('renders actual DDN panels for %s without editor dependencies', async scope => {
+  it.each(['database', 'server'])('renders actual SBN panels for %s without editor dependencies', async scope => {
     const files = firebirdDashboardFiles({
       state: 'collecting',
       sample_age_seconds: 1,

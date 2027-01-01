@@ -206,9 +206,9 @@ function LegacyAppMenuBar() {
     <StyledBox ref={menuRef} data-test="app-menu-bar">
       <div className='AppMenuBar-logo'
         data-cdeadmin-qa-key='application.brand.scratchrobin'
-        aria-label='ScratchRobin CDE Administrator'>
+        aria-label='ScratchBird Studio'>
         <Icon iconKey='tool.scratchrobin' tone='dark' decorative />
-        <span>ScratchRobin</span>
+        <span>ScratchBird Studio</span>
       </div>
       <div className='AppMenuBar-menus'>
         {pgAdmin.Browser.MainMenus?.map((menu)=>{

@@ -1,4 +1,4 @@
-"""Displays of a job: validation and the DDN document drawn by the shared viewer."""
+"""Displays of a job: validation and the SBN document drawn by the shared viewer."""
 import datetime
 import decimal
 
@@ -46,7 +46,7 @@ def test_the_document_has_the_data_and_a_view_in_the_charts_profile():
     assert text.startswith('version ddn-next-1') and 'view "display_view" as "chart.basic@1"' in text
     assert 'mark "bar"' in text and 'x "status"' in text and 'y "n"' in text
     assert 'item 12.5' in text and 'item "2026-11-01"' in text
-    info = inspect_ddn_text(text)                                       # the repo's own DDN reader accepts it
+    info = inspect_ddn_text(text)                                       # the repo's own SBN reader accepts it
     assert [v['id'] for v in info['views']] == ['display_view']
 
 
@@ -72,10 +72,10 @@ def test_an_empty_result_still_makes_a_valid_document():
 
 
 def test_the_viewer_document_is_drawn_as_a_chart_card_by_the_scene_engine():
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     d = normalize_display({'name': 'Priority', 'chart_type': 'bar', 'datasources': ['orders'], 'mapping': {'x': 'status', 'y': 'n'}}, SOURCES)
     text = viewer_ddn(d, ['status', 'n', '_locally_edited'], [['open', 3, False], ['closed', 1, False], ['scheduled', 2, True]])
-    scene = compile_robin_scene(text, view_id='question_chart')
+    scene = compile_studio_scene(text, view_id='question_chart')
     assert scene['summary']['widget_count'] == 1
     from pgadmin.cdeadmin.design_store.bi_ddn import ddn_to_question
     q = ddn_to_question(text)['question']
@@ -247,9 +247,9 @@ def test_how_the_card_draws_travels_with_the_chart_and_the_mapping_is_kept():
 
 
 def test_the_scene_engine_hands_the_card_its_settings():
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     d = normalize_display({'name': 'm', 'chart_type': 'bar', 'datasources': ['orders'], 'options': {'color': '#112233', 'number_format': {'percent': True}}}, SOURCES)
-    scene = compile_robin_scene(viewer_ddn(d, ['status', 'n'], [['a', 1], ['b', 2]]), view_id='question_chart')
+    scene = compile_studio_scene(viewer_ddn(d, ['status', 'n'], [['a', 1], ['b', 2]]), view_id='question_chart')
     widgets = [w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', [])]
     assert widgets and widgets[0]['settings'] == {'color': '#112233', 'number_format': {'percent': True}}
 
@@ -324,12 +324,12 @@ def test_a_row_rule_colours_the_whole_row_and_a_rule_for_a_missing_column_is_ign
 
 
 def test_the_fills_follow_the_rows_as_they_are_sorted_and_cut_and_reach_the_grid_widget():
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     d = normalize_display({'name': 't', 'chart_type': 'table', 'datasources': ['orders'], 'aggregate': {'group_by': 'status', 'function': 'sum', 'value': 'qty'},
                            'options': {'sort': 'value_desc', 'top_n': 2, 'conditional_formatting': [rule('sum_qty', '>', 10, '#ffcc00')]}}, SOURCES)
     cols, rows = aggregate_rows(d['aggregate'], ['status', 'qty'], [['open', 3], ['closed', 12], ['open', 9], ['done', 1]])
     text = viewer_ddn(d, cols, rows)
-    scene = compile_robin_scene(text, view_id='question_chart')
+    scene = compile_studio_scene(text, view_id='question_chart')
     grid = next(w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', []))
     assert grid['widget_kind'] == 'data_grid' and grid['headers'] == ['status', 'sum_qty']
     assert grid['rows'] == [['open', 12], ['closed', 12]] or grid['rows'][0][1] >= grid['rows'][1][1]                 # largest first, cut to two
@@ -380,10 +380,10 @@ def test_the_split_is_reduced_per_category_and_series_and_stack_options_are_type
 
 
 def split_scene(options=None, function='sum', **more):
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     d = normalize_display({'name': 't', 'chart_type': 'bar', 'datasources': ['orders'], 'aggregate': dict(SPLIT, function=function), 'options': options or {}, **more}, SOURCES)
     cols, rows = aggregate_rows(d['aggregate'], ['status', 'tech', 'qty'], SPLIT_ROWS)
-    scene = compile_robin_scene(viewer_ddn(d, cols, rows), view_id='question_chart')
+    scene = compile_studio_scene(viewer_ddn(d, cols, rows), view_id='question_chart')
     return next(w for t in scene['tiles_by_coord'].values() for w in t.get('widgets', []))
 
 
@@ -610,18 +610,18 @@ def test_a_revision_compare_lists_added_removed_and_changed_parts_by_name_and_ig
 
 
 def test_a_display_is_laid_out_and_cut_into_tiles_on_the_host_not_in_the_browser():
-    """ScratchRobin's own scene engine draws the display document (the DDN project's example runtime is not used)."""
+    """ScratchBird Studio's own scene engine draws the display document (the SBN project's example runtime is not used)."""
     from pgadmin.cdeadmin.bi_jobs.display import normalize_display, viewer_ddn
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene, slice_scene_response
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene, slice_scene_response
     for kind in ('bar', 'pie', 'line', 'funnel', 'gauge', 'table', 'heatmap', 'treemap', 'boxplot'):
         display = normalize_display({'name': 'D', 'datasources': ['o'], 'chart_type': kind, 'mapping': {'x': 'region', 'y': 'amount'}}, ['o'])
-        scene = slice_scene_response(compile_robin_scene(viewer_ddn(display, ['region', 'amount'], [['EMEA', 10], ['APAC', 7]]), view_id=None, tile_size=1024))
+        scene = slice_scene_response(compile_studio_scene(viewer_ddn(display, ['region', 'amount'], [['EMEA', 10], ['APAC', 7]]), view_id=None, tile_size=1024))
         assert scene['view_id'] and scene['tile_size'] == 1024 and scene['canvas_bounds'] and scene['tile_index'], kind
         assert scene['loaded_tiles'] and set(scene['loaded_tiles']) <= {t['coord'] if isinstance(t, dict) else t for t in scene['tile_index']}, kind
 
 
 def test_the_analytics_modules_never_load_the_ddn_projects_example_runtime():
-    """The viewer is ScratchRobin's own (DDNViewerSurface over robin_scene_engine): no file of the Analytics modules imports the DDN runtime."""
+    """The viewer is ScratchBird Studio's own (DDNViewerSurface over studio_scene_engine): no file of the Analytics modules imports the SBN runtime."""
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2] / 'web/pgadmin/static/js/cdeadmin_ui/modules/bi_jobs'
     bad = [f.name for f in root.glob('*.js*') if any(t in f.read_text() for t in ('@ddn/', 'vendor/ddn', 'ddn-standalone', 'createCompleteRuntime'))]
@@ -631,9 +631,9 @@ def test_the_analytics_modules_never_load_the_ddn_projects_example_runtime():
 # -- every chart type is drawn by the host: the scene carries its marks (owner direction 2026-12-02) -----------------------------------------
 def _marks(kind, columns, rows, **mapping):
     from pgadmin.cdeadmin.bi_jobs.display import normalize_display, viewer_ddn
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     display = normalize_display({'name': 'D', 'datasources': ['o'], 'chart_type': kind, 'mapping': mapping}, ['o'])
-    scene = compile_robin_scene(viewer_ddn(display, columns, rows), view_id=None)
+    scene = compile_studio_scene(viewer_ddn(display, columns, rows), view_id=None)
     widget = scene['widgets'][0]
     return widget, widget.get('marks')
 

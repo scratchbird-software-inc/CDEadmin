@@ -96,10 +96,10 @@ def test_source_bounds_and_parser_unavailability():
 
 def test_paired_parser_character_limit_is_checked_before_starting_a_process():
     with patch('pgadmin.cdeadmin.workspace.firebird_catalog_import.subprocess.run') as runner:
-        with pytest.raises(ValueError, match='paired DDN per-file limit'):
+        with pytest.raises(ValueError, match='paired SBN per-file limit'):
             read_catalog('x' * 2000001)
         # Astral characters occupy two UTF-16 units, as counted by the public JS parser.
-        with pytest.raises(ValueError, match='paired DDN per-file limit'):
+        with pytest.raises(ValueError, match='paired SBN per-file limit'):
             read_catalog('𝟘' * 1000001)
         runner.assert_not_called()
 
@@ -149,7 +149,7 @@ def test_invalid_source_retains_coded_file_offset_without_source_text():
 
 
 def test_own_export_reads_the_same_rows_and_only_it_skips_verification():
-    # DDN's verifier checks what users edit; this process's own export is read back unverified.
+    # SBN's verifier checks what users edit; this process's own export is read back unverified.
     from pgadmin.cdeadmin.workspace import firebird_catalog_import as module
     from pgadmin.cdeadmin.workspace.firebird_catalog_import import read_own_export
     snapshot = export([resource('"quoted ü', number=2**100), resource('plain')])['snapshot']

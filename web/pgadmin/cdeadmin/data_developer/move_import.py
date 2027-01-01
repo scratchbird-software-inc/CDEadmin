@@ -15,7 +15,7 @@ result before anything is written**, then write the converted rows in one transa
 * Values are converted by the column's *type family* (whole number, decimal, boolean, date, time, timestamp, text). A value that does not convert is **rejected with
   the row, the column and the reason**; the person chooses to stop (nothing is written when any row is rejected) or to skip the rejected rows (the rest are written and
   the rejected ones are listed). An empty cell is a null for every type but text, where it stays empty unless the person asks for a null.
-* The preview and the run use the same conversion, so a run writes what the preview showed. The rows are held by the browser between the two (the file is sent again), not by Robin.
+* The preview and the run use the same conversion, so a run writes what the preview showed. The rows are held by the browser between the two (the file is sent again), not by Studio.
 * A table that cannot roll back (MySQL or MariaDB outside InnoDB) is refused, so a failed import cannot leave half the rows.
 * A run writes in one transaction and commits once. A commit that gets no answer is an **unknown outcome**: it is reported as unknown and never retried.
 * Rejected values are shown to the person who sent the file and are not kept in the activity journal. Existing rows are never changed: the import only adds rows.

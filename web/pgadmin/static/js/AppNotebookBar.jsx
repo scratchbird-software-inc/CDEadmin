@@ -76,13 +76,13 @@ export default function AppNotebookBar() {
         refresh();
       }}
       start={<span data-cdeadmin-qa-key='application.brand.scratchrobin'
-        aria-label='ScratchRobin CDE Administrator'
+        aria-label='ScratchBird Studio'
         style={{display: 'inline-flex', alignItems: 'center', gap: 6,
           fontWeight: 700, whiteSpace: 'nowrap'}}>
         <span style={{width: '1.4em', height: '1.4em', display: 'inline-flex'}}>
           <Icon iconKey='tool.scratchrobin' decorative size="100%" />
         </span>
-        <span>ScratchRobin</span>
+        <span>ScratchBird Studio</span>
       </span>}
       end={<AppUserMenu />} />
   </div>;

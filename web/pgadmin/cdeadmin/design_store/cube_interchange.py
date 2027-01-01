@@ -233,7 +233,7 @@ def export_cube_to_sml(
             'item_id': 'security',
             'item_name': 'Row-level & tenant security policies',
             'reason': (
-                'ScratchRobin omits runtime principals, tenant claims and '
+                'ScratchBird Studio omits runtime principals, tenant claims and '
                 'row-level security policies from portable SML bundles.'
             ),
             'mitigation': (
@@ -590,7 +590,7 @@ def export_cube_to_sml(
 
     manifest_doc = {
         'sml_version': '1.8',
-        'exporter': 'ScratchRobin',
+        'exporter': 'ScratchBird Studio',
         'model': model_slug,
         'files': sorted(files),
         'locales': [t['locale'] for t in translations],
@@ -693,7 +693,7 @@ def export_cube_to_ossie(
                             'year start months or non-Gregorian calendars.'
                         ),
                         'mitigation': (
-                            'Retain DDN or SML for fiscal/calendar semantics.'
+                            'Retain SBN or SML for fiscal/calendar semantics.'
                         ),
                     })
             else:
@@ -738,7 +738,7 @@ def export_cube_to_ossie(
                     'Apache Ossie 0.2.0 relationships cannot be marked '
                     'inactive.'
                 ),
-                'mitigation': 'Use SML v1.8 or DDN to retain inactive joins.',
+                'mitigation': 'Use SML v1.8 or SBN to retain inactive joins.',
             })
 
         for hier in dim.get('hierarchies', []):
@@ -761,7 +761,7 @@ def export_cube_to_ossie(
                         'depth are unsupported in Apache Ossie 0.2.0.'
                     ),
                     'mitigation': (
-                        'Pre-flatten hierarchy levels or use SML v1.8 / DDN.'
+                        'Pre-flatten hierarchy levels or use SML v1.8 / SBN.'
                     ),
                 })
             else:
@@ -778,7 +778,7 @@ def export_cube_to_ossie(
                         'unstructured dataset dimensions in Apache Ossie '
                         '0.2.0.'
                     ),
-                    'mitigation': 'Use SML v1.8 or DDN for drill paths.',
+                    'mitigation': 'Use SML v1.8 or SBN for drill paths.',
                 })
 
     ossie_relationships: list[dict[str, Any]] = []
@@ -793,7 +793,7 @@ def export_cube_to_ossie(
                     'Apache Ossie relationships.'
                 ),
                 'mitigation': (
-                    'Use SML v1.8 or DDN to preserve inactive joins.'
+                    'Use SML v1.8 or SBN to preserve inactive joins.'
                 ),
             })
             continue
@@ -820,7 +820,7 @@ def export_cube_to_ossie(
                 'Apache Ossie 0.2.0 merges metrics into one flat model '
                 'namespace without explicit measure-group granularity scoping.'
             ),
-            'mitigation': 'Use SML v1.8 or DDN for constellation cubes.',
+            'mitigation': 'Use SML v1.8 or SBN for constellation cubes.',
         })
 
     ossie_metrics: list[dict[str, Any]] = []
@@ -839,7 +839,7 @@ def export_cube_to_ossie(
                     'Typed calculated-measure AST is serialized to a flat '
                     'SQL expression string in Apache Ossie 0.2.0.'
                 ),
-                'mitigation': 'Retain SML v1.8 or DDN for typed AST.',
+                'mitigation': 'Retain SML v1.8 or SBN for typed AST.',
             })
         else:
             f_ref = meas.get('field')
@@ -872,7 +872,7 @@ def export_cube_to_ossie(
                         'into a SQL CASE expression in Apache Ossie 0.2.0.'
                     ),
                     'mitigation': (
-                        'Use SML v1.8 or DDN for structured filters.'
+                        'Use SML v1.8 or SBN for structured filters.'
                     ),
                 })
             if agg in SEMI_ADDITIVE_AGGREGATIONS:
@@ -889,7 +889,7 @@ def export_cube_to_ossie(
                         f'degrades to {w_agg}({col_expr}).'
                     ),
                     'mitigation': (
-                        'Export SML v1.8 or keep ScratchRobin DDN to preserve '
+                        'Export SML v1.8 or keep ScratchBird Studio SBN to preserve '
                         'semi-additive time-snapshot semantics.'
                     ),
                 })
@@ -922,7 +922,7 @@ def export_cube_to_ossie(
                 'Materialized aggregate rules and native DDL targets are not '
                 'part of Apache Ossie 0.2.0.'
             ),
-            'mitigation': 'Use SML v1.8 aggregates or ScratchRobin DDN.',
+            'mitigation': 'Use SML v1.8 aggregates or ScratchBird Studio SBN.',
         })
 
     for persp in model.get('perspectives', []):
@@ -934,7 +934,7 @@ def export_cube_to_ossie(
                 'Named audience perspectives are unsupported in Apache Ossie '
                 '0.2.0.'
             ),
-            'mitigation': 'Use SML v1.8 perspectives or ScratchRobin DDN.',
+            'mitigation': 'Use SML v1.8 perspectives or ScratchBird Studio SBN.',
         })
 
     for tr in model.get('translations', []):
@@ -946,7 +946,7 @@ def export_cube_to_ossie(
                 f"Locale '{tr['locale']}' metadata translations are "
                 'unsupported in Apache Ossie 0.2.0.'
             ),
-            'mitigation': 'Use SML v1.8 locales or ScratchRobin DDN.',
+            'mitigation': 'Use SML v1.8 locales or ScratchBird Studio SBN.',
         })
 
     security = model.get('security') or {}
@@ -976,7 +976,7 @@ def export_cube_to_ossie(
     }
     if include_custom_extensions:
         safe_ext = {
-            'exporter': 'ScratchRobin',
+            'exporter': 'ScratchBird Studio',
             'contract_version': model['contract_version'],
             'measure_groups': _effective_measure_groups(model),
             'perspectives': model.get('perspectives', []),

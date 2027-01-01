@@ -36,7 +36,7 @@ export default function FirebirdCatalogDesigner({baseline, disabled, onReview, p
   useEffect(() => () => {epoch.current++;}, []);
   const capture = async (review) => {
     try {
-      if (!editor.current) throw new Error('The DDN editor is not ready.');
+      if (!editor.current) throw new Error('The SBN editor is not ready.');
       const value = await editor.current.snapshot();
       const metadata = nativeCatalogSnapshot(value);
       if (review) onReview(JSON.stringify(metadata), JSON.stringify(original.current));
@@ -51,7 +51,7 @@ export default function FirebirdCatalogDesigner({baseline, disabled, onReview, p
     }}>Open in ERD Designer</Button>
     <Button disabled={disabled || merging || !initial} onClick={() => {
       seed.current = draft || initial; editor.current = null; setReady(false); setError(''); setOpen(true);
-    }}>Edit catalog design in DDN</Button>
+    }}>Edit catalog design in SBN</Button>
     {changed && <Alert severity="warning">A newer native capture is available. The authored design and original baseline are retained.</Alert>}
     <Button disabled={disabled || open || merging || !post || !draft || !initial} onClick={async () => {
       const serial = ++epoch.current; setMerging(true); setError('');
@@ -91,7 +91,7 @@ export default function FirebirdCatalogDesigner({baseline, disabled, onReview, p
       <Box sx={{height: '72vh', minHeight: 360}}>
         {open && <DDNDesignerSurface snapshot={seed.current}
           onReady={value => {editor.current = value; setReady(true);}}
-          onError={failure => {setReady(false); setError(failure.message || 'DDN editor unavailable.');}} />}
+          onError={failure => {setReady(false); setError(failure.message || 'SBN editor unavailable.');}} />}
       </Box>
     </Dialog>
   </Box>;

@@ -1,4 +1,4 @@
-"""Native typed index expressions must survive facade and DDN replay."""
+"""Native typed index expressions must survive facade and SBN replay."""
 from types import SimpleNamespace
 import duckdb
 import pytest

@@ -36,7 +36,7 @@
 +        T_BOOL,
 +        offsetof(MrdbCursor, cdeadmin_exact_temporals),
 +        0,
-+        "Return exact temporal text for ScratchRobin query cursors."},
++        "Return exact temporal text for ScratchBird Studio query cursors."},
 +    {"cdeadmin_lossless_text",
 +        T_BOOL,
 +        offsetof(MrdbCursor, cdeadmin_lossless_text),
@@ -142,7 +142,7 @@
  }
  
 +
-+/* ScratchRobin opt-in: preserve SQL temporal values outside Python's calendar.
++/* ScratchBird Studio opt-in: preserve SQL temporal values outside Python's calendar.
 +   This affects only query cursors explicitly opting in, not catalog consumers. */
 +static int cdeadmin_temporal_type(enum enum_field_types type)
 +{

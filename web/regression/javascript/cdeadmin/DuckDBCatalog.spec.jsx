@@ -14,10 +14,10 @@ jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
 
 let viewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => {viewer = props; return <div>Native DDN viewer</div>;},
-  DDNDesignerSurface: props => <div>Native DDN designer
+  DDNViewerSurface: props => {viewer = props; return <div>Native SBN viewer</div>;},
+  DDNDesignerSurface: props => <div>Native SBN designer
     <button onClick={() => props.onReady({snapshot: () => ({...props.snapshot,
-      files: {'catalog.ddn': 'authored native facts'}})})}>Prepare DDN draft</button>
+      files: {'catalog.ddn': 'authored native facts'}})})}>Prepare SBN draft</button>
   </div>,
 }));
 jest.mock('sources/cdeadmin_ui/data/PagedDataGrid', () => function MockGrid(props) {
@@ -30,11 +30,11 @@ const capture = {snapshot, views: [{id: 'inventory_1', label: 'Native inventory'
   provenance: {objects: 2, coverage: 'partial', warnings: ['Visibility is partial']}};
 
 describe('DuckDB native catalog form', () => {
-  it('binds the registered database and shows the public DDN viewer', async () => {
+  it('binds the registered database and shows the public SBN viewer', async () => {
     const post = jest.fn().mockResolvedValue(capture);
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(post).toHaveBeenCalledWith({action: 'duckdb_catalog_export', request: {
       database_target_id: 'owned-duckdb-file', include_system: false}});
     expect(viewer.snapshot.files).toEqual(snapshot.files);
@@ -51,7 +51,7 @@ describe('DuckDB native catalog form', () => {
     mounted.rerender(<Component post={post} databaseTargetId="new-file" />);
     await act(async () => {finish(capture);});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Capture metadata'})).toBeEnabled());
-    expect(screen.queryByText('Native DDN viewer')).not.toBeInTheDocument();
+    expect(screen.queryByText('Native SBN viewer')).not.toBeInTheDocument();
   });
 
   it('captures selected native relation data with an explicit row budget', async () => {
@@ -63,7 +63,7 @@ describe('DuckDB native catalog form', () => {
     const post = jest.fn().mockResolvedValueOnce(catalog).mockResolvedValueOnce(data);
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.change(screen.getByRole('spinbutton', {name: 'Data row budget'}), {target: {value: '3'}});
     fireEvent.click(screen.getByRole('button', {name: 'Capture selected data'}));
     await screen.findByText(/Captured 1 visible rows from facts/);
@@ -77,13 +77,13 @@ describe('DuckDB native catalog form', () => {
       assetRef: {assetVersion: 0}});
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button', {name: 'Check saved catalog design'}));
     await waitFor(() => expect(post).toHaveBeenLastCalledWith({action: 'duckdb_design_read',
       request: {kind: 'catalog', database_target_id: 'owned-duckdb-file'}}));
-    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in DDN'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in SBN'}));
     expect(screen.getByText('SR-F-010004')).toBeVisible();
-    expect(screen.getByText('Native DDN designer')).toBeVisible();
+    expect(screen.getByText('Native SBN designer')).toBeVisible();
   });
 
   it('previews native differences only with an explicit edited baseline', async () => {
@@ -92,10 +92,10 @@ describe('DuckDB native catalog form', () => {
     const post = jest.fn().mockResolvedValueOnce(capture).mockResolvedValueOnce(preview);
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(screen.getByRole('button', {name: 'Preview native changes'})).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in DDN'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Prepare DDN draft'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in SBN'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Prepare SBN draft'}));
     fireEvent.click(screen.getByRole('button', {name: 'Use design for native review'}));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', {name: 'Preview native changes'}));
@@ -114,9 +114,9 @@ describe('DuckDB native catalog form', () => {
       .mockResolvedValueOnce(receipt).mockResolvedValueOnce(applied);
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
-    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in DDN'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Prepare DDN draft'}));
+    await screen.findByText('Native SBN viewer');
+    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in SBN'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Prepare SBN draft'}));
     fireEvent.click(screen.getByRole('button', {name: 'Use design for native review'}));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', {name: 'Preview native changes'}));
@@ -156,10 +156,10 @@ describe('DuckDB native catalog form', () => {
 
     render(<Component post={post} databaseTargetId="owned-duckdb-file" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
 
-    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in DDN'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Prepare DDN draft'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Edit catalog design in SBN'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Prepare SBN draft'}));
     fireEvent.click(screen.getByRole('button', {name: 'Use design for native review'}));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 

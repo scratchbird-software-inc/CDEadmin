@@ -90,7 +90,7 @@ def plan_rebuild(before, after, baseline, connection, *, temp_name=None,
                 source_child=row['native'].get('ddl')
                 # Retained sqlite_schema definitions omit schema qualification.
                 # Native authorizer facts below bind both those definitions and
-                # revised DDN sources to the exact main-file child and owner.
+                # revised SBN sources to the exact main-file child and owner.
                 if (not isinstance(source_child,str) or '\x00' in source_child or
                         len(source_child.encode('utf8'))>1024*1024 or
                         not sqlite3.complete_statement(source_child.rstrip()+';' if not source_child.rstrip().endswith(';') else source_child) or
@@ -200,7 +200,7 @@ def plan_rebuild(before, after, baseline, connection, *, temp_name=None,
         raise ValueError('SQLite rebuild requires retained named columns')
     declared = after['native'].get('columns')
     if not isinstance(declared, list) or len(declared) != len(new):
-        raise ValueError('Desired SQLite DDN must list every rebuilt column')
+        raise ValueError('Desired SQLite SBN must list every rebuilt column')
     for position, column in enumerate(declared):
         facts = new.get(column.get('name')) if isinstance(column, dict) else None
         if (facts is None or facts['ordinal_position'] != position or

@@ -23,8 +23,8 @@ import {
 import {DDNViewerSurface} from './DDNViewerSurface';
 import {
   buildLocalFallbackScene,
-  serializeRobinSceneToSvg,
-} from './RobinTiledCanvas';
+  serializeStudioSceneToSvg,
+} from './StudioTiledCanvas';
 
 const LABELS = Object.freeze({
   clean: 'Saved',
@@ -76,9 +76,9 @@ function applyPinnedPositionToDdn(ddnText, nodeId, x, y) {
 }
 
 /**
- * ScratchRobin Native DDN Designer Surface.
- * Replaces the proof-of-concept `@ddn/standalone` designer with ScratchRobin's
- * own host-tiled interactive canvas, node drag-to-pin, optional split DDN source
+ * ScratchBird Studio Native SBN Designer Surface.
+ * Replaces the proof-of-concept `@ddn/standalone` designer with ScratchBird Studio's
+ * own host-tiled interactive canvas, node drag-to-pin, optional split SBN source
  * editor, and coherent `cdeadmin.ddn-asset.v1` persistence.
  */
 export function DDNDesignerSurface(props) {
@@ -201,7 +201,7 @@ export function DDNDesignerSurface(props) {
         const text =
           latestRef.current.files[latestRef.current.entry] || '';
         const local = buildLocalFallbackScene(text, latestRef.current.view);
-        return serializeRobinSceneToSvg(local, local.loaded_tiles);
+        return serializeStudioSceneToSvg(local, local.loaded_tiles);
       },
       async save(authorityFn) {
         const fn = authorityFn || callbacks.current.saveAsset;
@@ -346,7 +346,7 @@ export function DDNDesignerSurface(props) {
           Export SVG
         </Button>
         <Button onClick={() => setShowSource((cur) => !cur)}>
-          {showSource ? 'Hide DDN Source' : 'DDN Source'}
+          {showSource ? 'Hide SBN Source' : 'SBN Source'}
         </Button>
         <Box role="status" sx={{ml: 'auto', fontSize: '0.8rem'}}>
           {ready ? LABELS[persistence] || 'Saved' : 'Opening Designer'}
@@ -356,7 +356,7 @@ export function DDNDesignerSurface(props) {
       {error && <Banner status="error">{error.message}</Banner>}
 
       <Box
-        aria-label="DDN Designer"
+        aria-label="SBN Designer"
         sx={{
           flex: 1,
           minHeight: 400,
@@ -401,7 +401,7 @@ export function DDNDesignerSurface(props) {
             }}
           >
             <TextArea
-              label={`DDN Source (${activeEntry})`}
+              label={`SBN Source (${activeEntry})`}
               rows={22}
               value={draftFiles[activeEntry] || ''}
               onChange={handleSourceEdit}

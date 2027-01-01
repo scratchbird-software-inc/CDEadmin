@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression tests for the ScratchRobin DDN design store (designs.fdb)."""
+"""Regression tests for the ScratchBird Studio SBN design store (designs.fdb)."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ _READ_RELATIONS_MJS = (
 )
 
 SAMPLE_DDN = """version ddn-next-1
-// ScratchRobin mapping: scratchrobin.erd.design
+// ScratchBird Studio mapping: scratchrobin.erd.design
 
 element "customers" as "table"
     with
@@ -239,7 +239,7 @@ def test_save_points_acceptance_conflicts_rollback_and_branch(tmp_path):
     assert '[conflicts recorded at save:' in noted['version']['note']
 
     with pytest.raises(
-        DesignStoreConflict, match='reconcile via DDN diff before accepting'
+        DesignStoreConflict, match='reconcile via SBN diff before accepting'
     ):
         store.accept_version(did, 3, actor_id=99)
 
@@ -426,7 +426,7 @@ def test_asset_blob_cap_git_sync_dependencies_deployments_and_fts(tmp_path):
 def test_live_sqlite_and_duckdb_physical_erd_bridge(tmp_path):
     store = DesignStore(db_path=tmp_path / 'designs.fdb')
 
-    # 1. Live SQLite catalog -> physical ERD workspace -> DesignStore -> DDN
+    # 1. Live SQLite catalog -> physical ERD workspace -> DesignStore -> SBN
     sqlite_path = tmp_path / 'demo_sqlite.db'
     sconn = sqlite3.connect(str(sqlite_path))
     try:
@@ -477,7 +477,7 @@ def test_live_sqlite_and_duckdb_physical_erd_bridge(tmp_path):
     assert len(parsed_sqlite['rows']) >= 2
     assert len(parsed_sqlite['field_records']) == 6
 
-    # 2. Live DuckDB catalog -> physical ERD workspace -> DesignStore -> DDN
+    # 2. Live DuckDB catalog -> physical ERD workspace -> DesignStore -> SBN
     duck_path = tmp_path / 'demo_duck.duckdb'
     dconn = duckdb.connect(str(duck_path))
     try:

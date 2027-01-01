@@ -545,7 +545,7 @@ def test_authenticated_http_host_tools_catalog_and_initdb(host_env, tmp_path):
     from pgadmin import create_app
     from pgadmin.model import Server, ServerGroup, User, db
 
-    app = create_app('ScratchRobin-pg-batch2-http')
+    app = create_app('SBStudio-pg-batch2-http')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     # The tests authenticate through the session, not the encrypted user-configuration login.

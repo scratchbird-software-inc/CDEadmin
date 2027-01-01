@@ -884,7 +884,7 @@ The audit found these functional gaps before placement review:
   and Rollback resolve that ID with native prepared-transaction commands.
   A lost outcome keeps the ID visible and blocks retry from that session.
   After a connection loss or application restart, use Recover Prepared
-  Transaction in the Query menu. It lists up to 200 ScratchRobin prepared
+  Transaction in the Query menu. It lists up to 200 ScratchBird Studio prepared
   transactions visible to the current role in the selected database.
   The selected ID is verified again on a dedicated connection before
   native Commit or Rollback.

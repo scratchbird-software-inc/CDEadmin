@@ -3,7 +3,7 @@ import MySQLCatalog from 'sources/Dialogs/MySQLCatalog';
 import {withTheme} from '../fake_theme';
 let mockViewer;
 jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({
-  DDNViewerSurface: props => {mockViewer = props; return <div>Native DDN viewer</div>;},
+  DDNViewerSurface: props => {mockViewer = props; return <div>Native SBN viewer</div>;},
 }));
 jest.mock('sources/cdeadmin_ui/data/PagedDataGrid', () => function MockGrid(props) {return <div aria-label={props['aria-label']}>{props.rows.length} changes</div>;});
 const Component = withTheme(MySQLCatalog);
@@ -13,11 +13,11 @@ const capture = {snapshot: {format: 'ddn-source-workspace@1', entry: 'catalog.dd
   provenance: {warnings: ['Visibility is partial']}};
 
 describe('MySQL native catalog form', () => {
-  it('binds capture to its database and presents DDN without engine-specific substitution', async () => {
+  it('binds capture to its database and presents SBN without engine-specific substitution', async () => {
     const post = jest.fn().mockResolvedValue(capture);
     render(<Component post={post} databaseTargetId="mysql-owned-target" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(post).toHaveBeenCalledWith({action: 'mysql_catalog_export', request: {
       database_target_id: 'mysql-owned-target', include_system: false}});
     expect(mockViewer.snapshot.files).toEqual(capture.snapshot.files);
@@ -34,7 +34,7 @@ describe('MySQL native catalog form', () => {
     mounted.rerender(<Component post={post} databaseTargetId="new-target" />);
     await act(async () => {finish(capture);});
     await waitFor(() => expect(screen.getByRole('button', {name: 'Capture metadata'})).toBeEnabled());
-    expect(screen.queryByText('Native DDN viewer')).not.toBeInTheDocument();
+    expect(screen.queryByText('Native SBN viewer')).not.toBeInTheDocument();
   });
 
   it('generates native SQL from the complete capture without executing or using only its displayed view', async () => {
@@ -43,7 +43,7 @@ describe('MySQL native catalog form', () => {
     const post = jest.fn().mockResolvedValueOnce(capture).mockResolvedValueOnce(metadata);
     render(<Component post={post} databaseTargetId="mysql-owned-target" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button', {name: 'Generate native SQL'}));
     const script = await screen.findByRole('textbox', {name: 'Native MySQL metadata script'});
     expect(script).toHaveValue(metadata.script);
@@ -55,7 +55,7 @@ describe('MySQL native catalog form', () => {
   });
 
 
-  it('acquires data only after explicit relation/mode/budget selection and shows static DDN coverage', async () => {
+  it('acquires data only after explicit relation/mode/budget selection and shows static SBN coverage', async () => {
     const captured = {...capture, objects: [{resource_id: 'native-table', kind: 'table', name: 'Exact values'}]};
     const data = {snapshot: {format: 'ddn-source-workspace@1', entry: 'result-1.ddn', view: 'result_1',
       files: {'result-1.ddn': 'static exact data'}}, views: [{id: 'result_1', label: 'Data page 1', entry: 'result-1.ddn'}],
@@ -63,7 +63,7 @@ describe('MySQL native catalog form', () => {
     const post = jest.fn().mockResolvedValueOnce(captured).mockResolvedValueOnce(data);
     render(<Component post={post} databaseTargetId="mysql-owned-target" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     expect(post).toHaveBeenCalledTimes(1);
     fireEvent.change(screen.getByRole('spinbutton', {name: 'Data row budget'}), {target: {value: '3'}});
     fireEvent.click(screen.getByRole('button', {name: 'Capture selected data'}));
@@ -77,14 +77,14 @@ describe('MySQL native catalog form', () => {
 });
 
 describe('MySQL three-way native metadata preview', () => {
-  it('binds saved baseline and desired DDN to fresh native review without applying', async () => {
+  it('binds saved baseline and desired SBN to fresh native review without applying', async () => {
     const preview={operations: [{kind:'table',source: 'ALTER TABLE `demo`.`native` ADD COLUMN `value` int'}], ready_for_review: true,
       blockers: [], conflicts: [], ignored: [], executed: false};
     const post=jest.fn().mockResolvedValueOnce(capture).mockResolvedValueOnce(preview).mockResolvedValueOnce({
       ...preview, native_grammar_validated: true, native_validation: [{index: 0, accepted: true}]});
     render(<Component post={post} databaseTargetId="mysql-owned-target" />);
     fireEvent.click(screen.getByRole('button', {name: 'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button', {name: 'Preview native changes'}));
     await screen.findByRole('textbox', {name: 'Native MySQL change preview'});
     expect(post).toHaveBeenLastCalledWith({action: 'mysql_schema_plan', request: {
@@ -113,7 +113,7 @@ describe('MySQL reviewed schema controls', () => {
     });
     render(<Component post={post} databaseTargetId="db-target" />);
     fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));
-    await screen.findByText('Native DDN viewer');
+    await screen.findByText('Native SBN viewer');
     fireEvent.click(screen.getByRole('button',{name:'Preview native changes'}));
     await screen.findByRole('textbox',{name:'Native MySQL change preview'});
     if(kind==='view') expect(screen.getByText('External DDL is not fenced')).toBeVisible();
@@ -145,7 +145,7 @@ describe('MySQL native encoded download', () => {
     const click=jest.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(() => {});
     try {
       render(<Component post={post} databaseTargetId="mysql-owned-target" />);
-      fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('Native DDN viewer');
+      fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));await screen.findByText('Native SBN viewer');
       fireEvent.click(screen.getByRole('button',{name:'Generate native SQL'}));
       expect(await screen.findByRole('textbox',{name:'Native MySQL metadata script'})).toHaveValue(metadata.script_preview);
       fireEvent.click(screen.getByRole('button',{name:'Download native SQL'}));
@@ -198,7 +198,7 @@ it('retains ordered native outcomes for a multi-table receipt and disables repla
   });
   render(<Component post={post} databaseTargetId="batch-target" />);
   fireEvent.click(screen.getByRole('button',{name:'Capture metadata'}));
-  await screen.findByText('Native DDN viewer');
+  await screen.findByText('Native SBN viewer');
   fireEvent.click(screen.getByRole('button',{name:'Preview native changes'}));
   await screen.findByRole('textbox',{name:'Native MySQL change preview'});
   fireEvent.click(screen.getByRole('button',{name:'Validate native changes'}));

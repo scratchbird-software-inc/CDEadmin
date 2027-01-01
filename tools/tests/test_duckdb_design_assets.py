@@ -1,4 +1,4 @@
-"""DuckDB DDN design revisions remain owner/file scoped and retain baselines."""
+"""DuckDB SBN design revisions remain owner/file scoped and retain baselines."""
 
 from copy import deepcopy
 from types import SimpleNamespace

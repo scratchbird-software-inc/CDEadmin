@@ -161,7 +161,7 @@ class PostgreSQLMonitor:
                     connection = (self._connect or psycopg.connect)(
                         host=route['host'], port=port, user=route['user'],
                         dbname=route['database'],
-                        application_name='ScratchRobin monitoring', connect_timeout=timeout,
+                        application_name='SBStudio monitoring', connect_timeout=timeout,
                         autocommit=True, **parameters)
             except KerberosDelegationError as err:
                 raise PostgreSQLMonitoringError(str(err)) from None
@@ -176,7 +176,7 @@ class PostgreSQLMonitor:
                         return (self._connect or psycopg.connect)(
                             host=route['host'], port=port, user=route['user'],
                             dbname=route['database'], password=bytes(value).decode('utf8'),
-                            application_name='ScratchRobin monitoring', connect_timeout=timeout,
+                            application_name='SBStudio monitoring', connect_timeout=timeout,
                             autocommit=True, **parameters)
                     tls_reference = route.get('credential_references', {}).get('tls_private_key_password')
                     if tls_reference:

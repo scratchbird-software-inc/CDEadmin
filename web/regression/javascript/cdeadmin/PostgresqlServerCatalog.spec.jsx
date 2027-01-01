@@ -1,12 +1,12 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import PostgresqlServerCatalog from 'sources/Dialogs/PostgresqlServerCatalog';
 import {withTheme} from '../fake_theme';
-jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: () => <div>Server DDN viewer</div>}));
+jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: () => <div>Server SBN viewer</div>}));
 const Component = withTheme(PostgresqlServerCatalog);
 const snapshot = {format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': 'native source'}};
 const document = {snapshot, views: [{id: 'inventory_1', label: 'Inventory'}], provenance: {warnings: ['No password hashes']}};
 
-describe('PostgreSQL server DDN capture', () => {
+describe('PostgreSQL server SBN capture', () => {
   it('inspects and downloads server metadata without selecting databases, preserving denied sections', async () => {
     const post = jest.fn().mockResolvedValue({document, databases: [], coverage: {state:'partial', unavailable_sections:['authentication-rules']},
       resources:[{resource_id:'postgresql:pg_roles:42',resource_kind:'role',display_name:'Native reader',display_path:['1','roles','Native reader'],
@@ -17,7 +17,7 @@ describe('PostgreSQL server DDN capture', () => {
     expect(screen.getByLabelText('PostgreSQL native server object properties')).toHaveTextContent('rolcanlogin');
     expect(screen.getByText('Unavailable native sections: authentication-rules')).toBeInTheDocument();
     expect(screen.getByText('Server catalog captured.')).toBeInTheDocument();
-    expect(screen.getByRole('button', {name:'Download server DDN bundle'})).toBeEnabled();
+    expect(screen.getByRole('button', {name:'Download server SBN bundle'})).toBeEnabled();
     expect(post).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenCalledWith({action:'postgresql_server_catalog',request:{}});
   });
@@ -43,10 +43,10 @@ describe('PostgreSQL server DDN capture', () => {
     fireEvent.click(screen.getByRole('checkbox', {name: /Select PostgreSQL database.*chosen/}));
     post.mockResolvedValue({server: {document}, databases: [{database_oid: 42, database_name: ' chosen ', available: true, document}], all_selected_captured: true});
     fireEvent.click(screen.getByRole('button', {name: 'Capture selected databases (1/32)'}));
-    await screen.findByText('Server DDN viewer');
+    await screen.findByText('Server SBN viewer');
     expect(post).toHaveBeenLastCalledWith({action: 'postgresql_server_catalog', request: {database_ids: [42], include_system: false}});
     expect(screen.getByText('No password hashes')).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: 'Download server DDN bundle'})).toBeEnabled();
+    expect(screen.getByRole('button', {name: 'Download server SBN bundle'})).toBeEnabled();
   });
   it('retains unavailable database outcomes instead of substituting another capture', async () => {
     const post = jest.fn().mockResolvedValue({databases: [{oid: 42, name: 'db', allows_connections: true, connect_privilege: true}], resources: []});

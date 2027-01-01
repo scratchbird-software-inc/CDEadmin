@@ -124,7 +124,7 @@ def parity_env(tmp_path_factory):
         from pgadmin import create_app
         from pgadmin.model import Server, ServerGroup, User, db
 
-        app = create_app('ScratchRobin-pg-gui-parity')
+        app = create_app('SBStudio-pg-gui-parity')
         app.PGADMIN_RUNTIME = False
         app.PGADMIN_INT_KEY = ''
         # The tests authenticate through the session, not the encrypted user-configuration login.

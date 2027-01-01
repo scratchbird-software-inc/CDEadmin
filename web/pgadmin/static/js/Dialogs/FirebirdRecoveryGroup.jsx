@@ -1,4 +1,4 @@
-// ScratchRobin: explicitly reviewed, independently authorized Firebird recovery.
+// ScratchBird Studio: explicitly reviewed, independently authorized Firebird recovery.
 import {useState} from 'react';
 import PropTypes from 'prop-types';
 import {Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField} from '@mui/material';

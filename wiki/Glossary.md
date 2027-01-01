@@ -2,17 +2,15 @@
 
 **Alpha** · an early version, made available so people can try it and tell us what is wrong. Not for production use.
 
-**Application** · one of Robin's tools, opened from the Applications menu or the bar on the left.
+**Application** · one of Studio's tools, opened from the Applications menu or the bar on the left.
 
-**Cached data source** · a copy of a table's data kept in Robin and refreshed on a schedule, so charts load quickly.
+**Cached data source** · a copy of a table's data kept in Studio and refreshed on a schedule, so charts load quickly.
 
-**Connection / connector** · a *connector* is a kind of database Robin knows (for example PostgreSQL). A *connection* is your saved way of reaching one particular database.
+**Connection / connector** · a *connector* is a kind of database Studio knows (for example PostgreSQL). A *connection* is your saved way of reaching one particular database.
 
-**Convergent Data Engine (CDE)** · the idea of looking after many kinds of data store together. "CDE Admin" is the older name for this application's administration side.
+**Convergent Data Engine (CDE)** · what ScratchBird is meant to be: one engine for many kinds of data, designed more like an operating system than like a single database.
 
 **Dashboard** · several charts and tables on one page, usually with filters.
-
-**DDN (Diagram Design Notation)** · an open text format for describing diagrams and designs. Robin uses it to save and compare your designs.
 
 **Display** · a single chart, table or number in Analytics.
 
@@ -25,6 +23,10 @@
 **Navigator** · the tree on the left listing connectors, servers, databases and what is inside them.
 
 **Production** · the real database your business depends on. Do not point an alpha build at it.
+
+**ScratchBird Notation (SBN)** · an open text format for describing diagrams and designs, formerly Diagram Design Notation (DDN). Studio uses it to save and compare your designs. Its files still end in `.ddn`.
+
+**ScratchBird Studio (SBStudio)** · this application, called Studio in these pages. It was named ScratchRobin (Robin) until 31 December 2026, and some settings and saved files keep that name.
 
 **Schema** · the structure of a database: its tables, columns and relationships.
 

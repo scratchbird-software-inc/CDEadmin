@@ -152,7 +152,7 @@ def add(api, base, open_transfer, app, holds, fail, jsonify, request, current_us
             activity_hooks.transfer_finished(owner, 'ok' if after == 'done' else 'unknown', duration_ms=int((time.monotonic() - started) * 1000))
         job = store.get(owner, job['id'])
         note = {'done': 'Every table was copied and the counts match.', 'in_progress': 'Carry on to copy more.', 'failed': 'A chunk failed and was rolled back; nothing of it was written. Carry on to try again.',
-                'unknown': 'A chunk has an unknown outcome. Robin has not retried and will not: look at the evidence and settle it.'}[after]
+                'unknown': 'A chunk has an unknown outcome. Studio has not retried and will not: look at the evidence and settle it.'}[after]
         return jsonify(success=1, data={**shown(job), 'note': note})
 
     @api.route(base + '/resumable/jobs', methods=['POST'])
@@ -204,4 +204,4 @@ def add(api, base, open_transfer, app, holds, fail, jsonify, request, current_us
             store.set_status(owner, job['id'], 'abandoned')
         except mr.ResumeRefused as error:
             return fail(error)
-        return jsonify(success=1, data={'id': job['id'], 'note': 'The transfer was abandoned. The tables it created and the rows it wrote are still in the target database; Robin removed nothing.'})
+        return jsonify(success=1, data={'id': job['id'], 'note': 'The transfer was abandoned. The tables it created and the rows it wrote are still in the target database; Studio removed nothing.'})

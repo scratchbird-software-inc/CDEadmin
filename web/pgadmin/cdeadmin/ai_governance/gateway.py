@@ -44,10 +44,10 @@ from .common import GovernanceError, platform_value
 from .providers import AIProviders, provider_id_of
 
 MAX_KEY = 4096
-USER_AGENT = 'ScratchRobin-AI/1'
+USER_AGENT = 'SBStudio-AI/1'
 
 SYSTEM_PROMPT = (
-    'You are the governed assistant of ScratchRobin, a database administration console. Answer the user\'s request '
+    'You are the governed assistant of ScratchBird Studio, a database administration console. Answer the user\'s request '
     'using only the context given. Reply with exactly one JSON object and nothing else, with these fields: '
     '"schema": "cdeadmin.ai-output.v1"; "id": a short unique string; "type": one of %(types)s; "text": your answer; '
     '"claims": a list of {"id", "text", "classification", "evidenceIds"} where classification is one of %(classes)s; '

@@ -1,4 +1,4 @@
-"""Native DDN three-way previews preserve clauses, scope and explicit intent."""
+"""Native SBN three-way previews preserve clauses, scope and explicit intent."""
 from copy import deepcopy
 from tools.tests.test_mysql_sql_export import model
 from pgadmin.cdeadmin.workspace.mysql_schema_plan import plan

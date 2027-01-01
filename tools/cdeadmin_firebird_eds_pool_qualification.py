@@ -203,7 +203,7 @@ def qualify_api(output,route,username,password,embedded_database,root,*,browser_
     from pgadmin.cdeadmin.endpoints.profiles import registration_profile
     from pgadmin.cdeadmin.workspace import service_for_app
     from flask import url_for,request as flask_request
-    app=create_app('ScratchRobin owned Firebird EDS pool');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio owned Firebird EDS pool');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();results=[]
     verification_audit=[]
     @app.after_request

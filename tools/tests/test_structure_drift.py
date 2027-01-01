@@ -34,15 +34,15 @@ def test_a_database_is_compared_with_the_structure_its_latest_script_was_written
     assert 'no migration record' in asked()['errormsg']                                                  # nothing applied: nothing to compare with
     files_for(repo, PEOPLE)
     sc.write_migration(repo, 'people', sc.script('sqlite', 'people', {**MADE, 'steps': [{**STEPS[0], 'statement': PEOPLE + ';', 'name': 'people'}], 'drops': 0, 'destructive': 0}))
-    # the script is not committed yet, so Robin does not know which structure it was written for
+    # the script is not committed yet, so Studio does not know which structure it was written for
     ran = post('migrations/apply', **ask).get_json()
     assert ran['data']['outcome'] == 'ok'
     assert 'not committed' in asked()['errormsg']
     sc.commit(repo, 'the script', 'ann', 'migrations')
     clean = asked()['data']
-    assert clean['basis']['number'] == 1 and clean['basis']['file'] == '0001_people.sql' and clean['drifted'] is False and clean['changed_total'] == 0 and clean['only_in_database_total'] == 0   # Robin's own record is not drift
+    assert clean['basis']['number'] == 1 and clean['basis']['file'] == '0001_people.sql' and clean['drifted'] is False and clean['changed_total'] == 0 and clean['only_in_database_total'] == 0   # Studio's own record is not drift
     assert clean['unmigrated'] == {'added': 0, 'removed': 0, 'changed': 0} and clean['changed_since'] == []
-    conn.execute('ALTER TABLE people ADD COLUMN age integer')                                              # someone changes the database behind Robin's back
+    conn.execute('ALTER TABLE people ADD COLUMN age integer')                                              # someone changes the database behind Studio's back
     conn.execute('CREATE TABLE extra (n integer)')
     drift = asked()['data']
     assert drift['drifted'] is True and [c['name'] for c in drift['changed']] == ['people'] and [o['name'] for o in drift['only_in_database']] == ['extra']

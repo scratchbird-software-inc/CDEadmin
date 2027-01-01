@@ -283,7 +283,7 @@ def host_detail():
         return (f'<div style="width:84px"><div style="width:84px;height:58px;border:1px solid var(--island-border);border-radius:6px;background:var(--drawer);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--accent)">{glyph}</div>'
                 f'<div style="font-size:12px;font-weight:600">{label}</div><div style="font-size:11px;color:var(--muted)">{sub}</div></div>')
     photos = card('Attachments · 5', '<div style="padding:6px 10px"><div class="row2" style="align-items:flex-start;gap:10px;flex-wrap:nowrap">' + thumb('Rack R12 front', 'J. Okafor · 2 Dec', 'a') + thumb('Cabling, switch side', 'A. Chen · 14 Nov', 'b') + thumb('Asset label', 'J. Okafor · 14 Nov', 'c') + doc_tile('User manual', 'PDF · 8.2 MB', 'PDF') + doc_tile('Drivers page', 'link · not checked', '↗') +
-                  f'</div><div class="row2" style="margin-top:8px;gap:10px">{hb("Attach", "photo")}<span class="sub">Photo, document or link. Never sent outside Robin unless you choose.</span></div></div>', 'photos, manuals, links', np=True)
+                  f'</div><div class="row2" style="margin-top:8px;gap:10px">{hb("Attach", "photo")}<span class="sub">Photo, document or link. Never sent outside Studio unless you choose.</span></div></div>', 'photos, manuals, links', np=True)
     work = pad(head, itabs(['Overview', 'Services 6', 'History', 'Comments 2', 'Attachments 5', 'Configuration'], 0),
                f'<div style="display:grid;grid-template-columns:330px 1fr;gap:10px">{left_col}<div style="display:flex;flex-direction:column;gap:10px">{right_col}{photos}</div></div>',
                f'<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:10px">{hist}{com}</div>', gap=9)
@@ -325,7 +325,7 @@ def map_svg():
     s += '<rect x="4" y="296" width="318" height="76" rx="10" fill="none" stroke="var(--island-border)" stroke-dasharray="5 4"/><text stroke="none" x="12" y="388" font-size="11" fill="var(--muted)">Rack R12</text>'
     s += '<rect x="334" y="296" width="318" height="76" rx="10" fill="none" stroke="var(--island-border)" stroke-dasharray="5 4"/><text stroke="none" x="342" y="388" font-size="11" fill="var(--muted)">Rack R13</text>'
     s += '<rect x="664" y="296" width="222" height="76" rx="10" fill="none" stroke="var(--island-border)" stroke-dasharray="5 4"/><text stroke="none" x="672" y="388" font-size="11" fill="var(--muted)">Rack M2 · Montreal POP</text>'
-    nodes = [('robin', 'Robin engine', 'ok', 'checks from here'), ('tor-edge', 'tor-edge-rtr', 'ok', 'Toronto POP'), ('mtl-edge', 'mtl-edge-rtr', 'ok', 'Montreal POP'),
+    nodes = [('robin', 'Studio engine', 'ok', 'checks from here'), ('tor-edge', 'tor-edge-rtr', 'ok', 'Toronto POP'), ('mtl-edge', 'mtl-edge-rtr', 'ok', 'Montreal POP'),
              ('sw12', 'r12-tor-sw', 'ok', '3 hosts below'), ('sw13', 'r13-tor-sw', 'ok', '3 hosts below'), ('swm2', 'm2-sw', 'ok', '2 hosts below'),
              ('h3', 'db-host-3', 'bad', '1 critical'), ('h4', 'db-host-4', 'ok', 'all OK'), ('h5', 'r12-pdu-1', 'ok', 'power'), ('w7', 'web-07', 'dt', 'until 12:00'),
              ('w8', 'web-08', 'ok', 'all OK'), ('nas', 'bk-nas-1', 'unk', 'not yet checked'), ('h9', 'db-host-9', 'warn', 'flapping'), ('h10', 'db-host-10', 'ok', 'all OK')]
@@ -359,7 +359,7 @@ def host_form():
     s2 = sect('How it is checked', 'The test that decides if the host is up. A failure is retried before it counts (“soft” until then).',
               fields(fieldi('Check', 'Ping', 'linux-server', 'select'), field('Warning at', '100 ms or 20% loss'), field('Critical at', '500 ms or 60% loss'),
                      fieldi('How often', 'every 5 minutes', 'linux-server', 'select'), fieldi('Retry after', '1 minute', 'linux-server', 'select'), field('Confirm after', '3 failed checks', 'select'),
-                     fieldi('Check during', '24x7', 'linux-server', 'select'), field('Timeout', '10 seconds'), field('Result from', 'Robin checks', 'select'), cols=3))
+                     fieldi('Check during', '24x7', 'linux-server', 'select'), field('Timeout', '10 seconds'), field('Result from', 'Studio checks', 'select'), cols=3))
     s3 = sect('Who is told', 'Who hears about problems, when and how often. Downtime, acknowledgement and flapping still silence messages.',
               fields(field('Contact groups', 'DBA on-call, Infra team', 'select'), fieldi('Tell them during', '24x7', 'linux-server', 'select'), field('Repeat every', '30 min (0 = once)', 'select'),
                      field('First notice after', '5 minutes down', 'select'), field('Escalation', 'none (see Escalations)', 'select'), '<div class="fld"><label>Tell them when the host is</label><div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;padding-top:6px">'
@@ -390,7 +390,7 @@ def service_form():
     sub = lambda t, h: f'<div class="sec2">{e(t)} <span style="text-transform:none;letter-spacing:0;font-weight:400">· {e(h)}</span></div>'
     where = sub('Where', 'each host gets its own service') + fields(field('Hosts', 'db-host-3  ×  db-host-4  ×', 'select'), field('Service name', 'nightly-backup'), field('Service group', 'Backups', 'select'), cols=3)
     what = sub('What it checks', 'the template’s settings as named fields; ◂ marks a value from the template') + fields(
-        field('Database', 'PostgreSQL 16 · orders', 'select'), field('Backup source', 'Robin’s backup record', 'select'), fieldi('Restore drill', 'within 35 days', 'Database: backup age'),
+        field('Database', 'PostgreSQL 16 · orders', 'select'), field('Backup source', 'Studio’s backup record', 'select'), fieldi('Restore drill', 'within 35 days', 'Database: backup age'),
         field('Warn when older than', '26 hours'), field('Critical when older than', '30 hours'), field('No backup recorded', 'Critical', 'select'), cols=3)
     when = sub('When and who', 'from the template until you change it') + fields(
         fieldi('How often', 'every 10 min', 'Database: backup age', 'select'), fieldi('Confirm after', '3 failed checks', 'Database: backup age', 'select'), fieldi('Check during', '24x7', 'Database: backup age', 'select'),
@@ -420,19 +420,19 @@ M.screen('14-configure-service', 'Configure: service from template', 'Configure'
 def import_work():
     w = wizard(['Choose files', 'Read', 'Check the configuration', 'Review changes', 'Import'], 2)
     summary = ('<div class="strip2">' + ''.join(kpi(*x) for x in [('294', 'objects read', ''), ('287', 'import as they are', 'ok'), ('4', 'objects import with a change', 'warn'), ('3', 'cannot be imported', 'bad')]) + '</div>')
-    src = '<div class="s" style="color:var(--muted);font-size:12.5px">From <b>/etc/nagios/</b> · nagios.cfg, resource.cfg and 14 object files, read 09:20. Plus 2 settings. Nothing has been changed in Robin yet.</div>'
+    src = '<div class="s" style="color:var(--muted);font-size:12.5px">From <b>/etc/nagios/</b> · nagios.cfg, resource.cfg and 14 object files, read 09:20. Plus 2 settings. Nothing has been changed in Studio yet.</div>'
     rows = [
         [S('CRITICAL', 'ERROR'), 'hosts.cfg line 212 · host db-host-11', 'Its parent host “tor-sw-r14” is not defined in any of these files.', 'Not imported', hb('Pick a parent', 'server')],
         [S('CRITICAL', 'ERROR'), 'services.cfg line 88 · Oracle tablespaces', 'It uses the command “check_oracle_health”, which no file defines.', 'Not imported', hb('Pick a command', 'play')],
         [S('CRITICAL', 'ERROR'), 'contacts.cfg line 14 · contact ops-pager', 'It cannot be reached: no e-mail, no pager, no notification command.', 'Not imported', hb('Add an address', 'mail')],
-        [S('WARNING', 'CHANGE'), 'services.cfg line 140 · Disk /data', 'The third argument of the check is empty. Robin uses the template’s default, 5% free.', 'Imported with 5% free', hb('Review', 'check')],
+        [S('WARNING', 'CHANGE'), 'services.cfg line 140 · Disk /data', 'The third argument of the check is empty. Studio uses the template’s default, 5% free.', 'Imported with 5% free', hb('Review', 'check')],
         [S('WARNING', 'CHANGE'), 'commands.cfg · 3 notification commands', 'Commands run only after an administrator turns command execution on. It is off now.', 'Imported, switched off', hb('Explain', 'shield')],
         [S('WARNING', 'SETTING'), 'resource.cfg · $USER1$, $USER3$', 'Resource macros are kept as protected values and never exported in clear.', 'Imported, protected', hb('Review', 'lock')],
-        [S('WARNING', 'SETTING'), 'nagios.cfg · check_external_commands', 'Robin does not read the command file; its action interface does the same jobs.', 'Setting not imported', hb('Explain', 'book')]]
-    g = gridx(['Result', 'Where', 'What is wrong, in plain words', 'What Robin does', ''], [105, 255, 0, 160, 150], rows, sel=0)
+        [S('WARNING', 'SETTING'), 'nagios.cfg · check_external_commands', 'Studio does not read the command file; its action interface does the same jobs.', 'Setting not imported', hb('Explain', 'book')]]
+    g = gridx(['Result', 'Where', 'What is wrong, in plain words', 'What Studio does', ''], [105, 255, 0, 160, 150], rows, sel=0)
     left_k = gridx(['Kind', 'Read', 'As is', 'Changed', 'Not imported'], [0, 60, 60, 70, 100], [['Hosts', '40', '39', '0', '1'], ['Services', '178', '176', '1', '1'], ['Commands', '31', '28', '3', '0'], ['Contacts', '9', '8', '0', '1'], ['Contact groups', '4', '4', '0', '0']], num=(1, 2, 3, 4))
     right_k = gridx(['Kind', 'Read', 'As is', 'Changed', 'Not imported'], [0, 60, 60, 70, 100], [['Time periods', '6', '6', '0', '0'], ['Templates', '12', '12', '0', '0'], ['Host and service groups', '9', '9', '0', '0'], ['Dependencies', '3', '3', '0', '0'], ['Escalations', '2', '2', '0', '0']], num=(1, 2, 3, 4))
-    ign = '<div class="s" style="color:var(--muted);font-size:12px">Also ignored as obsolete: use_large_installation_tweaks (Robin sizes itself) and 2 other options. All of it is in the downloadable report.</div>'
+    ign = '<div class="s" style="color:var(--muted);font-size:12px">Also ignored as obsolete: use_large_installation_tweaks (Studio sizes itself) and 2 other options. All of it is in the downloadable report.</div>'
     foot = (f'<div class="row2" style="border-top:1px solid var(--line);padding-top:10px">{hb("Back")}{hb("Save the report as text", "export")}<span class="spacer"></span>'
             f'<span style="font-size:12px;color:var(--muted)">Continuing skips the 3 objects with errors; fix them and import again at any time.</span>{hb("Continue: review the changes", "check", "p")}</div>')
     return (w + pad(summary, src, f'<div class="cols2">{left_k}{right_k}</div>', toolbar(chips('All 7', 'Errors 3', 'Warnings 4', on=0), search='Filter findings'), g, ign, foot, gap=8))
@@ -444,7 +444,7 @@ M.screen('15-import-nagios', 'Import a Nagios configuration', 'Import', [
     G('Exchange', [('Export', 'export')], [('Import state', 'clock')])], import_work(), left=None, menu='Configure',
     tib_tabs=[('Home', False), ('Import', True), ('View', False)], status=('Health Reporter · Import', 'Step 3 of 5 · 3 errors · 4 changes'),
     work_title='Import a Nagios configuration',
-    purpose='Import wizard on its own screen (HR-NAG-IMP-01, 02; CFG-15): the “check the configuration” result in plain language, what Robin does with each finding, nothing applied until review. The external command file setting is reported, not decided.')
+    purpose='Import wizard on its own screen (HR-NAG-IMP-01, 02; CFG-15): the “check the configuration” result in plain language, what Studio does with each finding, nothing applied until review. The external command file setting is reported, not decided.')
 
 # ---------- 16 Control + downtime dialog -------------------------------------------------------------------------
 
@@ -475,8 +475,8 @@ def downtime_dlg():
 
 def control_right():
     sw = lambda t, sub, on, extra='': f'<div class="sw"><div>{e(t)}<small>{e(sub)}</small></div><span class="tgl{" on" if on else ""}">{"✓ On" if on else "Off"}</span></div>'
-    return (sw('Active host checks', 'Robin runs them on schedule', True) + sw('Active service checks', '', True) + sw('Passive results', 'Listener is off; needs a token per sender', False)
-            + sw('Notifications', 'Everything that leaves Robin', True) + sw('Event handlers', 'Off until an administrator allows commands', False)
+    return (sw('Active host checks', 'Studio runs them on schedule', True) + sw('Active service checks', '', True) + sw('Passive results', 'Listener is off; needs a token per sender', False)
+            + sw('Notifications', 'Everything that leaves Studio', True) + sw('Event handlers', 'Off until an administrator allows commands', False)
             + sw('Flap detection', '', True) + sw('Performance data', 'Kept for graphs', True) + sw('Obsessive result handling', 'Hands each result to a command', False)
             + '<div class="s" style="padding:8px 12px;color:var(--muted);font-size:11.5px">These apply to the whole engine. Per-object switches are on the “Per object” tab.</div>')
 
@@ -493,7 +493,7 @@ def ack_dlg():
             + field('Comment', 'Backup job failed at 03:14 after the storage mount dropped. J. Okafor is re-running it by hand.', 'area')
             + check('Keep the acknowledgement until the service recovers (sticky)', True)
             + check('Tell the contacts that someone has taken this', True)
-            + check('Keep the comment after Robin restarts (persistent)', True)
+            + check('Keep the comment after Studio restarts (persistent)', True)
             + fields(field('Acknowledgement ends', 'when it recovers', 'select', 'Or at a date and time'), cols=1)
             + '<div class="sec2">Incident</div>'
             + check('Start an incident for this problem', True)
@@ -560,7 +560,7 @@ M.screen('18-availability-report', 'Reports: availability', 'Reports', [
 
 def engine_work():
     head = f'<div class="h1"><h2>Monitoring engine</h2>{S("OK", "RUNNING")}<span class="spacer"></span>{hb("Engine settings", "gear")}{hb("Check configuration", "check")}{hb("Pause checks", "stop", "d")}</div>'
-    proc = card('Process status', props([('Running since', 'Sun 22 Nov 05:12 · 11 days 4 h'), ('Process', 'Robin, resident · memory 214 MB'), ('Configuration', 'loaded 08:55 · no errors'),
+    proc = card('Process status', props([('Running since', 'Sun 22 Nov 05:12 · 11 days 4 h'), ('Process', 'Studio, resident · memory 214 MB'), ('Configuration', 'loaded 08:55 · no errors'),
                                          ('Resident', 'keeps checking while locked or minimised'), ('Command execution', tag('Off: not enabled by an administrator')), ('Passive intake', tag('Off'))]), np=True)
     perf = card('Performance', datagrid(['', 'Least', 'Most', 'Average'], [
         ['Service check run time', '0.01 s', '12.4 s', '0.9 s'], ['Service check latency', '0.00 s', '1.8 s', '0.4 s'], ['Host check run time', '0.01 s', '0.6 s', '0.3 s'], ['Host check latency', '0.00 s', '0.9 s', '0.1 s']], num=(1, 2, 3))
@@ -594,8 +594,8 @@ def contacts_work():
     grp = card('Contact groups · 4', gridx(['Group', 'Members'], [0, 70], [['DBA on-call', '2'], ['Infra team', '3'], ['DBA leads', '1']]), np=True)
     left = f'<div style="display:flex;flex-direction:column;gap:10px">{lst}{grp}</div>'
     sub = lambda t, h='': f'<div class="sec2">{e(t)}<span style="text-transform:none;letter-spacing:0;font-weight:400"> {e(h)}</span></div>'
-    form = (f'<div class="h1"><h2>Contact: J. Okafor</h2><span class="sub">a Robin user</span><span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>'
-            + sub('Who') + fields(field('Name', 'J. Okafor'), field('Robin user', 'j.okafor', 'select'), field('On-call rotation', 'DBA on-call', 'select'),
+    form = (f'<div class="h1"><h2>Contact: J. Okafor</h2><span class="sub">a Studio user</span><span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>'
+            + sub('Who') + fields(field('Name', 'J. Okafor'), field('Studio user', 'j.okafor', 'select'), field('On-call rotation', 'DBA on-call', 'select'),
                                   field('E-mail', 'j.okafor@acme.example'), field('Phone or pager', '—'), field('Sent by', 'tray, e-mail', 'select'), cols=3)
             + sub('Host notices', '· which host events reach this person')
             + '<div class="row2">' + check('Down', True) + check('Unreachable', True) + check('Up again', True) + check('Flapping', True) + check('Downtime', False) + '</div>'
@@ -822,7 +822,7 @@ def eng_settings():
     head = f'<div class="h1"><h2>Engine settings</h2>{tag("Saved · version 5")}<span class="sub">Whole engine · takes effect at the next load</span><span class="spacer"></span>{hb("Revert", "refresh")}{hb("Save", "check", "p")}</div>'
     sw = lambda label, text, on=False: f'<div class="fld"><label>{e(label)}</label><div style="padding-top:6px">{check(text, on)}</div></div>'
     s1 = sect('Checking', 'How long a check may take and how checks are spread out so the machine is not flooded.',
-              f4(field('Service check timeout', '60 seconds'), field('Host check timeout', '30 seconds'), field('Plugin timeout', '60 seconds'), field('Checks at the same time', 'Robin decides', 'select'),
+              f4(field('Service check timeout', '60 seconds'), field('Host check timeout', '30 seconds'), field('Plugin timeout', '60 seconds'), field('Checks at the same time', 'Studio decides', 'select'),
                  field('Spread first checks over', '5 minutes', 'select'), field('Collect results every', '10 seconds', 'select')))
     s2 = sect('Remembering', 'What is kept, and for how long (HR-D8).',
               f4(field('Full samples', '14 days'), field('Hourly summaries', '90 days'), field('Daily summaries', '2 years'), field('Event log', '90 days'),
@@ -833,8 +833,8 @@ def eng_settings():
     s5 = sect('Commands and outward effects', 'Everything that can run a program or leave this machine. Off until an administrator turns it on.',
               f4(sw('Allow commands to run', 'Off: administrator only'), field('Plugin folders', '/usr/lib/monitoring-plugins +1', 'select'), sw('Event handlers', 'Off'),
                  sw('Hand each result to a command', 'Off'), sw('Passive results listener', 'Off'), sw('Log every command run', 'Always on', True)))
-    unm = card('Nagios options Robin does not use · 9 listed', gridx(['Option', 'Why not used'], [250, 0], [
-        ['use_large_installation_tweaks, p1_file', 'Obsolete or Nagios internals with no equivalent'], ['check_result_path, temp_path, lock_file', 'Robin keeps results in its own store; not a daemon'],
+    unm = card('Nagios options Studio does not use · 9 listed', gridx(['Option', 'Why not used'], [250, 0], [
+        ['use_large_installation_tweaks, p1_file', 'Obsolete or Nagios internals with no equivalent'], ['check_result_path, temp_path, lock_file', 'Studio keeps results in its own store; not a daemon'],
         ['command_file, check_external_commands', 'Action interface instead; command-file question is open (owner)']]),
         'listed at import, never silently dropped', np=True)
     return pad(head, f'<div style="display:flex;flex-direction:column">{s1}{s2}{s3}{s5}</div>', unm, gap=3)
@@ -865,7 +865,7 @@ def evh_work():
         ['09:12 today', tx('nightly-backup on db-host-3', 180), 'OK → CRITICAL hard', f'<span>{S("UNKNOWN", "NOT RUN")} execution is off</span>'],
         ['03:14 today', tx('Disk /data on db-host-3', 180), 'OK → WARNING soft', f'<span>{S("UNKNOWN", "NOT RUN")} soft change, hard only</span>'],
         ['28 Nov 03:20', tx('nightly-backup on db-host-4', 180), 'OK → CRITICAL hard', f'<span>{S("OK", "RAN")} exit 0 · 4.2 s · v1 approved</span>']]), 'kept with the event log', np=True)
-    return pad(head, gate, f'<div class="cols2" style="align-items:start"><div style="display:flex;flex-direction:column;gap:8px">{when}{scope}<div class="callout"><b>Where it runs:</b> on this Robin machine, as the Robin user, from the plugin folder /usr/lib/monitoring-plugins/handlers. Values are escaped for the shell.</div></div><div style="display:flex;flex-direction:column;gap:8px">{what}{state_vals}</div></div>', log,
+    return pad(head, gate, f'<div class="cols2" style="align-items:start"><div style="display:flex;flex-direction:column;gap:8px">{when}{scope}<div class="callout"><b>Where it runs:</b> on this Studio machine, as the Studio user, from the plugin folder /usr/lib/monitoring-plugins/handlers. Values are escaped for the shell.</div></div><div style="display:flex;flex-direction:column;gap:8px">{what}{state_vals}</div></div>', log,
                plan('1 handler draft. It cannot run until command version 2 is approved and execution is on.'), gap=6)
 
 
@@ -1072,7 +1072,7 @@ M.screen('32-control-per-object', 'Control: per-object switches', 'Control', G_c
 
 
 def passive_work():
-    head = f'<div class="h1"><h2>Passive results</h2>{S("NOT CHECKED", "LISTENER OFF")}<span class="sub">Other systems push results to Robin · off by default · one token per sender (HR-D14)</span></div>'
+    head = f'<div class="h1"><h2>Passive results</h2>{S("NOT CHECKED", "LISTENER OFF")}<span class="sub">Other systems push results to Studio · off by default · one token per sender (HR-D14)</span></div>'
     lis = card('Listener', (
         '<div class="sw" style="padding:2px 0"><div>Accept passive results<small>Opens a network port; needs the administrator permission; recorded in the activity journal</small></div><span class="tgl">Off</span></div>'
         + fields(field('Listen on', '127.0.0.1 : 5667 (this machine only)', 'select'), field('Encryption', 'Required (certificate from the store)', 'select'), cols=2)), 'HR-NAG-CHK-06', np=False)
@@ -1117,7 +1117,7 @@ def export_work():
         ['Resource macro values', 'Protected: written empty'],
         ['Credentials, tokens, attachments', 'Never exported'],
         ['Containment (sites, racks)', 'Kept as custom field _PLACE']]), 'HR-NAG-IMP-02, section 10', np=True)
-    chk = card('Read-back check · Robin read its own files again, no Nagios Core needed', gridx(['Kind', 'In Robin', 'Written', 'Read back', 'Same?'], [0, 90, 90, 90, 110], [
+    chk = card('Read-back check · Studio read its own files again, no Nagios Core needed', gridx(['Kind', 'In Studio', 'Written', 'Read back', 'Same?'], [0, 90, 90, 90, 110], [
         ['Hosts and host groups', '46', '46', '46', S('OK', 'SAME')], ['Services and service groups (6 left out)', '181', '175', '175', S('OK', 'SAME')],
         ['Commands (3 left out)', '31', '28', '28', S('OK', 'SAME')]], num=(1, 2, 3)), 'round trip, HR section 12', np=True)
     foot = f'<div class="row2" style="border-top:1px solid var(--line);padding-top:8px">{hb("Back")}{hb("Save the report as text", "export")}<span class="spacer"></span>{hb("Write the files", "export", "p")}</div>'
@@ -1130,7 +1130,7 @@ M.screen('34-export-nagios', 'Export a Nagios configuration', 'Export', [
     G('Exchange', [('Import', 'import')], [('Export state', 'clock')])], export_work(), left=None, menu='Configure',
     tib_tabs=[('Home', False), ('Export', True), ('View', False)], status=('Health Reporter · Export', 'Step 3 of 4 · 12 files · 9 objects not exported'),
     work_title='Export a Nagios configuration',
-    purpose='Export (HR-NAG-IMP-03, 02, 04; CFG-15; section 10): choose kinds and scope, preview the files, see what is not written and why (secrets, built-in services, Robin-only data), read-back check. Own screen without drawer, like the import (decision 16).')
+    purpose='Export (HR-NAG-IMP-03, 02, 04; CFG-15; section 10): choose kinds and scope, preview the files, see what is not written and why (secrets, built-in services, Studio-only data), read-back check. Own screen without drawer, like the import (decision 16).')
 
 # ---------- notes --------------------------------------------------------------------------------------------------
 M.status = "approved by the owner, 3 December 2026 (decisions 1 to 7 answered; 8 still open)"
@@ -1209,7 +1209,7 @@ Screens `21` to `34` were added after the owner's review found Nagios parity row
 * **Passive intake:** the wire format, TLS certificate source, port, rate limits and the mapping from a token to allowed objects are not specified (HR-D14 gives only off by default and a token per sender).
 * **Per-object switches:** storage (configuration versus state), retention over restart and whether a switch-back time is allowed are not specified; the "Differs from global" filter is an assumption.
 * **Reports:** the Nagios options for trends (assumed states, zoom), histogram (statistics, breakdown by hour or weekday, soft states) and alert summary (report type, top-N) are not listed; the chips show likely ones.
-* **Export:** the file layout, handling of templates that use Robin-only fields, check commands for built-in services and the use of `_PLACE` are not specified in HR-NAG-IMP-03.
+* **Export:** the file layout, handling of templates that use Studio-only fields, check commands for built-in services and the use of `_PLACE` are not specified in HR-NAG-IMP-03.
 * **Attachments:** none of these screens carry attachments; HR-ATT places them on item detail and on rack or site, and the group form has no photo area (not in HR-ATT-01 beyond "host or service group"). Confirm whether a group may have attachments.
 """
 

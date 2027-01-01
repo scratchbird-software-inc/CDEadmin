@@ -621,7 +621,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::renders DDN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE"
+    "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::renders SBN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE"
    ]
   },
   {

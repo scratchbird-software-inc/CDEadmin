@@ -32,7 +32,7 @@
     "tools/tests/test_cdeadmin_product_identity.py"
   ],
   "source_anchors": [
-    {"path": "web/branding.py", "literal": "APP_NAME = 'ScratchRobin'"},
+    {"path": "web/branding.py", "literal": "APP_NAME = 'ScratchBird Studio'"},
     {"path": "web/version.py", "literal": "APP_RELEASE ="},
     {"path": "Makefile", "literal": "APP_NAME :="},
     {"path": "runtime/src/js/cdeadmin.js", "literal": "let cdeadminMainScreen"},
@@ -41,17 +41,17 @@
   "product_surface_assertions": [
     {
       "path": "web/branding.py",
-      "required": ["APP_NAME = 'ScratchRobin'", "APP_DISPLAY_SHORT_NAME = 'Robin'", "APP_SHORT_NAME = 'cdeadmin'"],
+      "required": ["APP_NAME = 'ScratchBird Studio'", "APP_DISPLAY_SHORT_NAME = 'SBStudio'", "APP_SHORT_NAME = 'cdeadmin'"],
       "forbidden": ["APP_NAME = 'pgAdmin 4'", "APP_NAME = 'CDEadmin'", "APP_SHORT_NAME = 'pgadmin4'"]
     },
     {
       "path": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
-      "required": ["brand.scratchrobin", "ScratchRobin"],
+      "required": ["brand.scratchrobin", "ScratchBird Studio"],
       "forbidden": ["PgAdminLogo", "Maximises PostgreSQL", "pgAdmin Website", "Planet PostgreSQL"]
     },
     {
       "path": "web/pgadmin/dashboard/static/js/CDEadminLogo.jsx",
-      "required": ["ScratchRobin CDE Administrator", "A data management and business intelligence tool. A part of the ScratchBird CDE family of products."],
+      "required": ["ScratchBird Studio", "A data management and business intelligence tool. A part of the ScratchBird CDE family of products."],
       "forbidden": ["PgAdminLogo", "Maximises PostgreSQL"]
     },
     {
@@ -71,7 +71,7 @@
     },
     {
       "path": "runtime/src/html/splash.html",
-      "required": ["<title>ScratchRobin</title>", "cdeadmin-welcome.svg"],
+      "required": ["<title>ScratchBird Studio</title>", "cdeadmin-welcome.svg"],
       "forbidden": ["<title>pgAdmin 4</title>", "welcome_logo.svg"]
     },
     {
@@ -91,12 +91,12 @@
     },
     {
       "path": "README.md",
-      "required": ["# ScratchRobin", "independent hard fork of **pgAdmin 4 (version 9.17)**", "not affiliated with or endorsed by the pgAdmin Development Team"],
+      "required": ["# ScratchBird Studio", "independent hard fork of **pgAdmin 4 (version 9.17)**", "not affiliated with or endorsed by the pgAdmin Development Team"],
       "forbidden": ["# pgAdmin 4"]
     },
     {
       "path": "docs/en_US/index.rst",
-      "required": ["CDEadmin", "independent hard fork of pgAdmin 4 9.17"],
+      "required": ["ScratchBird Studio", "independent hard fork of pgAdmin 4 9.17"],
       "forbidden": ["Welcome to pgAdmin 4", "images/logo-right-128.png"]
     },
     {
@@ -116,7 +116,7 @@
     },
     {
       "path": "SECURITY.md",
-      "required": ["# CDEadmin Security Policy", "not a CDEadmin contact"],
+      "required": ["# ScratchBird Studio Security Policy", "not a ScratchBird Studio contact"],
       "forbidden": ["please contact us at `security@pgadmin.org`"]
     }
   ],
@@ -131,7 +131,7 @@
     "Permission to use, copy, modify, and distribute"
   ],
   "cdeadmin_notice_fragments": [
-    "CDEadmin is an independent hard fork of pgAdmin 4",
+    "ScratchBird Studio is an independent hard fork of pgAdmin 4",
     "distributed under the PostgreSQL Licence",
     "Copyright (C) 2013 - 2026, The pgAdmin Development Team",
     "not affiliated with or endorsed by the pgAdmin Development Team",

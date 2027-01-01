@@ -133,7 +133,7 @@ export default function SourceControlPanel({client, connections = [], moveClient
                   <Button aria-label={`${gettext('Show the difference of')} ${c.name}`} onClick={() => run(async () => setFound({...found, difference: (await client.compare(repo, sideOf(chosen), null, c.path)).difference}))}>{gettext('Show difference')}</Button></li>))}</ul></> : null}
               {found.only_in_files.length ? <><h4 style={{margin: '4px 0'}}>{gettext('In the files, not in the database')}</h4><ul>{found.only_in_files.map((o) => <li key={o.path}>{o.path}</li>)}</ul></> : null}
               {found.only_in_database.length ? <><h4 style={{margin: '4px 0'}}>{gettext('In the database, not in the files')}</h4><ul>{found.only_in_database.map((o) => <li key={o.path}>{`${o.kind} ${o.name}`}</li>)}</ul></> : null}
-              {found.not_written_total ? <div>{found.not_written_total} {gettext('objects could not be compared: Robin has no definition for them.')}</div> : null}
+              {found.not_written_total ? <div>{found.not_written_total} {gettext('objects could not be compared: Studio has no definition for them.')}</div> : null}
               {found.difference ? <pre style={{maxHeight: 300, overflow: 'auto'}}>{found.difference}</pre> : null}
             </section>) : null}
           {state.merging || pulled?.state === 'conflict' ? (
@@ -176,7 +176,7 @@ export default function SourceControlPanel({client, connections = [], moveClient
             </Box>) : null}
           <section aria-label={gettext('Migration')}>
             <h4 style={{margin: '4px 0'}}>{gettext('Migration')}</h4>
-            <p style={{margin: 0}}>{gettext('A numbered script that would bring the connected database to the files. Robin writes it for you to read and run; it never runs it. A changed definition is shown as a comment for you to decide.')}</p>
+            <p style={{margin: 0}}>{gettext('A numbered script that would bring the connected database to the files. Studio writes it for you to read and run; it never runs it. A changed definition is shown as a comment for you to decide.')}</p>
             <Box sx={{display: 'flex', gap: 1, alignItems: 'flex-end', flexWrap: 'wrap'}}>
               <TextField label={gettext('Migration name')} value={migName} onChange={(e) => setMigName(e.target.value)} />
               <Button disabled={!chosen} onClick={() => run(async () => { const got = await client.migration(repo, sideOf(chosen), migName.trim() || 'preview', false, false, renames); setMade(got); if (!renames.length) setCandidates(got.proposals || []); })}>{gettext('Preview the migration')}</Button>
@@ -201,8 +201,8 @@ export default function SourceControlPanel({client, connections = [], moveClient
             {made && made.steps.length ? (
               <div aria-label={gettext('Deploy')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
                 <h4 style={{margin: '4px 0'}}>{gettext('Deploy')}</h4>
-                <p style={{margin: 0}}>{gettext('Run what Robin can write against the connected database. First it records that no maintenance window was checked, keeps the structure of what it will touch, and checks that the database is still as previewed. Every database is treated as production: type its name, and tick each destructive step. If a step cannot be confirmed its outcome is shown as unknown and is never retried.')}</p>
-                {made.review ? <div role="alert">{made.review} {gettext('step(s) need a decision from you and cannot be run by Robin. Settle them first.')}</div> : null}
+                <p style={{margin: 0}}>{gettext('Run what Studio can write against the connected database. First it records that no maintenance window was checked, keeps the structure of what it will touch, and checks that the database is still as previewed. Every database is treated as production: type its name, and tick each destructive step. If a step cannot be confirmed its outcome is shown as unknown and is never retried.')}</p>
+                {made.review ? <div role="alert">{made.review} {gettext('step(s) need a decision from you and cannot be run by Studio. Settle them first.')}</div> : null}
                 <Checkbox label={gettext('Also run the drops')} checked={withDrops} onChange={(c) => setWithDrops(Boolean(c))} />
                 {withDrops ? made.steps.filter((x) => x.action === 'drop' && x.destructive).map((x) => (
                   <Checkbox key={x.path} label={`${gettext('I accept that this removes')} ${x.kind} ${x.name} ${gettext('and the data it holds')}`} checked={ticked.includes(x.path)}
@@ -225,17 +225,17 @@ export default function SourceControlPanel({client, connections = [], moveClient
             {state.migrations && state.migrations.length ? (
               <div aria-label={gettext('Migration record')} role="group" style={{borderTop: '1px solid', paddingTop: 6}}>
                 <h4 style={{margin: '4px 0'}}>{gettext('Run migrations and the record')}</h4>
-                <p style={{margin: 0}}>{gettext('The target database keeps a small table listing the scripts that have run, and Robin keeps its own copy so a difference can be shown. The first run adds that table to the database. A script that has run is never run again, even if it was edited. Scripts with a step that still needs your decision cannot be run.')}</p>
+                <p style={{margin: 0}}>{gettext('The target database keeps a small table listing the scripts that have run, and Studio keeps its own copy so a difference can be shown. The first run adds that table to the database. A script that has run is never run again, even if it was edited. Scripts with a step that still needs your decision cannot be run.')}</p>
                 <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
                   <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen))))}>{gettext('Check the database against the scripts')}</Button>
                   <Button disabled={!chosen} onClick={() => run(async () => setStructureDrift(await client.migrationDrift(repo, sideOf(chosen))))}>{gettext('Check the structure against the recorded migrations')}</Button>
-                  {record && record.drift.length ? <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen), true)))}>{gettext('Make Robin\'s record match the database')}</Button> : null}
+                  {record && record.drift.length ? <Button disabled={!chosen} onClick={() => run(async () => setRecord(await client.migrationStatus(repo, sideOf(chosen), true)))}>{gettext('Make Studio\'s record match the database')}</Button> : null}
                 </Box>
                 {record ? (
                   <div>
                     {record.notes.map((n) => <div key={n}>{n}</div>)}
                     <ul>{record.items.map((i) => <li key={i.number}>{`${String(i.number).padStart(4, '0')} ${i.name || ''}: ${{pending: gettext('pending'), applied: gettext('applied'), changed: gettext('changed since it was applied'), missing: gettext('recorded as applied, but the script is missing'), out_of_order: gettext('pending, but a later script has already run'), unknown: gettext('outcome unknown')}[i.state]}`}</li>)}</ul>
-                    {record.drift.length ? <div role="alert"><strong>{gettext('The database and Robin disagree')}</strong><ul>{record.drift.map((d) => <li key={d.number}>{`${String(d.number).padStart(4, '0')}: ${d.what}`}</li>)}</ul></div> : null}
+                    {record.drift.length ? <div role="alert"><strong>{gettext('The database and Studio disagree')}</strong><ul>{record.drift.map((d) => <li key={d.number}>{`${String(d.number).padStart(4, '0')}: ${d.what}`}</li>)}</ul></div> : null}
                     {record.items.filter((i) => i.state === 'pending' || i.state === 'out_of_order').slice(0, 1).map((i) => (
                       <div key={i.number}>
                         {i.review ? <div role="alert">{`${i.review} ${gettext('step(s) of this script still need a decision from you.')}`}</div> : null}

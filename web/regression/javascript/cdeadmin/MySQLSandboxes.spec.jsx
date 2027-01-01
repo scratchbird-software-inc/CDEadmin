@@ -14,7 +14,7 @@ jest.mock('sources/cdeadmin_ui/primitives/StructuredField', () => {
 
 const Component=withTheme(MySQLSandboxes);
 const catalog={version:'9.7.0',methods:{deploy:'deploy_sandbox_instance',stop:'stop_sandbox_instance',delete:'delete_sandbox_instance'},
-  sandbox_directories:['/host/sandboxes'],deploy_options:['portx','mysqldOptions'],execution_scope:'ScratchRobin application execution host'};
+  sandbox_directories:['/host/sandboxes'],deploy_options:['portx','mysqldOptions'],execution_scope:'ScratchBird Studio application execution host'};
 const review={job_id:'job',review_digest:'bound',state:'reviewed',sandbox:{port:3310},warnings:[],options:{operation:'deploy'}};
 it('reviews offline execution-host options and supplies the password only at explicit dispatch',async()=> {
   const post=jest.fn(({action})=>Promise.resolve(action==='mysql_sandbox_catalog' ? catalog : action==='mysql_sandbox_review' ? review :

@@ -85,7 +85,7 @@ export default function DesignRightDrawer({client}) {
             </ol>)}
       </Section>
       <Section title={gettext('Notes')}>
-        <div style={{fontSize: '0.8125rem'}}><StatusMark state="planned" /> {gettext('Notes on diagram elements are stored in DDNN, which the DDN tools do not support yet.')}</div>
+        <div style={{fontSize: '0.8125rem'}}><StatusMark state="planned" /> {gettext('Notes on diagram elements are stored in DDNN, which the SBN tools do not support yet.')}</div>
       </Section>
     </Box>
   );

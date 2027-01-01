@@ -1,4 +1,4 @@
-"""View DDN changes bind exact quoted targets, bodies and creation contexts."""
+"""View SBN changes bind exact quoted targets, bodies and creation contexts."""
 from copy import deepcopy
 import pytest
 from tools.tests.test_mysql_sql_export import model

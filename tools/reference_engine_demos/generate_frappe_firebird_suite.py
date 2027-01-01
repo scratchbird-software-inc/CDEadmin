@@ -12,7 +12,7 @@ unquoted SNAKE_CASE identifiers, Firebird Domains, Sequences, Exceptions, Roles,
 row-buffer size guards, enforced FOREIGN KEY constraints, Triggers, Views,
 Stored Procedures, Functions, and Packages), populates rich multi-module
 enterprise sample data plus FK-valid rows across every generated table, and
-optionally registers ``frappe_suite.fdb`` in ScratchRobin.
+optionally registers ``frappe_suite.fdb`` in ScratchBird Studio.
 """
 
 from __future__ import annotations
@@ -1789,7 +1789,7 @@ def build_curated_and_universal_rows(
         {"DOC_NAME": "MOB-KIT-01", "OWNER_USER": "Administrator", "MODIFIED_BY": "Administrator", "DESCRIPTION": "Portable Valve Calibration Kit", "UNIT_CODE": "Nos", "INCOME_ACCOUNT": "Sales Income", "EXPENSE_ACCOUNT": "Field Supplies Expense", "TAX_REF": "ON-HST-13", "UNIT_RATE": 245.00},
     ], by_doctype=False)
     add_doc_rows("PYWALL_WALL", [
-        {"POST_ID": 1, "MESSAGE_TEXT": "Welcome to the unified ScratchRobin Firebird 5.0 Frappe Enterprise Suite!", "POSTED_BY": "Ada Lovelace", "POSTED_ON": "2026-11-15 09:30:00"},
+        {"POST_ID": 1, "MESSAGE_TEXT": "Welcome to the unified ScratchBird Studio Firebird 5.0 Frappe Enterprise Suite!", "POSTED_BY": "Ada Lovelace", "POSTED_ON": "2026-11-15 09:30:00"},
         {"POST_ID": 2, "MESSAGE_TEXT": "All 235 donor repositories analyzed and represented with live relational integrity.", "POSTED_BY": "Grace Hopper", "POSTED_ON": "2026-11-15 10:15:00"},
     ], by_doctype=False)
 
@@ -2648,7 +2648,7 @@ def main() -> int:
         "--register-config-db",
         type=Path,
         default=None,
-        help="Optional ScratchRobin cdeadmin.fdb path to register frappe_suite.fdb",
+        help="Optional ScratchBird Studio cdeadmin.fdb path to register frappe_suite.fdb",
     )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--drop-existing", action="store_true")

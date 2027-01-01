@@ -85,7 +85,7 @@ def test_native_catalog_adds_untyped_generated_and_empty_table_definitions(tmp_p
 def _add_column_check_tests_existing_rows():
     """ALTER TABLE ... ADD COLUMN with a CHECK refuses when existing rows violate
     it only in newer SQLite releases (the 3.35.0 floor adds the column and keeps
-    the rows); the refusal under test belongs to the engine, not to ScratchRobin."""
+    the rows); the refusal under test belongs to the engine, not to ScratchBird Studio."""
     with closing(sqlite3.connect(':memory:')) as probe:
         probe.execute('CREATE TABLE t(a)');probe.execute('INSERT INTO t VALUES(1)')
         try:probe.execute('ALTER TABLE t ADD COLUMN b CHECK(b<0) DEFAULT 5')

@@ -22,7 +22,7 @@ from flask import url_for
 from pgadmin.cdeadmin.providers.duckdb import versions
 if not versions.tracked(duckdb.__version__):raise ValueError('Select a tracked native DuckDB version: '+', '.join(versions.TRACKED))
 if args.inspect_existing:
- app=create_app('ScratchRobin-native-duckdb-receipt-restart');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
+ app=create_app('SBStudio-native-duckdb-receipt-restart');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
  fixture=json.loads((out/'receipt-fixture.json').read_text())
  with client.session_transaction() as session:session['_user_id']=str(fixture['owner']);session['_fresh']=True
  def forbidden(*_args,**_kwargs):raise AssertionError('Archive reconnected to a native engine')
@@ -35,7 +35,7 @@ if args.inspect_existing:
  (out/'restart-proof.json').write_text(json.dumps({'complete':True,'new_application_process':True,'native_connect_forbidden':True,'native_source_file_unavailable':not (out/'primary.duckdb').exists(),'receipts':len(fixture['receipts'])},indent=2)+'\n')
  raise SystemExit(0)
 path=out/'primary.duckdb';observer=duckdb.connect(str(path));observer.execute('CREATE TABLE pending(id INT)');other=out/'other . é.duckdb';secondary=duckdb.connect(str(other));secondary.execute('CREATE TABLE data(id INT)');secondary.execute('INSERT INTO data VALUES (7)');secondary.close()
-app=create_app('ScratchRobin-native-duckdb-session-receipts');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
+app=create_app('SBStudio-native-duckdb-session-receipts');app.PGADMIN_RUNTIME=False;app.config['USER_CONFIG_LOGIN_REQUIRED']=False;app.PGADMIN_INT_KEY='';app.run_before_app_start();client=app.test_client()
 proof={'complete':False,'platform':sys.platform,'native_version':duckdb.__version__,'history_testing':'not run','full_product_complete':False,'source_sha256':{}}
 for rel in ['web/pgadmin/cdeadmin/providers/duckdb/administration.py','web/pgadmin/cdeadmin/providers/duckdb/attachments.py','web/pgadmin/cdeadmin/providers/duckdb/driver.py','web/pgadmin/cdeadmin/data_studio/studio.py','web/pgadmin/cdeadmin/workspace/service.py','web/pgadmin/browser/server_groups/servers/__init__.py','web/pgadmin/static/js/Dialogs/DuckDBAttachment.jsx','web/pgadmin/cdeadmin/providers/duckdb/provider.py','web/pgadmin/cdeadmin/providers/duckdb/duckdb_dialect_1_5_2.json','web/pgadmin/static/js/Dialogs/ProviderWorkspaceContent.jsx']:
  proof['source_sha256'][rel]=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()

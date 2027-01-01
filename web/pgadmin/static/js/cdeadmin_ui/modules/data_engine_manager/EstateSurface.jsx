@@ -32,7 +32,7 @@ function Proof({row}) {
   return <Stack direction="row" gap="compact">
     <StatusMark state={RESULT_STATE[row.result] || 'unknown'} detail={result} />
     <span>{row.happened_at.slice(0, 10)}</span>
-    {row.source === 'outside' && <span>{gettext('made outside Robin, not verified')}</span>}
+    {row.source === 'outside' && <span>{gettext('made outside Studio, not verified')}</span>}
   </Stack>;
 }
 Proof.propTypes = {row: PropTypes.object};
@@ -56,10 +56,10 @@ function RecordForm({rows, client, onSaved, onClose}) {
       setBusy(false);
     }
   };
-  return <Box component="form" aria-label={gettext('Record a backup made outside Robin')} onSubmit={(event) => event.preventDefault()}
+  return <Box component="form" aria-label={gettext('Record a backup made outside Studio')} onSubmit={(event) => event.preventDefault()}
     sx={{display: 'flex', flexDirection: 'column', gap: 1, maxWidth: 420, border: 1, borderColor: 'divider', p: 1.5}}>
-    <Box component="strong">{gettext('Record a backup made outside Robin')}</Box>
-    <Box component="span">{gettext('This only adds to Robin\'s own record. It changes no database, and the entry is shown as not verified.')}</Box>
+    <Box component="strong">{gettext('Record a backup made outside Studio')}</Box>
+    <Box component="span">{gettext('This only adds to Studio\'s own record. It changes no database, and the entry is shown as not verified.')}</Box>
     <Select label={gettext('Connection')} value={entry.sid} onChange={set('sid')}
       options={rows.map((row) => ({value: String(row.server_id), label: row.name}))} />
     <TextField label={gettext('Database')} value={entry.database} onChange={set('database')} inputProps={{maxLength: 200}} />

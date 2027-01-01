@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression tests for BI Phase 1 & Phase 2 DDN formatters, device fleet & kiosk."""
+"""Regression tests for BI Phase 1 & Phase 2 SBN formatters, device fleet & kiosk."""
 
 from __future__ import annotations
 
@@ -149,7 +149,7 @@ class BIDDNPhase1And2Tests(unittest.TestCase):
             self.assertEqual(
                 diags,
                 [],
-                f'Expected 0 DDN diagnostics for {key}, got {diags}',
+                f'Expected 0 SBN diagnostics for {key}, got {diags}',
             )
 
         with self.assertRaises(DesignStoreError):
@@ -357,7 +357,7 @@ class BIDDNPhase1And2Tests(unittest.TestCase):
             # 5. Kiosk GET attempting to widen filter ('East') returns 403
             widen_res = client.get(
                 f'/cdeadmin/designs/kiosk/{pub_id}?filter_region=East',
-                headers={'X-ScratchRobin-Device-Token': raw_token},
+                headers={'X-SBStudio-Device-Token': raw_token},
             )
             self.assertEqual(widen_res.status_code, 403)
             self.assertIn('SR-F-030034', widen_res.get_data(as_text=True))

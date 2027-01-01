@@ -9,7 +9,7 @@
 
 """``table.records@1``: a table of the records a view names, drawn as one item of the view.
 
-ScratchRobin's own implementation of what the DDN reference tools draw (``records.ts`` ``recordTableData`` for the columns and rows, ``table.ts``
+ScratchBird Studio's own implementation of what the DDN reference tools draw (``records.ts`` ``recordTableData`` for the columns and rows, ``table.ts``
 ``layoutTable`` for the geometry, ``project-core.ts`` ``recordTablePrimitives`` for the painting). DDN has no written rendering chapter for it, so every measure
 here is read from the reference drawing code and is reported to DDN as unspecified.
 

@@ -10,7 +10,7 @@
 /*
  * Choices of the SQL Editor's Graph view (data_navigator_surfaces.rst GRV-01 to
  * GRV-04): which chart types, which columns may be axes, and the request the host
- * turns into a DDN chart. Pure; the host validates every request again.
+ * turns into an SBN chart. Pure; the host validates every request again.
  */
 
 import gettext from 'sources/gettext';

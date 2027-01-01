@@ -3,7 +3,7 @@
 # Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 ##########################################################################
-"""The job file (DDN): what it holds, what it never holds, and a lossless round trip."""
+"""The job file (SBN): what it holds, what it never holds, and a lossless round trip."""
 import json
 
 import pytest
@@ -48,7 +48,7 @@ def text_of(job):
 def test_the_file_is_ddn_text_that_the_dialect_accepts_and_holds_the_job():
     text = text_of(make_job())
     assert text.startswith('version ddn-next-1')
-    assert inspect_ddn_text(text)                                       # the shared DDN libraries can read it
+    assert inspect_ddn_text(text)                                       # the shared SBN libraries can read it
     assert 'data "orders"' in text and 'data "targets"' in text and 'data "orders_vs_targets"' in text
     job = read_bundle(text.encode())['job']
     assert job['name'] == 'Sales overview' and job['status'] == 'WIP' and job['ddn_status'] == 'draft' and job['revision'] == 2
@@ -127,7 +127,7 @@ def test_an_approved_job_from_before_approvals_were_recorded_says_so():
 
 
 def test_what_cannot_be_read_is_refused_or_reported():
-    with pytest.raises(BIJobError, match='not a ScratchRobin job file'):
+    with pytest.raises(BIJobError, match='not a ScratchBird Studio job file'):
         read_bundle(b'version ddn-next-1\n')
     with pytest.raises(BIJobError, match='not text'):
         read_bundle(b'\xff\xfe\x00')

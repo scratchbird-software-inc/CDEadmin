@@ -53,7 +53,7 @@ def qualify(output, shell, decoder, *, use_c=False, browser_binary=None, driver_
     from pgadmin.cdeadmin.workspace import service_for_app
     from pgadmin.cdeadmin.workspace import mysql_archive_retention as retention
     from mysql_qualification_support import server, _root_connection
-    app = create_app('ScratchRobin-native-mysql-archive-retention')
+    app = create_app('SBStudio-native-mysql-archive-retention')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client(); service = service_for_app(app)
     password = 'retention LF\nquote"slash\\雪-' + secrets.token_urlsafe(24)

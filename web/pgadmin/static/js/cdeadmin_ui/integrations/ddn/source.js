@@ -1,15 +1,15 @@
-// Encoder for the adopted notation. Parsing and validation belong to DDN.
+// Encoder for the adopted notation. Parsing and validation belong to SBN.
 export const DDN_CONTRACT = 'ddn-next-1';
 export const DDN_FORMAT = 'ddn-source-workspace@1';
 export const quoteText = value => {
   const text = String(value);
-  if(/[\r\n\0]/.test(text)) throw new Error('DDN structural names cannot contain line breaks or NUL.');
+  if(/[\r\n\0]/.test(text)) throw new Error('SBN structural names cannot contain line breaks or NUL.');
   return '"' + text.replaceAll('"', '""') + '"';
 };
 const scalar = value => {
   if(typeof value === 'string') return quoteText(value);
   if(value === null || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
-  throw new Error('Unsupported DDN scalar.');
+  throw new Error('Unsupported SBN scalar.');
 };
 const valueSource = (key, value, indent) => {
   const lead = ' '.repeat(indent) + key;
@@ -29,7 +29,7 @@ export const labelText = value => {
 };
 export const ref = (id, file) => ({id, ...(file ? {file} : {})});
 export const declaration = (kind, id, role, record) => `${kind} ${quoteText(id)}${role ? ' as ' + quoteText(role) : ''}\n    with\n${properties({id, ...record})}\n`;
-export const sourceHeader = module => `version ${DDN_CONTRACT}\n// ScratchRobin mapping: ${module}\n\n`;
+export const sourceHeader = module => `version ${DDN_CONTRACT}\n// ScratchBird Studio mapping: ${module}\n\n`;
 export const displayText = value => typeof value==='string' && /[\r\n\0]/.test(value) ? JSON.stringify(value).slice(1,-1) : value;
 const displayValues = value => Array.isArray(value) ? value.map(displayValues) : value && typeof value==='object' ? Object.fromEntries(Object.entries(value).map(([key,item])=>[key,displayValues(item)])) : displayText(value);
 export const recordSource = (id,title,record,block='observations') => declaration('element',id,'record',

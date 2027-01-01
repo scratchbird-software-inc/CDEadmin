@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Routes of the Replication history page (docs/DATA_DEVELOPER.md DD-REP): ``/cdeadmin/data_developer/replication/...``. Reading a server is read only; observing writes only Robin's own store, so
+"""Routes of the Replication history page (docs/DATA_DEVELOPER.md DD-REP): ``/cdeadmin/data_developer/replication/...``. Reading a server is read only; observing writes only Studio's own store, so
 the sign-in is enough. The failover plan is a plan and runs nothing."""
 
 from __future__ import annotations

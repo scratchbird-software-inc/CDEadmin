@@ -10,7 +10,7 @@
 """Routes of the Change capture page (docs/DATA_DEVELOPER.md DD-CDC): ``/cdeadmin/data_developer/cdc/...``.
 
 Saving, listing and reading events need only the sign-in. Taking a baseline, a pass, a delivery, a replay and settling need ``dd.cdc.run`` (a proposed key): they read the source and, with a
-sink, write to it with the person's own access. A pass is started by a person; capturing on a schedule while Robin is locked is not built.
+sink, write to it with the person's own access. A pass is started by a person; capturing on a schedule while Studio is locked is not built.
 """
 
 from __future__ import annotations

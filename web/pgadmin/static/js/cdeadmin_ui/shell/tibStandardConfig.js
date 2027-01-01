@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Canonical Unified TiB Configuration, 26 Standard Sections,
+// ScratchBird Studio — Canonical Unified TiB Configuration, 26 Standard Sections,
 // Action Definitions & Callable Code Target Registry
 //
 // Copyright (C) 2026, The ScratchBird Development Team
@@ -437,8 +437,8 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'tier': 'Tier 1 \u00b7 Standard',
     'title': 'Clipboard',
     'sectionIcon': 'tib.section_clipboard',
-    'usedOn': 'SQL Editor \u00b7 Data Viewer \u00b7 All 4 DDN Designers \u00b7 Object Editor \u00b7 CLI',
-    'summary': 'Standardized Copy, Paste, Cut, format-aware Copy Special (CSV/TSV/JSON/INSERT/SVG/DDN), Select All, Undo, and Redo.',
+    'usedOn': 'SQL Editor \u00b7 Data Viewer \u00b7 All 4 SBN Designers \u00b7 Object Editor \u00b7 CLI',
+    'summary': 'Standardized Copy, Paste, Cut, format-aware Copy Special (CSV/TSV/JSON/INSERT/SVG/SBN), Select All, Undo, and Redo.',
     'heroActions': [
       'tib.clip.copy',
       'tib.clip.paste'
@@ -523,7 +523,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'tier': 'Tier 1 \u00b7 Standard',
     'title': 'Import & Export',
     'sectionIcon': 'tib.section_import_export',
-    'usedOn': 'Data Viewer \u00b7 SQL Editor \u00b7 Catalog Properties \u00b7 All 4 DDN Designers \u00b7 Schema Compare',
+    'usedOn': 'Data Viewer \u00b7 SQL Editor \u00b7 Catalog Properties \u00b7 All 4 SBN Designers \u00b7 Schema Compare',
     'summary': 'Standardizes file import/export (CSV, TSV, JSON, Excel/ODS, PDF), SQL INSERT/UPDATE generation, SQL Editor handoff, and BI Question promotion.',
     'heroActions': [
       'tib.transfer.export_data_asset',
@@ -591,8 +591,8 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'tier': 'Tier 1 \u00b7 Standard',
     'title': 'Canvas & Zoom',
     'sectionIcon': 'tib.section_canvas',
-    'usedOn': 'Shared identically across ERD \u00b7 Cube \u00b7 BI \u00b7 Screen Mesh DDN Designers',
-    'summary': 'Shared DDN vector viewer/designer tools: pointer/marquee/pan, deterministic server-computed layered layout, node pinning, sketch look, and zoom/tiling.',
+    'usedOn': 'Shared identically across ERD \u00b7 Cube \u00b7 BI \u00b7 Screen Mesh SBN Designers',
+    'summary': 'Shared SBN vector viewer/designer tools: pointer/marquee/pan, deterministic server-computed layered layout, node pinning, sketch look, and zoom/tiling.',
     'heroActions': [
       'tib.canvas.pointer_select',
       'tib.canvas.recompute_layout'
@@ -746,7 +746,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'title': 'Entities & Levels',
     'sectionIcon': 'tib.erd_level_all',
     'usedOn': 'ERD & Data Modelling (Model & Author)',
-    'summary': 'Authors whiteboard sketches and structured entities across all four linked DDN modelling levels (Conceptual, Logical, Physical, Deployment).',
+    'summary': 'Authors whiteboard sketches and structured entities across all four linked SBN modelling levels (Conceptual, Logical, Physical, Deployment).',
     'heroActions': [
       'tib.erd_mod.entity_table',
       'tib.erd_mod.relationship'
@@ -814,7 +814,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'title': 'Dimensions & Rules',
     'sectionIcon': 'tib.cube_add_dimension',
     'usedOn': 'Cube Designer (Cube & Elements)',
-    'summary': 'Authors cube.dimensional@1 measures, role-playing dimensions, Star Schema / Usage Matrix / Aggregation Grid DDN views, and materialization plans.',
+    'summary': 'Authors cube.dimensional@1 measures, role-playing dimensions, Star Schema / Usage Matrix / Aggregation Grid SBN views, and materialization plans.',
     'heroActions': [
       'tib.cube_dim.measure',
       'tib.cube_dim.dimension'
@@ -848,7 +848,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'title': 'BI Query & Charts',
     'sectionIcon': 'tib.section_reports_bi',
     'usedOn': 'BI Questions & Dashboards (Question & Query \u00b7 Chart & Dashboard)',
-    'summary': 'Builds SBsql structured questions, DDN chart profiles, composed dashboard cards, cross-filter rules, Superset/Metabase imports, and outward switches.',
+    'summary': 'Builds SBsql structured questions, SBN chart profiles, composed dashboard cards, cross-filter rules, Superset/Metabase imports, and outward switches.',
     'heroActions': [
       'tib.bi_qry.structured_query',
       'tib.bi_qry.chart_profile'
@@ -920,7 +920,7 @@ export const STANDARD_TIB_SECTIONS = Object.freeze([
     'title': 'Compare & Map',
     'sectionIcon': 'tib.cat_schema_compare',
     'usedOn': 'Schema Comparison (Compare)',
-    'summary': 'Selects left/right live catalog, DDN design, or DDL script endpoints, runs structural diff, resolves rename mappings, and builds migration plans.',
+    'summary': 'Selects left/right live catalog, SBN design, or DDL script endpoints, runs structural diff, resolves rename mappings, and builds migration plans.',
     'heroActions': [
       'tib.cmp_src.run_comparison',
       'tib.cmp_src.build_change_plan'
@@ -1936,7 +1936,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.clip.copy_special',
     'label': 'Copy Special',
-    'hint': 'Copy with headers, CSV, TSV, JSON, INSERT, UPDATE, or DDN.',
+    'hint': 'Copy with headers, CSV, TSV, JSON, INSERT, UPDATE, or SBN.',
     'icon': 'tib.copy_special',
     'sectionId': 'SEC-CLIP',
     'sectionTitle': 'Clipboard',
@@ -2134,7 +2134,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.transfer.export_data_asset',
     'label': 'Export Data / Asset',
-    'hint': 'Export result set, DDL, DDN, or specification bundle.',
+    'hint': 'Export result set, DDL, SBN, or specification bundle.',
     'icon': 'tib.export_data',
     'sectionId': 'SEC-TRANSFER',
     'sectionTitle': 'Import & Export',
@@ -2519,7 +2519,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.gov.checkpoints_diff',
     'label': 'Checkpoints & Diff',
-    'hint': 'Browse save-point history and inspect DDN diffs.',
+    'hint': 'Browse save-point history and inspect SBN diffs.',
     'icon': 'tib.checkpoint_diff',
     'sectionId': 'SEC-GOV',
     'sectionTitle': 'Checkpoints & Git',
@@ -2541,7 +2541,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.gov.git_load_save',
     'label': 'Git Load / Save',
-    'hint': 'Load or commit clean DDN text file in Git.',
+    'hint': 'Load or commit clean SBN text file in Git.',
     'icon': 'tib.git_load_save',
     'sectionId': 'SEC-GOV',
     'sectionTitle': 'Checkpoints & Git',
@@ -2562,7 +2562,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   },
   {
     'id': 'tib.gov.export_ddn',
-    'label': 'Export DDN',
+    'label': 'Export SBN',
     'hint': 'Export standalone .ddn source document.',
     'icon': 'tib.ddn_export',
     'sectionId': 'SEC-GOV',
@@ -2574,7 +2574,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.gov.reconcile_active',
     'label': 'Reconcile Active',
-    'hint': 'Merge changes accepted by others via DDN base diff.',
+    'hint': 'Merge changes accepted by others via SBN base diff.',
     'icon': 'tib.gov_reconcile',
     'sectionId': 'SEC-GOV',
     'sectionTitle': 'Checkpoints & Git',
@@ -2607,7 +2607,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.natrev.apply_via_review',
     'label': 'Apply via Review',
-    'hint': 'Submit change plan to ScratchRobin native-operation review.',
+    'hint': 'Submit change plan to ScratchBird Studio native-operation review.',
     'icon': 'tib.natrev_apply',
     'sectionId': 'SEC-NATREV',
     'sectionTitle': 'DDL & Native Review',
@@ -2981,7 +2981,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.erd_conv.import_catalog_ddl',
     'label': 'Import Catalog / DDL',
-    'hint': 'Reverse-engineer live catalog or DDL script into DDN.',
+    'hint': 'Reverse-engineer live catalog or DDL script into SBN.',
     'icon': 'tib.import_catalog',
     'sectionId': 'SEC-ERD-CONV',
     'sectionTitle': 'Convert & Drift',
@@ -3058,7 +3058,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.cube_dim.star_schema_view',
     'label': 'Star Schema View',
-    'hint': 'Display dimensional star/snowflake DDN diagram.',
+    'hint': 'Display dimensional star/snowflake SBN diagram.',
     'icon': 'tib.cube_star_view',
     'sectionId': 'SEC-CUBE-DIM',
     'sectionTitle': 'Dimensions & Rules',
@@ -3201,7 +3201,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.bi_qry.import_bi_bundle',
     'label': 'Import BI Bundle',
-    'hint': 'Convert Superset YAML ZIP or Metabase export into Draft DDN.',
+    'hint': 'Convert Superset YAML ZIP or Metabase export into Draft SBN.',
     'icon': 'tib.bi_import_bundle',
     'sectionId': 'SEC-BI-QRY',
     'sectionTitle': 'BI Query & Charts',
@@ -3377,7 +3377,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.mesh_ui.import_sr_f_form',
     'label': 'Import SR-F Form',
-    'hint': 'Import ScratchRobin ui_descriptors SR-F form as Draft mesh.',
+    'hint': 'Import ScratchBird Studio ui_descriptors SR-F form as Draft mesh.',
     'icon': 'tib.mesh_import_srf',
     'sectionId': 'SEC-MESH-UI',
     'sectionTitle': 'Screens & Hotspots',
@@ -3410,7 +3410,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.cmp_src.left_source',
     'label': 'Left Source',
-    'hint': 'Pick source live database, DDN checkpoint, or DDL file.',
+    'hint': 'Pick source live database, SBN checkpoint, or DDL file.',
     'icon': 'tib.cmp_left_source',
     'sectionId': 'SEC-CMP-SRC',
     'sectionTitle': 'Compare & Map',
@@ -3432,7 +3432,7 @@ export const STANDARD_TIB_ACTIONS = Object.freeze([
   {
     'id': 'tib.cmp_src.right_target',
     'label': 'Right Target',
-    'hint': 'Pick target live database, DDN checkpoint, or DDL file.',
+    'hint': 'Pick target live database, SBN checkpoint, or DDL file.',
     'icon': 'tib.cmp_right_target',
     'sectionId': 'SEC-CMP-SRC',
     'sectionTitle': 'Compare & Map',
@@ -4752,7 +4752,7 @@ export const CALLABLE_CODE_TARGETS = Object.freeze([
   },
   {
     'id': 'handler.gov.export_ddn',
-    'label': 'Checkpoints & Git \u00b7 Export DDN',
+    'label': 'Checkpoints & Git \u00b7 Export SBN',
     'category': 'Checkpoints & Git',
     'eventName': 'scratchrobin:tib-command',
     'actionKey': 'tib.gov.export_ddn'

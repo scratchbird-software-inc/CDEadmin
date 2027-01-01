@@ -48,7 +48,7 @@ def qualify(output,binary_path,*,browser_binary=None,driver_binary=None,backups=
     from pgadmin.model import db,User,ServerGroup,Server
     from flask import url_for
     from pgadmin.cdeadmin.workspace import service_for_app
-    app=create_app('ScratchRobin-native-replication-only-admission');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-replication-only-admission');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None;peer=None;key_path=None;ssh_secret=None
     try:
         with owned_server(output/'fixture',server_options=('-c','wal_keep_size=64MB','-c','summarize_wal=on',

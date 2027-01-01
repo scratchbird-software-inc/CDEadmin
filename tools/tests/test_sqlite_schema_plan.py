@@ -1,4 +1,4 @@
-"""SQLite three-way DDN plan admits only exact native additive SQL."""
+"""SQLite three-way SBN plan admits only exact native additive SQL."""
 
 from copy import deepcopy
 import json

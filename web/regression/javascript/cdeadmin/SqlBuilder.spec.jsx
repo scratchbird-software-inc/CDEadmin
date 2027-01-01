@@ -286,12 +286,12 @@ describe('SqlBuilderDialog', () => {
     expect(slice.query.selects[0].from.source).toEqual({cte: 'tree'});
   });
 
-  it('renders DDN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE', async () => {
+  it('renders SBN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE', async () => {
     setupDDNDOM();
     setDDNLibraryLoaderForTests(() => Promise.resolve(libraries()));
     const sampleFlowDdn = [
       'version ddn-next-1',
-      '// ScratchRobin module: scratchrobin.sql_builder.flow@1',
+      '// ScratchBird Studio module: scratchrobin.sql_builder.flow@1',
       '',
       'view "query_flow" as "ddn@1"',
       '    with',
@@ -352,9 +352,9 @@ describe('SqlBuilderDialog', () => {
       expect(within(stageGroup).getByRole('button', {name: /WITH cte1/})).toBeInTheDocument();
       expect(within(stageGroup).getByRole('button', {name: /Final Query/})).toBeInTheDocument();
 
-      // Render DDN dataflow -> mounts shared DDNViewerSurface + displays fan-out warning
-      fireEvent.click(screen.getByRole('button', {name: 'Render DDN dataflow'}));
-      expect(await screen.findByLabelText('Query DDN dataflow')).toBeInTheDocument();
+      // Render SBN dataflow -> mounts shared DDNViewerSurface + displays fan-out warning
+      fireEvent.click(screen.getByRole('button', {name: 'Render SBN dataflow'}));
+      expect(await screen.findByLabelText('Query SBN dataflow')).toBeInTheDocument();
       expect(
         screen.getByText(/Query: CROSS JOIN to main\.orders multiplies output row cardinality\./)
       ).toBeInTheDocument();

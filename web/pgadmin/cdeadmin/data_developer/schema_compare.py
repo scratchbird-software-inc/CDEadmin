@@ -11,7 +11,7 @@
 
 The Schema Comparison screens are provider-neutral; this module turns each engine's own catalog capture into their snapshot shape and writes the
 statements of a change plan *for review*. It never executes anything: a plan from a comparison is exported, not applied (DD principle 3; deploying
-is DD-DEP, which is not built), and every statement Robin cannot write faithfully is a comment that says so.
+is DD-DEP, which is not built), and every statement Studio cannot write faithfully is a comment that says so.
 
 * ``Capture`` obtains the engine's resources (the same capture the catalog dialogs use).
 * ``snapshot`` makes the comparison objects: schema objects only, volatile facts (object numbers, row estimates) left out of what is compared,
@@ -161,7 +161,7 @@ class SchemaCompare:
 
 def quote(engine, name):
     if not isinstance(name, str) or not name or '\x00' in name or len(name) > 1024:
-        raise SchemaCompareRefused('An object has a name Robin cannot write safely.')
+        raise SchemaCompareRefused('An object has a name Studio cannot write safely.')
     mark = '`' if engine in ALIKE else '"'
     return mark + name.replace(mark, mark * 2) + mark
 
@@ -203,7 +203,7 @@ def render(engine, operation, source=None, parent_in_target=False, source_engine
 
     def unwritten(why):
         warnings.append(why)
-        text = '-- Robin has no statement for this %s of the %s %s. %s' % (action, kind, name, why)
+        text = '-- Studio has no statement for this %s of the %s %s. %s' % (action, kind, name, why)
         if ddl:
             text += '\n-- Its definition in the source:\n' + _commented(ddl)
         return out(text, False)

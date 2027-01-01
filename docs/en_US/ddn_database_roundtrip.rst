@@ -21,7 +21,7 @@ Owner requirements and scope
 
 Owner direction, 2026-10-10: DDN originated as an ERD/data-design tool, originally
 named Data Designer Notation. Its wider diagramming capabilities do not narrow
-ScratchRobin's required database-design use. This document owns the cross-engine
+ScratchBird Studio's required database-design use. This document owns the cross-engine
 bidirectional contract; ``firebird_functional_completion.rst`` references it for
 Firebird implementation. Requirements below are accepted product requirements,
 not a declaration of implemented or qualified support.
@@ -35,7 +35,7 @@ The required paths are:
 * Desired DDN metadata compared with live or saved baseline metadata -> semantic
   differences -> ordered engine-native migration statements and execution plan.
 
-DDN owns notation, model validation, display and visual editing. ScratchRobin
+DDN owns notation, model validation, display and visual editing. ScratchBird Studio
 owns database discovery, engine/version mappings, data acquisition, permissions,
 identity, native statement generation and application. Use the sister project's
 public tools and APIs; do not build a competing visual editor.
@@ -244,7 +244,7 @@ Source inspection, not runtime qualification:
 * ``field-guide/sources/diff-views.ddn`` demonstrates visual before/after unions
   matched by local source IDs. Visual change rendering is useful for review but
   does not provide native semantic differences, safe rename matching or ALTER SQL.
-* At initial inspection ScratchRobin's asset contracts preserved multi-file DDN
+* At initial inspection ScratchBird Studio's asset contracts preserved multi-file DDN
   source, but its bundled runtime/Designer were older than the sister project.
   The current paired runtime intake, native adapters and planner described below
   supersede that implementation baseline.
@@ -1286,5 +1286,5 @@ The task-specific Data Model (ERD) designer (``diagram.erd.designer``,
   and column renames, additions, modifications and drops, lets the user select
   which differences to carry forward, warns that metadata changes may lose data
   and are non-reversible unless the target database retains version history,
-  and hands off changes exclusively through ScratchRobin's native-operation
+  and hands off changes exclusively through ScratchBird Studio's native-operation
   review (never executing DDL directly from the diagram).

@@ -10,10 +10,10 @@
    not yet released): the launcher and setup statements in this note were checked
    (``web/CDEadmin.py``, ``web/pgAdmin4.py`` and ``web/setup.py`` exist); the
    inherited text below the note describes pgAdmin and was not checked against
-   ScratchRobin.
+   ScratchBird Studio.
 
    This page is inherited upstream pgAdmin reference material, retained for
-   provenance. In CDEadmin the canonical launcher is **CDEadmin.py**
+   provenance. In ScratchBird Studio the canonical launcher is **CDEadmin.py**
    (**pgAdmin4.py** remains a temporary compatibility entry point), and the
    configuration database is initialized with
    ``python3 web/setup.py setup-db``. See the repository README for current

@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-// Who should be told about an incident by now, by the default escalation policy, and a button that records each tier on the incident's timeline. Nothing is sent: Robin has
+// Who should be told about an incident by now, by the default escalation policy, and a button that records each tier on the incident's timeline. Nothing is sent: Studio has
 // no pager (PM-SCH-02), so this says who to tell. The host decides (work_store/rotations.py).
 
 import {useCallback, useEffect, useState} from 'react';

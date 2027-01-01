@@ -30,7 +30,7 @@ describe('versions and backups', () => {
     expect(screen.getByText(/No published end date/)).toBeInTheDocument();
     expect(screen.getByText('Not verified')).toBeInTheDocument();
     expect(screen.getAllByText('None recorded')).toHaveLength(2);
-    expect(screen.getByText('made outside Robin, not verified')).toBeInTheDocument();
+    expect(screen.getByText('made outside Studio, not verified')).toBeInTheDocument();
   });
 
   it('keeps a refusal on the screen and never an empty list that looks complete', async () => {

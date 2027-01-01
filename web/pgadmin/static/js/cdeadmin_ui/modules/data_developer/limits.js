@@ -38,9 +38,9 @@ export const FEATURES = Object.freeze([
     firebird: {state: 'limited', reason: 'Replication Topology reads the replica mode and publication. Firebird does not tell a client its peers or lag.'},
     sqlite: {state: 'not_viable', reason: 'An embedded file with no replication service.'}, duckdb: {state: 'not_viable', reason: 'An embedded file with no replication service.'}}},
   {id: 'replication_conflicts', label: 'Replication conflicts (DD-D20)', cells: {
-    ...all('unknown', 'Robin shows the conflicts the engine itself reports, read-only, with the engine\'s own message and resolves none. What each engine can report is to be established.'),
+    ...all('unknown', 'Studio shows the conflicts the engine itself reports, read-only, with the engine\'s own message and resolves none. What each engine can report is to be established.'),
     sqlite: {state: 'not_viable', reason: 'No replication.'}, duckdb: {state: 'not_viable', reason: 'No replication.'}}},
-  {id: 'migration_record', label: 'Applied-migration record (DD-D23)', cells: all('unknown', 'A small table in the target database mirrored in Robin\'s store, which adds a table to the target and says so in the plan. Not built.')},
+  {id: 'migration_record', label: 'Applied-migration record (DD-D23)', cells: all('unknown', 'A small table in the target database mirrored in Studio\'s store, which adds a table to the target and says so in the plan. Not built.')},
   {id: 'etl_endpoint', label: 'Pipeline (ETL) endpoint (DD-ETL)', cells: all('unknown', 'No pipeline runner exists; to be established.')},
   {id: 'cdc', label: 'Change capture (DD-CDC)', cells: {
     postgresql: {state: 'supported', reason: 'Logical decoding with a slot; needs wal_level = logical, and an unconsumed slot holds back the log. CDC Designer reads this; it does not capture.'},

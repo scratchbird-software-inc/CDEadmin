@@ -1,4 +1,4 @@
-"""Planning (docs/PROJECT_MANAGER.md, Planning): tasks, milestones, releases, windows, dependencies, the calendar, and the DDN text for the four plan views, which the vendored DDN
+"""Planning (docs/PROJECT_MANAGER.md, Planning): tasks, milestones, releases, windows, dependencies, the calendar, and the SBN text for the four plan views, which the vendored SBN
 verifier checks (with a bad file as a control, so a zero-diagnostic answer means something). Real embedded Firebird stores; the verifier needs node."""
 
 from __future__ import annotations
@@ -36,9 +36,9 @@ def plan(store):
 
 
 def _verify(documents: dict[str, str]) -> dict[str, list]:
-    """The vendored DDN verifier's diagnostics for each text (staged, semantic level)."""
+    """The vendored SBN verifier's diagnostics for each text (staged, semantic level)."""
     if shutil.which('node') is None or not VERIFIER.exists():
-        pytest.skip('node or the vendored DDN verifier is not available')
+        pytest.skip('node or the vendored SBN verifier is not available')
     script = ("import { pathToFileURL } from 'node:url';import fs from 'node:fs';const mod = await import(pathToFileURL(process.argv[1]).href);"
               "const v = mod.createVerifier(mod.createCompleteRuntimeOptions());const docs = JSON.parse(fs.readFileSync(0,'utf8'));const out={};"
               "for (const [k,t] of Object.entries(docs)) { const r = await mod.verifySourcesWithModel(v, mod.createSourceSet({'design.ddn': t},'design.ddn'),"
@@ -162,7 +162,7 @@ def test_the_four_views_are_valid_ddn_and_a_bad_file_is_caught(plan):
 
 
 def test_a_laned_roadmap_written_as_a_grouped_gantt_is_valid_ddn(plan):
-    """DDN's reply of 2026-12-28 (item 2.2) asks whether `timeline.gantt@1` serves as a roadmap with lanes before a lane field is added to `timeline.basic@1`."""
+    """SBN's reply of 2026-12-28 (item 2.2) asks whether `timeline.gantt@1` serves as a roadmap with lanes before a lane field is added to `timeline.basic@1`."""
     _sample(plan)
     items = plan.list(7)
     text = plan_ddn.roadmap_lanes(items)
@@ -229,7 +229,7 @@ def test_the_routes_keep_the_plan_and_serve_its_views(tmp_path, monkeypatch):
 
 
 def test_the_sample_views_the_viewer_render_test_reads_are_what_this_module_writes(plan, monkeypatch):
-    """``PlanViews.spec.js`` renders these files with the vendored DDN viewer. They must be exactly what the generator writes, so the render proves the generator and not a copy.
+    """``PlanViews.spec.js`` renders these files with the vendored SBN viewer. They must be exactly what the generator writes, so the render proves the generator and not a copy.
     ``UPDATE_PLAN_FIXTURES=1`` rewrites them."""
     import itertools
     import os

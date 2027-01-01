@@ -7,10 +7,10 @@
 #
 ##########################################################################
 
-"""BI Questions & Dashboards Store <-> DDN bridge, SBsql model & importers.
+"""BI Questions & Dashboards Store <-> SBN bridge, SBsql model & importers.
 
 Implements the 2026-11-08 and 2026-11-10 owner decisions (E1-E10):
-- E1: Render BI charts and composed dashboards through the shared DDN
+- E1: Render BI charts and composed dashboards through the shared SBN
   libraries and viewer (``chart.*@1``, ``timeline.basic@1``,
   ``table.records@1``, ``panels.composed@1`` and ``bi.analytics@1``).
 - E2: Unified SBsql-shaped structured query model shared by BI questions and
@@ -18,12 +18,12 @@ Implements the 2026-11-08 and 2026-11-10 owner decisions (E1-E10):
   ``sql_to_question`` fidelity reporting and bound-parameter SQL generation.
 - E3: Both ``question`` and ``dashboard`` designs live in ``designs.fdb`` and
   Git; dashboards reference questions by design ID; users, grants, recipients
-  and secrets never enter DDN text; saved filter values are flagged for review.
+  and secrets never enter SBN text; saved filter values are flagged for review.
 - E4: Accepting a question or dashboard version makes it active without
   switching on subscriptions/alerts, embeds or dashboard-server publication.
 - E5: Default card click cross-filters (per-card override), auto-apply filters,
   personal filter state unless author-pinned, drill-through carries context.
-- E6: BI write-back action buttons are declarative DDN elements that never
+- E6: BI write-back action buttons are declarative SBN elements that never
   execute directly: triggering an action button validates bounded parameters
   and key columns and submits an ``OperationRequest`` with
   ``approval_required=True`` into ``OperationBus`` for native-operation review.
@@ -38,7 +38,7 @@ Implements the 2026-11-08 and 2026-11-10 owner decisions (E1-E10):
 - E9: Display-only remote dashboard server mode under an explicit publishing
   identity with narrowing-only HMAC device tokens.
 - E10: Clean-room Superset YAML ZIP and Metabase bundle importers into Draft
-  DDN with explicit loss reports.
+  SBN with explicit loss reports.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ BI_DASHBOARD_MODULE = 'scratchrobin.bi.dashboard@1'
 BI_ANALYTICS_PROFILE = 'bi.analytics@1'
 COMPOSED_PANELS_PROFILE = 'panels.composed@1'
 
-# Owner decision E1: every supported BI chart type maps to a shared DDN profile
+# Owner decision E1: every supported BI chart type maps to a shared SBN profile
 # and optional chart mark.
 CHART_PROFILE_MAP: dict[str, tuple[str, str | None]] = {
     'table': ('table.records@1', None),
@@ -110,7 +110,7 @@ CHART_PROFILE_MAP: dict[str, tuple[str, str | None]] = {
     'waterfall': ('chart.basic@1', 'bar'),     # transform waterfall
     'pareto': ('chart.basic@1', 'bar'),        # transform pareto
     'bubble': ('chart.basic@1', 'point'),      # a point mark with a size
-    'row': ('chart.basic@1', 'bar'),            # a horizontal bar: DDN states no orientation option yet, so it draws as a bar (see the change request)
+    'row': ('chart.basic@1', 'bar'),            # a horizontal bar: SBN states no orientation option yet, so it draws as a bar (see the change request)
     'heatmap': ('chart.heatmap@1', 'heatmap'),
     'boxplot': ('chart.boxplot@1', 'boxplot'),
     'treemap': ('chart.treemap@1', 'treemap'),
@@ -140,7 +140,7 @@ OUTWARD_EFFECT_KINDS = frozenset({
 })
 
 # Owner decision E3: sensitive principals, grants, recipients and credentials
-# must never be written into DDN text or Git.
+# must never be written into SBN text or Git.
 FORBIDDEN_DDN_KEYS = frozenset({
     'users',
     'grants',
@@ -354,13 +354,13 @@ def _ensure_no_writeback(
 
 
 def _ensure_no_sensitive_fields(payload: Any, path: str = 'root') -> None:
-    """Enforce E3: reject users, grants, recipients and secrets in DDN."""
+    """Enforce E3: reject users, grants, recipients and secrets in SBN."""
     if isinstance(payload, Mapping):
         for key, val in payload.items():
             key_s = str(key).lower()
             if key_s in FORBIDDEN_DDN_KEYS and val not in (None, '', [], {}):
                 raise DesignStoreError(
-                    f'Field {path}.{key} cannot be stored in BI DDN text '
+                    f'Field {path}.{key} cannot be stored in BI SBN text '
                     f'(exclude users, grants, recipients and secrets)'
                 )
             _ensure_no_sensitive_fields(val, f'{path}.{key}')
@@ -405,7 +405,7 @@ def collect_saved_filter_value_flags(
                 'id': str(param.get('id') or ''),
                 'value_preview': str(param.get('default'))[:64],
                 'reason': (
-                    'Saved parameter default value will appear in DDN/Git; '
+                    'Saved parameter default value will appear in SBN/Git; '
                     'confirm it contains no sensitive data.'
                 ),
             })
@@ -440,7 +440,7 @@ def collect_saved_filter_value_flags(
                 'id': str(flt.get('id') or ''),
                 'value_preview': str(flt.get('default'))[:64],
                 'reason': (
-                    'Saved dashboard filter default will appear in DDN/Git; '
+                    'Saved dashboard filter default will appear in SBN/Git; '
                     'confirm it contains no sensitive data.'
                 ),
             })
@@ -2077,7 +2077,7 @@ def sql_to_bi_question_model(
 
 
 # ---------------------------------------------------------------------------
-# Question & Dashboard Validation + Lossless DDN Serialization (E1, E3, E5-E7)
+# Question & Dashboard Validation + Lossless SBN Serialization (E1, E3, E5-E7)
 # ---------------------------------------------------------------------------
 
 
@@ -2266,7 +2266,7 @@ def validate_bi_question(raw: Mapping[str, Any]) -> dict[str, Any]:
 def _preview_columns_and_rows(
     question: Mapping[str, Any],
 ) -> tuple[list[dict[str, str]], list[list[Any]]]:
-    """Build deterministic DDN data columns & rows for chart rendering."""
+    """Build deterministic SBN data columns & rows for chart rendering."""
     qblock = question['query']
     cols: list[dict[str, str]] = []
     if qblock['kind'] == 'sbsql':
@@ -2633,7 +2633,7 @@ def question_to_ddn(
 
     lines = [
         f'version {DEFAULT_DIALECT}',
-        f'// ScratchRobin module: {BI_QUESTION_MODULE}',
+        f'// ScratchBird Studio module: {BI_QUESTION_MODULE}',
         '',
     ]
     data_cols, data_rows = _preview_columns_and_rows(question)
@@ -2727,7 +2727,7 @@ def question_to_ddn(
 
 
 def ddn_to_question(ddn_text: str) -> dict[str, Any]:
-    """Parse a BI Question DDN document back to its canonical model."""
+    """Parse a BI Question SBN document back to its canonical model."""
     blocks = _parse_blocks(ddn_text)
     positions: dict[str, dict[str, float]] = {}
     envelope: dict[str, Any] | None = None
@@ -2758,7 +2758,7 @@ def ddn_to_question(ddn_text: str) -> dict[str, Any]:
                 envelope = json.loads(str(rec['envelope_json']))
     if envelope is None:
         raise DesignStoreError(
-            'DDN document does not contain a scratchrobin.bi.question@1 '
+            'SBN document does not contain a scratchrobin.bi.question@1 '
             'saved_view envelope'
         )
     raw_q = dict(envelope['question'])
@@ -3545,7 +3545,7 @@ def dashboard_to_ddn(
 
     lines = [
         f'version {DEFAULT_DIALECT}',
-        f'// ScratchRobin module: {BI_DASHBOARD_MODULE}',
+        f'// ScratchBird Studio module: {BI_DASHBOARD_MODULE}',
         '',
     ]
     lines.extend(data_blocks)
@@ -3662,7 +3662,7 @@ def dashboard_to_ddn(
 
 
 def ddn_to_dashboard(ddn_text: str) -> dict[str, Any]:
-    """Parse a BI Dashboard DDN document back to its canonical model."""
+    """Parse a BI Dashboard SBN document back to its canonical model."""
     blocks = _parse_blocks(ddn_text)
     positions: dict[str, dict[str, float]] = {}
     envelope: dict[str, Any] | None = None
@@ -3684,7 +3684,7 @@ def ddn_to_dashboard(ddn_text: str) -> dict[str, Any]:
             envelope = json.loads(str(rec['envelope_json']))
     if envelope is None:
         raise DesignStoreError(
-            'DDN document does not contain a scratchrobin.bi.dashboard@1 '
+            'SBN document does not contain a scratchrobin.bi.dashboard@1 '
             'dashboard envelope'
         )
     dashboard = validate_bi_dashboard(envelope['dashboard'])
@@ -5355,7 +5355,7 @@ class BIDesignSync:
         }
 
     # ------------------------------------------------------------------
-    # Superset & Metabase Importers -> Draft DDN + Loss Report (E10)
+    # Superset & Metabase Importers -> Draft SBN + Loss Report (E10)
     # ------------------------------------------------------------------
 
     def import_superset_zip(
@@ -5367,7 +5367,7 @@ class BIDesignSync:
         endpoint_id: str = 'default-endpoint',
         key_prefix: str = 'superset',
     ) -> dict[str, Any]:
-        """Import an Apache Superset UUID-keyed YAML ZIP into Draft DDN."""
+        """Import an Apache Superset UUID-keyed YAML ZIP into Draft SBN."""
         cleaned, stripped_fields = _strip_sensitive_fields(
             _parse_superset_zip_entries(bundle)
         )
@@ -5375,7 +5375,7 @@ class BIDesignSync:
             {
                 'code': 'credential_excluded',
                 'severity': 'info',
-                'detail': f'Excluded sensitive field {path} from DDN import',
+                'detail': f'Excluded sensitive field {path} from SBN import',
             }
             for path in stripped_fields
         ]
@@ -5711,7 +5711,7 @@ class BIDesignSync:
         endpoint_id: str = 'default-endpoint',
         key_prefix: str = 'metabase',
     ) -> dict[str, Any]:
-        """Import a Metabase serialization export into Draft DDN (E10)."""
+        """Import a Metabase serialization export into Draft SBN (E10)."""
         cleaned, stripped_fields = _strip_sensitive_fields(
             _parse_metabase_entries(bundle)
         )
@@ -5719,7 +5719,7 @@ class BIDesignSync:
             {
                 'code': 'credential_excluded',
                 'severity': 'info',
-                'detail': f'Excluded sensitive field {path} from DDN import',
+                'detail': f'Excluded sensitive field {path} from SBN import',
             }
             for path in stripped_fields
         ]
@@ -5729,7 +5729,7 @@ class BIDesignSync:
                 'severity': 'warning',
                 'detail': (
                     'Metabase pulses/alerts are not auto-activated on import '
-                    '(configure ScratchRobin outward subscriptions after '
+                    '(configure ScratchBird Studio outward subscriptions after '
                     'review).'
                 ),
             })
@@ -6029,7 +6029,7 @@ class BIDesignSync:
         dashboard_service: Any = None,
         semantic_service: Any = None,
     ) -> dict[str, Any]:
-        """Migrate legacy ScratchRobin JSON BI items to Draft DDN.
+        """Migrate legacy ScratchBird Studio JSON BI items to Draft SBN.
 
         Reads either an explicit JSON export ``bundle`` or live rows from
         ``bi_service`` / ``dashboard_service`` in ``cdeadmin.db`` without
@@ -6075,7 +6075,7 @@ class BIDesignSync:
             {
                 'code': 'credential_or_grant_excluded',
                 'severity': 'info',
-                'detail': f'Excluded sensitive field {path} from DDN import',
+                'detail': f'Excluded sensitive field {path} from SBN import',
             }
             for path in stripped_fields
         ]
@@ -6091,7 +6091,7 @@ class BIDesignSync:
                     'severity': 'warning',
                     'detail': (
                         f'Legacy {runtime_key} remain runtime switches '
-                        f'outside DDN text and are not auto-activated.'
+                        f'outside SBN text and are not auto-activated.'
                     ),
                 })
 
@@ -6151,7 +6151,7 @@ class BIDesignSync:
                 },
                 observe_resources=True,
                 note=(
-                    f"Migrated legacy ScratchRobin BI question "
+                    f"Migrated legacy ScratchBird Studio BI question "
                     f"{q_model['name']} ({q_id}) as Draft"
                 ),
             )
@@ -6207,7 +6207,7 @@ class BIDesignSync:
                     'items': d_losses,
                 },
                 note=(
-                    f"Migrated legacy ScratchRobin BI dashboard "
+                    f"Migrated legacy ScratchBird Studio BI dashboard "
                     f"{d_model['name']} ({d_id}) as Draft"
                 ),
             )
@@ -6237,7 +6237,7 @@ def convert_legacy_bi_question(
     semantic_service: Any = None,
     actor_id: int = 1,
 ) -> dict[str, Any]:
-    """Convert a legacy JSON ``BIQuestion`` definition to unified Draft DDN."""
+    """Convert a legacy JSON ``BIQuestion`` definition to unified Draft SBN."""
     losses: list[dict[str, Any]] = []
     name = str(raw_question.get('name') or 'Migrated Question')
     description = str(raw_question.get('description') or '')
@@ -6432,7 +6432,7 @@ def convert_legacy_bi_dashboard(
     *,
     question_design_map: Mapping[str, Mapping[str, Any]],
 ) -> dict[str, Any]:
-    """Convert a legacy JSON ``BIDashboard`` definition to Draft DDN."""
+    """Convert a legacy JSON ``BIDashboard`` definition to Draft SBN."""
     losses: list[dict[str, Any]] = []
     name = str(raw_dashboard.get('name') or 'Migrated Dashboard')
     description = str(raw_dashboard.get('description') or '')

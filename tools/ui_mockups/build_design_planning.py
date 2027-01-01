@@ -241,7 +241,7 @@ def s_erd():
               G('Files', [('Import', 'import')], [('Export', 'export'), ('Generate SQL', 'doc')])],
              work, left=nav('Orders · physical'), work_title='Orders · physical model', right_title='Properties: orders', right=right, menu='Design',
              status=('Design & Planning · Orders · physical', 'v3 In review + 2 changes', '3 differences with database'),
-             purpose='DP-ERD-01/04/06: the model designer with the four-level switch, notation choice, save-point strip and the "differs from database" indicator (DP-SRC-03). Entities and relationships use the shared DDN viewer; the inspector shows the selected entity and its differences.')
+             purpose='DP-ERD-01/04/06: the model designer with the four-level switch, notation choice, save-point strip and the "differs from database" indicator (DP-SRC-03). Entities and relationships use the shared SBN viewer; the inspector shows the selected entity and its differences.')
 
 
 # ============================================================================================================
@@ -710,7 +710,7 @@ def s_cube_accept():
           '<span class="v cur"><b>v3</b> In review<small>based on v2</small></span><span class="ar">→</span><span class="v wc">next: Accepted</span></div>')
     work = ('<div class="pad" style="flex:1;min-height:0;gap:8px">' + cube_head(3) + vs + '<div class="sec" style="padding:0">Aggregation plan (table.records@1)</div>' + agg + ddl
             + '<div class="bar2"><span class="btns">Review database changes in Data Developer ▸</span><span class="mut sm">Aggregates are created only through the native-operation review.</span></div>'
-            + '<div class="sec" style="padding:0">Changes from active v2 (DDN diff)</div><div class="list">' + ''.join(li(d, t, w, '') for d, t, w in [('ok', '+ measure Online revenue', 'filtered'), ('ok', '+ measure Margin %', 'calculated'), ('ok', '+ hierarchy Date › Fiscal', 'starts April'), ('warn', '~ measure Stock balance', 'now semi-additive: last non-empty'), ('warn', '~ dimension Customer', 'level City added'), ('warn', '+ aggregate agg_sales_month', 'database change')]) + '</div></div>')
+            + '<div class="sec" style="padding:0">Changes from active v2 (SBN diff)</div><div class="list">' + ''.join(li(d, t, w, '') for d, t, w in [('ok', '+ measure Online revenue', 'filtered'), ('ok', '+ measure Margin %', 'calculated'), ('ok', '+ hierarchy Date › Fiscal', 'starts April'), ('warn', '~ measure Stock balance', 'now semi-additive: last non-empty'), ('warn', '~ dimension Customer', 'level City added'), ('warn', '+ aggregate agg_sales_month', 'database change')]) + '</div></div>')
     def ck(cls, mark, t, sub=''):
         return f'<div class="ck"><span class="i {cls}">{mark}</span><div>{t}<div class="mut sm">{sub}</div></div></div>'
     right = (sec('Accept v3') + '<div class="pad" style="padding-top:2px">'
@@ -744,7 +744,7 @@ M.notes = """
 5. **Diagram status uses shape plus word** so colour is never the only signal. **Decided.**
 6. **"Describe once" uses an explicit shared domain** element (for example "Email address"); suggestions are offered for columns with the same name and type. **Decided.**
 7. **Icon-bar tabs:** Home, the surface of the open item, View (3 to 4 tabs). **Decided.**
-8. **Details the mockups added that the specifications did not name** (whiteboard pen and sticky note, the `[[landscape:...]]` link syntax, the drift actions *Ignore* and *Keep as planned*) are **kept and recorded as proposed requirements**; the whiteboard items need the DDN team's confirmation. **Decided.**
+8. **Details the mockups added that the specifications did not name** (whiteboard pen and sticky note, the `[[landscape:...]]` link syntax, the drift actions *Ignore* and *Keep as planned*) are **kept and recorded as proposed requirements**; the whiteboard items need the SBN team's confirmation. **Decided.**
 
 ## Gaps found in the specification
 
@@ -753,12 +753,12 @@ M.notes = """
 * **Landscape rack view:** DP-LAND-07 lists `network.rack@1` but defines no device model (U position, height, power link, spare capacity), and which fields the host asset (Project Manager) owns versus the diagram.
 * **Drift overlay actions:** DP-LAND-04 says never add or delete without confirmation but not the "ignore" and "keep as planned" states shown here.
 * **Landscape link status** (replication lag, failed backup on a link): DP-LAND-03 covers element status only; link status is assumed.
-* **Whiteboard:** no specification of freehand pen strokes, images or sticky notes beyond "name-only boxes and links". The pen, sticky note and scribble drawn here are not named in the specification or in DDN profile lists; confirm they exist in DDN or remove them.
+* **Whiteboard:** no specification of freehand pen strokes, images or sticky notes beyond "name-only boxes and links". The pen, sticky note and scribble drawn here are not named in the specification or in SBN profile lists; confirm they exist in SBN or remove them.
 * **Mind map:** DP-MM-02 says a branch shows ticket status with "as of"; behaviour when the tracker is offline (shown here as unknown) is not specified. Branch node types (ticket, table, diagram, document, cube) are inferred.
 * **Documents:** the link syntax (`[[landscape:...]]`) is invented for the mockup; DP-DOC-04 says "link to diagrams, models and dictionary entries" without a syntax or how broken links show.
 * **Dictionary:** "describe once" has no definition in DP-DOC-01/02 (grouping rule, conflicts when columns already have different descriptions); sensitivity labels exist as a default list but not per-engine storage.
 * **Cube designer:** CUBES gives no screen model for hierarchies, KPI bands, the perspective editor, translations, or the allocation rule choice (CB-D3, decision 6). Perspectives and translations are not drawn. The "Engines" column (state per engine) is from section 9, whose cells are still "?".
 * **Cube accept:** who may accept is "flexible" in the spec; the screen assumes a single named permission.
-* **Model designer:** the four levels are one DDN document viewed one at a time here; the spec (DP-ERD-01, finding 44) says today's "all together" view stacks vertically and is unreadable; the level switch is shown as proposed fix, not confirmed.
+* **Model designer:** the four levels are one SBN document viewed one at a time here; the spec (DP-ERD-01, finding 44) says today's "all together" view stacks vertically and is unreadable; the level switch is shown as proposed fix, not confirmed.
 """
 M.finish()

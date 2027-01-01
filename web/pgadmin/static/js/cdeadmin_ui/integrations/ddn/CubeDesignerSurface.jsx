@@ -1802,7 +1802,7 @@ export function CubeDesignerSurface({
 
   const submitGitOperation = async () => {
     if (!gitDraft.repository.trim() || !gitDraft.path.trim()) {
-      setSurfaceError('Git repository directory and DDN file path are required.');
+      setSurfaceError('Git repository directory and SBN file path are required.');
       return;
     }
     setBusyAction(true);
@@ -1818,8 +1818,8 @@ export function CubeDesignerSurface({
       });
       setGitStatus(
         gitDraft.action === 'save'
-          ? `Saved DDN to ${res.path} (${res.sha256?.slice(0, 12) || 'ok'})`
-          : `Loaded DDN from Git into v${res.design?.head_version || ''}`
+          ? `Saved SBN to ${res.path} (${res.sha256?.slice(0, 12) || 'ok'})`
+          : `Loaded SBN from Git into v${res.design?.head_version || ''}`
       );
       if (gitDraft.action === 'load') {
         await refreshCubeModel(null, previewLocale);
@@ -1960,7 +1960,7 @@ export function CubeDesignerSurface({
               },
               {
                 id: 'cube.designer.export_ddn',
-                label: gettext('Export DDN'),
+                label: gettext('Export SBN'),
                 disabled: busyAction || loading,
                 onClick: handleExportDDN,
               },
@@ -2064,14 +2064,14 @@ export function CubeDesignerSurface({
         groups: [
           {
             id: 'views-switcher',
-            label: gettext('DDN Views'),
+            label: gettext('SBN Views'),
             items: [
               {
                 id: 'cube.designer.view_select',
                 render: () => (
                   <Box sx={{minWidth: 250}}>
                     <Select
-                      label={gettext('Cube DDN view')}
+                      label={gettext('Cube SBN view')}
                       value={cubeView}
                       options={cubeViewOptions}
                       onChange={setCubeView}
@@ -2559,7 +2559,7 @@ export function CubeDesignerSurface({
         const idx = CUBE_VIEW_CYCLE.indexOf(cubeView);
         const nextView = CUBE_VIEW_CYCLE[(idx + 1) % CUBE_VIEW_CYCLE.length];
         setCubeView(nextView);
-        setSurfaceNotice(gettext('Switched Cube DDN view to %s.', nextView));
+        setSurfaceNotice(gettext('Switched Cube SBN view to %s.', nextView));
         return;
       }
       if (tool === 'align') {
@@ -2719,7 +2719,7 @@ export function CubeDesignerSurface({
           >
             <span>
               {gettext(
-                'Another version was accepted while this draft was edited (%s active change(s)). Merge active changes via DDN diff before accepting.',
+                'Another version was accepted while this draft was edited (%s active change(s)). Merge active changes via SBN diff before accepting.',
                 activeDrift.active_changes?.length || 1
               )}
             </span>
@@ -2892,10 +2892,10 @@ export function CubeDesignerSurface({
             },
             {
               id: 'notes',
-              label: 'DDN Design Notes',
+              label: 'SBN Design Notes',
               render: () => (
                 <TypedRowsEditor
-                  label="Cube DDN Notes"
+                  label="Cube SBN Notes"
                   rows={propsDraft.noteRows}
                   addLabel="Add note"
                   columns={[
@@ -3229,7 +3229,7 @@ export function CubeDesignerSurface({
                     <Banner status="info">
                       Store portable role identifiers only (e.g.{' '}
                       <code>analyst</code>, <code>finance_exec</code>). User
-                      emails, grants, and secrets are excluded from DDN.
+                      emails, grants, and secrets are excluded from SBN.
                     </Banner>
                     <TypedRowsEditor
                       label="Visible Roles"
@@ -3798,7 +3798,7 @@ export function CubeDesignerSurface({
                     )}
                     <Box sx={{height: 220}}>
                       <CodeEditor
-                        label="Proposed Cube DDN Draft"
+                        label="Proposed Cube SBN Draft"
                         value={aiProposal.proposed_ddn_text || ''}
                         readonly
                         language="sql"
@@ -4724,7 +4724,7 @@ export function CubeDesignerSurface({
             {exportFormat === 'ossie' && (
               <Box sx={{pt: 1.5}}>
                 <Checkbox
-                  label="Include secret-free ScratchRobin custom_extensions"
+                  label="Include secret-free ScratchBird Studio custom_extensions"
                   checked={exportIncludeExtensions}
                   onChange={(checked) => {
                     const inc = Boolean(checked);
@@ -4853,7 +4853,7 @@ export function CubeDesignerSurface({
                     />
                   </FormGrid>
                   <TypedRowsEditor
-                    label={gettext('DDN Design Notes')}
+                    label={gettext('SBN Design Notes')}
                     rows={saveDraft.noteRows}
                     addLabel={gettext('Add note')}
                     columns={[
@@ -4873,11 +4873,11 @@ export function CubeDesignerSurface({
             },
             {
               id: 'ddn_source',
-              label: gettext('Cube DDN Source'),
+              label: gettext('Cube SBN Source'),
               render: () => (
                 <Box sx={{height: 260}}>
                   <CodeEditor
-                    label={gettext('Cube DDN Source')}
+                    label={gettext('Cube SBN Source')}
                     value={saveDraft.ddnText}
                     onChange={(val) =>
                       setSaveDraft((cur) => ({
@@ -4917,7 +4917,7 @@ export function CubeDesignerSurface({
           <FormReference formKey="cube-designer-governance" />
           <Banner status="info">
             {gettext(
-              'Accepting makes this version the active cube in the ScratchRobin semantic-model store. Materialized aggregate DDL is never executed automatically and goes through native-operation review.'
+              'Accepting makes this version the active cube in the ScratchBird Studio semantic-model store. Materialized aggregate DDL is never executed automatically and goes through native-operation review.'
             )}
           </Banner>
           <FormGrid columns={2}>
@@ -5062,7 +5062,7 @@ export function CubeDesignerSurface({
       {/* Git Save / Load Modal */}
       <Dialog
         open={gitOpen}
-        title={gettext('Git DDN synchronization')}
+        title={gettext('Git SBN synchronization')}
         size="medium"
         onClose={() => !busyAction && setGitOpen(false)}
         busy={busyAction}
@@ -5091,8 +5091,8 @@ export function CubeDesignerSurface({
               label={gettext('Git operation')}
               value={gitDraft.action}
               options={[
-                {value: 'save', label: gettext('Save Cube DDN text to Git')},
-                {value: 'load', label: gettext('Load Cube DDN text from Git')},
+                {value: 'save', label: gettext('Save Cube SBN text to Git')},
+                {value: 'load', label: gettext('Load Cube SBN text from Git')},
               ]}
               onChange={(val) =>
                 setGitDraft((cur) => ({...cur, action: val}))
@@ -5114,7 +5114,7 @@ export function CubeDesignerSurface({
               }
             />
             <TextField
-              label={gettext('Relative DDN file path (e.g. cubes/sales.ddn)')}
+              label={gettext('Relative SBN file path (e.g. cubes/sales.ddn)')}
               required
               value={gitDraft.path}
               onChange={(e) =>
@@ -5124,7 +5124,7 @@ export function CubeDesignerSurface({
             {gitDraft.action === 'save' && (
               <Box sx={{gridColumn: '1 / -1'}}>
                 <Checkbox
-                  label={gettext('Create Git commit after writing DDN file')}
+                  label={gettext('Create Git commit after writing SBN file')}
                   checked={gitDraft.commit}
                   onChange={(checked) =>
                     setGitDraft((cur) => ({...cur, commit: Boolean(checked)}))

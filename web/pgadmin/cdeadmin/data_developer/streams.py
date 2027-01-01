@@ -10,7 +10,7 @@
 """The Streams board of the Data Developer (docs/DATA_DEVELOPER.md section 4, docs/UI_PATTERNS.md UI-D3): the person's own data-moving work grouped by what needs doing.
 
 Everything here is read from the person's own activity journal, which records when a job ended (it holds no payload: no table, rule or value). So the board shows what has *ended*:
-**Needs action** (failed, or an outcome Robin could not confirm: an unknown outcome is never shown as done and is never retried, DD-D17) and **Idle** (finished or cancelled). **Running**
+**Needs action** (failed, or an outcome Studio could not confirm: an unknown outcome is never shown as done and is never retried, DD-D17) and **Idle** (finished or cancelled). **Running**
 is empty until a runner records a start; that is stated, not hidden. Pipelines, capture flows, deployments and replication links are added the same way when they exist.
 """
 

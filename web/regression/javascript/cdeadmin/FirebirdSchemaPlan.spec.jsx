@@ -10,7 +10,7 @@ describe('Firebird structured schema preview', () => {
   beforeEach(() => {decoder = global.TextDecoder; global.TextDecoder = TextDecoder;});
   afterEach(() => {global.TextDecoder = decoder;});
   const read = async () => {
-    fireEvent.change(screen.getByLabelText('Desired DDN file'), {target: {files: [
+    fireEvent.change(screen.getByLabelText('Desired SBN file'), {target: {files: [
       {name: 'desired.ddn', size: 7, arrayBuffer: async () => Buffer.from('desired')},
     ]}});
     await screen.findByText('desired.ddn');

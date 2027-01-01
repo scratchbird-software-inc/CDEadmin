@@ -80,7 +80,7 @@ function unquoteDdnToken(raw) {
 /**
  * Lightweight local scene compiler used ONLY when the Python host endpoint
  * (`/cdeadmin/api/ddn/scene`) is absent — e.g. in offline Jest unit tests.
- * Production ScratchRobin sessions always stream host-compiled scenes & tiles.
+ * Production ScratchBird Studio sessions always stream host-compiled scenes & tiles.
  */
 export function buildLocalFallbackScene(ddnText, requestedView = '') {
   const lines = String(ddnText || '').split(/\r?\n/);
@@ -319,7 +319,7 @@ function collectMergedTileItems(tilesMap) {
 /**
  * Deterministic standalone SVG serializer for presentation snapshots and Export SVG.
  */
-export function serializeRobinSceneToSvg(scene, tilesOverride = null) {
+export function serializeStudioSceneToSvg(scene, tilesOverride = null) {
   if (!scene) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"></svg>';
   }
@@ -426,8 +426,8 @@ export function serializeRobinSceneToSvg(scene, tilesOverride = null) {
  * (the first cell's text) that keeps its row at full strength while the others are dimmed. Without them it draws as it always did.
  */
 /*
- * A drawing made by the host renderer exactly as the DDN reference draws it (the scene's primitives written as SVG by the server, which escapes every
- * value and writes only the elements and attributes of the DDN rendering foundations). It is drawn as given: no layout, hover or editing here.
+ * A drawing made by the host renderer exactly as the SBN reference draws it (the scene's primitives written as SVG by the server, which escapes every
+ * value and writes only the elements and attributes of the SBN rendering foundations). It is drawn as given: no layout, hover or editing here.
  */
 function HostDrawingSvg({widget}) {
   return <g data-cdeadmin-host-drawing="true" dangerouslySetInnerHTML={{__html: widget.markup || ''}} />;
@@ -1366,11 +1366,11 @@ function ScreenFrameWidgetSvg({widget}) {
 }
 
 /**
- * ScratchRobin Native Host-Tiled Vector Canvas.
+ * ScratchBird Studio Native Host-Tiled Vector Canvas.
  * Renders host-computed Sugiyama layouts & obstacle-avoiding orthogonal routes
  * streamed by spatial `(tx, ty)` tiles, with LOD switching, Minimap, and drag-to-pin.
  */
-export function RobinTiledCanvas({
+export function StudioTiledCanvas({
   scene,
   loadedTiles,
   onRequestTiles,
@@ -1385,7 +1385,7 @@ export function RobinTiledCanvas({
   editable = false,
   onPinNode,
   canvasApiRef = null,
-  ariaLabel = 'DDN diagram',
+  ariaLabel = 'SBN diagram',
   minHeight = 300,
 }) {
   const containerRef = useRef(null);
@@ -1528,7 +1528,7 @@ export function RobinTiledCanvas({
       zoomOut: () =>
         setCamera((c) => ({...c, zoom: Math.max(0.12, c.zoom / 1.22)})),
       resetZoom: () => setCamera((c) => ({...c, zoom: 1})),
-      exportSvg: () => serializeRobinSceneToSvg(scene, loadedTiles),
+      exportSvg: () => serializeStudioSceneToSvg(scene, loadedTiles),
     }),
     [clientToWorld, fitWorkarea, loadedTiles, scene]
   );
@@ -2371,7 +2371,7 @@ export function RobinTiledCanvas({
   );
 }
 
-RobinTiledCanvas.propTypes = {
+StudioTiledCanvas.propTypes = {
   scene: PropTypes.object,
   loadedTiles: PropTypes.object,
   onRequestTiles: PropTypes.func,

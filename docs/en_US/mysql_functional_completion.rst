@@ -693,7 +693,7 @@ The dedicated **MySQL local testing sandboxes** workspace exposes native Shell
 ``stop_sandbox_instance``, ``kill_sandbox_instance`` and
 ``delete_sandbox_instance``. It works through an owned MySQL registration without
 opening that registration's SQL connection. These sandboxes run under the
-ScratchRobin execution host's operating-system account. They are native local
+ScratchBird Studio execution host's operating-system account. They are native local
 testing instances, separate from remote service installation or production
 deployment. Native platform qualification remains with the platform teams.
 
@@ -1307,7 +1307,7 @@ Persisted ``mysqld-auto.cnf`` settings and service/startup arguments remain
 separate inputs; this graph covers the selected option-file load.
 
 The host requires Python3.9 or later; only the standard library and the shipped
-ScratchRobin permission helper are transferred over SSH. POSIX and native
+ScratchBird Studio permission helper are transferred over SSH. POSIX and native
 Windows PowerShell launches have separate argument framing. Linux native
 qualification does not establish Windows/macOS acceptance, which remains with
 the platform teams. Native configuration acceptance is separate from server readiness, initialize/start/
@@ -1566,7 +1566,7 @@ than assuming private grant-table storage encoding identifies an account.
 Server reviews expire after five minutes, persist each dispatched statement's
 unknown state before I/O, retain the acknowledged prefix and stop on refusal,
 unconfirmed replies or failed rediscovery. Native server operations are not an
-atomic transaction; advisory locks coordinate ScratchRobin only. Recent receipts
+atomic transaction; advisory locks coordinate ScratchBird Studio only. Recent receipts
 can be reopened after restart. Repeated requests never dispatch again.
 
 Data import reads the paired DDN public workspace contract and preserves native
@@ -2990,7 +2990,7 @@ Existing native array/map and encoded API inputs remain compatible.
 
 All entries remain draft/unsurfaced under Decision12. Qualification of projected
 native/API inputs does not establish a rendered operation dialog. Backup and
-restore run through the registered tool workspace on the CDEadmin execution
+restore run through the registered tool workspace on the ScratchBird Studio execution
 host. Independent dump verification still requires native checksums and row
 counts; schema restoration alone does not qualify data recovery. Three row
 workflow descriptors (Decision14), independent native inventory/diagnostics reconciliation,

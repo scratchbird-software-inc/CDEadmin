@@ -1,5 +1,5 @@
 /////////////////////////////////////////////////////////////
-// Canonical ScratchRobin artwork catalog integrity gates.
+// Canonical ScratchBird Studio artwork catalog integrity gates.
 /////////////////////////////////////////////////////////////
 
 import fs from 'fs';
@@ -62,7 +62,7 @@ describe('CDEadmin artwork catalog', () => {
     expect(fs.existsSync(path.join(
       ROOT, 'branding', 'scratchrobincde.svg'
     ))).toBe(true);
-    // Owner direction 2026-11-06: the sign-in pages show the ScratchRobin
+    // Owner direction 2026-11-06: the sign-in pages show the ScratchBird Studio
     // mark for navy backgrounds; the old login illustration was deleted. The
     // MFA email and authenticator artwork stays in auth/.
     expect(fs.existsSync(path.join(

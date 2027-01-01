@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Regression suite for Cube Designer Phase 1 DDN verification & extensions."""
+"""Regression suite for Cube Designer Phase 1 SBN verification & extensions."""
 
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ class _MemorySemanticRepo:
 
 
 def _verify_ddn_documents(documents: dict[str, str]) -> dict[str, dict]:
-    """Run the real vendored ddn-verifier.js with review=true on DDN texts."""
+    """Run the real vendored ddn-verifier.js with review=true on SBN texts."""
     node_script = f"""
 import * as api from {json.dumps('./' + str(VERIFIER_JS.relative_to(REPO_ROOT)))};
 const payload = JSON.parse(process.argv[1]);
@@ -422,7 +422,7 @@ class CubeDDNAndExtensionsTests(unittest.TestCase):
             self.assertEqual(
                 verified[key]['outcome'],
                 'valid',
-                f"{key} DDN diagnostics: {verified[key]['diagnostics']}",
+                f"{key} SBN diagnostics: {verified[key]['diagnostics']}",
             )
             self.assertTrue(verified[key]['complete'])
             self.assertEqual(verified[key]['diagnostics'], [])
@@ -434,15 +434,15 @@ class CubeDDNAndExtensionsTests(unittest.TestCase):
             ddn_to_semantic_model(ddn_empty)['model']['materializations'], []
         )
 
-        # Direct DDN text edit of @cube.description round-trips cleanly.
+        # Direct SBN text edit of @cube.description round-trips cleanly.
         edited_ddn = ddn_populated.replace(
             json.dumps(cube['description']),
-            json.dumps('Updated directly in DDN comment'),
+            json.dumps('Updated directly in SBN comment'),
             1,
         )
         self.assertEqual(
             ddn_to_semantic_model(edited_ddn)['model']['description'],
-            'Updated directly in DDN comment',
+            'Updated directly in SBN comment',
         )
 
     def test_unknown_member_policy_relationship_type_and_role_visibility(self):
@@ -698,7 +698,7 @@ class CubeDDNAndExtensionsTests(unittest.TestCase):
             self.assertEqual(len(red_data['generated_plans']), 5)
             self.assertEqual(red_data['design']['head_version'], 2)
 
-            # Verify saved v2 DDN still has 0 verifier diagnostics!
+            # Verify saved v2 SBN still has 0 verifier diagnostics!
             v2_ver = _verify_ddn_documents({
                 'v2': red_data['design']['version']['ddn_text'],
             })

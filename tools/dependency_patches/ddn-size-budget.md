@@ -49,3 +49,11 @@ Update, 28 December 2026
 DDN raised its own verifier ceiling to 205 KiB (wave 11). With ScratchRobin's reviewed client patches added, the viewer then measured 346,310 gzip bytes
 against DDN's 338 KiB (346,112) ceiling, 198 bytes over, so the patch now also raises the viewer ceiling, to 344 KiB, in the isolated capture only. The
 verifier ceiling stays at 208 KiB (measured 208,651 of 212,992). Same direction as above; client code only.
+
+Update, 31 December 2026
+------------------------
+
+Measured on DDN `2e05e7e25`. DDN raised its own viewer ceiling to 340 KiB; the patch now expects that line and still sets 344 KiB (measured 348,109 of
+352,256). DDN's modular browser build has separate ceilings, in `tooling/workspace/ddn-modular.mjs`: with the reviewed client patches the verifier's
+startup files measure 282,190 gzip bytes against 282,000, 190 over, so that one number becomes 286,000 in the isolated capture. The other five modes fit
+DDN's own ceilings and are unchanged. Same direction as above; client code only.

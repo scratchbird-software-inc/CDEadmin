@@ -1,4 +1,4 @@
-"""Stored routine DDN intent binds identity and preserves opaque native bodies."""
+"""Stored routine SBN intent binds identity and preserves opaque native bodies."""
 from copy import deepcopy
 import pytest
 from tools.tests.test_mysql_sql_export import model

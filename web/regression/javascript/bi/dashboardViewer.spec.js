@@ -191,13 +191,13 @@ describe('markdown is text, never markup', () => {
 });
 
 describe('monitoring import input', () => {
-  it('wraps DDN text in a snapshot and accepts a snapshot file', () => {
+  it('wraps SBN text in a snapshot and accepts a snapshot file', () => {
     expect(snapshotFromText('a.ddn', 'dashboard x {}')).toEqual({
       format: 'ddn-source-workspace@1', entry: 'dashboard.ddn', files: {'dashboard.ddn': 'dashboard x {}'}});
     const snapshot = {format: 'ddn-source-workspace@1', entry: 'dashboard.ddn', files: {'dashboard.ddn': 'x'}};
     expect(snapshotFromText('s.json', JSON.stringify(snapshot))).toEqual(snapshot);
-    expect(() => snapshotFromText('s.json', '{nope')).toThrow(/not a valid DDN snapshot/);
-    expect(() => snapshotFromText('s.json', '{"a":1}')).toThrow(/not a DDN snapshot/);
+    expect(() => snapshotFromText('s.json', '{nope')).toThrow(/not a valid SBN snapshot/);
+    expect(() => snapshotFromText('s.json', '{"a":1}')).toThrow(/not an SBN snapshot/);
     expect(() => snapshotFromText('a.ddn', '  ')).toThrow(/empty/);
   });
 

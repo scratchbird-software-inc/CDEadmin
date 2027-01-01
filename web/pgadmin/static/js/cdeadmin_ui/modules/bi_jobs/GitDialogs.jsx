@@ -51,7 +51,7 @@ export function GitSettingsDialog({open, info, credentials = [], note = '', onSa
         {!admin && <Banner status="warning">{gettext('Only an administrator can change the application Git settings.')}</Banner>}
         <Checkbox label={gettext('Keep the history of jobs in Git')} checked={s.enabled} onChange={(on) => set('enabled', on)} />
         <TextField label={gettext('Repository folder')} value={s.repository} onChange={(e) => set('repository', e.target.value)}
-          helperText={gettext('An existing Git repository, as a full path. Leave empty and ScratchRobin keeps its own (one for each project, and a personal one for a job without a project); those stay on this machine.')} />
+          helperText={gettext('An existing Git repository, as a full path. Leave empty and ScratchBird Studio keeps its own (one for each project, and a personal one for a job without a project); those stay on this machine.')} />
         <TextField label={gettext('Remote')} value={s.remote} onChange={(e) => set('remote', e.target.value)}
           helperText={gettext('Where Pull and Push go: an https:// address, or the full path of a repository folder (a shared drive). Only used with a repository folder of your own. Never put a user name or password in it.')} />
         <Box sx={{display: 'flex', gap: 1}}>

@@ -99,7 +99,7 @@ def refresh(source, work, destination, intake_tool):
     before = inventory(source)
     patch = Path(__file__).parent / 'dependency_patches/ddn_next_native_geometry.py'
     review = patch.with_name('ddn-next-native-geometry.md')
-    # Owner direction 2026-11-07: ScratchRobin may extend its DDN capture
+    # Owner direction 2026-11-07: ScratchBird Studio may extend its DDN capture
     # without changing the public DDN repository; each extension is a
     # reviewed consumer patch recorded in the manifest.
     cache_patch = patch.with_name('ddn_registry_pack_cache.py')

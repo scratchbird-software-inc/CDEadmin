@@ -1,4 +1,4 @@
-# ScratchRobin CDE Admin command icons
+# ScratchBird Studio command icons
 
 The SVG files in this directory are the curated command-action subset used by
 the CDEadmin semantic command registry. They were copied without artwork

@@ -1,5 +1,5 @@
 import {METRIC_COLUMNS,metricChannel} from './dashboardPanels.js';
-// Shared browser/host validation against the paired public DDN API.
+// Shared browser/host validation against the paired public SBN API.
 export const COUNTER_FIELDS = Object.freeze({
   io: ['page_reads', 'page_writes', 'page_fetches', 'page_marks'],
   records: ['record_seq_reads', 'record_idx_reads', 'record_inserts', 'record_updates',

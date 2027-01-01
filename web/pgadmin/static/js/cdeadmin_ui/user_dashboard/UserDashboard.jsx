@@ -155,7 +155,7 @@ ConnectionsBand.propTypes = {
   view: PropTypes.object.isRequired, large: PropTypes.bool,
 };
 
-// The status vocabulary's own states; a collection Robin may not read is a warning, not a success.
+// The status vocabulary's own states; a collection Studio may not read is a warning, not a success.
 const HEALTH_MARKS = {ok: 'ok', failed: 'failed', permission_limited: 'warning', stale: 'stale', unknown: 'unknown'};
 
 function healthLabel(status) {

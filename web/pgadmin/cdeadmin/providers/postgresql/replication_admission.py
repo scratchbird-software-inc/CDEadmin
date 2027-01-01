@@ -26,7 +26,7 @@ def _native_capture(parameters, *, logical=False):
     from psycopg.rows import tuple_row
     options = dict(parameters)
     options.update(replication='database' if logical else 'true', autocommit=True, connect_timeout=5,
-                   application_name='ScratchRobin replication-only WAL admission')
+                   application_name='SBStudio replication-only WAL admission')
     if logical:options['client_encoding']='UTF8'
     transport = None
     try:

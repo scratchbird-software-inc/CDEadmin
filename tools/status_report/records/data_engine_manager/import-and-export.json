@@ -140,7 +140,7 @@
    "id": "dm-import-and-export-transfer-between-through-ddn",
    "tab": "Transfer",
    "group": "Between",
-   "label": "Through DDN",
+   "label": "Through SBN",
    "state": "partly",
    "complexity": "complex",
    "note": "Data can be saved as a notation file and read into an existing table of the same engine. It is two separate steps by hand, up to 8 MB, and does not cross engines.",

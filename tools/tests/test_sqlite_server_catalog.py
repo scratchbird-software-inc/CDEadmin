@@ -1,4 +1,4 @@
-"""SQLite endpoint DDN bundles preserve independent registered file identities."""
+"""SQLite endpoint SBN bundles preserve independent registered file identities."""
 
 import json
 from types import SimpleNamespace

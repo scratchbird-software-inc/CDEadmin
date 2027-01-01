@@ -1,7 +1,7 @@
 """Permissions are identified by their values (2026-11-08).
 
 pgAdmin's own permissions have the same attribute name and value
-('tools_query_tool'); ScratchRobin's use dotted values
+('tools_query_tool'); ScratchBird Studio's use dotted values
 ('project.asset.edit'). AllPermissionTypes.list() returned the attribute
 names, so the Administrator's permissions, the User role seeded from it and
 current_user.permissions carried 'project_asset_edit' while commands, the

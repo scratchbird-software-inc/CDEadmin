@@ -26,7 +26,7 @@ EXPECTED = {
     'database.postgresql.monitoring_policy':
         'Configure monitoring...',
     'database.postgresql.dashboard_editor': 'Edit dashboard...',
-    'database.postgresql.catalog_ddn': 'Catalog DDN...',
+    'database.postgresql.catalog_ddn': 'Catalog SBN...',
     'database.postgresql.test_data': 'Generate test data...',
     'database.postgresql.large_object_files':
         'Large-object files...',

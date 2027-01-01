@@ -1,4 +1,4 @@
-"""DuckDB DDN reviews bind bounded native operations without replaying outcomes."""
+"""DuckDB SBN reviews bind bounded native operations without replaying outcomes."""
 
 from copy import deepcopy
 from dataclasses import dataclass

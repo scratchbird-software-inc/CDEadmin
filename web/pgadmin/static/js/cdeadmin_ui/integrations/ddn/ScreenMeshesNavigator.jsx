@@ -527,7 +527,7 @@ export function ScreenMeshesNavigator({
       {importSummary && (
         <Banner status="info" onClose={() => setImportSummary(null)}>
           Imported descriptor form {importSummary.form_reference} (
-          {importSummary.engine}/{importSummary.form_key}) into Draft DDN (
+          {importSummary.engine}/{importSummary.form_key}) into Draft SBN (
           {importSummary.preserved_controls || 0} controls,{' '}
           {importSummary.preserved_bindings || 0} bindings,{' '}
           {importSummary.omitted_dynamic_rules?.length || 0} dynamic form rules
@@ -549,7 +549,7 @@ export function ScreenMeshesNavigator({
         )}
         {!error && !loading && !total && (
           <EmptyState
-            message="No Screen Meshes yet. Create a wireframe mesh or import an SR-F UI descriptor form into Draft DDN."
+            message="No Screen Meshes yet. Create a wireframe mesh or import an SR-F UI descriptor form into Draft SBN."
             actionLabel="New Screen Mesh"
             onAction={() => beginCreate()}
           />
@@ -634,7 +634,7 @@ export function ScreenMeshesNavigator({
                         },
                         {
                           value: 'import_descriptor',
-                          label: 'Import ScratchRobin SR-F UI Descriptor Form',
+                          label: 'Import ScratchBird Studio SR-F UI Descriptor Form',
                         },
                       ]}
                       value={draft.mode}

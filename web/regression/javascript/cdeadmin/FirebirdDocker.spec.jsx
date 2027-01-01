@@ -34,7 +34,7 @@ describe('Firebird desktop Docker form', () => {
     expect(bridge.apply).toHaveBeenCalledWith({review_id: 'owned-review', password: 'one-bootstrap', confirmed: true});
     expect(register).not.toHaveBeenCalled();
     expect(screen.getByRole('button', {name: 'Open native registration form'})).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Database host reachable by ScratchRobin'), {target: {value: '127.0.0.1'}});
+    fireEvent.change(screen.getByLabelText('Database host reachable by ScratchBird Studio'), {target: {value: '127.0.0.1'}});
     fireEvent.click(screen.getByRole('button', {name: 'Open native registration form'}));
     expect(register).toHaveBeenCalledWith({profile_id: 'firebird-native', registration_intent: 'register_existing',
       host: '127.0.0.1', port: 13050, database: '/var/lib/firebird/data/test.fdb', name: 'owned-firebird', username: 'SYSDBA'});

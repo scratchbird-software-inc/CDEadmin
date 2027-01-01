@@ -1,6 +1,6 @@
 import runtime, { setupDDNDOM } from './ddnTestRuntime';
 import { monitoringDetailFiles } from 'sources/Dialogs/FirebirdMonitoringDetails';
-describe('authorized monitoring detail DDN', () => {
+describe('authorized monitoring detail SBN', () => {
   beforeAll(setupDDNDOM);
   it.each(['accounts', 'receipts', 'server-paths'])('renders bounded %s through the public renderer', async operation => {
     const files = monitoringDetailFiles({

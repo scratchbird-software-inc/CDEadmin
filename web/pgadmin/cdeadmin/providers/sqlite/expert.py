@@ -165,7 +165,7 @@ def analyze_queries(route: dict, library_path: str, request: dict) -> dict:
         'experimental_status': 'experimental-preview-only',
         'experimental_notice': (
             'SQLite ext/expert is an experimental preview-only index advisor. '
-            'No indexes were created on the target database; submit chosen CREATE INDEX DDL through ScratchRobin schema review.'
+            'No indexes were created on the target database; submit chosen CREATE INDEX DDL through ScratchBird Studio schema review.'
         ),
         'indexes_applied': False,
         'read_only_verified': True,

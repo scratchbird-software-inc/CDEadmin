@@ -36,5 +36,5 @@ export function HealthReporterHome() {
   return <HomePage attentionFirst moduleId="health-reporter" title={gettext('Health Reporter')} load={load} start={members}
     empty={{start: gettext('Choose Problems, Hosts or Services in the Monitor Navigator. Tracing is available from Applications when enabled.'), attention: gettext('Nothing is monitored, so nothing is failing. Problems will appear here, worst first.'),
       recent: gettext('No recent monitoring work.'), panelsTitle: gettext('What is available')}}
-    learn={[{id: 'unknown', label: gettext('Unknown is never green'), hint: gettext('Anything Robin cannot confirm is shown as unknown or not checked, never as good.')}]} />;
+    learn={[{id: 'unknown', label: gettext('Unknown is never green'), hint: gettext('Anything Studio cannot confirm is shown as unknown or not checked, never as good.')}]} />;
 }

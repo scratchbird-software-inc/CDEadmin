@@ -12,7 +12,7 @@
   "Leave Accepted…": "Goes back to an earlier accepted version or starts a new draft. Not in the specification.",
   "Sync Active": "Takes changes accepted by others into the draft. Not in the specification.",
   "Git Sync…": "Not in the specification.",
-  "Export DDN": "Meant to give the notation file, but does nothing. See the faults.",
+  "Export SBN": "Meant to give the notation file, but does nothing. See the faults.",
   "Used By (Where Used)…": "Not in the specification.",
   "Cube Properties…": "Not in the specification.",
   "Calculated Measures…": "Adds measures made from other measures. Not in the specification of this area.",
@@ -83,7 +83,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
     "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
    ]
   },
@@ -242,7 +242,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
     "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
    ]
   },
@@ -283,7 +283,7 @@
    "accepted_from": "Owner decision, 10 November 2026",
    "button": [
     "design_planning:cube-designer:views-try-query",
-    "DDN Views",
+    "SBN Views",
     "Aggregation Grid"
    ],
    "evidence": [
@@ -301,7 +301,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
     "tools/tests/test_cube_designer.py::test_lossless_ddn_roundtrip_and_three_ddn_views"
    ]
   },
@@ -334,7 +334,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
     "tools/tests/test_cube_designer.py::test_cube_http_routes"
    ]
   },
@@ -495,7 +495,7 @@
     }
    ],
    "tests": [
-    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+    "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
     "tools/tests/test_cube_designer.py::test_accept_applies_to_store_and_detects_active_drift_and_git",
     "tools/tests/test_cube_designer_forms.py::test_the_accept_routes_preview_the_database_changes_block_an_unreviewed_accept_and_ask_for_the_permission"
    ]
@@ -568,7 +568,7 @@
       }
      ],
      "tests": [
-      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted"
+      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted"
      ]
     },
     {
@@ -599,7 +599,7 @@
       }
      ],
      "tests": [
-      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
       "tools/tests/test_cube_designer_forms.py::test_the_accept_routes_preview_the_database_changes_block_an_unreviewed_accept_and_ask_for_the_permission"
      ]
     },
@@ -631,7 +631,7 @@
       }
      ],
      "tests": [
-      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate DDN view selector, switches DDN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
+      "web/regression/javascript/cdeadmin/CubeDesignerSurface.spec.jsx::renders the 5-tab DesignerTabbedMenu without duplicate SBN view selector, switches SBN views, edits dimensions, syncs active drift, previews DDL in CodeEditor and accepts/leaves accepted",
       "tools/tests/test_cube_designer.py::test_accept_applies_to_store_and_detects_active_drift_and_git",
       "tools/tests/test_cube_designer_forms.py::test_the_accept_routes_preview_the_database_changes_block_an_unreviewed_accept_and_ask_for_the_permission"
      ]

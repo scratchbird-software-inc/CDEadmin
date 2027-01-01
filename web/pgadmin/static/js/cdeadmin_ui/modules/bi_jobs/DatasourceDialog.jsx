@@ -328,7 +328,7 @@ export function DatasourceDialog({open, job, datasource, client, onSave, onClose
         {s.mode !== 'cached' && <Banner status="info">{gettext('Only a cached datasource is refreshed.')}</Banner>}
         {s.mode === 'cached' && (
           <>
-            <Box sx={hint}>{gettext('A cached datasource refreshes when any of these happens. In the alpha, refresh runs while ScratchRobin is open.')}</Box>
+            <Box sx={hint}>{gettext('A cached datasource refreshes when any of these happens. In the alpha, refresh runs while ScratchBird Studio is open.')}</Box>
             {s.cache.triggers.map((t, i) => (
               <Box key={i} sx={{display: 'flex', gap: 1, alignItems: 'flex-end'}}>
                 <Select label={gettext('Trigger')} value={t.kind} options={TRIGGER_KINDS} onChange={(v) => setTrigger(i, {kind: v})} />

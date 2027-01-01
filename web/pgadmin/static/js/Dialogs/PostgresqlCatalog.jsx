@@ -79,7 +79,7 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
         setBaseline(response.baseline); setSource(response.desired);
       } else setSource(JSON.stringify(draft));
       setComparison(null); setPlan(null); setEditing(false); setReady(false); editor.current = null;
-    } catch(failure) {if(token === serial.current) setError(failure.response?.data?.errormsg || failure.message || 'Unable to read DDN draft');}
+    } catch(failure) {if(token === serial.current) setError(failure.response?.data?.errormsg || failure.message || 'Unable to read SBN draft');}
     finally {if(token === serial.current) setBusy(false);}
   };
   const shown = display === 'relations' ? result?.diagram : result;
@@ -87,7 +87,7 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
     <FormReference formKey="postgresql-catalog-ddn" />
     <NativeDataImport post={post} databaseTargetId={databaseTargetId} engine="postgresql" objects={result?.objects} />
     {error && <Alert severity="error">{error}</Alert>}
-    <Alert severity="info">Native catalog evidence and DDN design. Capture and comparison do not execute imported definitions. Coverage and omissions are recorded with each capture.</Alert>
+    <Alert severity="info">Native catalog evidence and SBN design. Capture and comparison do not execute imported definitions. Coverage and omissions are recorded with each capture.</Alert>
     <Box sx={{display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap'}}>
       <FormControlLabel label="Include system objects" control={<Checkbox checked={includeSystem} disabled={busy} onChange={event => setIncludeSystem(event.target.checked)} />} />
       <TextField select size="small" label="Native scope" value={scope} disabled={busy} sx={{minWidth: 220}} SelectProps={{displayEmpty: true}} InputLabelProps={{shrink: true}}
@@ -105,9 +105,9 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
           format: 'ddn-source-workspace@1', entry: 'catalog.ddn', view: 'inventory_1', files: {'catalog.ddn': source},
         }) : result.snapshot; validateDDNSnapshot(seed.current);
         setRelationalEditing(false); setReady(false); setError(''); setEditing(true);
-        } catch {setError('Select a valid DDN workspace before editing');}
-      }}>Edit DDN draft</Button>
-      <Button component="label" disabled={busy}>Read DDN<input hidden type="file" accept=".ddn,.json" aria-label="PostgreSQL catalog DDN file"
+        } catch {setError('Select a valid SBN workspace before editing');}
+      }}>Edit SBN draft</Button>
+      <Button component="label" disabled={busy}>Read SBN<input hidden type="file" accept=".ddn,.json" aria-label="PostgreSQL catalog SBN file"
         onChange={async event => {
           const file = event.target.files?.[0], token = serial.current;
           if(!file) return;
@@ -179,11 +179,11 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
           {result.diagram?.snapshot && <MenuItem value="relations">Relational diagram</MenuItem>}
         </TextField>
         {result.diagram?.snapshot && <>
-          <Button disabled={busy} onClick={() => download(false, true)}>Download relational DDN</Button>
+          <Button disabled={busy} onClick={() => download(false, true)}>Download relational SBN</Button>
           <Button disabled={busy} onClick={() => {
             relationalOriginal.current = result.diagram.snapshot; seed.current = result.diagram.snapshot;
             setRelationalEditing(true); setReady(false); setError(''); setEditing(true);
-          }}>Edit relational DDN</Button>
+          }}>Edit relational SBN</Button>
         </>}
       </Box>
       {result.diagram?.unavailable && <Alert severity="warning">{result.diagram.unavailable}</Alert>}
@@ -216,7 +216,7 @@ export default function PostgresqlCatalog({post, databaseTargetId}) {
       open={editing}
       size="fullscreen"
       formKey="postgresql-catalog-ddn"
-      title={relationalEditing ? 'PostgreSQL relational DDN draft' : 'PostgreSQL native catalog DDN draft'}
+      title={relationalEditing ? 'PostgreSQL relational SBN draft' : 'PostgreSQL native catalog SBN draft'}
       onClose={() => {setEditing(false); editor.current = null;}}
       actions={
         <>
@@ -273,7 +273,7 @@ export function PostgresqlDataCapture({post, databaseTargetId, objects}) {
       <TextField size="small" type="number" label="Data row budget" value={limit} disabled={busy} sx={{width: 140}}
         inputProps={{min: 1, max: 6000, step: 1}} onChange={event => setLimit(event.target.value === '' ? '' : Number(event.target.value))} />
       <Button disabled={busy || !selected || !Number.isInteger(limit) || limit < 1 || limit > 6000} onClick={run}>Capture selected data</Button>
-      <Button disabled={busy || !result} onClick={download}>Download data DDN</Button>
+      <Button disabled={busy || !result} onClick={download}>Download data SBN</Button>
     </Box>
     <Alert severity="info">Explicit read on a separate connection. Native row permissions apply. Unordered sample/full selection; 6,000 rows and document size limits. This is static data, not a backup.</Alert>
     {error && <Alert severity="error">{error}</Alert>}

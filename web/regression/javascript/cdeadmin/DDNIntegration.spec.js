@@ -9,7 +9,7 @@ const assetRef = (assetVersion = 0) => ({
   assetVersion,
   assetType: 'ddn-workspace'
 });
-describe('DDN public command, capture and host persistence boundary', () => {
+describe('SBN public command, capture and host persistence boundary', () => {
   beforeEach(() => {
     setupDDNDOM();
     setDDNLibraryLoaderForTests(async () => libraries);

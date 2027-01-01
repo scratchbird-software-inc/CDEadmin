@@ -1,7 +1,7 @@
-﻿# CDEadmin Windows Builds
+﻿# ScratchBird Studio Windows Builds
 
 These notes describe how to setup a Windows development/build environment for
-CDEadmin. CDEadmin is an independent hard fork of pgAdmin 4 9.17; see the
+ScratchBird Studio. ScratchBird Studio (formerly ScratchBird Studio and CDEadmin) is an independent hard fork of pgAdmin 4 9.17; see the
 repository `NOTICE` and `LICENSE` files for upstream attribution and licence
 terms. The `PGADMIN_*` build variables below are retained compatibility
 interfaces and do not identify the product.
@@ -176,7 +176,7 @@ native SSPI instead.
 
 ## Setting up a dev environment
 
-This section describes the steps to setup and run CDEadmin for the first time in
+This section describes the steps to setup and run ScratchBird Studio for the first time in
 a development environment. You do not need to complete this section if you just
 want to build an installer.
 
@@ -198,7 +198,7 @@ want to build an installer.
         pip install sphinx
         pip install sphinxcontrib-youtube
 
-You should now be able to run the CDEadmin Python application, or build the
+You should now be able to run the ScratchBird Studio Python application, or build the
 desktop runtime.
 
 ## Building an installer

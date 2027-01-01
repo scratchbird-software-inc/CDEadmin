@@ -60,7 +60,7 @@ def identity(connection):
                      'postmaster_started_epoch','server_address','server_port'),map(native_text,row)))
 
 
-def capture(provider,route,server,*,resolved_database=None,application_name='ScratchRobin large-object files'):
+def capture(provider,route,server,*,resolved_database=None,application_name='SBStudio large-object files'):
     """Seal a private attachment while the admitting request owns its context."""
     provider.permissions.require('execute');provider.permissions.require('secret_read')
     opened=provider.open_session({'route':route},**({'_resolved_database':resolved_database} if resolved_database is not None else {}));transport=None

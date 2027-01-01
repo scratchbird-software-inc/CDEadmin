@@ -1,4 +1,4 @@
-"""Invalid native views remain discoverable and can be repaired through DDN."""
+"""Invalid native views remain discoverable and can be repaired through SBN."""
 from contextlib import closing
 from copy import deepcopy
 import sqlite3

@@ -5,13 +5,13 @@ import { withTheme } from '../fake_theme';
 const files = {
   'model.ddn': 'version ddn-next-1\nerd main\n    with\n        id main\n    Alpha\n'
 };
-describe('standalone DDN surfaces', () => {
+describe('standalone SBN surfaces', () => {
   beforeEach(() => {
     setupDDNDOM();
     setDDNLibraryLoaderForTests(async () => libraries);
   });
   afterEach(resetDDNLibraryLoaderForTests);
-  it('captures presentation SVG through DDN and keeps it display-only', async () => {
+  it('captures presentation SVG through SBN and keeps it display-only', async () => {
     const Component = withTheme(DDNViewerSurface),
       onReady = jest.fn(),
       onSelectionChange = jest.fn();
@@ -20,7 +20,7 @@ describe('standalone DDN surfaces', () => {
     } = render(<Component files={files} presentation onReady={onReady} onSelectionChange={onSelectionChange} />);
     await waitFor(() => expect(onReady).toHaveBeenCalled());
     expect(screen.getByRole('img', {
-      name: 'DDN diagram'
+      name: 'SBN diagram'
     }).src).toContain('data:image/svg+xml');
     expect(onSelectionChange).toHaveBeenCalledWith({
       entry: 'model.ddn',
@@ -82,7 +82,7 @@ describe('standalone DDN surfaces', () => {
       name: 'Save'
     })).toBeNull();
   });
-  it('flushes structured drafts and persists coherent DDN source artifacts', async () => {
+  it('flushes structured drafts and persists coherent SBN source artifacts', async () => {
     const Component = withTheme(DDNDesignerSurface),
       onReady = jest.fn();
     const assetRef = {

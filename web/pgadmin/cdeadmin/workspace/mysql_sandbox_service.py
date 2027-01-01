@@ -19,7 +19,7 @@ from .mysql_topology_service import admitted_context
 class SandboxJobs(MySQLBinlogJobs):
     operation = 'mysql_local_sandbox'
     review_warnings = (
-        'These native testing sandboxes run on the ScratchRobin execution host under its operating-system account. This is not remote database service deployment.',
+        'These native testing sandboxes run on the ScratchBird Studio execution host under its operating-system account. This is not remote database service deployment.',
         'Delete removes the selected native sandbox directory and its data. Kill forcibly terminates the observed native process. Completed changes are not rolled back by cancellation.',
         'The original native reply, current filesystem/process state and application SQL readiness have separate meanings. Uncertain operations are never automatically repeated.',
     )
@@ -190,7 +190,7 @@ def action(service, server, operation, request):
     jobs, owner, endpoint, client, directories = authority(service, server)
     if operation == 'catalog' and not request:
         return {'version': '9.7.0', 'methods': native.METHODS, 'sandbox_directories': directories,
-                'execution_scope': 'ScratchRobin application execution host',
+                'execution_scope': 'ScratchBird Studio application execution host',
                 'tools': client._tool_runner.available(), 'deploy_options': sorted(native.DEPLOY_OPTIONS)}
     if operation == 'list' and not set(request) - {'offset', 'limit'}: return jobs.list(owner, endpoint, **request)
     if operation in {'status', 'cancel'} and set(request) == {'job_id'}:

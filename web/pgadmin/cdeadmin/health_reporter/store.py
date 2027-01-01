@@ -167,7 +167,7 @@ class HealthStore:
         """The position of each definition, in the order :meth:`configuration` returns them."""
         return self._run(lambda conn: [r[0] for r in conn.execute('SELECT position_no FROM health_definition ORDER BY position_no').fetchall()])
 
-    def add_definition(self, kind, attrs, author, now, source='edited in Robin'):
+    def add_definition(self, kind, attrs, author, now, source='edited in Studio'):
         def work(conn):
             row = conn.execute('SELECT MAX(position_no) FROM health_definition').fetchone()
             position = (row[0] if row and row[0] is not None else -1) + 1

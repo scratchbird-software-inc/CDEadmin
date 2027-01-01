@@ -1,4 +1,4 @@
-"""Explicit, bounded relation data acquisition for portable static DDN views."""
+"""Explicit, bounded relation data acquisition for portable static SBN views."""
 import json
 import re
 import uuid
@@ -71,7 +71,7 @@ def capture(provider, route, endpoint_id, resource_id, *, mode='sample', row_lim
                     cursor.execute(sql.SQL('FETCH FORWARD {} FROM {}').format(sql.Literal(count), cursor_name), binary=False)
                     result = cursor.pgresult
                     if result.nfields > 256:
-                        raise ValueError('DDN data capture supports at most 256 columns')
+                        raise ValueError('SBN data capture supports at most 256 columns')
                     if columns is None:
                         columns = [{'name': result.fname(i).decode(connection.info.encoding),
                             'native_name': result.fname(i).decode(connection.info.encoding), 'native_type': layout['native_columns'][i]['native_type'],
@@ -82,7 +82,7 @@ def capture(provider, route, endpoint_id, resource_id, *, mode='sample', row_lim
                         row = [value(result.get_value(number, i), connection.info.encoding) for i in range(result.nfields)]
                         size += len(json.dumps(row, ensure_ascii=False).encode('utf8'))
                         if size > MAX_BYTES:
-                            raise ValueError('DDN data capture exceeds 4 MiB of encoded values; use a smaller selection')
+                            raise ValueError('SBN data capture exceeds 4 MiB of encoded values; use a smaller selection')
                         rows.append(row)
                     if result.ntuples < count:
                         exhausted = True

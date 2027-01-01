@@ -39,7 +39,7 @@ jest.mock('../../../pgadmin/static/js/api_instance', () => require('./keybinding
 
 const SAMPLE_QUESTION_DDN = [
   'version ddn-next-1',
-  '// ScratchRobin module: scratchrobin.bi.question@1',
+  '// ScratchBird Studio module: scratchrobin.bi.question@1',
   '',
   'data "question_preview"',
   '    with',
@@ -80,7 +80,7 @@ const SAMPLE_QUESTION_DDN = [
 
 const SAMPLE_DASHBOARD_DDN = [
   'version ddn-next-1',
-  '// ScratchRobin module: scratchrobin.bi.dashboard@1',
+  '// ScratchBird Studio module: scratchrobin.bi.dashboard@1',
   '',
   'view "dashboard_composed" as "panels.composed@1"',
   '    with',
@@ -290,7 +290,7 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
     window.__cdeadminPendingDesignShortcut = null;
   });
 
-  it('renders 5-tab DesignerTabbedMenu, single DDN view selector, structured SBsql builder, formatters, accessible data table, SQL compilation & Accept', async () => {
+  it('renders 5-tab DesignerTabbedMenu, single SBN view selector, structured SBsql builder, formatters, accessible data table, SQL compilation & Accept', async () => {
     const session = makeQuestionSession();
     const client = {
       openSession: jest.fn().mockResolvedValue(session),
@@ -330,7 +330,7 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
     expect(screen.getByText(/SR-F-010024/)).toBeInTheDocument();
     expect(screen.getByText(/SR-F-030030/)).toBeInTheDocument();
 
-    // 5 ribbon category tabs + exactly ONE DDN view selector (showViewSelector={false})
+    // 5 ribbon category tabs + exactly ONE SBN view selector (showViewSelector={false})
     const menuNav = screen.getByRole('navigation', {name: /BI designer menu/i});
     for (const tabLabel of [
       'Design',
@@ -343,7 +343,7 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
         within(menuNav).getByRole('tab', {name: new RegExp(tabLabel, 'i')})
       ).toBeInTheDocument();
     }
-    expect(screen.getAllByRole('combobox', {name: /DDN view/i})).toHaveLength(1);
+    expect(screen.getAllByRole('combobox', {name: /SBN view/i})).toHaveLength(1);
 
     expect(
       await screen.findByText(/SBsql join fan-out warning/i)
@@ -869,7 +869,7 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
     fireEvent.click(within(actDialog).getByRole('button', {name: 'Close'}));
   });
 
-  it('authors SBsql window calculations (OVER) and renders shared DDN query dataflow in Structured Query Builder', async () => {
+  it('authors SBsql window calculations (OVER) and renders shared SBN query dataflow in Structured Query Builder', async () => {
     const session = makeQuestionSession();
     const qWithWindows = sampleQuestionModel();
     qWithWindows.query.sbsql.windows = [
@@ -883,7 +883,7 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
     ];
     const sampleFlowDdn = [
       'version ddn-next-1',
-      '// ScratchRobin module: scratchrobin.sql_builder.flow@1',
+      '// ScratchBird Studio module: scratchrobin.sql_builder.flow@1',
       '',
       'view "query_flow" as "ddn@1"',
       '    with',
@@ -950,15 +950,15 @@ describe('Task-specific BI Questions & Dashboards Designer (Phase 1 & Phase 2)',
     });
     expect(within(winGroup).getByDisplayValue('region_rank')).toBeInTheDocument();
 
-    // Switch to Query Dataflow (DDN) tab and render server-computed DDN flow
+    // Switch to Query Dataflow (SBN) tab and render server-computed SBN flow
     fireEvent.click(
-      within(qDialog).getByRole('tab', {name: /Query Dataflow \(DDN\)/i})
+      within(qDialog).getByRole('tab', {name: /Query Dataflow \(SBN\)/i})
     );
     fireEvent.click(
-      within(qDialog).getByRole('button', {name: /Render DDN Query Dataflow/i})
+      within(qDialog).getByRole('button', {name: /Render SBN Query Dataflow/i})
     );
     expect(
-      await within(qDialog).findByLabelText('BI Query DDN Dataflow')
+      await within(qDialog).findByLabelText('BI Query SBN Dataflow')
     ).toBeInTheDocument();
     expect(client.biSqlBridge).toHaveBeenCalledWith(
       'analytics',

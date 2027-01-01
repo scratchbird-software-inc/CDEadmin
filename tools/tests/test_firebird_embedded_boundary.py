@@ -81,7 +81,7 @@ def test_embedded_catalog_reuses_forms_without_network_objects():
         return next(field for field in create['form']['fields']
                     if field['field_id'] == 'database_path')
 
-    assert 'ScratchRobin host' in path_field(local)['label']
+    assert 'ScratchBird Studio host' in path_field(local)['label']
     assert 'Firebird server' in path_field(network)['label']
     assert baseline == original
 

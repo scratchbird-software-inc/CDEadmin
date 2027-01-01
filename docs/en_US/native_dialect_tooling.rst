@@ -9,7 +9,7 @@ Status and scope
 The six required SQL engines also follow :doc:`six_engine_completion`, which
 records the current editor gaps and full product acceptance obligations.
 
-This contract defines required ScratchRobin language-tool behavior. It does not
+This contract defines required ScratchBird Studio language-tool behavior. It does not
 certify current full-language implementation. Engine inventories, keyword lists,
 wire compatibility, successful native execution and individual administration
 form tests do not establish full statement or script syntax coverage.

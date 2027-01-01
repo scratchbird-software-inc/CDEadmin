@@ -153,7 +153,7 @@ def build_summary(*, user: dict, user_id: int | None, connection_state,
         # Decision 5: until an administrator registers a master the tile says so and how; it is not an error.
         'organisation': _tile(now, {
             'registered': False,
-            'how': 'An administrator registers this Robin with a master. Nothing here needs one.'}),
+            'how': 'An administrator registers this Studio with a master. Nothing here needs one.'}),
     }
     for tile_id, reason in WAITING.items():
         tiles[tile_id] = _tile(now, reason=reason)

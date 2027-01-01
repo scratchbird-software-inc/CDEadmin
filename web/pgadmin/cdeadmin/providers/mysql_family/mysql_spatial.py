@@ -41,7 +41,7 @@ def options(value):
 
 
 def geometry_size(geometry, *, geographic=False):
-    """Bound native GeoJSON before crossing into the DDN renderer."""
+    """Bound native GeoJSON before crossing into the SBN renderer."""
     points = features = 0
     def visit(g, depth=0):
         nonlocal features

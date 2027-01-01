@@ -227,7 +227,7 @@ function expandModuleMenu(name) {
   if (entries.length === 1 && entries[0].getAttribute('aria-expanded') !== 'true') fireEvent.click(entries[0]);
 }
 
-describe('Standardized ScratchRobin Project Shell & t_actions', () => {
+describe('Standardized ScratchBird Studio Project Shell & t_actions', () => {
   // These specs test the manual per-area zoom; the automatic window-size scale
   // (AutoScale.spec.js) is 1 at the 1280 x 1024 design size.
   const realSize = {width: window.innerWidth, height: window.innerHeight};
@@ -1118,7 +1118,7 @@ describe('Standardized ScratchRobin Project Shell & t_actions', () => {
     fireEvent.click(screen.getByRole('menuitem', {name: /Preferences/i}));
     const prefsDialog = await screen.findByRole('dialog');
     expect(prefsDialog.querySelector('[data-cdeadmin-qa-key="scratch-preferences-dialog"]')).toBeInTheDocument();
-    expect(within(prefsDialog).getByRole('heading', {name: /Preferences — ScratchRobin/i})).toBeInTheDocument();
+    expect(within(prefsDialog).getByRole('heading', {name: /Preferences — ScratchBird Studio/i})).toBeInTheDocument();
     expect(within(prefsDialog).queryByText(/Database Engines/i)).not.toBeInTheDocument();
     expect(within(prefsDialog).queryByText(/Security & Access/i)).not.toBeInTheDocument();
 

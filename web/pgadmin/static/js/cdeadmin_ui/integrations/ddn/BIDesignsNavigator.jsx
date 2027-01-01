@@ -540,7 +540,7 @@ export function BIDesignsNavigator({
       {importSummary && (
         <Box sx={{p: 1}}>
           <Banner status="info" onClose={() => setImportSummary(null)}>
-            Imported {importSummary.source_format} into Draft DDN (loss items:{' '}
+            Imported {importSummary.source_format} into Draft SBN (loss items:{' '}
             {importSummary.loss_count || 0}).
           </Banner>
         </Box>
@@ -633,7 +633,7 @@ export function BIDesignsNavigator({
               {
                 value: 'import_legacy_bi',
                 label:
-                  'Migrate Legacy ScratchRobin BI (JSON / Store -> Draft DDN)',
+                  'Migrate Legacy ScratchBird Studio BI (JSON / Store -> Draft SBN)',
               },
             ]}
             onChange={(val) =>

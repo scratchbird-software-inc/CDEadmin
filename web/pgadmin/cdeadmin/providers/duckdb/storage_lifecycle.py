@@ -75,7 +75,7 @@ CIPHER_CODES = {
 LEGACY_OPENABLE_VERSION_NUMBERS = range(VERSION_NUMBER_LOWER, VERSION_NUMBER_UPPER + 1)
 VERSION_NUMBER_LATEST_2X = 999
 
-#: Storage version Robin gives a database file it creates while running DuckDB 2.x, so the file stays openable by DuckDB 1.5.x
+#: Storage version Studio gives a database file it creates while running DuckDB 2.x, so the file stays openable by DuckDB 1.5.x
 #: (owner rule, 11 December 2026: until the shipped library moves). Configurable per request. DuckDB 1.x keeps its own default.
 CREATED_FILE_STORAGE_VERSION_2X = 'v1.5.0'
 

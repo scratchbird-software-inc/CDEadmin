@@ -7,11 +7,11 @@
 #
 ##########################################################################
 
-"""Cube (semantic model) Store <-> DDN bridge, 3-way diff and review plans.
+"""Cube (semantic model) Store <-> SBN bridge, 3-way diff and review plans.
 
 Implements the 2026-11-08 and 2026-11-10 owner decisions (C1-C4):
-- C1: Full dimensional DDN profile (``cube.dimensional@1``) in DDN text while
-  the ScratchRobin semantic-model store holds the active implementation.
+- C1: Full dimensional SBN profile (``cube.dimensional@1``) in SBN text while
+  the ScratchBird Studio semantic-model store holds the active implementation.
 - C2: Dimension usage matrix rendered as ``matrix.relations@1`` and
   aggregation plan grid rendered as ``table.records@1`` in the shared viewer.
 - C3: Dimension entities (key/name/sort/attributes), level & parent-child
@@ -343,11 +343,11 @@ def semantic_model_to_ddn(
     cube_notes: list[str] | None = None,
     highlighted_changes: dict[str, str] | None = None,
 ) -> tuple[str, dict[str, str]]:
-    """Serialize a validated semantic model into multi-view Cube DDN text.
+    """Serialize a validated semantic model into multi-view Cube SBN text.
 
     Returns ``(ddn_text, element_ids_map)`` where ``element_ids_map`` maps
     logical cube symbol keys (e.g. ``cube``, ``dimension:customer``) to their
-    stable UUIDv7 DDN element IDs.
+    stable UUIDv7 SBN element IDs.
     """
     try:
         normalized = public_model(validate_model(model_value))
@@ -1112,12 +1112,12 @@ def _decode_comment_text(raw: str) -> str:
 
 
 def ddn_to_semantic_model(ddn_text: str) -> dict[str, Any]:
-    """Parse a Cube DDN document back into a normalized semantic model dict.
+    """Parse a Cube SBN document back into a normalized semantic model dict.
 
     Returns ``{'model': ..., 'element_ids': ..., 'notes': [...]}``.
     """
     if not isinstance(ddn_text, str) or not ddn_text.strip():
-        raise DesignStoreError('Cube DDN text must be a non-empty string')
+        raise DesignStoreError('Cube SBN text must be a non-empty string')
 
     cube_desc_comment: str | None = None
     persp_desc_comments: dict[str, str] = {}
@@ -1243,7 +1243,7 @@ def ddn_to_semantic_model(ddn_text: str) -> dict[str, Any]:
 
     if not envelope and not cube_name:
         raise DesignStoreError(
-            'DDN document does not contain a ScratchRobin dimensional cube'
+            'SBN document does not contain a ScratchBird Studio dimensional cube'
         )
 
     annotations = copy.deepcopy(envelope.get('annotations') or {})
@@ -1294,7 +1294,7 @@ def ddn_to_semantic_model(ddn_text: str) -> dict[str, Any]:
     try:
         validated = public_model(validate_model(raw_model))
     except SemanticModelError as exc:
-        raise DesignStoreError(f'Invalid Cube DDN model: {exc}') from exc
+        raise DesignStoreError(f'Invalid Cube SBN model: {exc}') from exc
 
     return {
         'model': validated,
@@ -1317,7 +1317,7 @@ def diff_cube_ddn(
     active_ddn_text: str,
     draft_ddn_text: str | None = None,
 ) -> dict[str, Any]:
-    """Compare base vs active Cube DDN and optionally merge into a draft.
+    """Compare base vs active Cube SBN and optionally merge into a draft.
 
     Detects changes accepted by someone else while a draft was edited and
     computes a 3-way merge when ``draft_ddn_text`` is provided.
@@ -1523,7 +1523,7 @@ def preview_cube_materialization_plan(
     """Highlight materialized-aggregate DB changes and build native review SQL.
 
     Never executes database DDL directly; all database-affecting aggregate
-    changes require ScratchRobin's native-operation review.
+    changes require ScratchBird Studio's native-operation review.
     """
     engine = (target_engine or 'postgresql').lower()
     before_map = _index_by_id(
@@ -1760,7 +1760,7 @@ class CubeDesignSync:
 
     - Saving drafts/save points updates ``DesignStore`` only; the active cube
       in ``SemanticModelService`` is untouched until a version is ``accepted``.
-    - Accepting a version applies the Cube DDN into ``SemanticModelService``
+    - Accepting a version applies the Cube SBN into ``SemanticModelService``
       (creating or updating the published semantic model) and returns any
       materialized-aggregate database plan for native-operation review.
     """
@@ -2051,7 +2051,7 @@ class CubeDesignSync:
                 if drift['has_active_changes']:
                     raise DesignStoreConflict(
                         'Active cube changed since this draft branched; '
-                        'merge active DDN changes into the draft before '
+                        'merge active SBN changes into the draft before '
                         'accepting.'
                     )
 

@@ -271,7 +271,7 @@ NavigationMenuPanelContent.propTypes = {
 };
 
 /**
- * Area 1 — ScratchRobin Main Navigation Menu built on Base UI `NavigationMenu`
+ * Area 1 — ScratchBird Studio Main Navigation Menu built on Base UI `NavigationMenu`
  * (`https://base-ui.com/react/components/navigation-menu`) with full i18n
  * support and unsigned-integer positional ordering:
  *   0  = System Icon (Session / Lock Screen / Logout)
@@ -438,7 +438,7 @@ export function ProjectNavigationMenuBar({shell}) {
   const systemHint = translateShell(
     locale,
     'shell.system.hint',
-    'ScratchRobin Session (Lock Screen / Logout)'
+    'ScratchBird Studio Session (Lock Screen / Logout)'
   );
   const mainNavAria = translateShell(locale, 'shell.nav.aria', 'Main Menu');
   const utilitiesAria = translateShell(
@@ -496,7 +496,7 @@ export function ProjectNavigationMenuBar({shell}) {
   const settingsBtnHint = translateShell(
     locale,
     'shell.settings.configure_hint',
-    'Configure ScratchRobin'
+    'Configure ScratchBird Studio'
   );
   const darkBadge = translateShell(locale, 'shell.tone.dark', 'Dark').toUpperCase();
   const lightBadge = translateShell(locale, 'shell.tone.light', 'Light').toUpperCase();

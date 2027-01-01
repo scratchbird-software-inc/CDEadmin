@@ -256,7 +256,7 @@ def backup_adapter(records, user_id: int, servers: Callable[[], list[tuple[int, 
             since = (now() - datetime.timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
             label = names()
             return BACKUP_RECORD_COLUMNS, [[r['happened_at'], label.get(r['server_id'], 'Server %d' % r['server_id']), r['database_name'], r['kind'].replace('_', ' '), r['result'],
-                                            'by Robin' if r['source'] == 'robin' else 'made elsewhere, not verified', r['detail']]
+                                            'by Studio' if r['source'] == 'robin' else 'made elsewhere, not verified', r['detail']]
                                            for r in records.list(user_id, limit=MAX_ROWS) if r['happened_at'] >= since]
         if report == 'latest':
             newest, label, rows = records.latest(user_id), names(), []

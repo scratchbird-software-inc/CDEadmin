@@ -43,7 +43,7 @@ const client = (answer = data()) => ({status: jest.fn().mockResolvedValue(answer
     can_comment: true, can_downtime: true}), setSwitch: jest.fn().mockResolvedValue({}),
   switches: jest.fn().mockResolvedValue({global: {notifications: false}, differs: [{key: 'host:db', switches: {active_checks: false}}], can_switch: true}), options: jest.fn().mockResolvedValue({can_edit: true, items: [
     {name: 'interval_length', default: '60 seconds', disposition: 'Kept', field: 'Unit of time', note: '', value: '60', repeats: false, in_effect: true, editable: true},
-    {name: 'log_file', default: 'none', disposition: 'Skipped', field: 'Robin keeps its own log', note: '', value: null, repeats: false, in_effect: false, editable: false}]}),
+    {name: 'log_file', default: 'none', disposition: 'Skipped', field: 'Studio keeps its own log', note: '', value: null, repeats: false, in_effect: false, editable: false}]}),
   setOption: jest.fn().mockResolvedValue({}), resetOption: jest.fn().mockResolvedValue({}), notifications: jest.fn().mockResolvedValue({items: [{id: 'a', key: 'host:gw', at: 1700000000, kind: 'problem', state: 'DOWN', contact: 'ann', outcome: 'decided', reason: '', delivery: 'not delivered: delivery is not built'}, {id: 'b', key: 'host:gw', at: 1700000000, kind: 'problem', state: 'DOWN', contact: 'bob', outcome: 'suppressed', reason: 'The problem is acknowledged.', delivery: ''}]}), acknowledge: jest.fn().mockResolvedValue({}), checkNow: jest.fn().mockResolvedValue({requested: 1}),
   addComment: jest.fn().mockResolvedValue({}), scheduleDowntime: jest.fn().mockResolvedValue({}), removeAcknowledgement: jest.fn().mockResolvedValue({}), cancelDowntime: jest.fn().mockResolvedValue({}),
   deleteComment: jest.fn().mockResolvedValue({}),
@@ -294,7 +294,7 @@ describe('Notifications', () => {
   beforeEach(() => { healthSelection.reset(); healthSelection.set({view: 'notifications'}); });
   it('says nothing was sent, and shows who would be told and who was kept quiet with the reason', async () => {
     render(<Surface client={client()} />);
-    expect(await screen.findByText(/Only the tray is built; e-mail and commands are not, so nothing leaves Robin/)).toBeInTheDocument();
+    expect(await screen.findByText(/Only the tray is built; e-mail and commands are not, so nothing leaves Studio/)).toBeInTheDocument();
     expect(await screen.findByText('Would be told')).toBeInTheDocument();
     expect(screen.getByText('Kept quiet')).toBeInTheDocument();
     expect(screen.getByText('The problem is acknowledged.')).toBeInTheDocument();
@@ -310,7 +310,7 @@ describe('Engine settings', () => {
     render(<Surface client={c} />);
     const box = await screen.findByLabelText('interval_length');
     expect(screen.queryByLabelText('log_file')).toBeNull();
-    expect(screen.getByText('Not used by Robin')).toBeInTheDocument();
+    expect(screen.getByText('Not used by Studio')).toBeInTheDocument();
     fireEvent.change(box, {target: {value: '30'}});
     fireEvent.click(screen.getByRole('button', {name: 'Save interval_length'}));
     await waitFor(() => expect(c.setOption).toHaveBeenCalledWith('interval_length', '30'));

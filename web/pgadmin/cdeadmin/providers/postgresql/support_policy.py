@@ -1,7 +1,7 @@
 """PostgreSQL version admission policy.
 
 Owner decision, 2026-11-08 (AGENTS.md, "PostgreSQL onto the provider tree"):
-ScratchRobin supports the PostgreSQL versions the PostgreSQL project
+ScratchBird Studio supports the PostgreSQL versions the PostgreSQL project
 currently supports, and no version the project has stopped supporting.
 Before this module, the provider and the endpoint service admitted only
 the exact profile version 18.3.
@@ -88,7 +88,7 @@ def support_state(native_version, today=None):
 
 
 def admission_error(native_version, today=None):
-    """Return the refusal text for a version ScratchRobin does not admit.
+    """Return the refusal text for a version ScratchBird Studio does not admit.
 
     ``None`` means the version is admitted.
     """
@@ -100,11 +100,11 @@ def admission_error(native_version, today=None):
         parsed = runtime_major_minor(native_version)
         final = SUPPORTED_MAJORS[parsed[0]][1].isoformat()
         return (f'PostgreSQL {shown} is no longer supported by the PostgreSQL '
-                f'project (final release {final}); ScratchRobin supports the '
+                f'project (final release {final}); ScratchBird Studio supports the '
                 'versions the project supports')
     if state == 'unknown_major':
         return (f'PostgreSQL {shown} is outside the support table '
-                f'ScratchRobin carries (read {POLICY_READ_ON.isoformat()}); '
+                f'ScratchBird Studio carries (read {POLICY_READ_ON.isoformat()}); '
                 'update support_policy.py from the PostgreSQL versioning '
                 'policy')
     return f'PostgreSQL runtime version {native_version!r} could not be read'

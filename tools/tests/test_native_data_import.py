@@ -1,4 +1,4 @@
-"""Native typed DDN restore, generated columns, rollback and durable no replay."""
+"""Native typed SBN restore, generated columns, rollback and durable no replay."""
 import json
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -58,7 +58,7 @@ def test_native_capture_import_exact_types_generated_values_and_durable_receipt(
         result = applications.apply(request, 7, 'owned-target', lambda record: apply(provider, route, engine, record))
         assert result['state'] == 'native_commit_returned', result
         # Observe from a separate native connection, with all values recomputed
-        # by the source engine and recaptured through the exact DDN type path.
+        # by the source engine and recaptured through the exact SBN type path.
         restored = provider.capture_data(route, target_id, endpoint_id='destination', target_id='destination-file', mode='full')
         from pgadmin.cdeadmin.workspace.mysql_data_import import read
         original_metadata, original_rows = read(source, engine=engine)

@@ -17,6 +17,8 @@ if [[ ! -f website/index.html || ! -f website/.nojekyll ]]; then
     exit 1
 fi
 
+python3 tools/website/build.py --check                 # every page and every language must be up to date
+
 git fetch origin master gh-pages 2>/dev/null || git fetch origin master
 if [[ $(git rev-parse HEAD) != $(git rev-parse origin/master) ]]; then
     echo 'Push master and recheck origin before publishing.' >&2

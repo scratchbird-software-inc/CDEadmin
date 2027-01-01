@@ -1,4 +1,4 @@
-"""Portable static DDN data views with exact typed JSON, never live SQL."""
+"""Portable static SBN data views with exact typed JSON, never live SQL."""
 from copy import deepcopy
 import hashlib
 import json
@@ -25,7 +25,7 @@ def build(document):
                       'uid': 'firebird-data:' + identity}
             size = _units(render(record, 'rows_999'))
             if size > MAX_DDN_UNITS-20000:
-                raise ValueError('A data row exceeds the DDN source limit')
+                raise ValueError('A data row exceeds the SBN source limit')
             if current and (len(current) == 100 or current_units + size > MAX_DDN_UNITS-20000):
                 pages.append(current); current = []; current_units = 0
             current.append(record); current_units += size
@@ -63,12 +63,12 @@ def build(document):
     name = flush()
     for item in pending: item['entry'] = name
     if len(files) > MAX_FILES or any(_units(value) > MAX_DDN_UNITS for value in files.values()):
-        raise ValueError('Static data DDN exceeds its workspace limits')
+        raise ValueError('Static data SBN exceeds its workspace limits')
     ddn.connect_files(files)
     snapshot = {'format': 'ddn-source-workspace@1', 'entry': views[0]['entry'], 'view': views[0]['id'], 'files': files}
     text = _json(snapshot)
     if len(text.encode()) > MAX_BYTES:
-        raise ValueError('Static data DDN exceeds 8 MiB; choose a smaller data scope')
+        raise ValueError('Static data SBN exceeds 8 MiB; choose a smaller data scope')
     return {'snapshot': snapshot, 'views': views, 'filename': 'firebird-data.ddn-workspace.json',
             'download_text': text, 'sha256': hashlib.sha256(text.encode()).hexdigest(),
             'binding': 'static-export', 'row_identity': 'export ordinal, not a native key',
@@ -89,7 +89,7 @@ def read(source):
             input=_json(snapshot), text=True, encoding='utf-8', capture_output=True, timeout=20,
             env=ddn.runner_environment())
         if result.returncode:
-            raise ValueError('Invalid static data DDN')
+            raise ValueError('Invalid static data SBN')
         from .firebird_data_import import unique
         parsed = json.loads(result.stdout, object_pairs_hook=unique)
         envelope = json.loads(parsed['header'], object_pairs_hook=unique)

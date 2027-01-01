@@ -136,8 +136,8 @@ def test_live_postgresql_rows_chart_and_geometry_text_arrives_as_text():
 @pytest.mark.parametrize('chart_type', ['line', 'stacked_line', 'bar', 'stacked_bar', 'pie'])
 def test_the_panel_document_is_one_the_host_scene_engine_draws(chart_type):
     """The viewer endpoint's engine drew nothing for the plain chart view (0 items in the live app); the panel gets the question-shaped form."""
-    from pgadmin.cdeadmin.design_store.robin_scene_engine import compile_robin_scene
+    from pgadmin.cdeadmin.design_store.studio_scene_engine import compile_studio_scene
     result = chart(chart_type, 'region', ['sales'])
     assert result['viewer_entry'] != result['entry'] and result['entry'] in result['files']
-    scene = compile_robin_scene(result['files'][result['viewer_entry']], view_id=result['viewer_view'], use_cache=False)
+    scene = compile_studio_scene(result['files'][result['viewer_entry']], view_id=result['viewer_view'], use_cache=False)
     assert len(scene['widgets']) + len(scene['nodes']) > 0

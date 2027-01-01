@@ -2526,5 +2526,5 @@ def service_for_app(app):
         return app.extensions[APP_EXTENSION_KEY]
     except (AttributeError, KeyError) as exc:
         raise EndpointRegistrationError(
-            'ScratchRobin endpoint service is not initialized'
+            'ScratchBird Studio endpoint service is not initialized'
         ) from exc

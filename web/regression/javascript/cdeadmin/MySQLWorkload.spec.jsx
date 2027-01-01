@@ -180,7 +180,7 @@ describe('MySQL workload investigation', () => {
     })).getByText('9')).toBeVisible();
     expect(post.mock.calls[1][0].action).toBe('mysql_workload_waits');
   });
-  it('uses DDN data-only quoting and does not label cumulative counts as rates', async () => {
+  it('uses SBN data-only quoting and does not label cumulative counts as rates', async () => {
     const files = workloadDashboardFiles({
       groups: {
         workload_waits: {

@@ -170,7 +170,8 @@ def _extract_kiosk_token(
         candidate = auth_hdr[7:].strip()
         if candidate:
             return candidate
-    header_tok = str(hdrs.get('X-ScratchRobin-Device-Token') or '').strip()
+    # A display device set up before the 2026-12-31 rename still sends the old header.
+    header_tok = str(hdrs.get('X-SBStudio-Device-Token') or hdrs.get('X-ScratchRobin-Device-Token') or '').strip()
     if header_tok:
         return header_tok
     qargs = query_args or {}
@@ -397,7 +398,7 @@ def _render_error_html(status_code: int, message: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ScratchRobin Kiosk — {status_code}</title>
+  <title>ScratchBird Studio Kiosk — {status_code}</title>
   <style>{_KIOSK_CSS}</style>
 </head>
 <body data-form-key="{BI_KIOSK_FORM_KEY}" data-form-reference="{BI_KIOSK_FORM_REF}" data-kiosk-display-only="true">
@@ -421,7 +422,7 @@ def _render_fragment_shell_html(publication_id: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ScratchRobin Display-Only Kiosk</title>
+  <title>ScratchBird Studio Display-Only Kiosk</title>
   <style>{_KIOSK_CSS}</style>
 </head>
 <body data-form-key="{BI_KIOSK_FORM_KEY}" data-form-reference="{BI_KIOSK_FORM_REF}" data-kiosk-display-only="true" data-publication-id="{esc_pub}">
@@ -543,7 +544,7 @@ def _render_fragment_shell_html(publication_id: str) -> str:
           }});
         }})
         .catch(function () {{
-          renderDenied('Unable to reach ScratchRobin dashboard server.');
+          renderDenied('Unable to reach ScratchBird Studio dashboard server.');
         }});
     }}
     var sel = document.getElementById('kiosk-refresh-select');
@@ -696,7 +697,7 @@ def render_bi_kiosk_html_response(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title_esc} — ScratchRobin Kiosk</title>
+  <title>{title_esc} — ScratchBird Studio Kiosk</title>
   <style>{_KIOSK_CSS}</style>
 </head>
 <body data-form-key="{BI_KIOSK_FORM_KEY}" data-form-reference="{BI_KIOSK_FORM_REF}" data-kiosk-display-only="true" data-publication-id="{pub_esc}">

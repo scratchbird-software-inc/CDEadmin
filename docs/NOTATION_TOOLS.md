@@ -119,6 +119,6 @@ Where the drawing resources come from, checked on 31 December 2026:
 | Which icon each role uses | `standard/codex/role-icons.json` | PostgreSQL |
 | The outlines of those icons | Tabler Icons | MIT, with its notice |
 | Fonts | The font packs | SIL Open Font License |
-| Symbols drawn by the notation project (for example electrical and process symbols) | `website/assets/icons` and `website/assets/symbols` | GPL-2.0-or-later as published |
+| Symbols drawn by the notation project (for example electrical and process symbols) | The folders `icons` and `symbols` under `website/assets` in the notation project | GPL-2.0-or-later as published |
 
 The owner, 31 December 2026: Studio may use the symbols in the last row under the PostgreSQL Licence. The permission covers the artwork that the notation project drew itself. It does not cover the source code of its tools, or artwork by others in the same folders, which keeps its own licence and notice. The manifest beside the icons names the licence of each one, and is checked for each symbol before it is copied.

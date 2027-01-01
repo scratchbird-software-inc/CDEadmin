@@ -1,4 +1,4 @@
-"""Bounded DuckDB DDN apply with one native transaction and rediscovery."""
+"""Bounded DuckDB SBN apply with one native transaction and rediscovery."""
 
 from copy import deepcopy
 import os

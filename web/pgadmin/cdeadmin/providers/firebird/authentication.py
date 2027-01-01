@@ -38,7 +38,7 @@ def validate_authentication_plugins(route):
     if trusted and not windows_authentication_host():
         raise RelationalClientError(
             'Firebird Windows trusted authentication (Win_Sspi) requires '
-            'the ScratchRobin application host to run Windows. It is '
+            'the ScratchBird Studio application host to run Windows. It is '
             'unavailable '
             'on this host; no password fallback was attempted.')
     value = route.get('auth_plugin_list')

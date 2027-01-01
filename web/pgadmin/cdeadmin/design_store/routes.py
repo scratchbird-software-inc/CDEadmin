@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""Authenticated Flask routes for the DDN DesignStore and StoreDDNProcess."""
+"""Authenticated Flask routes for the SBN DesignStore and StoreDDNProcess."""
 
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def store_for_app(app) -> DesignStore:
         return app.extensions[APP_EXTENSION_KEY]
     except (AttributeError, KeyError) as exc:
         raise DesignStoreError(
-            'ScratchRobin design store is not initialized'
+            'ScratchBird Studio design store is not initialized'
         ) from exc
 
 
@@ -1335,7 +1335,7 @@ def _register_routes(app, project_asset_service) -> None:
                     qspec = q_model.get('query') or {}
                     if qspec.get('kind') != 'sbsql':
                         raise DesignStoreError(
-                            'Query DDN dataflow requires an SBsql question'
+                            'Query SBN dataflow requires an SBsql question'
                         )
                     sbsql_in = qspec.get('sbsql')
                 builder_model = sbsql_to_sql_builder_model(sbsql_in)
@@ -2371,12 +2371,12 @@ def _register_routes(app, project_asset_service) -> None:
             if raw_coords.strip()
             else None
         )
-        from .robin_scene_engine import compile_robin_scene, slice_scene_response
+        from .studio_scene_engine import compile_studio_scene, slice_scene_response
 
         def _load_tiles(store: DesignStore, _proc: StoreDDNProcess):
             design = store.get_design(design_id, version=version)
             ddn_text = design['version']['ddn_text']
-            scene = compile_robin_scene(
+            scene = compile_studio_scene(
                 ddn_text, view_id=view_id, tile_size=tile_size,
                 review=design['version'].get('status') == 'in_review',
             )
@@ -2396,11 +2396,11 @@ def _register_routes(app, project_asset_service) -> None:
         )
         version = request.args.get('version', type=int)
         view_id = request.args.get('view') or None
-        from .robin_scene_engine import compile_robin_scene, render_scene_to_svg
+        from .studio_scene_engine import compile_studio_scene, render_scene_to_svg
 
         def _make_svg(store: DesignStore, _proc: StoreDDNProcess):
             design = store.get_design(design_id, version=version)
-            scene = compile_robin_scene(
+            scene = compile_studio_scene(
                 design['version']['ddn_text'], view_id=view_id,
                 review=design['version'].get('status') == 'in_review',
             )
@@ -2412,14 +2412,14 @@ def _register_routes(app, project_asset_service) -> None:
     @csrf_exempt
     @pga_login_required
     def adhoc_ddn_scene():
-        # Intent: draw DDN text the caller holds (an unsaved workspace). It reads nothing from the store and writes nothing, so it needs no project access; it is
+        # Intent: draw SBN text the caller holds (an unsaved workspace). It reads nothing from the store and writes nothing, so it needs no project access; it is
         # exempt from the CSRF token because it changes nothing and its answer cannot be read cross-site. The size is capped, since compiling costs CPU.
         if (request.content_length or 0) > 4 * 1024 * 1024:
-            return jsonify(success=0, errormsg='That DDN workspace is larger than 4 MiB.'), 413
+            return jsonify(success=0, errormsg='That SBN workspace is larger than 4 MiB.'), 413
         body = request.get_json(silent=True) or {}
         from .ddn_elements import workspace_to_ddn_text
-        from .robin_scene_engine import (
-            compile_robin_scene,
+        from .studio_scene_engine import (
+            compile_studio_scene,
             render_scene_to_svg,
             slice_scene_response,
         )
@@ -2442,7 +2442,7 @@ def _register_routes(app, project_asset_service) -> None:
             elif isinstance(raw_input, dict) and isinstance(raw_input.get('files'), dict):
                 files_map = raw_input['files']
                 if not files_map:
-                    raise DesignStoreError('DDN files map must not be empty')
+                    raise DesignStoreError('SBN files map must not be empty')
                 entry_name = (
                     raw_input.get('entry')
                     or body.get('entry')
@@ -2461,7 +2461,7 @@ def _register_routes(app, project_asset_service) -> None:
                 coords_list = [str(c).strip() for c in raw_coords if str(c).strip()]
             else:
                 coords_list = None
-            scene = compile_robin_scene(
+            scene = compile_studio_scene(
                 ddn_text,
                 view_id=view_id,
                 pinned_positions=body.get('pinned_positions'),

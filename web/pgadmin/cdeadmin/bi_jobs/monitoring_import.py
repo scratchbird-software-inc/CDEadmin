@@ -9,7 +9,7 @@
 
 """Import a monitoring dashboard into a job as static metric panels (docs/ANALYTICS_MODULE.md AN-DASH-11, AN-DASH-13).
 
-A database, server or fleet dashboard is DDN with an ``observations`` data block (id, panel, measure, value, unit, rate).  The import reads that
+A database, server or fleet dashboard is SBN with an ``observations`` data block (id, panel, measure, value, unit, rate).  The import reads that
 block on the host and makes a dashboard of static snapshots: a heading per panel and one metric card per measure, labelled with when it was
 observed.  It never claims live values and never carries a collector binding, a credential or a connection detail (owner decision 2026-11-10);
 a measure with no value is left out rather than shown as zero.

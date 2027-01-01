@@ -1,16 +1,16 @@
-# ScratchRobin wiki source
+# ScratchBird Studio wiki source
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released).*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
 
-These Markdown files are the reviewed source for the ScratchRobin GitHub wiki.
-The application repository retains them so documentation changes can be reviewed
-and tested with the code that changes behavior. GitHub serves its wiki from a
-separate Git repository; merging these files into CDEadmin does not, by itself,
-publish that wiki. After its initial Home page exists, synchronize the files to
+These Markdown files are the reviewed source for the ScratchBird Studio (Studio)
+GitHub wiki. They are kept in the application repository so that a change to the
+documentation can be reviewed with the code that changes the behaviour. GitHub
+serves its wiki from a separate Git repository, so merging these files does not
+publish them. After the wiki's first Home page exists, synchronize the files to
 `scratchbird-software-inc/CDEadmin.wiki.git` on its default branch. Keep this
-directory as the source of truth and do not edit the published copy without
-bringing the change back here.
+directory as the source of truth, and bring any change made in the published
+copy back here.
 
-The canonical detailed contracts remain in `docs/en_US/`. This wiki is a
-task-oriented guide, not a substitute for exact provider gates or the dated
-implementation status.
+The detailed specifications are in `docs/` and `docs/en_US/`. This wiki is a
+guide to tasks. It does not replace them, or the list of what works in the
+repository's README.

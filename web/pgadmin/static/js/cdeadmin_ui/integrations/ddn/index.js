@@ -28,10 +28,10 @@ export {
   DDNSessionController,
 } from './DDNSessionController.js';
 export {
-  RobinTiledCanvas,
+  StudioTiledCanvas,
   buildLocalFallbackScene,
-  serializeRobinSceneToSvg,
-} from './RobinTiledCanvas';
+  serializeStudioSceneToSvg,
+} from './StudioTiledCanvas';
 export {DDNViewerSurface} from './DDNViewerSurface';
 export {DDNDesignerSurface} from './DDNDesignerSurface';
 export {

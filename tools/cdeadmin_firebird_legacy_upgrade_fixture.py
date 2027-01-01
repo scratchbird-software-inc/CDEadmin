@@ -1,7 +1,7 @@
 """Create an owned ODS13.0 upgrade input with a separately supplied Firebird4 runtime.
 
 Qualification bootstrap only: neither this runtime nor vendor executables are
-shipped by ScratchRobin. The child uses the native client API, with no listener.
+shipped by ScratchBird Studio. The child uses the native client API, with no listener.
 """
 import argparse
 import hashlib

@@ -177,7 +177,7 @@ def write_odt(document, include_sensitive=False, style=None, template=None) -> b
     content = ('<?xml version="1.0" encoding="UTF-8"?><office:document-content %s><office:automatic-styles>%s</office:automatic-styles><office:body><office:text>%s</office:text></office:body></office:document-content>'
                % (NS, _TABLE_STYLES, ''.join(body)))
     meta_xml = ('<?xml version="1.0" encoding="UTF-8"?><office:document-meta %s><office:meta><dc:title>%s</dc:title><meta:initial-creator>%s</meta:initial-creator>'
-                '<dc:subject>%s</dc:subject></office:meta></office:document-meta>') % (NS, _t(meta.title), _t(meta.author or 'ScratchRobin'), _t(meta.template_name or 'Report'))
+                '<dc:subject>%s</dc:subject></office:meta></office:document-meta>') % (NS, _t(meta.title), _t(meta.author or 'ScratchBird Studio'), _t(meta.template_name or 'Report'))
     manifest = ('<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">'
                 '<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="application/vnd.oasis.opendocument.text"/>'
                 '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'

@@ -1,6 +1,6 @@
-# SQLite in ScratchRobin Alpha 0.4
+# SQLite in ScratchBird Studio Alpha 0.4
 
-SQLite is a small database that lives in a single file on your computer. Many apps use it behind the scenes. ScratchRobin lets you register such a file, browse what is inside, edit its tables, look at its data, run SQL, back it up and check its health.
+SQLite is a small database that lives in a single file on your computer. Many apps use it behind the scenes. ScratchBird Studio lets you register such a file, browse what is inside, edit its tables, look at its data, run SQL, back it up and check its health.
 
 SQLite has no server and no user accounts, so some features other databases have do not apply here. Those are listed under "Not planned".
 
@@ -13,10 +13,12 @@ SQLite has no server and no user accounts, so some features other databases have
 | Kinds of object shown in the tree | 16 (tables, virtual tables, full-text search tables, views, indexes, triggers, columns, constraints, attached databases, pragmas, extensions, built-in functions, collations, compile options, the file itself, the connection) |
 | Operations defined (things you can do to an object) | 214: 204 complete, 10 blocked (see In progress) |
 | Editing forms | 13 |
-| Tools and openers in menus | 27 |
+| Tools and openers in menus | 29 (recounted 31 Dec 2026) |
 | Automated tests with "sqlite" in the name | 1,418 tests in 97 files (19 Dec 2026 run) |
 
-**Status legend:** Implemented = built, in the app, tests exist. In progress = built or partly built but depends on an outside tool or is not yet proven live. Planned = not yet built, intended. Not planned = deliberately out, with reason.
+**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
+
+"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
 
 ## What you can do today (Implemented)
 
@@ -25,7 +27,7 @@ SQLite has no server and no user accounts, so some features other databases have
 - Register a SQLite file as a connection, check it, and connect.
 - Set how a connection behaves: waiting time when the file is busy, journal mode, read-only, limits and other per-connection settings.
 - Browse the file as a tree of tables, views, indexes, triggers, columns, constraints, attached databases and more.
-- Search for objects by name, comment, definition or column.
+- Search for objects by name, comment, definition or column. A kind of object has to be typed exactly.
 - Look at built-in functions, collations, extensions and compile options (read-only).
 
 ![The SQLite database dashboard with the object tree beside it](images/69-sqlite-dashboard.png)
@@ -34,9 +36,9 @@ SQLite has no server and no user accounts, so some features other databases have
 
 ### Design and edit objects
 
-- Create, change, rename and drop tables, with a SQL tab that shows exactly what will run before you apply it.
+- Create, rename and drop tables, and see the SQL before you apply it.
 - Create and drop views, indexes and triggers, and replace a view together with the things that depend on it.
-- Add, rename and drop columns. Where SQLite cannot do this directly, ScratchRobin rebuilds the table, checks the row count and keeps the data.
+- Add, rename and drop columns. Where SQLite cannot do this directly, Studio rebuilds the table, checks the row count and keeps the data.
 - Create full-text search and other special virtual tables (such as map-index tables) with guided forms.
 
 ![Right-click menu on a table](images/70-sqlite-table-menu.png)
@@ -49,9 +51,9 @@ SQLite has no server and no user accounts, so some features other databases have
 
 ### Browse and edit data
 
-- Open a table's rows, page through them, sort and filter.
+- Open a table's rows and page through them. Sorting and filtering work on the rows already fetched.
 - Edit rows when the table has a reliable key, so changes land on the right row.
-- Work with large binary values (BLOBs) in pieces.
+- Look at the bytes of large binary values (BLOBs), and write them in pieces. There is no full editor for them.
 
 ![Browsing table data](images/71-sqlite-browse-data.png)
 
@@ -59,22 +61,23 @@ SQLite has no server and no user accounts, so some features other databases have
 
 ### SQL editor
 
-- Run SQL statements and scripts, cancel them, see the plan, and keep a history.
-- Get suggestions and syntax checks that follow SQLite's own rules, without running your statement.
+- Run SQL statements and scripts, cancel them, and keep a history (off until you turn it on).
+- Get suggestions for keywords. The names of your own tables are not suggested.
+- Check syntax in a separate dialog. It does not mark the place of the error.
+- Format SQL. The result is checked before it replaces your text.
 - Build queries visually, including common table expressions and window functions. Options SQLite lacks are shown as unavailable with the reason.
-- Use SQL notebooks with SQLite.
 
 ### Back up and restore
 
 - Back up a database to a file using SQLite's own online backup, restore it, and test-restore into a throwaway copy to compare objects and row counts.
-- Write the whole database out as a SQL script and read one back in, inside ScratchRobin and without the `sqlite3` program.
+- Read a SQL script into a database, and write the whole database out as one, without the `sqlite3` program. The written file stays on the computer where Studio runs: the screen shows only its beginning and cannot download it.
 - Recover data from a damaged file into a new file (needs SQLite 3.45.1 or newer).
 
 ### Maintenance and health
 
 - Run integrity check, quick check, foreign-key check, VACUUM, OPTIMIZE, ANALYZE, REINDEX and checkpoint, each with a plan and confirmation.
 - Maintain full-text search tables: optimize, rebuild, merge and check.
-- Use tools for resumable bulk updates and for suggesting indexes (3.45.1 or newer).
+- Get suggestions for indexes (3.45.1 or newer). This gives advice only and creates no index.
 
 ![Maintenance sub-menu on a table](images/72-sqlite-maintenance-menu.png)
 
@@ -88,8 +91,7 @@ SQLite has no server and no user accounts, so some features other databases have
 ### Import and export
 
 - Export one table as a SQL script of INSERT statements.
-- Generate test data as INSERT statements that you review and run.
-- Capture and apply "changesets" (a recorded set of changes) with SQLite's session feature.
+- Import and export CSV, JSON and spreadsheet files in the Data Developer module.
 
 ### Design diagrams and compare
 
@@ -103,8 +105,27 @@ SQLite has no server and no user accounts, so some features other databases have
 
 ## In progress
 
-- **Renaming things that other objects depend on** (views, triggers, full-text content views): built, with about 120 tests, but it calls the outside `sqlite3` command-line program and refuses unless it matches the loaded SQLite exactly. Until ScratchRobin does this natively, it is not counted as done.
-- **Shell inspection (read-only `.schema`, `.tables` and similar):** also relies on the outside `sqlite3` program; a native replacement is intended.
+### Limits that apply to all six databases
+
+These were found on 31 December 2026 by reading the code. None is repaired yet.
+
+- **Data viewer:** sorting and filtering work only on the rows already fetched, not on the whole table, even where the screen says the server did it (finding 156). Exports also hold only fetched rows. Redo does nothing (finding 159). An UPDATE statement copied or exported from a table without a known key can match the wrong rows, so read it before you run it (finding 157).
+- **SQL editor:** a query that takes more than one minute is reported as failed, although the database may still be running it (finding 172).
+- **Notebooks:** you can write and save a notebook of notes and SQL, but you cannot run its SQL yet. The screen with the Run button is not shown in the program (finding 176).
+- **Monitoring:** collection has to be switched on again each time Studio restarts. Collected values are kept on disk only if you switch history on in the monitoring policy.
+- **Command Line:** its console cannot run a statement on this database (finding 292). Use the SQL editor.
+
+### Limits for this database
+
+- **Query plan.** Do not use the plan dialog yet. It runs your statement instead of explaining it, even if the statement changes data (finding 171). The Explain Plan button is always refused (finding 174).
+- **Changing an existing column or constraint.** The table form lets you edit it and then refuses to apply the change. A constraint can be given only while the table is being created. Adding, dropping and renaming columns work (finding 167).
+- **Six screens that can no longer be opened.** They belong to an older SQL screen that Studio has replaced (finding 306). They are: change capture and changesets, watching row changes, native arrays, full-text search for a session, loading extensions, and schema changes for a session.
+- **Test data.** The tool shows its settings as raw text. Unless you edit that text by hand, every row holds only default values (finding 142). Studio writes a script, which you save and run yourself.
+- **Resumable bulk update.** The row changes must be typed by hand as structured text.
+- **Dependencies.** Studio shows only the table that a foreign key points to.
+- **Automatic commit.** If the commit after a statement fails, the screen still shows success (finding 173).
+- **Renaming things that other objects depend on** (views, triggers, full-text content views): built, with about 120 tests, but it calls the outside `sqlite3` command-line program and refuses unless it matches the loaded SQLite exactly. Until Studio does this natively, it is not counted as done.
+- **Shell inspection (read-only `.schema`, `.tables` and similar):** also relies on the outside `sqlite3` program, in exactly the same version, and needs administrator rights; a native replacement is intended.
 - **Ten blocked operations:** these need special SQLite builds or platforms that were not available for proof. Two are directory settings (need a helper that is not built on the test machine; one exists only on Windows). Seven are debug-only settings (need a debug build of SQLite). One is a macOS-only locking setting. Refusals are tested; real effects are not.
 - **Reference-version proof:** on 19 Dec 2026 the 97 SQLite test files ran on SQLite 3.53.0 (the reference version): 1,370 passed, 48 skipped and none failed. The skips depend on the runtime (features it lacks or a missing outside program) and were not itemised. The 13 December failures all came from running on an older SQLite (3.45.1). Version 3.35.0, the minimum, was not run.
 - **Recovery, resumable bulk update, index advisor and session helpers:** built, but their helper libraries were not usable on the test machine, so they are not proven here.
@@ -117,7 +138,8 @@ SQLite has no server and no user accounts, so some features other databases have
 ## Planned
 
 - Finish the remaining rebuild, rename, attached-database and custom function or module cases.
-- Better completion for aliases and common table expressions, clearer error positions and a SQLite formatter (the editor currently falls back to a general one).
+- Give the six unreachable screens a place in the newer SQL editor.
+- Better completion for object names, aliases and common table expressions, and clearer error positions.
 - A built-in replacement for the outside `sqlite3` shell tool.
 - Build and run the special test setups (debug build, helper library, Windows, macOS locking).
 - Windows and macOS qualification.
@@ -138,10 +160,12 @@ SQLite has no server and no user accounts, so some features other databases have
 ## Known issues we have found
 
 - The data tab title is shown as raw text such as `data: ["table","main","bi_sales"]` instead of a readable name (finding 11).
-- A cube made from a SQLite table once showed "Engine: postgresql" (finding 70); a later note says it was fixed.
+- A cube made from a SQLite table once showed "Engine: postgresql" (finding 70); it was fixed in December 2026 (finding 90).
 - A registered file may need to be connected from its menu after each restart (finding 46).
 - Some database-wide steps fall back on an outside `sqlite3` program (see In progress).
 - A SQLite connection test on a new file once failed with "not persisted"; this was fixed on a hand check, and an automated test for it is still owed (finding 39).
 - The entity-relationship diagram import was checked through the app on SQLite (finding 55), but the diagram designer still gets surface fixes only until other modules are finished.
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.
+Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
+
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

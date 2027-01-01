@@ -1,4 +1,4 @@
-"""Typed constructor, ABI/runtime capability, shadow-storage and DDN reproduction adapters
+"""Typed constructor, ABI/runtime capability, shadow-storage and SBN reproduction adapters
 for installed SQLite custom virtual modules (SQ-AUD-08).
 
 No raw native-action or arbitrary SQL string is admitted: each supported source-available
@@ -192,6 +192,6 @@ def verify_reproducible_on_connection(connection: sqlite3.Connection, module_nam
     spec = CUSTOM_CREATABLE_SPECS.get(mod_lower)
     if spec is None:
         raise ValueError(
-            f'Installed virtual module {module_name!r} has no atomic retained/DDN reproduction adapter'
+            f'Installed virtual module {module_name!r} has no atomic retained/SBN reproduction adapter'
         )
     return spec

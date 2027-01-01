@@ -1,4 +1,4 @@
-"""Durable DDN ALTER jobs; native replies, progress and cancellation stay separate."""
+"""Durable SBN ALTER jobs; native replies, progress and cancellation stay separate."""
 from copy import deepcopy
 import os
 import platform
@@ -133,12 +133,12 @@ class OnlineJobs:
         runtime=None
         try:
             if not isinstance(request,dict) or set(request)!={'review_id','review_digest','confirmed'} or request['confirmed'] is not True:
-                raise ValueError('Explicit confirmation of the controlled DDN review is required')
+                raise ValueError('Explicit confirmation of the controlled SBN review is required')
             review=applications.get(request['review_id'],owner,binding)
             if review['review_digest']!=request['review_digest']:raise ValueError('The controlled ALTER review changed')
             operations=review['plan']['operations']
             if len(operations)!=1 or not policy(operations[0].get('execution')):
-                raise ValueError('Prepare one controlled table ALTER in the native DDN workflow')
+                raise ValueError('Prepare one controlled table ALTER in the native SBN workflow')
             with self.lock:
                 self.jobs={key:value for key,value in self.jobs.items() if not value.done.is_set()}
                 key=(owner,binding,review['review_id'])

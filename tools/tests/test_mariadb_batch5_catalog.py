@@ -148,7 +148,7 @@ def test_refresh_completion_overlays_temporary_shadowing_and_never_reports_compl
 
 
 # ---------------------------------------------------------------------------
-# 2. MA-AUDIT-NATIVE-INDEXES & DDN VECTOR KEY Parser
+# 2. MA-AUDIT-NATIVE-INDEXES & SBN VECTOR KEY Parser
 # ---------------------------------------------------------------------------
 def test_mariadb_vector_fulltext_spatial_and_ignored_index_compilers():
     vec = mariadb_indexes.compile_create({
@@ -307,7 +307,7 @@ def test_mariadb_temporal_lifecycle_compilers_and_ddn_opt_in():
     assert c_trunc['statements'][0]['source'] == 'DELETE HISTORY FROM `app`.`orders` BEFORE SYSTEM_TIME TIMESTAMP %s'
     assert c_trunc['statements'][0]['parameters'] == ('2026-06-01 00:00:00',)
 
-    # DDN schema-planner: unconfirmed WITH SYSTEM VERSIONING removal refused, confirmed opt-in admitted
+    # SBN schema-planner: unconfirmed WITH SYSTEM VERSIONING removal refused, confirmed opt-in admitted
     before = {
         'name': 'orders',
         'native': {

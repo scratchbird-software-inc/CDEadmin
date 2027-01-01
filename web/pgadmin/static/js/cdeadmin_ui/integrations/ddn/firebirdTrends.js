@@ -68,7 +68,7 @@ export function firebirdTrendFiles(snapshot, metricId, limit=120) {
   return retainedTrendFiles(rows, metric.label, 'scratchrobin.firebird.trends');
 }
 
-// Shared DDN presentation only. Native adapters own values, epochs and gaps.
+// Shared SBN presentation only. Native adapters own values, epochs and gaps.
 export function retainedTrendFiles(rows,label,moduleName) {
   const table=rows.length?rows:[{reason:'No retained observations'}];
   const records=table.map((row,index)=>recordSource('r'+index,String(row.observed ?? 'Unavailable'),{

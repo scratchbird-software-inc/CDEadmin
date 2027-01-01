@@ -155,7 +155,7 @@ def parse_firebird_conf(text):
 
 
 def render_firebird_conf(entries_map):
-    lines = ['# Managed by ScratchRobin Firebird 5.0.4 host configuration adapter']
+    lines = ['# Managed by ScratchBird Studio Firebird 5.0.4 host configuration adapter']
     for key in sorted(entries_map):
         val = entries_map[key]['value'] if isinstance(entries_map[key], Mapping) else entries_map[key]
         canonical_key, norm_val, _ = validate_setting_value(key, val)
@@ -233,7 +233,7 @@ def parse_databases_conf(text):
 
 
 def render_databases_conf(aliases):
-    lines = ['# Managed by ScratchRobin Firebird 5.0.4 databases.conf adapter']
+    lines = ['# Managed by ScratchBird Studio Firebird 5.0.4 databases.conf adapter']
     for alias in sorted(aliases):
         if not _IDENT_RE.match(alias):
             raise ValueError(f'Invalid database alias name: {alias!r}')
@@ -357,7 +357,7 @@ def render_replication_conf(spec, host_scope):
     if not isinstance(spec, Mapping) or set(spec) - {'default_section', 'databases'}:
         raise ValueError('replication.conf specification allows only default_section and databases')
     allowed_roots = list(host_scope.get('journal_directories') or ()) + [host_scope['firebird_runtime_root']]
-    lines = ['# Managed by ScratchRobin Firebird 5.0.4 replication.conf adapter']
+    lines = ['# Managed by ScratchBird Studio Firebird 5.0.4 replication.conf adapter']
     if spec.get('default_section'):
         lines.extend(_render_replication_section('database', spec['default_section'], allowed_roots))
     db_sections = spec.get('databases') or {}
@@ -391,7 +391,7 @@ def render_plugins_conf(spec):
     configs = spec.get('configs') or []
     if not isinstance(plugins, list) or not isinstance(configs, list):
         raise ValueError('plugins and configs must be lists')
-    lines = ['# Managed by ScratchRobin Firebird 5.0.4 plugins.conf adapter']
+    lines = ['# Managed by ScratchBird Studio Firebird 5.0.4 plugins.conf adapter']
     seen_plugins = set()
     for item in plugins:
         if not isinstance(item, Mapping) or set(item) - {'name', 'module', 'register_name', 'config', 'config_file'}:

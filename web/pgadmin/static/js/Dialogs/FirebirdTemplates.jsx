@@ -54,7 +54,7 @@ export default function FirebirdTemplates({post, resource, generation, databaseT
             const value = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer()));
             if (value.schema !== 'scratchrobin.firebird.template@1' || typeof value.template !== 'string' || Object.keys(value).sort().join(',') !== 'schema,template') throw new Error();
             if (serial === token.current) {setTemplate(value.template); setRendered(null); setError(null);}
-          } catch {if (serial === token.current) setError('Load a UTF-8 ScratchRobin template JSON file, maximum 128 KiB.');}
+          } catch {if (serial === token.current) setError('Load a UTF-8 ScratchBird Studio template JSON file, maximum 128 KiB.');}
         }} />
       </Button>
       <Button disabled={busy || !template} onClick={preview}>Render template preview</Button>

@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin
+// ScratchBird Studio
 //
 // Copyright (C) 2026, ScratchBird Developers
 // This software is released under the PostgreSQL Licence

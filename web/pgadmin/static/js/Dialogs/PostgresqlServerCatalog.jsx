@@ -58,9 +58,9 @@ export default function PostgresqlServerCatalog({post}) {
     <Alert severity="info">Each selected database uses its own metadata snapshot. This bundle is not a consistent backup or an atomic server migration. Passwords and credential settings are excluded.</Alert>
     <Box sx={{display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap'}}>
       <Button disabled={busy} onClick={() => run(false)}>Load server inventory</Button>
-      <FormControlLabel label="Include system objects in DDN" control={<Checkbox checked={includeSystem} disabled={busy} onChange={event => setIncludeSystem(event.target.checked)} />} />
+      <FormControlLabel label="Include system objects in SBN" control={<Checkbox checked={includeSystem} disabled={busy} onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !selected.length} onClick={() => run(true)}>Capture selected databases ({selected.length}/32)</Button>
-      <Button disabled={busy || !result} onClick={() => download()}>Download server DDN bundle</Button>
+      <Button disabled={busy || !result} onClick={() => download()}>Download server SBN bundle</Button>
     </Box>
     {inventory && <>
       {inventory.visibility && <Alert severity="info">
@@ -179,7 +179,7 @@ export default function PostgresqlServerCatalog({post}) {
         {selectedDocument.diagram?.snapshot && <TextField select size="small" label="Display" value={display} onChange={event => {
           const next = event.target.value; setDisplay(next); setView((next === 'relations' ? selectedDocument.diagram : selectedDocument).snapshot.view);
         }}><MenuItem value="inventory">Catalog inventory</MenuItem><MenuItem value="relations">Relational diagram</MenuItem></TextField>}
-        <Button onClick={() => download(true)}>Download selected DDN workspace</Button>
+        <Button onClick={() => download(true)}>Download selected SBN workspace</Button>
         <TextField select size="small" label="Catalog view" value={view} onChange={event => setView(event.target.value)}>
           {shown.views.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
         </TextField>

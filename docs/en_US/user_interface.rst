@@ -6,7 +6,7 @@ User interface
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 5 of 5 labels and names this page puts in emphasis or literal text are present in the application's source. A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
-CDEadmin uses an engine-neutral application shell around provider-specific
+ScratchBird Studio uses an engine-neutral application shell around provider-specific
 content. The top-level menu contains project commands; engine, server, database
 and object operations come from the context of the selected explorer node.
 
@@ -15,7 +15,7 @@ Main regions
 
 The interface contains:
 
-* the ScratchRobin application identity, command toolbar and project menus;
+* the ScratchBird Studio application identity, command toolbar and project menus;
 * a configurable controller rail for the Object Explorer, projects, diagrams,
   dashboards, scheduler and other tools (since 2026-11-05 a vertical activity
   bar on the left; its width and icon size, and the menu text size, are set in
@@ -36,7 +36,7 @@ Provider context
 ================
 
 Selecting an engine, endpoint, database or object changes the available
-commands. CDEadmin asks that provider for its exact operations and does not add
+commands. ScratchBird Studio asks that provider for its exact operations and does not add
 another engine's commands. Firebird backup and validation, Redis TTL operations,
 MongoDB aggregation pipelines and Neo4j graph plans therefore remain distinct
 native experiences.

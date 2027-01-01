@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Action, Menu & Tabbed-Notebook-Iconbar Placement Engine
+// ScratchBird Studio — Action, Menu & Tabbed-Notebook-Iconbar Placement Engine
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -269,7 +269,7 @@ export const CANONICAL_ACTION_CATALOG = Object.freeze([
   {id: 'project.session.lock', label: 'Lock Session Screen', icon: 'security.lock', scope: 'Global System'},
   {id: 'help.reference.sql', label: 'Multi-Engine SQL Reference', icon: 'help.docs', scope: 'Global Help'},
   {id: 'help.reference.engines', label: 'Database Engine Reference', icon: 'tool.data-explorer', scope: 'Global Help'},
-  {id: 'help.reference.glossary', label: 'ScratchRobin Glossary', icon: 'help.info', scope: 'Global Help'},
+  {id: 'help.reference.glossary', label: 'ScratchBird Studio Glossary', icon: 'help.info', scope: 'Global Help'},
   {id: 'data-navigator.refresh', label: 'Refresh Catalog Branch', icon: 'action.refresh', scope: 'Data Navigator'},
   {id: 'sql.execute', label: 'Execute SQL Statement', icon: 'action.play', scope: 'SQL Editor'},
   {id: 'sql.pause', label: 'Pause Step Cursor Fetch', icon: 'action.pause', scope: 'SQL Editor'},
@@ -296,8 +296,8 @@ export const CANONICAL_ACTION_CATALOG = Object.freeze([
   {id: 'schema-compare.run', label: 'Run Schema Comparison', icon: 'action.compare_run', scope: 'Schema Comparison'},
   {id: 'schema-compare.review_plan', label: 'Send Plan to Native Operation Review', icon: 'action.send_review', scope: 'Schema Comparison'},
   {id: 'project.new_asset', label: 'New Project Design / Notebook', icon: 'action.add', scope: 'Project Explorer'},
-  {id: 'project.import_ddn', label: 'Import DDN File', icon: 'action.import_ddn', scope: 'Project Explorer'},
-  {id: 'project.export_ddn', label: 'Export DDN Snapshot', icon: 'action.export_ddn', scope: 'Project Explorer'},
+  {id: 'project.import_ddn', label: 'Import SBN File', icon: 'action.import_ddn', scope: 'Project Explorer'},
+  {id: 'project.export_ddn', label: 'Export SBN Snapshot', icon: 'action.export_ddn', scope: 'Project Explorer'},
 ]);
 
 export const EXTENDED_ACTION_CATALOG = Object.freeze([

@@ -11,7 +11,7 @@
  * Owner direction 2026-11-08: the Tools menu lists only module commands that
  * start from a bare menu click. A menu click passes no arguments and no
  * session (CommandMenuAdapter.executeMenuCommand), so actions on an open
- * session, run, plan, asset or DDN view stay in their module's own tool.
+ * session, run, plan, asset or SBN view stay in their module's own tool.
  */
 
 import {etlModuleDefinition} from 'sources/cdeadmin_ui/modules/etl/module';
@@ -83,7 +83,7 @@ describe('Tools menu module commands', () => {
       'screen_mesh.designer.redact', 'screen_mesh.designer.accept']) {
       expect(byId[id].surfaces).toEqual(['toolbar']);
     }
-    // Owner direction 2026-11-08: the proof-of-concept DDN viewer and designer
+    // Owner direction 2026-11-08: the proof-of-concept SBN viewer and designer
     // are off the menus; the open commands stay callable from the Project Explorer.
     expect(byId['ddn.designer.open'].surfaces).toEqual(['toolbar']);
     expect(byId['ddn.viewer.open'].surfaces).toEqual(['toolbar']);

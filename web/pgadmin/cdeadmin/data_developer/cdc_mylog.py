@@ -71,11 +71,11 @@ def look(endpoint, engine: str, table: str, key: Any) -> dict[str, Any]:
         raise cap.CaptureRefused('Choose the database of the source table.')
     settings = _one(endpoint, 'SELECT @@log_bin, @@binlog_format, @@binlog_row_image, @@server_id')
     if not int(settings[0]):
-        raise cap.CaptureRefused('The server does not keep a binary log (log_bin is off). A server administrator turns it on and restarts the server; Robin does not change server settings.')
+        raise cap.CaptureRefused('The server does not keep a binary log (log_bin is off). A server administrator turns it on and restarts the server; Studio does not change server settings.')
     if _text(settings[1]).upper() != 'ROW':
-        raise cap.CaptureRefused('The server logs statements, not rows (binlog_format is %s). Set it to ROW, which a server administrator does; Robin does not change server settings.' % _text(settings[1]))
+        raise cap.CaptureRefused('The server logs statements, not rows (binlog_format is %s). Set it to ROW, which a server administrator does; Studio does not change server settings.' % _text(settings[1]))
     if _text(settings[2]).upper() != 'FULL':
-        raise cap.CaptureRefused('The server does not log whole rows (binlog_row_image is %s). Set it to FULL, which a server administrator does; Robin does not change server settings.' % _text(settings[2]))
+        raise cap.CaptureRefused('The server does not log whole rows (binlog_row_image is %s). Set it to FULL, which a server administrator does; Studio does not change server settings.' % _text(settings[2]))
     identity = str(settings[3])
     if engine == 'mysql':
         uuid = _one(endpoint, 'SELECT @@server_uuid')

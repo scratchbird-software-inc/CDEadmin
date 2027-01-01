@@ -613,7 +613,7 @@ def init_app(app) -> None:
         return with_store(work)
 
     def made(kind, attrs):
-        return Definition(kind, dict(attrs), {}, 'edited in Robin', 0)
+        return Definition(kind, dict(attrs), {}, 'edited in Studio', 0)
 
     @api.route(base + '/config/object', methods=['POST'])
     @pga_login_required

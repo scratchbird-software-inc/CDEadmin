@@ -51,7 +51,7 @@ export function ImportDialog({open, job, onCheck, onImport, onClose, busy = fals
       )}>
       <Stack gap="standard">
         <Select label={gettext('Export from')} value={source} onChange={(v) => { setSource(v); setResult(null); }}
-          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP or API JSON)')}, {value: 'ddn', label: gettext('Job file (DDN)')}]} />
+          options={[{value: 'superset', label: gettext('Apache Superset (ZIP)')}, {value: 'metabase', label: gettext('Metabase (serialization ZIP or API JSON)')}, {value: 'ddn', label: gettext('Job file (SBN)')}]} />
         <Box component="label" sx={{fontSize: '0.8125rem'}}>
           {gettext('Export file')}
           <input type="file" accept=".zip,.json,.ddn,application/zip,application/json,text/plain" style={{display: 'block', marginTop: 4}}

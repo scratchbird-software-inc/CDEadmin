@@ -130,7 +130,7 @@ export async function prepareEmbeddedEnvironment(connection, binary, environment
   validateEmbeddedAuthority(connection);
   const localBootId = (hostProbe.bootId ?? await readFile('/proc/sys/kernel/random/boot_id', 'utf8')).trim();
   if (!localBootId || localBootId !== connection.same_host_authority.boot_id) {
-    throw new Error('Embedded ISQL requires the desktop client to run on the same host as the ScratchRobin server.');
+    throw new Error('Embedded ISQL requires the desktop client to run on the same host as the ScratchBird Studio server.');
   }
   const rootReal = await realpath(connection.filesystem_root).catch(() => '');
   if (rootReal !== connection.filesystem_root) {

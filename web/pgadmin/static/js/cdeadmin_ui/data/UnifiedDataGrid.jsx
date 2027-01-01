@@ -99,7 +99,7 @@ function compareCellValues(a, b) {
  * Standardized Application Data Grid (`DN-06` / `DN-08` / `DN-10` / `DN-11`):
  * Wraps `RecordDataView` + `AdaptiveRecordFormCard` + `ColumnOrderDialog` +
  * `GridNavigation` + `gridIO` formula-safe export so read-only and editable
- * tables across surfaces, modules, dialogs, and DDN modals share identical:
+ * tables across surfaces, modules, dialogs, and SBN modals share identical:
  *   - 58px row-number & `!` bookmark gutter + top-left `☰` column chooser
  *   - Switchable Grid / Mini-Form / Hybrid / Full-Form presentations
  *   - 3-way column header sort, resize, and sticky pinning

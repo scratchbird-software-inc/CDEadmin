@@ -102,7 +102,7 @@ def qualify(output,library,core,cli,*,browser_binary=None,driver_binary=None,arr
     from pgadmin.model import db,User,ServerGroup,Server,EndpointDatabaseTarget
     from pgadmin.cdeadmin.endpoints.profiles import registration_profile
     from flask import url_for
-    app=create_app('ScratchRobin-native-sqlite-capture');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start()
+    app=create_app('SBStudio-native-sqlite-capture');app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY='';app.run_before_app_start()
     client=app.test_client()
     try:
         with app.test_request_context('/'):

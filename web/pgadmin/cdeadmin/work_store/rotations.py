@@ -18,7 +18,7 @@
   (the rota of ``support.OnCall``) counts as tier 1 and wins over a rotation of tier 1 for its period.
 * **An escalation policy** is steps ``{tier, after_minutes}``: how long after an incident started (unresolved and unacknowledged) each tier is reached. ``Escalations.due``
   answers which tiers are due now and who is on at each; ``escalate`` records each tier once (never twice for one incident) and writes it on the incident's timeline.
-  Nothing is paged out: Robin has no pager (PM-SCH-02), so this says who should be told and shows it; it never sends.
+  Nothing is paged out: Studio has no pager (PM-SCH-02), so this says who should be told and shows it; it never sends.
 Records belong to their owner and can be shared at the level of the *rota* kind (``access.py``); changing them needs ``pm.oncall.edit`` at the route.
 """
 

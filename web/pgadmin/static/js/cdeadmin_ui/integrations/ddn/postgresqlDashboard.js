@@ -34,7 +34,7 @@ export function postgresqlFleetFiles(fleet) {
   return dashboardPanelFiles(panels, 'PostgreSQL engine dashboard', 'scratchrobin.postgresql.monitoring');
 }
 
-// Fixed native bindings only. Database names are values, never DDN identifiers.
+// Fixed native bindings only. Database names are values, never SBN identifiers.
 const counters = [
   ['xact_commit', 'Commits', 'transactions'], ['xact_rollback', 'Rollbacks', 'transactions'],
   ['blks_read', 'Blocks read', 'blocks'], ['blks_hit', 'Buffer hits', 'PostgreSQL buffers, not OS cache'],

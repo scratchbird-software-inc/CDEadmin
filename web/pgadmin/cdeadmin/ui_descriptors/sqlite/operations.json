@@ -2151,7 +2151,7 @@
           }
         }
       ],
-      "notes": "Typed design transport sqlite_schema_object_design: database_target_id, baseline DDN, resource_id, fixed operation=rebuild, fields from this form. This generates desired DDN without file mutation; it is not generic operation apply. Show the complete sqlite_schema_plan SQL and dependencies; pass returned rebuilds for tables. Use sqlite_schema_review with execution_sha256 and then sqlite_schema_apply with review_id/review_digest/confirmed:true. One-use durable receipt, original file identity, live three-way conflict check, atomic native rollback and rediscovery remain mandatory. Independent main-file workflow excludes pending user sessions, temp/attached tables and virtual-table rebuilds. Table-level constraints, modes, indexes, triggers and view projections are retained; column removals/conversions require reviewed data-loss warning. No automatic replay.",
+      "notes": "Typed design transport sqlite_schema_object_design: database_target_id, baseline SBN, resource_id, fixed operation=rebuild, fields from this form. This generates desired SBN without file mutation; it is not generic operation apply. Show the complete sqlite_schema_plan SQL and dependencies; pass returned rebuilds for tables. Use sqlite_schema_review with execution_sha256 and then sqlite_schema_apply with review_id/review_digest/confirmed:true. One-use durable receipt, original file identity, live three-way conflict check, atomic native rollback and rediscovery remain mandatory. Independent main-file workflow excludes pending user sessions, temp/attached tables and virtual-table rebuilds. Table-level constraints, modes, indexes, triggers and view projections are retained; column removals/conversions require reviewed data-loss warning. No automatic replay.",
       "form_reference": "SR-F-030864"
     },
     {
@@ -2188,7 +2188,7 @@
           ]
         }
       ],
-      "notes": "Typed design transport sqlite_schema_object_design: database_target_id, baseline DDN, resource_id, fixed operation=replace, fields from this form. This generates desired DDN without file mutation; it is not generic operation apply. Show the complete sqlite_schema_plan SQL and dependencies; pass returned rebuilds for tables. Use sqlite_schema_review with execution_sha256 and then sqlite_schema_apply with review_id/review_digest/confirmed:true. One-use durable receipt, original file identity, live three-way conflict check, atomic native rollback and rediscovery remain mandatory. Independent main-file workflow excludes pending user sessions, temp/attached tables and virtual-table rebuilds. Table-level constraints, modes, indexes, triggers and view projections are retained; column removals/conversions require reviewed data-loss warning. No automatic replay.",
+      "notes": "Typed design transport sqlite_schema_object_design: database_target_id, baseline SBN, resource_id, fixed operation=replace, fields from this form. This generates desired SBN without file mutation; it is not generic operation apply. Show the complete sqlite_schema_plan SQL and dependencies; pass returned rebuilds for tables. Use sqlite_schema_review with execution_sha256 and then sqlite_schema_apply with review_id/review_digest/confirmed:true. One-use durable receipt, original file identity, live three-way conflict check, atomic native rollback and rediscovery remain mandatory. Independent main-file workflow excludes pending user sessions, temp/attached tables and virtual-table rebuilds. Table-level constraints, modes, indexes, triggers and view projections are retained; column removals/conversions require reviewed data-loss warning. No automatic replay.",
       "form_reference": "SR-F-030865"
     },
     {
@@ -4390,7 +4390,7 @@
     {
       "operation_id": "editor_schema_capture",
       "resource_kind": "database",
-      "title": "Capture original-session DDN",
+      "title": "Capture original-session SBN",
       "menu": {
         "category": "diagnostics"
       },
@@ -4415,7 +4415,7 @@
       "fields": [
         {
           "field_id": "baseline",
-          "label": "Original-session baseline DDN",
+          "label": "Original-session baseline SBN",
           "control": "code",
           "language": "ddn",
           "required": true
@@ -4627,7 +4627,7 @@
       "fields": [
         {
           "field_id": "baseline",
-          "label": "Original-session baseline DDN",
+          "label": "Original-session baseline SBN",
           "control": "code",
           "language": "ddn",
           "required": true
@@ -4738,7 +4738,7 @@
     {
       "operation_id": "editor_schema_preview",
       "resource_kind": "database",
-      "title": "Preview original-session DDN changes",
+      "title": "Preview original-session SBN changes",
       "menu": {
         "category": "maintenance"
       },
@@ -4748,14 +4748,14 @@
       "fields": [
         {
           "field_id": "baseline",
-          "label": "Original-session baseline DDN",
+          "label": "Original-session baseline SBN",
           "control": "code",
           "language": "ddn",
           "required": true
         },
         {
           "field_id": "desired",
-          "label": "Desired DDN",
+          "label": "Desired SBN",
           "control": "code",
           "language": "ddn",
           "required": true
@@ -4879,7 +4879,7 @@
     {
       "operation_id": "editor_schema_review",
       "resource_kind": "database",
-      "title": "Review original-session DDN changes",
+      "title": "Review original-session SBN changes",
       "menu": {
         "category": "maintenance"
       },
@@ -4889,14 +4889,14 @@
       "fields": [
         {
           "field_id": "baseline",
-          "label": "Original-session baseline DDN",
+          "label": "Original-session baseline SBN",
           "control": "code",
           "language": "ddn",
           "required": true
         },
         {
           "field_id": "desired",
-          "label": "Desired DDN",
+          "label": "Desired SBN",
           "control": "code",
           "language": "ddn",
           "required": true
@@ -5026,7 +5026,7 @@
     {
       "operation_id": "editor_schema_start",
       "resource_kind": "database",
-      "title": "Apply reviewed original-session DDN",
+      "title": "Apply reviewed original-session SBN",
       "menu": {
         "category": "maintenance"
       },
@@ -5060,7 +5060,7 @@
     {
       "operation_id": "editor_schema_receipt_list",
       "resource_kind": "database",
-      "title": "Recent original-session DDN receipts",
+      "title": "Recent original-session SBN receipts",
       "menu": {
         "category": "diagnostics"
       },
@@ -5088,7 +5088,7 @@
     {
       "operation_id": "editor_schema_receipt_receipt",
       "resource_kind": "database",
-      "title": "Inspect original-session DDN receipt",
+      "title": "Inspect original-session SBN receipt",
       "menu": {
         "category": "diagnostics"
       },
@@ -5110,7 +5110,7 @@
     {
       "operation_id": "editor_schema_receipt_cancel",
       "resource_kind": "database",
-      "title": "Cancel original-session DDN application",
+      "title": "Cancel original-session SBN application",
       "menu": {
         "category": "diagnostics"
       },
@@ -5132,7 +5132,7 @@
     {
       "operation_id": "editor_schema_receipt_remove",
       "resource_kind": "database",
-      "title": "Remove original-session DDN receipt",
+      "title": "Remove original-session SBN receipt",
       "menu": {
         "category": "diagnostics"
       },

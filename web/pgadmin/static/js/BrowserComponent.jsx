@@ -138,8 +138,8 @@ export const processesPanelData = {
 // Startup shows ONLY the User Dashboard placeholder (no preloaded SQL tab).
 export const defaultTabsData = [
   {
-    id: BROWSER_PANELS.DASHBOARD, title: gettext('ScratchRobin'),
-    tooltip: gettext('ScratchRobin Dashboard'), iconKey: 'tool.scratchrobin',
+    id: BROWSER_PANELS.DASHBOARD, title: gettext('ScratchBird Studio'),
+    tooltip: gettext('ScratchBird Studio Dashboard'), iconKey: 'tool.scratchrobin',
     content: <Dashboard />, closable: false, group: 'playground'
   },
 ];
@@ -4102,7 +4102,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             id: actCheckpoints,
             icon: 'action.checkpoints',
             application: designerAppId,
-            defaultText: gettext('Checkpoints & DDN Diff'),
+            defaultText: gettext('Checkpoints & SBN Diff'),
             defaultHint: gettext('Inspect directed save points and version diffs'),
             focusScoped: true,
             target: {kind: T_ACTION_TARGET_KIND.CLIENT, invoke: () => emitTool('checkpoints')},
@@ -4416,7 +4416,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             icon: 'action.endpoint_source',
             application: 'schema-compare',
             defaultText: gettext('Choose Left / Source Endpoint'),
-            defaultHint: gettext('Open Source endpoint or DDN asset picker dialog'),
+            defaultHint: gettext('Open Source endpoint or SBN asset picker dialog'),
             focusScoped: true,
             target: {
               kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -4428,7 +4428,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             icon: 'action.endpoint_target',
             application: 'schema-compare',
             defaultText: gettext('Choose Right / Target Endpoint'),
-            defaultHint: gettext('Open Target endpoint or DDN asset picker dialog'),
+            defaultHint: gettext('Open Target endpoint or SBN asset picker dialog'),
             focusScoped: true,
             target: {
               kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -4508,7 +4508,7 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             icon: 'action.add',
             application: 'project-explorer',
             defaultText: gettext('New Project / Asset'),
-            defaultHint: gettext('Create a new ScratchRobin project or DDN asset'),
+            defaultHint: gettext('Create a new ScratchBird Studio project or SBN asset'),
             focusScoped: true,
             target: {
               kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -4519,8 +4519,8 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             id: actImportDdn,
             icon: 'action.import',
             application: 'project-explorer',
-            defaultText: gettext('Import DDN Snapshot'),
-            defaultHint: gettext('Import a DDN design file into the active project'),
+            defaultText: gettext('Import SBN Snapshot'),
+            defaultHint: gettext('Import an SBN design file into the active project'),
             focusScoped: true,
             target: {
               kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -4531,8 +4531,8 @@ function Layouts({browser: _browser, platform, topBarMode = 'menu'}) {
             id: actExportDdn,
             icon: 'action.export',
             application: 'project-explorer',
-            defaultText: gettext('Export DDN Snapshot'),
-            defaultHint: gettext('Export the selected project asset as DDN text'),
+            defaultText: gettext('Export SBN Snapshot'),
+            defaultHint: gettext('Export the selected project asset as SBN text'),
             focusScoped: true,
             target: {
               kind: T_ACTION_TARGET_KIND.CLIENT,
@@ -4824,7 +4824,7 @@ export default function BrowserComponent({pgAdmin}) {
     beforeClose: (forceClose)=>{
       window.electronUI?.focus();
       pgAdmin.Browser.notifier.confirm(
-        gettext('Quit ScratchRobin'),
+        gettext('Quit ScratchBird Studio'),
         gettext('Are you sure you want to quit the application?'),
         function() { forceClose(); },
         function() { return true; },
@@ -4890,7 +4890,7 @@ export default function BrowserComponent({pgAdmin}) {
     return <>Failed to load preferences</>;
   }
   if(platformError) {
-    return <div role="alert">ScratchRobin platform initialization failed: {
+    return <div role="alert">ScratchBird Studio platform initialization failed: {
       platformError.message}</div>;
   }
   if(!platform) return <></>;

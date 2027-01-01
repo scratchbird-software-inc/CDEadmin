@@ -7,7 +7,7 @@
 #
 ##########################################################################
 
-"""ScratchRobin versioned DDN design store (designs.fdb)."""
+"""ScratchBird Studio versioned SBN design store (designs.fdb)."""
 
 from .bi_ddn import (
     ACTION_BUTTON_KINDS,

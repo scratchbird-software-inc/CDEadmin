@@ -61,7 +61,7 @@ function createMockDocker() {
   };
 }
 
-describe('BrowserComponent DDN designer open-event wiring', () => {
+describe('BrowserComponent SBN designer open-event wiring', () => {
   it('opens ERD, Cube, BI (question & dashboard) and Screen Mesh surfaces in SurfaceHost', async () => {
     const tools = new ToolFactoryRegistry();
     const surfaces = new SurfaceRegistry(tools);

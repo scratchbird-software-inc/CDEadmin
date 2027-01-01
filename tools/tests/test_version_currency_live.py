@@ -1,4 +1,4 @@
-"""Version currency (DM-VER-01) against the live demo engines: the version each server really reports, the version Robin stores for it,
+"""Version currency (DM-VER-01) against the live demo engines: the version each server really reports, the version Studio stores for it,
 and the support state the Versions and Backups list shows. Skipped for an engine that is not running."""
 import re
 import sqlite3

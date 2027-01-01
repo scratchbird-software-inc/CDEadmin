@@ -1,4 +1,4 @@
-"""Three-way DuckDB DDN design preview; never an execution authorization."""
+"""Three-way DuckDB SBN design preview; never an execution authorization."""
 
 from copy import deepcopy
 import re
@@ -33,7 +33,7 @@ def _root(model):
             row.get('native',{}).get('observation_scope')=='retained-session' for row in model.get('rows',{}).values()):
         raise ValueError('Retained-session observations cannot authorize an independent DuckDB migration')
     if model['provenance'].get('mapping') != 'scratchrobin.duckdb.catalog@1':
-        raise ValueError('Native DuckDB DDN catalog is required')
+        raise ValueError('Native DuckDB SBN catalog is required')
     roots = [row for row in model['rows'].values() if row['kind'] == 'database']
     if len(roots) != 1 or roots[0]['system'] != 'false':
         raise ValueError('One exact registered DuckDB file root is required')

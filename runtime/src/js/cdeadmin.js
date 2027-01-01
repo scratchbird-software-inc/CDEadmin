@@ -271,13 +271,13 @@ function startDesktopMode() {
   serverCheckUrl = `${baseUrl}/misc/ping?key=${UUID}`;
 
   // Record the Python path, compatibility launcher and command.
-  misc.writeServerLog('ScratchRobin Runtime Environment');
+  misc.writeServerLog('ScratchBird Studio Runtime Environment');
   misc.writeServerLog('--------------------------------------------------------');
   let command = pythonPath + ' -s ' + cdeadminFile;
   misc.writeServerLog('Python Path: "' + pythonPath + '"');
   misc.writeServerLog('Runtime Config File: "' + path.resolve(configStore.path) + '"');
   misc.writeServerLog('Webapp Path: "' + cdeadminFile + '"');
-  misc.writeServerLog('ScratchRobin Command: "' + command + '"');
+  misc.writeServerLog('ScratchBird Studio Command: "' + command + '"');
   misc.writeServerLog('Native runtime paths: ');
   Object.keys(process.env).forEach(function (key) {
     // Below code is included only for Mac OS as default path for azure CLI
@@ -305,13 +305,13 @@ function startDesktopMode() {
   cdeadminServerProcess = spawn(pythonPath, ['-s', cdeadminFile]);
   cdeadminServerProcess.on('error', function (err) {
     // Log the error into the log file if process failed to launch
-    misc.writeServerLog('Failed to launch ScratchRobin. Error:');
+    misc.writeServerLog('Failed to launch ScratchBird Studio. Error:');
     misc.writeServerLog(err);
     showErrorDialog(pingTimeoutID);
   });
 
   let spawnEndTime = (new Date).getTime();
-  misc.writeServerLog('Total spawn time to start the ScratchRobin server: ' + (spawnEndTime - spawnStartTime) / 1000 + ' Sec');
+  misc.writeServerLog('Total spawn time to start the ScratchBird Studio server: ' + (spawnEndTime - spawnStartTime) / 1000 + ' Sec');
 
   cdeadminServerProcess.stdout.setEncoding('utf8');
   cdeadminServerProcess.stdout.on('data', (chunk) => {
@@ -358,9 +358,9 @@ function startDesktopMode() {
       clearTimeout(pingTimeoutID);
       let appEndTime = (new Date).getTime();
       misc.writeServerLog('------------------------------------------');
-      misc.writeServerLog('Total time taken to ping ScratchRobin server: ' + (appEndTime - pingStartTime) / 1000 + ' Sec');
+      misc.writeServerLog('Total time taken to ping ScratchBird Studio server: ' + (appEndTime - pingStartTime) / 1000 + ' Sec');
       misc.writeServerLog('------------------------------------------');
-      misc.writeServerLog('Total launch time of ScratchRobin: ' + (appEndTime - appStartTime) / 1000 + ' Sec');
+      misc.writeServerLog('Total launch time of ScratchBird Studio: ' + (appEndTime - appStartTime) / 1000 + ' Sec');
       misc.writeServerLog('------------------------------------------');
 
       let vaultInfo = {vault_initialized: true, engine: 'firebird-embedded'};
@@ -600,7 +600,7 @@ ipcMain.handle('desktop-vault:status', async () => {
 });
 ipcMain.handle('desktop-vault:unlock', async (_e, credentials) => {
   if (!desktopServerReady) {
-    return {ok: false, error: 'ScratchRobin backend is still starting.'};
+    return {ok: false, error: 'ScratchBird Studio backend is still starting.'};
   }
   try {
     const resp = await axios.post(
@@ -627,7 +627,7 @@ ipcMain.handle('desktop-vault:unlock', async (_e, credentials) => {
   } catch (err) {
     return {
       ok: false,
-      error: err?.message || 'Failed to communicate with local ScratchRobin engine.',
+      error: err?.message || 'Failed to communicate with local ScratchBird Studio engine.',
     };
   }
 });

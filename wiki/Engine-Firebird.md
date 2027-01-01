@@ -1,8 +1,8 @@
-# Firebird in ScratchRobin Alpha 0.4
+# Firebird in ScratchBird Studio Alpha 0.4
 
 Firebird is a free, long-established database. Many small businesses and desktop programs use it, either as a server or as a single file.
 
-ScratchRobin can work with both kinds: a Firebird server on the network, and a Firebird database file opened directly on your own computer ("embedded"). You can browse and edit data, design tables, run maintenance, back up, watch the server's health and manage users, all from one window. The tested version is Firebird 5.0.4. Versions 3.0 and 4.0 are accepted, but they have been tested much less (see "In progress").
+ScratchBird Studio can work with both kinds: a Firebird server on the network, and a Firebird database file opened directly on your own computer ("embedded"). You can browse and edit data, design tables, run maintenance, back up, watch the server's health and manage users. The tested version is Firebird 5.0.4. Versions 3.0 and 4.0 are accepted, but they have been tested much less (see "In progress").
 
 ## At a glance
 
@@ -17,7 +17,9 @@ Counts were recounted from the source files on 13 Dec 2026.
 | Test files with "firebird" in the name | about 300 |
 | Supported versions | 5.0.4 tested; 3.0 and 4.0 accepted; 2.5 and older refused |
 
-**Status legend.** Implemented = built, in the app, tests exist. In progress = built or partly built but depends on an outside tool or is not yet proven live. Planned = not yet built, intended. Not planned = deliberately out, with reason.
+**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
+
+"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
 
 ## What you can do today (Implemented)
 
@@ -27,7 +29,7 @@ Counts were recounted from the source files on 13 Dec 2026.
 - Open a Firebird database file directly on your computer, with no server (the "embedded" route).
 - Copy or move a saved connection to another place without touching the database itself.
 - Turn on wire encryption and compression for a connection.
-- Start a Firebird server in a Docker container from the desktop app (Linux only for now).
+- Start a Firebird server in a Docker container. This works only in the desktop app, and has been checked on Linux only.
 - Recreate a database as an empty one, with two separate confirmations so nothing is lost by accident.
 
 ### Browse your database
@@ -46,9 +48,8 @@ Counts were recounted from the source files on 13 Dec 2026.
 
 ### Browse and edit data
 
-- Open a table's rows in a grid, with large results loaded in pages.
-- View and edit long text and binary values (BLOBs), including the difference between "empty" and "no value".
-- Show values of the more unusual Firebird types, including arrays.
+- Open a table's rows in a grid and page through the fetched rows.
+- View and edit long text and binary values (BLOBs), including the difference between "empty" and "no value". A value can be loaded from or saved to a file up to 1 MiB.
 - Generate the SQL for chosen rows (insert, update, update-or-insert) so you can review it before using it.
 - Generate test data with rules you choose, such as random or sequential values and how often to leave a value empty.
 
@@ -58,8 +59,9 @@ Counts were recounted from the source files on 13 Dec 2026.
 
 ### Design and change objects
 
-- Create, change and drop tables, views, indexes, procedures, functions, packages, triggers, sequences, domains, exceptions and more, using forms.
-- See the exact SQL on a SQL tab and preview it before you apply it.
+- Create, change and drop views, indexes, procedures, functions, packages, triggers, sequences, domains, exceptions and more, using forms.
+- Create and drop tables, and add, drop and rename their columns. Changing an existing column or constraint in the table form is refused (see "In progress").
+- Preview the SQL before you apply it.
 - Reorder the columns of a table with a preview.
 - Rebuild a table with its data after a reviewed change.
 - Edit object comments and set who may use an object (grant and revoke).
@@ -74,11 +76,11 @@ Counts were recounted from the source files on 13 Dec 2026.
 
 - Run SQL and Firebird's procedure language: the selected text, the current statement, or from the cursor onward.
 - Open and save script files.
-- Search and reuse your past statements, kept per user and per database.
-- Show how Firebird plans to run a query, and measure how long it takes.
+- Get suggestions for keywords and for the names of loaded objects, and format SQL.
+- Search and reuse your past statements, kept per user and per database. History is off until you turn it on.
+- Show, as text, how Firebird plans to run a query, and measure it with Firebird's profiler.
 - Set session options such as transaction behaviour and timeouts.
 - Listen for Firebird events and see how often they fire.
-- Use SQL notebooks with Firebird cells.
 - Manage the pool of external connections that Firebird keeps.
 
 ### Backup and restore
@@ -89,7 +91,7 @@ Counts were recounted from the source files on 13 Dec 2026.
 - Run a test restore: restore a backup into a scratch database, compare objects and row counts, then remove it.
 - Keep a record of each backup or restore and whether it passed or failed.
 
-These use Firebird's own service interface built into ScratchRobin. They do not run the separate `gbak` or `nbackup` programs, even though some menu titles still use those names.
+These use Firebird's own service interface built into Studio. They do not run the separate `gbak` or `nbackup` programs, even though some menu titles still use those names.
 
 ### Maintenance
 
@@ -99,9 +101,10 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 - Create and remove shadows (live copies) and add database files.
 - Look at database statistics.
 - List stuck "two-phase commit" transactions and commit or roll them back.
-- Read the database's lock table and show it in readable form, without the Firebird tool that normally does this.
+- Refresh the statistics of an index, one index at a time.
+- Read the database's lock table and show it in readable form, without the Firebird tool that normally does this. See the limits under "In progress".
 - Move an older database file to a newer on-disk format.
-- Edit Firebird's server configuration files and deploy plug-ins.
+- Edit Firebird's server configuration files and add plug-ins. See the limits under "In progress".
 
 ![The Maintenance submenu on the table menu](images/67-firebird-maintenance-menu.png)
 
@@ -117,10 +120,10 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 ### Monitoring
 
 - Open a server dashboard and a database dashboard. They only display; changes are made in a separate dashboard editor.
-- Set up a dedicated monitoring account so figures keep being collected when nobody has the dashboard open.
+- Set up a dedicated monitoring account so figures are collected when nobody has the dashboard open.
 - See the server status block: version, connections, running statements, page size and counters.
 - List current connections, and cancel a statement or end a connection, each with a typed confirmation.
-- Keep a local history of the figures and set alerts on six Firebird measurements.
+- Keep a local history of the figures (off unless switched on) and set alerts on six Firebird measurements.
 
 ### Import, export and design
 
@@ -130,14 +133,31 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 
 ## In progress
 
-- **Replication set-up.** The workflow still calls Firebird's `nbackup` and `gfix` programs. It stays in progress until ScratchRobin does this itself.
-- **Opening Firebird's `isql` terminal.** This starts the user's own copy of `isql`. It is not bundled, so this is a launcher rather than a replacement.
+### Limits that apply to all six databases
+
+These were found on 31 December 2026 by reading the code. None is repaired yet.
+
+- **Data viewer:** sorting and filtering work only on the rows already fetched, not on the whole table, even where the screen says the server did it (finding 156). Exports also hold only fetched rows. Redo does nothing (finding 159). An UPDATE statement copied or exported from a table without a known key can match the wrong rows, so read it before you run it (finding 157).
+- **SQL editor:** a query that takes more than one minute is reported as failed, although the database may still be running it (finding 172).
+- **Notebooks:** you can write and save a notebook of notes and SQL, but you cannot run its SQL yet. The screen with the Run button is not shown in the program (finding 176).
+- **Monitoring:** collection has to be switched on again each time Studio restarts. Collected values are kept on disk only if you switch history on in the monitoring policy.
+- **Command Line:** Firebird is the only database whose statements run in this console (finding 292). It shows at most 50 rows. Your changes are not saved until you type COMMIT, and closing the tab does not end the session (finding 295).
+
+### Limits for this database
+
+- **Changing an existing column or constraint.** The table form lets you edit it and then refuses to apply the change (finding 167).
+- **Work on the server machine.** The lock table report, configuration files, plug-ins, version migration and replication work only on Linux, with Firebird 5.0.4, on the same computer as the server. For a server reached over the network, a permission file must first be written by hand.
+- **Large values in the SQL editor.** You can page through rows, but a large value or an array cannot be opened there (finding 307). The data viewer has its own editor for large values.
+- **Syntax check.** There is none for Firebird in the SQL editor.
+- **Automatic commit.** If the commit after a statement fails, the screen still shows success (finding 173).
+- **Create statement of a table.** The Properties page does not show it. A create script from the menu does.
+- **Replication set-up.** The workflow still calls Firebird's `nbackup` and `gfix` programs. It stays in progress until Studio does this itself.
+- **Opening Firebird's `isql` terminal.** This starts your own copy of `isql`, from the desktop app on Linux only. It cannot be started for an embedded database (finding 299).
 - **Maintenance over a network link.** Many of these actions are proven through the local route. A test notes that Firebird 5.0.3 refuses several of them over a network connection, and network proof for each is not recorded.
 - **Older-format upgrade over a network.** The embedded upgrade is verified. The network version has only been tried when no upgrade was needed.
 - **Drop of lingering connections.** The action exists, but Firebird gives no way to read the result back, so the app shows it as "acknowledged", not "observed".
-- **Managed trace.** The back end exists for Firebird 5.0.4, but it has no finished form. Server-wide capture and audit configuration are outstanding.
+- **Managed trace.** There is a screen for it, but the trace is kept in memory only and is lost when Studio stops. Server-wide capture and audit configuration are outstanding.
 - **ScratchBird as the long-term history store for dashboards.** The local history file works. The ScratchBird history target is not tested yet.
-- **SQL completion and syntax checking.** Running and formatting are recorded. Completion and checking were not confirmed by a test named for Firebird.
 - **Firebird 3.0 and 4.0.** Connecting and listing objects were run live. Each action was not.
 - **Test restore depth.** It compares objects and row counts only, not indexes, generator values or grants.
 - **Windows and macOS.** Docker start-up, `isql` launch and local maintenance are qualified on Linux only. Windows and macOS belong to the platform teams.
@@ -148,7 +168,7 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 
 ## Planned
 
-- Finish the managed trace form and the remaining trace capture.
+- Finish the remaining trace capture, and keep traces on disk.
 - Qualify the network older-format upgrade.
 - Test Firebird 3.0 and 4.0 beyond connecting and listing.
 - Record backup and restore history for every route.
@@ -160,7 +180,7 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 
 ## Not planned for Alpha 0.4
 
-- **Bundling Firebird's command-line tools** (`gbak`, `nbackup`, `gfix`, `isql`, `gstat`). Reason: we replace them with built-in code. People who want them install them from Firebird.
+- **Bundling Firebird's command-line tools** (`gbak`, `nbackup`, `gfix`, `isql`, `gstat`). Reason: Studio aims to do these jobs with its own code, and does so for most of them. People who want them install them from Firebird.
 - **Firebird 2.5 and older.** Reason: the Firebird project no longer supports them.
 - **Firebird 6.0.** Reason: still in development, not admitted yet.
 - **Newer-version syntax from other tools** (external CSV tables, newer EXPLAIN). Reason: not valid in 5.0.4.
@@ -182,4 +202,6 @@ These use Firebird's own service interface built into ScratchRobin. They do not 
 - A fuller run of the whole test suite has not been repeated since the latest changes. The last recorded whole run (28 Nov 2026) is out of date.
 - Importing a Firebird database into a diagram was verified live on Firebird 5.0.4 (finding 55).
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.
+Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
+
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

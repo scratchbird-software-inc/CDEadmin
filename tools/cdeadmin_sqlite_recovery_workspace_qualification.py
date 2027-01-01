@@ -54,7 +54,7 @@ def qualify(output, library, *, binary=None, driver_binary=None):
     from pgadmin.model import db, User, ServerGroup, Server, EndpointDatabaseTarget
     from pgadmin.cdeadmin.endpoints.profiles import registration_profile
     from flask import url_for
-    app = create_app('ScratchRobin-native-sqlite-recovery')
+    app = create_app('SBStudio-native-sqlite-recovery')
     app.PGADMIN_RUNTIME = False; app.PGADMIN_INT_KEY = ''; app.run_before_app_start()
     client = app.test_client()
     try:

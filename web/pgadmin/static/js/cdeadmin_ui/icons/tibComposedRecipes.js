@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Composed TiB icon recipes
+// ScratchBird Studio — Composed TiB icon recipes
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence
@@ -888,7 +888,7 @@ export const TIB_COMPOSED_RECIPES = Object.freeze([
   ['Text view', 't_text', null, 'TEX'],
   ['Theme', 'palette', null, 'THE'],
   ['Themes', 'palette', null, 'THEM'],
-  ['Through DDN', 'arrows', null],
+  ['Through SBN', 'arrows', null],
   ['Thumbnails', 'image', null, 'THU'],
   ['Tier', 'tree', null, 'TIE'],
   ['Time intelligence', 'cube', null, 'INT'],

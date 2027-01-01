@@ -47,7 +47,7 @@ export default function SystemsPanel({client}) {
           {report.items.length ? null : <tr><td colSpan={7}>{gettext('No database assets yet.')}</td></tr>}
         </tbody>
       </table>
-      <p style={{margin: 0}}>{gettext('Version and dates are what each asset holds, as of its last update. Robin knows PostgreSQL\'s policy; for other engines enter "Support ends" on the asset.')}</p>
+      <p style={{margin: 0}}>{gettext('Version and dates are what each asset holds, as of its last update. Studio knows PostgreSQL\'s policy; for other engines enter "Support ends" on the asset.')}</p>
     </Box>
   );
 }

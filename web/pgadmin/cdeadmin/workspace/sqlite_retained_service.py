@@ -1,4 +1,4 @@
-"""Original-session DDN admission, with archive reads independent of SQL."""
+"""Original-session SBN admission, with archive reads independent of SQL."""
 from ..operations.store import JsonOperationStore
 from .firebird_schema_plan import digest
 from .sqlite_retained_applications import SQLiteRetainedApplications

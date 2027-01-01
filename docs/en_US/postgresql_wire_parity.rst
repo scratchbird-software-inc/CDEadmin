@@ -534,7 +534,7 @@ Plain data changes (``INSERT`` / ``UPDATE`` / ``DELETE``) are not
 affected. Not checked: whether enabling the setting on the server makes
 these plans atomic. (Checked the same day, below.)
 
-CDEadmin now detects either mode (``providers/yugabytedb/ddl_mode.py``).
+ScratchBird Studio now detects either mode (``providers/yugabytedb/ddl_mode.py``).
 The demo starts YugabyteDB with
 ``--tserver_flags=ysql_yb_ddl_transaction_block_enabled=true``; with it,
 ``CREATE TABLE`` / ``INDEX`` / ``SEQUENCE`` / ``ROLE`` / ``EXTENSION``,

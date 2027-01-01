@@ -1,8 +1,8 @@
 {
- "collected_at": "2026-12-31",
+ "collected_at": "2027-01-01",
  "revision": {
-  "commit": "5f9308cfd",
-  "date": "2026-12-29",
+  "commit": "05d0dfc03",
+  "date": "2026-12-31",
   "uncommitted_code": true
  },
  "tests": {
@@ -160,7 +160,7 @@
   "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::loads a saved model, applies an edited one, and reads pasted SQL into the form": "passed",
   "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::models window functions (OVER), recursive CTE CYCLE clauses, and partial CTE stage slices": "passed",
   "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::offers Explain only where the engine has a plan statement, and shows the plan rows": "passed",
-  "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::renders DDN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE": "passed",
+  "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::renders SBN query dataflow via DDNViewerSurface, previews live CTE stage rows, and gates recursive CYCLE": "passed",
   "web/regression/javascript/cdeadmin/SqlBuilder.spec.jsx::turn into the neutral query model, never SQL text": "passed"
  }
 }

@@ -1,4 +1,4 @@
-"""Exact native relation layouts for typed DDN capture and reviewed imports."""
+"""Exact native relation layouts for typed SBN capture and reviewed imports."""
 import hashlib
 import json
 import os
@@ -90,7 +90,7 @@ def inspect_relation(connection, engine, resource_id, route):
         filename = contained_database(route)
         info = os.stat(filename)
         # Windows file IDs can span uint64. These are identities, never JSON
-        # numbers: DDN import and browser transport must preserve every digit.
+        # numbers: SBN import and browser transport must preserve every digit.
         database_identity = {'registered_file': [str(info.st_dev), str(info.st_ino)]}
         if engine == 'sqlite':
             schema, name = path

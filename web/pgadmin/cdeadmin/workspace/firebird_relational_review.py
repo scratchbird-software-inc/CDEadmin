@@ -311,7 +311,7 @@ def handoff(catalog_snapshot, original, desired, *, engine="firebird", allow_new
         new_rows.extend(physical.new_objects(drafts, before, current))
     for snapshot, edits in zip((baseline, proposed), replacements):
         for edit in sorted(edits, key=lambda value: value['start'], reverse=True):
-            # Public DDN source locations are UTF-16 code-unit offsets.
+            # Public SBN source locations are UTF-16 code-unit offsets.
             encoded = snapshot['files'][edit['file']].encode('utf-16-le')
             snapshot['files'][edit['file']] = (encoded[:edit['start'] * 2] + edit['text'].encode('utf-16-le') +
                 encoded[edit['end'] * 2:]).decode('utf-16-le')

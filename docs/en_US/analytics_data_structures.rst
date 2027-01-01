@@ -14,7 +14,7 @@ stage.
 -------------------
 
 All local application files are Firebird databases. SQLite is no longer used for
-ScratchRobin's own data; it remains a supported target engine for users'
+ScratchBird Studio's own data; it remains a supported target engine for users'
 databases.
 
 .. list-table::
@@ -313,7 +313,7 @@ role.
 * The Library surface exists (``BILibrarySurface.jsx``) as the application
   ``bi-library``, opened from the Tools and View menus. Its Library and View tabs
   are on the shared Tabbed Icon Bar (``libraryTib.js``). The Move to, Pin and Tag
-  icons are original ScratchRobin glyphs under the PostgreSQL Licence
+  icons are original ScratchBird Studio glyphs under the PostgreSQL Licence
   (``action.move_to``, ``action.pin``, ``action.tag``).
   "Open in new tab" is not provided: the shell has no new-tab concept for
   designs. Search is a toggle that shows a search box, because the bar has no

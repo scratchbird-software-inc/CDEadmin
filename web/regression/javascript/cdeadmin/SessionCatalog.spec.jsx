@@ -1,7 +1,7 @@
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import SessionCatalog from 'sources/cdeadmin_ui/editors/SessionCatalog';
 import {withTheme} from '../fake_theme';
-jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: () => <div>Session DDN viewer</div>}));
+jest.mock('sources/cdeadmin_ui/integrations/ddn', () => ({DDNViewerSurface: () => <div>Session SBN viewer</div>}));
 const Component = withTheme(SessionCatalog);
 const catalog = {resources:[{resource_id:'temp',resource_kind:'table',display_name:'Quoted ü',display_path:['db','pg_temp_3','Quoted ü'],
   native:{session_local:true,children:{pg_attribute:[{attname:'Exact column'}]}}}],
@@ -19,7 +19,7 @@ describe('Retained-session native catalog', () => {
     expect(post).toHaveBeenCalledWith({action:'source_catalog',session_id:'retained-session',database_target_id:'db-one',include_system:false});
     expect(screen.getByLabelText('PostgreSQL session object properties')).toHaveTextContent('Exact column');
     expect(screen.getByText('Unavailable sections: pg_subscription')).toBeInTheDocument();
-    expect(screen.getByRole('button', {name:'Download session DDN'})).toBeEnabled();
+    expect(screen.getByRole('button', {name:'Download session SBN'})).toBeEnabled();
   });
   it('discards in-flight results after a target change', async () => {
     let finish;

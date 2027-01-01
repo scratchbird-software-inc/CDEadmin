@@ -9,7 +9,7 @@
 
 """The record of backups, restores and restore tests (DM-OPS-06, DM-D20), kept in ``work.fdb``.
 
-Robin writes a row when an operation declared with ``records`` in a descriptor is applied. A person can add one for a backup or a restore
+Studio writes a row when an operation declared with ``records`` in a descriptor is applied. A person can add one for a backup or a restore
 test made elsewhere; it is marked ``outside`` and is not verified. A result that is not known stays ``unknown``.
 """
 

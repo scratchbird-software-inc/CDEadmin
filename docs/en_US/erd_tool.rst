@@ -4,7 +4,7 @@
 `ERD Tool`:index:
 *****************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 16 of 39 labels are present in the application's source; the toolbar and menu labels of the inherited ERD tool (*Add table*, *Auto align*, *Download image* and others) were not found. The note at the top of this page says that ScratchRobin's ERD is the DDN designer and that this tool is inherited. **Unverified**; a candidate for retirement with the inherited tree.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (``tools/doc_labels.py``): 16 of 39 labels are present in the application's source; the toolbar and menu labels of the inherited ERD tool (*Add table*, *Auto align*, *Download image* and others) were not found. The note at the top of this page says that ScratchBird Studio's ERD is the DDN designer and that this tool is inherited. **Unverified**; a candidate for retirement with the inherited tree.*
 
 .. note::
 

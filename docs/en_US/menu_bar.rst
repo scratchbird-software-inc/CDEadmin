@@ -6,14 +6,14 @@ Command menus
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program that day (``tools/doc_labels.py``): 32 of 34 labels and names this page puts in emphasis or literal text are present in the application's source; not found: "Data Models (ERD", "New Data Model (ERD". A label's presence in the source does not show that the screen is as described; the page was not compared with the running interface.*
 
-CDEadmin's top-level menus contain project-wide commands. Engine-specific
+ScratchBird Studio's top-level menus contain project-wide commands. Engine-specific
 administration is supplied by the selected Object Explorer node and is not
 hard-coded into the global menu structure.
 
 File
 ====
 
-The *File* menu manages CDEadmin projects, workspace files, imports/exports,
+The *File* menu manages ScratchBird Studio projects, workspace files, imports/exports,
 recent work, preferences and application exit where appropriate to the host.
 
 Connectors
@@ -87,7 +87,7 @@ Help
 
 The *Help* menu opens local documentation, command search, keyboard help,
 diagnostics, provider/driver version information, project status and *About
-ScratchRobin CDE Admin*. The About view states that CDEadmin is an independent
+ScratchBird Studio*. The About view states that ScratchBird Studio is an independent
 hard fork based on pgAdmin 4 9.17 and retains the upstream copyright and
 PostgreSQL Licence attribution.
 

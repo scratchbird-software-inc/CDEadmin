@@ -20,7 +20,7 @@ const TONE_COLOR = {
   dim: 'text.disabled',
 };
 
-// Dashed outline for states Robin cannot confirm and for planned things; a
+// Dashed outline for states Studio cannot confirm and for planned things; a
 // solid outline for confirmed states. The word is always shown beside the glyph
 // (rule 3 of the vocabulary): colour is never the only signal.
 const DASHED = new Set(['unknown', 'not_checked', 'stale', 'checks_off', 'planned']);

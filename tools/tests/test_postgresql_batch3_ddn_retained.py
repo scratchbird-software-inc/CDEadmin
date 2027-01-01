@@ -1,8 +1,8 @@
 """Live PostgreSQL 18 qualification for Batch 3:
 - PG-AUDIT-EXTACL-01 (pg_init_privs extension privilege-baseline capture & delta reconstruction)
-- PG-AUDIT-DDN-01 (expanded DDN planner: generated column SET/DROP EXPRESSION, column stats/storage/compression,
+- PG-AUDIT-SBN-01 (expanded SBN planner: generated column SET/DROP EXPRESSION, column stats/storage/compression,
   PG 18 FK ENFORCED/NOT ENFORCED, sequence params, view replacement, extended stats target, table persistence/owner/ACLs)
-- PG-AUDIT-RETAINEDADMIN-01 (original-session native administration & DDN migration for pg_temp and uncommitted objects
+- PG-AUDIT-RETAINEDADMIN-01 (original-session native administration & SBN migration for pg_temp and uncommitted objects
   preserving caller transaction state without reconnecting or committing caller work)
 """
 from __future__ import annotations
@@ -152,7 +152,7 @@ def test_pg_init_privs_capture_and_extension_acl_delta_reconstruction(pg18):
 
 
 # ---------------------------------------------------------------------------
-# 2. PG-AUDIT-DDN-01: Expanded DDN planner & schema_application live execution
+# 2. PG-AUDIT-SBN-01: Expanded SBN planner & schema_application live execution
 # ---------------------------------------------------------------------------
 
 def test_expanded_ddn_planner_live_apply_and_filter_is_never_delete(pg18, tmp_path):
@@ -265,7 +265,7 @@ def test_expanded_ddn_planner_live_apply_and_filter_is_never_delete(pg18, tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# 3. PG-AUDIT-RETAINEDADMIN-01: Original-session native admin & DDN migration
+# 3. PG-AUDIT-RETAINEDADMIN-01: Original-session native admin & SBN migration
 # ---------------------------------------------------------------------------
 
 def test_retained_session_native_admin_and_ddn_temp_uncommitted_lifecycle(pg18, tmp_path):
@@ -325,7 +325,7 @@ def test_retained_session_native_admin_and_ddn_temp_uncommitted_lifecycle(pg18, 
             prov._ensure_native_connection(state2)
             assert c2.execute("SELECT to_regclass('pg_temp.sr_temp_orders')").fetchone() == (None,)
 
-            # 3) Retained-session DDN observation -> independent build_plan still refuses, allow_retained_session=True plans & applies!
+            # 3) Retained-session SBN observation -> independent build_plan still refuses, allow_retained_session=True plans & applies!
             obs_cap = session_catalog.observe(state1)
             base_doc = build_export(
                 obs_cap['resources'],
@@ -337,7 +337,7 @@ def test_retained_session_native_admin_and_ddn_temp_uncommitted_lifecycle(pg18, 
             )
             desired_doc = deepcopy(base_doc)
             temp_key = f'postgresql:pg_class:{temp_oid}'
-            desired_doc['rows'][temp_key]['native']['comment'] = 'temp comment via retained DDN'
+            desired_doc['rows'][temp_key]['native']['comment'] = 'temp comment via retained SBN'
 
             with pytest.raises(ValueError, match='Retained-session catalog observations cannot be applied as independent'):
                 build_plan(base_doc, desired_doc, base_doc)
@@ -354,10 +354,10 @@ def test_retained_session_native_admin_and_ddn_temp_uncommitted_lifecycle(pg18, 
                 lambda retained: apply_retained_session_review(prov, sid1, dboid, retained),
             )
             assert app_res['state'] == 'native_commit_returned' or app_res['outcome']['state'] == 'savepoint_released_pending_caller_commit'
-            assert c1.execute('SELECT obj_description(%s, \'pg_class\')', (temp_oid,)).fetchone() == ('temp comment via retained DDN',)
+            assert c1.execute('SELECT obj_description(%s, \'pg_class\')', (temp_oid,)).fetchone() == ('temp comment via retained SBN',)
             assert c1.info.transaction_status == psycopg.pq.TransactionStatus.INTRANS
 
-            # 4) Caller ROLLBACK undoes the entire uncommitted temp creation + column + DDN comment cleanly!
+            # 4) Caller ROLLBACK undoes the entire uncommitted temp creation + column + SBN comment cleanly!
             c1.rollback()
             assert c1.execute("SELECT to_regclass('pg_temp.sr_temp_orders')").fetchone() == (None,)
         finally:

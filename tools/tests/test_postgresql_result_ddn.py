@@ -1,4 +1,4 @@
-"""Real DDN reader/rendering of exact PostgreSQL buffered result values."""
+"""Real SBN reader/rendering of exact PostgreSQL buffered result values."""
 import json
 import subprocess
 from pathlib import Path

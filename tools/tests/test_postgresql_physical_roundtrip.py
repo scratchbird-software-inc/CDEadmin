@@ -1,7 +1,7 @@
 """Live PostgreSQL forward -> edit -> reverse -> plan -> apply -> re-plan for physical-schema edits.
 
 Needs a PostgreSQL server (QA_PG_PORT, default 54329, superuser qa). Each test builds a
-private schema, draws the ERD, edits the x_record vocabulary through DDN's public source
+private schema, draws the ERD, edits the x_record vocabulary through SBN's public source
 API, hands the edit to the reviewed-plan machinery, executes the planned statements on the
 live server and proves the result converges (re-planning yields nothing to do).
 """

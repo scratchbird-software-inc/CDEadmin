@@ -3044,7 +3044,7 @@ class BIAiProvider(db.Model):
 
 
 class BIJobDeprecation(db.Model):
-    """The project's record that an approved job is retired (never part of the job's DDN)."""
+    """The project's record that an approved job is retired (never part of the job's SBN)."""
     __tablename__ = 'cde_bi_job_deprecation'
     __table_args__ = (
         db.CheckConstraint(

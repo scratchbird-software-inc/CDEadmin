@@ -13,7 +13,7 @@ const discovery = {supportState: 'supported_via_cdeadmin', limitations: [], warn
 const client = (over = {}) => ({
   observe: jest.fn().mockResolvedValue({discovery, summary: {role: 'standby', position: '0/5000'}, events: [{kind: 'link_down', level: 'critical', detail: 'up → this: stopped (was streaming).'}], lag_seconds: 60}),
   history: jest.fn().mockResolvedValue({observations: [{observed_at: 0, role: 'standby', links: [{health: 'healthy'}], lag: [{value: 2, unit: 'seconds'}], conflicts: 2}], events: [{observed_at: 0, level: 'warning', detail: 'Lag is high.'}]}),
-  plan: jest.fn().mockResolvedValue({note: 'This is a plan. Robin runs none of it.', checks: [{check: 'Link up → this is running', state: 'passes', detail: 'streaming'}], risks: ['Split brain if the old primary still takes writes.'],
+  plan: jest.fn().mockResolvedValue({note: 'This is a plan. Studio runs none of it.', checks: [{check: 'Link up → this is running', state: 'passes', detail: 'streaming'}], risks: ['Split brain if the old primary still takes writes.'],
     steps: [{n: 1, where: 'the old primary', what: 'Stop it taking writes.', sql: null}, {n: 2, where: 'this replica', what: 'Promote it.', sql: 'SELECT pg_promote(wait => true);'}]}), ...over});
 function choose(label, option) {
   fireEvent.mouseDown(screen.getByRole('combobox', {name: label}));

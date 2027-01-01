@@ -40,7 +40,7 @@ export const FIELDS = () => ({
     ONE('host_notification_period', gettext('Host notification period'), 'timeperiod'), ONE('service_notification_period', gettext('Service notification period'), 'timeperiod'),
     T('host_notification_options', gettext('Host notices for (letters)')), T('service_notification_options', gettext('Service notices for (letters)')),
     MANY('host_notification_commands', gettext('Host notification commands'), 'command'), MANY('service_notification_commands', gettext('Service notification commands'), 'command'),
-    T('_robin_user', gettext('Robin user id'), {help: gettext('Notices for this contact go to that user\'s tray.')})],
+    T('_robin_user', gettext('Studio user id'), {help: gettext('Notices for this contact go to that user\'s tray.')})],
   contactgroup: [T('contactgroup_name', gettext('Name'), {required: true}), T('alias', gettext('Alias')), MANY('members', gettext('Members'), 'contact')],
   timeperiod: [T('timeperiod_name', gettext('Name'), {required: true}), T('alias', gettext('Alias')), MANY('exclude', gettext('Excludes'), 'timeperiod')],
   hostdependency: [MANY('host_name', gettext('Master hosts'), 'host'), MANY('hostgroup_name', gettext('Master host groups'), 'hostgroup'),

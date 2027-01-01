@@ -1,4 +1,4 @@
-"""Original-session DuckDB DDN admission, with archive reads independent of SQL (DU-AUD-17)."""
+"""Original-session DuckDB SBN admission, with archive reads independent of SQL (DU-AUD-17)."""
 
 from __future__ import annotations
 

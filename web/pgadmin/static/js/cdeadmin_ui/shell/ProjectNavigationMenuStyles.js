@@ -12,7 +12,7 @@ import {useInsertionEffect} from 'react';
 const STYLE_ELEMENT_ID = 'sr-base-ui-navigation-menu-styles';
 
 /**
- * Base UI NavigationMenu stylesheet for ScratchRobin Area 1 (Main Menu).
+ * Base UI NavigationMenu stylesheet for ScratchBird Studio Area 1 (Main Menu).
  * Follows https://base-ui.com/react/components/navigation-menu anatomy,
  * CSS custom properties (`--positioner-width`, `--positioner-height`,
  * `--popup-width`, `--popup-height`, `--transform-origin`, `--available-height`),

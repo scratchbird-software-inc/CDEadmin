@@ -1,8 +1,8 @@
-**ScratchRobin**
+**ScratchBird Studio**
 
 - [Home](Home)
 - [Getting started](Getting-Started)
-- [A tour](A-tour-of-ScratchRobin)
+- [A tour](A-tour-of-ScratchBird-Studio)
 - [Analytics](Analytics)
 - [Words explained](Glossary)
 - [Troubleshooting](Troubleshooting)
@@ -21,4 +21,4 @@
 
 - [Development](Development-and-Qualification)
 
-<!-- Documentation last reviewed: 4 December 2026. Every page named here exists in this directory. -->
+<!-- *Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.* -->

@@ -46,30 +46,30 @@ Section 13 phase 1 exists in `web/pgadmin/cdeadmin/health_reporter/` and is **re
 
 | # | Decision |
 | --- | --- |
-| HR-D1 | **Focused.** Health Reporter monitors the machines and services that Robin's databases depend on, and ties them to those databases. It uses existing tools and formats for remote monitoring, and expands if there is demand. It does not try to be the whole Datadog or Zabbix class. |
-| HR-D2 | **The support rule.** If Robin offers support for a tool, it offers **all** of that tool's utilities, **without the painful text scripts** (a graphical interface instead), and **with import of that tool's existing configuration**. A tool whose feature list is not complete is not described as supported. |
+| HR-D1 | **Focused.** Health Reporter monitors the machines and services that Studio's databases depend on, and ties them to those databases. It uses existing tools and formats for remote monitoring, and expands if there is demand. It does not try to be the whole Datadog or Zabbix class. |
+| HR-D2 | **The support rule.** If Studio offers support for a tool, it offers **all** of that tool's utilities, **without the painful text scripts** (a graphical interface instead), and **with import of that tool's existing configuration**. A tool whose feature list is not complete is not described as supported. |
 | HR-D3 | **Alpha 0.4 tool: Nagios Core only.** Its feature set is complete in 0.4 (section 5). Prometheus exporter reading follows after 0.4 and is not called supported until its own feature list is complete. |
-| HR-D4 | **Robin is the engine.** Robin schedules and runs the checks itself, keeps the states, and provides the graphical configuration. No Nagios server is needed. |
+| HR-D4 | **Studio is the engine.** Studio schedules and runs the checks itself, keeps the states, and provides the graphical configuration. No Nagios server is needed. |
 | HR-D5 | **Target feature set: Nagios Core.** Nagios XI's extra features are not copied. |
 | HR-D6 | **Import and export of Nagios configuration:** import hosts, services, commands, contacts, time periods and templates from Nagios files, edit graphically, and export back to Nagios files so people can leave or run both. |
-| HR-D7 | **Checks run in Robin only** in 0.4, including while locked or minimised. The master application coordinates monitoring across the organisation later. |
+| HR-D7 | **Checks run in Studio only** in 0.4, including while locked or minimised. The master application coordinates monitoring across the organisation later. |
 | HR-D8 | **History in a local store with rollups:** recent samples in full, older ones as hourly and daily summaries, with set retention. |
-| HR-D9 | **Command execution is off until an administrator enables it, and is restricted:** a specific permission to define commands; commands run only from configured plugin folders, as the Robin user, with macro values escaped and every run logged. |
+| HR-D9 | **Command execution is off until an administrator enables it, and is restricted:** a specific permission to define commands; commands run only from configured plugin folders, as the Studio user, with macro values escaped and every run logged. |
 | HR-D10 | **Engines on Linux, Windows and macOS** in 0.4. The platform teams qualify the Windows and macOS engines (section 9). |
 | HR-D11 | **Database-aware checks are built in** as service types (section 6). |
 | HR-D12 | **Nagios-style reports are built on Analytics:** the monitoring history is an Analytics data source and the reports are displays over it. |
 | HR-D14 | **Passive results in 0.4:** intake of check results pushed by other systems, on a listener that is **off by default** and authenticated by a **token per sender** (answers 2026-12-03, section 11). |
-| HR-D15 | **Scale target:** one Robin on a workstation handles **500 hosts and 5,000 services**, tested over a seven-day run. |
+| HR-D15 | **Scale target:** one Studio on a workstation handles **500 hosts and 5,000 services**, tested over a seven-day run. |
 | HR-D13 | **Prometheus exporters** are in the 0.4 source list (owner) but not offered as "supported" until complete (HR-D2); see section 8. |
 
 ## 2. Principles
 
-1. **Clean room.** Nagios Core is GPL; Robin is under the PostgreSQL Licence. Nothing is copied from Nagios code, documentation text or its plugins. The configuration file format and the documented behaviour are reproduced from public descriptions, with the behaviour proved by tests (section 12). Third-party items need their licence and attribution recorded (`AGENTS.md`, 2026-11-29).
-2. **Plugins are not bundled.** The Nagios check plugins are separate programs, usually installed from the operating system's monitoring-plugins package. Robin runs the ones installed and does not ship them (`AGENTS.md`, 2026-11-13: no bundled vendor utilities, host binary path passthrough).
+1. **Clean room.** Nagios Core is GPL; Studio is under the PostgreSQL Licence. Nothing is copied from Nagios code, documentation text or its plugins. The configuration file format and the documented behaviour are reproduced from public descriptions, with the behaviour proved by tests (section 12). Third-party items need their licence and attribution recorded (`AGENTS.md`, 2026-11-29).
+2. **Plugins are not bundled.** The Nagios check plugins are separate programs, usually installed from the operating system's monitoring-plugins package. Studio runs the ones installed and does not ship them (`AGENTS.md`, 2026-11-13: no bundled vendor utilities, host binary path passthrough).
 3. **Graphical first.** Every Nagios object and option has a typed form control. No raw configuration text box; the text format exists only for import and export.
 4. **Honest states.** UNKNOWN and *stale* are real states, never shown as OK. A check that has not run shows "not yet checked".
 5. **Standalone.** Nothing requires the master. Passing results to a master is later.
-6. **Display-only dashboards; collectors independent of viewers** (existing direction). Checks keep running while Robin is locked or minimised.
+6. **Display-only dashboards; collectors independent of viewers** (existing direction). Checks keep running while Studio is locked or minimised.
 7. **Credentials** for remote checks live in the encrypted store, never in the configuration files or exports.
 8. **Nothing outward by itself.** Notifications that leave the machine (e-mail, commands) follow the same reviewed, switched-on rule as other outward effects.
 9. **Descriptor-driven, design-system-only, plain language** (existing UI rules).
@@ -86,27 +86,27 @@ Section 13 phase 1 exists in `web/pgadmin/cdeadmin/health_reporter/` and is **re
 * **Right drawer:** properties and history of the selected host or service.
 * **Existing foundation:** the collector and monitoring back end for databases (`workspace/monitoring_host.py`, `monitoring_fleet.py`, `monitoring_findings.py`, `monitoring_delegation.py`), the report scheduler and report delivery, dashboard definitions, and the Analytics display model. There is **no** machine, process or service monitoring today, and no check scheduler, plugin runner or alert evaluation. *(6 December 2026: still true, apart from the Nagios configuration reader in `health_reporter/`, see the refresh section.)*
 
-## 4. What Robin adds to Nagios
+## 4. What Studio adds to Nagios
 
 * **Databases as first-class services** tied to the host that carries them (section 6).
 * **Plain-language forms** and validation instead of configuration text, with an explanation of each option.
 * **Reports as editable Analytics displays**, sharing and scheduling included.
 * **Incidents and on-call:** an alert starts an incident (Project Manager, `docs/PROJECT_MANAGER.md`); maintenance windows and on-call rotations from Project Manager apply (section 7).
-* **The attention feed, tray and user dashboard** (`docs/USER_DASHBOARD.md`), so a failure on a monitored machine reaches a person who has Robin minimised.
+* **The attention feed, tray and user dashboard** (`docs/USER_DASHBOARD.md`), so a failure on a monitored machine reaches a person who has Studio minimised.
 
 ## 5. Nagios Core parity matrix (HR-NAG)
 
-Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin provides it. "Form" means a typed graphical control. Rows are from the public description of Nagios Core; any feature found missing from this list is a defect in this document.
+Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Studio provides it. "Form" means a typed graphical control. Rows are from the public description of Nagios Core; any feature found missing from this list is a defect in this document.
 
 ### 5.1 Objects and configuration (HR-NAG-CFG)
 
-| ID | Nagios feature | Robin |
+| ID | Nagios feature | Studio |
 | --- | --- | --- |
 | HR-NAG-CFG-01 | Hosts: address, parents, check command, check period, intervals, attempts, notifications, flapping, custom variables | Form; parents shown as a dependency tree |
 | HR-NAG-CFG-02 | Host groups | Form; membership by pick-list |
 | HR-NAG-CFG-03 | Services: host, description, check command and arguments, intervals, attempts, notifications, flapping, custom variables | Form; arguments as named fields per command |
 | HR-NAG-CFG-04 | Service groups | Form |
-| HR-NAG-CFG-05 | Contacts: addresses, notification options and periods, commands | Form; may link to a Robin user and to an on-call rotation |
+| HR-NAG-CFG-05 | Contacts: addresses, notification options and periods, commands | Form; may link to a Studio user and to an on-call rotation |
 | HR-NAG-CFG-06 | Contact groups | Form |
 | HR-NAG-CFG-07 | Time periods, including exceptions and exclusions | Calendar-style editor |
 | HR-NAG-CFG-08 | Commands (check, notification, event handler) with macros | Form; macro picker; command subject to HR-D9 |
@@ -120,7 +120,7 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 
 ### 5.2 Checking (HR-NAG-CHK)
 
-| ID | Nagios feature | Robin |
+| ID | Nagios feature | Studio |
 | --- | --- | --- |
 | HR-NAG-CHK-01 | Active host and service checks run on a schedule with intervals, retry intervals and check periods | The check scheduler |
 | HR-NAG-CHK-02 | Plugin interface: exit code 0, 1, 2, 3 and text output with optional performance data after a `|` | Plugin runner, run under HR-D9 |
@@ -131,12 +131,12 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 | HR-NAG-CHK-07 | Performance data parsed and stored | Parsed into the history store; units, warning and critical values, minimum and maximum |
 | HR-NAG-CHK-08 | Flap detection with low and high thresholds and state-change history | State engine |
 | HR-NAG-CHK-09 | Obsessive-compulsive host and service processing | Provided for completeness (hands results to a command); off by default |
-| HR-NAG-CHK-10 | Remote execution (NRPE) client, and agents on Windows (NSClient++) reached through it | Built-in client; no agent of Robin's own |
+| HR-NAG-CHK-10 | Remote execution (NRPE) client, and agents on Windows (NSClient++) reached through it | Built-in client; no agent of Studio's own |
 | HR-NAG-CHK-11 | Scheduling: initial spread, check latency, parallelisation, reaper | Engine settings and the scheduling queue view |
 
 ### 5.3 Notifications and alert logic (HR-NAG-NOT)
 
-| ID | Nagios feature | Robin |
+| ID | Nagios feature | Studio |
 | --- | --- | --- |
 | HR-NAG-NOT-01 | Notifications on down, unreachable, recovery, warning, critical, unknown, flapping and downtime events | Notification rules per contact; command-based delivery under HR-D9, plus the built-in tray and e-mail |
 | HR-NAG-NOT-02 | Notification intervals, first-notification delay, notification periods, and which states notify | Form |
@@ -146,24 +146,24 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 
 ### 5.4 Event handlers (HR-NAG-EVT)
 
-| ID | Nagios feature | Robin |
+| ID | Nagios feature | Studio |
 | --- | --- | --- |
 | HR-NAG-EVT-01 | Global and per-object event handlers on state change | Form; commands under HR-D9, **off by default** |
 | HR-NAG-EVT-02 | Handlers run for soft and hard changes with state-type macros | State engine |
 
 ### 5.5 Control: downtime, acknowledgements, comments, commands (HR-NAG-CTL)
 
-| ID | Nagios feature | Robin |
+| ID | Nagios feature | Studio |
 | --- | --- | --- |
 | HR-NAG-CTL-01 | Scheduled downtime for hosts and services, fixed and flexible, with propagation to child hosts | Form; **linked to the Project Manager window calendar** |
 | HR-NAG-CTL-02 | Acknowledgements (sticky or not, with notification, persistent) | Buttons on the problem; the acknowledgement is also the first step of an incident |
 | HR-NAG-CTL-03 | Comments on hosts and services | Form |
 | HR-NAG-CTL-04 | Force an immediate check; enable or disable checks, notifications, flap detection, event handlers, passive checks, per object or globally | Buttons and a global control panel |
-| HR-NAG-CTL-05 | The external command interface (all named commands) | Provided as a Robin **action interface** with the same effects. The local file or pipe intake is **not in 0.4** (decision 2, with the parity tension noted there) |
+| HR-NAG-CTL-05 | The external command interface (all named commands) | Provided as a Studio **action interface** with the same effects. The local file or pipe intake is **not in 0.4** (decision 2, with the parity tension noted there) |
 
 ### 5.6 Status views (HR-NAG-VIEW)
 
-| ID | Nagios view | Robin |
+| ID | Nagios view | Studio |
 | --- | --- | --- |
 | HR-NAG-VIEW-01 | Tactical overview | The Status surface and a user dashboard tile |
 | HR-NAG-VIEW-02 | Host detail, service detail, problem views (unhandled, all) | Lists with filters, colours and sorting |
@@ -175,7 +175,7 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 
 ### 5.7 Reports (HR-NAG-REP; HR-D12, built on Analytics)
 
-| ID | Nagios report | Robin |
+| ID | Nagios report | Studio |
 | --- | --- | --- |
 | HR-NAG-REP-01 | Availability for hosts, services and groups over a period, with scheduled downtime and assumed states | Analytics display |
 | HR-NAG-REP-02 | Trends (state over time) | Analytics display |
@@ -187,7 +187,7 @@ Every row is **in Alpha 0.4** (HR-D2, HR-D3). The disposition says how Robin pro
 
 ### 5.8 Import, export and the ecosystem (HR-NAG-IMP)
 
-| ID | Capability | Robin |
+| ID | Capability | Studio |
 | --- | --- | --- |
 | HR-NAG-IMP-01 | Import object definition files (hosts, services, commands, contacts, time periods, groups, templates, dependencies, escalations) and the main configuration | Import with a preview and a plain-language report of anything not imported or changed |
 | HR-NAG-IMP-02 | Import resource macros | Held as protected values; never exported in clear |
@@ -222,7 +222,7 @@ Owner: *"We should allow images to be attached to items; many times a photo has 
 | HR-ATT-03 | Photos **show as thumbnails** on the item's detail, on its rack or site, and open full size with the caption; they can be removed by their owner and by an administrator | Removing a photo is recorded in the activity journal |
 | HR-ATT-04 | A photo can be **added to a comment, an acknowledgement or a downtime** so the person handling it sees it in place | Comments keep their text; the photo is a linked attachment |
 | HR-ATT-05 | A photo can be **used in a report or an incident report** (Reporting image block) and **linked from an incident** (Project Manager) | The report names the photo and its date; a photo is never included in a send without the sender choosing it |
-| HR-ATT-06 | Photos are **stored in the local Robin store**, not in DDN or Git, and **never leave Robin automatically**: not in notifications, e-mail or exports unless the person chooses | Outward effects stay off by default (as for every outward effect in this module) |
+| HR-ATT-06 | Photos are **stored in the local Studio store**, not in DDN or Git, and **never leave Studio automatically**: not in notifications, e-mail or exports unless the person chooses | Outward effects stay off by default (as for every outward effect in this module) |
 | HR-ATT-07 | A photo can be marked **sensitive** (for example a server room or a screen showing names); sensitive photos are hidden from roles without the permission and are left out of reports unless chosen | Location data in the file is offered for removal when the photo is attached (**proposed**) |
 
 **Decided (owner, 3 December 2026): one shared capability for every module,** specified in `docs/ATTACHMENTS.md`.
@@ -233,46 +233,46 @@ Owner: *"We should allow images to be attached to items; many times a photo has 
 
 Section 5.1 promises an Engine settings form for the main-configuration options (HR-NAG-CFG-14, screen 25) and an import that reports what it did not take (HR-NAG-IMP-01). This table gives every main-configuration directive of Nagios Core 4.x a fixed fate, so that importing a main configuration file and exporting it again loses nothing (owner decision, 3 December 2026). Each option has one of four dispositions:
 
-* **Mapped:** Robin has a named field for it on the Engine settings form, in the group where the screen puts it (Checking; Remembering; Stale results and flapping; Commands and outward effects). Where the screen shows no such field yet, the group is named and the entry says "field to be added".
-* **Kept:** a valid option Robin does not map to a field. It is stored unchanged as a read-only *carried setting*, shown in the unmapped list on the Engine settings screen, and written back unchanged on export.
-* **Skipped:** not applicable to Robin, with the reason given. It is listed on import and still written back on export when the source file had it.
+* **Mapped:** Studio has a named field for it on the Engine settings form, in the group where the screen puts it (Checking; Remembering; Stale results and flapping; Commands and outward effects). Where the screen shows no such field yet, the group is named and the entry says "field to be added".
+* **Kept:** a valid option Studio does not map to a field. It is stored unchanged as a read-only *carried setting*, shown in the unmapped list on the Engine settings screen, and written back unchanged on export.
+* **Skipped:** not applicable to Studio, with the reason given. It is listed on import and still written back on export when the source file had it.
 * **Obsolete:** removed or ignored in Nagios Core 4. It is reported on import and not stored.
 
-Rules for every row. Importing a value never switches on an outward effect: command execution (HR-D9), event handlers (HR-D18), the passive listener (HR-D14) and notices stay off until an administrator turns them on in Engine settings, and the import report shows what the file asked for. Defaults are those of the public Nagios documentation and sample file and are shown so an absent option can be told from a set one. Robin's own fields not found in Nagios (Allow commands to run, Plugin folders, the retention days, Plugin timeout, Looks back over) have no row here, because they have no `nagios.cfg` option. A directive missing from this table is a defect in this document.
+Rules for every row. Importing a value never switches on an outward effect: command execution (HR-D9), event handlers (HR-D18), the passive listener (HR-D14) and notices stay off until an administrator turns them on in Engine settings, and the import report shows what the file asked for. Defaults are those of the public Nagios documentation and sample file and are shown so an absent option can be told from a set one. Studio's own fields not found in Nagios (Allow commands to run, Plugin folders, the retention days, Plugin timeout, Looks back over) have no row here, because they have no `nagios.cfg` option. A directive missing from this table is a defect in this document.
 
-| Option | Default in Nagios | Disposition | Robin field or reason | Note |
+| Option | Default in Nagios | Disposition | Studio field or reason | Note |
 | --- | --- | --- | --- | --- |
-| `log_file` | none (sample: a path under the Nagios var folder) | Skipped | Robin keeps its event log in its own store (Remembering, Event log, days kept). | Written back unchanged on export. |
-| `cfg_file` | none | Skipped | Robin holds objects in its design store, not in a list of files. | Import reads each named file; export writes new files. |
+| `log_file` | none (sample: a path under the Nagios var folder) | Skipped | Studio keeps its event log in its own store (Remembering, Event log, days kept). | Written back unchanged on export. |
+| `cfg_file` | none | Skipped | Studio holds objects in its design store, not in a list of files. | Import reads each named file; export writes new files. |
 | `cfg_dir` | none | Skipped | As cfg_file: folders of object files are an import source only. | Subfolders found on import are listed in the import preview. |
-| `object_cache_file` | none | Skipped | Nagios writes a flattened copy of its objects; Robin's effective-configuration view (screen 27) takes its place. | Never read as a source of truth. |
-| `precached_object_file` | none | Skipped | Speeds up Nagios start-up; Robin loads from its store. | Written back if present. |
+| `object_cache_file` | none | Skipped | Nagios writes a flattened copy of its objects; Studio's effective-configuration view (screen 27) takes its place. | Never read as a source of truth. |
+| `precached_object_file` | none | Skipped | Speeds up Nagios start-up; Studio loads from its store. | Written back if present. |
 | `resource_file` | none | Skipped | The path is not used; the resource macros inside it are imported as protected values (HR-NAG-IMP-02). | Never exported in clear. |
-| `temp_file` | none | Skipped | Scratch file of the Nagios daemon. | Robin uses its own work area. |
+| `temp_file` | none | Skipped | Scratch file of the Nagios daemon. | Studio uses its own work area. |
 | `temp_path` | none | Skipped | As temp_file (listed on screen 25). |  |
-| `status_file` | none | Skipped | The Nagios web interface reads this file; Robin's status screens read the live state. |  |
+| `status_file` | none | Skipped | The Nagios web interface reads this file; Studio's status screens read the live state. |  |
 | `status_update_interval` | 10 seconds | Skipped | Only controls how often that file is rewritten. |  |
-| `nagios_user` | none | Skipped | No daemon user: checks run as the Robin user (HR-D9). |  |
+| `nagios_user` | none | Skipped | No daemon user: checks run as the Studio user (HR-D9). |  |
 | `nagios_group` | none | Skipped | As nagios_user. |  |
-| `lock_file` | none | Skipped | Robin is not a daemon and needs no lock file (listed on screen 25). |  |
+| `lock_file` | none | Skipped | Studio is not a daemon and needs no lock file (listed on screen 25). |  |
 | `daemon_dumps_core` | 0 | Skipped | Concerns a crashing daemon process. |  |
-| `sleep_time` | 0.25 seconds | Skipped | Internal pause of the Nagios main loop; Robin's scheduler has its own timing. |  |
-| `use_large_installation_tweaks` | 0 | Skipped | Nagios speed trade-offs; Robin's scheduler is sized for the 5,000-service target (HR-D15) without them. | Listed on screen 25. |
-| `p1_file` | none (sample: a path to p1.pl) | Skipped | Helper script for Nagios embedded Perl. Robin starts each plugin directly as a separate program. | Listed on screen 25. |
-| `event_broker_options` | 0 | Skipped | Robin has no broker (event module) interface; outside tools use the action interface instead. | The import report names any broker module found. |
+| `sleep_time` | 0.25 seconds | Skipped | Internal pause of the Nagios main loop; Studio's scheduler has its own timing. |  |
+| `use_large_installation_tweaks` | 0 | Skipped | Nagios speed trade-offs; Studio's scheduler is sized for the 5,000-service target (HR-D15) without them. | Listed on screen 25. |
+| `p1_file` | none (sample: a path to p1.pl) | Skipped | Helper script for Nagios embedded Perl. Studio starts each plugin directly as a separate program. | Listed on screen 25. |
+| `event_broker_options` | 0 | Skipped | Studio has no broker (event module) interface; outside tools use the action interface instead. | The import report names any broker module found. |
 | `broker_module` | none | Skipped | As event_broker_options; the module is not loaded. | Import reports the module by name so the person knows what stops working. |
-| `query_socket` | none | Skipped | Nagios query-handler socket for add-on tools; Robin offers its action interface instead. | Not in the older option lists; seen in 4.x sample files. |
-| `debug_file` | none | Skipped | Robin has its own diagnostics. |  |
+| `query_socket` | none | Skipped | Nagios query-handler socket for add-on tools; Studio offers its action interface instead. | Not in the older option lists; seen in 4.x sample files. |
+| `debug_file` | none | Skipped | Studio has its own diagnostics. |  |
 | `debug_level` | 0 | Skipped | As debug_file. |  |
 | `debug_verbosity` | 1 | Skipped | As debug_file. |  |
 | `max_debug_file_size` | 1000000 bytes | Skipped | As debug_file. |  |
-| `log_rotation_method` | n (none) | Skipped | Robin trims its event log by age, not by switching files (Remembering, Event log). |  |
+| `log_rotation_method` | n (none) | Skipped | Studio trims its event log by age, not by switching files (Remembering, Event log). |  |
 | `log_archive_path` | none | Skipped | As log_rotation_method. |  |
-| `use_syslog` | 1 | Skipped | Robin's event log is its own store; the specification names no system-log output. |  |
+| `use_syslog` | 1 | Skipped | Studio's event log is its own store; the specification names no system-log output. |  |
 | `log_notifications` | 1 | Kept | The event log (screen 31) records notices in full; no switch is specified. | Field to be added if a choice is wanted. |
 | `log_service_retries` | 1 | Kept | Soft-state retries appear in the event log; no switch is specified. |  |
 | `log_host_retries` | 1 | Kept | As log_service_retries, for hosts. |  |
-| `log_event_handlers` | 1 | Mapped | Commands and outward effects: Log every command run (always on). | Robin always logs; an imported 0 is shown but not honoured (HR-D9). |
+| `log_event_handlers` | 1 | Mapped | Commands and outward effects: Log every command run (always on). | Studio always logs; an imported 0 is shown but not honoured (HR-D9). |
 | `log_initial_states` | 0 | Kept | Whether the first state after a start is logged; no switch is specified. |  |
 | `log_current_states` | 1 | Kept | Whether current states are logged at each restart; no switch is specified. |  |
 | `log_external_commands` | 1 | Kept | Logging of commands arriving by the external command file. | Depends on the open decision about the external command file. |
@@ -290,7 +290,7 @@ Rules for every row. Importing a value never switches on an outward effect: comm
 | `global_host_event_handler` | none | Mapped | Commands and outward effects: Event handlers (choice of command, field to be added). | Needs an approved command version (HR-D18). |
 | `global_service_event_handler` | none | Mapped | Commands and outward effects: Event handlers (choice of command, field to be added). | As global_host_event_handler. |
 | `retain_state_information` | 1 | Mapped | Remembering: Keep state over a restart. |  |
-| `state_retention_file` | none | Skipped | Robin keeps state in its own store; reading an old Nagios retention file is the optional HR-NAG-IMP-04. | The path is not used. |
+| `state_retention_file` | none | Skipped | Studio keeps state in its own store; reading an old Nagios retention file is the optional HR-NAG-IMP-04. | The path is not used. |
 | `retention_update_interval` | 60 minutes | Mapped | Remembering: Keep state over a restart, how often to save (field to be added). |  |
 | `use_retained_program_state` | 1 | Mapped | Remembering: Keep state over a restart. | One switch covers all three use_retained settings. |
 | `use_retained_scheduling_info` | 0 (sample: 1) | Mapped | Remembering: Keep state over a restart. | As use_retained_program_state. |
@@ -302,15 +302,15 @@ Rules for every row. Importing a value never switches on an outward effect: comm
 | `retained_contact_host_attribute_mask` | 0 | Kept | As above, for contact host settings. |  |
 | `retained_contact_service_attribute_mask` | 0 | Kept | As above, for contact service settings. |  |
 | `interval_length` | 60 seconds | Kept | Length of one interval unit; every interval in the object files is a count of these. | Import uses it to turn object intervals into real time, so values are not misread. |
-| `service_inter_check_delay_method` | s (smart) | Skipped | Robin decides how to spread checks (Checking, Checks at the same time: Robin decides). |  |
+| `service_inter_check_delay_method` | s (smart) | Skipped | Studio decides how to spread checks (Checking, Checks at the same time: Studio decides). |  |
 | `host_inter_check_delay_method` | s (smart) | Skipped | As service_inter_check_delay_method. |  |
-| `max_service_check_spread` | 30 minutes | Mapped | Checking: Spread first checks over. | Robin has one spread field; a differing host value is carried and noted. |
+| `max_service_check_spread` | 30 minutes | Mapped | Checking: Spread first checks over. | Studio has one spread field; a differing host value is carried and noted. |
 | `max_host_check_spread` | 30 minutes | Mapped | Checking: Spread first checks over. | See max_service_check_spread. |
-| `service_interleave_factor` | s (smart) | Skipped | Robin's scheduler orders checks itself. |  |
-| `max_concurrent_checks` | 0 (no limit) | Mapped | Checking: Checks at the same time. | 0 maps to Robin decides. |
+| `service_interleave_factor` | s (smart) | Skipped | Studio's scheduler orders checks itself. |  |
+| `max_concurrent_checks` | 0 (no limit) | Mapped | Checking: Checks at the same time. | 0 maps to Studio decides. |
 | `check_result_reaper_frequency` | 10 seconds | Mapped | Checking: Collect results every. |  |
 | `max_check_result_reaper_time` | 30 seconds | Kept | Longest single result-collection pass. | Field to be added in Checking if wanted. |
-| `check_result_path` | none | Skipped | Nagios passes results between processes as files; Robin keeps results in its own store (listed on screen 25). |  |
+| `check_result_path` | none | Skipped | Nagios passes results between processes as files; Studio keeps results in its own store (listed on screen 25). |  |
 | `max_check_result_file_age` | 3600 seconds | Skipped | Age limit for those result files. |  |
 | `cached_host_check_horizon` | 15 seconds | Kept | How old a host state may be and still be reused instead of checking again. |  |
 | `cached_service_check_horizon` | 15 seconds | Kept | As cached_host_check_horizon, for services. |  |
@@ -318,14 +318,14 @@ Rules for every row. Importing a value never switches on an outward effect: comm
 | `enable_predictive_service_dependency_checks` | 1 | Kept | Extra service checks to settle dependencies. |  |
 | `soft_state_dependencies` | 0 | Kept | Whether dependencies count soft states. |  |
 | `time_change_threshold` | 900 seconds | Kept | Size of a system clock jump that triggers a reschedule. |  |
-| `auto_reschedule_checks` | 0 | Skipped | Nagios marks this experimental; Robin's scheduler balances load itself. |  |
+| `auto_reschedule_checks` | 0 | Skipped | Nagios marks this experimental; Studio's scheduler balances load itself. |  |
 | `auto_rescheduling_interval` | 30 seconds | Skipped | As auto_reschedule_checks. |  |
 | `auto_rescheduling_window` | 180 seconds | Skipped | As auto_reschedule_checks. |  |
 | `check_for_orphaned_services` | 1 | Kept | Detection of service checks that started and never returned. |  |
 | `check_for_orphaned_hosts` | 1 | Kept | As above, for hosts. |  |
 | `translate_passive_host_checks` | 0 | Kept | Whether a pushed host result is judged by its reachability, not taken as given. | Applies to passive intake. |
 | `passive_host_checks_are_soft` | 0 | Kept | Whether a pushed host result starts as a soft state. | Applies to passive intake. |
-| `enable_environment_macros` | 1 | Kept | Whether macro values are also given to plugins as environment variables. | Robin's macro escaping under HR-D9 still applies. |
+| `enable_environment_macros` | 1 | Kept | Whether macro values are also given to plugins as environment variables. | Studio's macro escaping under HR-D9 still applies. |
 | `allow_empty_hostgroup_assignment` | 0 | Kept | Whether a group may be empty when an object names it. | Used by Check config (HR-NAG-CFG-15). |
 | `service_check_timeout` | 60 seconds | Mapped | Checking: Service check timeout. |  |
 | `service_check_timeout_state` | c (critical) | Kept | The state given to a service whose check timed out. | Field to be added in Checking if wanted. |
@@ -340,10 +340,10 @@ Rules for every row. Importing a value never switches on an outward effect: comm
 | `ocsp_command` | none | Mapped | Commands and outward effects: Hand each result to a command (command choice, field to be added). | Needs command execution on. |
 | `obsess_over_hosts` | 0 | Mapped | Commands and outward effects: Hand each result to a command. | As obsess_over_services. |
 | `ochp_command` | none | Mapped | Commands and outward effects: Hand each result to a command (command choice, field to be added). | Needs command execution on. |
-| `process_performance_data` | 0 | Mapped | Remembering: Performance data. | Robin parses and stores it for graphs (HR-NAG-CHK-07). |
-| `host_perfdata_command` | none | Kept | A command that receives each host's performance data. | Robin stores the data itself; no hand-off command in 0.4. |
+| `process_performance_data` | 0 | Mapped | Remembering: Performance data. | Studio parses and stores it for graphs (HR-NAG-CHK-07). |
+| `host_perfdata_command` | none | Kept | A command that receives each host's performance data. | Studio stores the data itself; no hand-off command in 0.4. |
 | `service_perfdata_command` | none | Kept | As host_perfdata_command, for services. |  |
-| `host_perfdata_file` | none | Skipped | Robin does not write performance-data files for outside graphers. |  |
+| `host_perfdata_file` | none | Skipped | Studio does not write performance-data files for outside graphers. |  |
 | `service_perfdata_file` | none | Skipped | As host_perfdata_file. |  |
 | `host_perfdata_file_template` | (built-in line) | Skipped | Layout of those files. |  |
 | `service_perfdata_file_template` | (built-in line) | Skipped | As above. |  |
@@ -362,16 +362,16 @@ Rules for every row. Importing a value never switches on an outward effect: comm
 | `low_service_flap_threshold` | 20.0 percent | Mapped | Stale results and flapping: Services start / stop at (stop value). |  |
 | `high_service_flap_threshold` | 30.0 percent | Mapped | Stale results and flapping: Services start / stop at (start value). |  |
 | `low_host_flap_threshold` | 20.0 percent | Mapped | Stale results and flapping: Hosts start / stop at (stop value). |  |
-| `high_host_flap_threshold` | 30.0 percent | Mapped | Stale results and flapping: Hosts start / stop at (start value). | Robin's Looks back over 21 checks has no Nagios option; Nagios fixes it at 21. |
-| `date_format` | us | Skipped | Robin shows dates in the person's own language and format (15 locales). |  |
+| `high_host_flap_threshold` | 30.0 percent | Mapped | Stale results and flapping: Hosts start / stop at (start value). | Studio's Looks back over 21 checks has no Nagios option; Nagios fixes it at 21. |
+| `date_format` | us | Skipped | Studio shows dates in the person's own language and format (15 locales). |  |
 | `use_timezone` | none (system zone) | Kept | The time zone given to the engine and to macros. |  |
 | `illegal_object_name_chars` | (sample list of symbols) | Kept | Characters not allowed in object names. | Import reports names that break it. |
-| `illegal_macro_output_chars` | (sample list of symbols) | Kept | Characters removed from macro values before a command runs. | Robin's own escaping (HR-D9) applies as well. |
+| `illegal_macro_output_chars` | (sample list of symbols) | Kept | Characters removed from macro values before a command runs. | Studio's own escaping (HR-D9) applies as well. |
 | `use_regexp_matching` | 0 | Kept | Whether object files may use pattern matching in names. | Import honours it when reading the files. |
 | `use_true_regexp_matching` | 0 | Kept | Whether such patterns are full regular expressions. | As use_regexp_matching. |
 | `admin_email` | none | Kept | Value of the $ADMINEMAIL$ macro. | Used when commands are shown or run. |
 | `admin_pager` | none | Kept | Value of the $ADMINPAGER$ macro. |  |
-| `check_for_updates` | 1 | Obsolete | Removed in later 4.x releases; Robin never contacts Nagios sites. |  |
+| `check_for_updates` | 1 | Obsolete | Removed in later 4.x releases; Studio never contacts Nagios sites. |  |
 | `bare_update_check` | 0 | Obsolete | Removed together with check_for_updates. |  |
 | `enable_embedded_perl` | 1 | Obsolete | Embedded Perl left Nagios Core in 4.x. |  |
 | `use_embedded_perl_implicitly` | 1 | Obsolete | As enable_embedded_perl. |  |
@@ -395,7 +395,7 @@ Rules for every row. Importing a value never switches on an outward effect: comm
 
 ## 6. Database-aware services (HR-DB, HR-D11)
 
-Built-in service types on Robin's own drivers, tied to the host that carries the database and usable in any Nagios object (service, dependency, escalation, report):
+Built-in service types on Studio's own drivers, tied to the host that carries the database and usable in any Nagios object (service, dependency, escalation, report):
 
 * Connection up and latency.
 * Replication lag and replica state.
@@ -419,30 +419,30 @@ A database service and its host's services appear together, so "database slow wh
 
 ## 8. Prometheus (after Alpha 0.4)
 
-The owner included Prometheus exporters in the source list. Under HR-D2 it is not called supported until its feature list is complete. A separate parity matrix will be written for it (scraping, labels, queries, alert rules, recording rules, targets) before it is offered. Until then Robin may read an exporter's metrics as a plain check source **without** claiming Prometheus support.
+The owner included Prometheus exporters in the source list. Under HR-D2 it is not called supported until its feature list is complete. A separate parity matrix will be written for it (scraping, labels, queries, alert rules, recording rules, targets) before it is offered. Until then Studio may read an exporter's metrics as a plain check source **without** claiming Prometheus support.
 
 ## 9. Platforms (HR-D10)
 
-* The check scheduler, state engine and store are one cross-platform engine in the Robin process, independent of the user interface.
+* The check scheduler, state engine and store are one cross-platform engine in the Studio process, independent of the user interface.
 * **Linux:** built and checked here. **Windows and macOS:** the platform teams must supply and qualify the engine, the plugin-folder rules, the escaping of macro values for each shell, and the resident behaviour. Plugins that are Unix programs will not run on Windows; Windows targets are checked remotely (NRPE with NSClient++) or with Windows-native plugins the user installs.
 * No claim of Windows or macOS support is made until their evidence exists.
 
 ## 10. Security
 
-* **Command execution is off until an administrator turns it on** (HR-D9); defining a command needs a specific permission; commands run only from configured folders; the Robin user runs them; macro values are escaped for the command's shell; every run is logged with who defined the command.
+* **Command execution is off until an administrator turns it on** (HR-D9); defining a command needs a specific permission; commands run only from configured folders; the Studio user runs them; macro values are escaped for the command's shell; every run is logged with who defined the command.
 * Credentials for NRPE, SSH-style access or SNMP-style access are in the encrypted store, referenced by id.
 * An exported configuration never contains a credential or a resource macro value.
-* Intake of passive results (HR-NAG-CHK-06) needs a network listener on the Robin machine: off by default, authenticated, with a token per sender (section 11).
+* Intake of passive results (HR-NAG-CHK-06) needs a network listener on the Studio machine: off by default, authenticated, with a token per sender (section 11).
 * Checks are read-only by design; event handlers that change things are the user's own commands under the rules above.
 * Row, column and domain security still waits for SBsql.
 
 ## 11. Decisions answered, 2026-12-03
 
 1. **Passive results:** in 0.4, off by default, token per sender (HR-D14).
-2. **External command interface** (a local file or pipe taking Nagios external commands): **not in 0.4.** Robin's action interface provides the same effects (HR-NAG-CTL-05). **Tension to resolve:** HR-D2 says a supported tool is supported in full. Until the file interface exists, Robin must not describe its Nagios support as complete; it says "Nagios Core compatible, except the external command file interface". The owner may prefer to include the interface in 0.4.
+2. **External command interface** (a local file or pipe taking Nagios external commands): **not in 0.4.** Studio's action interface provides the same effects (HR-NAG-CTL-05). **Tension to resolve:** HR-D2 says a supported tool is supported in full. Until the file interface exists, Studio must not describe its Nagios support as complete; it says "Nagios Core compatible, except the external command file interface". The owner may prefer to include the interface in 0.4.
 3. **Scale target:** 500 hosts and 5,000 services (HR-D15).
 4. **Retention defaults:** full samples 14 days, hourly summaries 90 days, daily summaries 2 years, each configurable.
-5. **Contacts:** may be linked to a Robin user or be a plain address.
+5. **Contacts:** may be linked to a Studio user or be a plain address.
 6. **Plugin sourcing** on Windows and macOS: documented installation of the monitoring-plugins package for each system; Windows targets through NSClient++.
 7. **Conformance:** a real Nagios Core may be run as an external comparison in tests, never shipped.
 8. **Status map:** in 0.4, on `network.basic@1` with hosts and their parents.
@@ -470,7 +470,7 @@ Owner answers on the added parity screens (`docs/UI_HEALTH_REPORTER_SCREENS.md`,
 * **HR-D19 Dependencies are separate from parents:** a parent makes its children UNREACHABLE; a dependency only holds back checks or messages while the child keeps its last state and the log says why.
 * **HR-D20 Stale passive results:** a passive check that stops reporting shows **UNKNOWN, STALE: not heard since <time>**, never OK, and counts as **unknown time** in availability reports. Freshness is an engine setting with an extra wait per object.
 * **HR-D21 Checks switched off on one object** show **UNKNOWN "checks off"**, never OK, and count as unknown time.
-* **HR-D22 Export to Nagios format omits Robin-only items** (the built-in database services have no plugin); they are listed in the export preview as *not exported*. Containment is written as a custom field `_PLACE` (**proposed**).
+* **HR-D22 Export to Nagios format omits Studio-only items** (the built-in database services have no plugin); they are listed in the export preview as *not exported*. Containment is written as a custom field `_PLACE` (**proposed**).
 * **HR-D23 The passive listener is off by default** (HR-D14); the export and import wizards have no left drawer; the full event log is on the Engine surface.
 
 ## 11d. Decisions from the gap review, 3 December 2026
@@ -479,10 +479,10 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md`:
 
 * **HR-D24 "Unhandled"** (HR-NAG-VIEW-02; GAP-HR-02). A problem is **unhandled** when it is in a problem state (hosts: DOWN or UNREACHABLE; services: WARNING, CRITICAL or UNKNOWN), is **not acknowledged**, is **not in scheduled downtime**, and, for a service, its **host is UP**. Hard and soft states both count and the state type is shown.
 * **HR-D25 Stale passive checks** (HR-NAG-CHK-06; GAP-HR-12). "Expected every" is set in **minutes** per passive check; the extra wait defaults to **60 seconds** (as Nagios freshness); at stale time the state becomes **UNKNOWN, STALE** (HR-D20) and **notifies under the object's normal UNKNOWN rules**.
-* **HR-D26 Passive intake** (HR-D14; GAP-HR-19). An **HTTPS listener in the style of NRDP**: a sender token plus a list of results (host, service, state, output, performance data). **Off by default.** Robin generates the certificate, which an administrator can replace; the **administrator sets the port** (none until then). Each token lists the **hosts or groups it may report for**; other results are rejected and logged. A fixed per-sender rate limit applies. The older NSCA wire format is not offered.
+* **HR-D26 Passive intake** (HR-D14; GAP-HR-19). An **HTTPS listener in the style of NRDP**: a sender token plus a list of results (host, service, state, output, performance data). **Off by default.** Studio generates the certificate, which an administrator can replace; the **administrator sets the port** (none until then). Each token lists the **hosts or groups it may report for**; other results are rejected and logged. A fixed per-sender rate limit applies. The older NSCA wire format is not offered.
 * **HR-D27 Control permissions** (GAP-HR-05, GAP-HR-15). **Acknowledge, schedule downtime and force a check** are held by ordinary users (editors). **Switching global features, defining commands, approving a command version, running a command once and enabling event handlers** are administrator-only. Keys are in `docs/PERMISSION_REGISTER.md`.
 * **HR-D28 Acknowledge to incident** (GAP-HR-04; with PM-D25). The incident is created with the title "<object>: <state>", severity from the state (CRITICAL or DOWN high, WARNING medium), the current on-call name as assignee, the object's runbook link if one exists, and the acknowledge time as its start.
-* **HR-D29 Main configuration options** (HR-NAG-CFG-14, HR-NAG-IMP-01; GAP-HR-10, GAP-HR-17). Every valid `nagios.cfg` option that Robin does not map to an Engine settings field is **kept as a carried setting**: stored unchanged, shown read-only in Engine settings, and written back on export, so a round trip loses nothing. Each option's disposition (Mapped, Kept, Skipped, Obsolete) is listed in section 5.11.
+* **HR-D29 Main configuration options** (HR-NAG-CFG-14, HR-NAG-IMP-01; GAP-HR-10, GAP-HR-17). Every valid `nagios.cfg` option that Studio does not map to an Engine settings field is **kept as a carried setting**: stored unchanged, shown read-only in Engine settings, and written back on export, so a round trip loses nothing. Each option's disposition (Mapped, Kept, Skipped, Obsolete) is listed in section 5.11.
 
 ## 11e. Decisions from the gap review, second round, 3 December 2026
 
@@ -490,17 +490,17 @@ Owner approved these proposed defaults from `docs/SPEC_GAP_REGISTER.md` (each as
 
 * **HR-D30 Per-object switches** (GAP-HR-06). Per-object switches are state, not configuration: stored in the state store, kept over a restart as Nagios retains them, left out of the Nagios export, no switch-back time in 0.4; "Differs from global" lists the objects whose switch differs.
 * **HR-D31 Report options** (GAP-HR-07). Start with the chips of decision 15 (period, downtime handling, hard states only) plus Nagios's assumed initial state and assumed state during program downtime (both defaulting to unspecified and "yes"), and top 25 for summaries; add the other Nagios options (histogram statistics and breakdown, trends zoom) as each report is built.
-* **HR-D32 Time periods** (GAP-HR-08). The editor holds weekly ranges per day, date exceptions, excluded periods and a time zone (default the Robin user's); daylight saving follows the zone rules.
+* **HR-D32 Time periods** (GAP-HR-08). The editor holds weekly ranges per day, date exceptions, excluded periods and a time zone (default the Studio user's); daylight saving follows the zone rules.
 * **HR-D33 Contact channels** (GAP-HR-09). Each contact has channels (tray, e-mail, command), each with its own period, states and notification options as in Nagios; the command channel works only when command execution is on (HR-D9).
 * **HR-D34 Contact groups screen** (GAP-HR-11). Draw the one row without a screen (contact groups, CFG-06) next to the contacts screen; the rest are covered.
 * **HR-D35 Group views** (GAP-HR-13). Service groups appear in the grid as one row per group listing its member services with their states, as the Nagios group grid does.
 * **HR-D36 Dependencies** (GAP-HR-14). Use the Nagios meanings in plain words: execution and notification failure criteria are each a set of states, inheritance through a chain is off by default (as `inherits_parent`), and the dependency period is optional.
-* **HR-D37 Export** (GAP-HR-22). Export writes one file per object type in Nagios definition syntax; Robin-only fields are left out and the preview lists them as "not exported"; built-in database services are omitted (HR-D22); `_PLACE` carries containment as proposed in HR-D22.
+* **HR-D37 Export** (GAP-HR-22). Export writes one file per object type in Nagios definition syntax; Studio-only fields are left out and the preview lists them as "not exported"; built-in database services are omitted (HR-D22); `_PLACE` carries containment as proposed in HR-D22.
 
 ## 12. Acceptance (proposed)
 
 1. **Import and round trip.** A set of real Nagios configurations (small, medium and one with templates, dependencies and escalations) imports with a report of anything changed, and exports to files Nagios Core accepts that behave the same.
-2. **Behaviour conformance.** For the same configuration and a scripted sequence of plugin results, Robin's soft and hard state changes, flapping, notifications, escalations, downtime effects and reachability decisions match a reference run of Nagios Core (the reference is an external test oracle, not shipped).
+2. **Behaviour conformance.** For the same configuration and a scripted sequence of plugin results, Studio's soft and hard state changes, flapping, notifications, escalations, downtime effects and reachability decisions match a reference run of Nagios Core (the reference is an external test oracle, not shipped).
 3. **Parity.** Every row of section 5 is built, reachable from a menu, and has a test.
 4. **Database services.** Each service in section 6 works for each of the six supported engines, or says plainly that the engine cannot provide it.
 5. **Resident.** A seven-day run, minimised and locked, with a stated check load and bounded memory, keeps checking and delivers an alert to the tray.
@@ -545,11 +545,11 @@ The first work area of the visual specification (`docs/visual-specification/heal
 
 Import and export of a Nagios configuration (HR-NAG-IMP-01 and IMP-03) is reachable from *Import and export* in the Monitor Navigator.
 
-* **Import:** the person types the path of the main configuration file on this machine; *Preview* reads it and reports what was not taken, keeping nothing; *Import* keeps it and replaces the configuration Robin holds (enabled only after a preview). An import never switches command execution on (HR-D9). Routes: `POST /cdeadmin/health/import` (`apply` false is the preview). Code reads through the existing `read_configuration`, which now accepts `store=None` for a preview.
+* **Import:** the person types the path of the main configuration file on this machine; *Preview* reads it and reports what was not taken, keeping nothing; *Import* keeps it and replaces the configuration Studio holds (enabled only after a preview). An import never switches command execution on (HR-D9). Routes: `POST /cdeadmin/health/import` (`apply` false is the preview). Code reads through the existing `read_configuration`, which now accepts `store=None` for a preview.
 * **Export:** `GET /cdeadmin/health/export` returns the configuration kept as Nagios files in one zip. Resource macro values are not held, so are never written.
 * **Permission:** both need `hr.config.import` (administrators hold it). The key is the proposal in `docs/PERMISSION_REGISTER.md`; **the owner has not approved the name**, so it may be renamed.
 * **Still disabled, with reasons:** Map macros (HR-NAG-IMP-02), Export state (IMP-04). The command-line commands remain and do the same reading.
-* **Not done:** upload from the browser (the path is on the machine that runs Robin, which is the same machine for the desktop application); the controls marked [NEW] there (Merge or replace, Icinga and Zabbix formats, Preview and Not exported for export).
+* **Not done:** upload from the browser (the path is on the machine that runs Studio, which is the same machine for the desktop application); the controls marked [NEW] there (Merge or replace, Icinga and Zabbix formats, Preview and Not exported for export).
 * **Verified by:** `tools/tests/test_health_status.py` (permission refusal, preview keeps nothing, import, export zip, against a real temporary `health.fdb`) and `HealthReporterStatus.spec.jsx`. Not seen in the running application.
 
 ## Control built (first part), 27 December 2026
@@ -586,9 +586,9 @@ The engine now decides who would be told about a change and logs it, and the Not
 
 ## Tray delivery built, 27 December 2026
 
-A decided notice now reaches the **tray** (HR-NAG-NOT-01, HR-D33, in part). E-mail and notification commands are still not built, so nothing leaves Robin.
+A decided notice now reaches the **tray** (HR-NAG-NOT-01, HR-D33, in part). E-mail and notification commands are still not built, so nothing leaves Studio.
 
-* **Linking a contact to a person:** a contact with the custom variable `_ROBIN_USER` (the Robin user's id) is delivered to that user's attention feed (`docs/USER_DASHBOARD.md` section 6); the dashboard's Needs attention tile and the tray read it. The link is a Nagios-compatible custom variable, so it survives export; a form for it waits for the contact forms. A contact with no link is logged as "not delivered: the contact is not tied to a Robin user".
+* **Linking a contact to a person:** a contact with the custom variable `_ROBIN_USER` (the Studio user's id) is delivered to that user's attention feed (`docs/USER_DASHBOARD.md` section 6); the dashboard's Needs attention tile and the tray read it. The link is a Nagios-compatible custom variable, so it survives export; a form for it waits for the contact forms. A contact with no link is logged as "not delivered: the contact is not tied to a Studio user".
 * **Behaviour:** a problem raises one open item per object (`health:<object>`), severity critical for DOWN and CRITICAL and warning for the rest; a reminder updates the item; a recovery clears it and the clearing stays in the feed; flapping is `info`. Each log row records what happened ("delivered to the tray of user N" or why not); a fault writing the feed never stops checking.
 * **Where it runs:** the engine (`flask cde-health-run`) delivers; the screens only read. The engine writes the same shell store the dashboard reads, so the engine and the web application must use the same configuration.
 * **Not built:** e-mail, notification commands (HR-D9), per-contact channels with their own options and periods (HR-D33 in full), acknowledging from the tray into Health Reporter, and any check that the tray shows the item in a real Electron window (the tray itself is unverified, `docs/USER_DASHBOARD.md`).
@@ -627,7 +627,7 @@ The Configure editor now has named fields and pick-lists instead of attribute ro
 * **Pick-lists draw on what is defined:** check, notification and period fields offer the defined commands and time periods; parents, groups, members, contacts and templates offer the defined hosts, groups, contacts and templates of the right kind (`GET /cdeadmin/health/config/names`). A value that is not defined is flagged beside the field, and the host still refuses a save that would add that error.
 * **Check command** is a choice of command plus its arguments (`name!arg1!arg2`). Named fields per command need the macro reference and are not built.
 * **Inherited values** show where they came from beside the field ("from generic: ping"). Templates use the fields of their kind with a template name.
-* **Nothing is lost:** attributes a kind has no field for (weekday rows, `_` custom variables, unusual options) stay as editable rows under "Other attributes" and are saved with the rest. The contact form has the Robin user id (`_robin_user`) that ties a contact to a tray.
+* **Nothing is lost:** attributes a kind has no field for (weekday rows, `_` custom variables, unusual options) stay as editable rows under "Other attributes" and are saved with the rest. The contact form has the Studio user id (`_robin_user`) that ties a contact to a tray.
 * **Not built:** the calendar-style time period editor (time periods, dependencies and escalations still use attribute rows), the parent dependency tree, a form per custom variable, macro pick-lists, and bulk edit. Not seen in the running application.
 
 ## Time period editor built (first part), 27 December 2026
@@ -661,7 +661,7 @@ Escalations now change who is told and how often (HR-NAG-NOT-03, HR-NAG-CFG-12),
 
 ## Attachments on monitored items built (first part), 27 December 2026
 
-Hosts, services, host groups and service groups can carry photos, documents and links (HR-ATT-01, 02, 03, 06, in part), through the shared attachment capability (`docs/ATTACHMENTS.md` section 7). The Attachments panel is in the detail of a chosen host or service, and **Photo** and **Document** in Handle open the attach form. Photos show as thumbnails and open full size; they are stored in the local Robin store (`designs.fdb`), never in DDN or Git, and never leave Robin automatically (HR-ATT-06). A photo can be marked sensitive and is then hidden from anyone without the permission (HR-ATT-07, in part).
+Hosts, services, host groups and service groups can carry photos, documents and links (HR-ATT-01, 02, 03, 06, in part), through the shared attachment capability (`docs/ATTACHMENTS.md` section 7). The Attachments panel is in the detail of a chosen host or service, and **Photo** and **Document** in Handle open the attach form. Photos show as thumbnails and open full size; they are stored in the local Studio store (`designs.fdb`), never in DDN or Git, and never leave Studio automatically (HR-ATT-06). A photo can be marked sensitive and is then hidden from anyone without the permission (HR-ATT-07, in part).
 
 * **Not built:** attachments on the levels of the containment hierarchy (the hierarchy itself is not built), a photo added to a comment, acknowledgement or downtime (HR-ATT-04), use in a report or an incident (HR-ATT-05), thumbnails on group views and racks, and removal of location data from a photo. Whether the owner key names `attachment.*` stay is the owner's decision.
 

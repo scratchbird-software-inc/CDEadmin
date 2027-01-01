@@ -1,20 +1,34 @@
-# ScratchRobin How-To Guides & Feature Manuals
+# How-To Guides for ScratchBird Studio
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked by a program (`tools/doc_labels.py`-style scan, run that day): 30 of 31 names are present in the source; the one not found is an engine version string (`Firebird 5.0.4`), which is a pin, not a label. The guide links it lists resolve (`tools/doc_check.py`).*
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*
 
-Practical step-by-step manuals with live screenshots for ScratchRobin's multi-engine database design, query authoring, custom datatypes/domains, and administration workflows.
+These guides show some tasks in ScratchBird Studio (Studio for short), one step at a time. They are written for people who know a little SQL.
 
----
+Studio is not released yet. The labels in the guides were compared with the source on the date above, but the steps were not followed in the program that day. Many pictures are still missing, and their places are marked *Screenshot to be added*. The pictures that are there show the earlier name, ScratchRobin.
 
-## Visual Query Authoring
-
-- [Building CTE, Recursive CTE, and Window Queries in the Visual Builders](visual-builder-cte-and-window-queries.md) — Step-by-step walkthrough with screenshots covering **Show system objects** (off by default), staged `WITH` and `WITH RECURSIVE` Common Table Expressions (Anchor + `[↻ SELF]` recursive join + termination guards), `OVER (...)` window analytics, `ROWS` / `RANGE` / `GROUPS` frame bounds, reusable `WINDOW` clauses, and 1-click post-window outer filtering.
+**PostgreSQL opens an older tree and older forms first.** For the PostgreSQL guides, right-click the server and choose **Browse with the provider tree**.
 
 ---
 
-## Custom Datatypes, Domains & Constraint Variations (Core Six Engines)
+## Building queries
 
-- [Core Six Custom Datatypes, Domains & Constraint Overview](custom-datatypes-and-domains-overview.md) — Engine capability matrix (`PostgreSQL 18.3`, `Firebird 5.0.4`, `DuckDB 1.5.2`, `MySQL 9.7`, `MariaDB 12.2`, `SQLite 3.53`), `SR-F` form mapping, Create / Alter / Drop lifecycle summary, and constraint equivalence patterns.
-- [PostgreSQL Domains & Custom Types (`ENUM`, `COMPOSITE`, `RANGE`)](postgresql-domains-and-custom-types.md) — Step-by-step manual with screenshots for `SR-F-020068` covering collated domains, multiple named `CHECK` constraints, deferred `NOT VALID` + online `VALIDATE CONSTRAINT` & `RENAME CONSTRAINT` (`Edit...`), array domains, `ENUM`, `COMPOSITE`, and `RANGE`/`MULTIRANGE` types, and safe `Drop...` (`OperationDialog` with `CASCADE` + typed confirmation).
-- [Firebird 5 Domains & Constraint Variations](firebird-domains-and-constraints.md) — Step-by-step manual with screenshots for `SR-F-020036` covering scalar, `UTF8` / `UNICODE_CI_AI` collated, multi-dimensional array (`[1:4, 1:2]`), and `BLOB SUB_TYPE TEXT` domains, `VALUE` check expressions, null-aware `CHECK` rules, atomic `ALTER DOMAIN` updates (`Edit...`), and safe `Drop...` (`OperationDialog`).
-- [DuckDB Custom Types (`ENUM`, `STRUCT`, `UNION`, `ALIAS` / `ARRAY`) & Constraints](duckdb-custom-types-and-constraints.md) — Step-by-step manual with screenshots for `SR-F-020026` covering dictionary `ENUM`s, composite `STRUCT`s, tagged `UNION`s, fixed-length `DOUBLE[4]` arrays, `COMMENT ON TYPE`, read-only `Inspect...`, `CREATE OR REPLACE TYPE`, safe `Drop...` (`OperationDialog`), and nested struct-member `CHECK` constraints.
+- [CTE, recursive CTE and window queries in the visual builder](visual-builder-cte-and-window-queries.md): build a query in stages, walk through a hierarchy, add window functions, and filter on their results.
+
+---
+
+## Custom types, domains and constraints
+
+- [Overview of the six databases](custom-datatypes-and-domains-overview.md): what each database has, and which form to use.
+- [PostgreSQL domains and custom types](postgresql-domains-and-custom-types.md): domains with several rules, and `ENUM`, `COMPOSITE` and `RANGE` types.
+- [Firebird domains and their constraints](firebird-domains-and-constraints.md): text, array and `BLOB` domains, and changing a rule.
+- [DuckDB custom types and constraints](duckdb-custom-types-and-constraints.md): `ENUM`, `STRUCT`, `UNION`, `ARRAY`, `MAP` and `ALIAS` types.
+
+---
+
+## Sequences and automatic keys
+
+- [Overview of the six databases](sequences-generators-and-identities-overview.md): what each database has, with examples for MySQL and SQLite.
+- [PostgreSQL sequences and identity columns](postgresql-sequences-and-identities.md)
+- [Firebird generators, sequences and identity columns](firebird-generators-sequences-and-identities.md)
+- [MariaDB sequences and `AUTO_INCREMENT`](mariadb-sequences-and-auto-increment.md)
+- [DuckDB sequences and default identifiers](duckdb-sequences-and-constraints.md)

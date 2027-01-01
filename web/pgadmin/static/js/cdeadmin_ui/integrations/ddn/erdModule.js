@@ -172,7 +172,7 @@ export function erdModuleDefinition() {
         toolbarActionCommand(
           'erd.designer.accept',
           'Accept ERD Version',
-          'Accept a save-point version with ScratchRobin and optional Git review policy.',
+          'Accept a save-point version with ScratchBird Studio and optional Git review policy.',
           'action.save'
         ),
       ],

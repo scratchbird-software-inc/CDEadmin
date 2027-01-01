@@ -109,7 +109,7 @@ def _setup_flask_app(app_root: Path, bins_1222: dict):
     config.CDEADMIN_MARIADB_GALERA_ROOT = str(app_root / 'galera-jobs')
 
     from pgadmin import create_app
-    app = create_app('ScratchRobin-MariaDB-Batch6-Qualification')
+    app = create_app('SBStudio-MariaDB-Batch6-Qualification')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     app.run_before_app_start()

@@ -354,7 +354,7 @@ class ReportSender:
             message['Cc'] = ', '.join(addrs['cc'])
         message['Subject'] = review['subject']
         message['Message-ID'] = make_msgid(domain='cdeadmin.local')
-        text = review['body'] or 'ScratchRobin attached the report "%s".' % review['report']['name']
+        text = review['body'] or 'ScratchBird Studio attached the report "%s".' % review['report']['name']
         message.set_content(text)
         for f in files:                                                       # the HTML body first: an alternative cannot be added after an attachment
             if f['format'] == 'html':

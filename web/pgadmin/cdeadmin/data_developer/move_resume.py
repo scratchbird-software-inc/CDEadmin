@@ -16,7 +16,7 @@ progress and a person can stop by not asking again; nothing runs in the backgrou
 * **The key** is chosen by the person for each table (columns that together identify a row). Before the transfer starts it is checked: no NULL in a key column and no repeated key,
   because paging on a key that repeats would skip rows without saying.
 * **A chunk is recorded as pending before it is committed.** If the commit gets no answer, or the process goes away between the commit and the checkpoint, the chunk is **unknown**:
-  it is never retried and nothing after it is written. Robin reads the target's row count and says which of the two possibilities it matches; the person settles it, and Robin refuses
+  it is never retried and nothing after it is written. Studio reads the target's row count and says which of the two possibilities it matches; the person settles it, and Studio refuses
   a settlement the count contradicts. The count is evidence only while nothing else writes to the table.
 * **A chunk that fails with a confirmed rollback** is not unknown: nothing of it was written. The transfer stays resumable.
 * The source is read as it is while the transfer runs: rows changed or added behind the paging are not promised. The count at the end is checked against what was written.
@@ -260,7 +260,7 @@ def settle(target: CopyEndpoint, state: dict, name: str, decision: str | None) -
     if decision not in ('applied', 'not_applied'):
         raise ResumeRefused('Say whether the chunk was applied or not applied.')
     if found['matches'] != decision:
-        raise ResumeRefused('The target holds %d new rows; that is %s. Robin will not settle the chunk as %s. Nothing was changed.' % (
+        raise ResumeRefused('The target holds %d new rows; that is %s. Studio will not settle the chunk as %s. Nothing was changed.' % (
             found['target_rows'], {'applied': 'what a written chunk would leave', 'not_applied': 'what an unwritten chunk would leave', None: 'neither of the two possibilities (%d or %d)' % (found['if_not_applied'], found['if_applied'])}[found['matches']],
             decision.replace('_', ' ')))
     if decision == 'applied' and table['pending']:

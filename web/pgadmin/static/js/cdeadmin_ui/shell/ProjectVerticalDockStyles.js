@@ -13,7 +13,7 @@ const STYLE_ELEMENT_ID = 'sr-vertical-dock-styles';
 
 /**
  * Clean-room PostgreSQL-licensed Vertical Rightward-Expanding Dock stylesheet
- * for ScratchRobin Area 2 (Side Menu Application Launcher).
+ * for ScratchBird Studio Area 2 (Side Menu Application Launcher).
  *
  * Matches the light/dark surface palette of `ProjectNavigationMenuStyles.js`
  * while keeping the Area 2 layout footprint fixed (`52px`) and allowing

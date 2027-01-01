@@ -131,7 +131,7 @@ def build(fmt: str, engine: str, parts: Sequence[Mapping[str, Any]], endpoint=No
         from ..spreadsheet.ods import write_ods
         content = write_ods([(p['table'], p['columns'], [[plain(v) for v in row] for row in p['rows']]) for p in parts])
     else:
-        lines = ['-- Exported by ScratchRobin. %d row(s) from %d table(s).' % (total, len(parts))]
+        lines = ['-- Exported by ScratchBird Studio. %d row(s) from %d table(s).' % (total, len(parts))]
         quote = '`' if engine in ('mysql', 'mariadb') else '"'
         name = lambda text: quote + str(text).replace(quote, quote * 2) + quote  # noqa: E731
         for part in parts:

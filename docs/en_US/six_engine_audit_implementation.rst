@@ -433,7 +433,7 @@ Firebird embedded: FB-EMB-database_statistics
 The embedded profile now surfaces ``database.database_statistics`` through the
 shared Firebird typed form and the existing authenticated visual-admin route.
 It remains a registered database-target operation. The local form title and
-notes identify the ScratchRobin host and approved local file; it does not open
+notes identify the ScratchBird Studio host and approved local file; it does not open
 the network server-service workspace or request network credentials. Other
 embedded Services operations remain excluded until implemented and qualified.
 
@@ -731,7 +731,7 @@ recompilation or replace existing statement machinery.
 The change affects this original connection, including its applicable attached
 schemas; it is neither a main-file property nor a default for future connections.
 It is not transaction state: rollback does not restore limits. Pending data and
-caller savepoints remain intact; ScratchRobin requests no commit or rollback.
+caller savepoints remain intact; ScratchBird Studio requests no commit or rollback.
 A successful or attempted setter invalidates prior native-work revisions;
 inspection and review do not. A missing postcondition returns unknown outcome,
 never an applied receipt or automatic retry. Inspect before deciding what to do
@@ -2526,7 +2526,7 @@ A minimal operator grant has this shape::
       }]
     }
 
-Admission requires an owned native PostgreSQL registration, ScratchRobin
+Admission requires an owned native PostgreSQL registration, ScratchBird Studio
 ``backup_admin`` permission, and independently computed application-host
 Administrator authority. The HTTP handler derives that authority from the
 current authenticated user and server mode; it is not a draft Boolean. These
@@ -2758,7 +2758,7 @@ database states use the canonical filename with a retained file descriptor and
 identity recheck instead. Those results report
 ``file_identity_race_fenced=false``: a filesystem administrator can replace a
 filename after its final check. This scope does not promise protection from
-concurrent changes made outside ScratchRobin. Canonical handling preserves
+concurrent changes made outside ScratchBird Studio. Canonical handling preserves
 native default delta filenames and prevents LINGER retaining a deleted alias.
 Engine13
 uses native file identity for database locks. Native qualification verifies
@@ -3164,7 +3164,7 @@ Embedded logical backup
 shared typed Firebird form retains single-file and ordered split-volume
 selection, byte capacities, native backup flags, include/skip patterns,
 parallel workers, statistics, verbose settings, key-holder/crypt plugin
-settings and task role. Embedded form labels identify the ScratchRobin host.
+settings and task role. Embedded form labels identify the ScratchBird Studio host.
 The embedded manifest declares ``backup_admin``; review and apply still require
 the caller's grant, in addition to filesystem and embedded-runtime authority.
 
@@ -3375,7 +3375,7 @@ In ``NEW_DATABASE`` mode (default), ``restore_database`` must not exist; native
 ``SEQUENCE`` is selected. In ``IN_PLACE`` mode, ``restore_database`` must be an
 existing approved offline database file (distinct from all backup inputs) with
 ``confirmation`` equal to the exact canonical ``restore_database`` filename;
-ScratchRobin releases its own idle catalog handles for that target before
+ScratchBird Studio releases its own idle catalog handles for that target before
 planning and apply without forcing active user sessions closed. Native
 ``IN_PLACE`` applies ordered increments, leaves ``MON$READ_ONLY=1``, resets the
 database GUID unless ``SEQUENCE`` is also selected, and rejects duplicate
@@ -3422,7 +3422,7 @@ Client-supplied file paths are never accepted by ``firebird_isql_context``.
 
 Before spawning Konsole or xterm, the desktop launcher verifies that its local
 Linux ``boot_id`` matches ``same_host_authority.boot_id`` (refusing remote
-desktop clients connected to a different ScratchRobin server host), rechecks
+desktop clients connected to a different ScratchBird Studio server host), rechecks
 ``filesystem_root`` and ``database`` ``realpath`` and ``(device, inode)``
 identity, verifies that the selected Firebird 5 ``isql`` runtime includes
 ``plugins/libEngine13.so``, refuses any ``password`` on embedded launches,
@@ -4212,6 +4212,6 @@ SQLite and DuckDB) are surfaced end to end without cross-commit regressions:
   passes with zero errors and zero lint ceiling increases; ``2,712`` graphical
   operations across ``27`` provider profiles pass
   ``test_cdeadmin_provider_object_coverage_gate.py``; and all ``371 / 371``
-  CDEadmin Jest suites pass. Detailed receipts are recorded in
+  ScratchBird Studio Jest suites pass. Detailed receipts are recorded in
   ``SIX_ENGINE_FULL_AUDIT_AND_GUI_PARITY.md`` and
   ``six-engine-full-audit-and-gui-parity.json`` in the designated work area.

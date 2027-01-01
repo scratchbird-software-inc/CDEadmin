@@ -63,7 +63,7 @@ def _fold(value: str) -> str:
 def normalize(value: Any, fallback: str | None = None) -> str | None:
     """The BCP 47 code of a language written in any accepted spelling, else ``fallback``.
 
-    A region or script that is not listed falls back to its language (``fr-CA`` -> ``fr``), as the DDN pack does; Chinese is matched by script."""
+    A region or script that is not listed falls back to its language (``fr-CA`` -> ``fr``), as the SBN pack does; Chinese is matched by script."""
     if not isinstance(value, str) or not value.strip():
         return fallback
     folded = _fold(value)

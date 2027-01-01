@@ -2,7 +2,7 @@
 // CDEadmin AI tool catalog, host-backed.
 //
 // The host publishes the tools a model is offered and carries out a tool call. It offers only the commands a host route
-// carries: ScratchRobin commands that run in the browser are not AI-eligible (owner rule), so the page no longer publishes or
+// carries: ScratchBird Studio commands that run in the browser are not AI-eligible (owner rule), so the page no longer publishes or
 // runs them for an AI. The page holds no tool registry of its own: Discovery search and the other read tools a model may
 // use are carried by the host (its index, its decisions).
 /////////////////////////////////////////////////////////////
@@ -33,7 +33,7 @@ export class AIHostToolCatalog {
   /** A proposal exists only for a tool the host offers this person now. */
   async propose({commandId, arguments: args}, context={}) {
     const offered = (await this.host.tools(scopeOf(context))).tools.find((tool) => tool.commandId === commandId);
-    if(!offered) throw new Error('The requested ScratchRobin command is not AI-eligible.');
+    if(!offered) throw new Error('The requested ScratchBird Studio command is not AI-eligible.');
     return immutable({schema: 'cdeadmin.ai-command-proposal.v1', commandId: offered.commandId,
       arguments: immutable({...args}), riskClass: offered.riskClass, authority: 'host'});
   }

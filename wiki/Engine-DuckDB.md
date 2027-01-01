@@ -1,8 +1,10 @@
-# DuckDB in ScratchRobin Alpha 0.4
+# DuckDB in ScratchBird Studio Alpha 0.4
 
-DuckDB is a small database that lives in a single file on your computer. It has no server to install and no user accounts. It is popular for analysing data, for example reading spreadsheets-style CSV files or Parquet files. ScratchRobin lets you register a DuckDB file, browse what is inside, edit tables and data, run SQL, and export or copy the data. Each DuckDB file is one connection.
+DuckDB is a small database that lives in a single file on your computer. It has no server to install and no user accounts. It is popular for analysing data, for example reading spreadsheets-style CSV files or Parquet files. ScratchBird Studio lets you register a DuckDB file, browse what is inside, edit tables and data, run SQL, and export or copy the data. Each DuckDB file is one connection.
 
-**Versions.** ScratchRobin supports DuckDB 1.5 and 2.0. Version 2.0.1 is the reference version the app is designed against. Version 1.5.2 is also tested, and both must pass the tests. The DuckDB library that ships with this alpha is 1.5.2. Moving the shipped library to 2.0 is waiting on an owner decision. DuckDB 1.4 and older are not supported.
+**Before you start.** No Studio package brings the DuckDB client library yet, because the list of parts that the installers use does not name it (finding 354). Today only the developer set-up installs it. A person who installs a package cannot open a DuckDB connection.
+
+**Versions.** Studio supports DuckDB 1.5 and 2.0. Version 2.0.1 is the reference version the app is designed against. Version 1.5.2 is also tested, and both must pass the tests. The developer set-up uses 1.5.2. Whether to move it to 2.0 is not decided yet. DuckDB 1.4 and older are not supported.
 
 ## At a glance
 
@@ -15,9 +17,9 @@ Counts recounted 13 Dec 2026 from the source code.
 | Tools and menu openers declared for DuckDB | 29 |
 | Test files with DuckDB in the name | 46 |
 
-**Status legend.** Implemented = built, in the app, tests exist. In progress = built or partly built but depends on an outside tool or is not yet proven live. Planned = not yet built, intended. Not planned = deliberately out, with reason.
+**Status legend.** Implemented = built and in the app, and automated tests exist. In progress = only partly there, dependent on an outside tool, or not yet proven. Planned = not yet built, intended. Not planned = deliberately out, with the reason.
 
-Note that we have not recorded a browser run of every DuckDB screen. "Implemented" here means the feature is built and tested against real DuckDB files, not that every screen has been clicked through by a person.
+"Implemented" does not mean that a person has tried it. So far only one part of Studio, the Data Developer module, has been tried from start to end in a browser. The rest of this page was checked by reading the code. Finding numbers on this page refer to the project's [list of findings](https://github.com/scratchbird-software-inc/CDEadmin/blob/master/docs/ALPHA400_FINDINGS.md). The pictures on this page were taken on 31 December 2026.
 
 ## What you can do today (Implemented)
 
@@ -26,7 +28,7 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 - Register a DuckDB file as a connection and verify it. No password or server is needed.
 - Browse a tree of your file: databases, attached databases, schemas, tables, columns, views, functions, indexes, constraints, sequences, types, macros, secrets and extensions.
 - See which DuckDB version you are running and when its support ends, in the Versions and Backups tool.
-- Search for objects by name, kind, comment, definition or column. (Built and declared; a live run is listed under In progress.)
+- Search for objects by name, kind, comment, definition or column. The kind has to be typed exactly. (Built and declared; a live run is listed under In progress.)
 
 ![The database dashboard for a DuckDB file, with the object tree on the left and storage charts on the right. Look at the tree of schemas, tables and views on the left.](images/74-duckdb-server-dashboard.png)
 
@@ -40,13 +42,12 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 
 ### Design and change objects
 
-- Create, change, rename, comment on and drop tables, views, indexes, sequences, types and macros through forms with a SQL tab.
+- Create, rename, comment on and drop tables, views, indexes, sequences, types and macros through forms, and see the SQL first.
 - Add, rename, drop and comment on columns.
 - Create and drop schemas and databases.
-- Create and remove session secrets (stored passwords or keys for the current session) without showing their values.
-- Inspect, install, load and update DuckDB extensions from reviewed sources.
-- Attach and detach other DuckDB database files, and rename an attached database's alias.
-- View and set DuckDB runtime settings for the session.
+- Save persistent secrets (stored passwords or keys) without showing their values.
+- Inspect, install, load and update DuckDB extensions. A loaded extension stays loaded only while the database is open in Studio.
+- View DuckDB's runtime settings. A setting changed for one session applies only to that screen, not to an open SQL editor.
 - List saved operation receipts (records of what was done).
 
 ![The right-click menu on a table named customers. Look at the entries Edit, Drop, Browse data, To Diagram, Generate SQL and Object operations.](images/75-duckdb-table-menu.png)
@@ -55,10 +56,9 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 
 ### SQL editor
 
-- Write SQL in the shared editor, with DuckDB-aware completion and a syntax check that uses DuckDB's own parser.
+- Write SQL in the shared editor, with suggestions for keywords and for the names of loaded objects. A syntax check is in a separate dialog and does not mark the place of the error.
+- Format SQL. The result is checked before it replaces your text.
 - Build queries visually, including common table expressions (named sub-queries), window functions and DuckDB's QUALIFY filter.
-- Run DuckDB directive commands and SQL batches in a batch runner.
-- Use SQL notebooks with DuckDB cells.
 
 ### Back up and restore
 
@@ -67,7 +67,7 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 - Take a physical snapshot of the file after a checkpoint (a checkpoint writes pending changes into the file), and restore it to a new location.
 - Run a recovery drill on a copy of the file to check that its write-ahead log replays.
 - Inspect and convert the file's storage version.
-- Dump the whole database to a single SQL stream and reload it.
+- Dump the whole database to a single SQL file and reload it. The file stays on the computer where Studio runs.
 
 ### Maintenance
 
@@ -75,9 +75,9 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 
 ### Import and export
 
-- Plan a reviewed COPY of CSV or Parquet data into or out of a table.
-- Copy schema, data, or both between attached databases, with progress, cancel and receipts.
-- Generate test data from recipes, limited to 32 tables and 5,000 rows.
+- Import and export CSV, JSON and spreadsheet files in the Data Developer module.
+- Write the COPY statement that moves CSV or Parquet data into or out of a table. Studio writes the statement but does not run it.
+- Generate test data from recipes, limited to 32 tables and 5,000 rows. Studio writes a script, which you save and run yourself.
 - Use a DuckDB file as a data source in the Analytics module.
 
 ### Diagrams and schema design
@@ -88,19 +88,40 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 ### Monitoring
 
 - View display-only dashboards for the engine, the registered file and the database: file size, object counts, memory, extensions and attached files.
-- Set how often the app samples these numbers and how long it keeps them.
+- Set how often the app samples these numbers.
 - Set alert rules on three storage measures.
 - Open the separate dashboard editor from a menu.
 
 ## In progress
 
-- **Moving the shipped library to DuckDB 2.0.** Reason: the shipped library stays at 1.5.2 until the project decides. Support for the 1.5 line ends on 1 March 2027.
+### Limits that apply to all six databases
+
+These were found on 31 December 2026 by reading the code. None is repaired yet.
+
+- **Data viewer:** sorting and filtering work only on the rows already fetched, not on the whole table, even where the screen says the server did it (finding 156). Exports also hold only fetched rows. Redo does nothing (finding 159). An UPDATE statement copied or exported from a table without a known key can match the wrong rows, so read it before you run it (finding 157).
+- **SQL editor:** a query that takes more than one minute is reported as failed, although the database may still be running it (finding 172).
+- **Notebooks:** you can write and save a notebook of notes and SQL, but you cannot run its SQL yet. The screen with the Run button is not shown in the program (finding 176).
+- **Monitoring:** collection has to be switched on again each time Studio restarts. Collected values are kept on disk only if you switch history on in the monitoring policy.
+- **Command Line:** its console cannot run a statement on this database (finding 292). Use the SQL editor.
+
+### Limits for this database
+
+- **Query plan.** Do not use the plan dialog yet. It runs your statement instead of explaining or measuring it, even if the statement changes data (finding 171). The Explain Plan button is always refused (finding 174).
+- **Copying a database, and schema changes in a session.** Reason: these two screens do the work but have no way to save it, so the result is lost (finding 305). Temporary secrets have the same limit.
+- **Attached databases.** Reason: an attached database lasts only while the database is open in Studio, and the screen has no button to commit.
+- **Batch runner for DuckDB commands.** Reason: the screen opens, but every run is refused, because the screen and the program behind it do not agree on what is sent (finding 298).
+- **Changing an existing column or constraint.** Reason: the table form lets you edit it and then refuses to apply the change. A constraint can be given only while the table is being created. Adding, dropping and renaming columns work (finding 167).
+- **Describe in the session dialog.** Reason: it answers with an error (finding 175).
+- **Statistics for a whole database.** Reason: they say "completed" although nothing was computed (finding 155). A measured scan of one table works.
+- **Automatic commit.** Reason: if the commit after a statement fails, the screen still shows success (finding 173).
+- **Dependencies.** Reason: Studio shows only the table that a foreign key points to.
+- **Moving to DuckDB 2.0.** Reason: the developer set-up stays at 1.5.2 until the project decides. Support for the 1.5 line ends on 1 March 2027.
 - **Evidence for the 1.5.2 build.** On 19 Dec 2026 the 46 DuckDB test files passed on 1.5.2 with no failures, including the provenance tests that failed on 13 December, so that mismatch no longer shows on the test machine.
 - **Test results.** On 19 Dec 2026 the 46 DuckDB test files ran on both versions: 1.5.2 had 1,065 passed; 2.0.1 had 1,064 passed and 1 skipped; none failed. The 15 browser-side test files were not part of this run.
 - **Remaining diagram and schema changes.** Reason: some changes that need dependent objects to be rebuilt are not yet handled.
-- **SQL editor depth.** Reason: smarter completion for computed arguments, function families and overloads is open. We also note the SQL formatter falls back to a PostgreSQL style rather than native DuckDB formatting.
+- **SQL editor depth.** Reason: smarter completion for computed arguments, function families and overloads is open.
 - **Extensions and attachments.** Reason: remote database attachments, and copying from extension-backed foreign catalogs, remain open.
-- **Saved monitoring history.** Reason: it is only used when a history store is configured. The history store is ScratchBird, and history testing is deliberately on hold.
+- **Saved monitoring history.** Reason: a local history file can be switched on. Keeping history in ScratchBird is wired in, but its testing is on hold.
 - **Dashboard viewer routing, Search objects and Test restore live runs.** Reason: declared and tested in code, but not run live.
 - **Recorded backups.** Reason: export, import and test restore write backup records. We have not confirmed that the physical snapshot and SQL dump paths are recorded the same way.
 - **Saved test-data recipe revisions.** Reason: version history and conflict checks for saved recipes are not in place for DuckDB.
@@ -109,13 +130,13 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 ## Planned
 
 - Finish native diagram-to-schema transformations.
-- Contextual completion for computed expressions, and native DuckDB SQL formatting.
+- Contextual completion for computed expressions.
 - Reconcile installed extensions, file formats and storage settings with the declared list.
 - Archive writers and history views, and a ScratchBird history round trip (testing on hold).
 - A store for saved test-data recipe revisions.
 - Change data capture for DuckDB, with stated limits. It is not yet decided whether it is in or out of this release.
 - Remote attachments and broader storage transformations.
-- Move the shipped library to DuckDB 2.0.
+- A driver pack that brings the DuckDB library, and a move to DuckDB 2.0.
 - A check that backup and restore are reachable from every intended menu.
 
 ## Not planned for Alpha 0.4
@@ -123,11 +144,11 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 - **Users, roles and grants.** DuckDB is embedded and a file has no accounts.
 - **Triggers and stored procedures.** DuckDB does not have them.
 - **Server sessions, locks and server status.** There is no server process. The database dashboard shows file-level status instead.
-- **Comments on schemas and databases.** DuckDB rejects them, so ScratchRobin does not offer them.
+- **Comments on schemas and databases.** DuckDB rejects them, so Studio does not offer them.
 - **Re-keying encryption in place.** The pinned DuckDB has no such command. Re-keying is done by copying into a newly attached store.
 - **Direct installing of extensions over HTTPS on the pinned build.** DuckDB itself refuses this.
 - **The CYCLE and SEARCH options for recursive queries in the visual builder.** DuckDB 1.5.2 does not have them.
-- **Outside vendor command-line tools.** ScratchRobin does not bundle them. It builds its own replacements.
+- **Outside vendor command-line tools.** Studio does not include them. The aim is for it to do these jobs itself.
 - **Presenting a data export as a physical backup.** They are kept separate on purpose. Use the snapshot for a physical backup.
 - **Showing secret values or storing key material.** This is a security rule.
 
@@ -140,4 +161,6 @@ Note that we have not recorded a browser run of every DuckDB screen. "Implemente
 - The demo's saved Analytics job sample reported a DuckDB column problem when it was seeded (finding 6).
 - Earlier, opening the data viewer for some engines including DuckDB failed with a "400" error because one server's view was reused for another. This was fixed on 13 Dec 2026 and checked in the running demo for DuckDB (finding 96).
 
-Documentation last reviewed: 13 December 2026, from the source code and the running demo; see the [engine matrix](Engine-Status-Matrix). Test results were updated on 19 December 2026; the rest was last reviewed on 13 December.
+Test results on this page are dated where they appear; the latest are from 19 December 2026. See also the [engine matrix](Engine-Status-Matrix).
+
+*Documentation last reviewed: 31 December 2026, against the source code and the list of findings. Not tried in a running program that day.*

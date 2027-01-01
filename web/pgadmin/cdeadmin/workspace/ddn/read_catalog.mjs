@@ -47,6 +47,6 @@ try {
   process.stdout.write(JSON.stringify({provenance: provenance.native_json, rows}));
 } catch(error) {
   process.stdout.write(JSON.stringify({diagnostics: error.diagnostics || []}));
-  process.stderr.write('Invalid or unsupported native catalog DDN document.');
+  process.stderr.write('Invalid or unsupported native catalog SBN document.');
   process.exitCode = 1;
 }

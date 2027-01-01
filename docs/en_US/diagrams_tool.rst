@@ -8,7 +8,7 @@
 
 .. note::
 
-   Owner direction, 2026-11-06: ScratchRobin makes named diagrams with the
+   Owner direction, 2026-11-06: ScratchBird Studio makes named diagrams with the
    Diagrams tool. Diagrams are DDN (Diagram Design Notation) documents; DDN
    renders and edits them. The default notation is crow's foot
    (``erd.crowfoot@1``). Added 2026-11-08.
@@ -30,10 +30,10 @@ The *New diagram* dialog (form reference SR-F-010016) asks for:
 
   * *Crow's foot ERD* (default): tables and views with their fields;
     relations carry crow's-foot cardinality marks.
-  * *DDN relations graph*: the notation of ScratchRobin's catalog
+  * *DDN relations graph*: the notation of ScratchBird Studio's catalog
     diagrams.
   * *Chen ERD*, *UML class diagram*, *Object-role model* and *Chebotko
-    logical diagram* are listed but unavailable: ScratchRobin cannot yet
+    logical diagram* are listed but unavailable: ScratchBird Studio cannot yet
     map catalog objects into them.
 
 A new diagram starts empty. Before it is stored, DDN verifies it. It then

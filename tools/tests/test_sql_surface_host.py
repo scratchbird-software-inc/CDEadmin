@@ -1,5 +1,5 @@
 """Tests for SqlSurfaceHostService, Terminator Parser, Multi-Tag Snippets, Quick Queries,
-Universal Object Script Generation, DDN Visual Builder Scene, and Multi-Format Exports (Surface 2).
+Universal Object Script Generation, SBN Visual Builder Scene, and Multi-Format Exports (Surface 2).
 """
 
 from __future__ import annotations
@@ -518,7 +518,7 @@ def test_visual_query_ddn_scene_and_sql_sync():
     scene, sql, fanout = build_visual_query_ddn_scene(vm, {}, 'firebird')
     assert len(scene['nodes']) == 3
     assert len(scene['edges']) == 2
-    # Verify exact RobinTiledCanvas contract (`loaded_tiles['0:0']`, `name`, `role`, `fields`, `{x, y}` edge points)
+    # Verify exact StudioTiledCanvas contract (`loaded_tiles['0:0']`, `name`, `role`, `fields`, `{x, y}` edge points)
     assert '0:0' in scene['loaded_tiles']
     tile0 = scene['loaded_tiles']['0:0']
     assert len(tile0['nodes']) == 3

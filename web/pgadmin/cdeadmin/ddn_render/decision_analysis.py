@@ -9,7 +9,7 @@
 
 """The bounded coverage analysis of a ``decision.rules@1`` view.
 
-ScratchRobin's own implementation of what the DDN reference tools compute for a decision table (``analyzeProfile`` of ``analysis-profile.ts``, its
+ScratchBird Studio's own implementation of what the DDN reference tools compute for a decision table (``analyzeProfile`` of ``analysis-profile.ts``, its
 ``analyzeDecision`` partition search and the ``decisionDomains``/``decisionRules``/``decisionOutputErrors`` readers of ``semantic.ts``). It is read-only:
 predicates are data, nothing a record holds is ever evaluated as code. The result has the reference's shape (``outcome``, ``tested``, ``overlaps``,
 ``uncovered``, ``errors``, ``firstHit``), so the table footer and badge are drawn from the same facts.

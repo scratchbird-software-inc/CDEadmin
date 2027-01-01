@@ -1,4 +1,4 @@
-"""Native MySQL definitions from catalog DDN. This module never executes SQL."""
+"""Native MySQL definitions from catalog SBN. This module never executes SQL."""
 import hashlib
 import json
 import re
@@ -60,7 +60,7 @@ def _script(blocks, database, *, engine="mysql"):
 def build_metadata(document):
     provenance, rows = document['provenance'], document['rows']
     if provenance.get('mapping') != 'scratchrobin.mysql.catalog@1':
-        raise ValueError('Select a native MySQL catalog DDN document')
+        raise ValueError('Select a native MySQL catalog SBN document')
     roots = [row for row in rows.values() if row['kind'] == 'database']
     database_names = {row['native'].get('database') for row in rows.values()}
     if len(database_names) != 1 or len(roots) > 1:

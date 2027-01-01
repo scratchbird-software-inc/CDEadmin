@@ -3,7 +3,7 @@
 
 The dashboard UI tests run against documents produced by the real backend
 validators (``validate_dashboard``, ``validate_question``), the real
-resolution functions and the real DDN converter, for the board that
+resolution functions and the real SBN converter, for the board that
 ``tools/tests/test_cdeadmin_bi_dashboards.py`` (``World.document``) builds.
 Run from the repository root:
 

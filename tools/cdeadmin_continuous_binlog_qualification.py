@@ -56,7 +56,7 @@ def qualify(output,family,decoder,*,use_c=False,gtid_mode='ON',browser_binary=No
     else:
         from mariadb_qualification_support import server
         fixture_options={}
-    app=create_app('ScratchRobin-native-continuous-'+family);app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
+    app=create_app('SBStudio-native-continuous-'+family);app.PGADMIN_RUNTIME=False;app.PGADMIN_INT_KEY=''
     app.run_before_app_start();client=app.test_client();jobs=None
     password='receiver LF\nquote"slash\\雪-'+secrets.token_urlsafe(24)
     prefix=family+'_binlog_capture_';archive_prefix='mysql_raw_binlog_' if family=='mysql' else 'mariadb_binlog_'

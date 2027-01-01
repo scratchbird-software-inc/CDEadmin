@@ -314,7 +314,7 @@ DUCK-COMP-05: DDN catalog, data and design exchange
   DuckDB 1.5.2 parses and executes ``ALTER SEQUENCE ... OWNED BY``, but in the
   pinned runtime the ownership dependency disappears after closing and
   reopening the database file, including after ``CHECKPOINT``. Dropping the
-  former owner then leaves the sequence. ScratchRobin must not advertise this
+  former owner then leaves the sequence. ScratchBird Studio must not advertise this
   as a durable DDN or administration change; sequence-owner edits remain
   blocked pending a later version's reopen-and-drop qualification. A dependency
   seen only in the applying connection is not persistence proof.

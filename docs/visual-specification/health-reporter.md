@@ -471,7 +471,7 @@ Requirement ids with no control yet. Each needs a control or a note that no bar 
 * `HR-ORG-04` Containment is separate from Nagios host groups and parents, which keep their own meaning (groups for notification and reports; parents for 
 * `HR-ATT-04` A photo can be added to a comment, an acknowledgement or a downtime so the person handling it sees it in place
 * `HR-ATT-05` A photo can be used in a report or an incident report (Reporting image block) and linked from an incident (Project Manager)
-* `HR-ATT-06` Photos are stored in the local Robin store, not in DDN or Git, and never leave Robin automatically: not in notifications, e-mail or exports 
+* `HR-ATT-06` Photos are stored in the local Studio store, not in DDN or Git, and never leave Studio automatically: not in notifications, e-mail or exports 
 
 ### Control by requirement id
 

@@ -389,7 +389,7 @@
       }
      ],
      "tests": [
-      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+      "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate SBN view selector, confirms suspect bindings and previews alter plans"
      ]
     },
     {

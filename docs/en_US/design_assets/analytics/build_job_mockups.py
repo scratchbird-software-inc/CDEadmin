@@ -130,7 +130,7 @@ def m16():
               'When the revision is approved, the project marks the old job <b>DEPRECATED</b> and records either its replacement or Archive.</div>')
     dlg = dialog('Job status: Sales overview', body, primary='Move to PENDING', width=700)
     work = '<div class="dh"><span>My jobs / Private local</span></div><div class="help">Job list behind the dialog.</div>'
-    job_page('16-job-status.html', 'Status dialog: move, checks, revision rule (ANALYTICS_JOB_MODEL 8; DDN change request R2)', 'Job', work, dlg=dlg, sel='job')
+    job_page('16-job-status.html', 'Status dialog: move, checks, revision rule (ANALYTICS_JOB_MODEL 8; SBN change request R2)', 'Job', work, dlg=dlg, sel='job')
 
 
 def m16b():
@@ -139,7 +139,7 @@ def m16b():
             + '<div style="font-weight:700">What happens to it</div>'
               '<div class="fld"><div class="in">◉ Replaced by <b>Company KPIs</b> (revision 2, APPROVED) ▾</div></div>'
               '<div class="fld"><div class="in">○ Archive</div></div>'
-              '<div class="help">The project stores this status and the pointer. The job’s DDN keeps only its current display status; git holds its history, '
+              '<div class="help">The project stores this status and the pointer. The job’s SBN keeps only its current display status; git holds its history, '
               'which was frozen when it was approved.</div>')
     dlg = dialog('Deprecate approved job (project record)', body, primary='Deprecate', width=640)
     work = '<div class="dh"><span>Project: Company</span></div><div class="help">Project components behind the dialog.</div>'
@@ -212,7 +212,7 @@ def m19():
 
 
 def m20():
-    body = ('<div class="help">A cached datasource refreshes when any of these happens. Refresh runs while ScratchRobin is open in the alpha.</div>'
+    body = ('<div class="help">A cached datasource refreshes when any of these happens. Refresh runs while ScratchBird Studio is open in the alpha.</div>'
             '<table class="grid"><tr><th></th><th>Trigger</th><th>Setting</th><th>State</th></tr>'
             '<tr><td>☑</td><td>Interval</td><td>every 15 minutes</td><td style="color:var(--ok)">next 09:57</td></tr>'
             '<tr><td>☑</td><td>Schedule</td><td>weekdays 06:00, time zone Toronto</td><td style="color:var(--ok)">next Tue 06:00</td></tr>'
@@ -222,7 +222,7 @@ def m20():
             '<div class="two">' + field('Refresh method', '◉ Replace all rows  ○ Add and update by key (key: order_id, column: updated_at)')
             + field('When a refresh fails', 'Keep the last good copy, show stale, retry 3 times, back off 5 min ▾') + '</div>'
             + '<div class="two">' + field('Pause while the connection is closed', '☑') + field('Alert after', '3 failed refreshes ▾') + '</div>'
-            + '<div class="help">Event names come from the engine: Firebird events now, SBsql events in the beta. A server-published event is raised by code on the server; ScratchRobin only listens.</div>')
+            + '<div class="help">Event names come from the engine: Firebird events now, SBsql events in the beta. A server-published event is raised by code on the server; ScratchBird Studio only listens.</div>')
     job_page('20-datasource-refresh.html', 'Datasource dialog, Refresh tab: interval, schedule, server event, Kafka, manual (ANALYTICS_JOB_MODEL 5.1)', 'DataSources', ds_work(), dlg=ds_dialog(5, body), sel='ds')
 
 
@@ -256,7 +256,7 @@ def m22():
             + '<div class="three">' + field('Keep messages for', '7 days ▾') + field('Maximum size', '1,000,000 rows') + field('Warn when lag exceeds', '10,000 messages') + '</div>'
             + '<div class="help">Indicators shown on the datasource: lag, last message time, messages per minute, last error.</div>')
     dlg = dialog('Kafka datasource', body, primary='Save datasource', width=820)
-    job_page('22-kafka-datasource.html', 'Kafka datasource form (ANALYTICS_JOB_MODEL 5.3; DDN change request R11)', 'DataSources', ds_work(), dlg=dlg)
+    job_page('22-kafka-datasource.html', 'Kafka datasource form (ANALYTICS_JOB_MODEL 5.3; SBN change request R11)', 'DataSources', ds_work(), dlg=dlg)
 
 
 # ------------------------------------------------------------------ 23 cross-connection join

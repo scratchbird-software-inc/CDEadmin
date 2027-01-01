@@ -11,7 +11,7 @@ import rcdockOverride from 'sources/Theme/overrides/rcdock.override';
 
 describe('CDEadmin main dock tab switcher', () => {
   it('maps product, help, and tool tabs to semantic non-PostgreSQL icons', () => {
-    expect(dockTabIconKey({id: 'id-dashboard', title: 'ScratchRobin'}))
+    expect(dockTabIconKey({id: 'id-dashboard', title: 'ScratchBird Studio'}))
       .toBe('tool.scratchrobin');
     expect(dockTabIconKey({id: 'help', title: 'Help'})).toBe('action.help');
     expect(dockTabIconKey({id: 'sql', title: 'SQL'})).toBe('tool.query');
@@ -23,7 +23,7 @@ describe('CDEadmin main dock tab switcher', () => {
 
   it('stores a semantic icon on every dock panel', () => {
     const home = WorkspaceController.getPanel({
-      id: 'id-dashboard', title: 'ScratchRobin', group: 'playground',
+      id: 'id-dashboard', title: 'ScratchBird Studio', group: 'playground',
     });
     const unknown = WorkspaceController.getPanel({
       id: 'tool-unknown', title: 'Provider utility', group: 'playground',
@@ -42,10 +42,10 @@ describe('CDEadmin main dock tab switcher', () => {
     unmount();
 
     render(<Theme><ToolTabTitle id="id-dashboard" defaultInternal={{
-      title: 'ScratchRobin', tooltip: 'ScratchRobin Dashboard',
+      title: 'ScratchBird Studio', tooltip: 'ScratchBird Studio Dashboard',
       iconKey: 'tool.scratchrobin', closable: false,
     }} /></Theme>);
-    expect(screen.getByText('ScratchRobin')).toBeInTheDocument();
+    expect(screen.getByText('ScratchBird Studio')).toBeInTheDocument();
     expect(document.querySelector('[data-icon-key="tool.scratchrobin"]'))
       .not.toBeInTheDocument();
     expect(document.querySelector('[data-cdeadmin-tab-id="id-dashboard"]'))

@@ -169,7 +169,7 @@ export function DiagramsNavigator({client: suppliedClient, libraries,
         <Select label="Notation" value={draft.notation}
           options={DIAGRAM_NOTATIONS.map((item) => ({value: item.id, disabled: !item.available,
             label: item.available ? item.label : `${item.label} (no catalog mapping yet)`}))}
-          helperText={notation?.available ? 'The notation of the first view. DDN can add views in other notations later.' : notation?.reason}
+          helperText={notation?.available ? 'The notation of the first view. SBN can add views in other notations later.' : notation?.reason}
           onChange={(value) => setDraft((current) => ({...current, notation: value}))} />
       </Box>
     </Dialog>

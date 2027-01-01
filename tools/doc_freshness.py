@@ -97,7 +97,7 @@ def main():
                 age = (today - changed).days if changed else 0
                 kind = ('pgAdmin release history' if name.startswith('release_notes_')
                         else 'inherited pgAdmin reference' if age > 365
-                        else 'ScratchRobin specification')
+                        else 'ScratchBird Studio specification')
                 kinds[path.relative_to(ROOT).as_posix()] = kind
     reviewed_now = sum(1 for r in rows if r[3] and (today - r[3]).days <= 1)
     depths = {'code': [], 'program': [], 'unverified': []}
@@ -152,7 +152,7 @@ def main():
             lines[-3:-3] = ['Pages not yet reviewed, by kind: ' + '; '.join(
                 f'{n} {k}' for k, n in sorted(counts.items())) + '. '
                 '"Inherited pgAdmin reference" pages are over a year old and describe '
-                'pgAdmin, not ScratchRobin; "pgAdmin release history" pages are '
+                'pgAdmin, not ScratchBird Studio; "pgAdmin release history" pages are '
                 'kept for provenance and are not counted as unreviewed.', '']
         for _, name, changed, reviewed in group:
             days = (today - changed).days if changed else ''

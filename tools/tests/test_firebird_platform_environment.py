@@ -42,7 +42,7 @@ def test_fresh_workflow_process_has_application_import_boundary(
         paths = env['PYTHONPATH'].split(os.pathsep)
         assert paths[:2] == [str(runner.ROOT / 'web'), str(runner.ROOT)]
         # The child imported this application's config (owner direction
-        # 2026-11-07: the product name is ScratchRobin).
-        assert output.strip() == 'ScratchRobin'
+        # 2026-11-07: the product name is ScratchBird Studio).
+        assert output.strip() == 'ScratchBird Studio'
         if inherited is not None:
             assert paths[-1] == inherited

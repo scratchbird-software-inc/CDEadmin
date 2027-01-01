@@ -9,7 +9,7 @@ Driver qualification alone does not close that checklist.
 Scope and native dependencies
 -----------------------------
 
-ScratchRobin uses MariaDB Connector/Python 1.1.14 with MariaDB Connector/C and
+ScratchBird Studio uses MariaDB Connector/Python 1.1.14 with MariaDB Connector/C and
 qualifies against MariaDB 12.2.2. MariaDB retains its own connector, TLS and
 authentication options, native types, catalogs, administrative forms and command
 line tools. MySQL-only options are not exposed as MariaDB options.

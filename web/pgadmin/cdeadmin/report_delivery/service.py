@@ -355,12 +355,12 @@ class SMTPDeliveryAdapter:
         message['From'] = profile['sender']
         message['To'] = ', '.join(target['recipients'])
         message['Subject'] = payload.get('subject') or (
-            f"ScratchRobin report: {payload['filename']}"
+            f"ScratchBird Studio report: {payload['filename']}"
         )
         message['Message-ID'] = make_msgid(domain='cdeadmin.local')
         message.set_content(
             payload.get('body') or
-            'ScratchRobin generated the attached bounded, redacted report '
+            'ScratchBird Studio generated the attached bounded, redacted report '
             'export.'
         )
         maintype, subtype = payload['media_type'].split('/', 1)

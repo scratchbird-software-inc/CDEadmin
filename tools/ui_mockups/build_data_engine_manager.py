@@ -456,7 +456,7 @@ cur_right = (sec('Reports · PostgreSQL 13.14') +
              callout('warn', 'Vendor support ends in 62 days.', 'After that it receives no security fixes.') +
              props([('Supported majors', '14, 15, 16, 17, 18'), ('Same major as', 'Orders is on 18'), ('Last backup', '1 day ago'), ('Restore tested', sv('warn', 'Never'))]) +
              '<div style="padding:4px 12px;display:flex;flex-direction:column;gap:6px">' + btn_row(('Compare with Orders', 's'), ('Open backup and restore', 's')) + '</div>'
-             '<div class="help">Advice only. ScratchRobin does not upgrade servers. Compare opens Data Developer.</div>')
+             '<div class="help">Advice only. ScratchBird Studio does not upgrade servers. Compare opens Data Developer.</div>')
 M.screen('19-versions-and-backup-proof', 'Versions and backup proof', 'Estate',
          [G('Show', [('Versions', 'server')], [('Backups', 'save'), ('Restore tests', 'check')]),
           G('Selected', [('Backup and restore', 'save')], [('Compare', 'compare'), ('Properties', 'doc')]),

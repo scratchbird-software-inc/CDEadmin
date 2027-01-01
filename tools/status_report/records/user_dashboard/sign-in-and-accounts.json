@@ -36,7 +36,7 @@
       {
        "side": "screen",
        "file": "web/pgadmin/static/js/SecurityPages/LoginPage.jsx",
-       "text": "title={gettext('Welcome to ScratchRobin')}",
+       "text": "title={gettext('Welcome to ScratchBird Studio')}",
        "hash": "128970077b750404"
       }
      ],
@@ -620,7 +620,7 @@
       {
        "side": "screen",
        "file": "web/pgadmin/static/js/cdeadmin_ui/shell/ProjectShellDialogs.jsx",
-       "text": "title={gettext('Unlock ScratchRobin')}",
+       "text": "title={gettext('Unlock ScratchBird Studio')}",
        "hash": "314b008f25107acd"
       }
      ],

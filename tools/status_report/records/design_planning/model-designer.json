@@ -491,7 +491,7 @@
    "button": [
     "design_planning:model:model",
     "History & Git",
-    "Export DDN"
+    "Export SBN"
    ]
   },
   {
@@ -795,7 +795,7 @@
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "if pin and pin.get('pinned'):",
      "hash": "1439fabbc39dcb42"
     }
@@ -823,13 +823,13 @@
    "evidence": [
     {
      "side": "screen",
-     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/RobinTiledCanvas.jsx",
+     "file": "web/pgadmin/static/js/cdeadmin_ui/integrations/ddn/StudioTiledCanvas.jsx",
      "text": "const mStart = e.source_mark === 'many' ?",
      "hash": "e4544c64789e00a8"
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/design_store/robin_scene_engine.py",
+     "file": "web/pgadmin/cdeadmin/design_store/studio_scene_engine.py",
      "text": "'source_mark': 'none' if is_trace else 'many',",
      "hash": "8982f208018c213d"
     }
@@ -934,7 +934,7 @@
    ],
    "tests": [
     "tools/tests/test_erd_extensions.py::test_alter_plan_risks_migrations_operation_bus_and_env_matrix",
-    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate DDN view selector, confirms suspect bindings and previews alter plans"
+    "web/regression/javascript/cdeadmin/ERDDesignerSurface.spec.jsx::renders 5-tab DesignerTabbedMenu, hides duplicate SBN view selector, confirms suspect bindings and previews alter plans"
    ]
   },
   {

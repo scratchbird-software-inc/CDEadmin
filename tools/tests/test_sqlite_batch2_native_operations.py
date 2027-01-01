@@ -62,7 +62,7 @@ def _sqlite_flask_app(tmp_path_factory):
         spec.loader.exec_module(pg_mod)
 
     from pgadmin import create_app
-    app = create_app('ScratchRobin SQLite Batch 2 Test')
+    app = create_app('SBStudio SQLite Batch 2 Test')
     app.PGADMIN_RUNTIME = False
     app.PGADMIN_INT_KEY = ''
     # The tests authenticate through the session, not the encrypted user-configuration login.

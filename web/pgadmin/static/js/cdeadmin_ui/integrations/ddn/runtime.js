@@ -1,4 +1,4 @@
-// Host source envelopes are distinct from DDN's native ModelSnapshot contract.
+// Host source envelopes are distinct from SBN's native ModelSnapshot contract.
 import {validateDDNFiles, validateDDNSnapshot} from './contracts.js';
 let sourceGeneration = 0;
 export function sourceSet(files, entry, writable=false) {
@@ -8,7 +8,7 @@ export function sourceSet(files, entry, writable=false) {
 }
 export function checkOpen(result) {
   if(!result.snapshot || result.diagnostics.some(item => item.severity === 'error')) {
-    throw new Error(result.diagnostics.map(item => item.message).join('\n') || 'DDN did not admit this source.');
+    throw new Error(result.diagnostics.map(item => item.message).join('\n') || 'SBN did not admit this source.');
   }
   return result;
 }
@@ -24,21 +24,21 @@ export function entriesOf(libraries, snapshot) {
 export function selectView(entries, entry, view) {
   const file = entry ? entries.find(item => item.file === entry) : entries[0];
   const chosen = view ? file?.views.find(item => item.id === view) : file?.views[0];
-  if(!file || !chosen) throw new Error('The selected DDN view does not exist.');
+  if(!file || !chosen) throw new Error('The selected SBN view does not exist.');
   return {entry:file.file,view:chosen.id};
 }
 export function envelope(runtime, selection) {
   const source = runtime.sources();
-  if(!source) throw new Error('The DDN source is unavailable.');
+  if(!source) throw new Error('The SBN source is unavailable.');
   return validateDDNSnapshot({format:'ddn-source-workspace@1',...selection,
     files:Object.fromEntries(source.files.map(file => [file.id,file.text]))});
 }
 export async function captureSVG(viewer, selection) {
   const capture = await viewer.capture({scope:{kind:'view',target:{file:selection.entry,id:selection.view}},
     format:'svg',extent:'content',includePreview:false,partial:'label',stale:'label'});
-  if(!capture.ok) throw new Error(capture.diagnostics.map(item => item.message).join('\n') || `DDN capture failed: ${capture.reason}`);
+  if(!capture.ok) throw new Error(capture.diagnostics.map(item => item.message).join('\n') || `SBN capture failed: ${capture.reason}`);
   const artifact = capture.artifacts.find(item => item.mime === 'image/svg+xml');
-  if(!artifact) throw new Error('DDN did not return an SVG artifact.');
+  if(!artifact) throw new Error('SBN did not return an SVG artifact.');
   return {svg:await artifact.blob.text(),manifest:capture.manifest,diagnostics:capture.manifest.warnings};
 }
 export async function ingestData(runtime, data) {

@@ -7,7 +7,7 @@
 //
 //////////////////////////////////////////////////////////////
 
-/* Graph view of the active result (data_navigator_surfaces.rst GRV-01 to GRV-04): the host writes the DDN chart, the shared DDN viewer draws it. */
+/* Graph view of the active result (data_navigator_surfaces.rst GRV-01 to GRV-04): the host writes the SBN chart, the shared SBN viewer draws it. */
 
 import PropTypes from 'prop-types';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';

@@ -47,7 +47,7 @@ export default function DuckDBServerCatalog({post, engine = 'duckdb'}) {
       <FormControlLabel label="Include system objects" control={<Checkbox checked={includeSystem} disabled={busy}
         onChange={event => setIncludeSystem(event.target.checked)} />} />
       <Button disabled={busy || !selected.length} onClick={() => run(true)}>Capture selected files ({selected.length}/32)</Button>
-      <Button disabled={busy || !result} onClick={() => download(false)}>Download DDN bundle</Button>
+      <Button disabled={busy || !result} onClick={() => download(false)}>Download SBN bundle</Button>
     </Box>
     {inventory && <>
       <Box sx={{display: 'flex', gap: 1, my: 1}}>
@@ -111,7 +111,7 @@ export default function DuckDBServerCatalog({post, engine = 'duckdb'}) {
             setView((next === 'relations' ? selectedDocument.diagram : selectedDocument).snapshot.view);}}>
           <MenuItem value="inventory">Catalog inventory</MenuItem><MenuItem value="relations">Relational diagram</MenuItem>
         </TextField>}
-        <Button onClick={() => download(true)}>Download selected DDN</Button>
+        <Button onClick={() => download(true)}>Download selected SBN</Button>
         <TextField select size="small" label="Catalog view" value={view}
           onChange={event => setView(event.target.value)}>{shown?.views?.map(item =>
             <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}</TextField>

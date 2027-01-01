@@ -1,4 +1,4 @@
-"""Publication uses real DDN validation and versioned asset storage."""
+"""Publication uses real SBN validation and versioned asset storage."""
 import copy
 import pytest
 from tools.tests.test_dashboard_definitions import setup, payload
@@ -52,7 +52,7 @@ def test_publish_keeps_draft_and_publication_independent_and_fences_stale_versio
     # A generic asset edit cannot bypass validation on the live-definition route.
     pub = definitions._publication(1, saved['assetRef'])
     malicious = copy.deepcopy(pub['content'])
-    malicious['files']['dashboard.ddn'] = 'not DDN'
+    malicious['files']['dashboard.ddn'] = 'not SBN'
     assets.save_asset(1, (), pub['assetRef']['projectId'], pub['assetRef']['assetId'],
                      {'schema': 'cdeadmin.ddn-asset.v1', 'assetRef': pub['assetRef'], 'snapshot': malicious})
     with pytest.raises(ProjectAssetError):

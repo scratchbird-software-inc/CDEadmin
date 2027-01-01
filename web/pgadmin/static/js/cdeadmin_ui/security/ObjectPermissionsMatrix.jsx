@@ -1,6 +1,6 @@
 /////////////////////////////////////////////////////////////
 //
-// ScratchRobin — Enterprise Per-Object Permissions & Grants Matrix
+// ScratchBird Studio — Enterprise Per-Object Permissions & Grants Matrix
 //
 // Copyright (C) 2026, The ScratchBird Development Team
 // This software is released under the PostgreSQL Licence

@@ -548,7 +548,7 @@ class DataStudioService:
             )
         if self.result_service is None:
             raise DataStudioAccessError(
-                'ScratchRobin typed result service is unavailable'
+                'ScratchBird Studio typed result service is unavailable'
             )
         return self.result_service.admit_provider_result(
             context,
@@ -643,7 +643,7 @@ class DataStudioService:
                 refreshed=True, engine=engine)
         except ValueError:
             result['document'] = None
-            result['export_warning'] = 'This catalog exceeds the DDN export bounds. Native inspection remains available.'
+            result['export_warning'] = 'This catalog exceeds the SBN export bounds. Native inspection remains available.'
         result['engine']=engine
         from .catalog_values import exact_native_integers
         for resource in result['resources']:exact_native_integers(resource)
@@ -759,7 +759,7 @@ class DataStudioService:
                 return read_catalog(value, engine='duckdb')
             if isinstance(value, dict) and isinstance(value.get('provenance'), dict) and isinstance(value.get('rows'), dict):
                 return value
-            raise ValueError('Supply a valid DuckDB DDN catalog document or retained model')
+            raise ValueError('Supply a valid DuckDB SBN catalog document or retained model')
 
         try:
             with provider.client._lock:

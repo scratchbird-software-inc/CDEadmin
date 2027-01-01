@@ -1122,7 +1122,7 @@ export function ScreenMeshDesignerSurface({
   }, [controller, loadAll]);
 
   const handleExportDdn = async () => {
-    setBusyMessage('Exporting Screen Mesh DDN');
+    setBusyMessage('Exporting Screen Mesh SBN');
     setError('');
     try {
       let exportedText = '';
@@ -2368,7 +2368,7 @@ export function ScreenMeshDesignerSurface({
             },
             {
               id: 'screen-mesh-export-ddn',
-              label: gettext('Export DDN'),
+              label: gettext('Export SBN'),
               onClick: handleExportDdn,
             },
             {
@@ -2724,7 +2724,7 @@ export function ScreenMeshDesignerSurface({
         Screen Mesh scope: low-fidelity wireframes, annotated screenshots (
         <code>ui.region</code>), data bindings and screen-to-screen flows (
         <code>wireframe.ui@2</code>). Executable working forms are outside
-        ScratchRobin scope.
+        ScratchBird Studio scope.
       </Banner>
 
       {error && (
@@ -3062,7 +3062,7 @@ export function ScreenMeshDesignerSurface({
           </Box>
         ) : (
           <Box
-            aria-label="Screen Mesh DDN canvas"
+            aria-label="Screen Mesh SBN canvas"
             sx={{
               minHeight: 0,
               border: '1px solid',
@@ -4002,11 +4002,11 @@ export function ScreenMeshDesignerSurface({
         </Stack>
       </Dialog>
 
-      {/* Exported DDN Preview Modal */}
+      {/* Exported SBN Preview Modal */}
       <Dialog
         open={ddnExportModal.open}
         size="large"
-        title="Exported Screen Mesh DDN (wireframe.ui@2)"
+        title="Exported Screen Mesh SBN (wireframe.ui@2)"
         onClose={() => setDdnExportModal({open: false, ddnText: ''})}
         actions={
           <Button onClick={() => setDdnExportModal({open: false, ddnText: ''})}>
@@ -4016,7 +4016,7 @@ export function ScreenMeshDesignerSurface({
       >
         <Box sx={{minHeight: 260}}>
           <CodeEditor
-            label="Exported DDN Source"
+            label="Exported SBN Source"
             value={ddnExportModal.ddnText}
             readonly
             language="sql"
@@ -4028,7 +4028,7 @@ export function ScreenMeshDesignerSurface({
       <Dialog
         open={importDialogOpen}
         size="large"
-        title="Import ScratchRobin SR-F UI Descriptor Form"
+        title="Import ScratchBird Studio SR-F UI Descriptor Form"
         onClose={() => setImportDialogOpen(false)}
         actions={
           <>
@@ -4163,8 +4163,8 @@ export function ScreenMeshDesignerSurface({
           <Select
             label="Git action"
             options={[
-              {value: 'save', label: 'Save DDN to Git'},
-              {value: 'load', label: 'Load DDN from Git'},
+              {value: 'save', label: 'Save SBN to Git'},
+              {value: 'load', label: 'Load SBN from Git'},
               {value: 'drift', label: 'Check Git Drift'},
             ]}
             value={gitForm.action}
@@ -4185,7 +4185,7 @@ export function ScreenMeshDesignerSurface({
             }
           />
           <TextField
-            label="Relative DDN path"
+            label="Relative SBN path"
             value={gitForm.path}
             onChange={(e) =>
               setGitForm((cur) => ({...cur, path: e.target.value}))

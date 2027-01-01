@@ -7,10 +7,10 @@
 #
 ##########################################################################
 
-"""Server-computed DDN dataflow workspace for the Visual SQL Builder and BI.
+"""Server-computed SBN dataflow workspace for the Visual SQL Builder and BI.
 
 Builds a verified ``ddn-source-workspace@1`` graph (``ddn@1``) using
-ScratchRobin's shared DDN encoder (``ddn_source``) and server-side Sugiyama
+ScratchBird Studio's shared SBN encoder (``ddn_source``) and server-side Sugiyama
 layout engine (``design_store.shared_ddn.compute_server_layout``) so the
 client renders query/CTE dataflow, joins, set operations and fan-out warnings
 through the shared ``DDNViewerSurface``.
@@ -240,7 +240,7 @@ def build_query_builder_ddn(
     *,
     join_cardinalities: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Generate a DDN dataflow workspace, server layout and warnings."""
+    """Generate an SBN dataflow workspace, server layout and warnings."""
     if not isinstance(model, Mapping):
         raise ValueError('Query model must be an object.')
 
@@ -750,7 +750,7 @@ def build_query_builder_ddn(
         view_source
     )
     ws = ddn_source.workspace({ENTRY_FILE: ddn_text}, ENTRY_FILE, VIEW_ID)
-    ddn_source.validate_workspace(ws, label='SQL builder DDN')
+    ddn_source.validate_workspace(ws, label='SQL builder SBN')
     layout = compute_server_layout(ddn_text, view_id=VIEW_ID)
 
     return {

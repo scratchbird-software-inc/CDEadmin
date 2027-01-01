@@ -83,7 +83,7 @@ export default function ResumableTransfer({client, tables, request, label, typed
                     <div>{`${gettext('The target holds')} ${e.target_rows} ${gettext('new rows. Not written would leave')} ${e.if_not_applied}; ${gettext('written would leave')} ${e.if_applied}.`}</div>
                     <Button disabled={e.matches !== 'applied'} onClick={() => guard(async () => { const got = await client.resumableSettle(job.id, t.table, 'applied'); setJob(got); })}>{gettext('Settle: the chunk was written')}</Button>
                     <Button disabled={e.matches !== 'not_applied'} onClick={() => guard(async () => { const got = await client.resumableSettle(job.id, t.table, 'not_applied'); setJob(got); })}>{gettext('Settle: the chunk was not written')}</Button>
-                    {e.matches === null ? <div role="alert">{gettext('The count matches neither. Robin cannot settle this; look at the table.')}</div> : null}
+                    {e.matches === null ? <div role="alert">{gettext('The count matches neither. Studio cannot settle this; look at the table.')}</div> : null}
                   </div>) : null}
               </div>);
           }) : null}

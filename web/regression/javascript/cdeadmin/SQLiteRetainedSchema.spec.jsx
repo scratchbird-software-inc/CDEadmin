@@ -17,7 +17,7 @@ it('generates and reviews native TEMP columns on the captured original session w
   const busy=jest.fn(),connect=jest.fn();
   render(<Component post={post} ensureSession={connect} sessionId="original" databaseTargetId="file" onBusyChange={busy} />);
   fireEvent.click(screen.getByText('Original-session SQLite design'));
-  fireEvent.click(screen.getByRole('button',{name:'Capture original-session DDN'}));
+  fireEvent.click(screen.getByRole('button',{name:'Capture original-session SBN'}));
   fireEvent.click(await screen.findByText('Native column additions'));
   fireEvent.change(screen.getByRole('textbox',{name:'Column 1 name'}),{target:{value:'extra'}});
   fireEvent.click(screen.getByRole('button',{name:'Generate column design'}));
@@ -62,9 +62,9 @@ it('discards a capture reply after the original query session changes',async()=>
   const props={post,ensureSession:jest.fn(),databaseTargetId:'file'};
   const view=render(<Component {...props} sessionId="first" />);
   fireEvent.click(screen.getByText('Original-session SQLite design'));
-  fireEvent.click(screen.getByRole('button',{name:'Capture original-session DDN'}));
+  fireEvent.click(screen.getByRole('button',{name:'Capture original-session SBN'}));
   view.rerender(<Component {...props} sessionId="second" />);resolve(capture);
-  await waitFor(()=>expect(screen.getByRole('button',{name:'Capture original-session DDN'})).toBeEnabled());
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Capture original-session SBN'})).toBeEnabled());
   expect(screen.queryByText('Native column additions')).not.toBeInTheDocument();
   expect(post).toHaveBeenCalledTimes(1);
 });
@@ -83,7 +83,7 @@ it.each([
     .mockResolvedValueOnce({review_id:'alter',review_digest:'digest',state:'reviewed',native_session_release_confirmed:true});
   render(<Component post={post} ensureSession={jest.fn()} sessionId="original" databaseTargetId="file" />);
   fireEvent.click(screen.getByText('Original-session SQLite design'));
-  fireEvent.click(screen.getByRole('button',{name:'Capture original-session DDN'}));
+  fireEvent.click(screen.getByRole('button',{name:'Capture original-session SBN'}));
   fireEvent.click(await screen.findByText('Native table alterations'));
   fireEvent.change(screen.getByRole('combobox',{name:'Native table alteration'}).parentElement.querySelector('input'),{target:{value:action}});
   if(fields.name)fireEvent.change(screen.getByRole('textbox',{name:action==='drop-constraint' ? 'Native constraint name':action==='add-check' ? 'CHECK name (optional)':'New native name'}),{target:{value:fields.name}});
@@ -108,12 +108,12 @@ it('discards a generated native alteration after changing original sessions',asy
   const props={post,ensureSession:jest.fn(),databaseTargetId:'file'};
   const view=render(<Component {...props} sessionId="first" />);
   fireEvent.click(screen.getByText('Original-session SQLite design'));
-  fireEvent.click(screen.getByRole('button',{name:'Capture original-session DDN'}));
+  fireEvent.click(screen.getByRole('button',{name:'Capture original-session SBN'}));
   fireEvent.click(await screen.findByText('Native table alterations'));
   fireEvent.change(screen.getByRole('textbox',{name:'New native name'}),{target:{value:'late_name'}});
   fireEvent.click(screen.getByRole('button',{name:'Generate native alteration design'}));
   view.rerender(<Component {...props} sessionId="second" />);resolve({snapshot});
-  await waitFor(()=>expect(screen.getByRole('button',{name:'Capture original-session DDN'})).toBeEnabled());
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Capture original-session SBN'})).toBeEnabled());
   expect(screen.queryByRole('button',{name:'Preview original-session changes'})).not.toBeInTheDocument();
   expect(post).toHaveBeenCalledTimes(2);
 });

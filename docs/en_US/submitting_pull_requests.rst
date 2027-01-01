@@ -6,9 +6,9 @@
 
 *Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin contributor text about GitHub pull requests. ``AGENTS.md`` (2026-10-15) makes ``master`` the shared development branch; the flow described here was not compared with it. **Unverified**.*
 
-Before developing a feature or bug fix for CDEadmin, coordinate it through the
+Before developing a feature or bug fix for ScratchBird Studio, coordinate it through the
 project's current workplan and review process. Public issue, contribution and
-security-reporting channels are not yet assigned. Do not submit CDEadmin work
+security-reporting channels are not yet assigned. Do not submit ScratchBird Studio work
 to the upstream pgAdmin project.
 
 You should always develop changes against a checkout of the source code from
@@ -19,7 +19,7 @@ generate Pull Requests correctly.
 Use the active CDEadmin repository remote. A typical workflow for a relatively
 simple change is:
 
-1. Create a personal fork or feature branch from the active CDEadmin
+1. Create a personal fork or feature branch from the active ScratchBird Studio
    repository.
 
 2.  Checkout a local copy of the source code with a command like:
@@ -31,7 +31,7 @@ simple change is:
 3. Develop and test your change in your local development environment.
 
 4. Review your changes and check them thoroughly to ensure they meet the
-   CDEadmin :doc:`coding_standards`, and review them against the
+   ScratchBird Studio :doc:`coding_standards`, and review them against the
    :doc:`code_review` to minimise the chances of them being rejected.
 
 5. Once you're happy with your change, commit it with a suitable message.
@@ -40,7 +40,7 @@ simple change is:
 
 6. Push your changes to your fork of the repository.
 
-7. Create a Pull Request against the designated CDEadmin integration branch.
+7. Create a Pull Request against the designated ScratchBird Studio integration branch.
 
    .. note::
       Each Pull Request should encompass a single bug fix or feature as a single
@@ -59,5 +59,5 @@ of the CDEadmin repository, and use that to create the Pull Request.
 .. note::
    This is a simple example of a workflow. You may choose to use other
    tools such as the `GitHub CLI <https://cli.github.com>`_ instead; documenting
-   such tools and workflows is outside the scope of the CDEadmin documentation
+   such tools and workflows is outside the scope of the ScratchBird Studio documentation
    however.

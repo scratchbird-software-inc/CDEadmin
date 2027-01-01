@@ -313,15 +313,15 @@ def _path(value):
 def _ddn_snapshot(value):
     from .ddn_source import validate_workspace
     if not isinstance(value, dict):
-        raise ProjectAssetError('DDN snapshot must be an object')
+        raise ProjectAssetError('SBN snapshot must be an object')
     source_keys = {'format', 'entry', 'view', 'files'}
     sidecars = set(value) - source_keys
     # Native design storage retains its baseline as content, not size-limited
-    # display metadata. These storage attachments never enter the DDN SourceSet.
+    # display metadata. These storage attachments never enter the SBN SourceSet.
     if sidecars:
         if len(sidecars) != 1 or not sidecars <= {
                 engine + 'Design' for engine in ('firebird', 'mysql', 'mariadb', 'duckdb', 'sqlite')}:
-            raise ProjectAssetError('DDN workspace requires authored source; legacy appearance or transient values cannot be persisted')
+            raise ProjectAssetError('SBN workspace requires authored source; legacy appearance or transient values cannot be persisted')
         attachment = value[next(iter(sidecars))]
         if (not isinstance(attachment, dict) or set(attachment) != {'baseline'} or
                 not isinstance(attachment['baseline'], dict) or set(attachment['baseline']) != source_keys):
@@ -329,16 +329,16 @@ def _ddn_snapshot(value):
         _ddn_snapshot(attachment['baseline'])
     source = {key: child for key, child in value.items() if key in source_keys}
     if source.get('format') != 'ddn-source-workspace@1':
-        raise ProjectAssetError('DDN snapshot format is unsupported; explicit migration is required')
+        raise ProjectAssetError('SBN snapshot format is unsupported; explicit migration is required')
     if isinstance(source.get('files'), dict):
         for name, text in source['files'].items():
             _path(name)
             if not isinstance(text, str):
-                raise ProjectAssetError('DDN source must be text')
+                raise ProjectAssetError('SBN source must be text')
     try:
         validate_workspace(source)
     except ValueError as error:
-        raise ProjectAssetError('DDN source is invalid or legacy; explicit migration is required') from error
+        raise ProjectAssetError('SBN source is invalid or legacy; explicit migration is required') from error
     return value
 
 
@@ -3751,7 +3751,7 @@ def validate_asset_request(value, project_key, asset_key):
         reference = value.get('assetRef') or {}
         if reference.get('projectId') != project_key or (
                 reference.get('assetId') != asset_key):
-            raise ProjectAssetError('DDN AssetRef does not match its route')
+            raise ProjectAssetError('SBN AssetRef does not match its route')
         asset_type = 'ddn-workspace'
         schema_name = 'cdeadmin.ddn-asset.v1'
         content = _ddn_snapshot(value.get('snapshot'))
@@ -4431,7 +4431,7 @@ def service_for_app(app):
         return app.extensions[APP_EXTENSION_KEY]
     except (AttributeError, KeyError) as exc:
         raise ProjectAssetError(
-            'ScratchRobin project asset service is not initialized'
+            'ScratchBird Studio project asset service is not initialized'
         ) from exc
 
 

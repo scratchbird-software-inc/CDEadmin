@@ -1,4 +1,4 @@
-# ScratchRobin admission and cutover gates for the pinned upstream utility.
+# ScratchBird Studio admission and cutover gates for the pinned upstream utility.
 package pt_online_schema_change_plugin;
 use strict;
 use warnings;
@@ -35,8 +35,8 @@ sub publish {
     return $dbh;
 }
 sub check_cancel {
-    die 'ScratchRobin requested cancellation' if -e 'cancel';
-    die 'ScratchRobin replica observer heartbeat expired' unless -e 'heartbeat' && time()-(stat('heartbeat'))[9] <= 10;
+    die 'ScratchBird Studio requested cancellation' if -e 'cancel';
+    die 'ScratchBird Studio replica observer heartbeat expired' unless -e 'heartbeat' && time()-(stat('heartbeat'))[9] <= 10;
 }
 sub before_create_new_table {
     my ($self) = @_;

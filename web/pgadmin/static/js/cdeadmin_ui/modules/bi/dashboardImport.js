@@ -14,7 +14,7 @@
  * A person provides either the saved snapshot (a .json file) or the
  * dashboard.ddn source itself, which is wrapped as a one-file snapshot. The
  * server decides whether it is a monitoring dashboard and reports what the
- * conversion cannot represent; nothing here interprets DDN.
+ * conversion cannot represent; nothing here interprets SBN.
  */
 
 import gettext from 'sources/gettext';
@@ -33,9 +33,9 @@ export function snapshotFromText(fileName, text) {
     try {
       parsed = JSON.parse(body);
     } catch {
-      throw new Error(gettext('The file is not a valid DDN snapshot.'));
+      throw new Error(gettext('The file is not a valid SBN snapshot.'));
     }
-    if(!isPlain(parsed) || !isPlain(parsed.files)) throw new Error(gettext('The file is not a DDN snapshot.'));
+    if(!isPlain(parsed) || !isPlain(parsed.files)) throw new Error(gettext('The file is not an SBN snapshot.'));
     return parsed;
   }
   return {format: DDN_FORMAT, entry: DDN_ENTRY, files: {[DDN_ENTRY]: body}};

@@ -11,7 +11,7 @@
 // with their relations, to a diagram made with the Diagrams tool. The server
 // action catalog_diagram returns the engine's catalog relations source, the
 // file it goes in, the nested regions (host, instance, database, schemas)
-// and each table's region. Edits go through DDN's own source functions; no
+// and each table's region. Edits go through SBN's own source functions; no
 // engine is named here.
 
 import {sourceSet} from './runtime.js';
@@ -23,7 +23,7 @@ function decode(libraries, files, entry) {
   const decoded = libraries.language.decodeSources(input);
   if(!decoded.syntaxValid) {
     throw new Error((decoded.diagnostics ?? []).map((item) => item.message).join('\n') ||
-      'DDN could not read the diagram source.');
+      'SBN could not read the diagram source.');
   }
   return {input, decoded};
 }
@@ -65,7 +65,7 @@ export function mergeIntoDiagram(libraries, content, contribution, {resourceIds=
     files[content.entry] = files[content.entry].replace(/\s*$/, '\n') + '\n' + include + '\n';
   }
   // Re-adding a database replaces its file; drop references to objects
-  // that are no longer in it, or DDN would refuse the diagram.
+  // that are no longer in it, or SBN would refuse the diagram.
   const present = new Set(contribution.relations.map((item) => item.key));
   const kept = (ref) => ref.file !== file || present.has(ref.id);
   let view = viewRecord(libraries, decode(libraries, files, content.entry).decoded, content.entry, content.view);
@@ -107,7 +107,7 @@ export function mergeIntoDiagram(libraries, content, contribution, {resourceIds=
     selected: view.selection?.include?.length ?? 0};
 }
 
-// Load the diagram, merge, have DDN verify it, and save the next version.
+// Load the diagram, merge, have SBN verify it, and save the next version.
 export async function addToDiagram({client, libraries, post, projectId, assetId,
   databaseTargetId, resourceIds=null}) {
   const contribution = await post({action: 'catalog_diagram',

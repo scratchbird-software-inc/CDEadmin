@@ -57,7 +57,7 @@ def _error(result, fallback):
 
 
 class ReplicationConnection:
-    def __init__(self, parameters, *, application_name='ScratchRobin native backup', connect_timeout=15):
+    def __init__(self, parameters, *, application_name='SBStudio native backup', connect_timeout=15):
         values = {key: value for key, value in dict(parameters).items()
                   if key not in {'service', 'passfile', 'replication', 'fallback_application_name', 'dbname'} and value not in (None, '')}
         values.setdefault('connect_timeout', connect_timeout)
@@ -207,7 +207,7 @@ class WalStreamer(threading.Thread):
                 self.connection.close()
 
     def _stream(self):
-        self.connection = connection = ReplicationConnection(self.parameters, application_name='ScratchRobin native backup WAL')
+        self.connection = connection = ReplicationConnection(self.parameters, application_name='SBStudio native backup WAL')
         if self.temporary_slot:
             connection.simple('CREATE_REPLICATION_SLOT %s TEMPORARY PHYSICAL (RESERVE_WAL)' % identifier(self.slot))
         slot = (' SLOT ' + identifier(self.slot)) if self.slot else ''

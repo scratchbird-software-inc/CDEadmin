@@ -4,7 +4,7 @@
 `Connection Error`:index:
 *************************
 
-*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin text. Most of what it quotes are PostgreSQL server and client error messages and ``pg_hba.conf`` lines, not ScratchRobin labels, so a search of the source is not a meaningful check. **Unverified**.*
+*Documentation last reviewed: 4 December 2026, for Alpha 0.4 (in preparation, not yet released). Inherited pgAdmin text. Most of what it quotes are PostgreSQL server and client error messages and ``pg_hba.conf`` lines, not ScratchBird Studio labels, so a search of the source is not a meaningful check. **Unverified**.*
 
 When connecting to a PostgreSQL server, you may get an error message. If you
 encounter an error message, please review the message  carefully; each error

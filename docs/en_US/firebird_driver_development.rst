@@ -3,7 +3,7 @@ Firebird driver development and platform handoff
 
 *Documentation last reviewed: 17 December 2026, for Alpha 0.4 (in preparation, not yet released). Checked against the pins and tooling that day: the engine version equals `tools/reference_engine_demos/engine_versions.json`; the driver pin equals `requirements.txt`, `tools/reference_engine_demos/requirements.txt` and the installed package; every script path named exists. The version-policy paragraph below was checked against `sdk/version_policy.py`, the capabilities file and live runs on Firebird 3.0.14, 4.0.7 and 5.0.4 containers (Linux only). The functional checklists, receipts, platform steps and behaviour described elsewhere were not all re-run.*
 
-ScratchRobin's Firebird provider targets Firebird 5.0.4 (the reference and only
+ScratchBird Studio's Firebird provider targets Firebird 5.0.4 (the reference and only
 *qualified* version) and currently pins ``firebird-driver==1.10.11``.
 
 Version policy (owner direction 2026-12-11, ``sdk/version_policy.py``): a server
