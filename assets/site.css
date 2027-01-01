@@ -47,8 +47,8 @@ code{font:.88em ui-monospace,Menlo,Consolas,monospace;padding:.1em .35em;backgro
 .menu a:hover,.menu a[aria-current]{background:var(--selection)}
 .controls{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .controls input,.controls select,.menu-button{height:2.5rem;padding:0 var(--s3);background:var(--input);border:1px solid var(--border-strong);border-radius:3px;font-size:.92rem}
-.controls input{width:8.5rem}
-.controls select{max-width:11.5rem}
+.controls input{width:10.2rem}
+.controls select{max-width:10.6rem}
 .controls input::placeholder{color:var(--muted);opacity:1}
 .menu-button{display:none;cursor:pointer}
 .licence-line{border-top:1px solid var(--border)}
@@ -95,6 +95,31 @@ section::before{content:"";position:absolute;top:-1px;inset-inline-start:0;width
 .cards>* >:last-child{margin-bottom:0}
 .cards svg{width:3.2rem;height:3.2rem;margin-bottom:var(--s3)}
 
+/* The first screen: what it is beside what it looks like. */
+.opening{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6);align-items:center}
+.opening .sheet{margin:0}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:var(--s6) var(--s5);margin:var(--s5) 0;padding:0;list-style:none}
+.tasks img,.beside>img,.six>img{display:block;border:1px solid var(--border-strong);border-radius:4px;background:var(--surface)}
+.tasks img{width:100%;margin-bottom:var(--s4)}
+.tasks p{margin:0;color:var(--muted)}
+/* Six databases, one choice: the names on the left, the picture of the chosen one on the right. */
+.six{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,32.5rem);column-gap:var(--s6);align-content:start;margin:var(--s5) 0;padding:0;border:0;min-width:0}
+.six label{grid-column:1;padding:var(--s3) var(--s4);border-inline-start:4px solid var(--border);cursor:pointer}
+.six label:hover{border-color:var(--border-strong)}
+.six label:has(:checked){border-color:var(--brand);background:var(--selection)}
+.six label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+.six input{margin:0 var(--s2) 0 0;accent-color:var(--brand)}
+.six span{display:block;color:var(--muted);font-size:.95rem}
+.six label:has(:checked) span{color:var(--text)}
+.six>img{display:none;grid-column:2;grid-row:1/span 7}
+.six label:has(:checked)+img{display:block}
+.beside>img{float:inline-end;width:min(45%,26rem);margin:0 0 var(--s4) var(--s6)}
+.beside::after{content:"";display:block;clear:both}
+pre{max-width:72ch;margin:0 0 var(--s4);padding:var(--s4);overflow-x:auto;background:var(--input);border:1px solid var(--border);border-radius:4px;line-height:1.5}
+pre code{padding:0;border:0;background:none;overflow-wrap:normal}
+.steps{padding-inline-start:1.5rem}
+.steps li{padding-inline-start:var(--s2)}
+
 .scroll{overflow-x:auto;margin:var(--s5) 0}
 table{width:100%;border-collapse:collapse}
 th,td{padding:var(--s3) var(--s4) var(--s3) 0;text-align:start;vertical-align:top;border-bottom:1px solid var(--border)}
@@ -123,6 +148,7 @@ dialog::backdrop{background:#000b}
 dialog img{display:block;width:100%;margin-bottom:var(--s3)}
 
 @media(max-width:1180px){.menu-button{display:block}.js .menus{display:none;order:9;flex-basis:100%;flex-direction:column}.js .menus.open{display:flex}.menu{position:static;box-shadow:none;border:0;padding-inline-start:var(--s4)}}
+@media(max-width:900px){.opening{grid-template-columns:minmax(0,1fr)}.six{grid-template-columns:minmax(0,1fr)}.six>img{grid-column:1;grid-row:auto;margin:var(--s3) 0 var(--s4)}.beside>img{float:none;width:100%;margin:0 0 var(--s4)}}
 @media(max-width:620px){.bar{display:none}th,td{padding-inline-end:var(--s3)}thead th{font-size:var(--t-1)}main{padding-inline:var(--s4)}.controls input{display:none}.controls select{max-width:8.2rem;padding:0 var(--s2)}.controls{width:100%}.ctas .cta{flex:1 1 100%;text-align:center}.sheet{padding:var(--s2)}.facts{gap:var(--s4) var(--s6)}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(forced-colors:active){.bar i{background:Highlight}:focus-visible{outline-color:Highlight}}
