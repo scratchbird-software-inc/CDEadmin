@@ -100,9 +100,6 @@ def _discover_firebird_runtime() -> tuple[str | None, str | None]:
     candidates: list[Path] = []
     for ancestor in here.parents:
         candidates.append(ancestor / 'tools' / 'reference_engine_demos' / 'runtime' / 'firebird')
-    candidates.append(
-        Path('/home/dcalford/SandBox/CDEadmin/tools/reference_engine_demos/runtime/firebird')
-    )
 
     lib_names = (
         'libfbclient.so.5.0.4',

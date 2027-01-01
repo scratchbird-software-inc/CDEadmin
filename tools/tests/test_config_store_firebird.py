@@ -295,3 +295,21 @@ def test_the_application_upgrade_environment_registers_the_firebird_alembic_impl
     from pathlib import Path
     env = (Path(__file__).resolve().parents[2] / 'web/migrations/env.py').read_text(encoding='utf-8')
     assert 'from pgadmin.cdeadmin.config_store import alembic_impl' in env
+
+
+def test_the_store_uses_the_firebird_library_it_was_given(tmp_path):
+    """A program start opens the store before any Firebird provider is loaded. Without this the driver took the library of the system."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    library = tmp_path / 'lib' / 'libfbclient.so.5.0.4'
+    library.parent.mkdir()
+    library.write_bytes(b'')
+    (tmp_path / 'a.fdb').write_bytes(b'')       # a store that exists already: making a new one chose the library itself
+    code = ("import sys; sys.path.insert(0, 'web')\n"
+            "from pgadmin.cdeadmin.config_store.default_store import default_store_uri\n"
+            "default_store_uri(%r)\nimport firebird.driver as d\nprint(d.driver_config.fb_client_library.value)" % str(tmp_path / 'a.db'))
+    out = subprocess.run([sys.executable, '-c', code], cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True, timeout=60,
+                         env={**os.environ, 'CDEADMIN_FIREBIRD_CLIENT_LIBRARY': str(library)})
+    assert out.stdout.strip().endswith(str(library)), out.stdout + out.stderr[-500:]

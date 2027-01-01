@@ -28,8 +28,10 @@ def uses_legacy_sqlite() -> bool:
 
 def default_store_uri(sqlite_path: str) -> str:
     """URL of the default Firebird store, importing the SQLite file if needed."""
+    from ..user_config_db.service import _load_firebird_driver
     from .firebird_dialect import config_store_url
 
+    _load_firebird_driver()        # before the first connection: otherwise the driver takes whatever Firebird library the system has
     target = firebird_path_for(sqlite_path)
     legacy = Path(sqlite_path)
     if not target.exists() and legacy.is_file() and legacy.stat().st_size:

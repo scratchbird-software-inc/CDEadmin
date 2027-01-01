@@ -90073,10 +90073,10 @@
         "duckdb-2.0.1-task-live-execution"
       ],
       "required_bindings": [],
-      "source": "EXPORT DATABASE '/home/dcalford/SandBox/temp-workarea/tmp/cdeadmin-duckdb-live-oy0brfea/qualification-logical-export' (FORMAT PARQUET)",
+      "source": "EXPORT DATABASE '/tmp/qualification-logical-export' (FORMAT PARQUET)",
       "source_format": "ordered_native_statements",
       "statements": [
-        "EXPORT DATABASE '/home/dcalford/SandBox/temp-workarea/tmp/cdeadmin-duckdb-live-oy0brfea/qualification-logical-export' (FORMAT PARQUET)"
+        "EXPORT DATABASE '/tmp/qualification-logical-export' (FORMAT PARQUET)"
       ],
       "task_id": "visual_admin.database.export_database"
     },
@@ -90101,10 +90101,10 @@
         "duckdb-2.0.1-task-live-execution"
       ],
       "required_bindings": [],
-      "source": "IMPORT DATABASE '/home/dcalford/SandBox/temp-workarea/tmp/cdeadmin-duckdb-live-oy0brfea/qualification-logical-export'",
+      "source": "IMPORT DATABASE '/tmp/qualification-logical-export'",
       "source_format": "ordered_native_statements",
       "statements": [
-        "IMPORT DATABASE '/home/dcalford/SandBox/temp-workarea/tmp/cdeadmin-duckdb-live-oy0brfea/qualification-logical-export'"
+        "IMPORT DATABASE '/tmp/qualification-logical-export'"
       ],
       "task_id": "visual_admin.database.import_database"
     },

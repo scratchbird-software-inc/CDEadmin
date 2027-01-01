@@ -26,7 +26,6 @@ from pgadmin.utils.constants import KEY_RING_SERVICE_NAME, \
 from flask import current_app, render_template, url_for, make_response, \
     flash, Response, request, redirect, session
 from flask_babel import gettext
-from libgravatar import Gravatar
 from flask_security import current_user, permissions_required
 from flask_login.utils import login_url
 from flask_security.changeable import send_password_changed_notice
@@ -393,6 +392,7 @@ def gravatar(username):
     returns gravatar image for user.
     :return: gravatar image
     """
+    from libgravatar import Gravatar      # only for a picture: the stand-alone program does without this package
     g = Gravatar(username)
     return g.get_image(
         size=100,
