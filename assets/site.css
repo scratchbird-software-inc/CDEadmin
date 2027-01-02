@@ -125,18 +125,25 @@ section::before{content:"";position:absolute;top:-1px;inset-inline-start:0;width
 .views{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4) var(--s3)}
 .views label{grid-column:auto;grid-row:1;border-inline-start:0;border-top:4px solid var(--border)}
 .views>img{grid-column:1/-1;grid-row:2;width:100%;height:auto}
-.beside>img{float:inline-end;width:min(45%,26rem);margin:0 0 var(--s4) var(--s6)}
+.beside>a>img{display:block;width:100%;height:auto;border:1px solid var(--border-strong);border-radius:4px;background:var(--surface)}
+.beside>a:hover>img{border-color:var(--link)}
+.beside>img,.beside>a:has(>img){float:inline-end;width:min(45%,26rem);margin:0 0 var(--s4) var(--s6)}
 .beside::after{content:"";display:block;clear:both}
 pre{max-width:72ch;margin:0 0 var(--s4);padding:var(--s4);overflow-x:auto;background:var(--input);border:1px solid var(--border);border-radius:4px;line-height:1.5}
 pre code{padding:0;border:0;background:none;overflow-wrap:normal}
 .steps{padding-inline-start:1.5rem}
 .steps li{padding-inline-start:var(--s2)}
 
-/* The pictures of one module, and the two links under each module. */
+/* The pictures of one module, and how far each feature is. */
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:var(--s5);margin:var(--s5) 0}
 .shots figure{margin:0;max-width:40rem}
-.terms td+td{color:var(--muted);width:34%}
-.links{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5)}
+.terms td:nth-child(2){color:var(--muted);width:28%}
+/* How far a feature is: a word and a shape, so that it does not depend on the colour. */
+.state{display:inline-flex;align-items:center;gap:var(--s2);font-weight:600;white-space:nowrap}
+.state::before{content:"";box-sizing:border-box;width:.8em;height:.8em;border:2px solid currentColor;border-radius:50%}
+.state.working::before{background:currentColor}
+.state.partly::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.menu a.sub{padding-block:.3rem;padding-inline-start:var(--s6);font-size:.92rem}
 .scroll{overflow-x:auto;margin:var(--s5) 0}
 table{width:100%;border-collapse:collapse}
 th,td{padding:var(--s3) var(--s4) var(--s3) 0;text-align:start;vertical-align:top;border-bottom:1px solid var(--border)}
@@ -165,8 +172,8 @@ dialog::backdrop{background:#000b}
 dialog img{display:block;width:100%;margin-bottom:var(--s3)}
 
 @media(max-width:1180px){.menu-button{display:block}.js .menus{display:none;order:9;flex-basis:100%;flex-direction:column}.js .menus.open{display:flex}.menu{position:static;box-shadow:none;border:0;padding-inline-start:var(--s4)}}
-@media(max-width:900px){.opening{grid-template-columns:minmax(0,1fr)}.six{grid-template-columns:minmax(0,1fr)}.views label{grid-row:auto}.six>img{grid-column:1;grid-row:auto;margin:var(--s3) 0 var(--s4)}.beside>img{float:none;width:100%;margin:0 0 var(--s4)}}
-@media(max-width:620px){.bar{display:none}th,td{padding-inline-end:var(--s3)}thead th{font-size:var(--t-1)}main{padding-inline:var(--s4)}.controls input{display:none}.controls select{max-width:8.2rem;padding:0 var(--s2)}.controls{width:100%}.ctas .cta{flex:1 1 100%;text-align:center}.sheet{padding:var(--s2)}.facts{gap:var(--s4) var(--s6)}}
+@media(max-width:900px){.opening{grid-template-columns:minmax(0,1fr)}.six{grid-template-columns:minmax(0,1fr)}.views label{grid-row:auto}.six>img{grid-column:1;grid-row:auto;margin:var(--s3) 0 var(--s4)}.beside>img,.beside>a:has(>img){float:none;display:block;width:100%;margin:0 0 var(--s4)}}
+@media(max-width:620px){.terms,.terms tbody,.terms tr,.terms td{display:block}.terms thead{display:none}.terms tr{padding-block:var(--s3);border-bottom:1px solid var(--border)}.terms td,.terms td:nth-child(2){width:auto;padding:var(--s1) 0;border:0}.bar{display:none}th,td{padding-inline-end:var(--s3)}thead th{font-size:var(--t-1)}main{padding-inline:var(--s4)}.controls input{display:none}.controls select{max-width:8.2rem;padding:0 var(--s2)}.controls{width:100%}.ctas .cta{flex:1 1 100%;text-align:center}.sheet{padding:var(--s2)}.facts{gap:var(--s4) var(--s6)}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(forced-colors:active){.bar i{background:Highlight}:focus-visible{outline-color:Highlight}}
 @media print{.top,footer nav,.ctas{display:none}body{background:none}}
