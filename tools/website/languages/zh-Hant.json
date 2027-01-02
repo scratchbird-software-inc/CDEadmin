@@ -696,7 +696,7 @@
  "The existing JavaScript reference tools are separately licensed under the GPL, version 2 or later. Studio's source code keeps a copy of these tools for testing. The program itself does not use them, and the installer does not include them.": "現有的 JavaScript 參考工具另外採用 GPL 第 2 版或更新的版本。Studio 的原始碼保留了這些工具的副本，用於測試。程式本身不使用它們，安裝程式也不包含它們。",
  "The JavaScript tools will continue to be available as part of the independent ScratchBird Notation project under their existing licence.": "JavaScript 工具會繼續作為獨立的 ScratchBird Notation 專案的一部分提供，授權條款不變。",
  "Progress is recorded in the <a1>release gate</a>.": "進展記錄在<a1>發行條件</a>裡。",
- "Alpha 0.4 will be the first public installer. We are completing the release tests, preparing the installation packages and replacing the bundled JavaScript notation tools with native Python implementations of the ScratchBird Notation standard.": "Alpha 0.4 將是第一個公開的安裝程式。我們正在完成發行測試、準備安裝套件，並用 ScratchBird Notation 標準的原生 Python 實作取代隨附的 JavaScript 標記工具。",
- "This allows Studio to retain its permissive PostgreSQL licensing model while moving diagram processing to the host.": "這樣，Studio 可以維持寬鬆的 PostgreSQL 授權方式，同時把圖的處理移到主機端。",
+ "Alpha 0.4 will be the first public installer.": "Alpha 0.4 將是第一個公開的安裝程式。",
+ "Studio reads, checks and draws ScratchBird Notation with its own code on the host, under the permissive PostgreSQL Licence.": "Studio 在主機端用自己的程式碼讀取、檢查和繪製 ScratchBird Notation，採用寬鬆的 PostgreSQL 授權。",
  "Until then, you can explore the program, follow the release conditions or build it from source and try the sample databases.": "在那之前，你可以先了解這個程式、關注發行條件，或是從原始碼建置並試用範例資料庫。"
 }

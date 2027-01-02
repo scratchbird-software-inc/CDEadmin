@@ -696,7 +696,7 @@
  "The existing JavaScript reference tools are separately licensed under the GPL, version 2 or later. Studio's source code keeps a copy of these tools for testing. The program itself does not use them, and the installer does not include them.": "既存の JavaScript 製リファレンスツールは、これとは別に GPL バージョン 2 以降で公開されています。Studio のソースコードには、テスト用にこれらのツールのコピーが残されています。プログラム自体はこれらを使用せず、インストーラーにも含まれません。",
  "The JavaScript tools will continue to be available as part of the independent ScratchBird Notation project under their existing licence.": "JavaScript のツールは、独立した ScratchBird Notation プロジェクトの一部として、今のライセンスのまま引き続き利用できます。",
  "Progress is recorded in the <a1>release gate</a>.": "進み具合は<a1>リリースの条件</a>に記録しています。",
- "Alpha 0.4 will be the first public installer. We are completing the release tests, preparing the installation packages and replacing the bundled JavaScript notation tools with native Python implementations of the ScratchBird Notation standard.": "Alpha 0.4 は、最初の一般公開インストーラーになります。現在、リリース前のテストを仕上げ、インストール用パッケージを準備し、同梱している JavaScript の記法ツールを、ScratchBird Notation 標準のネイティブな Python 実装に置き換えています。",
- "This allows Studio to retain its permissive PostgreSQL licensing model while moving diagram processing to the host.": "これにより Studio は、制約の少ない PostgreSQL ライセンスを保ちながら、図の処理をホスト側に移せます。",
+ "Alpha 0.4 will be the first public installer.": "Alpha 0.4 は、最初の一般公開インストーラーになります。",
+ "Studio reads, checks and draws ScratchBird Notation with its own code on the host, under the permissive PostgreSQL Licence.": "Studio は、ホスト側の独自のコードで ScratchBird Notation を読み取り、検査し、描画します。このコードは制約の少ない PostgreSQL ライセンスで提供されます。",
  "Until then, you can explore the program, follow the release conditions or build it from source and try the sample databases.": "それまでの間は、プログラムの画面を見たり、リリースの条件の進み具合を追ったり、ソースコードからビルドしてサンプルデータベースを試したりできます。"
 }
