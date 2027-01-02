@@ -2,13 +2,13 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "08a54bb63",
+  "commit": "6876879a2",
   "date": "2027-01-01",
-  "uncommitted_code": true
+  "uncommitted_code": false
  },
  "rules": 2,
  "license": "PostgreSQL",
- "note": "The figures describe the working copy, which has code changes that are not committed yet.",
+ "note": "The figures describe the commit.",
  "complexity": {
   "simple": 1,
   "moderate": 5,
