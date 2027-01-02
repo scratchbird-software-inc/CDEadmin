@@ -2,9 +2,8 @@
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
-import subprocess
 from . import ddn_source as ddn
+from . import sbn_facts
 from .sbn_format import upgrade_workspace
 
 from .firebird_catalog_export import MAX_BYTES, MAX_DDN_UNITS, MAX_FILES, _json, _units
@@ -87,13 +86,13 @@ def read(source):
     if not _SLOTS.acquire(timeout=1):
         raise ValueError('Data reader is busy; retry shortly')
     try:
-        result = subprocess.run([ddn.node_executable(), ddn.NODE_HEAP_OPTION, str(Path(__file__).parent/'ddn/read_data.mjs')],
-            input=_json(snapshot), text=True, encoding='utf-8', capture_output=True, timeout=20,
-            env=ddn.runner_environment())
-        if result.returncode:
-            raise ValueError('Invalid static data SBN')
+        try:
+            parsed = sbn_facts.firebird_data(snapshot)
+        except sbn_facts.TooLong:
+            raise ValueError('Static data reader could not admit this workspace: reading it takes too long') from None
+        except sbn_facts.Refused:
+            raise ValueError('Invalid static data SBN') from None
         from .firebird_data_import import unique
-        parsed = json.loads(result.stdout, object_pairs_hook=unique)
         envelope = json.loads(parsed['header'], object_pairs_hook=unique)
         if (not isinstance(envelope, dict) or set(envelope) != {'format', 'archive', 'row_counts'} or
                 envelope['format'] != 'scratchrobin.firebird.data-ddn@1'):
@@ -121,7 +120,7 @@ def read(source):
         if len(text.encode()) > MAX_BYTES:
             raise ValueError('Static data archive exceeds 8 MiB')
         return text
-    except (OSError, subprocess.TimeoutExpired, KeyError, TypeError, RecursionError) as error:
+    except (UnicodeError, KeyError, TypeError, RecursionError) as error:
         raise ValueError('Static data reader could not admit this workspace') from error
     finally:
         _SLOTS.release()

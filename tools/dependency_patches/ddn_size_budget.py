@@ -2,8 +2,8 @@
 
 DDN's build refuses a native verifier above a gzip ceiling of 200 KiB. That
 ceiling measures the client JavaScript DDN ships. ScratchRobin's capture adds
-client code for its own reviewed consumer patches (the registry pack cache and
-the cube and BI profile expansions, about 250 gzip bytes together), which puts
+client code for its own reviewed consumer patches (the cube and
+BI profile expansions), which puts
 the verifier a few bytes over a ceiling that the clean DDN build meets with
 181 bytes to spare. Owner direction, 2026-12-25: raise the limit for
 ScratchRobin's own DDN implementation code.

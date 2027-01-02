@@ -26,6 +26,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SYSTEM = ('/lib', '/lib64', '/usr/lib', '/usr/share', '/etc', '/proc', '/sys', '/dev', '/tmp', '/run', '/var/cache/fontconfig', '/sbin/ldconfig')      # Python asks ldconfig where a library is
+READ = '''import json, sys
+from pgadmin.cdeadmin.workspace import sbn_facts as facts
+wrong = read = 0
+for case in json.load(open(sys.argv[1], encoding='utf-8')):
+    given, job = case['input'], getattr(facts, case['job'])
+    parts = [given[name] for name in ('baseline', 'draft', 'incoming')] if case['job'] == 'merge' else [given] + [case['engine']] * bool(case['engine'])
+    try:
+        answer = json.loads(json.dumps(job(*parts)))
+        good = not case['refused'] and answer == case['answer']
+    except facts.Refused:
+        good = case['refused']
+    read, wrong = read + 1, wrong + (not good)
+print(read, 'files,', wrong, 'wrong')
+'''
 problems = []
 
 
@@ -106,6 +120,12 @@ def main():
         out = subprocess.run([str(program), *form], env={'HOME': str(work / 'home')}, capture_output=True, text=True, timeout=60)
         say(out.stdout.strip() == json.dumps([['a'], '3.53.0']), 'runs a helper with %s %s' % (form[0], (out.stdout + out.stderr).strip()[-200:]))
 
+    # Catalogs, designs and a person's edits are read by Studio itself: nothing starts Node, which is not there (PATH is empty).
+    cases = ROOT / 'tools/tests/fixtures/sbn_reader_cases.json'
+    script.write_text(READ)
+    out = subprocess.run([str(program), '-I', '-B', str(script), str(cases)], env={'HOME': str(work / 'home'), 'PATH': '/nowhere', 'TMPDIR': str(work / 'home/tmp')}, capture_output=True, text=True, timeout=120)
+    say(out.stdout.strip().endswith('0 wrong'), 'reads catalogs and designs and combines edits, without Node: %s' % (out.stdout + out.stderr).strip()[-300:])
+
     for turn in ('first', 'second'):
         process, address, seconds = start(program, work / 'home', trace if turn == 'first' and shutil.which('strace') else None)
         print('        %s start: %.1f s' % (turn, seconds))
@@ -122,6 +142,13 @@ def main():
         say(not python, 'does not use the Python of the system %s' % python[:5])
         libraries = sorted({os.path.basename(f) for f in opened if f.startswith(('/lib', '/usr/lib')) and '.so' in f and os.path.exists(f)})
         print('        libraries it takes from the system: %s' % ', '.join(libraries))
+
+    tools = sorted(str(p.relative_to(folder)) for p in folder.rglob('*') if p.name in ('node', 'node.exe') or p.suffix == '.mjs' or '/static/vendor/ddn' in p.as_posix() or p.name.startswith(('sbn-viewer', 'sbn-verifier', 'sbn-designer', 'sbn-loader')))
+    say(not tools, 'holds none of the JavaScript tools of the notation project, and no Node %s' % tools[:5])
+
+    marks = (b'createNativeRuntimeOptions', b'verifyDecodedSources', b'SBN_LOADER')      # names that only those tools use, should they be packed into another file
+    packed = sorted(p.name for p in folder.rglob('*.js') if any(mark in p.read_bytes() for mark in marks))
+    say(not packed, 'none of them is packed into a screen file %s' % packed[:5])
 
     private, names, compiled = [str(Path.home()).encode(), b'/SandBox/'], [], 0
     for file in (p for p in folder.rglob('*') if p.is_file() and not p.is_symlink()):

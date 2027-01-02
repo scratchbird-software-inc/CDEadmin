@@ -16,10 +16,10 @@ export declare const gridPanelMessages: {
     readonly 'designer.grid.borderColor': "Border colour";
     readonly 'designer.grid.borderWidth': "Border width";
     readonly 'designer.grid.dashDrawn': "Border dash: drawn";
-    readonly 'designer.grid.dashLeft': "Border dash: left";
+    readonly 'designer.grid.dashLeft': "Border dash: gap";
     readonly 'designer.grid.ruleStyle': "Heading rule style";
     readonly 'designer.grid.ruleDashDrawn': "Heading rule dash: drawn";
-    readonly 'designer.grid.ruleDashLeft': "Heading rule dash: left";
+    readonly 'designer.grid.ruleDashLeft': "Heading rule dash: gap";
     readonly 'designer.grid.padding.top': "Padding top";
     readonly 'designer.grid.padding.right': "Padding right";
     readonly 'designer.grid.padding.bottom': "Padding bottom";

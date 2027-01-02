@@ -20,6 +20,8 @@ import subprocess
 from flask import Flask
 import pytest
 
+from notation_reference import node as reference
+
 from pgadmin.cdeadmin.design_store import (
     DESTRUCTIVE_METADATA_WARNING,
     DesignStore,
@@ -37,10 +39,7 @@ from pgadmin.cdeadmin.design_store import (
 )
 from pgadmin.cdeadmin.workspace import ddn_source as ddn, firebird_erd
 
-_ADMIT_MJS = (
-    Path(__file__).resolve().parents[2]
-    / 'web/pgadmin/cdeadmin/workspace/ddn/workspace_admission.mjs'
-)
+_ADMIT_MJS = reference.ADMISSION
 
 
 def _verify_workspace_with_ddn(workspace: dict) -> None:
@@ -52,8 +51,8 @@ def _verify_workspace_with_ddn(workspace: dict) -> None:
     )
     proc = subprocess.run(
         [
-            ddn.node_executable(),
-            ddn.NODE_HEAP_OPTION,
+            reference.node_executable(),
+            reference.NODE_HEAP_OPTION,
             '--input-type=module',
             '-e',
             script,
@@ -63,7 +62,7 @@ def _verify_workspace_with_ddn(workspace: dict) -> None:
         encoding='utf-8',
         capture_output=True,
         timeout=30,
-        env=ddn.runner_environment(),
+        env=reference.runner_environment(),
         check=False,
     )
     assert proc.returncode == 0, proc.stderr or proc.stdout

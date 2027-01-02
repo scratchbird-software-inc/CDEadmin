@@ -1,12 +1,10 @@
 """Typed static SBN data admission and durable, explicitly committed imports."""
-from . import ddn_source as ddn
+from . import sbn_facts
 from .sbn_format import upgrade_workspace
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 import re
-import subprocess
 import threading
 import uuid
 
@@ -35,7 +33,7 @@ def _native_version_admitted(engine, observed, reference):
         return PROFILE.accepts_runtime_version(observed)
     return observed == reference
 
-def read(source, node='node', *, engine='mysql'):
+def read(source, *, engine='mysql'):
     versions = {'mysql': '9.7.0', 'mariadb': '12.2.2', 'postgresql': '18.3', 'duckdb': '1.5.2', 'sqlite': '3.53.0'}
     if engine not in versions:
         raise ValueError('Unsupported native data engine')
@@ -51,12 +49,12 @@ def read(source, node='node', *, engine='mysql'):
     if not SLOTS.acquire(timeout=1):
         raise ValueError('Data SBN reader is busy')
     try:
-        result = subprocess.run([ddn.node_executable(node), ddn.NODE_HEAP_OPTION, str(Path(__file__).parent / 'ddn/read_mysql_data.mjs')],
-            input=json.dumps(snapshot), text=True, encoding='utf8', capture_output=True, timeout=15,
-            env=ddn.runner_environment())
-        if result.returncode:
-            raise ValueError('Invalid native static data SBN')
-        parsed = decode(result.stdout)
+        try:
+            parsed = sbn_facts.result_data(snapshot)
+        except sbn_facts.TooLong:
+            raise ValueError('Data SBN could not be admitted: reading it takes too long') from None
+        except sbn_facts.Refused:
+            raise ValueError('Invalid native static data SBN') from None
         metadata = decode(parsed['header'])
         acquisition = metadata.get('acquisition', {})
         columns = metadata.get('schema', {}).get('columns', [])
@@ -81,7 +79,7 @@ def read(source, node='node', *, engine='mysql'):
             if engine != 'duckdb': raise ValueError('Unexpected native type payload')
             metadata['native_payload'] = parsed['native_payload']
         return metadata, rows
-    except (OSError, subprocess.TimeoutExpired, KeyError, TypeError, RecursionError):
+    except (UnicodeError, KeyError, TypeError, RecursionError):
         raise ValueError('Data SBN could not be admitted') from None
     finally:
         SLOTS.release()
@@ -125,10 +123,10 @@ def plan_digest(plan):
     return digest({key: value for key, value in plan.items() if key != 'execution_sha256'})
 
 
-def preview(source, current, *, table=None, allow_nontransactional=False, node='node'):
+def preview(source, current, *, table=None, allow_nontransactional=False):
     if type(allow_nontransactional) is not bool:
         raise ValueError('Nontransactional acknowledgement must be boolean')
-    metadata, rows = read(source, node)
+    metadata, rows = read(source)
     acquisition = metadata['acquisition']
     database, identity = catalog_root(current)
     table = acquisition['relation'] if table is None else table

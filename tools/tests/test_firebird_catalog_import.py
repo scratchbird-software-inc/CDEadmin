@@ -86,19 +86,17 @@ def test_host_authorization_precedes_untrusted_parser_and_route_comes_from_host(
         parser.assert_not_called()
 
 
-def test_source_bounds_and_parser_unavailability():
+def test_source_bounds():
     for value in ('', None, 'x' * (8 * 1024 * 1024 + 1)):
         with pytest.raises(ValueError):
             read_catalog(value)
-    with pytest.raises(ValueError, match='could not admit'):
-        read_catalog(source([]), node='/nonexistent/catalog-node')
 
 
-def test_paired_parser_character_limit_is_checked_before_starting_a_process():
-    with patch('pgadmin.cdeadmin.workspace.firebird_catalog_import.subprocess.run') as runner:
+def test_paired_parser_character_limit_is_checked_before_reading():
+    with patch('pgadmin.cdeadmin.workspace.sbn_facts.catalog') as runner:
         with pytest.raises(ValueError, match='paired SBN per-file limit'):
             read_catalog('x' * 2000001)
-        # Astral characters occupy two UTF-16 units, as counted by the public JS parser.
+        # Astral characters occupy two UTF-16 units, as the notation counts them.
         with pytest.raises(ValueError, match='paired SBN per-file limit'):
             read_catalog('𝟘' * 1000001)
         runner.assert_not_called()
@@ -148,28 +146,11 @@ def test_invalid_source_retains_coded_file_offset_without_source_text():
     assert 'invalid_secret_source' not in str(failure.value)
 
 
-def test_own_export_reads_the_same_rows_and_only_it_skips_verification():
-    # SBN's verifier checks what users edit; this process's own export is read back unverified.
-    from pgadmin.cdeadmin.workspace import firebird_catalog_import as module
+def test_own_export_reads_the_same_rows_and_comes_from_memory():
     from pgadmin.cdeadmin.workspace.firebird_catalog_import import read_own_export
     snapshot = export([resource('"quoted ü', number=2**100), resource('plain')])['snapshot']
-    calls, run = [], module.subprocess.run
-    def recorded(command, *args, **kwargs):
-        calls.append(command[3:]); return run(command, *args, **kwargs)
-    with patch.object(module.subprocess, 'run', recorded):
-        verified = read_catalog(json.dumps(snapshot, ensure_ascii=False))
-        own = read_own_export(snapshot, engine='firebird')
-    assert calls == [['firebird'], ['firebird', 'own-export']]
+    verified, own = read_catalog(json.dumps(snapshot, ensure_ascii=False)), read_own_export(snapshot, engine='firebird')
     assert own['rows'] == verified['rows'] and own['provenance'] == verified['provenance']
     for supplied in (json.dumps(snapshot), None, [snapshot]):
         with pytest.raises(ValueError, match='in-memory catalog export'):
             read_own_export(supplied, engine='firebird')
-
-
-def test_catalog_runner_refuses_an_unknown_reading_mode():
-    import subprocess
-    from pgadmin.cdeadmin.workspace import firebird_catalog_import as module
-    snapshot = export([resource('plain')])['snapshot']
-    result = subprocess.run([ddn.node_executable('node'), ddn.NODE_HEAP_OPTION, str(module._RUNNER), 'firebird', 'trusted'],
-                            input=json.dumps(snapshot), text=True, capture_output=True, env=ddn.runner_environment(), timeout=60)
-    assert result.returncode == 1 and json.loads(result.stdout) == {'diagnostics': []}

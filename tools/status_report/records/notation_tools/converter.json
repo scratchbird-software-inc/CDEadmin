@@ -4,8 +4,8 @@
  "title": "Converter",
  "purpose": "Turns databases, scripts and other tools' files into notation, and back.",
  "audited": {
-  "date": "2026-12-31",
-  "commit": "5f9308cfd",
+  "date": "2027-01-02",
+  "commit": "748af65a1",
   "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
  },
  "depends_on": [
@@ -151,41 +151,65 @@
    "id": "nt-con-8",
    "requirement": "NT-CON-8",
    "label": "Read catalogs and data",
-   "state": "missing",
+   "state": "working",
    "complexity": "complex",
-   "note": "Stored catalogs and data are read back through the notation project's code, in a separate Node program on the host.",
+   "note": "Studio's own code on the host reads stored catalogs, designs, query results and Firebird data back. 386 recorded files gave the same result as the notation project's tools.",
    "evidence": [
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/workspace/firebird_data_ddn.py",
-     "text": "NODE_HEAP_OPTION",
-     "hash": "97c3e1f64b09aec9"
+     "file": "web/pgadmin/cdeadmin/workspace/sbn_facts.py",
+     "text": "def catalog(",
+     "hash": "0e847fea43214036"
     },
     {
      "side": "host",
-     "file": "web/pgadmin/cdeadmin/workspace/mysql_data_import.py",
-     "text": "NODE_HEAP_OPTION",
-     "hash": "35a70eda72f6fd38"
+     "file": "web/pgadmin/cdeadmin/workspace/sbn_facts.py",
+     "text": "def relations(",
+     "hash": "58803733097f3b60"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sbn_facts.py",
+     "text": "def result_data(",
+     "hash": "51a7b3eb44b9fccf"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sbn_facts.py",
+     "text": "def firebird_data(",
+     "hash": "3d082fc4de1a5b11"
     }
+   ],
+   "tests": [
+    "tools/tests/test_sbn_reader.py::test_the_recorded_answers_stay_the_same",
+    "tools/tests/test_sbn_reader_reference.py::test_damaged_files_are_judged_alike",
+    "tools/tests/test_firebird_catalog_import.py::test_exact_roundtrip_pages_empty_and_large_integers"
    ]
   },
   {
    "id": "nt-con-9",
    "requirement": "NT-CON-9",
    "label": "Combine two versions",
-   "state": "missing",
+   "state": "working",
    "complexity": "complex",
-   "note": "Changes from a database are combined with a person's edits by the notation project's code, in the same way.",
+   "note": "Changes from a database are combined with a person's edits by Studio's own code. Something changed on both sides is reported and never overwritten.",
    "evidence": [
     {
      "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sbn_facts.py",
+     "text": "def merge(",
+     "hash": "e3c6808d443973b0"
+    },
+    {
+     "side": "host",
      "file": "web/pgadmin/cdeadmin/workspace/design_conversion.py",
-     "text": "'ddn/merge_design_runner.mjs'",
-     "hash": "b25e0ac32e1f2969"
+     "text": "def merge_design(",
+     "hash": "d7d9590bca4990ac"
     }
    ],
    "tests": [
-    "tools/tests/test_design_conversion.py::test_refresh_is_engine_independent_and_retains_authored_appearance"
+    "tools/tests/test_design_conversion.py::test_refresh_is_engine_independent_and_retains_authored_appearance",
+    "tools/tests/test_design_conversion.py::test_native_conflicts_do_not_discard_authored_edits"
    ]
   },
   {

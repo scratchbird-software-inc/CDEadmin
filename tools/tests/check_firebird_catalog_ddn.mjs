@@ -1,5 +1,5 @@
 // Real source/model/semantic admission. Browser capture is qualified separately.
-import {admitWorkspace,mapping} from '../../web/pgadmin/cdeadmin/workspace/ddn/workspace_admission.mjs';
+import {admitWorkspace,mapping} from '../notation_reference/workspace_admission.mjs';
 let input='';for await(const chunk of process.stdin) input+=chunk;
 const value=JSON.parse(input), result=value.snapshot?value:{snapshot:value};
 const documents=await admitWorkspace(result.snapshot), recovered={};

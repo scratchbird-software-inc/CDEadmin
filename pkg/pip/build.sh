@@ -48,7 +48,7 @@ mkdir pip-build/pgadmin4/docs
 
 # Build the clean tree
 cd web || exit
-for FILE in $(git ls-files|grep -v regression)
+for FILE in $(git ls-files|grep -v regression|grep -v static/vendor/ddn)
 do
     echo Adding "${FILE}"
     # We use tar here to preserve the path, as Mac (for example) doesn't support cp --parents

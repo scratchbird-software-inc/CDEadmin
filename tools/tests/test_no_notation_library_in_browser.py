@@ -9,7 +9,6 @@ WEB = Path(__file__).resolve().parents[2] / 'web'
 LOADS = re.compile(r'vendor/(?:ddn|sbn)\b|\b(?:SBN|DDN)_LOADER\b|sbn-loader|@ddn/standalone[\'"]')
 NOTE = re.compile(r'^\s*(?://|\*|/\*|"note")')         # a remark about it loads nothing
 SKIPPED = ('static/vendor/', 'static/js/generated/')
-HOST_ONLY = {'cdeadmin/workspace/ddn/workspace_admission.mjs'}         # started by node on the host, never served
 
 
 def loading_lines(name, text):
@@ -20,7 +19,7 @@ def test_no_served_file_loads_the_notation_library():
     found, read = [], 0
     for path in sorted((WEB / 'pgadmin').rglob('*')):
         name = path.relative_to(WEB / 'pgadmin').as_posix()
-        if path.suffix not in ('.js', '.jsx', '.mjs', '.ts', '.tsx', '.html', '.css', '.py') or name.startswith(SKIPPED) or name in HOST_ONLY or 'node_modules' in name:
+        if path.suffix not in ('.js', '.jsx', '.mjs', '.ts', '.tsx', '.html', '.css', '.py') or name.startswith(SKIPPED) or 'node_modules' in name:
             continue
         read += 1
         found += loading_lines(name, path.read_text(encoding='utf-8', errors='replace'))

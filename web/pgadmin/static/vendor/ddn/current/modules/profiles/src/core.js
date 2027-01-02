@@ -46,20 +46,12 @@ export function knownProfile(id) { return codex.knownProfiles[id]; }
 export function roleDescriptor(role, category = 'element') { return codex.roles[category === 'relation' ? 'relation::' + role : role]; }
 export function coreDescriptor(id) { return codex.core[id]; }
 export function coreTypeDescriptor(name, category = 'element') { const type = codex.coreTypes[name]; return type?.category === category ? type : undefined; }
-// ScratchRobin consumer patch (registry pack cache): a descriptor is a pure function of the frozen
-// codex and its id, so every pack shares one deep-frozen descriptor per id.
-const descriptors = new Map();
 export function profileDescriptor(id) {
-    const cachedDescriptor = descriptors.get(id);
-    if (cachedDescriptor)
-        return cachedDescriptor;
     const p = getProfile(id);
     if (!p)
         return undefined;
     const known = codex.knownProfiles[p.id];
-    const descriptor = freezeProfileData({ id: p.id, method: p.method, ...(p.inherits ? { inherits: p.inherits } : {}), label: known?.label ?? p.id, lineage: [...(known?.lineage ?? [p.method, p.id])], derivation: [...(known?.derivation ?? [])], roles: [...new Set([...p.primary_palette, ...p.context_roles])], relations: [...p.relation_roles], ruleIds: [(nativeProfileIds.includes(p.id) ? 'sbn.native.' : 'sbn.profile.') + p.id], projectionId: p.projection, commandIds: [...standardCommandIds], schemaIds: [p.projection_schema], codexHash: codex.sourceHashes['sbn.schema.json'] ?? '', boundedScope: p.scope, exclusions: [...p.exclusions] });
-    descriptors.set(id, descriptor);
-    return descriptor;
+    return freezeProfileData({ id: p.id, method: p.method, ...(p.inherits ? { inherits: p.inherits } : {}), label: known?.label ?? p.id, lineage: [...(known?.lineage ?? [p.method, p.id])], derivation: [...(known?.derivation ?? [])], roles: [...new Set([...p.primary_palette, ...p.context_roles])], relations: [...p.relation_roles], ruleIds: [(nativeProfileIds.includes(p.id) ? 'sbn.native.' : 'sbn.profile.') + p.id], projectionId: p.projection, commandIds: [...standardCommandIds], schemaIds: [p.projection_schema], codexHash: codex.sourceHashes['sbn.schema.json'] ?? '', boundedScope: p.scope, exclusions: [...p.exclusions] });
 }
 const owners = { definitions: 'definition', views: 'view_definition', placements: 'view_placement', appearances: 'appearance', data: 'data', sources: 'source', assets: 'asset', templates: 'template', publications: 'publication', selections: 'selection_rule' };
 export function bundleFiles(normalized) {

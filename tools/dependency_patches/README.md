@@ -23,11 +23,11 @@ public contract layout (`standard/codex`).
 Updated 2026-11-07 (owner direction): SBN is a proof of concept. ScratchBird Studio
 may rewrite or extend its own SBN capture without pushing changes back to the
 SBN repository. The projects that use it are open source, so the changes stay
-available there. The intake now also applies `ddn_registry_pack_cache.py`
-([ddn-registry-pack-cache.md](ddn-registry-pack-cache.md)). It keeps one frozen
-copy of each deep-frozen profile pack source and memoizes profile descriptors,
-so every SBN runtime after the first reuses them. The manifest records it under
-`consumer_patches.registry_pack_cache`.
+available there.
+
+Updated 2027-01-02: the registry pack cache patch is retired. It made the
+reference tools start faster inside Studio's screens, and Studio no longer uses
+them: they are only compared with Studio's own tools in tests.
 
 Updated 2026-11-10 (owner decision): The intake also applies
 `ddn_cube_dimensional.py` ([ddn-cube-dimensional.md](ddn-cube-dimensional.md))
@@ -36,8 +36,7 @@ isolated SBN capture alongside `matrix.relations@1` and `table.records@1`,
 recorded under `consumer_patches.cube_dimensional`; `ddn_bi_analytics.py`
 ([ddn-bi-analytics.md](ddn-bi-analytics.md)) to register the `bi.analytics@1`
 BI question lineage and dashboard wiring profile alongside `panels.composed@1`
-and `chart.*@1`, recorded under `consumer_patches.bi_analytics`; and
-`ddn_registry_pack_cache.py`. The screen mesh patch (`ddn_screen_mesh.py`) was
+and `chart.*@1`, recorded under `consumer_patches.bi_analytics`. The screen mesh patch (`ddn_screen_mesh.py`) was
 retired on 2026-12-09: SBN released `wireframe.ui@2` (twelve controls, regions),
 `wireframe.flow@1` (navigation) and `bind`, so ScratchBird Studio now uses them
 directly; its extra properties (`form_reference`, screenshot asset, `access_mode`,

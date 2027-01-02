@@ -203,10 +203,17 @@ export function getFontResources(document, usedFontKeys) {
     const used = usedFontKeys === undefined ? undefined : new Set([...usedFontKeys].filter(key => !aliases[key]).flatMap(key => names(key)).map(name => name.toLowerCase()));
     return [...(states.get(document)?.installed.values() ?? [])].filter(({ resource }) => !used || used.has(resource.family.toLowerCase())).map(({ resource }) => ({ ...resource }));
 }
-/** Embed only selected, successfully loaded local resources in a standalone SVG style element. */
-export function fontCSS(document, usedFontKeys) {
+/** Embed only selected, successfully loaded local resources in a standalone SVG style element. A plain key takes every loaded style of the font; a request
+ *  with a style takes that style only, so the file does not depend on what else the page opened before. A style that is not loaded takes what there is. */
+export function fontCSS(document, usedFonts) {
+    const requests = [...usedFonts].map(used => typeof used === 'string' ? { family: used, style: undefined } : used);
+    const loaded = getFontResources(document, requests.map(request => request.family));
+    const wanted = (resource) => requests.some(request => !aliases[request.family] && names(request.family).some(family => family.toLowerCase() === resource.family.toLowerCase())
+        && (!request.style || (resource.style ?? 'normal') === request.style || !loaded.some(other => other.family.toLowerCase() === resource.family.toLowerCase() && (other.style ?? 'normal') === request.style)));
     const notices = new Set();
-    return getFontResources(document, usedFontKeys).map(resource => {
+    // Fonts are kept in the order they finished loading, which changes from run to run; the file lists them by name so one diagram always exports the same file.
+    const name = (resource) => [resource.family, resource.style, resource.weight].join('\n');
+    return loaded.filter(wanted).sort((a, b) => name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0).map(resource => {
         const notice = resource.license && !notices.has(resource.license) ? '/* ' + resource.license.replaceAll('*/', '* /') + ' */\n' : '';
         if (resource.license)
             notices.add(resource.license);

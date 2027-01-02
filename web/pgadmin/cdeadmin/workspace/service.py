@@ -1315,8 +1315,7 @@ class ProviderWorkspaceService:
             live = build_export(acquired['resources'], endpoint_id=str(context.endpoint_id), target_id=target,
                 generation=acquired['generation'], refreshed=True, engine='mariadb', native_model=True)
             return preview(request.get('source'), live, table=request.get('table'),
-                allow_nontransactional=request.get('allow_nontransactional', False),
-                node=getattr(self, 'ddn_node', 'node'))
+                allow_nontransactional=request.get('allow_nontransactional', False))
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from None
 
@@ -1397,8 +1396,7 @@ class ProviderWorkspaceService:
             live = build_export(acquired['resources'], endpoint_id=str(context.endpoint_id), target_id=target,
                 generation=acquired['generation'], refreshed=True, engine='mysql', native_model=True)
             return preview(request.get('source'), live, table=request.get('table'),
-                allow_nontransactional=request.get('allow_nontransactional', False),
-                node=getattr(self, 'ddn_node', 'node'))
+                allow_nontransactional=request.get('allow_nontransactional', False))
         except ValueError as error:
             raise ProviderWorkspaceError(str(error)) from None
 
@@ -1691,7 +1689,7 @@ class ProviderWorkspaceService:
             raise ProviderWorkspaceError('Invalid native data preview request')
         try:
             return preview(provider, endpoint['route'], engine, request['source'], request['resource_id'],
-                endpoint_id=str(context.endpoint_id), target_id=request['database_target_id'], node=getattr(self, 'ddn_node', 'node'))
+                endpoint_id=str(context.endpoint_id), target_id=request['database_target_id'])
         except (ValueError, TypeError, KeyError) as error:
             raise ProviderWorkspaceError(str(error)) from None
 

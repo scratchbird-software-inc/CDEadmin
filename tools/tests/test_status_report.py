@@ -412,11 +412,12 @@ def test_a_release_condition_with_open_parts_cannot_be_met(monkeypatch):
     """Condition 16 is counted from the records, so nobody can call it met while one of its jobs still needs the old notation tools."""
     gate = json.loads((sr.HERE / 'release_gate.json').read_text(encoding='utf-8'))
     wanted = next(g for g in gate['gates'] if g['number'] == 16)
+    wanted.update(state='part', now='{parts_done} of these {parts} are done: {part_names}.')
     record = [{'requirement': name, 'label': 'Job', 'state': 'missing'} for name in wanted['parts']]
     modules = [{'stage': 'partial', 'areas': [{'id': 'x', 'controls': record}]}]
     monkeypatch.setattr(pages.gates, 'gates', lambda: [])
+    monkeypatch.setattr(pages.json, 'loads', lambda text, real=json.loads: gate if '"releases"' in text else real(text))
     assert '0 of these 3 are done: job, job, job.' in pages._gate_page(modules, '')
     wanted['state'] = 'met'
-    monkeypatch.setattr(pages.json, 'loads', lambda text, real=json.loads: gate if '"releases"' in text else real(text))
     with pytest.raises(SystemExit, match='is marked as met'):
         pages._gate_page(modules, '')

@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import * as api from '../web/pgadmin/static/vendor/ddn/current/complete/sbn-viewer.js';
 import {listRecords} from '../web/pgadmin/static/vendor/ddn/current/modules/model/src/index.js';
-import {admitWorkspace,sourceSet,mapping} from '../web/pgadmin/cdeadmin/workspace/ddn/workspace_admission.mjs';
+import {admitWorkspace,sourceSet,mapping} from './notation_reference/workspace_admission.mjs';
 const require=createRequire(new URL('../web/package.json',import.meta.url));
 const {JSDOM}=require('jsdom');
 export async function renderWorkspace(snapshot) {

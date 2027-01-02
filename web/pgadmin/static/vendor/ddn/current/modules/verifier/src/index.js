@@ -244,7 +244,6 @@ function ruleResult(value, options, input, records, selected) {
 /** Staged verification is headless; source decoding and presentation remain separate. */
 export function createVerifier(runtimeOptions) {
     let destroyed = false, serial = 0;
-    // ScratchRobin consumer patch (registry pack cache): shared frozen copies.
     const packs = runtimeOptions.packs.map(pack => ({ manifest: frozenCopy(pack.manifest), registrations: {
             profiles: freeze((pack.registrations.profiles ?? []).map(profile => frozenCopy(profile))),
             rules: (pack.registrations.rules ?? []).map(rule => { const { evaluate, ...data } = rule; return freeze({ ...clone(data), evaluate }); }),

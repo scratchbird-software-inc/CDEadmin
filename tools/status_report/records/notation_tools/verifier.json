@@ -4,8 +4,8 @@
  "title": "Verifier",
  "purpose": "Checks a notation file on the host and says what is wrong and where.",
  "audited": {
-  "date": "2027-01-01",
-  "commit": "4abe7e33e",
+  "date": "2027-01-02",
+  "commit": "748af65a1",
   "method": "AI reading of the code and tests, with small measurements of the host code; not opened in a browser"
  },
  "depends_on": [],
@@ -16,7 +16,7 @@
    "label": "Syntax, with the place",
    "state": "partly",
    "complexity": "complex",
-   "note": "A mistake in the short form is reported with its line. In the long form Studio still passes over most mistakes without a message.",
+   "note": "A mistake in the short form is reported with its line. Catalogs and designs that are read back or combined are checked fully. While a person edits, Studio still passes over most mistakes in the long form without a message.",
    "evidence": [
     {
      "side": "host",
@@ -35,7 +35,7 @@
    "label": "References that lead somewhere",
    "state": "missing",
    "complexity": "complex",
-   "note": "A relation to an item that does not exist produced no message in the same test."
+   "note": "A reference that leads nowhere is refused when a catalog or design is read back or combined. While a person edits, a relation to an item that does not exist still gives no message."
   },
   {
    "id": "nt-ver-3",
@@ -78,19 +78,26 @@
    "id": "nt-ver-5",
    "requirement": "NT-VER-5",
    "label": "Check catalogs and data",
-   "state": "missing",
+   "state": "working",
    "complexity": "complex",
-   "note": "It is done, by the notation project's verifier in a separate Node program on the host. Studio has no check of its own.",
+   "note": "Studio's own reader checks the syntax, the references and the database facts before anything is used. It does not check the rules of each diagram type (NT-VER-3), nor how a view looks, which columns it shows, where a data source lies, or which items a connector may join.",
    "evidence": [
     {
      "side": "host",
+     "file": "web/pgadmin/cdeadmin/workspace/sbn_reader.py",
+     "text": "def admit(",
+     "hash": "d034bef7c3531b6c"
+    },
+    {
+     "side": "host",
      "file": "web/pgadmin/cdeadmin/workspace/firebird_catalog_import.py",
-     "text": "'ddn/read_catalog.mjs'",
-     "hash": "9fffba5613284133"
+     "text": "def read_catalog(",
+     "hash": "ff462a09d383f4c8"
     }
    ],
    "tests": [
-    "tools/tests/test_firebird_catalog_import.py::test_malformed_or_inconsistent_documents_are_rejected"
+    "tools/tests/test_firebird_catalog_import.py::test_malformed_or_inconsistent_documents_are_rejected",
+    "tools/tests/test_sbn_reader.py::test_unsound_text_is_refused_with_a_place"
    ]
   },
   {

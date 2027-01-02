@@ -60,7 +60,6 @@ export function createRegistry(versions, onChange = () => { }) {
                 if (Object.hasOwn(current.schemas ?? {}, name))
                     throw new Error('Duplicate schema registration: ' + name);
             // Trusted callbacks stay code; all declarative registration data becomes immutable.
-            // ScratchRobin consumer patch (registry pack cache): shared frozen copies.
             const copy = { manifest: frozenCopy(m), registrations: freeze({
                     ...(incoming.profiles ? { profiles: incoming.profiles.map(p => frozenCopy(p)) } : {}),
                     ...(incoming.rules ? { rules: incoming.rules.map(p => freeze({ ...p, profiles: [...p.profiles], levels: [...p.levels], purposes: [...p.purposes], readPaths: [...p.readPaths] })) } : {}),

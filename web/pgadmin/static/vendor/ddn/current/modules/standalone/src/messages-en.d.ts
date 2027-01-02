@@ -150,7 +150,7 @@ export declare const shellMessages: {
     readonly 'shell.about.edition.complete': "complete profile edition";
     readonly 'shell.about.edition.native': "native edition";
     readonly 'shell.about.local': "Everything runs in this browser. Nothing is uploaded; documents are kept only when you download them (a recovery copy stays in this browser).";
-    readonly 'shell.about.licence': "The SBN proof-of-concept tools are free software under GPL-2.0-or-later. The SBN notation is open under the PostgreSQL License. SBN is sponsored by ScratchBird Software Inc. ScratchWeaver, the commercial edition, adds collaboration, live layout sharing, managed connectors, templates and more output formats with the same menus.";
+    readonly 'shell.about.licence': "The SBN tools, a pre-release reference implementation, are free software under GPL-2.0-or-later. The SBN notation is open under the PostgreSQL License. SBN is sponsored by ScratchBird Software Inc. ScratchWeaver, the commercial edition, adds collaboration, live layout sharing, managed connectors, templates and more output formats with the same menus.";
     readonly 'shell.panel.inspector': "Inspector";
     readonly 'shell.panel.palette': "Element palette";
     readonly 'shell.panel.navigator': "Navigator";

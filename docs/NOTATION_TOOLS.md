@@ -88,17 +88,17 @@ Measure the same models again after any change to layout or routing.
 
 Each step ends with its tests, a new check of the affected records, and a comparison with the reference tools.
 
-**Where it stands on 1 January 2027.** The owner asked for the viewer first: every diagram type, all calculation on the host, large diagrams in tiles, and speed.
+**Where it stands on 2 January 2027.** The owner asked for the viewer first: every diagram type, all calculation on the host, large diagrams in tiles, and speed.
 
 | Step | State |
 | --- | --- |
 | 0. Three repairs | Two are done. Saving an edited data model can still lose the author's comments. |
 | 1. The viewer | Done for every diagram type, with the gaps in findings 363 and 365. The data model designer still has its own way of placing tables. There is no simplified tile for a view from far out. |
-| 2. The verifier | Started. Mistakes in the short form are reported with their line, and dashboards are checked by Studio's own code. Catalogs and data are still checked by the notation project's code, in Node on the host. |
+| 2. The verifier | Started. Mistakes in the short form are reported with their line, and dashboards are checked by Studio's own code. Catalogs, designs and data that are read back are checked by Studio's own reader (`web/pgadmin/cdeadmin/workspace/sbn_reader.py`): syntax, references and database facts. It is less strict than the notation project's verifier. It passes over the rules of each diagram type (NT-VER-3), unknown names under `x_`, the appearance settings and the columns of a view, the settings of a data source, and which items a connector may join. None of these can change a database fact. The editors do not use the reader yet. |
 | 3. The remaining screens | Done. No screen loads the notation project's tools. |
 | 4. The designer | Started. The host moves items, adds objects from a database, and lets dashboard panels change places. |
-| 5. The converter | Not started. |
-| 6. Taking the tools out | Done for the browser. Five small Node programs on the host still use them (Steps 2 and 5). |
+| 5. The converter | Started. Reading catalogs and data back and combining two versions are done in Studio's own code (`sbn_facts.py`), 2 January 2027. |
+| 6. Taking the tools out | Done for the program, 2 January 2027: neither the browser nor the host uses them, and the installer leaves them out. They stay in the repository for testing, with the five old programs, in `tools/notation_reference`. |
 
 **Step 0. Three repairs.** They can affect people's work today, so they come first: export the drawing itself (NT-VIEW-10), find why some drawings do not finish and put a time limit on every drawing (NT-VIEW-6), and stop an edit from losing the author's text (NT-DES-2). The last one needs a reader that knows where each piece of text begins and ends. The verifier and converter need the same reader, so it is built once, here.
 

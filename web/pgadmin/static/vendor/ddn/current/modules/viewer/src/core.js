@@ -156,6 +156,10 @@ function sceneSummary(items) {
         parts.push('Connections: ' + relations.join('; ') + '.');
     return { title, description: parts.join(' ') };
 }
+/** The fonts a drawing uses, each with the style it is used in. */
+function fontsUsed(items) {
+    return items.flatMap(item => item.primitives.flatMap(primitive => primitive.kind === 'text' ? primitive.runs.map(run => ({ family: run.fontKey, style: run.style?.['font-style'] === 'italic' ? 'italic' : 'normal' })) : []));
+}
 function serializeScene(document, items, bounds, assets = new Map(), background = 'transparent', texture) {
     const svg = svgElement(document, 'svg', { viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`, width: bounds.width, height: bounds.height, role: 'img', 'aria-labelledby': 'sbn-title', 'aria-describedby': 'sbn-desc' });
     // Screen readers (vision aids): the whole picture has a title (its views) and a text summary of what it shows.
@@ -163,7 +167,7 @@ function serializeScene(document, items, bounds, assets = new Map(), background 
     title.textContent = summary.title;
     desc.textContent = summary.description;
     svg.append(title, desc);
-    const css = fontCSS(document, items.flatMap(item => item.primitives.flatMap(p => p.kind === 'text' ? p.runs.map(run => run.fontKey) : [])));
+    const css = fontCSS(document, fontsUsed(items));
     if (css) {
         const style = svgElement(document, 'style');
         style.textContent = css;
@@ -1004,7 +1008,7 @@ export function createViewer(element, options) {
             await loadHanddrawn();
             nextProjection = project();
         }
-        const fontRequests = nextProjection.items.flatMap(item => item.primitives.flatMap(primitive => primitive.kind === 'text' ? primitive.runs.map(run => ({ family: run.fontKey, style: (run.style?.['font-style'] === 'italic' ? 'italic' : 'normal') })) : []));
+        const fontRequests = fontsUsed(nextProjection.items);
         if (await ensureFontResources(document, fontRequests)) {
             if (!current())
                 return;

@@ -14,12 +14,12 @@ TOP = ['pgAdmin4', 'CDEadmin', 'config', 'config_overrides', 'branding', 'versio
 known = subprocess.run(['git', 'ls-files', '-z', 'web/pgadmin', 'web/migrations'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0')
 made = [str(p.relative_to(ROOT)) for p in (WEB / 'pgadmin/static/js/generated').rglob('*') if p.is_file()] + [str(p.relative_to(ROOT)) for p in (WEB / 'pgadmin/cdeadmin/ddn_render/native').glob('*.so')]
 made += [str(p.relative_to(ROOT)) for p in (WEB / 'pgadmin/translations').rglob('*.mo')]
-LEFT_OUT = ('.map', '.po', '.pot', '.go', '.jsx', '.spec.js', '.ts', '.tsx')
+LEFT_OUT = ('.mjs', '.map', '.po', '.pot', '.go', '.jsx', '.spec.js', '.ts', '.tsx')
 
 
 def wanted(name):
     parts = name.split('/')
-    return name and 'tests' not in parts and not name.endswith(LEFT_OUT) and 'go_helper' not in parts and (ROOT / name).is_file()
+    return name and 'tests' not in parts and not name.endswith(LEFT_OUT) and 'go_helper' not in parts and not name.startswith('web/pgadmin/static/vendor/ddn/') and (ROOT / name).is_file()
 
 
 files = [n for n in known + made if wanted(n)]

@@ -1,12 +1,11 @@
 """Bridge authoritative relational native facts into ordinary catalog review."""
 from copy import deepcopy
 from . import ddn_source as ddn
+from . import sbn_facts
 from .sbn_format import upgrade_workspace
 from decimal import Decimal
 import hashlib
 import json
-from pathlib import Path
-import subprocess
 from .firebird_catalog_export import _json
 from .firebird_catalog_import import read_catalog, _decode, _equal, _SLOTS
 
@@ -53,16 +52,16 @@ def read_relations(snapshot, *, engine="firebird"):
 def _read(snapshot, engine):
     if engine not in {"firebird", "postgresql", "mysql", "mariadb", "sqlite", "duckdb"}:
         raise ValueError("Unsupported relational engine")
-    encoded = ddn.validate_workspace(snapshot, 'relational')
+    ddn.validate_workspace(snapshot, 'relational')
     if not _SLOTS.acquire(timeout=1):
         raise ValueError('Catalog reader is busy; retry shortly')
     try:
-        result = subprocess.run([ddn.node_executable(), ddn.NODE_HEAP_OPTION, str(Path(__file__).parent / 'ddn/read_relations.mjs'), engine],
-            input=encoded, text=True, encoding='utf-8', capture_output=True, timeout=20,
-            env=ddn.runner_environment())
-        if result.returncode:
-            raise ValueError('Invalid or unsupported relational design')
-        parsed = _decode(result.stdout)
+        try:
+            parsed = sbn_facts.relations(snapshot, engine)
+        except sbn_facts.TooLong:
+            raise ValueError('Relational reader unavailable: reading it takes too long') from None
+        except sbn_facts.Refused:
+            raise ValueError('Invalid or unsupported relational design') from None
         rows = parsed['rows']
         fields = parsed['fields']
         if len(fields) != len(set(fields)):
@@ -97,7 +96,7 @@ def _read(snapshot, engine):
         if len({row['resource_id'] for row in combined}) != len(combined):
             raise ValueError('Duplicate relational native identity')
         return {row['resource_id']: row for row in combined}, parsed.get('physical_drafts', [])
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except (UnicodeError, KeyError, TypeError, RecursionError) as error:
         raise ValueError('Relational reader unavailable') from error
     finally:
         _SLOTS.release()

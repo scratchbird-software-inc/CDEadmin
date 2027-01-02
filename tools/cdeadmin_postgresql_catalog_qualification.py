@@ -1,5 +1,6 @@
 """Real native DDN capture qualification called by the PostgreSQL driver gate."""
 import json
+import sys
 import uuid
 
 
@@ -1398,6 +1399,8 @@ def qualify_column_addition(provider, route, admin, receipt, evidence, schema):
             and value['native'].get('catalog_row', {}).get('relname') == 'column_addition')
         draft_uid = rows[parent_id]['uid'] + ':new:' + str(uuid.uuid4())
         from pgadmin.cdeadmin.workspace import ddn_source as ddn
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from notation_reference import node as reference
         from pathlib import Path
         import subprocess
         table_elem_id = 'n_' + hashlib.sha256(parent_id.encode()).hexdigest()
@@ -1433,12 +1436,12 @@ def qualify_column_addition(provider, route, admin, receipt, evidence, schema):
                 }],
             }
             changed_proc = subprocess.run(
-                [ddn.node_executable(), str(Path(__file__).resolve().parent / 'ddn_edit.mjs')],
+                [reference.node_executable(), str(Path(__file__).resolve().parent / 'ddn_edit.mjs')],
                 input=json.dumps(req),
                 text=True,
                 capture_output=True,
                 check=True,
-                env=ddn.runner_environment(),
+                env=reference.runner_environment(),
             )
             edited = json.loads(changed_proc.stdout)
         assert edited != original

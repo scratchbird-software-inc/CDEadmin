@@ -535,11 +535,8 @@ def test_ddn_query_dataflow_admitted_and_stage_preview_executes():
     )
     assert len(ddn_resp['layout']['nodes']) >= 4
 
-    # Admit generated SBN through ScratchBird Studio's Node workspace_admission.mjs
-    admission_mjs = (
-        Path(__file__).resolve().parents[2]
-        / 'web/pgadmin/cdeadmin/workspace/ddn/workspace_admission.mjs'
-    )
+    # Admit generated SBN through the notation project's own verifier
+    admission_mjs = Path(__file__).resolve().parents[1] / 'notation_reference/workspace_admission.mjs'
     envelope = {
         'format': ddn_resp['format'],
         'entry': ddn_resp['entry'],

@@ -102,8 +102,6 @@ def refresh(source, work, destination, intake_tool):
     # Owner direction 2026-11-07: ScratchBird Studio may extend its DDN capture
     # without changing the public DDN repository; each extension is a
     # reviewed consumer patch recorded in the manifest.
-    cache_patch = patch.with_name('ddn_registry_pack_cache.py')
-    cache_review = patch.with_name('ddn-registry-pack-cache.md')
     cube_patch = patch.with_name('ddn_cube_dimensional.py')
     cube_review = patch.with_name('ddn-cube-dimensional.md')
     bi_patch = patch.with_name('ddn_bi_analytics.py')
@@ -112,7 +110,7 @@ def refresh(source, work, destination, intake_tool):
     budget_review = patch.with_name('ddn-size-budget.md')
     tool_files = (
         Path(__file__), intake_tool, patch, review,
-        cache_patch, cache_review, cube_patch, cube_review,
+        cube_patch, cube_review,
         bi_patch, bi_review, budget_patch, budget_review,
         Path(__file__).with_name('ddn_toolchain.py'),
     )
@@ -197,22 +195,6 @@ def refresh(source, work, destination, intake_tool):
                 name, patched.get(name, before['files'][name])
             )
         }
-        spec = importlib.util.spec_from_file_location(
-            'ddn_registry_pack_cache', cache_patch
-        )
-        cache_module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cache_module)
-        cache_module.apply(snapshot)
-        cached = {
-            name: digest(snapshot / name)
-            for name in before['files']
-            if digest(snapshot / name) != bi_patched.get(
-                name,
-                cube_patched.get(
-                    name, patched.get(name, before['files'][name])
-                ),
-            )
-        }
         budget_spec = importlib.util.spec_from_file_location(
             'ddn_size_budget', budget_patch
         )
@@ -222,13 +204,10 @@ def refresh(source, work, destination, intake_tool):
         budgeted = {
             name: digest(snapshot / name)
             for name in before['files']
-            if digest(snapshot / name) != cached.get(
+            if digest(snapshot / name) != bi_patched.get(
                 name,
-                bi_patched.get(
-                    name,
-                    cube_patched.get(
-                        name, patched.get(name, before['files'][name])
-                    ),
+                cube_patched.get(
+                    name, patched.get(name, before['files'][name])
                 ),
             )
         }
@@ -306,11 +285,6 @@ def refresh(source, work, destination, intake_tool):
                             'tool': digest(bi_patch),
                             'review': digest(bi_review),
                             'changed_inputs': bi_patched,
-                        },
-                        'registry_pack_cache': {
-                            'tool': digest(cache_patch),
-                            'review': digest(cache_review),
-                            'changed_inputs': cached,
                         },
                         'size_budget': {
                             'tool': digest(budget_patch),

@@ -15,7 +15,7 @@ Stream B items B1 (contract) and B3 (diagram-delta to plan adapters) of
 :doc:`studio_master_plan` use this vocabulary. The code is
 ``workspace/physical_schema.py`` (shared rules), ``postgresql_physical.py`` and
 ``embedded_physical.py`` (SQLite, DuckDB), ``mysql_physical.py`` (MySQL, MariaDB), the reverse reader
-``workspace/ddn/read_relations.mjs`` and the hand-off in
+``relations`` in ``workspace/sbn_facts.py`` and the hand-off in
 ``firebird_relational_review.py``.
 
 What the ERD emitters publish today

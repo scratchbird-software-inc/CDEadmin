@@ -110,11 +110,11 @@ def duckdb_table(native, layout, chunks, descriptor, expected):
     return table
 
 
-def preview(provider, route, engine, source, resource_id, *, endpoint_id, target_id, node='node'):
+def preview(provider, route, engine, source, resource_id, *, endpoint_id, target_id):
     if engine not in ENGINES: raise ValueError('Invalid native data engine')
     provider.permissions.require('data_read', 'resource')
     provider.permissions.require('data_write', 'resource')
-    metadata, rows = read(source, node, engine=engine)
+    metadata, rows = read(source, engine=engine)
     with connection(provider, route, engine) as native:
         layout = inspect_relation(native, engine, resource_id, route)
         if layout['kind'] not in {'table', 'r', 'p'}:

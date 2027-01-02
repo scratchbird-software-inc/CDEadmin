@@ -108,7 +108,7 @@ These are four conditions of the release gate for Alpha 0.4:
 
 | No. | Condition | Done when |
 |---|---|---|
-| 16 | Studio's own notation tools | The installer holds no JavaScript notation tool. Three jobs still use them: reading stored catalogs and data back (NT-CON-8), combining two versions (NT-CON-9), and checking catalogs and data (NT-VER-5). The rest of the notation tools stays in gate 3. |
+| 16 | Studio's own notation tools | Done on 2 January 2027. Studio's own code reads stored catalogs and data back (NT-CON-8), combines two versions (NT-CON-9) and checks catalogs and data (NT-VER-5). `tools/packaging/check_program.py` looks for the JavaScript tools in every build. The rest of the notation tools stays in gate 3. |
 | 17 | A driver of our own for MySQL and MariaDB | One driver, written from scratch from the published protocol, passes the tests that the changed drivers pass now, and `tools/driver_patches` no longer changes a driver. |
 | 18 | Reading PostgreSQL's SQL without `pglast` | Our own wrapper passes the same PostgreSQL tests, and `pglast` is no longer in `requirements.txt`. |
 | 19 | No picture from another website | Done on 1 January 2027. `tools/tests/test_no_outside_picture.py` keeps it out. |

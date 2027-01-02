@@ -81,7 +81,7 @@ def qualify(route, password, evidence, *, reply_loss=False, multi_database=False
         files += list(workspace.glob('postgresql*.py'))
         files += [workspace / name for name in ('firebird_catalog_export.py', 'firebird_catalog_import.py',
             'firebird_schema_plan.py', 'firebird_schema_apply.py', 'firebird_relational_review.py')]
-        files += list((workspace / 'ddn').glob('*.mjs'))
+        files += [workspace / 'sbn_reader.py', workspace / 'sbn_facts.py']
         files += [ROOT / 'tools/cdeadmin_postgresql_catalog_qualification.py',
                   ROOT / 'web/pgadmin/static/vendor/ddn/current/resource-manifest.json']
     receipt['source_sha256'] = {str(p.relative_to(ROOT)): hashlib.sha256(

@@ -42,10 +42,10 @@ def plan_digest(plan):
     return digest({key: value for key, value in plan.items() if key != 'execution_sha256'})
 
 
-def preview(source, current, *, table=None, allow_nontransactional=False, node='node'):
+def preview(source, current, *, table=None, allow_nontransactional=False):
     if type(allow_nontransactional) is not bool:
         raise ValueError('Nontransactional acknowledgement must be boolean')
-    metadata, rows = read(source, node, engine='mariadb')
+    metadata, rows = read(source, engine='mariadb')
     acquisition = metadata['acquisition']
     database, identity, context = catalog_root(current)
     table = acquisition['relation'] if table is None else table

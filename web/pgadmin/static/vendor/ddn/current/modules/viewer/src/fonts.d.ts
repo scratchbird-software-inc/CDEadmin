@@ -43,5 +43,9 @@ export declare function installFontResources(document: Document, resources?: rea
 export declare function loadFontFile(document: Document, file: File, options?: LocalFontOptions): Promise<FontOption>;
 /** Copy loaded local resources for host-managed persistence, optionally limited to used font keys. */
 export declare function getFontResources(document: Document, usedFontKeys?: Iterable<string>): readonly FontResource[];
-/** Embed only selected, successfully loaded local resources in a standalone SVG style element. */
-export declare function fontCSS(document: Document, usedFontKeys: Iterable<string>): string;
+/** Embed only selected, successfully loaded local resources in a standalone SVG style element. A plain key takes every loaded style of the font; a request
+ *  with a style takes that style only, so the file does not depend on what else the page opened before. A style that is not loaded takes what there is. */
+export declare function fontCSS(document: Document, usedFonts: Iterable<string | {
+    readonly family: string;
+    readonly style: FontStyle;
+}>): string;

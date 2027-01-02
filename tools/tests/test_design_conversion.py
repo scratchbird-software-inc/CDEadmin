@@ -1,8 +1,7 @@
-"""Exercise source-preserving refresh through the adopted public SBN APIs."""
+"""Exercise source-preserving refresh through Studio's own reader."""
 from copy import deepcopy
-import subprocess
 import pytest
-from pgadmin.cdeadmin.workspace import ddn_source as ddn
+from pgadmin.cdeadmin.workspace import ddn_source as ddn, sbn_facts
 from pgadmin.cdeadmin.workspace.design_conversion import merge_design
 
 
@@ -43,9 +42,10 @@ def test_source_boundary_rejects_unsupported_formats_and_paths(path):
 def test_timeout_releases_capacity_and_retains_draft(monkeypatch):
     request={'baseline':snapshot(),'draft':snapshot(),'incoming':snapshot()};before=deepcopy(request)
     with monkeypatch.context() as patch:
-        def timeout(*args,**kwargs):raise subprocess.TimeoutExpired('node',30)
-        patch.setattr(subprocess,'run',timeout)
-        with pytest.raises(ValueError,match='unavailable'):merge_design(request)
+        def too_long(*args,**kwargs):raise sbn_facts.TooLong()
+        patch.setattr(sbn_facts,'merge',too_long)
+        for _ in range(3):
+            with pytest.raises(ValueError,match='too long'):merge_design(request)
     assert request==before
     assert merge_design(request)==request['draft']
 

@@ -105,13 +105,9 @@ inspection, polygon holes and SVG namespace serialization are released by SBN
 itself, so those parts of the patch were retired. It adds no commercial code,
 remote geography, routing or geocoding.
 
-.. note:: Added 2026-11-07 (owner direction). SBN is a proof of concept, and
-   ScratchBird Studio may extend its own SBN capture without pushing changes back to
-   the SBN repository. A second reviewed consumer patch,
-   ``tools/dependency_patches/ddn-registry-pack-cache.md``, lets SBN runtimes
-   share one frozen copy of the profile packs and their descriptors, instead of
-   copying about 480 KB of profile data again for each runtime and its verifier.
-   Verification results are unchanged.
+.. note:: Changed 2027-01-02. The patch that shared profile data between runtimes
+   is retired. Studio's program no longer loads the SBN runtime, in the browser
+   or on the host; the copy in the source code serves comparisons in tests.
 
 .. note:: Added 2026-11-10 (owner decision). ``pgadmin.cdeadmin.design_store``
    provides the shared SQLite design store (``designs.db`` in ``DATA_DIR``) for

@@ -1,0 +1,9 @@
+/*! SBN — ScratchBird Notation
+ * Copyright (c) 2026 ScratchBird Software Inc. and SBN contributors.
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ * Free and open-source software. See LICENSE and NOTICE.md.
+ * Sponsored by ScratchBird Software Inc. — https://scratchbird.ca
+ * Public project: https://github.com/ScratchBird-Software-Inc/ScratchBird-Notation
+ */
+(()=>{"use strict";const s=globalThis.SBN_MODULES;if(!s)throw Error("Missing SBN module runtime");s.register({id:"chunk-397f9d4c6de4757c412e",version:"sbnd_v1.00",dependencies:["chunk-040a5a4503f874e56d26","chunk-277ebb1eaf640a527996","chunk-2a2f26c00c985a9c6999","chunk-58db24ef9d67dad1458f","chunk-5c790395a394f2be8f16","chunk-71aa6cdb080d8179caf6","chunk-746d2b5659a5faa6a96f","chunk-b46f750b40dc25082290","chunk-e046b5d1861b2e59addc","chunk-ed3fbd717fcee37a7dca","chunk-efe10e63bb3936176d86"],modules:[{id:"verify-geography-choropleth.js",bytes:484,sha256:"56e650f4812f43e69134c5f14cbb3a46836d07523765f0e43f97e4dbc90b380f",dependencies:["shared/chunk-EXZJDJFP.js","shared/chunk-Q56UTF4E.js","shared/chunk-YBL42G77.js","shared/chunk-LJYMZKH2.js","shared/chunk-3NIUEHCY.js","shared/chunk-L4AVHQRA.js","shared/chunk-54CFVZNK.js","shared/chunk-V3ERNY6B.js","shared/chunk-FZEY7JJR.js","shared/chunk-J6VXQOP4.js","shared/chunk-XLWNFKME.js"]}],hash:"e26f55490a7e3d7293b97ac95273716fcbdd3b70205aedd360683f00e27cb481"},{"verify-geography-choropleth.js":function(d,c,h,e){"use strict";Object.defineProperty(c,"__esModule",{value:!0}),h("shared/chunk-EXZJDJFP.js"),h("shared/chunk-Q56UTF4E.js"),h("shared/chunk-YBL42G77.js"),h("shared/chunk-LJYMZKH2.js"),h("shared/chunk-3NIUEHCY.js"),h("shared/chunk-L4AVHQRA.js"),h("shared/chunk-54CFVZNK.js"),h("shared/chunk-V3ERNY6B.js"),h("shared/chunk-FZEY7JJR.js"),h("shared/chunk-J6VXQOP4.js"),h("shared/chunk-XLWNFKME.js")}})})();
+

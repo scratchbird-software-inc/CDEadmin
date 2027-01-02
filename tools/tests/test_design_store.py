@@ -19,6 +19,8 @@ import subprocess
 import duckdb
 import pytest
 
+from notation_reference import node as reference
+
 from pgadmin.cdeadmin.design_store.firebird_connection import (
     IntegrityError,
     open_database,
@@ -49,10 +51,7 @@ from pgadmin.cdeadmin.providers.sqlite.provider import (
     _resources as capture_sqlite_resources,
 )
 
-_READ_RELATIONS_MJS = (
-    Path(__file__).resolve().parents[2]
-    / 'web/pgadmin/cdeadmin/workspace/ddn/read_relations.mjs'
-)
+_READ_RELATIONS_MJS = reference.HERE / 'read_relations.mjs'
 
 SAMPLE_DDN = """version sbnd_v1.00
 // ScratchBird Studio mapping: scratchrobin.erd.design
@@ -88,8 +87,8 @@ view "main" as "sbn@1"
 def _run_read_relations(engine: str, workspace: dict) -> dict:
     proc = subprocess.run(
         [
-            ddn.node_executable(),
-            ddn.NODE_HEAP_OPTION,
+            reference.node_executable(),
+            reference.NODE_HEAP_OPTION,
             str(_READ_RELATIONS_MJS),
             engine,
         ],
@@ -98,7 +97,7 @@ def _run_read_relations(engine: str, workspace: dict) -> dict:
         encoding='utf-8',
         capture_output=True,
         timeout=30,
-        env=ddn.runner_environment(),
+        env=reference.runner_environment(),
         check=False,
     )
     assert proc.returncode == 0, proc.stderr or proc.stdout
