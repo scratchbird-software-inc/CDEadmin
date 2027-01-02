@@ -71,7 +71,7 @@ const StyledBox = styled(Box)(({theme}) => ({
   '& .AppMenuBar-userMenu': {
     marginLeft: 'auto', maxWidth: '100%',
     '& button': {overflowWrap: 'anywhere'},
-    '& .AppMenuBar-gravatar': {
+    '& .AppMenuBar-userIcon': {
       marginRight: '4px',
     }
   },
@@ -110,11 +110,8 @@ export function AppUserMenu() {
     <PgMenu
       menuButton={
         <PrimaryButton data-test="loggedin-username">
-          <div className='AppMenuBar-gravatar'>
-            {userMenuInfo.gravatar &&
-            <img src={userMenuInfo.gravatar} width = "18" height = "18"
-              alt ={`Gravatar for ${ userMenuInfo.username }`} />}
-            {!userMenuInfo.gravatar && <AccountCircleRoundedIcon />}
+          <div className='AppMenuBar-userIcon'>
+            <AccountCircleRoundedIcon />
           </div>
           { userMenuInfo.username } ({userMenuInfo.auth_source})
           <KeyboardArrowDownIcon fontSize="small" />

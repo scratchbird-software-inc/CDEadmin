@@ -29,7 +29,7 @@ class LoginTestCase(BaseTestGenerator):
                 config_data['pgAdmin4_login_credentials']
                 ['login_username']),
             password=str(uuid.uuid4())[4:8],
-            is_gravtar_image_check=False,
+            is_signed_in_check=False,
             respdata='Incorrect username or password')),
 
         # This test case validates the empty password field
@@ -37,7 +37,7 @@ class LoginTestCase(BaseTestGenerator):
             email=(
                 config_data['pgAdmin4_login_credentials']
                 ['login_username']), password='',
-            is_gravtar_image_check=False,
+            is_signed_in_check=False,
             respdata='Password not provided')),
 
         # This test case validates blank email field
@@ -45,13 +45,13 @@ class LoginTestCase(BaseTestGenerator):
             email='', password=(
                 config_data['pgAdmin4_login_credentials']
                 ['login_password']),
-            is_gravtar_image_check=False,
+            is_signed_in_check=False,
             respdata='Email/Username is not valid')),
 
         # This test case validates empty email and password
         ('Empty_Credentials', dict(
             email='', password='',
-            is_gravtar_image_check=False,
+            is_signed_in_check=False,
             respdata='Email/Username is not valid')),
 
         # This test case validates the invalid/incorrect email id
@@ -60,14 +60,14 @@ class LoginTestCase(BaseTestGenerator):
             password=(
                 config_data['pgAdmin4_login_credentials']
                 ['login_password']),
-            is_gravtar_image_check=False,
+            is_signed_in_check=False,
             respdata='Incorrect username or password')),
 
         # This test case validates invalid email and password
         ('Invalid_Credentials', dict(
             email=str(uuid.uuid4())[1:8] + '@xyz.com',
             password=str(uuid.uuid4())[4:8],
-            is_gravtar_image_check=False,
+            is_signed_in_check=False,
             respdata='Incorrect username or password')),
 
         # This test case validates the valid/correct credentials and allow user
@@ -79,12 +79,8 @@ class LoginTestCase(BaseTestGenerator):
             password=(
                 config_data['pgAdmin4_login_credentials']
                 ['login_password']),
-            is_gravtar_image_check=True,
-            respdata_without_gravtar=config_data['pgAdmin4_login_credentials']
-            ['login_username'],
-            respdata='Gravatar image for %s' %
-                     config_data['pgAdmin4_login_credentials']
-                     ['login_username']),
+            is_signed_in_check=True,
+            respdata=''),
          )
     ]
 
@@ -105,11 +101,9 @@ class LoginTestCase(BaseTestGenerator):
     def runTest(self):
         """This function checks login functionality."""
         res = self.tester.login(self.email, self.password, True)
-        if self.is_gravtar_image_check:
-            # Post-React-rewrite, the "Gravatar image for X" HTML this
-            # test was written against is no longer server-rendered (it
-            # is built client-side by React). Verify successful login by
-            # checking the server-side session has the user's id.
+        if self.is_signed_in_check:
+            # The page after sign-in is built in the browser, so a successful
+            # sign-in is checked by the user's id in the session.
             #
             # NOTE: This does NOT prove the session was rotated to defeat
             # fixation. Flask-Paranoid does not rotate the session id on
@@ -117,11 +111,10 @@ class LoginTestCase(BaseTestGenerator):
             # it per-request — so a strict sid-rotation assertion would
             # give false confidence. Stronger fixation testing is owed as
             # follow-up.
-            if app_config.SHOW_GRAVATAR_IMAGE:
-                with self.tester.session_transaction() as sess:
-                    self.assertIsNotNone(
-                        sess.get('_user_id'),
-                        'Post-login session should have _user_id')
+            with self.tester.session_transaction() as sess:
+                self.assertIsNotNone(
+                    sess.get('_user_id'),
+                    'Post-login session should have _user_id')
         else:
             self.assertTrue(self.respdata in res.data.decode('utf8'))
 

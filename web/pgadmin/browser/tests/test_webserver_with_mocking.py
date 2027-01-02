@@ -69,8 +69,8 @@ class WebserverLoginMockTestCase(BaseTestGenerator):
                                 None
                                 )
         self.assertEqual(res.status_code, 200)
-        # "Gravatar image for X" was server-rendered HTML; the React SPA
-        # renders it client-side. Verify successful auth via session.
+        # The page after sign-in is built in the browser;
+        # verify successful auth via the session.
         with self.tester.session_transaction() as sess:
             self.assertIsNotNone(
                 sess.get('_user_id'),

@@ -33,6 +33,8 @@ define('pgadmin.misc.cloud', [
         return;
 
       this.initialized = true;
+      if (!pgAdmin['enable_cloud_deployment'])
+        return this;
 
       // Define the nodes on which the menus to be appear
       let menus = [{

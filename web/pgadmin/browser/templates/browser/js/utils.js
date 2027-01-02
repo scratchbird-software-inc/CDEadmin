@@ -52,6 +52,7 @@ define('pgadmin.browser.utils',
 
   /* GET PSQL Tool related config */
   pgAdmin['enable_psql'] =  '{{enable_psql}}' == 'True';
+  pgAdmin['enable_cloud_deployment'] =  '{{enable_cloud_deployment}}' == 'True';
   pgAdmin['shared_storage'] = {{shared_storage_list}}
   pgAdmin['restricted_shared_storage'] = {{restricted_shared_storage_list}}
   pgAdmin['platform'] =  '{{platform}}';
@@ -117,7 +118,6 @@ define('pgadmin.browser.utils',
     userMenuInfo: {
       username: '{{username}}',
       auth_source: '{{auth_source}}',
-      gravatar: {% if config.SHOW_GRAVATAR_IMAGE %}'{{ username | gravatar }}'{% else %}''{% endif %},
       menus: [
         {% if auth_only_internal %}
         {

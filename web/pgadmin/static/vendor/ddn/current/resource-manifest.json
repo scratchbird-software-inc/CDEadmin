@@ -4,7 +4,7 @@
   "version": "sbnd_v1.00",
   "license": "GPL-2.0-or-later",
   "source": {
-    "revision": "58320eb9bb570c68d40af68e52e07877daa24983",
+    "revision": "89c1c5b28371a045fb270c38320445ca367f200d",
     "subtree": "project/sbn",
     "status": "",
     "files": {
@@ -329,7 +329,7 @@
       "project/sbn/packages/defaults/README.md": "2a7dae13ae59e6cda6d3d93da8b5912a5ace0ebaf5bc682253462faff47f6732",
       "project/sbn/packages/defaults/package.json": "cfe787b6a8b150abf73a41f9f8c188597aeebf3a1823469590762c41b3096658",
       "project/sbn/packages/defaults/src/index.ts": "16047b4d6d27a78304804a60c696dd23ae90961290a76d3fcad0e9764485fd9f",
-      "project/sbn/packages/defaults/src/method-names.ts": "198ba27bfbf6720272fd9618908924eaba77249387fe982d00591aa29ac373f4",
+      "project/sbn/packages/defaults/src/method-names.ts": "9eeda9aafc6b6b083a2a685001d8ed60539a4c77d2f7a1ddc1518d99d4cc9ba1",
       "project/sbn/packages/designer/package.json": "61147e09dc5c5a98a79fcceed29e2224362e085149f6366f5a773fd742f29ba4",
       "project/sbn/packages/designer/src/appearance.ts": "fe3f5cf20e5cead12707a3d80e4687ca7018b4e280e189caa9ed9ea8e0488065",
       "project/sbn/packages/designer/src/clipboard.ts": "dbebe4b77b737ebfa28376e300836282808426f7ce107e65fb15f20c70776a72",
@@ -936,7 +936,7 @@
       "project/tests/sbn/verification/burndown.test.mjs": "dd021d23b2bf5bfa688a480417922b1bb37ff7b1b93c5fb85621e00b3874489a",
       "project/tests/sbn/verification/calevents.test.mjs": "971447ab0bf7b98dbd37aab30f7ad6a33a9081eb56f0da5deaf49adba265106f",
       "project/tests/sbn/verification/capability.test.mjs": "32a2bb747d05d3258adc79718990f890213327d090eb8ef151bd64ed79b4f0b4",
-      "project/tests/sbn/verification/catalogue-coverage.test.mjs": "d9c6009d079fbf1ef9c56c936e4408039d8fecffb18a2ee153af05d886eb0d64",
+      "project/tests/sbn/verification/catalogue-coverage.test.mjs": "8c17a7d813ff289441c35f10dc55fc78b236e49a5c302aae1f1a19864dfc9f4d",
       "project/tests/sbn/verification/causal.test.mjs": "23ed9f3575b9f0a30184a77adeb19d603bc9b87f8e112cdb084374de3f3a8e44",
       "project/tests/sbn/verification/chebotko-conceptual.test.mjs": "1a3e31ec19aa1a537df35242236283e8d7f16d687d36308ffbe8c7b512708638",
       "project/tests/sbn/verification/chebotko-logical.test.mjs": "63d4f6037bee950183f6f788f5274a9861168d74f8d698189fd0b1fc169c12e6",
@@ -1191,6 +1191,7 @@
       "project/tests/sbn/verification/spag.test.mjs": "79de233bf298b98d6440e88f2d0d4cf4b778390cc9e1c0cd99a7f965fad5eba1",
       "project/tests/sbn/verification/spc.test.mjs": "2b651f83c096a4f29cb845f57cdc33323080337c4e2c95bf65625333450f6db4",
       "project/tests/sbn/verification/stakeholder.test.mjs": "0944c5cc828ec11bc20e221ede722782f4af590b188f6f6a19475917fb58ae8b",
+      "project/tests/sbn/verification/status-register.test.mjs": "497a859b6fd82cd1213e1d109cc7179c5bd10e2443987375f27453e7900c3ffe",
       "project/tests/sbn/verification/stockflow.test.mjs": "b1d542c224bde1d09d5d22db511bbb71cbc9874d75b933360fa947d9ab2a3782",
       "project/tests/sbn/verification/structurizr-import.test.mjs": "b1fb1d07dab7dd0ff12d63ecb22b563ad0e370b94e260d7f8b1ccfc138db8474",
       "project/tests/sbn/verification/sup.test.mjs": "bb487fa8183ebf0002e68386e5f02a197135a382a2ba657a3691e44890666a7a",
@@ -1227,6 +1228,7 @@
       "project/tests/sbn/website/gallery-spans.browser.mjs": "c77fb231d09a61320b072658e623af31279cb92d7401b66e79139637838b7cde",
       "project/tests/sbn/website/gallery-tree.browser.mjs": "5ba3d3dfb762a89b988b24c19bcbdc82ed30c8e332f7753383f1213cdde66b85",
       "project/tests/sbn/website/header-layout.browser.mjs": "4100bf9ea1aeb0b11bb668dd1bfa4e768721ba8d8e2a49b2cbd7c7131669573f",
+      "project/tests/sbn/website/header-tagline.test.mjs": "1e9826df0b749030f71a8bb80b59a0d6852cc10cec76d6b18cd85e0b381ea37e",
       "project/tests/sbn/website/home-diagnostic.test.mjs": "8f6a4d74daec3b97f8e405e86e16575c1a4b6479e6a0d98773538fb0525535a9",
       "project/tests/sbn/website/home-live.browser.mjs": "9aafe27281418a4981a97e5415c13cbaeaae56645b55fb6aa54a1325d94331c8",
       "project/tests/sbn/website/home-live.test.mjs": "b868228e564f27a83647ee1db764a9dc44b41d2c274f42ff26020fb92b5abfb2",
@@ -1263,7 +1265,7 @@
       "standard/codex/relation-contracts.json": "f04bbb9e13981d35481d120938e5472fc62b03c5a6b4f6e0ac18d140ac19ea64",
       "standard/codex/role-contracts.json": "f15734fc36d71cf9bee03ed891e1b3749eea259cf094b8c0cd9c706c19264c8c",
       "standard/codex/sbn.schema.json": "609252e2ec26729beb13d173bc3f9e3326113e9ae84f4c72da346143a916a138",
-      "standard/codex/view-workarea-application.json": "0f96c505b465d1eb98f45d36b6bf05393fbfd413425548c253e8236da711a74a",
+      "standard/codex/view-workarea-application.json": "3740663c0087e87ede20eaac2ab8d4d25af6a71221e49fb45805202a6274b9e0",
       "standard/presentation/reference/marks.json": "71fa266d176ca7e1615606ddd2cd4f34d1fd34236759deca03585cc55cb7910f",
       "standard/presentation/reference/roles.json": "7ed657687f59240ae0a7494ddc5ea29b39720a86745d72e4b366fcd703a1291d",
       "standard/presentation/reference/shapes.json": "d6fa5d506b09490821f474fbfc6234ce73d1310d46b51c5f0d87d564e2f2689b",
@@ -1274,7 +1276,7 @@
       "tooling/optimizer/package-lock.json": "39bb38176866b264a52cdfe2fdd9ad6d60b9dd814d7e6340caa0105f405081b5",
       "tooling/optimizer/package.json": "944b7b447d9b060808991111ea936165b77c682d72643d8895bbfb3dafc54a49",
       "tooling/workspace/context.mjs": "25baabb01a9d730001c52d918644d1f6283f83507c4a839fcfee7ae2f4da1324",
-      "tooling/workspace/run.mjs": "532cad01c6a67b48daa82dd5b2b47e3e43b1de0252a26fdbd2fd52081f62a5bb",
+      "tooling/workspace/run.mjs": "16a956a58c2702f0d42fe35fbffea400fc0750e1dbc1271e0a82e92dc8536284",
       "tooling/workspace/runtime-packages.mjs": "bc9a06d36687162345f98e1682c538562b819bc68008b7e07ced9c258c5ef6ea",
       "tooling/workspace/sbn-boundary.mjs": "a203fefdfbcb7405b6d6c6e2302cb48094d7f0d544982daba553842addc8c7f3",
       "tooling/workspace/sbn-brand.mjs": "0d728b765becb078f6648ffa17981f51a83675d7b4f9aa21415ec6e08bf4ed77",
@@ -1408,7 +1410,7 @@
       "tool": "880da73f4a067e9b00a8897f2dccc15e4f8a52b902490ff58579cc3715914a77",
       "review": "a86b7ded27aa22853d1056e9ac02960f4fb4f0fc526c89884bdc6dcb7d269a13",
       "changed_inputs": {
-        "tooling/workspace/run.mjs": "22e2318a9f264a3e4e52e314ee5c94f851225e52aae4b50ec7584cc16ed8e7f7"
+        "tooling/workspace/run.mjs": "1fd77702f2aa5ca1358a8f46c4b2ef5d5e6fd6e54984b39bb695c3417fcb6434"
       }
     },
     "cube_dimensional": {
@@ -1871,8 +1873,8 @@
     "modules/defaults/package.json": "cfe787b6a8b150abf73a41f9f8c188597aeebf3a1823469590762c41b3096658",
     "modules/defaults/src/index.d.ts": "4244c017d2302c584c7b7354fe684fcae55f1bef63a62213b6b6674affa397b2",
     "modules/defaults/src/index.js": "d428385bcb6fdd836478db30be28136bf967f480c1c25cf10e4abb8f0a695391",
-    "modules/defaults/src/method-names.d.ts": "12698e3bf53661f2b62a2504588e860e765e6ef1f6d1412751e44c40f879448b",
-    "modules/defaults/src/method-names.js": "226e403227560df4e6fdbd782e2e8373027a6e44f1f152f9e4b9e42ef57ec11b",
+    "modules/defaults/src/method-names.d.ts": "1a11a4d7d17941e43750d8876fb8e1f0d5072a63d225e1adab534af85a8168c6",
+    "modules/defaults/src/method-names.js": "a7aed28a900f97b929ed3032e13168db1a27368b0bd8331fabeab1013987e1a9",
     "modules/designer/package.json": "61147e09dc5c5a98a79fcceed29e2224362e085149f6366f5a773fd742f29ba4",
     "modules/designer/src/appearance.d.ts": "1e6c17e382d93abf8beadcd87a559bd81e3cd521f5f64f3c214f4f3e3af6bf82",
     "modules/designer/src/appearance.js": "28005e5d90862de40ba95a78843ef7db642d965842bd75b82d9a3ca4a77f015f",

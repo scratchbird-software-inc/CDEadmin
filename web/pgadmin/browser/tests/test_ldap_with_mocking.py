@@ -68,8 +68,8 @@ class LDAPLoginMockTestCase(BaseTestGenerator):
         """This function checks ldap login functionality."""
         AuthSourceRegistry._registry[LDAP].dedicated_user = False
         res = self.tester.login(self.username, self.password, True)
-        # The "Gravatar image for X" HTML is no longer server-rendered
-        # in the React SPA. Verify successful login via session state.
+        # The page after sign-in is built in the browser;
+        # verify successful login via the session state.
         self.assertEqual(res.status_code, 200)
         with self.tester.session_transaction() as sess:
             self.assertIsNotNone(

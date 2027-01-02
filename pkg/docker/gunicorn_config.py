@@ -46,7 +46,7 @@ if JSON_LOGGER:
         },
         "formatters": {
             "json": {
-                "class": "jsonformatter.JsonFormatter",
+                "class": "json_log.JsonFormatter",
                 "format": CONSOLE_LOG_FORMAT_JSON,
             },
         },

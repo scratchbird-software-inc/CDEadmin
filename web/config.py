@@ -680,11 +680,6 @@ DEFAULT_GEOMETRY_VIEWER_PROVIDER = {
 }
 
 ##########################################################################
-# Allow users to display Gravatar image for their username in Server mode
-##########################################################################
-SHOW_GRAVATAR_IMAGE = True
-
-##########################################################################
 # Set cookie path and options
 ##########################################################################
 COOKIE_DEFAULT_PATH = '/'
@@ -1064,6 +1059,13 @@ MFA_SUPPORTED_METHODS = ["email", "authenticator"]
 # Default: <APP_NAME> - Verification Code
 # e.g.  CDEadmin - Verification Code
 MFA_EMAIL_SUBJECT = None
+
+##########################################################################
+# Deploying a database at Amazon RDS, Azure or Google Cloud. When it is off,
+# neither its menu entries nor its pages exist, and the packages of the cloud
+# providers are not needed. The stand-alone program leaves it out.
+##########################################################################
+ENABLE_CLOUD_DEPLOYMENT = True
 
 ##########################################################################
 # PSQL tool settings

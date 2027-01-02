@@ -14,3 +14,7 @@ pyignite==0.6.1
 pymilvus==2.6.5
 pymongo==4.17.0
 redis==6.4.0
+# Studio talks to ClickHouse, InfluxDB 3 and OpenSearch with its own code over HTTP. These clients only check that code; they are not part of Studio.
+clickhouse-connect==1.8.0
+influxdb3-python==0.21.0
+opensearch-py==3.2.0

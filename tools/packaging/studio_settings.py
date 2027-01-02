@@ -16,6 +16,7 @@ SERVER_MODE = False
 DEFAULT_SERVER = '127.0.0.1'
 MASTER_PASSWORD_REQUIRED = False
 UPGRADE_CHECK_ENABLED = False
+ENABLE_CLOUD_DEPLOYMENT = False
 USER_CONFIGURATION_DATABASE_PATH = os.path.join(DATA_DIR, 'user_configuration.fdb')
 CDEADMIN_SQLITE_STARTUP_POLICY = os.path.join(DATA_DIR, 'sqlite-startup-policy.json')
 for _name, _file in {'ARRAY': 'arrays', 'EXPERT': 'expert', 'INTCK': 'intck', 'PREUPDATE': 'preupdate', 'RBU': 'rbu', 'RECOVERY': 'recovery', 'SESSION': 'sessions'}.items():

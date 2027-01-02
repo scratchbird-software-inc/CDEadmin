@@ -114,6 +114,12 @@ Core executable requirements
    CI verification libraries (``clickhouse-connect``, ``influxdb3-python``,
    ``opensearch-py``, ``pytest``, ``selenium``) live strictly in qualification
    requirement files and are never bundled.
+   Since 1 January 2027 ``requirements.txt`` no longer names them; they are in
+   ``tools/reference_engine_demos/requirements.txt``. The packages that the
+   stand-alone program may hold are listed in ``tools/packaging/packages.json``,
+   and its build stops when that list is not followed. Signing in through LDAP,
+   Kerberos or OAuth, two-step codes and cloud deployment stay out of the
+   desktop program (``ENABLE_CLOUD_DEPLOYMENT`` is off there).
 
 Native replacements for external vendor CLIs
 ============================================

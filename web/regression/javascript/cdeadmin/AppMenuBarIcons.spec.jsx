@@ -8,7 +8,9 @@
 //////////////////////////////////////////////////////////////
 
 import {render, screen} from '@testing-library/react';
-import {MenuCommandLabel} from 'sources/AppMenuBar';
+import {AppUserMenu, MenuCommandLabel} from 'sources/AppMenuBar';
+import {PgAdminProvider} from 'sources/PgAdminProvider';
+import Theme from 'sources/Theme';
 
 describe('CDEadmin application menu command icons', () => {
   it('renders an explicit semantic command icon beside its label', () => {
@@ -49,5 +51,15 @@ describe('CDEadmin application menu command icons', () => {
     expect(label.nextElementSibling).toHaveAttribute(
       'data-icon-key', 'action.search'
     );
+  });
+
+  it('shows the signed-in person with Studio\'s own icon and no picture from a website', () => {
+    const pgAdmin = {Browser: {utils: {userMenuInfo: {username: 'person@example.com', auth_source: 'internal', menus: []}}}};
+    render(<Theme><PgAdminProvider value={pgAdmin}><AppUserMenu /></PgAdminProvider></Theme>);
+
+    const button = document.querySelector('[data-test="loggedin-username"]');
+    expect(button).toHaveTextContent('person@example.com (internal)');
+    expect(button.querySelector('.AppMenuBar-userIcon svg')).toBeInTheDocument();
+    expect(button.querySelector('img')).toBeNull();
   });
 });

@@ -385,22 +385,6 @@ def _get_supported_browser():
     return browser_name, browser_known, version
 
 
-@blueprint.add_app_template_filter
-def gravatar(username):
-    """
-    This function adds a template filter which
-    returns gravatar image for user.
-    :return: gravatar image
-    """
-    from libgravatar import Gravatar      # only for a picture: the stand-alone program does without this package
-    g = Gravatar(username)
-    return g.get_image(
-        size=100,
-        rating='g',
-        default='retro'
-    )
-
-
 @blueprint.route("/")
 @pgCSRFProtect.exempt
 @pga_login_required
@@ -553,6 +537,7 @@ def utils():
             qt_default_placeholder=QT_DEFAULT_PLACEHOLDER,
             vw_edt_default_placeholder=VW_EDT_DEFAULT_PLACEHOLDER,
             enable_psql=config.ENABLE_PSQL,
+            enable_cloud_deployment=config.ENABLE_CLOUD_DEPLOYMENT,
             _=gettext,
             auth_only_internal=auth_only_internal,
             mfa_enabled=is_mfa_enabled(),

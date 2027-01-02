@@ -23,20 +23,15 @@ class LDAPLoginTestCase(BaseTestGenerator):
 
     scenarios = [
         ('LDAP Authentication', dict(
-            config_key_param='ldap',
-            is_gravtar_image_check=False)),
+            config_key_param='ldap')),
         ('LDAP With SSL Authentication', dict(
-            config_key_param='ldap_with_ssl',
-            is_gravtar_image_check=False)),
+            config_key_param='ldap_with_ssl')),
         ('LDAP With TLS Authentication', dict(
-            config_key_param='ldap_with_tls',
-            is_gravtar_image_check=False)),
+            config_key_param='ldap_with_tls')),
         ('LDAP With Dedicated User Authentication', dict(
-            config_key_param='ldap_with_dedicated_user',
-            is_gravtar_image_check=False)),
+            config_key_param='ldap_with_dedicated_user')),
         ('LDAP With Anonymous Binding', dict(
-            config_key_param='ldap_with_anonymous_bind',
-            is_gravtar_image_check=False)),
+            config_key_param='ldap_with_anonymous_bind')),
     ]
 
     @classmethod
@@ -88,9 +83,11 @@ class LDAPLoginTestCase(BaseTestGenerator):
 
         res = self.tester.login(username, password, True)
 
-        respdata = 'Gravatar image for %s' %\
-                   config_data['pgAdmin4_ldap_credentials']['login_username']
-        self.assertTrue(respdata in res.data.decode('utf8'))
+        self.assertEqual(res.status_code, 200)
+        with self.tester.session_transaction() as sess:
+            self.assertIsNotNone(
+                sess.get('_user_id'),
+                'Post-login session should have _user_id')
 
     def tearDown(self):
         self.tester.logout()

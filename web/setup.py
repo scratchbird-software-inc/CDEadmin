@@ -37,13 +37,12 @@ if 'SERVER_MODE' in globals():
 else:
     builtins.SERVER_MODE = None
 
-from pgadmin.model import db, Version, User, Role, \
-    SCHEMA_VERSION as CURRENT_SCHEMA_VERSION
+from pgadmin.model import db, User, Role
 from pgadmin import create_app
 from pgadmin.utils import clear_database_servers, dump_database_servers, \
     load_database_servers, _handle_error
 from pgadmin.utils.session import cleanup_session_files
-from pgadmin.setup import db_upgrade, create_app_data_directory
+from pgadmin.setup.first_start import first_start
 from typing import Optional, List
 from typing_extensions import Annotated
 from pgadmin.utils.constants import INTERNAL, LDAP, OAUTH2, \
@@ -792,70 +791,7 @@ def setup_db(app: Annotated[str, typer.Argument(
         help="This argument doesn't require in CLI mode.")] = None):
     """Setup the configuration database."""
 
-    app = app or create_app(config.APP_NAME + '-cli')
-    create_app_data_directory(config)
-
-    print("pgAdmin 4 - Application Initialisation")
-    print("======================================\n")
-
-    def run_migration_for_sqlite():
-        # See pgadmin/__init__.py:run_migration_for_sqlite — tighten the
-        # umask so SQLite creates the DB file at 0o600 directly rather
-        # than relying on the post-hoc chmod (which has a TOCTOU window
-        # between create and chmod).
-        _saved_umask = os.umask(0o077)
-        try:
-            with app.app_context():
-                # Run migration for the first time i.e. create database
-                from config import SQLITE_PATH
-                if not os.path.exists(SQLITE_PATH):
-                    db_upgrade(app, one_transaction=True)
-                else:
-                    version = Version.query.filter_by(name='ConfigDB').first()
-                    schema_version = version.value
-
-                    # Run migration if current schema version is greater
-                    # than the schema version stored in version table
-                    if CURRENT_SCHEMA_VERSION >= schema_version:
-                        db_upgrade(app)
-
-                    # Update schema version to the latest
-                    if CURRENT_SCHEMA_VERSION > schema_version:
-                        version = Version.query.filter_by(
-                            name='ConfigDB').first()
-                        version.value = CURRENT_SCHEMA_VERSION
-                        db.session.commit()
-        finally:
-            os.umask(_saved_umask)
-
-        if os.name != 'nt':
-            os.chmod(config.SQLITE_PATH, 0o600)
-
-    def run_migration_for_others():
-        with app.app_context():
-            version = Version.query.filter_by(name='ConfigDB').first()
-            if version == -1:
-                db_upgrade(app)
-            else:
-                schema_version = version.value
-
-                # Run migration if current schema version is greater than the
-                # schema version stored in version table
-                if CURRENT_SCHEMA_VERSION >= schema_version:
-                    db_upgrade(app)
-
-                # Update schema version to the latest
-                if CURRENT_SCHEMA_VERSION > schema_version:
-                    version = Version.query.filter_by(name='ConfigDB').first()
-                    version.value = CURRENT_SCHEMA_VERSION
-                    db.session.commit()
-
-    # Run the migration as per specified by the user.
-    if config.CONFIG_DATABASE_URI is not None and \
-            len(config.CONFIG_DATABASE_URI) > 0:
-        run_migration_for_others()
-    else:
-        run_migration_for_sqlite()
+    first_start(app or create_app(config.APP_NAME + '-cli'))
 
 
 class ManageSessions:

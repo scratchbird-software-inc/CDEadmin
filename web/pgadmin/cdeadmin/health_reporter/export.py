@@ -19,7 +19,7 @@ from .nagios_parse import MainConfig
 
 
 def _escaped(value: str) -> str:
-    return value.replace('\r', ' ').replace('\n', ' ').replace(';', '\;')
+    return value.replace('\r', ' ').replace('\n', ' ').replace(';', '\\;')
 
 
 def object_files(definitions) -> dict[str, str]:

@@ -113,19 +113,19 @@
    "label": "Client library comes with the program",
    "state": "working",
    "complexity": "moderate",
-   "note": "The program talks to the server over HTTP with a library that is installed with it.",
+   "client_only": "The connection uses a general web library that is in the list of installed packages. No separate InfluxDB driver is needed.",
    "evidence": [
-    {
-     "side": "screen",
-     "file": "web/pgadmin/static/js/cdeadmin_ui/objects/ServerRegistrationHost.jsx",
-     "text": "export default function ServerRegistrationHost({api, engine, version, versionSupport, mode='create', urlFor, initialData={}, profileId,",
-     "hash": "c5967fbb88116b84"
-    },
     {
      "side": "host",
      "file": "requirements.txt",
-     "text": "influxdb3-python==0.21.0",
-     "hash": "3d82259721fb93c4"
+     "text": "urllib3==2.7.*",
+     "hash": "6152f8f51f2d5b91"
+    },
+    {
+     "side": "host",
+     "file": "web/pgadmin/cdeadmin/transports/analytics_http.py",
+     "text": "import urllib3",
+     "hash": "de389239b3207d11"
     }
    ]
   },

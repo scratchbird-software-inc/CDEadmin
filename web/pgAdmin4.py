@@ -38,7 +38,6 @@ import config
 # Global SQLite directory policies must precede every application database.
 from sqlite_startup import apply_configured_policy
 apply_configured_policy(config)
-import setup
 from pgadmin import create_app, socketio
 from pgadmin.utils.constants import INTERNAL
 # Get the config database schema version. We store this in pgadmin.model
@@ -110,7 +109,8 @@ app = create_app()
 app.config['sessions'] = dict()
 
 if setup_db_required:
-    setup.setup_db(app)
+    from pgadmin.setup.first_start import first_start
+    first_start(app)
 
 # Authentication sources
 if len(config.AUTHENTICATION_SOURCES) > 0:

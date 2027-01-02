@@ -450,8 +450,9 @@ class MiscModule(PgAdminModule):
         from .bgprocess import blueprint as module
         self.submodules.append(module)
 
-        from .cloud import blueprint as module
-        self.submodules.append(module)
+        if config.ENABLE_CLOUD_DEPLOYMENT:
+            from .cloud import blueprint as module
+            self.submodules.append(module)
 
         from .dependencies import blueprint as module
         self.submodules.append(module)

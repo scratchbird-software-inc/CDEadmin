@@ -224,7 +224,6 @@ def get_test_modules(arguments):
         # following test cases applicable only for server mode
         exclude_pkgs.extend([
             "browser.tests.test_change_password",
-            "browser.tests.test_gravatar_image_display",
             "browser.tests.test_login",
             "browser.tests.test_logout",
             "browser.tests.test_reset_password",
