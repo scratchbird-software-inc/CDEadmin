@@ -27,7 +27,7 @@ element "st::area::verifier::done" as "record"
         metadata
             x_record
                 label "Verifier (155)"
-                value 6
+                value 19
                 series "Done"
 
 element "st::area::verifier::todo" as "record"
@@ -37,7 +37,7 @@ element "st::area::verifier::todo" as "record"
         metadata
             x_record
                 label "Verifier (155)"
-                value 94
+                value 81
                 series "Still to do"
 
 element "st::area::designer::done" as "record"
@@ -67,7 +67,7 @@ element "st::area::converter::done" as "record"
         metadata
             x_record
                 label "Converter (185)"
-                value 67
+                value 89
                 series "Done"
 
 element "st::area::converter::todo" as "record"
@@ -77,7 +77,7 @@ element "st::area::converter::todo" as "record"
         metadata
             x_record
                 label "Converter (185)"
-                value 33
+                value 11
                 series "Still to do"
 
 element "st::part::viewer::nt-view-1::done" as "record"
@@ -407,7 +407,7 @@ element "st::part::verifier::nt-ver-5::done" as "record"
         metadata
             x_record
                 label "Check catalogs and data (20)"
-                value 0
+                value 100
                 series "Done"
 
 element "st::part::verifier::nt-ver-5::todo" as "record"
@@ -417,7 +417,7 @@ element "st::part::verifier::nt-ver-5::todo" as "record"
         metadata
             x_record
                 label "Check catalogs and data (20)"
-                value 100
+                value 0
                 series "Still to do"
 
 element "st::part::verifier::nt-ver-6::done" as "record"
@@ -827,7 +827,7 @@ element "st::part::converter::nt-con-8::done" as "record"
         metadata
             x_record
                 label "Read catalogs and data (20)"
-                value 0
+                value 100
                 series "Done"
 
 element "st::part::converter::nt-con-8::todo" as "record"
@@ -837,7 +837,7 @@ element "st::part::converter::nt-con-8::todo" as "record"
         metadata
             x_record
                 label "Read catalogs and data (20)"
-                value 100
+                value 0
                 series "Still to do"
 
 element "st::part::converter::nt-con-9::done" as "record"
@@ -847,7 +847,7 @@ element "st::part::converter::nt-con-9::done" as "record"
         metadata
             x_record
                 label "Combine two versions (20)"
-                value 0
+                value 100
                 series "Done"
 
 element "st::part::converter::nt-con-9::todo" as "record"
@@ -857,7 +857,7 @@ element "st::part::converter::nt-con-9::todo" as "record"
         metadata
             x_record
                 label "Combine two versions (20)"
-                value 100
+                value 0
                 series "Still to do"
 
 element "st::part::converter::nt-con-10::done" as "record"

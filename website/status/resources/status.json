@@ -2,8 +2,8 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "167cc3a3d",
-  "date": "2027-01-01",
+  "commit": "af638b850",
+  "date": "2027-01-02",
   "uncommitted_code": false
  },
  "rules": 2,
@@ -8946,12 +8946,12 @@
    "forecast": {
     "points_done": 1227,
     "points_left": 3634,
-    "commits": 1270,
-    "hours_seen": 517.3,
+    "commits": 1271,
+    "hours_seen": 518.1,
     "hours_left": [
-     1208.1,
-     1559.8,
-     2096.6
+     1212.5,
+     1560.3,
+     2091.7
     ],
     "back_test": {
      "guessed": [
@@ -8959,7 +8959,7 @@
       2149.3,
       13047.5
      ],
-     "happened": 286.4,
+     "happened": 287.1,
      "held": false
     },
     "weight_follows_time": 0.04,
@@ -36663,21 +36663,21 @@
    "forecast": {
     "points_done": 190,
     "points_left": 971,
-    "commits": 23,
-    "hours_seen": 8.5,
+    "commits": 24,
+    "hours_seen": 9.2,
     "hours_left": [
-     29.7,
-     43.5,
-     70.5
+     32.4,
+     47.5,
+     75.2
     ],
     "back_test": {
      "guessed": [
-      2.9,
-      3.6,
-      5.1
+      2.1,
+      2.5,
+      3.4
      ],
-     "happened": 4.9,
-     "held": true
+     "happened": 5.4,
+     "held": false
     },
     "weight_follows_time": 0.57,
     "trusted": false,
@@ -39293,10 +39293,10 @@
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "The program talks to the server over HTTP with a library that is installed with it.",
+       "note": null,
        "code_complete_since": {
-        "commit": "33243ddc4",
-        "date": "2026-10-29"
+        "commit": "12a563bcb",
+        "date": "2026-09-03"
        }
       },
       {
@@ -44599,10 +44599,10 @@
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "The program talks to the server over HTTP with a library that is installed with it.",
+       "note": null,
        "code_complete_since": {
-        "commit": "33243ddc4",
-        "date": "2026-10-29"
+        "commit": "12a563bcb",
+        "date": "2026-09-03"
        }
       },
       {
@@ -44800,8 +44800,8 @@
     "basis": "Reconstructed from Git: the day all the code and tests of a control were first there. It does not say the control worked on that day.",
     "days": {
      "2026-09-03": {
-      "controls": 24,
-      "points": 60
+      "controls": 26,
+      "points": 70
      },
      "2026-09-04": {
       "controls": 1,
@@ -44820,8 +44820,8 @@
       "points": 1
      },
      "2026-10-29": {
-      "controls": 17,
-      "points": 210
+      "controls": 15,
+      "points": 200
      },
      "2026-10-30": {
       "controls": 7,
@@ -44942,13 +44942,13 @@
    "title": "Notation tools",
    "summary": "Studio's own viewer, designer, verifier and converter for ScratchBird Notation. The host does most of the work, and the browser receives only the areas it needs.",
    "stage": "partial",
-   "percent": 35,
+   "percent": 42,
    "totals": {
     "accepted": 40,
-    "working": 22,
+    "working": 25,
     "tested": 17,
     "partly": 11,
-    "missing": 7,
+    "missing": 4,
     "seen": 0,
     "proposed": 0,
     "changed": 0,
@@ -45159,7 +45159,7 @@
      "id": "verifier",
      "title": "Verifier",
      "stage": "partial",
-     "percent": 6,
+     "percent": 19,
      "weight": 155,
      "needs": [],
      "lines": [],
@@ -45174,7 +45174,7 @@
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "A mistake in the short form is reported with its line. In the long form Studio still passes over most mistakes without a message.",
+       "note": "A mistake in the short form is reported with its line. Catalogs and designs that are read back or combined are checked fully. While a person edits, Studio still passes over most mistakes in the long form without a message.",
        "code_complete_since": null
       },
       {
@@ -45187,7 +45187,7 @@
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "A relation to an item that does not exist produced no message in the same test.",
+       "note": "A reference that leads nowhere is refused when a catalog or design is read back or combined. While a person edits, a relation to an item that does not exist still gives no message.",
        "code_complete_since": null
       },
       {
@@ -45225,12 +45225,15 @@
        "requirement": "NT-VER-5",
        "complexity": "complex",
        "weight": 20,
-       "state": "missing",
+       "state": "working",
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "It is done, by the notation project's verifier in a separate Node program on the host. Studio has no check of its own.",
-       "code_complete_since": null
+       "note": "Studio's own reader checks the syntax, the references and the database facts before anything is used. It does not check the rules of each diagram type (NT-VER-3), nor how a view looks, which columns it shows, where a data source lies, or which items a connector may join.",
+       "code_complete_since": {
+        "commit": "905b31116",
+        "date": "2027-01-02"
+       }
       },
       {
        "id": "nt-ver-6",
@@ -45436,7 +45439,7 @@
      "id": "converter",
      "title": "Converter",
      "stage": "partial",
-     "percent": 67,
+     "percent": 89,
      "weight": 185,
      "needs": [
       "Verifier"
@@ -45561,12 +45564,15 @@
        "requirement": "NT-CON-8",
        "complexity": "complex",
        "weight": 20,
-       "state": "missing",
+       "state": "working",
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "Stored catalogs and data are read back through the notation project's code, in a separate Node program on the host.",
-       "code_complete_since": null
+       "note": "Studio's own code on the host reads stored catalogs, designs, query results and Firebird data back. 386 recorded files gave the same result as the notation project's tools.",
+       "code_complete_since": {
+        "commit": "905b31116",
+        "date": "2027-01-02"
+       }
       },
       {
        "id": "nt-con-9",
@@ -45574,12 +45580,15 @@
        "requirement": "NT-CON-9",
        "complexity": "complex",
        "weight": 20,
-       "state": "missing",
+       "state": "working",
        "elements": null,
        "proven_by_tests": false,
        "seen": null,
-       "note": "Changes from a database are combined with a person's edits by the notation project's code, in the same way.",
-       "code_complete_since": null
+       "note": "Changes from a database are combined with a person's edits by Studio's own code. Something changed on both sides is reported and never overwritten.",
+       "code_complete_since": {
+        "commit": "905b31116",
+        "date": "2027-01-02"
+       }
       },
       {
        "id": "nt-con-10",
@@ -45627,6 +45636,10 @@
      "2027-01-01": {
       "controls": 6,
       "points": 75
+     },
+     "2027-01-02": {
+      "controls": 3,
+      "points": 60
      }
     },
     "spans": {
@@ -45636,7 +45649,7 @@
      ],
      "verifier": [
       "2026-12-31",
-      "2027-01-01"
+      "2027-01-02"
      ],
      "designer": [
       "2026-11-12",
@@ -45644,7 +45657,7 @@
      ],
      "converter": [
       "2026-11-10",
-      "2026-12-02"
+      "2027-01-02"
      ]
     }
    },

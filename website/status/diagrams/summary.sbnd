@@ -4619,7 +4619,7 @@ element "st::notation-tools-pie::Works by its code and tests" as "record"
         metadata
             x_record
                 label "Works by its code and tests"
-                value 22
+                value 25
 
 element "st::notation-tools-pie::Partly done" as "record"
     with
@@ -4637,7 +4637,7 @@ element "st::notation-tools-pie::Not there" as "record"
         metadata
             x_record
                 label "Not there"
-                value 7
+                value 4
 
 element "st::notation-tools-states::Viewer::Seen working" as "record"
     with
@@ -4696,7 +4696,7 @@ element "st::notation-tools-states::Verifier::Works by its code and tests" as "r
         metadata
             x_record
                 label "Verifier"
-                value 2
+                value 3
                 series "Works by its code and tests"
 
 element "st::notation-tools-states::Verifier::Partly done" as "record"
@@ -4716,7 +4716,7 @@ element "st::notation-tools-states::Verifier::Not there" as "record"
         metadata
             x_record
                 label "Verifier"
-                value 3
+                value 2
                 series "Not there"
 
 element "st::notation-tools-states::Designer::Seen working" as "record"
@@ -4776,7 +4776,7 @@ element "st::notation-tools-states::Converter::Works by its code and tests" as "
         metadata
             x_record
                 label "Converter"
-                value 7
+                value 9
                 series "Works by its code and tests"
 
 element "st::notation-tools-states::Converter::Partly done" as "record"
@@ -4796,7 +4796,7 @@ element "st::notation-tools-states::Converter::Not there" as "record"
         metadata
             x_record
                 label "Converter"
-                value 3
+                value 1
                 series "Not there"
 
 element "st::history-weeks::2026-08-31::Data & Engine Manager" as "record"
@@ -4886,7 +4886,7 @@ element "st::history-weeks::2026-08-31::Other database engines" as "record"
         metadata
             x_record
                 label "2026-08-31"
-                value 25
+                value 27
                 series "Other database engines"
 
 element "st::history-weeks::2026-08-31::Notation tools" as "record"
@@ -5686,7 +5686,7 @@ element "st::history-weeks::2026-10-26::Other database engines" as "record"
         metadata
             x_record
                 label "2026-10-26"
-                value 27
+                value 25
                 series "Other database engines"
 
 element "st::history-weeks::2026-10-26::Notation tools" as "record"
@@ -6596,7 +6596,7 @@ element "st::history-weeks::2026-12-28::Notation tools" as "record"
         metadata
             x_record
                 label "2026-12-28"
-                value 12
+                value 15
                 series "Notation tools"
 
 element "st::data-engine-manager-gantt::data_engine_manager::connections" as "record"
@@ -7664,7 +7664,7 @@ element "st::notation-tools-gantt::notation_tools::verifier" as "record"
                 id "notation_tools::verifier"
                 label "Verifier"
                 start "2026-12-31"
-                end "2027-01-02"
+                end "2027-01-03"
 
 element "st::notation-tools-gantt::notation_tools::designer" as "record"
     with
@@ -7686,7 +7686,7 @@ element "st::notation-tools-gantt::notation_tools::converter" as "record"
                 id "notation_tools::converter"
                 label "Converter"
                 start "2026-11-10"
-                end "2026-12-03"
+                end "2027-01-03"
 
 element "st::history-gantt::data_engine_manager" as "record"
     with
@@ -7796,7 +7796,7 @@ element "st::history-gantt::notation_tools" as "record"
                 id "notation_tools"
                 label "Notation tools"
                 start "2026-10-29"
-                end "2027-01-02"
+                end "2027-01-03"
 
 view "data-engine-manager-pie" as "chart.basic@1"
     with
