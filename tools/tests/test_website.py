@@ -58,7 +58,7 @@ def test_a_theme_can_be_read(name):
 @pytest.mark.parametrize('page', PAGES, ids=lambda p: p.relative_to(SITE).as_posix())
 def test_links_and_files_of_a_page_exist(page):
     text = page.read_text(encoding='utf-8')
-    for target in {re.sub(r'(?<=.)#.*', '', t) for t in re.findall(r'(?:href|src)="([^"]+)"', text)}:
+    for target in {re.sub(r'(?<=.)#.*|\?v=\w+$', '', t) for t in re.findall(r'(?:href|src)="([^"]+)"', text)}:
         if target.startswith(build.BLOB):
             assert (ROOT / target[len(build.BLOB):]).is_file(), target
         elif target.startswith(build.WIKI + '/'):
@@ -91,6 +91,13 @@ def test_only_the_status_report_says_how_far_the_program_is():
     for path in (ROOT / 'tools/website/pages').glob('*.html'):
         text = path.read_text(encoding='utf-8')
         assert not re.search(r'\d ?%|\b\d+ of \d+\b|Works best today|Still thin|\{date\}', text), path.name
+
+
+def test_a_page_names_the_version_of_its_styles_and_script():
+    """A browser that kept the old file would show the new page with it (seen by the owner, 1 January 2027)."""
+    for page in PAGES:
+        text = page.read_text(encoding='utf-8')
+        assert not re.search(r'(?:href|src)="[^":]*\.(?:css|js)"', text), page.name
 
 
 def test_a_module_page_takes_its_marks_from_the_status_report():

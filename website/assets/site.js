@@ -33,6 +33,7 @@
   };
   nameLanguages('en');
   const base = document.currentScript.src.replace(/[^/]*$/, '');
+  const version = new URL(document.currentScript.src).search;   // the same for the language files
   const match = tag => {
     if (!tag) return undefined;
     const exact = known.find(k => k.toLowerCase() === tag.toLowerCase());
@@ -64,7 +65,7 @@
     wanted = code;
     if (code === 'en') show('en');
     else if (loaded[code]) show(code, loaded[code]);
-    else { const file = document.createElement('script'); file.src = `${base}languages/${code}.js`; file.onerror = () => { if (wanted === code) show('en'); }; document.head.append(file); }
+    else { const file = document.createElement('script'); file.src = `${base}languages/${code}.js${version}`; file.onerror = () => { if (wanted === code) show('en'); }; document.head.append(file); }
   };
   languageList.addEventListener('change', () => { write(own.language, languageList.value); choose(languageList.value); });
 

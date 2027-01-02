@@ -114,6 +114,11 @@ def logo(name: str) -> str:
     return re.sub(r'\s+', ' ', art).replace('<svg ', '<svg aria-hidden="true" focusable="false" ', 1).replace('> <', '><').strip()
 
 
+def version(*files: str) -> str:
+    """``?v=…``, which changes with the files. A browser keeps a file for a while, and would show a new page with the old styles or an old language file."""
+    return '?v=' + hashlib.sha256(b''.join(p.read_bytes() for f in files for p in sorted(SITE.parent.glob(f)))).hexdigest()[:8]
+
+
 def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on {date}.</p>') -> str:
     """The header, the menus and the footer around a page."""
     def item(to, label, kind=''):
@@ -129,7 +134,7 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
 <link rel="canonical" href="{ADDRESS}{"" if name == "index.html" else name}"><meta property="og:type" content="website"><meta property="og:site_name" content="ScratchBird Studio"><meta property="og:title" content="{html.escape(html.unescape(meta["title"]))}">
 <meta property="og:description" content="{html.escape(meta["description"])}"><meta property="og:image" content="{ADDRESS}assets/screenshots/10-sql-editor.png">
 <link rel="icon" href="assets/brand/favicon.ico"><link rel="icon" type="image/svg+xml" href="assets/brand/scratchrobin.svg">
-<link rel="stylesheet" href="assets/site.css"><script>{FIRST}</script></head>
+<link rel="stylesheet" href="assets/site.css{version('website/assets/site.css')}"><script>{FIRST}</script></head>
 <body data-layout="{meta['layout']}"><a class="skip" href="#main" t>Skip to content</a>
 <header class="top"><div class="top-row"><a class="name" href="index.html">{logo('scratchrobin')}<span>ScratchBird Studio<small t>Explore · query · design</small></span></a>
 <nav class="menus" id="menus" t-aria-label="Main menu">{menus}</nav>
@@ -148,7 +153,7 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
 <p data-only-translated hidden t>This translation was made by AI and has not been checked by a person. If it differs from the English text, the English text is right.</p>
 {checked}</div></footer>
 <dialog t-aria-label="Large picture"><form method="dialog"><button class="cta" t>Close</button></form></dialog>
-<script src="assets/site.js"></script></body></html>
+<script src="assets/site.js{version('website/assets/site.js', 'tools/website/languages/*.json')}"></script></body></html>
 '''
 
 
@@ -164,7 +169,8 @@ def report_page(title: str, body: str, footer: str, texts: 'Texts | None' = None
     page = page.replace(' t>%s · ScratchBird' % meta['title'], '>%s · ScratchBird' % meta['title'])      # a title of the report is not translated
     page = mark(page, texts or Texts({'date': CHECKED}), {} if links is None else links)
     page = re.sub(r'((?:href|src|action)=")(?!https?:|#)', r'\1../', page)                            # the report is one folder below the site
-    page = page.replace('<html ', '<html data-up="../" ', 1).replace('../assets/site.css">', '../assets/site.css"><link rel="stylesheet" href="report.css">', 1)
+    page = page.replace('<html ', '<html data-up="../" ', 1)
+    page = re.sub(r'(assets/site\.css[^"]*">)', lambda m: m[1] + '<link rel="stylesheet" href="report.css%s">' % version('tools/status_report/report.css'), page, count=1)
     return page.replace('@@body@@', '<!--report-->%s<!--/report-->' % body).replace('@@footer@@', '<!--made-->%s<!--/made-->' % footer)
 
 
