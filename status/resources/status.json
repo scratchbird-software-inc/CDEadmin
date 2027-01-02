@@ -2,7 +2,7 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "af638b850",
+  "commit": "03d65dffe",
   "date": "2027-01-02",
   "uncommitted_code": false
  },
@@ -8946,20 +8946,20 @@
    "forecast": {
     "points_done": 1227,
     "points_left": 3634,
-    "commits": 1271,
+    "commits": 1272,
     "hours_seen": 518.1,
     "hours_left": [
-     1212.5,
-     1560.3,
-     2091.7
+     1208.6,
+     1561.3,
+     2089.4
     ],
     "back_test": {
      "guessed": [
-      972.0,
-      2149.3,
-      13047.5
+      977.6,
+      2155.7,
+      13162.6
      ],
-     "happened": 287.1,
+     "happened": 286.4,
      "held": false
     },
     "weight_follows_time": 0.04,
